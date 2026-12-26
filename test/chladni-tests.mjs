@@ -3,7 +3,8 @@
 // The plate's modes against Leissa's free square plate and the square's symmetry, the clamp and
 // the scaling of each key's plate against the closed forms of Kirchhoff's plate, the speaking
 // threshold of linear stability against the engine's stick and slip, then the engine: every
-// figure and every key on its note, the fingers and the bow choosing the mode, harmonics, the
+// figure and every key on its note, at any velocity, the edge keeping pace with the bow, the
+// fingers and the bow choosing the mode, harmonics, the
 // release, level, expression and Quality. Model and engine are the C++
 // (native/instruments/chladni), built as WebAssembly.
 
@@ -129,12 +130,21 @@ test('each key\'s plate is cut to its note: ω = Λ c / (a/2)², c = h √(E / 1
 console.log('the bow');
 // Linear stability: from rest the bow's friction feeds the figure's mode a negative damping
 // N |μ′(V)| φb² / 2m, which must outrun its loss σ. The engine integrates stick and slip.
-test('the figure speaks above the threshold of linear stability and not below it (0.7 × stays silent, 1.6 × grows)', () => {
-  for (const key of [57, 69, 81]) {
-    const quiet = render(key, P({ force: 0.7 }), { sec: 3 }).x, sings = render(key, P({ force: 1.6 }), { sec: 3 }).x;
+test('the figure speaks above the threshold of linear stability and not below it (0.7 × stays silent, 1.6 × grows), at the speed any velocity draws the bow', () => {
+  for (const [key, vel] of [[57, 0.6], [69, 0.6], [81, 0.6], [69, 0.2], [69, 1]]) {
+    const quiet = render(key, P({ force: 0.7 }), { sec: 3, vel }).x, sings = render(key, P({ force: 1.6 }), { sec: 3, vel }).x;
     const q = rms(quiet, quiet.length - FS / 2), s = rms(sings, sings.length - FS / 2);
-    assert.ok(q < 2e-4, `key ${key} at 0.7 ×: rms ${q}`);
-    assert.ok(s > 30 * q && s > 2e-3, `key ${key} at 1.6 ×: rms ${s}`);
+    assert.ok(q < 2e-4 * Math.max(1, 6 ** (vel - 0.6)), `key ${key}, velocity ${vel} at 0.7 ×: rms ${q}`); // (the hiss goes with the bow's speed)
+    assert.ok(s > 30 * q && s > 2e-3, `key ${key}, velocity ${vel} at 1.6 ×: rms ${s}`);
+  }
+});
+test('the threshold force in newtons: 2 m σ / (|μ′(V)| φ²) from the friction curve itself, at the speed a velocity draws the bow', () => {
+  const kp = phys.keyPlate(69, P()), id = phys.plateId(P()), sp = phys.spots(id, 2), [bx, by] = phys.pathPoint(sp.bow);
+  const phi = phys.shape(id, kp.target, bx, by), loss = kp.sigma[kp.target] + (phys.FINGER * sp.fingers.reduce((s, [x, y]) => s + phys.shape(id, kp.target, x, y) ** 2, 0)) / (2 * kp.mass);
+  const mu = (u) => 0.3 + (0.35 + 0.65 * 0.6 - 0.3) / (1 + u / 0.1); // rosin at 60 %
+  for (const vel of [0.2, 0.6, 1]) {
+    const { speed: V, threshold } = phys.bow(69, P(), vel), fall = (mu(V - 1e-5) - mu(V + 1e-5)) / 2e-5;
+    assert.ok(Math.abs(threshold / ((2 * kp.mass * loss) / (fall * phi * phi)) - 1) < 1e-3, `velocity ${vel}: ${threshold} N`);
   }
 });
 // The bow pulls a note a few cents off its plate's own pitch (BOW_PULL ¢ at most at the defaults), as a
@@ -178,17 +188,50 @@ test('the bow shifted along the edge makes another mode of the plate speak', () 
   assert.ok(Math.abs(cents(d, 440)) > 50, `still the diagonals: ${d}`);
   assert.ok(Math.min(...lam.map((l) => Math.abs(cents(ratio, l / lam[t])))) < 3, `${d.toFixed(1)} Hz is a mode of the plate`);
 });
-test('a firmer key speaks sooner', () => {
-  const t = (vel) => { const x = render(69, P(), { vel, sec: 1.5 }).x, end = rms(x, x.length - 4800); for (let i = 0; i + 960 < x.length; i += 960) if (rms(x, i, i + 960) > 0.5 * end) return i / FS; return 9; };
-  const soft = t(0.3), firm = t(1);
-  assert.ok(firm < soft && firm < 0.5, `firm ${firm.toFixed(2)} s, soft ${soft.toFixed(2)} s`);
+// While the hair sticks the edge moves with it, so a plate locked to one mode swings there at about
+// the bow's speed.
+const edgeSpeed = (v) => { // of the figure's mode at the bow (m/s, peak)
+  const [bx, by] = phys.pathPoint(v.s), w = 2 * Math.PI * keyFreq(v.key), q = v.q[v.target], vel = (q - v.q1[v.target]) * FS;
+  return Math.abs(phys.shape(1, v.target, bx, by)) * Math.hypot(q * w, vel);
+};
+test('the edge keeps pace with the bow (0.95 to 1.25 × its speed), so velocity sets how loud: six times the speed from the softest key to the hardest, 12.5 dB from 0.2 to 1 (within 1)', () => {
+  const level = {};
+  for (const vel of [0.2, 0.6, 1]) {
+    const { x, e } = render(69, P(), { vel }), V = 0.1 * 6 ** (vel - 0.6), u = edgeSpeed(e.voices[0]);
+    assert.ok(u > 0.95 * V && u < 1.25 * V, `velocity ${vel}: the edge at ${(100 * u).toFixed(1)} cm/s under a bow at ${(100 * V).toFixed(1)}`);
+    level[vel] = 20 * Math.log10(rms(x, x.length - FS / 4));
+  }
+  const db = level[1] - level[0.2], twice = 20 * Math.log10(rms(render(69, P({ speed: 0.2 })).x, FS)) - 20 * Math.log10(rms(render(69, P()).x, FS));
+  assert.ok(Math.abs(db - 20 * Math.log10(6 ** 0.8)) < 1, `velocity 0.2 to 1: ${db.toFixed(1)} dB`);
+  assert.ok(Math.abs(twice - 6) < 1, `twice Bow speed: ${twice.toFixed(1)} dB`);
 });
-test('aftertouch presses the bow harder, and an MPE slide moves one note\'s bow along its edge', () => {
-  const { e } = render(69, P(), { sec: 0.2 });
-  const n0 = e.voices[0].N;
+test('a soft note speaks as soon as a hard one (C4 within 6 dB of its level in 0.6 s at velocities 0.1, 0.6 and 1)', () => {
+  for (const vel of [0.1, 0.6, 1]) {
+    const x = render(60, P(), { vel }).x, end = rms(x, x.length - 4800);
+    let t = 9;
+    for (let i = 0; i + 960 < x.length; i += 960) if (rms(x, i, i + 960) > 0.5 * end) { t = i / FS; break; }
+    assert.ok(t < 0.6 && end > 1e-2, `velocity ${vel}: ${t.toFixed(2)} s, rms ${end}`);
+  }
+});
+test('every figure\'s preset keeps its own mode at velocities 0.2, 0.6 and 1, on C2, C4 and C6 (it moves more than any other)', () => {
+  const wrong = [];
+  for (const { name, p } of INSTRUMENT.presets.slice(0, FIGURES.length)) for (const key of [36, 60, 84]) for (const vel of [0.2, 0.6, 1]) {
+    const sec = key < 48 ? 2.5 : 1.5, sum = new Float64Array(phys.MAXMODES);
+    render(key, P(p), { vel, sec, each: (e, s) => { if (s > (sec - 0.4) * FS && (s / 128) % 5 === 0) { const v = e.voices[0]; for (let n = 0; n < v.M; n++) sum[n] += (v.q[n] - v.q1[n]) ** 2; } } });
+    const most = sum.indexOf(Math.max(...sum)), t = phys.keyPlate(key, P(p)).target;
+    if (most !== t) wrong.push(`${name}, key ${key}, velocity ${vel}: mode ${most + 1}, not ${t + 1}`);
+  }
+  assert.deepEqual(wrong, []);
+});
+test('aftertouch draws the bow faster (twice at full, 6 dB, within 1) and presses it harder with it, and an MPE slide moves one note\'s bow along its edge', () => {
+  const { x, e } = render(69, P(), { sec: 1 });
+  const n0 = e.voices[0].N, level = rms(x, x.length - 4800);
   e.handle({ type: 'pressure', value: 1, key: 69 });
-  const bl = new Float32Array(128);
-  for (let i = 0; i < 40; i++) e.process(bl, bl, 128);
+  const bl = new Float32Array(128), br = new Float32Array(128);
+  let s = 0;
+  for (let i = 0; i < 375; i++) { e.process(bl, br, 128); if (i >= 338) for (const v of bl) s += v * v; }
+  const db = 20 * Math.log10(Math.sqrt(s / (37 * 128)) / level);
+  assert.ok(Math.abs(db - 6) < 1, `${db.toFixed(1)} dB louder`);
   assert.ok(e.voices[0].N > 1.8 * n0, `N ${n0} → ${e.voices[0].N}`);
   const s0 = e.voices[0].s;
   e.handle({ type: 'slide', value: 1, key: 69 });
@@ -198,6 +241,20 @@ test('aftertouch presses the bow harder, and an MPE slide moves one note\'s bow 
 });
 
 console.log('the release');
+test('the page\'s modal amplitudes are the modes\' peaks about where the bow\'s steady push holds them (the figure\'s within 5 %): the sand is thrown by them', () => {
+  for (const [figure, key] of [[9, 60], [9, 48]]) {
+    const top = [], low = []; let last;
+    const t = phys.keyPlate(key, P({ figure })).target;
+    render(key, P({ figure }), { sec: 2, each: (e, s) => {
+      e.post = (m) => { if (m.type === 'state') last = Array.from(m.amps); };
+      if (s > 1.5 * FS) { top.push(e.voices[0].q[t]); low.push(e.voices[0].q[0]); }
+    } });
+    const swing = (q) => (Math.max(...q) - Math.min(...q)) / 2;
+    assert.ok(Math.abs(last[t] / swing(top) - 1) < 0.05, `figure ${figure}: ${last[t]} for a peak of ${swing(top)} m`);
+    const bent = Math.abs(low.reduce((a, q) => a + q, 0) / low.length); // the lowest mode, bent by the steady push, hardly swings
+    assert.ok(last[0] < 0.05 * bent, `figure ${figure}: the lowest mode ${last[0]}, bent by ${bent} m`);
+  }
+});
 test('let go, a hand stops the plate (silent within 3 × Hand on release); with the pedal it rings on in the Ring time (T60 within 10 %)', () => {
   const hand = render(69, P({ hand: 0.3 }), { sec: 2.6, hold: 1.5 }).x;
   assert.ok(rms(hand, Math.round(2.4 * FS)) < 1e-4, `${rms(hand, Math.round(2.4 * FS))}`);
