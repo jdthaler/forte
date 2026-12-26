@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import { INSTRUMENT, KEY_LO, KEY_HI, DEFAULTS, GROUPS, PRESETS } from '../stars/src/stars-instrument.js';
 import { K0 } from '../stars/src/stars-params.js';
-import { wasmModel, starId } from '../stars/src/stars-wasm.js';
+import { wasmModel, starId, starNote } from '../stars/src/stars-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq } from '../shared/dsp.js';
 import { fft } from '../tools/audio-util.mjs';
@@ -106,21 +106,23 @@ test('the scaling relations give the solar reference values (Huber et al. 2011: 
   }
 });
 // The nominal p modes of a star's pattern, every degree, orders within ±span·σ of ν_max: the asymptotic
-// relation ν_nl = Δν [n + l/2 + ε − l(l+1)D + (α/2)(n − n_max)²], n_max = ν_max/Δν − ε, D = δν₀₂/6Δν.
+// relation ν_nl = Δν [n + l/2 + ε − d_0l + (α/2)(n − n_max)²], n_max = ν_max/Δν − ε, with the small
+// separations (over Δν) d₀₂ = 6D, d₀₃ = 12D and, on its own, d₀₁.
+const small = (sz, l) => (l === 1 ? sz.d01 : (l * (l + 1) * sz.d02) / 6);
 function pModes(sz, span) {
-  const sig = sz.fwhm / (2 * Math.sqrt(2 * Math.log(2))), nmax = sz.numax / sz.dnu - sz.eps, D = sz.d02 / 6, out = [];
+  const sig = sz.fwhm / (2 * Math.sqrt(2 * Math.log(2))), nmax = sz.numax / sz.dnu - sz.eps, out = [];
   const n0 = Math.max(1, Math.floor((sz.numax - span * sig) / sz.dnu - sz.eps - 2)), n1 = Math.ceil((sz.numax + span * sig) / sz.dnu - sz.eps + 1);
   for (let n = n0; n <= n1; n++) for (let l = 0; l <= 3; l++) {
-    const nu = sz.dnu * (n + l / 2 + sz.eps - l * (l + 1) * D + (sz.alpha / 2) * (n - nmax) ** 2);
+    const nu = sz.dnu * (n + l / 2 + sz.eps - small(sz, l) + (sz.alpha / 2) * (n - nmax) ** 2);
     if (Math.abs(nu - sz.numax) <= span * sig) out.push({ n, l, nu });
   }
   return out;
 }
-test('the asymptotic relation: every p mode of the stars on the keys (dwarfs, a subgiant, a red giant\'s l = 0, 2, 3) is at Δν[n + l/2 + ε − l(l+1)D + (α/2)(n − n_max)²] (to 10⁻⁹ Δν); the curvature taken out, every degree lies on a vertical ridge of the échelle diagram (ν mod Δν constant to 10⁻⁹ Δν), ordered l = 2, 0, 3, 1 with δν₀₂ = 6DΔν, δν₀₁ = 2DΔν, δν₀₃ = 12DΔν (Tassoul\'s l(l+1) law)', () => {
+test('the asymptotic relation: every p mode of the stars on the keys (dwarfs, a subgiant, a red giant\'s l = 0, 2, 3) is at Δν[n + l/2 + ε − d_0l + (α/2)(n − n_max)²] (to 10⁻⁹ Δν); the curvature taken out, every degree lies on a vertical ridge of the échelle diagram (ν mod Δν constant to 10⁻⁹ Δν), with δν₀₂ = 6DΔν, δν₀₃ = 12DΔν and, in dwarfs, δν₀₁ = 2DΔν (Tassoul\'s l(l+1) law)', () => {
   for (const key of [96, 88, 76, 64, 40]) {
     const { sz, all } = keyStar(key, P()), dnu = sz.dnu, D = sz.d02 / 6, nmax = sz.numax / dnu - sz.eps;
     const pm = all.filter((m) => m.zeta === 0 && (m.l !== 1 || !(sz.q > 0)));
-    for (const m of pm) assert.ok(Math.abs(m.nu - dnu * (m.n + m.l / 2 + sz.eps - m.l * (m.l + 1) * D + (sz.alpha / 2) * (m.n - nmax) ** 2)) < 1e-9 * dnu, `key ${key}: n ${m.n}, l ${m.l}`);
+    for (const m of pm) assert.ok(Math.abs(m.nu - dnu * (m.n + m.l / 2 + sz.eps - small(sz, m.l) + (sz.alpha / 2) * (m.n - nmax) ** 2)) < 1e-9 * dnu, `key ${key}: n ${m.n}, l ${m.l}`);
     const flat = pm.map((m) => ({ ...m, nu: m.nu - dnu * (sz.alpha / 2) * (m.n - nmax) ** 2 }));
     for (const l of [...new Set(flat.map((m) => m.l))]) {
       const r = flat.filter((m) => m.l === l).map((m) => ((m.nu / dnu) % 1 + 1) % 1);
@@ -133,6 +135,26 @@ test('the asymptotic relation: every p mode of the stars on the keys (dwarfs, a 
     if (!(sz.q > 0)) assert.ok(Math.abs((at(n, 0) + at(n + 1, 0)) / 2 - at(n, 1) - 2 * D * dnu) < 1e-9 * dnu, `key ${key}: δν01`);
     assert.ok(Math.abs(at(n, 0) + dnu * 1.5 - at(n, 3) - 12 * D * dnu) < 1e-9 * dnu, `key ${key}: δν03`);
   }
+});
+// BiSON's frequencies of the Sun (μHz), l = 0, 1, 2 for n = 16–26: Broomhall et al. (2009), MNRAS 396, L100, Table 1
+const BISON = [
+  [2362.823, 2425.650, 2485.948], [2496.226, 2559.235, 2619.761], [2629.724, 2693.437, 2754.551], [2764.211, 2828.258, 2889.708],
+  [2899.101, 2963.447, 3024.839], [3033.845, 3098.287, 3159.997], [3168.726, 3233.321, 3295.275], [3303.652, 3368.689, 3431.006],
+  [3439.152, 3504.397, 3567.248], [3575.083, 3640.791, 3703.388], [3710.938, 3777.436, 3840.118],
+];
+test('the pattern against measured stars: the star on G6 has the Sun\'s own modes, l = 0–2 and n = 16–26 within 1.5 μHz rms of BiSON\'s 33 frequencies (Broomhall et al. 2009); in a red giant the dipoles sit above halfway, δν₀₁ = −0.021 Δν − 0.063 μHz (Corsaro et al. 2012, NGC 6791\'s giants); the period spacing of subgiants and young giants within 20 % of the six Deheuvels et al. (2014) measured', () => {
+  const sun = keyStar(SUN_KEY, P());
+  let e2 = 0, k = 0;
+  BISON.forEach((row, i) => row.forEach((nu, l) => { const m = sun.all.find((x) => x.l === l && x.n === 16 + i); assert.ok(m, `n ${16 + i}, l ${l}`); e2 += (m.nu - nu) ** 2; k++; }));
+  assert.ok(Math.sqrt(e2 / k) < 1.5, `${Math.sqrt(e2 / k).toFixed(2)} μHz rms`);
+  const { sz } = keyStar(C2, P());
+  assert.ok(Math.abs(sz.d01 * sz.dnu - (-0.021 * sz.dnu - 0.063)) < 1e-9, `δν₀₁ ${(sz.d01 * sz.dnu).toFixed(3)} μHz at Δν = ${sz.dnu.toFixed(1)}`);
+  // Δν (μHz, their Table 1) and ΔΠ₁ (s, observed, Table 11) of KIC 12508433, 8702606, 5689820, 8751420, 7799349, 9574283
+  const track = []; for (let key = KEY_LO; key <= 80; key++) { const z = keyStar(key, P()).sz; track.push([Math.log(z.dnu), Math.log(z.dPi)]); }
+  const spacing = (dnu) => { const x = Math.log(dnu), j = track.findIndex((t) => t[0] > x), [a, b] = [track[j - 1], track[j]]; return Math.exp(a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0])); };
+  const got = [[45.3, 179.0], [39.9, 178.8], [41.0, 145.8], [34.7, 126.2], [33.7, 120.2], [30.0, 111.0]].map(([dnu, dPi]) => spacing(dnu) / dPi);
+  for (const g of got) assert.ok(Math.abs(g - 1) < 0.2, `ΔΠ₁ × ${g.toFixed(2)}`);
+  console.log(`         the Sun ${Math.sqrt(e2 / k).toFixed(2)} μHz rms from BiSON; ΔΠ₁ ${got.map((g) => g.toFixed(2)).join(', ')} × the measured`);
 });
 test('mixed modes (tan θ_p = q tan θ_g), the dipole modes of the red giant on C2: every root satisfies the condition to 10⁻⁸; midway between p modes the dipole period spacing is ΔΠ₁/(1 + q/N) ≈ ΔΠ₁ (within 0.5 %; within 3 % of ΔΠ₁), near each p mode the modes bunch: the smallest spacing falls below ¾ΔΠ₁, never below ζ_min·ΔΠ₁, ζ_min = [1 + 1/(qN)]⁻¹ ≈ 0.5; everywhere the spacing between neighbours is ΔΠ₁/⟨1/ζ⟩ over the period between them (dP/dJ = ζΔΠ₁; within 0.5 %); and the p mode\'s power is shared, Σ(1 − ζ) = 1 per order (within 3 %)', () => {
   // θ_p = π(ν − ν_p)/Δν: π times the (fractional) number of nominal dipole p modes below ν, piecewise
@@ -272,8 +294,8 @@ test('key-up: the convection stops and each mode rings down at its own linewidth
   const p = P({ spin: 0, flare: 0, slope: 0 }), key = 72, G = 1.5;
   const data = custom(key, p, [{ f: 700, gamma: G, p: 1 }]);
   const x = run(p, [[0, 'on', key, 1, data], [2, 'off', key]], 4.2);
-  const env = envelope(x, 700, 0.01, 2.1 * FS, 3.1 * FS), t = env.map((_, i) => (i * 48) / FS), y = env.map((v) => Math.log(v));
-  const eta = -slope(t, y);
+  const env = envelope(x, 700, 0.01, 2.1 * FS, 2.8 * FS), t = env.map((_, i) => (i * 48) / FS), y = env.map((v) => Math.log(v));
+  const eta = -slope(t, y); // (before the star, 65 dB under its loudest, is let go)
   assert.ok(Math.abs(eta / (Math.PI * G) - 1) < 0.01, `η ${eta.toFixed(4)} vs πΓ ${(Math.PI * G).toFixed(4)}`);
   // a dwarf: every mode has Γ₀
   const d = keyStar(84, p), g0 = d.sz.gamma * d.K * 1e-6, y2 = run(p, [[0, 'on', 84, 1], [3, 'off', 84]], 5.1);
@@ -288,22 +310,41 @@ test('key-up: the convection stops and each mode rings down at its own linewidth
   for (let i = 0; i < rg.N; i++) { if (md.l[i] === 0) radial = Math.min(radial, 1 / md.gamma[i]); if (md.zeta[i] > 0.8) gdom = Math.max(gdom, 1 / md.gamma[i]); }
   assert.ok(gdom > 4 * radial, `g-dominated lifetime ${gdom.toFixed(0)} vs radial ${radial.toFixed(0)} (in 1/Γ, s)`);
 });
-test('linewidths grow with frequency: a mode at ν rings down as e^(−πΓ(ν/ν_max)^(α·slope)t) (within 2 %), α = −3.710 + 1.073·10⁻³ T_eff + 1.883·10⁻⁴ ν_max (Lund et al. 2017, as Ball et al. 2018 give it); about 3 for the Sun, 1.5 on the red-giant branch; slope 0: one width', () => {
-  const key = 72, G = 0.5, T = 5777, numax = 700 / (K0 * 1e-6), alpha = -3.710 + 1.073e-3 * T + 1.883e-4 * numax;
-  for (const k of [0, 1, 2]) {
-    const p = P({ spin: 0, flare: 0, slope: k });
-    const data = custom(key, p, [{ f: 500, gamma: G, p: 0.5 }, { f: 1000, gamma: G, p: 0.5 }], { numax, T });
-    const x = run(p, [[0, 'on', key, 1, data], [2, 'off', key]], 3.6);
-    for (const f of [500, 1000]) {
-      const env = envelope(x, f, 0.01, Math.round(2.05 * FS), Math.round(2.45 * FS)), t = env.map((_, i) => (i * 48) / FS), eta = -slope(t, env.map((v) => Math.log(v)));
-      const want = Math.PI * G * (f / 700) ** (alpha * k);
-      assert.ok(Math.abs(eta / want - 1) < 0.02, `slope ${k}, ${f} Hz: η ${eta.toFixed(3)} vs ${want.toFixed(3)}`);
-    }
+// How a star's linewidths grow with frequency, ln Γ(ν)/Γ(ν_max) at x = ν/ν_max (stars/README.md, section 4)
+function widthLaw(T, numax, x) {
+  const w = Math.max(0, Math.min(1, Math.log2(numax / 500) / 2)), t = (Math.max(5500, Math.min(6650, T)) - 5777) / 1000, l = Math.log(x);
+  return ((1 - w) * 1.5 + w * (3.2 - 2.9 * t)) * l + w * 1.1 * (1 - t) * (1 - 1 / (1 + ((2 * l) / 0.45) ** 2));
+}
+// The ring-down rates (s⁻¹) of a star's modes at x·700 Hz, ν_max at 700 Hz and Γ(ν_max) = G, in the engine's sound
+function ringDown(T, numax, xs, G, k = 1) {
+  const key = 72, K = 700 / (numax * 1e-6), p = P({ spin: 0, flare: 0, slope: k });
+  const data = custom(key, p, xs.map((x) => ({ f: 700 * x, gamma: G, p: 1 / xs.length })), { numax, T, K });
+  const y = run(p, [[0, 'on', key, 1, data], [2, 'off', key]], 2.7);
+  return xs.map((x) => { const env = envelope(y, 700 * x, 0.012, Math.round(2.06 * FS), Math.round(2.5 * FS)), t = env.map((_, i) => (i * 48) / FS); return -slope(t, env.map((v) => Math.log(v))); });
+}
+test('linewidths grow with frequency: a mode at ν rings down as e^(−πΓ(ν)t), ln Γ(ν)/Γ(ν_max) = slope·[α ln x + δ(1 − 1/(1 + (2 ln x/0.45)²))], x = ν/ν_max (within 2 %), for a dwarf, a subgiant and a red giant; slope 0: one width', () => {
+  for (const [T, numax] of [[5777, 3090], [5200, 1000], [4800, 200]]) for (const k of [0, 1, 2]) {
+    const xs = [0.72, 1, 1.35], G = k === 2 ? 0.1 : 0.3, eta = ringDown(T, numax, xs, G, k);
+    xs.forEach((x, i) => { const want = Math.PI * G * Math.exp(k * widthLaw(T, numax, x)); assert.ok(Math.abs(eta[i] / want - 1) < 0.02, `${T} K, slope ${k}, x = ${x}: η ${eta[i].toFixed(3)} vs ${want.toFixed(3)}`); });
   }
-  const sun = keyStar(91, P()), giant = keyStar(38, P());
-  assert.ok(Math.abs(sun.sz.numax - 3090) < 400 && Math.abs(-3.710 + 1.073e-3 * sun.star.T + 1.883e-4 * sun.sz.numax - 3.07) < 0.3, `the Sun: α ${(-3.710 + 1.073e-3 * sun.star.T + 1.883e-4 * sun.sz.numax).toFixed(2)}`);
-  const ag = -3.710 + 1.073e-3 * giant.star.T + 1.883e-4 * giant.sz.numax;
-  assert.ok(ag > 1 && ag < 2, `a red giant: α ${ag.toFixed(2)}`);
+});
+// Lund et al. (2017), ApJ 835, 172, Tables 1 and 3: T_eff (K), ν_max (μHz), α, ΔΓ_dip, W_dip, ν_dip (μHz; without the
+// last three, a power law fitted best): the brightest stars from 5488 to 6614 K
+const LUND = {
+  '16 Cyg A': [5825, 2188, 3.33, 0.18, 3187, 2181], '16 Cyg B': [5750, 2561, 4.10, 0.15, 3716, 2579], 'KIC 8006161': [5488, 3575, 4.75, 0.19, 5581, 3507],
+  'KIC 6106415': [6037, 2249, 3.49, 0.29, 3242, 2274], 'KIC 6116048': [6033, 2127, 3.26, 0.28, 3102, 2098], 'KIC 12258514': [5964, 1513, 2.92, 0.42, 1939, 1510],
+  'KIC 8228742': [6122, 1190, 2.39, 0.48, 1640, 1189], 'KIC 6225718': [6313, 2364, 2.32, 0.43, 3076, 2316], 'KIC 10454113': [6177, 2357, 1.60], 'KIC 2837475': [6614, 1558, 0.91],
+};
+test('the linewidths against Kepler\'s: rung down in the engine, the modes at 0.8, 1.2 and 1.3 ν_max of ten stars of Lund et al. (2017), 5488–6614 K, are as much wider or narrower than at ν_max as their fits have them, within a factor of 1.6 rms (a power law without the plateau misses by 2)', () => {
+  const xs = [0.8, 1, 1.2, 1.3], off = xs.map(() => []);
+  for (const [T, numax, a, d, W, dip] of Object.values(LUND)) {
+    const fit = (x) => a * Math.log(x) + (d ? Math.log(d) / (1 + ((2 * Math.log((x * numax) / dip)) / Math.log(W / numax)) ** 2) : 0);
+    const eta = ringDown(T, numax, xs, 0.3);
+    xs.forEach((x, i) => off[i].push(Math.log(eta[i] / eta[1]) - (fit(x) - fit(1))));
+  }
+  const all = [...off[0], ...off[2], ...off[3]], rms = Math.exp(Math.sqrt(all.reduce((q, v) => q + v * v, 0) / all.length)), mean = (v) => Math.exp(v.reduce((a, b) => a + b) / v.length);
+  console.log(`         rms factor ${rms.toFixed(2)}; on average × ${mean(off[0]).toFixed(2)} at 0.8, × ${mean(off[2]).toFixed(2)} at 1.2 and × ${mean(off[3]).toFixed(2)} at 1.3 ν_max`);
+  assert.ok(rms < 1.6, `rms factor ${rms.toFixed(2)}`);
 });
 test('the engine plays the model\'s modes: a Sun-like star rendered 24 s (narrow lines) has the model\'s modes as its strongest peaks, each within 0.05 Hz of the model, and its l = 0 ridge on the model\'s radial frequencies', () => {
   const p = P({ spin: 0, damping: 0.25 }), key = 88, d = keyStar(key, p);
@@ -321,10 +362,11 @@ test('the engine plays the model\'s modes: a Sun-like star rendered 24 s (narrow
     assert.ok(Math.max(S[i - 1], S[i], S[i + 1]) > 10 * bg, `radial mode at ${(m.nu * d.K * 1e-6).toFixed(1)} Hz`);
   }
 });
-test('every key sounds at its pitch: the log-power centroid of the engine\'s own output (40 s, linewidths × 10 so the modes average out) within 10 ¢ of the note on A0, C2, C3, C4, C5, C6, C7 and C8', () => {
+test('every key sounds at its pitch: the log-power centroid of the engine\'s own output (40 s, and 160 s of the giants, linewidths × 10, so the modes average out) within 10 ¢ of the note on A0, C2, C3, C4, C5, C6, C7 and C8', () => {
   const p = P({ damping: 10 }), res = [];
+  // (over 40 s the breathing moves A0's centroid by 9 ¢ rms, C2's by 5, C4's by 3)
   for (const key of [21, 36, 48, 60, 72, 84, 96, 108]) {
-    const x = run(p, [[0, 'on', key, 1]], 40), { S, df } = psd(x, FS, x.length, 1 << 16), f = keyFreq(key);
+    const x = run(p, [[0, 'on', key, 1]], key <= 48 ? 160 : 40), { S, df } = psd(x, FS, x.length, 1 << 16), f = keyFreq(key);
     let w = 0, s = 0;
     for (let i = Math.floor((0.55 * f) / df); i < (1.6 * f) / df; i++) { w += S[i]; s += S[i] * Math.log(i * df); }
     const c = cents(Math.exp(s / w), f); res.push(c.toFixed(1));
@@ -343,6 +385,41 @@ test('the flare kick: with the convection off, a struck Sun-like star rings, and
   assert.ok(peakAbs(x) > 0.02, 'it rings');
   const quiet = run(P({ driving: 0, flare: 0 }), [[0, 'on', key, 1]], 0.3);
   assert.ok(peakAbs(quiet) === 0, 'nothing drives it');
+});
+test('a struck star that turns carries its struck spot round: the l = 1, 2 and 3 ringing of one flare is √(2l + 1)·V_l·P_l(cos γ(t)) sin ωt within 4 % of its peak, γ the angle between the spot and the line of sight, cos γ = cos i cos θ₀ + sin i sin θ₀ cos(φ₀ + Ωt) (the addition theorem; θ₀ and φ₀, the flare\'s random place, are fitted), seen at 60° and 90°', () => {
+  const key = 64, spin = 20, f0 = 1000, Om = 2 * Math.PI * spin * SUN.rot * K0 * 1e-6, V2 = [1, 1.5, 0.6, 0.05];
+  const P_l = [, (c) => c, (c) => 1.5 * c * c - 0.5, (c) => 2.5 * c ** 3 - 1.5 * c];
+  for (const [l, incl] of [[1, 90], [1, 60], [2, 60], [2, 90], [3, 60]]) {
+    const p = P({ spin, incl, driving: 0, flare: 1 }), i = (incl * Math.PI) / 180;
+    const data = custom(key, p, Array.from({ length: 2 * l + 1 }, (_, j) => ({ f: f0, l, m: j - l, gamma: 1e-4, p: 1 })));
+    const x = run(p, [[0, 'on', key, 1, data]], 0.5), A = OUT * voicing(key) * (panOf(key)[0] + panOf(key)[1]) * Math.sqrt((2 * l + 1) * V2[l]);
+    // the envelope with its sign: x against sin ωt, through a Gaussian window of 2 ms
+    const s = 0.002 * FS, h = Math.ceil(4 * s), t = [], a = [];
+    for (let n = h; n + h < x.length; n += 480) { let q = 0, w = 0; for (let j = -h; j <= h; j++) { const g = Math.exp(-0.5 * (j / s) ** 2); q += g * x[n + j] * Math.sin((2 * Math.PI * f0 * (n + j + 1)) / FS); w += g; } t.push((n + 1) / FS); a.push((2 * q) / w / A); }
+    const miss = (th, ph) => { let m = 0; for (let k = 0; k < t.length; k++) m = Math.max(m, Math.abs(a[k] - P_l[l](Math.cos(i) * Math.cos(th) + Math.sin(i) * Math.sin(th) * Math.cos(ph + Om * t[k])))); return m; };
+    let best = [Infinity];
+    for (let th = 0; th <= Math.PI; th += 0.05) for (let ph = 0; ph < 2 * Math.PI; ph += 0.05) { const m = miss(th, ph); if (m < best[0]) best = [m, th, ph]; }
+    for (let step = 0.025; step > 1e-4; step /= 2) for (let k = 0; k < 4; k++) for (const [u, v] of [[step, 0], [-step, 0], [0, step], [0, -step]]) { const m = miss(best[1] + u, best[2] + v); if (m < best[0]) best = [m, best[1] + u, best[2] + v]; }
+    assert.ok(best[0] < 0.04, `l = ${l} at ${incl}°: ${best[0].toFixed(3)} from P_l(cos γ), θ₀ ${best[1].toFixed(2)}, φ₀ ${best[2].toFixed(2)}`);
+  }
+});
+test('a key finds its star ringing: with no flare the red giants, subgiants and dwarfs are at their steady power (OUT²·½, ± 2 dB over 13 keys) from the first tenth of a second, and start from zero (the first sample no more than a sine\'s at the note), no more sharply than a key at the default flare; struck at × 1 they start from silence, as loud as with the convection off (within 1 dB over the first 20 ms)', () => {
+  const kink = (x) => { let m = 0, a = 0, b = 0; for (let i = 0; i < 0.05 * FS; i++) { m = Math.max(m, Math.abs(x[i] - 2 * a + b)); b = a; a = x[i]; } return m; }, res = [];
+  for (const mid of [36, 60, 84]) {
+    let w = 0, start = 0, flared = 0, struck = 0, alone = 0;
+    for (let key = mid - 6; key <= mid + 6; key++) {
+      const x = run(P({ flare: 0 }), [[0, 'on', key, 1]], 0.6), [gl, gr] = panOf(key);
+      w += msOf(x, 0, 0.1 * FS) / (0.5 * (OUT * voicing(key) * (gl + gr)) ** 2) / 13;
+      start += kink(x); flared += kink(run(P(), [[0, 'on', key, 1]], 0.05));
+      struck += msOf(run(P({ flare: 1 }), [[0, 'on', key, 1]], 0.02)); alone += msOf(run(P({ flare: 1, driving: 0 }), [[0, 'on', key, 1]], 0.02));
+      assert.ok(Math.abs(x[0]) < ((2 * Math.PI * keyFreq(key)) / FS) * peakAbs(x), `key ${key} starts at ${x[0]}`);
+    }
+    res.push((10 * Math.log10(w)).toFixed(1));
+    assert.ok(Math.abs(10 * Math.log10(w)) < 2, `around ${mid}: ${res.at(-1)} dB from its steady power`);
+    assert.ok(start < 1.2 * flared, `around ${mid}: ${(start / flared).toFixed(2)} × as sharp as at the default flare`);
+    assert.ok(Math.abs(10 * Math.log10(struck / alone)) < 1, `struck around ${mid}: ${(10 * Math.log10(struck / alone)).toFixed(2)} dB`);
+  }
+  console.log(`         ${res.join(', ')} dB from steady about C2, C4 and C6`);
 });
 test('rotation and inclination in the output: a dipole p multiplet splits into lines m·Ω/2π·K apart (within 0.5 %), a g-dominated one by ζ·½·Ω_core + (1 − ζ)Ω_env; pole-on its m = ±1 lines vanish (below −30 dB), equator-on its m = 0 line does', () => {
   const key = 64, spin = 20, ratio = 10, K = K0, om = spin * SUN.rot * K * 1e-6, f0 = 400;
@@ -434,9 +511,12 @@ test('Quality: Medium and Low play fewer stars at once (11 and 8 of 14) and only
   console.log(`         ${res.join('; ')}`);
 });
 test('the page builds the stars and sends them with the note: the engine plays the page\'s data exactly as its own; data for another star is ignored', () => {
-  const p = P(), data = keyStar(45, p);
-  const own = run(p, [[0, 'on', 45, 0.7]], 0.2), sent = run(p, [[0, 'on', 45, 0.7, data]], 0.2);
-  for (let i = 0; i < own.length; i++) assert.equal(own[i], sent[i]);
+  const p = P();
+  for (const key of [45, 88]) { // (0.6 s: the linewidths show, which need the star's ν_max and T_eff)
+    const own = run(p, [[0, 'on', key, 0.7]], 0.6), sent = run(p, [[0, 'on', key, 0.7, starNote(keyStar(key, p))]], 0.6);
+    for (let i = 0; i < own.length; i++) assert.equal(own[i], sent[i]);
+  }
+  const own = run(p, [[0, 'on', 45, 0.7]], 0.2);
   const stale = keyStar(45, P({ mass: 1.4 })), other = run(p, [[0, 'on', 45, 0.7, stale]], 0.2);
   for (let i = 0; i < own.length; i++) assert.equal(own[i], other[i]);
 });
@@ -470,11 +550,11 @@ test('stability: seeded random combinations of parameter extremes at 44.1 and 48
     assert.ok(peakAbs(x) < 10, `trial ${trial}: peak ${peakAbs(x).toFixed(2)}`);
   }
 });
-test('knobs glide: rotation, inclination and driving moved mid-note do not click; after the damping moves, the sound is as smooth as it is at the new setting from the start', () => {
+test('knobs glide: rotation, inclination and driving moved mid-note do not click; after the driving or the damping moves, the sound is as smooth as it is at the new setting from the start', () => {
   const second = (x, a, b) => { let m = 0; for (let i = Math.max(2, a); i < b; i++) m = Math.max(m, Math.abs(x[i] - 2 * x[i - 1] + x[i - 2])); return m; };
   for (const [id, to] of [['spin', 30], ['incl', 0], ['driving', 2], ['damping', 10]]) {
     const p = P({ flare: 0 }), x = run(p, [[0, 'on', 76, 0.7], [0.5, 'params', { ...p, [id]: to }]], 0.75);
-    const ref = id === 'damping' ? second(run(P({ flare: 0, damping: 10 }), [[0, 'on', 76, 0.7]], 0.75), 0.5 * FS, 0.75 * FS) : second(x, 0.25 * FS, 0.5 * FS);
+    const ref = id === 'damping' || id === 'driving' ? second(run({ ...p, [id]: to }, [[0, 'on', 76, 0.7]], 0.75), 0.5 * FS, 0.75 * FS) : second(x, 0.25 * FS, 0.5 * FS);
     const after = second(x, 0.5 * FS, 0.75 * FS);
     assert.ok(after < 2 * ref + 1e-6, `${id}: second difference ${after.toExponential(2)} after, ${ref.toExponential(2)} for reference`);
   }

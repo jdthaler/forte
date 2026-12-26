@@ -36,7 +36,13 @@ static double deltaNu(double M, double R) { return SUN.dnu * std::sqrt(M / (R * 
 static double nuMax(double M, double R, double T) { return (SUN.numax * M) / (R * R) / std::sqrt(T / SUN.teff); }
 static double envWidth(double numax) { return 0.66 * fd::pow(numax, 0.88); }
 static double linewidth(double T) { return 0.05 + 0.95 * fd::pow(jsMin(T, 6600) / SUN.teff, 13); }
-double linewidthSlope(double T, double numax) { return jsMax(0, jsMin(5, -3.710 + 1.073e-3 * T + 1.883e-4 * numax)); }
+// how far a star has gone over from the red giants' law (below 500 μHz) to the dwarfs' (from 2000),
+// and where its T_eff sits in the dwarfs'
+static double dwarfish(double numax) { return clamp(fd::log2(numax / 500) / 2, 0, 1); }
+static double lundT(double T) { return (clamp(T, 5500, 6650) - SUN.teff) / 1000; }
+double linewidthSlope(double T, double numax) { const double w = dwarfish(numax); return (1 - w) * 1.5 + w * (3.2 - 2.9 * lundT(T)); }
+double linewidthDip(double T, double numax) { return dwarfish(numax) * 1.1 * (1 - lundT(T)); }
+double dipShape(double lnx) { const double y = 2 * lnx / 0.45; return 1 - 1 / (1 + y * y); }
 
 // ---- the zero-age main sequence: Tout, Pols, Eggleton & Han (1996) --------------------------------
 StarState zams(double M) {
@@ -83,8 +89,12 @@ StarState starAt(double s, double M) {
 // ---- the oscillation pattern --------------------------------------------------------------------------
 static double epsilonOf(double dnu) { return 1.457 + 0.2273 * fd::log10(dnu / SUN.dnu); }
 static double d02Of(double dnu) { return 0.12 - 0.056 * clamp(fd::log(dnu / 15) / fd::log(100.0 / 15), 0, 1); }
-static double alphaOf(double dnu) { return 0.015 * fd::pow(dnu, -0.32); }
-static double dPiOf(double dnu) { return dnu <= 20 ? 60 * fd::pow(dnu / 4, 0.22) : 60 * fd::pow(5, 0.22) * fd::pow(dnu / 20, 1.3); }
+static double d01Of(double dnu, double d02) { // the giants' (Corsaro et al. 2012) up to 20 μHz, a third of δν₀₂ from 50
+  const double w = clamp(fd::log(dnu / 20) / fd::log(50.0 / 20), 0, 1);
+  return (1 - w) * (-0.021 - 0.063 / dnu) + (w * d02) / 3;
+}
+static double alphaOf(double dnu, double numax) { return jsMin(0.015 * fd::pow(dnu, -0.32), 1.14 * fd::pow(numax / dnu, -2)); }
+static double dPiOf(double dnu) { return dnu <= 20 ? 60 * fd::pow(dnu / 4, 0.22) : 60 * fd::pow(5, 0.22) * fd::pow(dnu / 20, 0.8); }
 static double qOf(double dnu) { return 0.10 + 0.15 * smooth(fd::log(dnu / 8) / fd::log(30.0 / 8)); }
 
 Seismic seismic(const StarState &st) {
@@ -92,7 +102,7 @@ Seismic seismic(const StarState &st) {
   const double sT = fd::log(fT(st.track));
   const double evolved = st.s > sT ? smooth((st.s - sT) / 0.25) : 0;
   Seismic sz;
-  sz.dnu = dnu; sz.numax = numax; sz.eps = epsilonOf(dnu); sz.d02 = d02Of(dnu); sz.alpha = alphaOf(dnu); sz.fwhm = envWidth(numax);
+  sz.dnu = dnu; sz.numax = numax; sz.eps = epsilonOf(dnu); sz.d02 = d02Of(dnu); sz.d01 = d01Of(dnu, sz.d02); sz.alpha = alphaOf(dnu, numax); sz.fwhm = envWidth(numax);
   sz.gamma = linewidth(st.T); sz.dPi = dPiOf(dnu); sz.q = qOf(dnu) * evolved;
   return sz;
 }
@@ -104,7 +114,8 @@ static std::vector<PMode> pModes(const Seismic &sz, double span) {
   const int n0 = (int)jsMax(1, std::floor((sz.numax - span * sig) / sz.dnu - sz.eps - 2)), n1 = (int)std::ceil((sz.numax + span * sig) / sz.dnu - sz.eps + 1);
   for (int n = n0; n <= n1; n++) {
     for (int l = 0; l <= 3; l++) {
-      const double nu = sz.dnu * (n + l / 2.0 + sz.eps - l * (l + 1) * D + (sz.alpha / 2) * fd::pow(n - nmax, 2));
+      const double small = l == 1 ? sz.d01 : l * (l + 1) * D;
+      const double nu = sz.dnu * (n + l / 2.0 + sz.eps - small + (sz.alpha / 2) * fd::pow(n - nmax, 2));
       if (std::fabs(nu - sz.numax) <= span * sig) out.push_back({n, l, nu});
     }
   }

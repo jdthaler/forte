@@ -2649,7 +2649,7 @@ inline const Case kC1316[] = {{-100, "−100.00 ¢"}, {-66.67, "−66.67 ¢"}, {
 inline const forte::FormatSegment kF1317[] = {{kNoLimit, "", " M☉", 1, 0, 2, false, false, false, false}};
 inline const Case kC1317[] = {{0.9, "0.90 M☉"}, {1.05, "1.05 M☉"}, {1.2000000000000002, "1.20 M☉"}, {1.35, "1.35 M☉"}, {1.5, "1.50 M☉"}, {1.6500000000000001, "1.65 M☉"}, {1.8, "1.80 M☉"}, {1, "1.00 M☉"}};
 inline const forte::FormatSegment kF1318[] = {{kNoLimit, "", "", 1, 0, 0, false, false, false, true}};
-inline const Case kC1318[] = {{350000, "350000"}, {416923.81554232666, "416924"}, {496644.19418963435, "496644"}, {591607.9783099616, "591608"}, {704729.8732064891, "704730"}, {839481.9076111702, "839482"}, {1000000, "1000000"}, {510800, "510800"}};
+inline const Case kC1318[] = {{350000, "350000"}, {416923.81554232666, "416924"}, {496644.19418963435, "496644"}, {591607.9783099616, "591608"}, {704729.8732064891, "704730"}, {839481.9076111702, "839482"}, {1000000, "1000000"}, {510700, "510700"}};
 inline const forte::FormatSegment kF1319[] = {{kNoLimit, "", "", 1, 0, 1, false, false, false, true}};
 inline const Case kC1319[] = {{0, "0.0"}, {5, "5.0"}, {10, "10.0"}, {15, "15.0"}, {20, "20.0"}, {25, "25.0"}, {30, "30.0"}, {1, "1.0"}};
 inline const forte::FormatSegment kF1320[] = {{kNoLimit, "× ", "", 1, 0, 1, false, false, false, false}};
@@ -4974,7 +4974,7 @@ inline const Vector kAll[] = {
   {"springs.cents10", {"cents10", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF1315, 1}, kC1315, 7},
   {"springs.cents11", {"cents11", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF1316, 1}, kC1316, 7},
   {"stars.mass", {"mass", "", "", forte::ParamKind::continuous, 0.9, 1.8, 1, 0.05, false, false, nullptr, 0, kF1317, 1}, kC1317, 8},
-  {"stars.speedup", {"speedup", "", "", forte::ParamKind::continuous, 350000, 1000000, 510800, 0, true, false, nullptr, 0, kF1318, 1}, kC1318, 8},
+  {"stars.speedup", {"speedup", "", "", forte::ParamKind::continuous, 350000, 1000000, 510700, 0, true, false, nullptr, 0, kF1318, 1}, kC1318, 8},
   {"stars.spin", {"spin", "", "", forte::ParamKind::continuous, 0, 30, 1, 0.1, false, false, nullptr, 0, kF1319, 1}, kC1319, 8},
   {"stars.coreRatio", {"coreRatio", "", "", forte::ParamKind::continuous, 1, 30, 5, 0.5, false, false, nullptr, 0, kF1320, 1}, kC1320, 8},
   {"stars.incl", {"incl", "", "", forte::ParamKind::continuous, 0, 90, 60, 1, false, false, nullptr, 0, kF1321, 3}, kC1321, 7},
