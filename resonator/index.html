@@ -58,7 +58,7 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="Strings">
-          <div class="card-head"><h2>The strings of <b id="focus-name">C4</b> under the coil</h2><span class="muted" id="string-read"></span></div>
+          <div class="card-head"><h2>The strings of <b id="focus-name">C4</b> under the coil</h2><span class="plain-line">a magnet keeps it singing</span><span class="muted" id="string-read"></span></div>
           <canvas id="string"></canvas>
           <div class="caption">The key’s first string, its motion in slow motion and hugely exaggerated, from the engine’s partials. The coil over it lights up with its current; the hammer strikes at the left, an eighth of the way along; the bridge is at the right. A partial whose node sits under the coil cannot be driven. Drag the coil’s ring along the string to drive it elsewhere.</div>
           <div class="details">
@@ -67,8 +67,10 @@
           </div>
         </div>
         <div class="card" data-perform data-view="Swell">
-          <div class="card-head"><h2>Swell and lock</h2><span class="muted" id="swell-read"></span></div>
+          <div class="card-head"><h2>Swell and lock</h2><span class="plain-line">the sound grows out of nothing</span><span class="muted" id="swell-read"></span></div>
           <canvas id="swell"></canvas>
+          <div class="legend"><span><i style="background:var(--accent-2)"></i>swing under the coil</span><span><i style="background:var(--accent)"></i>the coil’s current, peak</span><span><i style="background:#7ddc9a"></i>the loop’s pull, ±50 ¢ from edge to edge</span></div>
+          <div class="legend plain"><span><i style="background:var(--accent-2)"></i>how much the string swings</span><span><i style="background:var(--accent)"></i>the magnet’s push</span><span><i style="background:#7ddc9a"></i>how far off pitch</span></div>
           <div class="caption">The last eight seconds of the focused note: the coil current’s peak (gold), the string’s swing under the coil (blue, in dB) and how far the phase-locked loop has pulled its oscillator from the partial it drives (green, in cents). A bass string swells for seconds; a treble string within a fraction of one.</div>
         </div>
       </div>
@@ -86,8 +88,9 @@
       </div>
       <div class="row">
         <div class="card" data-view="Coil">
-          <div class="card-head"><h2>What the coil can reach on <b id="focus-name-2">C4</b></h2></div>
+          <div class="card-head"><h2>What the coil can reach on <b id="focus-name-2">C4</b></h2><span class="plain-line">which of the string’s tones the magnet can move</span></div>
           <canvas id="coil"></canvas>
+          <div class="legend plain"><span><i style="background:var(--accent)"></i>the tone it drives</span><span><i style="background:var(--accent-2)"></i>the string’s other tones</span><span><i style="background:var(--text)"></i>outlined: what it sends</span></div>
           <div class="caption">For each partial: how strongly the coil pulls it (the string’s shape under the coil, averaged over its 21 mm), and what the drive asks for (outlined; the coil gives less of a strong, high one). The partial the loop drives is filled. A bar near zero is a partial with its node under the coil.</div>
         </div>
       </div>

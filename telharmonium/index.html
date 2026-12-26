@@ -58,7 +58,7 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="Pitch-shafts">
-          <div class="card-head"><h2>Pitch-shafts</h2><span class="muted" id="shafts-read"></span></div>
+          <div class="card-head"><h2>Pitch-shafts</h2><span class="plain-line">twelve turning shafts; lit: what you play</span><span class="muted" id="shafts-read"></span></div>
           <canvas id="shafts"></canvas>
           <div class="caption">The twelve steel shafts, one a pitch class, all geared to one motor. Each drum is an alternator: its teeth sweep past the pole pieces, so it makes its shaft’s turning rate times its teeth. A key lights its own alternator and the ones with 2, 3 … 8 times its teeth on the same shaft, its harmonics. Two keys an octave apart share drums. The motor’s speed, and so every pitch, sags under a big chord: by a fraction of a cent at first, by some 25 ¢ in the preset “A struggling motor”.</div>
           <div class="details">
@@ -67,15 +67,17 @@
           </div>
         </div>
         <div class="card" data-perform data-view="Harmonic buses">
-          <div class="card-head"><h2>Harmonic buses</h2><span class="muted">bars: a note’s share now · ticks: a note alone</span></div>
+          <div class="card-head"><h2>Harmonic buses</h2><span class="plain-line">each bar a tone; more keys, less for each</span><span class="muted">bars: a note’s share now · ticks: a note alone</span></div>
           <canvas id="buses"></canvas>
           <div class="caption">Every key’s n-th harmonic flows through bus n of its manual, one transformer coil behind its stop. The tick is what one note would put through it; the bar is the current that flows. Hold more keys and each one’s share falls (robbing): the softer the stop, the more. Tap a bus at the height you want to set its stop there, or its number to shut it.</div>
         </div>
       </div>
       <div class="row">
         <div class="card" data-view="Line and receiver">
-          <div class="card-head"><h2>Line and receiver</h2><span class="muted">response · lines: the note’s harmonics</span></div>
+          <div class="card-head"><h2>Line and receiver</h2><span class="plain-line">what a telephone line leaves of the music</span><span class="muted">response · lines: the note’s harmonics</span></div>
           <canvas id="response"></canvas>
+          <div class="legend"><span><i style="background:var(--accent-2)"></i>the line (dashed)</span><span><i style="background:var(--text)"></i>line, receiver, horn and voicing</span><span><i style="background:var(--accent)"></i>the note’s harmonics</span></div>
+          <div class="legend plain"><span><i style="background:var(--accent-2)"></i>through the wires</span><span><i style="background:var(--text)"></i>and out of the horn</span><span><i style="background:var(--accent)"></i>your note</span></div>
           <div class="caption">How each frequency reaches the listener: the telephone line (dashed; flat in the hall, and lower all along once it is too long for its transformer to make up the loss), then the receiver’s diaphragm and its horn (solid), with the alternators’ voicing set against the 1906 receiver. A city cable takes the highs away with distance; the diaphragm rings near its resonance; the horn’s resonances ripple the bass.</div>
         </div>
       </div>

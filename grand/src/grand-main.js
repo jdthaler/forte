@@ -7,6 +7,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, number, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './grand-instrument.js';
 import { wasmModel } from './grand-wasm.js';
@@ -115,6 +116,7 @@ function update() {
   const disp = ps.map((p, j) => amp[j]), force = ps.map((p, j) => Math.abs(p.b) * amp[j]);
   const micL = B ? ps.map((p, j) => force[j] * model.boardResponse(B, d.seg, p.f, 0)) : null;
   const dB = (arr) => { const m = Math.max(...arr, 1e-30); return arr.map((a) => 20 * Math.log10(Math.max(a, 1e-30) / m)); };
+  sim.ps = ps;
   sim.levels = { disp: dB(disp), force: dB(force), mic: micL ? dB(micL) : null };
   const heard = mic ? sim.levels.mic : sim.levels.force;
   spectrum.set(S.f0, ps.map((p, j) => ({ f: p.f, alpha: 0.12 + 0.8 * 10 ** (heard[j] / 40) })));
@@ -160,15 +162,15 @@ animate(() => {
   const t = Math.min(total, tw * speed), fi = Math.min(frames.length - 1, Math.floor((t * FS) / stride));
   const y = frames[fi], NX = y.length;
   const accent = css('--accent'), accent2 = css('--accent-2'), muted = css('--muted'), text = css('--text'), str = css('--string') || text;
-  ctx.font = '10px system-ui, sans-serif';
+  const quiet = { color: muted }, mid0 = { align: 'center', color: muted };
 
   // string, hammer, bridge
-  const x0 = 30, x1 = w - 46, hTop = h * 0.56, yc = hTop * 0.45, A = (hTop * 0.32) / maxY;
+  const x0 = 30, x1 = w - 46, hTop = h * (viewLevel() === 2 ? 0.46 : 0.56), yc = hTop * 0.45, A = (hTop * 0.32) / maxY;
   const X = (u) => x0 + u * (x1 - x0);
   motionHands.handle({ x: X(shell.P.strike), y: yc + hTop * 0.36, params: ['strike'], cursor: 'ew-resize', set: (x) => ({ strike: (x - x0) / (x1 - x0) }) }); // where the hammer strikes
   ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(x0, yc); ctx.lineTo(x1, yc); ctx.stroke();
   ctx.fillStyle = muted; ctx.fillRect(x0 - 8, yc - 14, 8, 28); // agraffe
-  ctx.fillText('agraffe', x0 - 10, yc + 26);
+  say(ctx, { advanced: 'agraffe' }, x0 - 10, yc + 27, quiet);
   const xh = X(d.beta), ww = Math.max(8, (d.wH / S.L) * (x1 - x0)), et = eta[fi];
   if (Number.isFinite(et)) {
     const top = Math.min(hTop - 4, yc - A * et); // up = the direction of the blow
@@ -185,13 +187,15 @@ animate(() => {
   ctx.fillStyle = accent; ctx.globalAlpha = 0.35 + 0.65 * Math.min(1, Math.abs(Fnow) / Fm);
   ctx.fillRect(x1 - 11, yc + 19, 22, 9); ctx.globalAlpha = 1;
   ctx.strokeStyle = accent; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x1 + 22, yc + 8); ctx.lineTo(x1 + 22, yc + 8 - (Fnow / Fm) * hTop * 0.3); ctx.stroke(); ctx.lineWidth = 1;
-  ctx.fillStyle = muted; ctx.textAlign = 'center'; ctx.fillText('bridge + piezo', x1, yc + 40);
-  ctx.fillText(`x = ${(100 * d.beta).toFixed(1)} % of L`, xh, Math.min(hTop - 2, yc + hTop * 0.5));
-  ctx.textAlign = 'left';
-  ctx.fillText(`t = ${((t - pre) * 1000).toFixed(2)} ms · string ×${(A * 1e-3).toFixed(0)} px/mm`, x0, 12);
+  say(ctx, { basic: 'pickup', advanced: 'bridge + piezo' }, x1, yc + 41, mid0);
+  say(ctx, { basic: 'hammer', advanced: `hammer at ${(100 * d.beta).toFixed(1)} % of L` }, xh, Math.min(hTop - 2, yc + hTop * 0.5), mid0);
+  say(ctx, { basic: 'string', advanced: `t = ${((t - pre) * 1000).toFixed(2)} ms` }, x0, 12, quiet);
+  scaleBar(ctx, 0.62 * w, hTop - 4, (100 * S.L) / (x1 - x0), 'cm', { want: 70 });
+  scaleBar(ctx, 0.55 * w, hTop - 2, 1000 / A, 'mm', { want: 0.25 * hTop, vertical: true });
 
   // force traces
-  const tx0 = x0, tx1 = w - 10, ty0 = hTop + 14, ty1 = h - 14, mid = (ty0 + ty1) / 2;
+  const adv = viewLevel() === 2, B = frame(ctx, w, h - hTop - 6, { top: hTop + 6, x: { lo: -1000 * pre, hi: 1000 * ((fB.length - 1) / FS - pre), name: 'time', unit: 'ms', words: ['the blow', 'later'] }, y: { lo: -Fm / 0.95, hi: Fm / 0.95, name: 'on the bridge', unit: 'N', words: [null, 'push'] }, y2: adv ? { lo: -Fc / 0.95, hi: Fc / 0.95, name: 'hammer’s', unit: 'N' } : null });
+  const { l: tx0, r: tx1, t: ty0, b: ty1 } = B.box, mid = (ty0 + ty1) / 2;
   const TX = (s) => tx0 + (s / (fB.length - 1)) * (tx1 - tx0);
   const sc = (ty1 - ty0) / 2;
   ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(tx0, mid); ctx.lineTo(tx1, mid); ctx.stroke();
@@ -204,29 +208,26 @@ animate(() => {
   trace(fC, Fc, accent2); ctx.lineWidth = 1.5; trace(fB, Fm, accent); ctx.lineWidth = 1;
   const cx = TX(Math.min(fB.length - 1, t * FS));
   ctx.strokeStyle = text; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(cx, ty0); ctx.lineTo(cx, ty1); ctx.stroke(); ctx.globalAlpha = 1;
-  ctx.fillStyle = accent; ctx.fillText(`bridge force (±${Fm.toFixed(1)} N)`, tx0, ty0 - 2);
-  ctx.fillStyle = accent2; ctx.fillText(`hammer contact force (peak ${Fc.toFixed(0)} N)`, tx0 + 150, ty0 - 2);
-  ctx.fillStyle = muted; ctx.textAlign = 'right'; ctx.fillText(`${(dur * 1000).toFixed(0)} ms`, tx1, ty1 + 11); ctx.textAlign = 'left';
+  B.read();
 }, motionCanvas);
 
 // ---- partial weighting -------------------------------------------------------
+const weightTools = viewTools(weightsCanvas, { by: { label: 'Partials by', options: { n: 'Number', hz: 'Frequency' } } });
 animate(() => {
   if (weightsCanvas.offsetParent === null) return; // card hidden
   const { ctx, w, h } = fit(weightsCanvas);
   ctx.clearRect(0, 0, w, h);
   if (!sim?.levels || w < 60 || h < 40) return;
   const { disp, force, mic } = sim.levels, nP = Math.min(disp.length, 36);
-  const padL = 30, padB = 16, padT = 6, top = 0, range = 60;
-  const Y = (v) => padT + ((h - padT - padB) * (top - Math.max(-range, v))) / range;
-  const bw = (w - padL - 6) / nP, series = mic ? [[disp, css('--string')], [force, css('--accent')], [mic, css('--accent-2')]] : [[disp, css('--string')], [force, css('--accent')]];
-  ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted'); ctx.strokeStyle = css('--grid'); ctx.textAlign = 'right';
-  for (let v = 0; v >= -range; v -= 20) { ctx.beginPath(); ctx.moveTo(padL, Y(v)); ctx.lineTo(w - 6, Y(v)); ctx.stroke(); ctx.fillText(`${v}`, padL - 4, Y(v) + 3); }
-  ctx.textAlign = 'center';
+  const hz = viewLevel() === 2 && weightTools.by === 'hz', every = nP > 20 ? 5 : 2, partialHz = (j) => sim.ps[j - 1].f;
+  const F = frame(ctx, w, h, { x: { lo: 0.5, hi: nP + 0.5, name: hz ? 'frequency of the partial' : 'partial', unit: hz ? 'Hz' : undefined, words: ['low tones', 'high tones'], ticks: [1, ...Array.from({ length: Math.floor(nP / every) }, (_, i) => every * (i + 1))], format: (j) => (hz ? (partialHz(j) >= 1000 ? `${(partialHz(j) / 1000).toFixed(1)}k` : partialHz(j).toFixed(0)) : `${j}`) }, y: { lo: -60, hi: 0, name: 'level', unit: 'dB', words: ['quiet', 'loud'] } });
+  const { l: padL, r: right, b: floor } = F.box, Y = (v) => F.Y(Math.max(-60, v));
+  const bw = (right - padL) / nP, series = mic ? [[disp, css('--string')], [force, css('--accent')], [mic, css('--accent-2')]] : [[disp, css('--string')], [force, css('--accent')]];
   for (let j = 0; j < nP; j++) {
     const xb = padL + j * bw, sw = (bw * 0.8) / series.length;
-    series.forEach(([arr, col], s) => { ctx.fillStyle = col; const yv = Y(arr[j]); ctx.fillRect(xb + bw * 0.1 + s * sw, yv, Math.max(1, sw - 0.5), h - padB - yv); });
-    if ((j + 1) % (nP > 20 ? 5 : 2) === 0 || j === 0) { ctx.fillStyle = css('--muted'); ctx.fillText(`${j + 1}`, xb + bw / 2, h - 4); }
+    series.forEach(([arr, col], s) => { ctx.fillStyle = col; const yv = Y(arr[j]); ctx.fillRect(xb + bw * 0.1 + s * sw, yv, Math.max(1, sw - 0.5), floor - yv); });
   }
+  F.read(({ x }) => { const j = Math.max(1, Math.min(nP, Math.round(x))); return `partial ${j} · ${partialHz(j).toFixed(1)} Hz · string ${number(disp[j - 1], 0)}, bridge ${number(force[j - 1], 0)}${mic ? `, microphone ${number(mic[j - 1], 0)}` : ''} dB`; });
 }, weightsCanvas);
 
 update();

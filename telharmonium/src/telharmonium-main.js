@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, say, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './telharmonium-instrument.js';
 import { wasmModel } from './telharmonium-wasm.js';
@@ -96,22 +97,21 @@ animate((t) => {
     const id = `${assignOf(key, P).shaft}:${x.teeth}`;
     use.set(id, (use.get(id) || 0) + (x.level > 0 ? 1 : 0.25));
   }
-  const padL = 30, padR = 8, rowH = h / 12;
-  const X = (T) => padL + ((w - padL - padR) * (Math.log2(T) - T_LO)) / (T_HI - T_LO);
+  const left = viewLevel() ? 20 : 0;
+  const F = frame(ctx, w - left, h, { left, x: { lo: 2 ** T_LO, hi: 2 ** T_HI, scale: 'log', name: 'teeth on the alternator', short: 'teeth', words: ['low tones', 'high tones'], ticks: [8, 32, 128, 512, 2048, 8192, 32768], format: String }, y: null, lines: false }), { X } = F;
+  const { l: padL, r: right, b: foot, t: headroom } = F.box, rowH = (foot - headroom) / 12;
   const ink = css('--text'), muted = css('--muted'), grid = css('--grid'), acc = css('--accent');
-  ctx.font = '10px system-ui, sans-serif'; ctx.textBaseline = 'middle';
   for (let pc = 0; pc < 12; pc++) {
-    const y = (pc + 0.5) * rowH, missing = eight && !model.built(pc);
-    ctx.fillStyle = missing ? muted : ink; ctx.textAlign = 'left';
-    ctx.fillText(NAMES[pc], 4, y);
+    const y = headroom + (pc + 0.5) * rowH, missing = eight && !model.built(pc);
+    say(ctx, { basic: NAMES[pc], advanced: NAMES[pc] }, 4, y + 3.5, { size: Math.min(11, rowH), color: missing ? muted : ink });
     ctx.strokeStyle = missing ? grid : muted; ctx.setLineDash(missing ? [3, 4] : []);
     ctx.lineWidth = Math.max(1, rowH * 0.12);
-    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(right, y); ctx.stroke();
     ctx.setLineDash([]); ctx.lineWidth = 1;
   }
-  const drumW = Math.max(4, Math.min(14, (w - padL - padR) / 60)), drumH = Math.max(3, rowH * 0.72);
+  const drumW = Math.max(4, Math.min(14, (right - padL) / 60)), drumH = Math.max(3, rowH * 0.72);
   for (const [id, n] of use) {
-    const [shaft, teeth] = id.split(':').map(Number), x = X(teeth), y = (shaft + 0.5) * rowH;
+    const [shaft, teeth] = id.split(':').map(Number), x = X(teeth), y = headroom + (shaft + 0.5) * rowH;
     ctx.globalAlpha = Math.min(1, 0.35 + 0.3 * n);
     ctx.fillStyle = acc; ctx.fillRect(x - drumW / 2, y - drumH / 2, drumW, drumH);
     // the teeth sweeping past: stripes moving at the drum's rate, slowed
@@ -123,6 +123,7 @@ animate((t) => {
     }
     ctx.globalAlpha = 1;
   }
+  F.read(({ x }) => `${Math.round(x)} teeth`);
   const c = state?.cents ?? 0;
   $('#shafts-read').textContent = `motor ${c >= 0 ? '+' : ''}${c.toFixed(1)} ¢ · ${relays.size} key${relays.size === 1 ? '' : 's'} down`;
 }, $('#shafts'));
@@ -130,6 +131,7 @@ animate((t) => {
 // The buses: each manual's eight, the current one note gets now (the robbing law, with the notes on
 // it), over the tick of what a single note gets at that stop.
 const busHands = handles(shell, $('#buses')), NOTCHES = [1, 2, 3, 4, 5, 6, 7, 8]; // a stop's notches, 0 its off
+const busTools = viewTools($('#buses'), { level: { label: 'Level', options: { db: 'dB', linear: 'Linear' } } });
 animate(() => {
   const cv = $('#buses');
   if (!visible(cv)) return;
@@ -138,32 +140,29 @@ animate(() => {
   busHands.begin(ctx);
   const P = shell.P, N = [new Array(HARMONICS).fill(0), new Array(HARMONICS).fill(0)];
   for (const key of relays.keys()) { const k = harmonicsOf(key, P); for (const x of k.harmonics) if (x.exists) N[k.manual][x.h - 1]++; }
-  const padT = 26, padB = 16, top = 0, range = 36, gap = 10;
-  const Y = (d) => padT + ((h - padT - padB) * (top - Math.max(top - range, d))) / range;
-  const colW = (w - gap - 30) / (2 * HARMONICS);
-  ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = css('--muted'); ctx.strokeStyle = css('--grid');
-  for (let d = top; d >= top - range; d -= 12) { ctx.beginPath(); ctx.moveTo(26, Y(d)); ctx.lineTo(w, Y(d)); ctx.stroke(); ctx.fillText(`${d}`, 22, Y(d) + 3); }
+  const range = 36, linear = viewLevel() === 2 && busTools.level === 'linear', head = 14, half = Math.round((w + (viewLevel() ? 16 : 0)) / 2);
   for (let m = 0; m < 2; m++) {
-    const x0 = 30 + m * (HARMONICS * colW + gap);
-    ctx.textAlign = 'left'; ctx.fillStyle = css('--muted');
-    ctx.fillText(m ? 'II · melody' : 'I · accompaniment', x0, 9);
+    const F = frame(ctx, m ? w - half : half, h - head, { left: m ? half : 0, top: head, lines: !m,
+      x: { lo: 0.5, hi: HARMONICS + 0.5, name: 'harmonic', words: ['low', 'high tones'], ticks: Array.from({ length: HARMONICS }, (_, i) => i + 1), format: String },
+      y: m ? null : linear ? { lo: 0, hi: 1.05, name: 'current, of a full stop', short: 'current' } : { lo: -range, hi: 0, name: 'current, of a full stop', short: 'current', unit: 'dB', words: ['soft', 'loud'] } });
+    const { l: x0, r: x1, t: padT, b: foot } = F.box, colW = (x1 - x0) / HARMONICS, Y = (g) => (linear ? foot - ((foot - padT) * g) / 1.05 : padT + ((foot - padT) * -Math.max(-range, dB(g))) / range);
+    say(ctx, { basic: m ? 'the melody’s keys' : 'the accompaniment’s keys', advanced: m ? 'II · melody' : 'I · accompaniment' }, x0, 13, { color: css('--muted') });
     for (let i = 0; i < HARMONICS; i++) {
       const level = model.stopLevel(P[`${m ? 'm' : 'a'}${i + 1}`]), n = N[m][i];
       const x = x0 + i * colW + colW * 0.15, bw = colW * 0.7;
       if (level > 0) {
         const g = n ? model.busGain(n, level, P.robbing) : level;
         ctx.fillStyle = m ? css('--accent-2') : css('--accent'); ctx.globalAlpha = n ? 0.9 : 0.25;
-        ctx.fillRect(x, Y(dB(g)), bw, h - padB - Y(dB(g)));
+        ctx.fillRect(x, Y(g), bw, foot - Y(g));
         ctx.globalAlpha = 1; ctx.strokeStyle = css('--text'); ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(x - 2, Y(dB(level))); ctx.lineTo(x + bw + 2, Y(dB(level))); ctx.stroke(); ctx.lineWidth = 1;
-        if (n > 1) { ctx.fillStyle = css('--text'); ctx.textAlign = 'center'; ctx.fillText(`×${n}`, x + bw / 2, Math.min(Y(dB(g)), Y(dB(level))) - 4); }
+        ctx.beginPath(); ctx.moveTo(x - 2, Y(level)); ctx.lineTo(x + bw + 2, Y(level)); ctx.stroke(); ctx.lineWidth = 1;
+        if (n > 1) say(ctx, { advanced: `×${n}` }, x + bw / 2, Math.min(Y(g), Y(level)) - 4, { align: 'center' });
       }
       // the stop: tapped, its tick goes to the notch nearest that height (0 at the foot)
       const id = `${m ? 'm' : 'a'}${i + 1}`;
-      busHands.choice({ box: [x0 + i * colW, padT - 8, x0 + (i + 1) * colW, h], params: [id], name: 'a stop, at the height you want it', set: (_, y) => ({ [id]: y > h - padB ? 0 : NOTCHES.reduce((a, b) => (Math.abs(Y(dB(model.stopLevel(b))) - y) < Math.abs(Y(dB(model.stopLevel(a))) - y) ? b : a)) }) });
-      ctx.fillStyle = level > 0 ? css('--text') : css('--muted'); ctx.textAlign = 'center';
-      ctx.fillText(`${i + 1}`, x + bw / 2, h - 4);
+      busHands.choice({ box: [x0 + i * colW, padT - 8, x0 + (i + 1) * colW, h], params: [id], name: 'a stop, at the height you want it', set: (_, y) => ({ [id]: y > foot ? 0 : NOTCHES.reduce((a, b) => (Math.abs(Y(model.stopLevel(b)) - y) < Math.abs(Y(model.stopLevel(a)) - y) ? b : a)) }) });
     }
+    F.read(({ x }) => `harmonic ${Math.max(1, Math.min(HARMONICS, Math.round(x)))}`);
   }
 }, $('#buses'));
 
@@ -175,25 +174,22 @@ function tapOf(P) {
   if (id !== tapFor) { tapFor = id; tapNow = model.lineTap(P.cable, P.distance); }
   return tapNow;
 }
+const respTools = viewTools($('#response'), { range: { label: 'Range', options: { d60: '60 dB', d100: '100 dB' } } });
 animate(() => {
   const cv = $('#response');
   if (!visible(cv)) return;
   const { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
-  const P = shell.P, padL = 30, padR = 8, padT = 8, padB = 18, top = 10, range = 60;
-  const X = (x) => padL + ((w - padL - padR) * Math.log(x / F_LO)) / Math.log(F_HI / F_LO);
-  const Y = (d) => padT + ((h - padT - padB) * (top - d)) / range;
-  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
-  for (const x of [50, 100, 200, 500, 1000, 2000, 5000, 10000]) { ctx.beginPath(); ctx.moveTo(X(x), padT); ctx.lineTo(X(x), h - padB); ctx.stroke(); ctx.fillText(x >= 1000 ? `${x / 1000}k` : `${x}`, X(x), h - 5); }
-  ctx.textAlign = 'right';
-  for (let d = top; d >= top - range; d -= 10) { ctx.beginPath(); ctx.moveTo(padL, Y(d)); ctx.lineTo(w - padR, Y(d)); ctx.stroke(); ctx.fillText(`${d}`, padL - 4, Y(d) + 3); }
+  const P = shell.P, top = 10, range = viewLevel() === 2 ? +respTools.range.slice(1) : 60;
+  const F = frame(ctx, w, h, { x: { lo: F_LO, hi: F_HI, scale: 'log', name: 'frequency', unit: 'Hz', words: ['low notes', 'high notes'] }, y: { lo: top - range, hi: top, name: 'response', unit: 'dB', words: ['lost', 'gets through'] } });
+  const { X, Y, box: { t: padT, b: floor } } = F;
   const tap = tapOf(P);
   const line = (f) => (P.distance > 0 ? model.lineExact(f, P.cable, P.distance).abs / tap : 1);
   const ref = model.receiver(1000, 'telephone').abs * model.horn(1000, 1.8).abs;
   const air = (f) => (model.receiver(f, P.receiver, P.horn > 0).abs * model.horn(f, P.horn).abs * model.voicing(f, P.voicing)) / ref;
   const curve = (fn, dash, color) => {
     ctx.setLineDash(dash); ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.beginPath();
-    for (let i = 0; i < 240; i++) { const f = F_LO * (F_HI / F_LO) ** (i / 239), y = Math.max(padT, Math.min(h - padB, Y(dB(fn(f))))); if (i) ctx.lineTo(X(f), y); else ctx.moveTo(X(f), y); }
+    for (let i = 0; i < 240; i++) { const f = F_LO * (F_HI / F_LO) ** (i / 239), y = Math.max(padT, Math.min(floor, Y(dB(fn(f))))); if (i) ctx.lineTo(X(f), y); else ctx.moveTo(X(f), y); }
     ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
   };
   curve(line, [5, 4], css('--accent-2'));
@@ -203,9 +199,10 @@ animate(() => {
   for (const x of k.harmonics) {
     if (!x.exists || x.level <= 0 || x.f < F_LO || x.f > F_HI) continue;
     const d = dB(x.level * line(x.f) * air(x.f));
-    ctx.beginPath(); ctx.moveTo(X(x.f), h - padB); ctx.lineTo(X(x.f), Math.max(padT, Y(d))); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(x.f), floor); ctx.lineTo(X(x.f), Math.max(padT, Y(d))); ctx.stroke();
   }
   ctx.lineWidth = 1;
+  F.read();
 }, $('#response'));
 
 update();
