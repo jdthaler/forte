@@ -90,7 +90,8 @@ function update() {
     ? `year ${fmtTime(o.period)} · depth ${fmtDepth(o.depth)} · transit ${fmtTime(2 * o.phiT * o.period)} · a = ${sig(o.aR)} R★`
     : `year ${fmtTime(o.period)} · the planet misses the star`;
   $('#lc-snr').textContent = o.phiT > 0
-    ? `${transits} transit${transits > 1 ? 's' : ''} in a sector · signal-to-noise ${sig(snr, 2)}: ${snr >= DETECT ? 'TESS finds it' : 'lost in the noise'}`
+    ? (o.period <= SECTOR ? `${transits} transit${transits > 1 ? 's' : ''} in a sector` : `a sector catches one transit ${sig((100 * SECTOR) / o.period, 2)} % of the time`)
+      + ` · signal-to-noise ${sig(snr, 2)}: ${snr >= DETECT ? (o.period <= SECTOR ? 'TESS finds it' : 'then TESS sees it') : 'lost in the noise'}`
     : '';
   $('#star-read').textContent = `u₁ = ${o.u1.toFixed(2)}, u₂ = ${o.u2.toFixed(2)} · Rp/R★ = ${sig(o.k)} · speed-up ${sig(o.speedup, 2)}×`;
 }

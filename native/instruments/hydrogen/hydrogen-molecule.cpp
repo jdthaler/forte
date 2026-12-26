@@ -98,7 +98,7 @@ Gas molecularGas() {
       Line L;
       L.upper = a.atomStates + stateOf(n, 0); L.lower = a.atomStates + stateOf(m, 0);
       L.nm = wavelengthNm(n, m);
-      L.stark = STARK * (n * (n - 1) + m * (m - 1)) / (0.5 * (1.0 / (m * m) - 1.0 / (n * n)));
+      L.stark = STARK * starkSize(n, m) / (0.5 * (1.0 / (m * m) - 1.0 / (n * n)));
       L.trapped = m == 1;
       a.line.push_back(L);
       h.clear();
@@ -204,14 +204,8 @@ void molecularPump(const Gas &a, const Lamp &lamp, double *p) {
       }
       // the atoms
       const int o = a.atomStates;
-      const double dE2 = MU * 0.375;
-      for (int n = 2; n <= ATOM_NMAX; n++) {
-        if (cloud) for (int l = 0; l < n; l++) p[o + stateOf(n, l)] = recombination(n, l, lamp.T) * 1e13;
-        else {
-          const double dE = MU * 0.5 * (1 - 1.0 / (n * n));
-          p[o + stateOf(n, 1)] = oscillator1s(n) * (0.5 / dE) * std::exp(-(dE - dE2) / kT);
-        }
-      }
+      if (!cloud) hydrogenDischarge(lamp.T, ATOM_NMAX, p + o);
+      else for (int n = 2; n <= ATOM_NMAX; n++) for (int l = 0; l < n; l++) p[o + stateOf(n, l)] = recombination(n, l, lamp.T) * 1e13;
       break;
     }
     case Excitation::laser: {

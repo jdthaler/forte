@@ -13,7 +13,7 @@ const model = await wasmModel();
 const $ = (s) => document.querySelector(s);
 const spectrum = new SpectrumView($('#spectrum'));
 new SpectrogramView($('#spectrogram'), { spectrum });
-const H = model.HARMONICS, NT = model.NT, FADE_FROM = 4 * Math.PI, FADE_TO = 6 * Math.PI;
+const H = model.HARMONICS, NT = model.NT, FADE_FROM = 4 * Math.PI, FADE_TO = 6 * Math.PI, WELLS_TO = Math.PI; // (as universe-engine.cpp)
 let focus = 60, sent = null, state = null, stateAt = 0;
 let uni = null, bg = null, curve = null, curveFor = '', curveTimer = 0;
 let offered = '', offerTimer = 0, play = null;
@@ -81,7 +81,7 @@ function slid(t) {
   const a = model.rung(shell.P, j), c = model.rung(shell.P, j + 1), w = x - j;
   return (play = { key: state.key, baryons: b, a, b: c, w, k1tau: a.k1 * a.tauStar + w * (c.k1 * c.tauStar - a.k1 * a.tauStar) });
 }
-// harmonic m's temperature and Doppler part now, in the universe the note plays
+// harmonic m's temperature and side-to-side part (valueOf) now, in the universe the note plays
 function harmonic(m, t, s) {
   if (!s) return valueOf(uni.sky[m - 1], uni.doppler[m - 1], uni.plasma[m - 1], m, t);
   const a = valueOf(s.a.sky[m - 1], s.a.doppler[m - 1], s.a.plasma[m - 1], m, t), b = valueOf(s.b.sky[m - 1], s.b.doppler[m - 1], s.b.plasma[m - 1], m, t);
@@ -108,16 +108,21 @@ function now() {
   const dt = (performance.now() - stateAt) / 1000;
   if (!state.streaming) return { u: Math.min(1, state.u + dt / P.recombination), x1: 0, streaming: false };
   const rate = state.released ? Math.PI / P.release : (play?.key === state.key ? play.k1tau : uni.k1 * uni.tauStar) / P.recombination;
-  return { u: state.u, x1: state.x1 + dt * rate, streaming: true, from: state.u };
+  return { u: state.u, x1: state.x1 + dt * rate, xr: state.released ? state.xr + dt * rate : 0, streaming: true, from: state.u };
 }
-// a wave's temperature and Doppler part now, from its table rows (sky, doppler, plasma at NT times)
+// a wave's temperature and its part that differs from side to side (the Doppler shift, until the light
+// is let go) now, from its table rows (sky, doppler, plasma at NT times), as the engine's amplitudes()
 function valueOf(sky, dop, pl, h, t) {
   const plasma = shell.P.listener === 'plasma', withDop = !plasma && shell.P.doppler;
   const at = (row, u) => { const j = Math.min(1, u) * (NT - 1), i = Math.min(NT - 2, Math.floor(j)), w = j - i; return row[i] + w * (row[i + 1] - row[i]); };
   if (!t.streaming) return { e: at(plasma ? pl : sky, t.u), q: withDop ? at(dop, t.u) : 0 };
   const x = h * t.x1, fade = t.x1 <= FADE_FROM ? 1 : t.x1 >= FADE_TO ? 0 : 0.5 + 0.5 * Math.cos((Math.PI * (t.x1 - FADE_FROM)) / (FADE_TO - FADE_FROM));
-  if (plasma) return { e: fade * (at(pl, t.from) * j0(x) - Math.sqrt(3) * at(dop, t.from) * j1(x)), q: 0 };
-  return { e: fade * at(sky, t.from) * j0(x), q: withDop ? fade * at(dop, t.from) * j0(x) : 0 };
+  const a = j0(x), b = j1(x), s = at(sky, t.from), v = plasma || withDop ? at(dop, t.from) : 0, r3 = Math.sqrt(3);
+  const wells = !plasma || t.xr >= WELLS_TO ? 0 : 0.5 + 0.5 * Math.cos((Math.PI * t.xr) / WELLS_TO);
+  return {
+    e: fade * (s * a - r3 * v * b - wells * (s - at(pl, t.from))),
+    q: plasma ? 0 : fade * (r3 * s * b + 3 * v * (x < 1e-3 ? 1 / 3 : a - (2 * b) / x)),
+  };
 }
 
 // the universe's age at conformal time τ (Mpc): ∫ a dτ, with a = Aτ² + Bτ
@@ -172,7 +177,7 @@ animate(() => {
   // every wave between them (the knob's universe's: not drawn while a note slides its own)
   if (curve && curveFor === uni.id && !own) {
     for (const [part, dash] of [['e', []], ['q', [3, 3]]]) {
-      if (part === 'q' && (shell.P.listener === 'plasma' || !shell.P.doppler)) continue;
+      if (part === 'q' && (shell.P.listener === 'plasma' || (!shell.P.doppler && !t.streaming))) continue;
       ctx.strokeStyle = css('--text'); ctx.globalAlpha = part === 'e' ? 0.75 : 0.45; ctx.setLineDash(dash);
       ctx.beginPath();
       curve.hs.forEach((hh, i) => {

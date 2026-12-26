@@ -18,7 +18,7 @@
 
 namespace forte::tess {
 
-constexpr int TABLE = 4096; // samples in a voice's table: one year
+constexpr int TABLE = 8192; // samples in a voice's table: one year (read linearly: 11 a cycle of A0's top harmonic, so its images stay 40 dB under it)
 constexpr int MAX_H = TABLE / 2 - 1;
 
 class TessEngine : public Engine {

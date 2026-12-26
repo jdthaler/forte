@@ -2,7 +2,7 @@
 //
 // The physics against what is known independently (the overlap of two discs, the small-planet
 // limit, Kepler's law against the published orbits of TESS's planets, Winn's transit duration,
-// TESS's noise floor), then the engine against the model. Both are the C++
+// the noise TESS's light curves were measured to have), then the engine against the model. Both are the C++
 // (native/instruments/tess), built as WebAssembly: the model's functions through tess-wasm.js.
 
 import assert from 'node:assert/strict';
@@ -10,6 +10,7 @@ import { INSTRUMENT, DEFAULTS, PRESETS } from '../tess/src/tess-instrument.js';
 import { wasmModel } from '../tess/src/tess-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq, keyPan } from '../shared/dsp.js';
+import { fft } from '../tools/audio-util.mjs';
 import { tunedFreq } from '../shared/tuning.js';
 
 const TessEngine = await loadEngine(INSTRUMENT);
@@ -106,10 +107,8 @@ test('the transit lasts Winn (2010)\'s T₁₄ = (P/π) asin(√((1 + k)² − b
   }
   assert.equal(model.orbit(69, P({ impact: 1.05 })).phiT, 0, 'past grazing it misses');
 });
-test('TESS\'s noise: 1.04×10⁴ photons a second from T = 10; bright stars reach the 60 ppm-in-an-hour floor', () => {
+test('TESS\'s noise: 1.04×10⁴ photons a second from T = 10; white; fainter is noisier', () => {
   assert.ok(Math.abs(model.photons(10) / 1.0447e4 - 1) < 1e-3, `${model.photons(10)}`);
-  const bright = model.noise(4, 3600);
-  assert.ok(bright > 60e-6 && bright < 66e-6, `T = 4: ${(bright * 1e6).toFixed(1)} ppm`);
   const t10 = model.noise(10, 3600), t14 = model.noise(14, 3600);
   assert.ok(t10 > 150e-6 && t10 < 250e-6, `T = 10: ${(t10 * 1e6).toFixed(0)} ppm in an hour`);
   assert.ok(Math.abs(model.noise(12, 7200) / model.noise(12, 1800) - 0.5) < 1e-9, 'white: √t');
@@ -126,6 +125,46 @@ test('the light curve\'s Fourier series: c₀ is the mean dip, and the series su
   }
 });
 
+test('two bright stars\' light curves are as noisy as TESS\'s were measured to be (within 15 %): π Mensae and HR 858', () => {
+  // Huang et al. 2018: 142 ppm a two-minute point at T = 5.1. Vanderburg et al. 2019: 35 ppm in an hour
+  // for HR 858, whose T is 5.92 (Gaia's G = 6.265, BP − RP = 0.6545, by Stassun et al. 2019's relation).
+  for (const [name, T, dt, ppm] of [['π Mensae', 5.1, 120, 142], ['HR 858', 5.92, 3600, 35]]) {
+    const got = model.noise(T, dt) * 1e6;
+    assert.ok(Math.abs(got / ppm - 1) < 0.15, `${name}: ${got.toFixed(1)} ppm, measured ${ppm}`);
+  }
+});
+test('at every magnitude the noise is at or a little under the quietest tenth of TESS\'s light curves', () => {
+  // Kunimoto et al. 2022 (Eq. 1 and Table 3): the 10th percentile of 230,000 one-hour CDPPs, in ppm. Theirs
+  // have the star's own flicker and the pointing's red noise in them, ours neither.
+  for (let T = 4; T <= 13; T++) {
+    const tenth = 23.1 + 140.2 * 10 ** (0.2 * (T - 10)) + 50 * 10 ** (0.4 * (T - 10)), r = (model.noise(T, 3600) * 1e6) / tenth;
+    assert.ok(r > 0.7 && r < 1, `T = ${T}: ${r.toFixed(2)} of ${tenth.toFixed(0)} ppm`);
+  }
+});
+test('the README\'s claims: a red dwarf\'s note is louder and buzzier, a grazing one buzzier, and the disc of a cool dwarf flatter than the Sun\'s', () => {
+  const spectrum = (p, key = 60) => { // the level and the centroid (Hz) of the light curve's harmonics to 20 kHz, and the part over 8 kHz (dB)
+    const o = model.orbit(key, p), c = model.harmonics(key, p, Math.floor(20000 / o.freq));
+    let e = 0, m = 0, hi = 0;
+    for (let n = 1; n < c.length; n++) { const a = c[n] ** 2; e += a; m += a * n * o.freq; if (n * o.freq > 8000) hi += a; }
+    return { dB: 10 * Math.log10(e), centroid: m / e, high: 10 * Math.log10(hi / e), share: 2 * o.phiT };
+  };
+  const sun = spectrum(P()), dwarf = spectrum(P({ starRadius: 0.2, starMass: 0.17, teff: 3200 }));
+  // the share by hand: a/R★ = (GM P² / 4π²)^⅓ / R★, then Winn's T₁₄ / P
+  const share = (M, R, f = keyFreq(60)) => {
+    const period = (86400 * 440) / f, a = Math.cbrt((1.3271244e20 * M * period ** 2) / (4 * Math.PI ** 2)) / (R * R_SUN);
+    const k = (11.21 * 6.3781e6) / (R * R_SUN), b = 0.3 * (1 + k);
+    return Math.asin(Math.sqrt((1 + k) ** 2 - b * b) / (a * Math.sqrt(1 - (b / a) ** 2))) / Math.PI;
+  };
+  assert.ok(Math.abs(sun.share / share(1, 1) - 1) < 1e-6 && Math.abs(dwarf.share / share(0.17, 0.2) - 1) < 1e-6);
+  assert.ok(Math.abs(sun.share - 0.057) < 5e-4 && Math.abs(dwarf.share - 0.028) < 5e-4, `${sun.share}, ${dwarf.share}`);
+  assert.ok(Math.abs(dwarf.dB - sun.dB - 22) < 0.5 && dwarf.centroid > 2 * sun.centroid, `${(dwarf.dB - sun.dB).toFixed(1)} dB, ${sun.centroid.toFixed(0)} and ${dwarf.centroid.toFixed(0)} Hz`);
+  const graze = spectrum(P({ impact: 0.97 }));
+  assert.ok(Math.abs(sun.high + 16) < 0.5 && Math.abs(graze.high + 4) < 0.5, `over 8 kHz: ${sun.high.toFixed(1)} and ${graze.high.toFixed(1)} dB`);
+  const I = (T, r) => { const { u1, u2 } = model.limbDarkening(T), m = 1 - Math.sqrt(1 - r * r); return 1 - u1 * m - u2 * m * m; };
+  for (const r of [0.5, 0.7, 0.9, 0.95]) assert.ok(I(3200, r) > I(5772, r) && I(4910, r) < I(5772, r), `r = ${r}`);
+  assert.ok(I(3200, 0.99) < I(5772, 0.99), 'past r = 0.97 it is the darker');
+});
+
 console.log('engine');
 test('every key sounds its planet\'s year, sped up: the fundamental on the note (within 0.5 ¢), in the keyboard\'s tuning too', () => {
   for (const [k, o] of [[33, {}], [57, {}], [69, {}], [81, {}], [69, { pitch: 415 }], [60, { temperament: 'meantone' }]]) {
@@ -140,6 +179,20 @@ test('the sound is the light curve: its harmonics in the model\'s proportions (w
       const got = 20 * Math.log10(tone(x, n * f, a, b) / tone(x, f, a, b)), want = 20 * Math.log10(Math.abs(c[n] / c[1]));
       assert.ok(Math.abs(got - want) < 0.3, `key ${k}, harmonic ${n}: ${got.toFixed(2)} dB vs ${want.toFixed(2)}`);
     }
+  }
+});
+test('nothing between the harmonics: a table read stays 45 dB under the thinnest dips\' lowest note (TOI-2180 b and the Earth, A0)', () => {
+  // a periodic light curve has only harmonics of its year; what else there is, is the table's. A Blackman–Harris
+  // window's lines are 8 bins wide and its sidelobes 92 dB down.
+  const N = 1 << 18, f = keyFreq(21), bin = FS / N;
+  for (const name of ['TOI-2180', 'The Earth']) {
+    const x = render(21, { ...preset(name), noise: false }, 0.7, 1 + N / FS), re = new Float64Array(N), im = new Float64Array(N);
+    for (let i = 0; i < N; i++) { const t = (2 * Math.PI * i) / N; re[i] = x[FS + i] * (0.35875 - 0.48829 * Math.cos(t) + 0.14128 * Math.cos(2 * t) - 0.01168 * Math.cos(3 * t)); }
+    fft(re, im, false);
+    let on = 0, off = 0;
+    for (let i = 40; i < N / 2; i++) { const e = re[i] ** 2 + im[i] ** 2, q = i * bin; if (Math.abs(q - Math.round(q / f) * f) < 6 * bin) on += e; else off += e; }
+    const dB = 10 * Math.log10(off / on);
+    assert.ok(dB < -45, `${name}: ${dB.toFixed(1)} dB`);
   }
 });
 test('the dip plays at the full scale: a 1.22 % dip at 1 % full scale peaks near 0.2 × 1.22 × velocity', () => {
