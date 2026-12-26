@@ -27,6 +27,7 @@ export const INSTRUMENT = {
   shows: { press: { of: 'newest', at: (x, P) => ({ current: Math.min(20, P.current * (1 + x)) }) }, slide: { of: 'newest' } }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how fast the key’s contacts part: a slow lift lets the spark die away in a long hiss, a fast one snaps them open', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
   strike: 'how hard the key closes its contact: a soft key eases it shut and the note swells in later, a hard one jolts the circuit and it sounds at once', // what velocity does, where it isn't how loud (shared/rise.js)
+  main: ['current', 'voice', 'mode', 'arcs', 'gap', 'hiss'], // the controls its page opens on (shared/layout.js)
   faders: ['hiss', 'tau', 'dist', 'gap', 'current'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/arc), built as WebAssembly. It cuts its own
   // bank (each key's on its first note), or plays the one the page offers with a note (arc-wasm.js)

@@ -56,9 +56,9 @@ inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const ParamInfo kParams[p::count] = {
   {"tmag", "TESS magnitude", "The star", ParamKind::continuous, 4, 17, 9, 0.1, false, false, nullptr, 0, kFormat_tmag, 1},
   {"teff", "Temperature", "The star", ParamKind::continuous, 3000, 7000, 5772, 1, false, false, nullptr, 0, kFormat_teff, 1},
-  {"starMass", "Mass", "The star", ParamKind::continuous, 0.08, 3, 1, 0, true, false, nullptr, 0, kFormat_starMass, 2},
-  {"starRadius", "Radius", "The star", ParamKind::continuous, 0.01, 3, 1, 0, true, false, nullptr, 0, kFormat_starRadius, 3},
-  {"planetRadius", "Radius", "The planet", ParamKind::continuous, 0.3, 25, 11.21, 0, true, false, nullptr, 0, kFormat_planetRadius, 2},
+  {"starMass", "Star’s mass", "The star", ParamKind::continuous, 0.08, 3, 1, 0, true, false, nullptr, 0, kFormat_starMass, 2},
+  {"starRadius", "Star’s radius", "The star", ParamKind::continuous, 0.01, 3, 1, 0, true, false, nullptr, 0, kFormat_starRadius, 3},
+  {"planetRadius", "Planet’s radius", "The planet", ParamKind::continuous, 0.3, 25, 11.21, 0, true, false, nullptr, 0, kFormat_planetRadius, 2},
   {"impact", "Impact parameter", "The planet", ParamKind::continuous, 0, 1.1, 0.3, 0.001, false, true, nullptr, 0, kFormat_impact, 2},
   {"periodA4", "Orbit at A4 (speed-up)", "The light curve", ParamKind::continuous, 0.05, 400, 1, 0, true, false, nullptr, 0, kFormat_periodA4, 6},
   {"scale", "Full scale", "The light curve", ParamKind::continuous, 0.00001, 1, 0.01, 0, true, false, nullptr, 0, kFormat_scale, 2},

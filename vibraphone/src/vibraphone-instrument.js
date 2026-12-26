@@ -27,6 +27,7 @@ export const INSTRUMENT = {
   space: 'sustain',                     // Space and CC64: the damper pedal, sent to the engine
   partPedal: true,                      // a continuous pedal rests its felts part way (forte/damper.h)
   modWheel: 'speed',                    // CC1: the motor's speed
+  main: ['motor', 'speed', 'tubes', 'hardness', 'strike'], // the controls its page opens on (shared/layout.js)
   faders: ['hardness', 'gap', 'damp', 'strike', 'speed'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/vibraphone), built as WebAssembly. The page
   // sends each note its bar's data, packed by the WebAssembly model (vibraphone-main.js), so the

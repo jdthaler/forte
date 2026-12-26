@@ -7,17 +7,19 @@
 //             The bar has a toggle for each view (a tap turns it on or off: at first the
 //             main views, cards marked data-perform, are on and the rest off), then its
 //             tools (Discover | Perform) and a button that folds the views away;
-//   controls  a bar, then the Controls panel (#controls: any control surface a page marks
-//             data-control, such as the organ's drawbars, then the groups, side by side).
-//             The bar has a toggle for each surface and group of controls (all on at first),
-//             then its tools (the presets, with "Default settings", which stands in for
-//             the page's Reset button) and a button that folds the panel away. Its top
-//             edge is a handle: dragged, it shares the height between the views and the
-//             controls, down to nothing for either (the bars stay);
+//   controls  a bar, then the Controls panel (#controls), which opens on the instrument's main
+//             controls: any control surface a page marks data-control, such as the organ's
+//             drawbars, then those its descriptor lists (main), a real instrument's own and the
+//             few that most change its physics. The bar's All controls brings every control
+//             instead, the groups side by side; then come its tools (the presets, with "Default
+//             settings", which stands in for the page's Reset button) and a button that folds the
+//             panel away. The main controls take the height they need and the views the rest;
+//             with every control on show the bar's top edge is a handle: dragged, it shares the
+//             height between the views and the controls, down to nothing for either (the bars stay);
 //   footer    the keyboard bar (⌨ for the page's computer-keyboard and MIDI hints, key size, ◀ an
 //             overview of the whole range ▶, the few small controls you reach for mid-phrase,
-//             marked `strip: true` (which the page gives data-perform): the volume, the
-//             computer keys' velocity, a pedal; then the pedal button) and the
+//             marked `strip: true` (which the page gives data-perform): the volume, a pedal;
+//             then the pedal button) and the
 //             keys: as many as fit the width at the chosen key size.
 // A phone has no room to share: there the page scrolls, the views above the controls, and
 // the controls' bar sticks above the keys; its chevron scrolls the controls up into view.
@@ -28,8 +30,8 @@
 // until More controls, and no text in them
 // (no titles, readouts, captions, legends or tables, and nothing drawn by fillText on
 // their canvases; a card with data-keep-text keeps its own). The mode is the same on
-// every page, and so is how the height is shared; everything else, what's turned on among
-// it, is remembered per instrument. In Perform the controls' bar gives the views its room: the
+// every page, and so are All controls and how the height is shared; everything else, what's turned
+// on among it, is remembered per instrument. In Perform the controls' bar gives the views its room: the
 // presets and More controls (its chevron) move to the keyboard bar's end, and back in Discover.
 // Also handles iOS audio quirks, and keeps the screen awake in Perform while audio runs. Imported by
 // shared/nav.js, so it runs before the page's own scripts. Other code can add its own
@@ -62,7 +64,6 @@ const prefs = (() => {
   return { // keep only well-formed stored values
     perform: { controls: bool(s.perform?.controls, false) }, // the controls panel in Perform (More controls)
     views: flags(s.views), // each view turned on or off; the rest as the page has them
-    groups: flags(s.groups), // each group of controls turned on or off; the rest on
     kb: SIZES.includes(s.kb) ? s.kb : touch ? 'l' : 'm',
     start: Number.isInteger(s.start) ? s.start : null, // the first key shown
   };
@@ -79,6 +80,9 @@ const split = (() => {
   const share = (v, d, ends) => (Number.isFinite(v) && v >= 0 && v <= 1 && (ends || (v > 0 && v < 1)) ? v : d);
   return { views: share(s.views, SHARE, true), open: share(s.open, SHARE, false) };
 })();
+// The Controls panel's main controls, or every control: the same on every page.
+const CONTROLS = 'forte/controls/v1';
+let every = (() => { try { return localStorage.getItem(CONTROLS) === 'all'; } catch { return false; } })();
 const saveSplit = () => { try { localStorage.setItem(SPLIT, JSON.stringify(split)); } catch { /* storage unavailable */ } };
 
 const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
@@ -134,6 +138,8 @@ export function barTools(kind) { return bars[kind]?.tools ?? null; }
 export const tourLayout = {
   views: () => views.map(({ key, name }) => ({ key, name })),
   show(keys) { touring = keys ? new Set(keys) : null; body.classList.toggle('touring', !!touring); apply(); },
+  // the controls a step is about, shown for a while among the main ones
+  mark(controls) { marked = new Set(controls); placeMain(); },
   keys: null, // { kb, reveal(lo, hi) }, once the page builds its keys (attachKeyboard)
   audio: () => [...contexts].some((c) => c.state === 'running'),
 };
@@ -224,22 +230,30 @@ function arrange() {
   hint.hidden = n > 0;
 }
 
-// The groups of controls in the Controls panel (the page builds them, maybe after this runs,
-// so each gets its toggle once it has its parameters). A group whose parameters have all moved
-// above the keys has none. The groups start on (but for one marked data-off: MPE and faders, shared/moves.js);
-// folding a group gives way to its toggle.
+// The controls: the Controls panel, and the groups the page builds in it (maybe after this runs).
+// A group whose parameters have all moved above the keys has none.
 const groups = [];
-let groupHint = null;
+let mainBox = null, mainHome = null, allButton = null, controlsLabel = null;
 if (sidebar && mainEl) {
   bars.controls = makeBar('controls', 'Controls', 'Controls to show', sidebar);
   // the views first in the page's order too, as on screen: Tab and screen readers reach them before the controls
   if (bars.views && viewsEl.parentElement === bars.controls.bar.parentElement) bars.controls.bar.before(bars.views.bar, viewsEl);
-  groupHint = el('p', 'forte-no-view', 'Every group of controls is off: turn one on above.');
-  groupHint.hidden = true;
-  sidebar.prepend(groupHint);
+  controlsLabel = bars.controls.row.querySelector('.forte-toggles-label');
+  allButton = button('All controls', 'Show every control of the instrument');
+  allButton.className = 'forte-all';
+  allButton.hidden = true; // until the page has main controls (placeMain)
+  allButton.addEventListener('click', () => {
+    every = !every;
+    try { localStorage.setItem(CONTROLS, every ? 'all' : 'main'); } catch { /* storage unavailable */ }
+    apply(); unfocus(allButton);
+  });
+  bars.controls.row.appendChild(allButton);
+  mainBox = el('div', 'forte-main');
+  mainBox.setAttribute('role', 'group');
+  mainBox.setAttribute('aria-label', 'Main controls');
+  sidebar.prepend(mainBox);
 }
-// A control surface (the organ's drawbars) comes first among the groups, two columns wide, with
-// a toggle of its own.
+// A control surface (the organ's drawbars) comes first among the groups, two columns wide.
 if (bars.controls && surfaces.length) {
   const at = sidebar.querySelector('#groups');
   for (const s of [...surfaces].reverse()) {
@@ -253,23 +267,66 @@ function addGroups() {
     const surface = det.classList.contains('forte-surface');
     if (!surface && !det.querySelector('.param')) continue;
     const sum = det.querySelector('summary'), name = (surface ? det.dataset.view : sum?.textContent.trim()) || `Controls ${groups.length + 1}`;
-    const key = det.dataset.key = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    det.dataset.key = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     sum?.addEventListener('click', (e) => e.preventDefault());
-    // its title opens nothing (the toggle in the bar does): no stop for Tab, and it names the group
+    // its title opens nothing: no stop for Tab, and it names the group
     if (sum) sum.tabIndex = -1;
     det.setAttribute('role', 'group');
     det.setAttribute('aria-label', name);
-    const g = { det, key, on: () => prefs.groups[key] ?? !('off' in det.dataset), toggle: button(name, 'Show or hide these controls') };
-    g.toggle.addEventListener('click', () => { prefs.groups[key] = !g.on(); save(); apply(); unfocus(g.toggle); });
-    bars.controls.row.appendChild(g.toggle);
-    groups.push(g);
+    groups.push(det);
   }
-  for (const g of groups) {
-    if (g.det.tagName === 'DETAILS') g.det.open = true;
-    g.det.hidden = !g.on();
-    g.toggle.setAttribute('aria-pressed', String(g.on()));
+  for (const det of groups) if (det.tagName === 'DETAILS') det.open = true;
+}
+// The main controls: the surfaces, then what the page marks data-main (the descriptor's main,
+// shared/shell.js; the organ's switches), in that order. While they alone are on show they stand in
+// a box of their own, each leaving a mark where it came from, to go back to with All controls: the
+// ones drawn as the instrument has them (stops, tabs, knobs: shared/faces.js) by their groups, and
+// so is a long run of sliders (the Telharmonium's stops); the rest side by side.
+const homes = new Map(); // a main control → the mark where it came from
+let marked = new Set(); // what a tour's step is about (tourLayout.mark)
+let laid = []; // the main controls on show, in order
+const LONG = 6; // sliders of one group, or more, stand together
+function placeMain() {
+  if (!mainBox) return;
+  const own = [...sidebar.querySelectorAll('[data-main]')].sort((a, b) => a.dataset.main - b.dataset.main);
+  const some = own.length > 0 || homes.size > 0;
+  const showing = some && !every;
+  body.classList.toggle('main-controls', showing);
+  allButton.hidden = !some;
+  allButton.setAttribute('aria-pressed', String(every));
+  allButton.title = every ? 'Show only the main controls' : 'Show every control of the instrument';
+  controlsLabel.textContent = showing ? 'Main controls' : 'Controls';
+  const also = [...marked].filter((p) => !p.hasAttribute('data-main') && !p.hasAttribute('data-twin') && (homes.has(p) || p.closest('#groups')));
+  const want = showing ? [...surfaces, ...own, ...also] : [];
+  if (want.length === laid.length && want.every((p, i) => p === laid[i])) return;
+  for (const [p, home] of homes) home.replaceWith(p);
+  homes.clear();
+  laid = want;
+  const from = new Map(want.map((p) => [p, p.closest('details.group')])), faced = (p) => p.hasAttribute('data-face');
+  const sliders = new Map(), sets = new Map(), boxes = [], rest = el('div', 'forte-main-row');
+  for (const [p, g] of from) if (g && p.querySelector('input[type=range]') && !faced(p)) sliders.set(g, (sliders.get(g) ?? 0) + 1);
+  for (const p of want) {
+    const g = from.get(p), long = !faced(p) && sliders.get(g) >= LONG;
+    homes.set(p, document.createComment(''));
+    p.replaceWith(homes.get(p));
+    if (!p.classList.contains('param')) boxes.push(p);
+    else if (also.includes(p) || !(faced(p) || long)) rest.append(p);
+    else {
+      let set = sets.get(g);
+      if (!set) {
+        set = el('div', `forte-main-set${long ? ' sliders' : ''}`);
+        set.setAttribute('role', 'group');
+        sets.set(g, set); boxes.push(set);
+      }
+      set.append(p);
+    }
   }
-  if (groupHint) groupHint.hidden = !groups.length || groups.some((g) => g.on());
+  for (const [g, set] of sets) { // headed by the group's name, where there is more than one
+    const name = g.querySelector('summary')?.textContent.trim() ?? '';
+    set.setAttribute('aria-label', name);
+    if (set.childElementCount > 1) set.prepend(el('h3', '', name));
+  }
+  mainBox.replaceChildren(...boxes, ...(rest.childElementCount ? [rest] : []));
 }
 // a view's caption waits behind ⓘ in its title; its window opens beside the view, not over it
 for (const { card, name } of views) {
@@ -309,7 +366,7 @@ function chosenShare() {
   return groups.length ? split.views : 1;
 }
 // what the handle and the fold buttons do: only in Discover, with both bars
-const sharing = () => !performing() && !!bars.views && !!bars.controls;
+const sharing = () => !performing() && !!bars.views && !!bars.controls && !body.classList.contains('main-controls');
 function setShare(v, keep = true) {
   split.views = clamp(v, 0, 1);
   if (keep) {
@@ -566,9 +623,9 @@ function pedalGlyph() {
   g.innerHTML = '<rect x="7" y="0" width="4" height="4" rx="1" fill="#55555e"/><path d="M5 3h8l2 13c.3 3-2.4 5-6 5s-6.3-2-6-5z"/>';
   return g;
 }
-// The pedal's twin in the Controls panel: its name, an ⓘ, the pedal and Latch.
+// The pedal's twin in the Controls panel: its name, an ⓘ and the pedal.
 let pedalRow = null;
-function pedalParam(label, buttons) {
+function pedalParam(label, pedalButton, stays) {
   const p = el('div', 'param forte-pedal-param');
   p.dataset.placed = '';
   p.setAttribute('role', 'group');
@@ -576,11 +633,9 @@ function pedalParam(label, buttons) {
   p.setAttribute('aria-label', name);
   const head = el('div', 'forte-param-head'), info = infoButton(`About ${name}`);
   head.append(el('span', 'forte-pedal-name', name), info);
-  const keys = el('div', 'forte-pedal-pair');
-  keys.append(...buttons);
-  const hint = el('div', 'hint', `${pedal ? `The ${label.toLowerCase()} pedal: the` : 'The'} same as holding the Space bar, or a MIDI sustain pedal (CC64). Press and hold it, or Latch it to keep it down until it is tapped again. It is the one above the keys too.${document.body.dataset.partPedal === undefined ? '' : ' A continuous MIDI pedal plays part way down too: the felts only just touch, and a note dies away slowly under them.'}`);
+  const hint = el('div', 'hint', `${pedal ? `The ${label.toLowerCase()} pedal: the` : 'The'} same as holding the Space bar, or a MIDI sustain pedal (CC64). Press and hold it${stays ? ', or tap it to keep it down until you tap it again' : ''}. It is the one above the keys too.${document.body.dataset.partPedal === undefined ? '' : ' A continuous MIDI pedal plays part way down too: the felts only just touch, and a note dies away slowly under them.'}`);
   explains(info, { title: name, text: hint, near: p });
-  p.append(head, keys, hint);
+  p.append(head, pedalButton, hint);
   return p;
 }
 // Its place: with the dampers or the pedals if the instrument has them, else with the keys (how
@@ -638,13 +693,15 @@ function placeControls() {
       else if (p.classList.contains('check')) lab.after(info);
       else { const head = el('div', 'forte-param-head'); lab.before(head); head.append(lab, info); }
     }
-    // the computer keys' velocity: in the drawer's Velocity section, where there is one
-    const keysVelocity = velocityBox && p.querySelector('#p-velocity');
-    if (keysVelocity) p.closest('details.group')?.setAttribute('data-velocity', '');
+    // the computer keys' velocity: in the drawer's Velocity section, where there is one, and only
+    // there (↑ and ↓ set it too)
+    const group = p.closest('details.group'), keysVelocity = velocityBox && p.querySelector('#p-velocity');
+    if (keysVelocity) { group?.setAttribute('data-velocity', ''); p.removeAttribute('data-perform'); }
     if (p.hasAttribute('data-perform')) {
-      const t = twin(p); // its twin stays in the panel, in its group (the velocity's goes to the drawer)
+      // its twin stays in the panel, in its group; the volume (the Output group's) has none
+      const t = group?.querySelector('summary')?.textContent.trim() === 'Output' ? null : twin(p);
       if (t) {
-        if (keysVelocity) velocityBox.append(t); else p.before(t);
+        p.before(t);
         const ti = t.querySelector('.forte-info');
         if (ti) explains(ti, { title: label, text: hint, near: t });
       }
@@ -664,8 +721,6 @@ function placeControls() {
       }
       titled(p, label);
       if (p.hasAttribute('data-pedal') && lab) lab.prepend(pedalGlyph());
-      // velocity for the computer keys: a touch sets it by where it strikes, MIDI by the note
-      if (p.querySelector('#p-velocity')) p.classList.add('keys-only');
       strip.appendChild(p);
     } else {
       if (keysVelocity) velocityBox.append(p);
@@ -726,7 +781,7 @@ if (presets) {
 // the drawers, each folding to a rail. At the left of every instrument page, Global settings: what
 // every instrument has alike: the Presets menu (in Perform it goes above the keys instead) with
 // Morph's switch at its head and, while Morph is on, To and its slider under it (shared/morph.js),
-// the Output group, Velocity (the computer keys' velocity, the one above the keys, and where the
+// the Output group, Velocity (the computer keys' velocity, only here, and where the
 // browser has Web MIDI the MIDI keys' velocity curve: shared/midi.js touchControl), and the Tuning
 // and Expression groups (the groups moved here from the Controls panel, which keeps the
 // instrument's own). At the right, where the browser has Web MIDI, the MIDI devices, which are the
@@ -993,14 +1048,14 @@ function apply() {
   document.documentElement.classList.toggle('perform', performing()); // for :root's colours (shared/layout.css)
   for (const b of modeBtns) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
   body.classList.toggle('no-views', !shown.length);
-  // the controls: the groups turned on (in Discover the panel stays, with its toggles, even
-  // with every group off)
   addGroups();
-  // the height, shared: a panel with no share folds away, leaving its bar
-  const v = share();
+  placeMain();
+  // the height, shared: a panel with no share folds away, leaving its bar; the main controls
+  // take what they need, up to half
+  const v = share(), mains = body.classList.contains('main-controls') && v > 0 && v < 1;
   body.classList.toggle('views-folded', !!bars.views && v === 0);
   body.classList.toggle('controls-folded', !!bars.controls && v === 1);
-  body.style.setProperty('--split-rows', `auto minmax(0, ${v}fr) auto minmax(0, ${1 - v}fr)`);
+  body.style.setProperty('--split-rows', mains ? 'auto minmax(0, 1fr) auto fit-content(50%)' : `auto minmax(0, ${v}fr) auto minmax(0, ${1 - v}fr)`);
   if (handle) {
     handle.setAttribute('aria-valuenow', String(Math.round(100 * split.views)));
     handle.setAttribute('aria-valuetext', `views ${Math.round(100 * split.views)} %, controls ${Math.round(100 * (1 - split.views))} %`);
@@ -1247,35 +1302,50 @@ export function attachKeyboard(kb) {
       pedal.addEventListener('click', () => { space('keydown'); space('keyup'); });
       bar.appendChild(pedal);
     } else {
-      // two of them: above the keys, and in the Controls panel (placePedal), lit together
-      let on = false, latched = false;
-      const pedals = [], latches = [];
+      // two of them: above the keys, and in the Controls panel (placePedal), lit together. Held, it
+      // is down while a finger is on it; tapped, it stays down until the next tap, but for one that does
+      // its work as it goes down (data-space-mode "press": a coup of the crank, a π pulse)
+      const stays = body.dataset.spaceMode !== 'press', TAP = 300; // ms
+      let on = false, kept = false;
+      const pedals = [];
       // on or off for a screen reader too, as the toggles say
-      const show = (b, v) => { b.classList.toggle('on', v); b.setAttribute('aria-pressed', String(v)); };
-      const showAll = () => { for (const b of pedals) show(b, on); for (const b of latches) show(b, latched); };
+      const showAll = () => { for (const b of pedals) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); } };
       const set = (v) => { if (v === on) return; on = v; space(v ? 'keydown' : 'keyup'); showAll(); };
-      const setLatch = (v) => { latched = v; showAll(); set(v); };
-      const pair = (p) => {
-        const latch = button('Latch', `Keep ${label.toLowerCase()} on until tapped again`);
-        latch.className = 'forte-latch';
-        p.addEventListener('pointerdown', (e) => { e.preventDefault(); try { p.setPointerCapture(e.pointerId); } catch { /* gone */ } if (latched) setLatch(false); else set(true); });
-        for (const ev of ['pointerup', 'pointercancel']) p.addEventListener(ev, () => { if (!latched) set(false); });
-        latch.addEventListener('click', () => setLatch(!latched));
-        pedals.push(p); latches.push(latch);
-        return [p, latch];
+      const wire = (p) => {
+        let since = 0, up = false; // when it went down; whether this press is to let a kept pedal up
+        p.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          try { p.setPointerCapture(e.pointerId); } catch { /* gone */ }
+          since = e.timeStamp; up = kept;
+          kept = false; set(!up);
+        });
+        p.addEventListener('pointerup', (e) => {
+          if (up) return;
+          kept = stays && on && e.timeStamp - since < TAP;
+          if (!kept) set(false);
+        });
+        p.addEventListener('pointercancel', () => { if (!kept) set(false); });
+        // from the keyboard, or a screen reader (a click no pointer made): down, then up
+        p.addEventListener('click', (e) => {
+          if (e.detail || since && e.timeStamp - since < 700) return;
+          if (stays) { kept = !on; set(!on); } else { set(true); setTimeout(() => set(false), TAP); }
+        });
+        pedals.push(p);
+        return p;
       };
       // the pedal follows the page: Space, a MIDI pedal and Panic light it or let it go too
       document.addEventListener('forte-sustain', (e) => {
         on = e.detail.on;
-        if (!on && latched) latched = false;
+        if (!on) kept = false;
         for (const b of pedals) b.style.setProperty('--at', e.detail.at); // drawn as far down as a continuous pedal is
         showAll();
       });
-      bar.append(...pair(pedal));
+      if (stays) pedal.title = `Hold it down, or tap it to keep it down. Same as holding Space`;
+      bar.append(wire(pedal));
       const twinPedal = button(label, pedal.title);
       twinPedal.className = 'forte-pedal';
       if (pedal.firstChild?.nodeName === 'svg') twinPedal.prepend(pedalGlyph());
-      pedalRow = pedalParam(label, pair(twinPedal));
+      pedalRow = pedalParam(label, wire(twinPedal), stays);
       showAll();
       placePedal();
     }
@@ -1315,7 +1385,7 @@ export function attachKeyboard(kb) {
 
 // ---------------------------------------------------------------------------
 // A second finger: while one finger holds a key, a tap with another gets no click from the
-// browser (it sees a two-finger gesture), so a stop, Latch, ◀ ▶ or a tab would not answer.
+// browser (it sees a two-finger gesture), so a stop, ◀ ▶ or a tab would not answer.
 // Such a tap, lifted where it landed, clicks the control itself.
 
 const TAPPABLE = 'button, label, summary, input[type=checkbox], input[type=radio], [role=button], [role=tab], [role=switch]';
@@ -1394,6 +1464,15 @@ function warnLatency(ctx) {
   t.hidden = false;
   setTimeout(() => { t.hidden = true; }, 8000);
 }
-const unlock = () => { for (const c of contexts) if (c.state !== 'running' && c.state !== 'closed') c.resume().catch(() => {}); };
+// The browser lets a page sound once something on it is clicked or a key pressed. A key on the page is
+// that click; a MIDI key isn't, so with a keyboard plugged in as the page opens, "Start audio" shows
+// until something is (needs-click, layout.css).
+let clicked = !!navigator.userActivation?.hasBeenActive;
+const unlock = () => {
+  clicked = true;
+  body.classList.remove('needs-click');
+  for (const c of contexts) if (c.state !== 'running' && c.state !== 'closed') c.resume().catch(() => {});
+};
 for (const ev of ['pointerup', 'touchend', 'keydown']) document.addEventListener(ev, unlock, true);
+document.addEventListener('forte-midi-devices', (e) => body.classList.toggle('needs-click', e.detail > 0 && !clicked));
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not supported */ }

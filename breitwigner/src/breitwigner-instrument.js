@@ -21,6 +21,7 @@ export const INSTRUMENT = {
   strike: 'how loud the note starts; a press then sets the level it holds at', // what velocity does, where it isn't how loud (shared/rise.js)
   aftertouch: 'a firm press keeps making the state, holding it as strong as the press', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   lift: 'a slow lift opens the key-up channel half as wide, a fast one twice as wide', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
+  main: ['width', 'power', 'formation', 'release', 'press'], // the controls its page opens on (shared/layout.js)
   faders: ['power', 'release', 'press', 'formation', 'width'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/breitwigner), built as WebAssembly
   wasm: { name: 'BreitWignerWasmEngine', module: new URL('./breitwigner-wasm.js', import.meta.url).href, binary: new URL('../wasm/breitwigner.wasm', import.meta.url).href },

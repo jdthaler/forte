@@ -29,6 +29,7 @@ export const INSTRUMENT = {
   strike: 'how loud the note starts; a press then sets the level it holds at', // what velocity does, where it isn't how loud (shared/rise.js)
   aftertouch: 'a firm press: a bow on the cap holds the note as loud as the press', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   lift: 'how fast the damper bar falls: a slow lift leaves a longer tail, a fast one stops the tube sooner', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
+  main: ['material', 'diameter', 'cap', 'hardness', 'strike'], // the controls its page opens on (shared/layout.js)
   faders: ['damp', 'mass', 'speedMax', 'strike', 'hardness'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/tubular), built as WebAssembly
   wasm: { name: 'TubularWasmEngine', module: new URL('./tubular-wasm.js', import.meta.url).href, binary: new URL('../wasm/tubular.wasm', import.meta.url).href },

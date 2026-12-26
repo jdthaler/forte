@@ -22,6 +22,7 @@ export const INSTRUMENT = {
   mpe: { bend: 12, slide: true },
   aftertouch: 'a laser’s push on its ions: pressed fully, they ring on as long as it is held', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   lift: 'the cooling laser: a fast lift cools the ions at once, a slow one gently, letting them ring on', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
+  main: ['ions', 'aniso', 'beam', 'angle', 'cool'], // the controls its page opens on (shared/layout.js)
   faders: ['beam', 'angle', 'distance', 'pulse', 'aniso'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/ionchain), built as WebAssembly
   wasm: { name: 'IonChainWasmEngine', module: new URL('./ionchain-wasm.js', import.meta.url).href, binary: new URL('../wasm/ionchain.wasm', import.meta.url).href },

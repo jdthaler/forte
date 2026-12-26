@@ -167,6 +167,7 @@ export const INSTRUMENT = {
                                         // { of: 'hardest' | 'newest', at: (x, P) => … } when one finger's is every note's
   controllers: { 67: 'unaCorda' },      // other MIDI controllers → parameters (a toggle is on at 64);
                                         // { param, values: [a, b] } picks b from 64 up, { param, toggle: [a, b] } flips on each press
+  main: ['material', 'taper', 'strike', 'hardness', 'listen'], // the controls the page opens on, in this order; All controls shows the rest
   faders: ['hardness', 'mass', 'listen', 'strikeAngle', 'strike'], // a Seaboard RISE's faders 1–3 (CC 107, 109, 111), then
                                         // its XY pad's X and Y (113, 114): five controls a player moves (shared/midi.js FADERS)
   console: { groups, defaults, get },   // state the page keeps beside its groups (the organ's drawbars): plugin parameters too
@@ -196,6 +197,14 @@ parameters as `GROUPS` are, `defaults` the page's state and `get(P)` maps the pl
 parameters back to that state (the organ's nine drawbars to one array). The plugins list them
 after the groups' parameters and every preset sets all of them. A CC64 `toggle` controller on
 an instrument with no Space mode is played by the plugin window's Space bar.
+
+`main` is what a new player sees: the page opens on these controls alone, and one button, *All
+controls*, brings the rest, in their groups. First what a player works by hand on the real
+instrument, however many that is (the organ's drawbars, percussion, vibrato and Leslie, which its
+page marks itself with `data-main`; the harpsichord's stops), then the few settings that are this
+instrument's own physics. Four to seven is usual. Leave out what every instrument has (Output,
+Tuning, Expression) and what is above the keys (`strip`); a control with a `showIf` shows while it
+applies. `test/site-tests.mjs` checks the ids.
 
 The `faders` are five controls worth moving while playing, the first three on a controller's
 faders and the last two on its XY pad (sliders, so the pad sweeps them; Y is the mod wheel's
@@ -384,8 +393,7 @@ plugin window's keyboard.
 
 The page's strip is smaller: only what matters mid-phrase, marked
 `strip: true` as well, and small enough to sit in the keyboard bar, right
-above the keys. That is `volume`, `velocity` (the
-computer keys') and a pedal or what stands in for one (the vibraphone's and
+above the keys. That is `volume` and a pedal or what stands in for one (the vibraphone's and
 celesta's held pedal, the piano's una corda, the clavier's mute, the viola
 organista's lifted dampers, the kalimba's and steel pan's let-ring, 2d CFTs'
 Answer after, there in the modes that answer you: a strip control can have a `showIf`);
@@ -394,8 +402,11 @@ control stays in its group in the Controls panel, which is never far from the
 keys, and a strip control stays there too: `shared/layout.js` leaves a twin of
 it in its group (ids ending `-panel`), and the two move together, whichever is
 moved, and whatever the page sets (presets, Reset, MIDI). The page never sees
-the twin. The pedal button and Latch have a twin as well, in the group with the
-dampers or pedals, else the keys, else the computer keys' velocity. The
+the twin. Volume has none, since Output is beside it in Global settings, and
+`velocity` (the computer keys') is only there, in the Velocity section. The pedal
+button has a twin as well, in the group with the dampers or pedals, else the
+keys. Held, the pedal is down while a finger is on it; tapped, it stays down
+until the next tap. The
 strip's controls sit there in both modes, so they never
 move; a checkbox there becomes a stop that lights up, and in Discover a
 control with a `hint` gets an ⓘ button that opens it (a tap, not a
@@ -404,8 +415,8 @@ slider and the value on one line. The
 strip drops a label's explanation, a trailing "(…)" or "= …", so put the
 name first: "Dome rise (curvature)" shows as "Dome rise" (the whole label
 stays in the tooltip, the ⓘ and the control's accessible name). On a touch
-screen the `velocity` parameter, which only the computer keys use, leaves
-the strip. Mark 3–10 of them,
+screen the `velocity` parameter, which only the computer keys use, is
+hidden. Mark 3–10 of them,
 `volume` among them (`test/site-tests.mjs` checks). Leave the physics you
 set once (materials, dimensions, voicing) to the Controls panel and the
 presets.
@@ -473,17 +484,22 @@ and say which in the footer help.
 (loaded last in `<head>`) give every page the same layout, top to bottom:
 - **The header.** The instrument's name is also the menu (Forte's home
   page and every instrument, from `shared/nav.js`; the page's `<h1>`
-  moves into it). Then How it works, audio, MIDI and Panic.
+  moves into it). Then How it works, MIDI and Panic. The first key starts the
+  audio, so *Start audio* (`#start`) is hidden but while a MIDI keyboard is plugged in
+  and nothing on the page has been clicked yet, which a browser waits for.
 - **The views and the Controls panel**, one above the other, each headed
   by a bar. A bar has its toggles, then its tools, then a button (a
   chevron) that folds its panel away. The views' bar has a toggle for
   each view, named by its `data-view` (or its `<h2>`), and **Discover |
-  Perform**; the controls' bar has a toggle for each group of controls
-  (each `details.group`, named by its `<summary>`; a group whose
-  parameters have all moved to the keyboard bar has none, and a group the
-  page adds later gets one). A tap on a toggle turns that view or group on or
-  off, and the page remembers which are on. Every group is on at first;
-  with every group off, the panel keeps its toggles. Other code can add
+  Perform**; a tap on a toggle turns that view on or off, and the page
+  remembers which are on. The controls' bar has one button, **All controls**:
+  off, as every page opens, the panel holds the descriptor's `main` controls,
+  moved out of their groups into one panel (`.forte-main`; six or more sliders of one
+  group stay together under its name, and what the page marks `data-main` itself
+  comes first); on, every group (each `details.group`) with
+  everything in its place. The browser remembers it for every page
+  (`forte/controls/v1`), and a tour step's controls join the main ones while it
+  shows them. Other code can add
   its own tools to either bar: `barTools('views')` or
   `barTools('controls')` from `layout.js` is the element to append to.
 - **The drawers.** At the left (`#forte-drawer`), Global settings: what
@@ -572,7 +588,7 @@ and say which in the footer help.
   same on every page; the rest is remembered per page.
 - On phones there is no room to share: the page scrolls between the
   header and the controls and keys, which stay put, and the Controls
-  panel follows the views; each bar's toggles slide sideways when they don't fit. Upright,
+  panel follows the views; the views' toggles slide sideways when they don't fit. Upright,
   the controls' bar sticks just above the controls and
   keys until it heads the Controls panel, below the header, as it
   scrolls by. Turned
@@ -629,7 +645,8 @@ To fit in:
 - Keep the header to the standard buttons and pills: on a phone it has
   to fit two rows. Wide tables scroll inside their card.
 - Pages that don't use the shell set `data-space="Sustain"` on `<body>`
-  (`data-space-mode="tap"` when Space toggles something) for the pedal
+  (`data-space-mode="tap"` when Space toggles something, `"press"` when it does its work as
+  it goes down, as the hurdy-gurdy's coup does, so that a tap doesn't keep it down) for the pedal
   button. The shell sets it from `space`.
 
 ### The guided tour

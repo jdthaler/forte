@@ -399,7 +399,6 @@ export function moveReach(moves, id, { domId = '' } = {}) {
 export function movesGroup(moves) {
   const det = el('details', 'group forte-moves');
   det.open = true;
-  det.dataset.off = ''; // off until its toggle in the Controls bar is pressed (shared/layout.js)
   det.append(el('summary', '', 'MPE and faders'));
   const said = [];
   for (const s of SLOTS) {

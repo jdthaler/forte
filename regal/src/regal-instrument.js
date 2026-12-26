@@ -26,6 +26,7 @@ export const INSTRUMENT = {
   shows: { press: { of: 'hardest', at: (x, P) => ({ pressure: P.pressure * (1 + 0.25 * x) }) } }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how fast its pallet closes', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
   controllers: { 67: 'tremulant' },     // the soft pedal: the tremulant while it is down
+  main: ['regal8', 'regal4', 'regal16', 'resonator', 'resLength'], // the controls its page opens on (shared/layout.js)
   faders: ['tremRate', 'curve', 'q', 'resLength', 'pressure'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/regal), built as WebAssembly
   wasm: { name: 'RegalWasmEngine', module: new URL('./regal-wasm.js', import.meta.url).href, binary: new URL('../wasm/regal.wasm', import.meta.url).href },

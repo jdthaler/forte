@@ -317,7 +317,7 @@ function setSustain(at) {
   for (const s of parts) pedal(s, pedalAt);
   const h = $('#hold');
   if (h) { h.textContent = on ? 'on' : 'off'; h.className = on ? 'on' : 'off'; }
-  document.dispatchEvent(new CustomEvent('forte-sustain', { detail: { on, at: pedalAt } })); // the on-screen pedal and Latch follow
+  document.dispatchEvent(new CustomEvent('forte-sustain', { detail: { on, at: pedalAt } })); // the on-screen pedal follows
 }
 function panic() {
   held.clear(); lit.clear(); mute.clear();
@@ -631,7 +631,7 @@ addSel.addEventListener('change', () => {
   if (s) { if (ctx) wake(s); changed(); }
 });
 
-// the page's Volume, in the strip above the keys (shared/layout.js) and in Output
+// the page's Volume, in the strip above the keys (shared/layout.js)
 {
   const p = VOLUME, wrap = el('div', 'param');
   wrap.dataset.perform = '';
