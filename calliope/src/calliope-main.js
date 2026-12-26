@@ -12,6 +12,7 @@ const M = await wasmModel();
 
 const $ = (s) => document.querySelector(s);
 const PSI = 6894.757, P_A = M.P_A, HIST_SEC = 10;
+const HOT = M.T_HOT - 273.15; // °C: a bell's wall, hot
 const BOIL = '#e58a6a', FIRE = '#f0a040', LINE = '#9fb4c8';
 let focus = 72, msg = null, clock = 0;
 const hist = { t: new Float64Array(1024), pb: new Float64Array(1024), pm: new Float64Array(1024), inn: new Float64Array(1024), draw: new Float64Array(1024), fire: new Float64Array(1024), n: 0 };
@@ -92,7 +93,7 @@ function update() {
   if (!msg || msg.key !== focus) bellRead(null);
 }
 function bellRead(m) {
-  const T = m ? m.wall : shell.P.start === 'cold' ? shell.P.airTemp : M.T_HOT - 273.15;
+  const T = m ? m.wall : shell.P.start === 'cold' ? shell.P.airTemp : HOT;
   const c = m ? m.c : M.bellSound(T + 273.15), x = m ? m.steam : M.bellSteam(T + 273.15);
   const cents = 1200 * Math.log2(c / M.cHot());
   $('#bell-read').textContent = `wall ${T.toFixed(0)} °C · ${(100 * x).toFixed(0)} % steam · sound ${c.toFixed(0)} m/s · ${cents > -0.5 ? 'at pitch' : `${(-cents).toFixed(0)} ¢ flat`}`;
@@ -102,7 +103,7 @@ function bellRead(m) {
 // The boiler and its fire at the left, the reducing valve, the line to the manifold, and the whistles
 // standing on it in a row, each bell tinted by its wall's warmth and lit while its valve is open.
 const wallColour = (T) => {
-  const u = Math.max(0, Math.min(1, (T - 10) / 90)); // 10 °C blue to 100 °C copper
+  const u = Math.max(0, Math.min(1, (T - 10) / (HOT - 10))); // 10 °C blue, copper once hot
   const a = [90, 140, 210], b = [214, 140, 70];
   return `rgb(${a.map((v, i) => Math.round(v + u * (b[i] - v))).join(',')})`;
 };
@@ -160,7 +161,7 @@ animate(() => {
   const H = (L) => (full2 ? Math.log(L / C.Lmin) / Math.log(C.Lmax / C.Lmin) : L / C.Lmax) * (room - 6) + 6;
   for (let i = 0; i < n; i++) {
     const key = R.lo + i, ph = H(C.L[i]), pw = Math.max(1, Math.min(R.cw - 1, R.cw * (0.3 + 0.65 * (C.D[i] / C.Dmax))));
-    const x = R.x0 + i * R.cw + (R.cw - pw) / 2, y = R.base - 8 - ph, T = m && m.walls[key] !== undefined ? m.walls[key] : P.start === 'cold' ? P.airTemp : 100;
+    const x = R.x0 + i * R.cw + (R.cw - pw) / 2, y = R.base - 8 - ph, T = m && m.walls[key] !== undefined ? m.walls[key] : P.start === 'cold' ? P.airTemp : HOT;
     ctx.fillStyle = iron; ctx.fillRect(x + pw / 2 - 1, R.base - 8, 2, 6); // the valve's stem up to the cup
     ctx.fillStyle = wallColour(T); ctx.fillRect(x, y, pw, ph);
     ctx.fillStyle = '#4a3f30'; ctx.fillRect(x - 0.5, y - 2, pw + 1, 2); // the stopped top
@@ -219,7 +220,7 @@ animate(() => {
   ctx.font = '10px system-ui, sans-serif';
   if (!W) return;
   const m = msg && msg.key === focus ? msg : null, open = m ? (m.keys.find((k) => k.key === focus)?.lift ?? 0) : 0;
-  const T = m ? m.wall : shell.P.start === 'cold' ? shell.P.airTemp : 100, x = m ? m.steam : M.bellSteam(T + 273.15);
+  const T = m ? m.wall : shell.P.start === 'cold' ? shell.P.airTemp : HOT, x = m ? m.steam : M.bellSteam(T + 273.15);
   const total = W.L + W.W + 0.5 * W.D, s = Math.min((h - 26) / total, (0.42 * w) / W.D), cx = 0.3 * w;
   const bw = W.D * s, bL = W.L * s, gap = W.W * s, cupH = Math.max(8, 0.35 * W.D * s), yCup = h - 12, yLip = yCup - cupH - gap, yTop = yLip - bL;
   // the cup and its stem

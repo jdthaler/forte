@@ -18,9 +18,9 @@ Each string sticks to the wheel and slips back once a period, Helmholtz motion a
     preset: 'Une traînée: crank fast, a long buzz',
     set: { crank: 0.6 },
     play: [note('D5', { dur: 9 }), { at: 2, set: { crank: 1.2 } }, { at: 4, set: { crank: 1.8 } }, { at: 6, set: { crank: 2.4 } }],
-    text: `The **trompette** string runs over a loose little bridge, the *chien* (dog), held down by a tuning string, the *tirant*. The trompette’s pull on it is a sawtooth, once a period, as it sticks and slips.
+    text: `The **trompette** string runs over a loose little bridge, the *chien* (dog). The string’s own bearing holds it on the soundboard, and a cord to a peg, the *tirant*, takes off as much of that hold as the player likes. The trompette’s pull on it is a sawtooth, once a period, as it sticks and slips.
 
-Crank faster and that pull grows. Past a **threshold** it beats the tirant: the chien lifts and lands once a period, then rattles. Nothing, nothing, then clicks, then a buzz.`,
+Crank faster and that pull grows. Past a **threshold** it beats the hold: the chien lifts and lands once a period, then rattles. Nothing, nothing, then clicks, then a buzz.`,
   },
   {
     title: 'Coups: rhythm from the wrist',
@@ -34,9 +34,9 @@ Here two coups a turn: a bourrée. The Crank view shows each surge crossing the 
   {
     title: 'Sec and gras',
     views: ['Chien', 'Spectrogram'],
-    preset: 'Sec: a tight tirant, hard coups',
+    preset: 'Sec: a slack tirant, hard coups',
     play: [tune(0), { at: 3.6, set: { tirant: 2.1, coup: 0.3 } }, tune(3.7)],
-    text: `The tirant sets the threshold. **Tight** (sec, dry), only a hard coup cracks the chien: short, sharp clicks. **Loose** (gras, fat), every surge buzzes, long and full.
+    text: `The tirant sets the threshold. **Slack** (sec, dry), the string holds the chien down with all it has and only a hard coup cracks it: short, sharp clicks. **Tight** (gras, fat), the peg has taken most of that hold away and every surge buzzes, long and full.
 
 Players tune the tirant to the music and to the room, a turn of a peg at a time.`,
   },

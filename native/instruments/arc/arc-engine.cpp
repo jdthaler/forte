@@ -64,7 +64,7 @@ void Arc::init(ArcEngine *e, int k, double s) {
 }
 // start from the DC operating point of the present settings
 void Arc::rest(const Op &op) {
-  is = op.I0; X = op.I0; u = op.u0; ia = op.I0; P = op.u0 * op.I0; uDC = op.u0; Imean = op.I0;
+  is = op.I0; X = op.I0; u = op.u0; ia = op.I0; P = op.u0 * op.I0; Q = P * columnShare(xEff(op.I0, op), op.l); uDC = op.u0; Imean = op.I0;
   ic = 0; vB = op.u0; CB = 0; nM = 0; nT = 0;
   std::fill(std::begin(capV), std::end(capV), NAN);
 }
@@ -142,7 +142,7 @@ void Arc::run(int n, const double *emf) {
   const double kClose = fdlibm::exp(-h / T_CLOSE), dOpen = K_OPEN * h, kn = e.kNoise, nNorm = e.noiseNorm;
   const bool quiet = e.quiet, watch = index == e.focus && e.messages;
   double *osL = e.osL.data(), *osR = e.osR.data();
-  double is_ = is, ic_ = ic, vB_ = vB, X_ = X, u_ = u, ia_ = ia, Pw = P, nf_ = nf;
+  double is_ = is, ic_ = ic, vB_ = vB, X_ = X, u_ = u, ia_ = ia, Pn = P, Qw = Q, nf_ = nf;
   uint32_t sd = seed;
   double stP_ = 0, stI2_ = 0, stOut_ = 0, stUmax_ = stUmax;
   const double kDC = e.kDC, iOut = 0.1 * e.sm.I0; // the arc counts as out while its current has all but stopped
@@ -154,6 +154,8 @@ void Arc::run(int n, const double *emf) {
     if (lb_ != lbT) { lb_ += kS * (lbT - lb_); if (std::fabs(lb_ - lbT) < 1e-12) lb_ = lbT; }
     const double L = e.sL[s] * lb_, R = e.sR[s], kout = e.sKout[s], sig = quiet ? 0 : e.sSig[s] * nNorm;
     const double Lbh = SUPPLY.Lb / h, as = Lbh + 0.5 * Rb, bs = 0.5 / as, Lh = L / h, ac = Lh + 0.5 * R, bc = 0.5 / ac;
+    // columnShare's numerator and denominator
+    const double l = e.sl[s], c1 = l * AYRTON.b, c0 = l * COLUMN_E, a1 = AYRTON.a + AYRTON.b * l, a0 = AYRTON.c + AYRTON.d * l;
     const double em0 = emf ? emf[s] : 0, em1 = emf ? (s + 1 < n ? emf[s + 1] : emf[s]) : 0;
     for (int o = 0; o < OS; o++) {
       const double e0 = em0 + ((em1 - em0) * o) / OS, e1 = em0 + ((em1 - em0) * (o + 1)) / OS;
@@ -205,7 +207,8 @@ void Arc::run(int n, const double *emf) {
       }
       if (Y < 1e-3 * Xm) Y = 1e-3 * Xm;
       X_ = Y;
-      { const double d = X_ - Xm, Xe = 0.5 * (X_ + Xm + std::sqrt(d * d + del2)); g = ((Xe * Xe) / (A * Xe + B)) * nu; }
+      const double dX = X_ - Xm, Xe = 0.5 * (X_ + Xm + std::sqrt(dX * dX + del2));
+      g = ((Xe * Xe) / (A * Xe + B)) * nu;
       const double uN = J / (GN + g);
       iaN = g * uN;
       is_ = a_s - bs * uN;
@@ -234,8 +237,10 @@ void Arc::run(int n, const double *emf) {
         }
         if (nM == 0 && nT == 0) { ic_ = 0; CB = 0; }
       }
-      const double Pn = uN * iaN, y = kout * (Pn - Pw);
-      Pw = Pn; u_ = uN; ia_ = iaN;
+      // the pressure: the heat the column gets (the rest of the power is the carbons')
+      Pn = uN * iaN;
+      const double Qn = Pn * ((c1 * Xe + c0) / (a1 * Xe + a0)), y = kout * (Qn - Qw);
+      Qw = Qn; u_ = uN; ia_ = iaN;
       const int m = s * OS + o;
       osL[m] += gl * y; osR[m] += gr * y;
       stP_ += Pn; stI2_ += ic_ * ic_;
@@ -245,7 +250,7 @@ void Arc::run(int n, const double *emf) {
     }
     uDC += kDC * (u_ - uDC); Imean += kDC * (is_ - Imean);
   }
-  is = is_; ic = ic_; vB = vB_; X = X_; u = u_; ia = ia_; P = Pw; seed = sd; nf = nf_; lb = lb_;
+  is = is_; ic = ic_; vB = vB_; X = X_; u = u_; ia = ia_; P = Pn; Q = Qw; seed = sd; nf = nf_; lb = lb_;
   stP += stP_; stI2 += stI2_; stOut += stOut_; stN += n * OS; stUmax = stUmax_;
   if (!std::isfinite(X + u + is + ic + vB)) rest(arcOp(arcParams(e.P.data()))); // never let a blow-up through
 }
@@ -287,7 +292,7 @@ void ArcEngine::setup(double seed_, bool quiet_, int os) {
   OS = os > 0 ? os : fs <= 50000 ? 4 : fs <= 100000 ? 2 : 1;
   h = 1 / (fs * OS);
   for (int k = 0; k < MAXA; k++) { arcs[k] = Arc{}; arcs[k].init(this, k, seed * 7919 + k * 104729 + 1); }
-  nArcs = 1; mode = mode_::mono; focus = 0; time = 0; sincePost = 0;
+  nArcs = 1; mode = mode_::mono; focus = 0; time = 0; sincePost = 0; hissing = 0;
   nStack = 0;
   singer = Singer(fs, (int32_t)toUint32(seed * 31 + 5));
   osL.assign(128 * OS, 0); osR.assign(128 * OS, 0);
@@ -517,15 +522,18 @@ void ArcEngine::block(float *L, float *R, int s0, int n) {
   for (int s = 0; s < n; s++) {
     sm.I0 += k * (target.I0 - sm.I0); sm.l += k * (target.l - sm.l); sm.tau += k * (target.tau - sm.tau); sm.rho += k * (target.rho - sm.rho);
     sm.L += k * (target.L - sm.L); sm.R += k * (target.R - sm.R); sm.dist += k * (target.dist - sm.dist); sm.hiss += k * (target.hiss - sm.hiss); sm.voice += k * (target.voice - sm.voice);
-    const double A = AYRTON.a + AYRTON.b * sm.l, B = AYRTON.c + AYRTON.d * sm.l, V0 = A + B / sm.I0, Xm = B / (sm.rho * V0 - A);
+    // the falling curve; past the hissing current the arc goes over to a hissing arc's, flat and lower,
+    // through the rheostat as it was set (so its current rises)
+    hissing += k * (hissFactor(arcs[0].Imean, sm.l) - hissing);
+    const double As = AYRTON.a + AYRTON.b * sm.l, Bs = AYRTON.c + AYRTON.d * sm.l;
+    const double A = As + hissing * (HISS.a + HISS.b * sm.l - As), B = Bs + hissing * (HISS.B - Bs), Xm = B / (sm.rho * (A + B / sm.I0) - A);
     const double tau = sm.tau * 1e-6, w = (A * sm.I0 + B) / (A * sm.I0 + 2 * B), z = (h * 2 * w) / tau;
     const double fx = FLOOR_SHARP * Xm;
     sA[s] = A; sB[s] = B; sXm[s] = Xm; sDel2[s] = fx * fx; sItau[s] = 1 / tau; sTh[s] = std::max(0.5, 1 - 1 / z);
-    sE[s] = SUPPLY.E; sRb[s] = (SUPPLY.E - V0) / sm.I0;
+    sl[s] = sm.l; sE[s] = SUPPLY.E; sRb[s] = (SUPPLY.E - (As + Bs / sm.I0)) / sm.I0;
     sL[s] = talk ? TALK.L : sm.L; sR[s] = talk ? TALK.R : sm.R;
     sKout[s] = pressureGain(sm.dist) / h;
-    const double hf = hissFactor(arcs[0].Imean, sm.l);
-    sSig[s] = NOISE0 + HISS_RMS * sm.hiss * hf;
+    sSig[s] = NOISE0 + HISS_RMS * sm.hiss * hissing;
     if (talk && talkBend != tb) { talkBend += k * (tb - talkBend); if (std::fabs(talkBend - tb) < 1e-12) talkBend = tb; }
     singer.bend = bendRatio * talkBend;
     emf[s] = talk ? sm.voice * singer.next() : 0;
@@ -587,7 +595,7 @@ void ArcEngine::report() {
   const Arc &f = arcs[focus];
   Message h_;
   h_.type = msg::head;
-  const double v[12] = {(double)focus, (double)mode, (double)nArcs, (double)f.ti, f.X, sm.I0, op.u0, op.Xm, op.Ur, hissFactor(f.Imean, sm.l), hissCurrent(sm.l),
+  const double v[12] = {(double)focus, (double)mode, (double)nArcs, (double)f.ti, f.X, sm.I0, op.u0, op.Xm, op.Ur, hissing, hissCurrent(sm.l),
                         mode == mode_::talk && singer.on ? (double)singer.vowel() : -1.0};
   for (int i = 0; i < 12; i++) h_.values[i] = (float)v[i];
   h_.count = 12;

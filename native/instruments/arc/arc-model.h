@@ -23,9 +23,12 @@ constexpr double TAU = 2 * std::numbers::pi;
 constexpr int KEY_LO = 21, KEY_HI = 108, NK = KEY_HI - KEY_LO + 1; // A0–C8
 double keyFreq(double m); // 440·2^((m − 69)/12), with V8's pow
 
-// Ayrton's constants for solid carbons, V = a + b·l + (c + d·l)/I.
+// Ayrton's constants for solid carbons, V = a + b·l + (c + d·l)/I (The Electric Arc, eq. 3, p. 184).
 struct Ayrton { double a, b, c, d; };
 constexpr Ayrton AYRTON = {38.88, 2.074, 11.66, 10.54};
+// The part of that power that heats the column of gas, b·l·I + e·l watts (her p. 371, from the
+// voltage between each carbon and the arc): the rest heats the ends of the carbons.
+constexpr double COLUMN_E = 7.44; // W/mm
 // The supply: 220 V DC through a rheostat and a large choke.
 struct Supply { double E, Lb; };
 constexpr Supply SUPPLY = {220, 0.5};
@@ -35,9 +38,12 @@ constexpr Air AIR = {1.4, 343, 293.15, 1005, 1.204};
 // Talking arc: the microphone transformer's secondary and its blocking condenser.
 struct Talk { double L, R, C; };
 constexpr Talk TALK = {0.5e-3, 6, 100e-6};
-// Hissing current: grows with the gap.
-struct Hiss { double I0, perMm, width; };
-constexpr Hiss HISS = {2.5, 1.5, 0.25};
+// The hissing arc, on the same carbons. It starts at I_h = (c + d·l)/(p + q·l) (her eq. 19, p. 282),
+// which grows with the gap, and is all there by I_h·(1 + width); then the voltage is a + b·l,
+// whatever the current (her eq. 20, p. 284). B leaves it a last watt of slope, so that the
+// column's equations keep their form.
+struct Hiss { double p, q, width, a, b, B; };
+constexpr Hiss HISS = {1.17, 0.416, 0.05, 29.25, 2.75, 1};
 constexpr double FLOOR_SHARP = 0.05; // smooth-max corner of the floor, × X_m
 
 // The parameters the physics reads (the descriptor's, by name).
@@ -99,8 +105,12 @@ uint64_t tuneVersion(const ArcParams &P);
 
 // ---- hiss and sound -----------------------------------------------------------------------------
 
-inline double hissCurrent(double l) { return HISS.I0 + HISS.perMm * l; }
+inline double hissCurrent(double l) { return (AYRTON.c + AYRTON.d * l) / (HISS.p + HISS.q * l); }
 double hissFactor(double I, double l);
+// The column's share of the arc's power, at the thermal current X (with the floor) and the gap l.
+inline double columnShare(double X, double l) {
+  return (l * (AYRTON.b * X + COLUMN_E)) / ((AYRTON.a + AYRTON.b * l) * X + AYRTON.c + AYRTON.d * l);
+}
 inline double pressureGain(double r) { return (AIR.gamma - 1) / (4 * std::numbers::pi * AIR.c * AIR.c * r); }
 
 inline double kelvinC(double f, double L) { const double x = TAU * f; return 1 / ((x * x) * L); } // V8's pow(x, 2) is x·x

@@ -4,7 +4,7 @@
 
 import { createShell } from '../../shared/shell.js';
 import { INSTRUMENT } from './organ-instrument.js';
-import { ALL_PARAMS } from './organ-params.js';
+import { ALL_PARAMS, CONSOLE } from './organ-params.js';
 import { DRAWBARS, NUM_WHEELS, PC_NAMES } from './tonewheels.js';
 import { wasmModel } from './organ-wasm.js';
 import { SpectrogramView, animate } from '../../shared/views.js';
@@ -168,6 +168,12 @@ function refreshConsole() {
   press($('#leslie-on'), P().leslieOn);
   press($('#motor'), P().motor);
 }
+
+// what each does to the sound, from the descriptor, on hovering over it
+const HINTS = Object.fromEntries(CONSOLE.groups.flatMap((g) => g.params).map((p) => [p.id, p.hint]));
+drawbarEls.forEach((el, d) => { el.title = HINTS[`drawbar${d + 1}`]; });
+for (const b of document.querySelectorAll('#perc button')) b.title = HINTS[b.dataset.k];
+for (const [sel, id] of [['#vib-on', 'vib'], ['#leslie', 'leslie'], ['#motor', 'motor']]) $(sel).title = HINTS[id];
 
 // ---------------------------------------------------------------------------
 // analysis + visualisation

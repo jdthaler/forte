@@ -19,13 +19,14 @@ constexpr int KEY_LO = 53, KEY_HI = 93;   // F3–A6, the compass (Franklin: 37 
 constexpr int KEY_MIN = 21, KEY_MAX = 108, NK = KEY_MAX - KEY_MIN + 1; // A0–C8, with the full range open
 struct Glass { double E, rho, nu; };
 constexpr Glass GLASS = {70e9, 2500, 0.22}; // soda-lime/potash glass
-constexpr double RHO_WATER = 1000, C_AIR = 343;
+constexpr double RHO_WATER = 1000, C_AIR = 343, RHO_AIR = 1.2;
 constexpr int N_MAX = 6;          // highest family kept (if below 16 kHz)
 constexpr int MODES = N_MAX - 1;  // families n = 2 … N_MAX at most
 
-// Rayleigh's integrals for family n, its frequency constant (ω = λ (h/a²) √(E/ρ)) and Bryan's
-// factor (the pattern's precession in the bowl's frame, as a fraction of its rotation).
-struct Rayleigh { double I1, I2, I3, lambda, bryan; };
+// Rayleigh's integrals for family n, its frequency constant (ω = λ (h/a²) √(E/ρ)), Bryan's
+// factor (the pattern's precession in the bowl's frame, as a fraction of its rotation), and the
+// share of its motion that is square to the wall, which is what moves the air (∫w² over I₂).
+struct Rayleigh { double I1, I2, I3, lambda, bryan, normal; };
 const Rayleigh &rayleigh(int n); // n = 2 … N_MAX (computed once)
 Rayleigh rayleighOf(int n);      // any n ≥ 2 (computes)
 // Rayleigh's inextensional field itself (unit sphere): u, v, w.
@@ -46,6 +47,21 @@ inline double ringBryan(int n) { return 2 / (n * n + 1.0); }
 double bowlRadius(double key);
 double bowlThickness(double key, double ratio = 1); // ratio: the key's tuning (below)
 double radiationEff(int n, double ka);
+// The same at every frequency at once: the order-n wave's far pressure for the wall's velocity is
+//   H_n(s) = sⁿ⁺¹ / [(s + n + 1) θ_n(s) − s θ_n′(s)],  s = iω a/c,  |H_n| = ε_n,
+// θ_n the reverse Bessel polynomial. A family sounds whatever drives it, so the harmonics of the
+// finger's stick and slip go out by H_n at their own frequencies. As a filter: a chain of high-pass
+// sections at the poles of H_n (in units of c/a), each s²/(s² + b s + r), or s/(s + r) for the
+// real one of an odd order.
+constexpr int WAVE_SECTIONS = (N_MAX + 2) / 2;
+struct Wave { int count = 0; struct Pole { bool pair; double b, r; } poles[WAVE_SECTIONS]; };
+const Wave &wave(int n); // n = 2 … N_MAX (computed once)
+// One section at the sample rate (bilinear): g (1 − z⁻¹)² / (1 + a1 z⁻¹ + a2 z⁻²), or
+// g (1 − z⁻¹) / (1 + a1 z⁻¹).
+struct Section { double g, a1, a2; bool pair; };
+// Family n's sections, for its ka at its own frequency f: the bilinear transform is exact there, so
+// at f it radiates exactly as radiationEff(n, ka) says.
+int waveSections(int n, double ka, double f, double fs, Section out[WAVE_SECTIONS]);
 double keyNoise(int m, int salt = 0);
 double waterLoad(int n, double a, double h, double fill);
 

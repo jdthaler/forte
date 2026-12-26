@@ -4,7 +4,7 @@ import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT, bankParams } from './arc-instrument.js';
-import { KEY_LO, KEY_HI, TAU, SUPPLY, TALK, ayrtonV, kelvinC, tuneKey } from './arc-model.js';
+import { KEY_LO, KEY_HI, TAU, SUPPLY, TALK, ayrtonV, hissingV, kelvinC, tuneKey } from './arc-model.js';
 import { wasmModel } from './arc-wasm.js';
 import { tunedFreq } from '../../shared/tuning.js';
 
@@ -80,17 +80,18 @@ function readouts() {
   const P = shell.P, o = op, talk = P.mode === 'talk', C = capOf(focus), L = talk ? TALK.L : P.coil * 1e-3;
   const la = model.linearAnalysis(model.circuit(P, C)), fK = 1 / (TAU * Math.sqrt(L * C));
   const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
+  const Ih = model.hissCurrent(P.gap);
   const rows = [
-    row('arc', `${o.I0.toFixed(2)} A at ${o.u0.toFixed(1)} V, slope ${o.Rd.toFixed(2)} Ω`),
+    row('arc', o.I0 > Ih ? `hissing at ${hissingV(P.gap).toFixed(1)} V, slope 0` : `${o.I0.toFixed(2)} A at ${o.u0.toFixed(1)} V, slope ${o.Rd.toFixed(2)} Ω`),
     row('column', `τ ${P.tau.toFixed(0)} µs, L_arc ${(o.Larc * 1e6).toFixed(0)} µH`),
     row('re-strike', `${o.Ur.toFixed(0)} V, below ${o.Xm.toFixed(2)} A`),
-    row('hisses above', `${model.hissCurrent(P.gap).toFixed(1)} A`),
+    row('hisses above', `${Ih.toFixed(1)} A`),
     row(talk ? 'condenser' : `${noteName(focus)}’s capacitor`, `${(C * 1e6).toFixed(2)} µF (Kelvin: ${fmtHz(fK)})`),
-    row('note starts', la.sigma > 0 ? `${fmtHz(la.f)}, ×e every ${(1000 / la.sigma).toFixed(0)} ms` : `no: decays at ${(-la.sigma).toFixed(0)}/s`),
+    row('note starts', o.I0 > Ih ? 'no: a hissing arc can’t sing' : la.sigma > 0 ? `${fmtHz(la.f)}, ×e every ${(1000 / la.sigma).toFixed(0)} ms` : `no: decays at ${(-la.sigma).toFixed(0)}/s`),
   ];
   if (!talk) {
     const Ck = kelvinC(tunedFreq(P, focus), L);
-    rows.push(row('sings while', `coil < ${model.thresholdR(P, Ck).toFixed(2)} Ω, arc < ${model.thresholdCurrent(P, Ck).toFixed(1)} A`));
+    rows.push(row('sings while', `coil < ${model.thresholdR(P, Ck).toFixed(2)} Ω, arc < ${Math.min(Ih, model.thresholdCurrent(P, Ck)).toFixed(1)} A`));
     rows.push(row('upper limit', fmtHz(model.upperLimit(P))));
   }
   $('#info').innerHTML = rows.join('');
@@ -106,7 +107,7 @@ animate(() => {
   const f = msg && msg.trail ? msg : null, tr = f?.trail, N = tr ? tr.length / 2 : 0;
   let tiMax = 0, tuMax = 0;
   for (let k = 0; k < N; k++) { tiMax = Math.max(tiMax, tr[2 * k]); tuMax = Math.max(tuMax, tr[2 * k + 1]); }
-  const Ih = model.hissCurrent(P.gap), [iMax, uMax] = viHands.steady('scale', [Math.max(2.5 * o.I0, 1.08 * tiMax, Math.min(1.15 * Ih, 4 * o.I0)), Math.max(1.3 * o.Ur, 1.08 * tuMax, 1.25 * o.u0)]);
+  const Ih = model.hissCurrent(P.gap), [iMax, uMax] = viHands.steady('scale', [Math.max(2.5 * o.I0, 1.08 * tiMax), Math.max(1.3 * o.Ur, 1.08 * tuMax, 1.25 * o.u0)]);
   const padL = 36, padR = 10, padT = 8, padB = 20, W = Math.max(10, w - padL - padR), H = Math.max(10, h - padT - padB);
   const X = (i) => padL + (W * i) / iMax, Y = (u) => padT + H * (1 - u / uMax);
   ctx.font = '10px system-ui, sans-serif'; ctx.lineWidth = 1;
@@ -120,10 +121,10 @@ animate(() => {
   ctx.textAlign = 'right';
   for (let u = 0; u <= uMax; u += 20) { ctx.beginPath(); ctx.moveTo(padL, Y(u)); ctx.lineTo(padL + W, Y(u)); ctx.stroke(); ctx.fillText(`${u}`, padL - 4, Y(u) + 3); }
   ctx.fillText('A', w - 2, h - 6); ctx.textAlign = 'left'; ctx.fillText('V', 4, padT + 8);
-  // Ayrton's hyperbola, and the model's static curve (with the floor)
+  // Ayrton's hyperbola, and the model's static curve (with the floor); past I_h, the hissing arc's flat line
   const curve = (fn, i0) => { ctx.beginPath(); let s = false; for (let k = 0; k <= 240; k++) { const i = i0 + ((iMax - i0) * k) / 240, u = fn(i); if (!(u < uMax * 1.5)) { s = false; continue; } if (s) ctx.lineTo(X(i), Y(u)); else { ctx.moveTo(X(i), Y(u)); s = true; } } ctx.stroke(); };
-  ctx.setLineDash([3, 3]); ctx.strokeStyle = css('--ayrton'); curve((i) => ayrtonV(i, P.gap), Math.max(0.05, o.B / (uMax - o.A))); ctx.setLineDash([]);
-  ctx.strokeStyle = css('--static'); ctx.globalAlpha = 0.7; curve((i) => model.staticV(i, o), 0.002); ctx.globalAlpha = 1;
+  ctx.setLineDash([3, 3]); ctx.strokeStyle = css('--ayrton'); curve((i) => (i > Ih ? hissingV(P.gap) : ayrtonV(i, P.gap)), Math.max(0.05, o.B / (uMax - o.A))); ctx.setLineDash([]);
+  ctx.strokeStyle = css('--static'); ctx.globalAlpha = 0.7; curve((i) => (i > Ih ? hissingV(P.gap) : model.staticV(i, o)), 0.002); ctx.globalAlpha = 1;
   // the supply's load line u = E − R_b·i through the operating point
   ctx.strokeStyle = css('--load'); ctx.beginPath();
   const iA = Math.max(0, (SUPPLY.E - uMax) / o.Rb), iB = Math.min(iMax, SUPPLY.E / o.Rb);

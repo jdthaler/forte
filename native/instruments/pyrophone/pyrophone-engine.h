@@ -61,7 +61,7 @@ class PyrophoneEngine : public Engine {
   void process(float *L, float *R, int n) override;
 
   // The page's tuning table (WebAssembly only: without threads the engine would build it on the
-  // audio thread): bore, damping, x_f, lag, β_H, β_max, mode, fold (NaN for none), b0, db, then
+  // audio thread): bore, damping, x_f, lag, β_H, β_max, mode, fold (NaN for none), b0, db, β_⅓, then
   // the table's TUNE_N values. Once a page offers tables, a tube change keeps the old table until
   // the page's new one arrives.
   bool offer(const double *packed, int n);
@@ -79,7 +79,7 @@ class PyrophoneEngine : public Engine {
     Held hold; // its own pressure, once it comes, parts its flames in place of the strike (forte/press.h)
     double xf = -1, h = 0, dBore = NAN, dDamp = NAN, d = 0, W = 1, hHot = 0;
     double nb = 1; // the key's own bend (MPE), gliding as the wheel's
-    double gain = 1;
+    double gain = 1, level = 1; // level: middleLevel, gliding as the flame moves
     int fade = 0;
     bool dead = false;
     double turb = 0, amp = 0, amp2 = 0, peak = 0, song = 0;
@@ -110,11 +110,13 @@ class PyrophoneEngine : public Engine {
  private:
   using Data = KeyData<Tuning>;
   const Tuning *current();
-  double bH() { const Tuning *t = current(); return t ? t->betaH : B_MAX; }
+  double unit() { const Tuning *t = current(); return t ? t->betaRef : B_MAX; } // of the flame power
   double betaMax() const { return tune ? tune->betaMax : B_MAX; }
   double flameOf(int key) const { return ex.slideOr(key, P[p::flame]); } // the key's flame power (its slide, or P's)
   double betaDown(int key, double vel, double press);
-  double betaUp() { return P[p::keyup] * bH(); }
+  double betaUp() { return P[p::keyup] * unit(); }
+  // (unless a higher mode speaks first: the octave and the twelfth have their velocity nodes elsewhere)
+  double level() const { return tune && tune->mode <= 1 ? middleLevel(P[p::xf]) : 1; }
   double coolTheta(int key) const;
   void start(int key, double velocity);
   void steal();

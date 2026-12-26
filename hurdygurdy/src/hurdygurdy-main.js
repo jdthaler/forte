@@ -66,7 +66,7 @@ function info() {
     rows.push([NAMES[id], `${noteName(d.key)} · ${fmtHz(d.f)} · ${d.wound ? 'wound gut' : 'gut'}, ${d.T.toFixed(0)} N${P[PARAM[id]] ? '' : ' · off the wheel'}`]);
   }
   const thr = model.threshold(P);
-  rows.push(['chien', `the tirant presses it down with ${fmtN(P.tirant)}: it lifts from about ${turns(thr)} (${(Math.PI * model.WHEEL_D * thr * 100).toFixed(0)} cm/s)${st && st.hits > 0 ? ` · buzzing, ${st.hits.toFixed(0)} landings/s` : ''}`]);
+  rows.push(['chien', `held on the board with ${fmtN(model.hold(P))}: it lifts from about ${turns(thr)} (${(Math.PI * model.WHEEL_D * thr * 100).toFixed(0)} cm/s)${st && st.hits > 0 ? ` · buzzing, ${st.hits.toFixed(0)} landings/s` : ''}`]);
   $('#info').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
 }
 
@@ -152,12 +152,13 @@ animate(() => {
   ctx.fillStyle = muted; ctx.textAlign = 'right';
   ctx.fillText('lift', padL - 4, top[0] + 10); ctx.fillText('pull', padL - 4, bot[0] + 10);
   ctx.textAlign = 'center'; ctx.fillText(`${((TRACE / FS) * 1000).toFixed(0)} ms`, (padL + w - padR) / 2, h - 3);
-  // the pull, with the tirant
-  let fMax = P.tirant * 1.6;
+  // the pull, against the chien's hold on the board
+  const hold = model.hold(P);
+  let fMax = hold * 1.6;
   if (st) for (let i = 0; i < TRACE; i++) fMax = Math.max(fMax, Math.abs(st.pull[i]));
   const YF = (F) => bot[1] - ((bot[1] - bot[0]) * (F + fMax * 0.25)) / (fMax * 1.25);
-  ctx.strokeStyle = muted; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(padL, YF(P.tirant)); ctx.lineTo(w - padR, YF(P.tirant)); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = muted; ctx.textAlign = 'left'; ctx.fillText(`tirant ${fmtN(P.tirant)}`, padL + 4, YF(P.tirant) - 3);
+  ctx.strokeStyle = muted; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(padL, YF(hold)); ctx.lineTo(w - padR, YF(hold)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = muted; ctx.textAlign = 'left'; ctx.fillText(`hold ${fmtN(hold)}`, padL + 4, YF(hold) - 3);
   if (!st) return;
   ctx.strokeStyle = acc2; ctx.lineWidth = 1.5; ctx.beginPath();
   for (let i = 0; i < TRACE; i++) { const y = Math.max(bot[0], Math.min(bot[1], YF(st.pull[i]))); if (i) ctx.lineTo(X(i), y); else ctx.moveTo(X(i), y); }

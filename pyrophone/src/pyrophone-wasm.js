@@ -76,10 +76,10 @@ export class PyrophoneWasmEngine extends Base {
 export const ready = () => PyrophoneWasmEngine.ready();
 
 // A tuning table packed for the engine (PyrophoneEngine::offer): the tube (bore, damping, x_f,
-// lag), β_H, β_max, mode, fold, b0, db, W. A table carries its tube as P.
+// lag), β_H, β_max, mode, fold, b0, db, β_⅓, W. A table carries its tube as P.
 function packTune(t) {
   if (!t || !t.P || !t.Ws) return null;
-  return [t.P.bore, t.P.damp, t.P.xf, t.P.lag, t.betaH, t.betaMax, t.mode, t.fold ?? NaN, t.b0, t.db, ...t.Ws];
+  return [t.P.bore, t.P.damp, t.P.xf, t.P.lag, t.betaH, t.betaMax, t.mode, t.fold ?? NaN, t.b0, t.db, t.betaRef, ...t.Ws];
 }
 
 // The model's functions (pyrophone-model.cpp's tube, bifurcation and tuning, root, orbitAt,
@@ -111,8 +111,8 @@ export async function wasmModel() {
       if (last && last.key === k) return last;
       const n = x.pyrophone_bifurcation(...tubeArgs(P), s.at), a = s.f64(n).slice();
       const sys = tube(P);
-      const tune = { key: k, P: sys.P, betaH: a[0], betaMax: a[1], mode: a[2], fold: Number.isNaN(a[3]) ? null : a[3], b0: a[4], db: a[5], Ws: Array.from(a.subarray(6, 6 + 41)) };
-      let i = 6 + 41;
+      const tune = { key: k, P: sys.P, betaH: a[0], betaMax: a[1], mode: a[2], fold: Number.isNaN(a[3]) ? null : a[3], b0: a[4], db: a[5], betaRef: a[6], Ws: Array.from(a.subarray(7, 7 + 41)) };
+      let i = 7 + 41;
       const fam = [0, 1].map(() => {
         const [found, mode, hb, hW, foldFound, fb, fA, fy, np] = a.subarray(i, i + 9);
         i += 9;

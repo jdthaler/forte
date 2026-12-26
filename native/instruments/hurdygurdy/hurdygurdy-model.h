@@ -11,8 +11,10 @@
 // the bridge, sits at β = d_w/L_k: further along the string the higher the note.
 //
 // The trompette crosses the chien, a loose bridge whose foot rests on the soundboard: an impacting
-// oscillator. The wheel's drag pulls the string, and the string pulls the chien's top along with
-// the wheel against the tirant, a cord that presses the foot down with force F_t:
+// oscillator. The string's bearing holds the foot down, and the tirant, a cord to a peg in the
+// tailpiece, pulls the string aside against that: F_t is what is left, the chien's hold on the
+// board, less the tighter the tirant (Rebaud 1984). The wheel's drag
+// pulls the string, and the string the chien, against it:
 //   m ÿ = F_s(t) − F_t + F_c(y, ẏ),   F_c = k(−y) + c(−ẏ) for y < 0 (≥ 0), else 0
 // (y > 0: the foot lifted). In Helmholtz motion F_s is a sawtooth of peak-to-peak 2Z₀v_B/β about
 // the mean drag, so the chien lifts once a period when the wheel turns fast enough, and falls back
@@ -26,6 +28,7 @@
 // Units: SI throughout.
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <cmath>
@@ -50,15 +53,17 @@ enum StringId : int { CH1 = 0, CH2, TROMP, MOUCHE, PETIT, GROS, NSTR };
 constexpr const char *STRING_NAMES[NSTR] = {"chanterelle", "chanterelle", "trompette", "mouche", "petit bourdon", "gros bourdon"};
 // Each string's note (the trompette's at D4; C4 when retuned), its length from the bridge to the
 // nut (the chanterelles' open; the drones run on past the keybox), its mass per length (plain gut
-// for the chanterelles and trompette, gut wound with metal for the others) and whether wound.
+// but for the two bourdons, wound with metal) and whether wound. The gauges are Marcello Bono's for
+// this tuning on 345–350 mm: chanterelles and trompette 0.90–1.00 mm, mouche 1.10–1.35, and in
+// gut of the same weight the petit bourdon 1.65–3.00 and the gros bourdon 3.00–4.30.
 struct StringSpec { int key; double L, mu; bool wound; };
 constexpr StringSpec SPEC[NSTR] = {
-  {67, 0.33, 5.0e-4, false},  // chanterelle, gut ≈ 0.70 mm
-  {67, 0.33, 5.0e-4, false},
+  {67, 0.33, 9.2e-4, false},  // chanterelle, gut ≈ 0.95 mm
+  {67, 0.33, 9.2e-4, false},
   {62, 0.33, 1.13e-3, false}, // trompette, gut ≈ 1.05 mm
-  {55, 0.36, 2.6e-3, true},   // mouche
-  {48, 0.36, 5.5e-3, true},   // petit bourdon
-  {43, 0.36, 9.5e-3, true},   // gros bourdon
+  {55, 0.36, 1.6e-3, false},  // mouche, gut ≈ 1.25 mm
+  {48, 0.36, 5.5e-3, true},   // petit bourdon, as gut of 2.3 mm
+  {43, 0.36, 9.5e-3, true},   // gros bourdon, as gut of 3.05 mm
 };
 constexpr double GUT_RHO = 1300; // kg/m³
 
@@ -69,7 +74,7 @@ struct Params {
   bool keep = false, on[NSTR] = {true, true, true, true, false, true};
   bool tromC = false;
   double unison = 1.5, pressure = 1, wheelPos = 0.028;
-  double tirant = 2.7, chienMass = 0.0012, bounce = 0.35;
+  double tirant = 2.7 /* the chien's hold on the board, N */, chienMass = 0.0012, bounce = 0.35;
   double mus = 0.8, mud = 0.3, v0 = 0.1, memory = 0.02, grain = 0.008, losses = 1;
   double mobility = 1, boardEta = 0.025;
   forte::Tuning tuning;
@@ -102,7 +107,9 @@ double stopLength(int key, const Params &P);
 extern double TANGENT_TUNE[KEY_TOP - KEY_OPEN + 1], DRONE_TUNE[5];
 
 // ---- the soundboard -----------------------------------------------------------------------------
-constexpr bowed::Board BOARD = {0.32, 0.24, 420 * 0.003, 60, 8};
+// 32 × 24 cm, 3 mm of spruce. Its stiffnesses are estimates, and set the mode the chanterelles
+// drive hardest, (2,1), between two notes (512 Hz: B4 is 494, C5 523) so that neither leaps out.
+constexpr bowed::Board BOARD = {0.32, 0.24, 420 * 0.003, 65, 8.7};
 // Where the board is driven, as fractions of a and b: the chanterelles' bridge in the middle, the
 // chien's foot, and the drones' bridges out at the sides (the mouche and gros bourdon on the bass
 // side, the petit bourdon on the treble side), where the low modes move little.
@@ -144,11 +151,17 @@ int oversample(int id, double fs);
 // damping ratio ζ that gives e solves that (not the free oscillator's e = exp(−ζπ/√(1 − ζ²))).
 constexpr double CHIEN_K = 1.5e6; // N/m
 double contactZeta(double e);
-// The crank speed at which the sawtooth's peak beats the tirant: Z₀v_B/β = F_t, with the mean drag
-// (≈ the sliding friction's share on the bridge side) helping it.
+// The mean of the wheel's drag on the chien, about the sliding friction's share on the bridge side:
+// (1 − β)·μd·F_N. A hold under it could never bring the chien down again: it would float off the
+// board, unheard. So the hold it plays with is never under 1.4 × that drag (an estimate), where it
+// buzzes at almost any speed, as a real one does with its tirant too tight.
+double chienDrag(const Params &P);
+inline double chienHold(const Params &P) { return std::max(P.tirant, 1.4 * chienDrag(P)); } // N
+// The crank speed at which the sawtooth's peak beats the hold: Z₀v_B/β = F_t, with the mean drag
+// helping it.
 double buzzThreshold(const Params &P); // turns/s
 // One step of the chien (dt): its top driven by F − Z·ẏ (the string's force on it, 2Z·a − Z·ẏ for the
-// wave a arriving from the wheel, the impedance taken implicitly), the tirant's F_t and the board.
+// wave a arriving from the wheel, the impedance taken implicitly), its hold F_t and the board.
 // Sets the string's force Fs and the contact force on the board Fc (≥ 0); counts landings.
 struct Chien { double y = 0, v = 0, Fs = 0, Fc = 0; int64_t hits = 0; bool up = false; };
 void chienStep(Chien &c, double F, double Z, double Ft, double m, double zeta, double dt);

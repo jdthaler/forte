@@ -47,7 +47,7 @@ FORTE_EXPORT int pyrophone_tube(double bore, double damp, double xf, double lag,
   for (double v : {t.tau, t.xf, t.c1, t.c2}) out[k++] = v;
   return k;
 }
-// bifurcation(P) and tuning(P): the table (β_H, β_max, mode, fold or NaN, b0, db, the TUNE_N values
+// bifurcation(P) and tuning(P): the table (β_H, β_max, mode, fold or NaN, b0, db, β_⅓, the TUNE_N values
 // W), then the families of modes 1 and 2: found, mode, the Hopf point's β and W, the fold (found, β,
 // A, y), the number of points, and per point A, β, W, U₀, y, stable, x (HB_X) and Ĥ (HB_H + 1
 // complex). Returns the count.
@@ -55,7 +55,7 @@ FORTE_EXPORT int pyrophone_bifurcation(double bore, double damp, double xf, doub
   const Analysis &a = analysis(bore, damp, xf, lag);
   const Tuning &t = a.tune;
   int k = 0;
-  for (double v : {t.betaH, t.betaMax, (double)t.mode, t.fold, t.b0, t.db}) out[k++] = v;
+  for (double v : {t.betaH, t.betaMax, (double)t.mode, t.fold, t.b0, t.db, t.betaRef}) out[k++] = v;
   for (double v : t.Ws) out[k++] = v;
   for (const Family &f : a.bif.fam) {
     for (double v : {f.found ? 1.0 : 0.0, (double)f.mode, f.hopf.beta, f.hopf.W, f.fold.found ? 1.0 : 0.0, f.fold.beta, f.fold.A, f.fold.y, (double)f.pts.size()}) out[k++] = v;

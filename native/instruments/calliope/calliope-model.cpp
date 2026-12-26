@@ -32,8 +32,8 @@ double satTemp(double p) {
 double satSlope(double p) { const double d = 1e-4 * p; return (satTemp(p + d) - satTemp(p - d)) / (2 * d); }
 
 double latentHeat(double T) {
-  constexpr double TC = 647.096;
-  return 2256.4e3 * std::pow(std::max(0.0, TC - T) / (TC - T_HOT), 0.38);
+  constexpr double TC = 647.096, T_100 = T_0C + 100;
+  return 2256.4e3 * std::pow(std::max(0.0, TC - T) / (TC - T_100), 0.38);
 }
 
 double mixSound(double T, double x) {
@@ -41,18 +41,19 @@ double mixSound(double T, double x) {
   return std::sqrt((g * R_U * T) / M);
 }
 
-double xHot() {
-  static const double x = [] {
+double tHot() {
+  static const double T = [] {
     const double target = STEAM_RATIO * mixSound(T_COLD, satPressure(T_COLD) / P_A);
-    double lo = 0, hi = 1;
-    for (int i = 0; i < 60; i++) { const double m = (lo + hi) / 2; (mixSound(T_HOT, m) < target ? lo : hi) = m; }
+    double lo = T_COLD, hi = T_0C + 99;
+    for (int i = 0; i < 60; i++) { const double m = (lo + hi) / 2; (mixSound(m, satPressure(m) / P_A) < target ? lo : hi) = m; }
     return (lo + hi) / 2;
   }();
-  return x;
+  return T;
 }
+double xHot() { static const double x = satPressure(tHot()) / P_A; return x; }
 double bellSteam(double T) { return std::min(xHot(), satPressure(T) / P_A); }
 double bellSound(double T) { return mixSound(T, bellSteam(T)); }
-double cHot() { static const double c = bellSound(T_HOT); return c; }
+double cHot() { static const double c = bellSound(tHot()); return c; }
 
 double jetSpeed(double p0) {
   if (p0 <= P_A) return 0;
@@ -66,6 +67,11 @@ double massFlux(double p0) {
   if (r <= rc) return p0 * std::sqrt(g / (R_S * T0)) * std::pow(2 / (g + 1), (g + 1) / (2 * (g - 1)));
   const double rho0 = p0 / (R_S * T0);
   return std::sqrt(((2 * g) / (g - 1)) * p0 * rho0 * (std::pow(r, 2 / g) - std::pow(r, (g + 1) / g)));
+}
+
+double jetReach(double p0) {
+  static const double at = massFlux(P_A + P_DESIGN) * jetSpeed(P_A + P_DESIGN);
+  return std::sqrt(massFlux(p0) * jetSpeed(p0) / at);
 }
 
 double cutW(double f) {

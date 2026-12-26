@@ -53,10 +53,10 @@ const demos = [
     return play(base, 7, [...chord(0.1, [67, 72, 76], 6.4), ...sweep(base, 'raise', 1.5, 2.5, 0, 1), ...sweep(base, 'raise', 4, 5, 1, 0)]);
   }],
   // the same phrase with slow valves (each note swells in from flat and droops as it shuts), then
-  // quick ones, then quick ones open only a fifth of the way (quilled: softer and flatter)
+  // quick ones, then quick ones open only a quarter of the way (quilled: softer and flatter)
   ['05-slow-valves-quick-ones-then-quilled', () => {
     const notes = line([[0.05, 67, 0.6], [0.75, 72, 0.6], [1.45, 76, 0.6], [2.15, 79, 0.9]], 0.7);
-    return cat(play(P({ open: 150, close: 120 }), 3.4, notes), play(P(), 3.4, notes), play(P({ travel: 0.2 }), 3.4, notes));
+    return cat(play(P({ open: 150, close: 120 }), 3.4, notes), play(P(), 3.4, notes), play(P({ travel: 0.25 }), 3.4, notes));
   }],
   // the waltz on the deck, then across the river a mile off: the air has taken the top off
   ['06-on-the-deck-then-a-mile-off-across-the-river', () => cat(waltz(), waltz(P({ listen: 'river' })))],

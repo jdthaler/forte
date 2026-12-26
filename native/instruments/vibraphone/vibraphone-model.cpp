@@ -72,17 +72,29 @@ double zener(double h, double f) {
   return (ZENER_DELTA * wt) / (1 + wt * wt);
 }
 
-// A thin strip moving normal to itself radiates as a line of dipoles:
-// J = ∫(1 − μ²)|I(μ)|² dμ, with a density per unit length that is constant along the bar.
-static double radiationJ(const std::vector<double> &xs, const std::vector<double> &shape, double density, double k, double L) {
+// A small body moving through air at U is a dipole of strength (its added mass/ρ₀ + its own volume) U
+// (Landau & Lifshitz, Fluid Mechanics, §11). Per unit length of a bar b wide and h thick moving along
+// h: a strip's added mass, πb²/4, raised by the rectangle's thickness (the fit is within ½ % of the
+// potential flow for h/b from 0.05 to 0.5), and its section b·h.
+double dipoleArea(double b, double h) { return (pi * b * b) / 4 * (1 + 0.57 * std::pow(h / b, 0.61)) + b * h; }
+
+// The bar radiates as a line of dipoles: J = ∫(1 − μ²)|I(μ)|² dμ, I the transform along the bar of the
+// mode's shape × strength(X, kr), its dipole strength per unit length X from the centre, for the wave
+// that leaves at angle cosine μ, whose wavenumber across the bar is kr = k√(1 − μ²). A bar as wide as
+// the wavelength can do no more than its two faces sending plane waves up and down, 2ρ₀ω/kr each unit of
+// `faces` (m or m³ per unit length: the square of the motion across the width, integrated over it): s
+// is what the dipole would radiate over that, and 1/√(1 + s²) takes one to the other.
+template <class Strength>
+static double radiationJ(const std::vector<double> &xs, const std::vector<double> &shape, Strength strength, double faces, double k, double L) {
   const int nx = (int)xs.size(), NM = 24;
   double J = 0;
   for (int j = 0; j < NM; j++) {
-    const double mu = -1 + (2 * (j + 0.5)) / NM;
+    const double mu = -1 + (2 * (j + 0.5)) / NM, kr = k * std::sqrt(1 - mu * mu);
     double re = 0, im = 0;
     for (int i = 0; i < nx; i++) {
-      const double wq = (i == 0 || i == nx - 1 ? 0.5 : 1) * (xs[1] - xs[0]);
-      const double ph = k * (xs[i] - L / 2) * mu, v = density * shape[i] * wq;
+      const double wq = (i == 0 || i == nx - 1 ? 0.5 : 1) * (xs[1] - xs[0]), X = xs[i] - L / 2;
+      const double D = strength(X, kr), s = (kr * kr * kr * D * D) / (16 * faces);
+      const double ph = k * X * mu, v = (D * shape[i] * wq) / std::sqrt(std::sqrt(1 + s * s));
       re += v * std::cos(ph); im += v * std::sin(ph);
     }
     J += (1 - mu * mu) * (re * re + im * im) * (2.0 / NM);
@@ -112,23 +124,23 @@ BarModel barModel(int k, double depth, double ratio) {
     for (double x : nodes) s = s + 0.5 * SUPPORT.r * (std::pow(at(sh, x), 2) + std::pow(SUPPORT.halfWidth * slope(sh, x), 2) / 3);
     return s;
   };
-  auto dip = [&](double kw) { return 1 / std::sqrt(1 + std::pow((kw * g.b) / 2, 2)); };
   BarModel model{g.key, g, xs, {}, nodes, m.mass, g.h0 - g.cut.d};
   for (size_t n = 0; n < m.bend.size(); n++) {
     const BendMode &md = m.bend[n];
-    const double kw = (TAU * md.f) / c, J = radiationJ(xs, md.w, (pi * g.b * g.b) / 4, kw, g.L);
-    const double sigRad = (rho * c * std::pow(kw, 4) * J * std::pow(dip(kw), 2)) / (32 * pi);
+    const double kw = (TAU * md.f) / c, J = radiationJ(xs, md.w, [&](double X, double) { return dipoleArea(g.b, thickness(g.cut, X)); }, g.b, kw, g.L);
+    const double sigRad = (rho * c * std::pow(kw, 4) * J) / (32 * pi);
     double eta = 0;
     for (const auto &e : md.elems) eta += e.share * zener(e.h, md.f);
     model.modes.push_back({false, (int)n + 1, md.f, md.f / m.bend[0].f, md.sym, md.w, pi * md.f * eta, supportSigma(md.w), sigRad,
-                           (kw * std::sqrt(J) * dip(kw)) / 2});
+                           (kw * std::sqrt(J)) / 2});
   }
   for (size_t n = 0; n < m.tors.size(); n++) {
     const TorsMode &md = m.tors[n];
-    const double kw = (TAU * md.f) / c, J = radiationJ(xs, md.psi, (pi * std::pow(g.b, 4) * kw) / 128, kw, g.L);
-    const double sigRad = (rho * c * std::pow(kw, 4) * J * std::pow(dip(kw), 2)) / (32 * pi);
-    // torsion: the cords sit on the centre line, so they barely touch it; no bending, so no thermoelastic loss
-    model.modes.push_back({true, (int)n + 1, md.f, md.f / m.bend[0].f, md.sym, md.psi, 0, 0, sigRad, (kw * std::sqrt(J) * dip(kw)) / 2});
+    const double kw = (TAU * md.f) / c, J = radiationJ(xs, md.psi, [&](double, double kr) { return (pi * std::pow(g.b, 4) * kr) / 128; }, std::pow(g.b, 3) / 12, kw, g.L);
+    const double sigRad = (rho * c * std::pow(kw, 4) * J) / (32 * pi);
+    // the cords run through holes across the bar's width: y off the centre line a twisting bar rubs them
+    // at y·ψ, whose mean square over the width is ψ²b²/12. No bending, so no thermoelastic loss
+    model.modes.push_back({true, (int)n + 1, md.f, md.f / m.bend[0].f, md.sym, md.psi, 0, supportSigma(md.psi) * g.b * g.b / 12, sigRad, (kw * std::sqrt(J)) / 2});
   }
   return model;
 }
@@ -136,7 +148,7 @@ BarModel barModel(int k, double depth, double ratio) {
 // ---------------------------------------------------------------------------
 // The resonators
 
-double tubeRadius(int k) { return 0.038 * std::pow(0.021 / 0.038, tKey(k)); }
+double tubeRadius(int k) { return 1.05 * barBlank(k).b / 2; }
 
 TubeGeometry tubeGeometry(int k, const BarModel &bar) {
   const double a = tubeRadius(k), L = bar.geom.L, b = bar.geom.b;

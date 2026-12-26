@@ -98,24 +98,25 @@ inline const ParamInfo kParams[p::count] = {
   {"liftOn", "Lift: how fast a key comes up", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
 };
 
-inline const PresetValue kPreset1[] = {{p::restrike, 2.5}, {p::coil, 6}, {p::current, 6}, {p::gap, 6}, {p::tau, 30}, {p::dist, 2.3}};
+inline const PresetValue kPreset0[] = {{p::current, 3.5}, {p::gap, 1.5}, {p::coil, 14.75}, {p::coilR, 0.44}, {p::tau, 12}, {p::restrike, 1.8}};
+inline const PresetValue kPreset1[] = {{p::restrike, 2.5}, {p::coil, 6}, {p::current, 6}, {p::gap, 6}, {p::tau, 30}, {p::dist, 2.9}};
 inline const PresetValue kPreset2[] = {{p::mode, 1}, {p::coil, 70}, {p::coilR, 1.6}};
-inline const PresetValue kPreset3[] = {{p::mode, 1}, {p::restrike, 2.5}, {p::coil, 60}, {p::current, 6}, {p::gap, 6}, {p::tau, 6}, {p::dist, 1.5}};
-inline const PresetValue kPreset4[] = {{p::mode, 1}, {p::current, 7.5}, {p::hiss, 2}, {p::coil, 10}, {p::restrike, 2.2}, {p::dist, 2}};
+inline const PresetValue kPreset3[] = {{p::mode, 1}, {p::restrike, 2.5}, {p::coil, 60}, {p::current, 6}, {p::gap, 6}, {p::tau, 6}, {p::dist, 2.5}};
+inline const PresetValue kPreset4[] = {{p::mode, 1}, {p::current, 7.5}, {p::coil, 10}, {p::restrike, 2.2}, {p::dist, 1.5}};
 inline const PresetValue kPreset5[] = {{p::mode, 1}, {p::arcs, 6}};
 inline const PresetValue kPreset6[] = {{p::mode, 1}, {p::arcs, 6}, {p::coil, 100}, {p::coilR, 2}, {p::tau, 15}};
-inline const PresetValue kPreset7[] = {{p::mode, 1}, {p::arcs, 2}, {p::gap, 6}, {p::coil, 60}};
-inline const PresetValue kPreset8[] = {{p::gap, 8}, {p::current, 6.6}, {p::coil, 40}, {p::dist, 2.5}};
-inline const PresetValue kPreset9[] = {{p::mode, 1}, {p::current, 9.6}, {p::hiss, 0.6}, {p::dist, 5}};
-inline const PresetValue kPreset10[] = {{p::tau, 60}, {p::restrike, 1.9}, {p::coil, 8}};
+inline const PresetValue kPreset7[] = {{p::mode, 1}, {p::arcs, 2}, {p::gap, 6}, {p::coil, 60}, {p::dist, 1.6}};
+inline const PresetValue kPreset8[] = {{p::gap, 8}, {p::current, 6.6}, {p::coil, 40}, {p::dist, 4}};
+inline const PresetValue kPreset9[] = {{p::mode, 1}, {p::current, 9.6}, {p::coilR, 0.05}, {p::dist, 3}};
+inline const PresetValue kPreset10[] = {{p::tau, 60}, {p::restrike, 1.9}, {p::coil, 8}, {p::dist, 0.8}};
 inline const PresetValue kPreset11[] = {{p::tau, 5}, {p::restrike, 2.5}, {p::coil, 6}, {p::dist, 2}};
-inline const PresetValue kPreset12[] = {{p::current, 9}};
-inline const PresetValue kPreset13[] = {{p::current, 9}, {p::hiss, 0}};
+inline const PresetValue kPreset12[] = {{p::current, 8}};
+inline const PresetValue kPreset13[] = {{p::current, 20}};
 inline const PresetValue kPreset14[] = {{p::restrike, 2.2}};
-inline const PresetValue kPreset15[] = {{p::restrike, 2.5}, {p::coil, 3}, {p::gap, 6}, {p::tau, 6}, {p::dist, 2.4}};
+inline const PresetValue kPreset15[] = {{p::restrike, 2.5}, {p::coil, 3}, {p::gap, 6}, {p::tau, 6}, {p::dist, 3}};
 inline const PresetValue kPreset16[] = {{p::gap, 1}};
 inline const PresetValue kPreset17[] = {{p::gap, 6}};
-inline const PresetValue kPreset18[] = {{p::gap, 8}, {p::coil, 30}, {p::restrike, 1.15}, {p::dist, 2}};
+inline const PresetValue kPreset18[] = {{p::gap, 8}, {p::coil, 30}, {p::restrike, 1.15}, {p::dist, 3.5}};
 inline const PresetValue kPreset19[] = {{p::tau, 150}};
 inline const PresetValue kPreset20[] = {{p::coil, 4}};
 inline const PresetValue kPreset21[] = {{p::coil, 80}};
@@ -124,25 +125,25 @@ inline const PresetValue kPreset23[] = {{p::coil, 4}, {p::tune, 1}};
 inline const PresetValue kPreset24[] = {{p::coilR, 1.5}};
 inline const PresetValue kPreset25[] = {{p::coilR, 4}};
 inline const PresetValue kPreset26[] = {{p::mode, 2}};
-inline const PresetValue kPreset27[] = {{p::mode, 2}, {p::current, 4.5}, {p::voice, 0.6}, {p::gap, 2}};
-inline const PresetValue kPreset28[] = {{p::mode, 2}, {p::voice, 6}, {p::current, 9}, {p::dist, 4}};
-inline const PresetValue kPreset29[] = {{p::mode, 2}, {p::current, 8}, {p::voice, 4}, {p::dist, 3}};
-inline const PresetValue kPreset30[] = {{p::mode, 2}, {p::voice, 3}, {p::current, 1.8}, {p::gap, 6}, {p::dist, 2.5}};
+inline const PresetValue kPreset27[] = {{p::mode, 2}, {p::current, 4.5}, {p::voice, 0.6}, {p::gap, 2}, {p::dist, 0.5}};
+inline const PresetValue kPreset28[] = {{p::mode, 2}, {p::voice, 6}, {p::current, 9}, {p::dist, 2.7}};
+inline const PresetValue kPreset29[] = {{p::mode, 2}, {p::current, 20}, {p::voice, 6}, {p::dist, 2.2}};
+inline const PresetValue kPreset30[] = {{p::mode, 2}, {p::voice, 3}, {p::current, 1.8}, {p::gap, 6}, {p::dist, 3}};
 inline const Preset kPresets[] = {
-  {"Duddell’s singing arc", nullptr, 0},
+  {"Duddell’s singing arc", kPreset0, 6},
   {"Fat bass: a heavy arc, out and back every cycle", kPreset1, 6},
   {"Arc strings: four lamps that swell in", kPreset2, 3},
   {"Arc cellos: a rasp that speaks late", kPreset3, 7},
-  {"Buzzing organ in a gale: four lamps hissing", kPreset4, 6},
+  {"Buzzing organ: four lamps", kPreset4, 5},
   {"Six lamps: play chords, one arc a key", kPreset5, 2},
   {"Six slow lamps: chords", kPreset6, 5},
-  {"Two lamps for a tune and a drone", kPreset7, 4},
+  {"Two lamps for a tune and a drone", kPreset7, 5},
   {"Enclosed arc lamp: a long, slow arc", kPreset8, 4},
-  {"A street of open arc lamps, hissing", kPreset9, 4},
-  {"Thick carbons: fat and reedy, silent at the top", kPreset10, 3},
+  {"A street of open arc lamps", kPreset9, 4},
+  {"Thick carbons: fat and reedy, silent at the top", kPreset10, 4},
   {"Poulsen’s radio arc, slowed to sound: it snarls", kPreset11, 4},
-  {"Nine amperes: singing and hissing at once", kPreset12, 1},
-  {"Nine amperes, no hiss: a second to wake", kPreset13, 2},
+  {"Eight amperes: a louder arc, a second to wake", kPreset12, 1},
+  {"Twenty amperes: it hisses, and no key sings", kPreset13, 1},
   {"Buzzing: the arc goes out and re-strikes", kPreset14, 1},
   {"Torn arc: a snarl that breaks up below C4", kPreset15, 5},
   {"A short arc (1 mm): low voltage, a gentle curve", kPreset16, 1},
@@ -156,9 +157,9 @@ inline const Preset kPresets[] = {
   {"A lossy coil: the notes grow slowly and quietly", kPreset24, 1},
   {"Coil almost as lossy as the arc is generous", kPreset25, 1},
   {"Simon’s talking arc", kPreset26, 1},
-  {"Talking arc, spoken to softly", kPreset27, 4},
+  {"Talking arc, spoken to softly", kPreset27, 5},
   {"The talking arc shouts: microphone turned up", kPreset28, 4},
-  {"Talking arc at 8 A: a voice through static", kPreset29, 4},
+  {"Talking arc at 20 A: a voice through the hiss", kPreset29, 4},
   {"The talking arc howls: too little current", kPreset30, 5},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::dist, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
@@ -181,10 +182,10 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .presets = kPresets, .presetCount = 31,
     .keep = kKeep, .keepCount = 18,
     .keyLo = 21, .keyHi = 108, .space = Space::hold,
-    .modWheel = p::current, .modWheelMax = 20,
+    .modWheel = p::current, .modWheelMax = 8,
     .slide = p::gap, .slideMax = 6, .slideMin = 0.5,
     .controllers = kControllers, .controllerCount = 5,
-    .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2, .roomGain = 0.6, .venue = p::venue, .tone = -1, .trimDb = 7},
+    .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2, .roomGain = 0.6, .venue = p::venue, .tone = -1, .trimDb = 20.5},
     .midiVelocity = midiVelocity, .create = create,
   };
 }

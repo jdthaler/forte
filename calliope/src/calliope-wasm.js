@@ -105,6 +105,7 @@ export async function wasmModel() {
     cHot: () => x.calliope_c_hot(),
     jetSpeed: (p0) => x.calliope_jet_speed(p0),
     massFlux: (p0) => x.calliope_mass_flux(p0),
+    jetReach: (p0) => x.calliope_jet_reach(p0),
     jetSpread: (h, W) => x.calliope_spread(h, W),
     cutW: (f) => x.calliope_cut_w(f),
     bellD: (f) => x.calliope_bell_d(f),
