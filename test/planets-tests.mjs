@@ -220,7 +220,7 @@ test('where the quake is sets which of the split note\'s five tones are heard: 6
   const at = (lat) => { const { L } = render(60, P({ lat }), 1, 5, { sustain: true }), v = [-2, -1, 0, 1, 2].map((q) => tone(L, f + q * step, Math.round(0.2 * FS), Math.round(5 * FS))), top = Math.max(...v); return v.map((x) => 20 * Math.log10(x / top)); };
   const north = at(61), south = at(-61), low = at(3), say = (v) => v.map((x) => x.toFixed(0)).join(' ');
   console.log(`         61° N ${say(north)}, 61° S ${say(south)}, 3° N ${say(low)} dB`);
-  assert.equal(P().lat, 61);
+  assert.equal(P().lat, -61);
   assert.ok(Math.min(north[1], north[3]) > -1 && Math.abs(north[2] + 4) < 1.5 && Math.max(north[0], north[4]) < -15, `61° N ${say(north)}`);
   assert.ok(south[2] === 0 && Math.max(south[0], south[1], south[3], south[4]) < -9, `61° S ${say(south)}`);
   assert.ok(Math.min(low[0], low[4]) > -1 && Math.max(low[1], low[2], low[3]) < -10, `3° N ${say(low)}`);
@@ -295,7 +295,8 @@ test('Press: the planet hums. A firm press holds its ringing at what a quake as 
   assert.ok(Math.abs(20 * Math.log10(level(soft, 2.2) / level(full, 2.2))) < 1.5, `struck softly: ${(20 * Math.log10(level(soft, 2.2) / level(full, 2.2))).toFixed(2)} dB from hard`);
   assert.ok(level(soft, 2.2) > 4 * level(soft, 0.95, 0.04), 'it swells');
   assert.ok(level(soft, 1, 0.015) < 0.4 * level(soft, 2.2), `the first 15 ms: ${(level(soft, 1, 0.015) / level(soft, 2.2)).toFixed(2)} of the hum`);
-  assert.ok(level(soft, 1.1, 0.04) < level(soft, 1.25, 0.04) && level(soft, 1.25, 0.04) < 0.95 * level(soft, 2.2), 'still swelling 0.1 s on');
+  const still = render(48, P({ spin: 0 }), 0.3, 2.6, { at: press(1) }), swell = [1.1, 1.2].map((s) => level(still, s, 0.04) / level(still, 2.2)); // (standing still, or its split tones beat)
+  assert.ok(swell[0] < swell[1] && swell[1] < 0.95, `still swelling 0.1 s on: ${swell.map((v) => v.toFixed(2))} of the hum`);
   const channel = render(48, P(), 0.8, 2.6, { at: press(1, -1) });
   assert.deepEqual(channel.L, full.L, 'the channel\'s pressure as the key\'s');
 });
