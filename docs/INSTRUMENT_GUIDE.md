@@ -511,6 +511,8 @@ changing one:
   with what is behind them.
 - Every theme is dark, so that the instruments look like one family: pale lettering on a dark ground, and
   the instrument's `--accent`, picked to be read on dark, as it is (`paper` mixes a little of its ink in).
+- The front page and the credits belong to no theme: they have one look of their own (`landing.css`), black
+  lacquer, gilt lettering and red felt, with the same switches and lamps, and every card is alike.
 - No capitals: `text-transform` turns σ into Σ and ms into MS.
 - On a phone the header, the controls' bar and the keys stick, so they need a solid ground.
 - The fonts are under the SIL Open Font License (`shared/themes/fonts/OFL.txt`), and
