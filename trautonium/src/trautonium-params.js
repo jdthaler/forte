@@ -11,8 +11,9 @@ const hz = (v) => (v < 1000 ? `${v.toFixed(0)} Hz` : `${(v / 1000).toFixed(2)} k
 
 // The four dividers of Sala's Mixtur-Trautonium: each a lamp of its own, fired by every n-th pulse
 // of the master (1–24, as his rotary switches), mixed in at its own level.
+const divided = (P) => P.sub1 > 0 || P.sub2 > 0 || P.sub3 > 0 || P.sub4 > 0;
 const DIVIDERS = [2, 3, 4, 5].flatMap((def, i) => [
-  { id: `div${i + 1}`, label: `Divider ${i + 1} (÷n)`, min: 1, max: 24, def, step: 1, fmt: (v) => `÷${v.toFixed(0)}`, hint: `The whole number that divider ${i + 1}’s lamp divides the master’s pulses by: it fires on every n-th of them and sounds the note’s n-th subharmonic, f/n. Sala set his on 24-position switches.` },
+  { id: `div${i + 1}`, label: `Divider ${i + 1} (÷n)`, min: 1, max: 24, def, step: 1, fmt: (v) => `÷${v.toFixed(0)}`, showIf: (P) => P[`sub${i + 1}`] > 0, hint: `The whole number that divider ${i + 1}’s lamp divides the master’s pulses by: it fires on every n-th of them and sounds the note’s n-th subharmonic, f/n. Sala set his on 24-position switches.` },
   { id: `sub${i + 1}`, label: `Divider ${i + 1} level`, min: 0, max: 1, def: 0, step: 0.01, fmt: pct, hint: `How much of divider ${i + 1}’s sawtooth goes into the mixture. At zero it is switched out.` },
 ]);
 
@@ -48,8 +49,8 @@ export const GROUPS = [
     params: [
       { id: 'master', label: 'Master level', min: 0, max: 1, def: 1, step: 0.01, fmt: pct, hint: 'How much of the master lamp, the one the wire tunes, goes into the mixture. At zero it still runs and fires the dividers, silently.' },
       ...DIVIDERS,
-      { id: 'sync', label: 'Sync pulse', perform: true, min: 0, max: 0.25, def: 0.03, step: 0.001, fmt: (v) => `${(v * 100).toFixed(1)} % of the swing`, hint: 'How far each of the master’s discharges lifts the dividers’ lamps toward striking, as a fraction of the lamp’s 30 V swing. A divider close enough to striking fires with the master. Too weak and the dividers slip out of step and drift flat; too strong and the high dividers fire a pulse early, ÷(n−1) instead of ÷n.' },
-      { id: 'slack', label: 'Dividers’ slack', min: 0, max: 0.15, def: 0.02, step: 0.001, fmt: (v) => `${(v * 100).toFixed(1)} % slow`, hint: 'How much slower than f/n each divider’s lamp would run on its own: its timing resistor is ganged to the wire, so it tracks the master. It must run a little slow for the master’s pulse to catch it; the sync pulse has to cover the slack.' },
+      { id: 'sync', label: 'Sync pulse', perform: true, min: 0, max: 0.25, def: 0.03, step: 0.001, fmt: (v) => `${(v * 100).toFixed(1)} % of the swing`, showIf: divided, hint: 'How far each of the master’s discharges lifts the dividers’ lamps toward striking, as a fraction of the lamp’s 30 V swing. A divider close enough to striking fires with the master. Too weak and the dividers slip out of step and drift flat; too strong and the high dividers fire a pulse early, ÷(n−1) instead of ÷n.' },
+      { id: 'slack', label: 'Dividers’ slack', min: 0, max: 0.15, def: 0.02, step: 0.001, fmt: (v) => `${(v * 100).toFixed(1)} % slow`, showIf: divided, hint: 'How much slower than f/n each divider’s lamp would run on its own: its timing resistor is ganged to the wire, so it tracks the master. It must run a little slow for the master’s pulse to catch it; the sync pulse has to cover the slack.' },
     ],
   },
   {

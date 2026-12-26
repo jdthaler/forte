@@ -18,7 +18,7 @@ export const GROUPS = [
       { id: 'gust', label: 'Gustiness', perform: true, min: 0, max: 0.3, def: 0, step: 0.005, fmt: (v) => (v === 0 ? 'steady' : `${(v * 100).toFixed(1)} % rms`),
         hint: 'Turbulence in the wind (its intensity, σ_u/U). Notes swell and fade as the gusts pass from one string of a key to the next; in strong gusts they also climb and fall between harmonics, the Aeolian harp’s sound.' },
       { id: 'gustTime', label: 'Gust time scale', min: 0.3, max: 6, def: 1.5, log: true, fmt: (v) => `${v.toFixed(2)} s`,
-        hint: 'How long a gust lasts (the turbulence’s integral time scale). Faster eddies are weaker, falling as f^−5/3.' },
+        showIf: (P) => P.gust > 0, hint: 'How long a gust lasts (the turbulence’s integral time scale). Faster eddies are weaker, falling as f^−5/3.' },
     ],
   },
   {

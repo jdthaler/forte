@@ -18,7 +18,7 @@ export const GROUPS = [
       { id: 'phase', label: 'Injection phase error', min: 0, max: 4, def: 1, step: 0.05, fmt: (v) => `${v.toFixed(2)} σ`,
         hint: 'How early or late the bunch arrives against the RF, in bunch lengths. It swings about the synchronous phase at the synchrotron frequency: a vibrato that the longitudinal damping slowly removes. With chromaticity the lowest sidebands swing farther than the harmonics.' },
       { id: 'size', label: 'Beam size (σ / aperture)', min: 0.01, max: 0.3, def: 0.16, log: true, fmt: pct(1),
-        hint: 'The beam’s size against the pickup’s half-aperture: how strongly a betatron oscillation of one σ shows in a plate’s signal. The Difference pickup is read in units of the kick, so there this changes nothing.' },
+        showIf: (P) => P.pickup !== 'delta', hint: 'The beam’s size against the pickup’s half-aperture: how strongly a betatron oscillation of one σ shows in a plate’s signal. The Difference pickup is read in units of the kick, so there this changes nothing.' },
       { id: 'lifetime', label: 'Beam lifetime', min: 1, max: 600, def: 60, log: true, fmt: sec,
         hint: 'How long the stored beam lasts while the key is down (Touschek scattering and the residual gas). Short: notes fade like a struck string.' },
       { id: 'scrape', label: 'Scraper time', min: 0.005, max: 2, def: 0.08, log: true, fmt: sec,
