@@ -37,8 +37,6 @@ function* configurations(base, only = {}, P = { ...DEFAULTS, ...base }, i = 0) {
   for (const [v] of p.options) if ((!only[p.id] || only[p.id].includes(v)) && offered(p, v, P)) yield* configurations(base, only, { ...P, [p.id]: v }, i + 1);
 }
 const LOCKS = { lock: ['off', 'n24'] };
-// (a canon plays the ring of Ring sizes, whatever its map: its own menus once, on the circle)
-const CANON = { canonMap: ['dilate'], canonWhen: ['pause'] };
 // what tells a configuration in words: its menus off their defaults, where they show
 const named = (P) => JSON.stringify(Object.fromEntries(menus.filter((p) => shown(p, P) && P[p.id] !== DEFAULTS[p.id]).map((p) => [p.id, P[p.id]])));
 // numbers at random, the same each run
@@ -59,13 +57,12 @@ test('menus choose, sliders move: in every configuration of the menus, no slider
     if (p.step >= 1 && p.max - p.min < 60) return Array.from({ length: Math.round(p.max - p.min) + 1 }, (_, i) => p.min + i);
     return [p.min, 0.77 * p.min + 0.23 * p.max, (p.min + p.max) / 2, 0.23 * p.min + 0.77 * p.max, p.max, ...(p.min < 0 ? [-0.02, 0, 0.02] : []), ...(p.id === 'radius' ? [1, Math.SQRT2, Math.sqrt(3), 2, 2.01] : [])];
   };
-  // (Ring sizes with the pickups as they are, and each pair of the pickups' own menus once)
-  const reads = ['readL', 'readR', 'earL', 'earR'], rest = Object.fromEntries(reads.map((id) => [id, [DEFAULTS[id]]]));
+  // (Ring sizes with the pickups as they are, and the pickups' own menus once)
+  const reads = ['read', 'ear'], rest = Object.fromEntries(reads.map((id) => [id, [DEFAULTS[id]]]));
   let moves = 0, n = 0;
   const all = function* () {
-    yield* configurations({}, { ...LOCKS, ...CANON, ...rest, arpOrder: ['up', 'heat'], below: ['A3', 'D5', 'E11'], above: ['Z5', 'N5', 'TT'] });
-    yield* configurations({}, { ...rest, lock: ['off'], mode: ['canon'], theory: ['circle'] });
-    yield* configurations({}, { lock: ['off'], mode: ['rings'], theory: ['circle', 'orbifold', 'minimal', 'fermions', 'generic'], shape: ['ring'], channel: ['direct'], slideTo: ['spin'], probe: ['energy', 'lightest'], series: ['A'], readL: ['o', 'd'], readR: ['o'] });
+    yield* configurations({}, { ...LOCKS, ...rest });
+    yield* configurations({}, { lock: ['off'], mode: ['rings'], theory: ['circle', 'orbifold', 'minimal', 'fermions', 'generic'], shape: ['ring'], channel: ['direct'], slideTo: ['spin'], probe: ['energy', 'lightest'], series: ['A'], read: ['o', 'd'] });
   };
   for (const P of all()) {
     n++;
@@ -78,25 +75,24 @@ test('menus choose, sliders move: in every configuration of the menus, no slider
       assert.fail(`${named(P)}: ${p.id} at ${v} ${changed.length ? `shows or hides ${changed.join(', ')}` : 'changes a menu'}`);
     }
   }
-  assert.ok(n > 1000 && moves > 50000, `${n} configurations, ${moves} moves`);
+  assert.ok(n > 400 && moves > 20000, `${n} configurations, ${moves} moves`);
   console.log(`       (${moves} moves in ${n} configurations)`);
 });
 
-test('the engine reads the settings as the page does, whatever the hidden ones are left at: the theory and its radius, what a strike does and its operator, its boundary states, the mass, flux, gauge and channel, what a slide moves, which way a mirror is turned, what the pickups hear and how warm the ring is', () => {
+test('the engine reads the settings as the page does, whatever the hidden ones are left at: the theory and its radius, what a strike does and its operator, its boundary states, the mass, flux, gauge and channel, what a slide moves, what the pickups hear and how warm the ring is', () => {
   let n = 0;
   for (let round = 0; round < 3; round++) {
     const base = round ? Object.fromEntries(params.map((p) => [p.id, anywhere(p)])) : {};
-    for (const P of configurations(base, { ...LOCKS, ...CANON, arpOrder: ['up'], readL: ['o'], readR: ['o', 'd'], earL: ['same', 't', 'mod'], pickupLink: ['independent'] })) {
+    for (const P of configurations(base, { ...LOCKS, read: ['o'] })) {
       n++;
       const id = C.theoryId(P), R = C.radiusOf(P), t = M.tree(P, R), what = () => `${named(P)} ${JSON.stringify(Object.fromEntries(sliders.filter((p) => shown(p, P)).map((p) => [p.id, P[p.id]])))}`;
       const same = (name, page, engine) => assert.ok(typeof page === 'number' ? Math.abs(page - engine) < 1e-9 : JSON.stringify(page) === JSON.stringify(engine), `${name}: the page ${JSON.stringify(page)}, the engine ${JSON.stringify(engine)}: ${what()}`);
       for (const [name, page, engine] of [['theory', id, t.theory], ['radius', C.member(P).R ?? 0, t.fixedR], ['branch', C.branchOf(P), t.branch], ['strip', C.opened(P), t.open], ['S-dual', C.dualOn(P), t.dual], ['off criticality', C.massOn(P), t.massive], ['gauged', C.gaugeOn(P), t.gauged],
-        ['slide', C.slideTarget(P), t.slides], ['mass', C.massNow(P), t.mass], ['flux', C.fluxOn(P) ? P.flux : 0, t.flux], ['gauge', C.gaugeOn(P) ? P.gauge : 0, t.gauge], ['lock', C.lockOf(P), t.lock], ['a mirror’s turn', C.mirroring(P) ? C.turnOf(P) : null, t.turn], ['rotation', C.upright(P) ? 0 : P.rotation, t.rotation]]) same(name, page, engine);
-      if (C.byPrimary(P)) continue; // (each key's or step's operator is its own)
+        ['slide', C.slideTarget(P), t.slides], ['mass', C.massNow(P), t.mass], ['flux', C.fluxOn(P) ? P.flux : 0, t.flux], ['gauge', C.gaugeOn(P) ? P.gauge : 0, t.gauge], ['lock', C.lockOf(P), t.lock]]) same(name, page, engine);
+      if (C.keyed(P)) continue; // (each key's operator is its own)
       const s = C.strikeOf(P);
       same('probe', s.probe, t.probe);
-      const ears = C.pickupsOf({ ...P, pickupLink: 'independent' });
-      same('Left operator', ears.earL, t.probe === 'energy' ? t.earL : 'same'); same('Right operator', ears.earR, t.probe === 'energy' ? t.earR : 'same');
+      same('the pickups’ operator', C.pickupsOf(P).earL, t.probe === 'energy' ? t.ear : 'same');
       if (s.probe === 'primary') {
         const f = M.primary(id, R, s.primary), g = M.primary(id, R, t.primary);
         same('h', f.h, g.h); same('h̄', f.hb, g.hb);
@@ -109,14 +105,14 @@ test('the engine reads the settings as the page does, whatever the hidden ones a
       if (C.opened(P)) { const e = C.stripEnds(P), k = M.stripKept(id, e.a, e.b); for (const end of ['a', 'b']) { ends(`End ${end}`, k[end], t[end]); same(`End ${end}`, [k[end].r, k[end].s], [t[end].r, t[end].s]); } }
     }
   }
-  assert.ok(n > 5000, `${n} configurations`);
+  assert.ok(n > 1200, `${n} configurations`);
 });
 
 console.log('its sound');
 const L = new Float32Array(BL), R = new Float32Array(BL);
 // a few configurations of every kind, for what plays the sound: the menus that only pick another of the same kind at one
-const KINDS = { lock: ['off'], pickupLink: ['independent'], slideTo: ['spin'], below: ['A3', 'D5'], one: ['circle', 'orbifold', 'tetrahedral'], above: ['Z5'], isolated: ['octahedral'], series: ['A'], readL: ['o'], readR: ['o'], earL: ['same'], earR: ['same'], arpOrder: ['up'],
-  theory: ['circle', 'orbifold', 'minimal', 'allOne', 'isolated', 'gauged', 'fermions', 'parafermions', 'generic'] };
+const KINDS = { lock: ['off'], slideTo: ['spin'], isolated: ['octahedral'], series: ['A'], read: ['o'], ear: ['same'],
+  theory: ['circle', 'orbifold', 'minimal', 'isolated', 'gauged', 'fermions', 'parafermions', 'generic'] };
 test('a hidden setting does nothing: every setting that does not show, moved anywhere, leaves a chord’s sound the same, bit for bit', () => {
   const sound = (P) => {
     const e = new Engine(FS), out = [];
@@ -158,22 +154,20 @@ test('no slider makes the sound jump: in every kind of configuration, each slide
   // how much of the louder's power lies elsewhere in the other (or of a strike 30 dB under the energy's, if both are quieter)
   const apart = (a, b, P) => { let d = 0; for (let j = 0; j < 280; j++) d += Math.abs(a.q[j] - b.q[j]); return d / 2 / Math.max(a.all, b.all, 1.3e-3 * P.energy); };
   // the settings the sliders are searched from: warm, turning, threaded, and at the points where theories meet
-  const FROM = [{ ringTemp: 1.3, rotation: 0.4, pickupR: 70, pickupL: 20, flux: 0.37, radius: 1.37, braneAtA: 60, braneAtB: 130, braneAt: 40, mass: 0.8, gauge: 0.4, momentum: 1, winding: 1 },
+  const FROM = [{ ringTemp: 1.3, rotation: 0.4, pickup: 45, flux: 0.37, radius: 1.37, braneAtA: 60, braneAtB: 130, braneAt: 40, mass: 0.8, gauge: 0.4, momentum: 1, winding: 1 },
     { radius: Math.SQRT2, flux: 0.2, ringTemp: 0.3, energy: 0.5, momentum: 2, winding: 1, mass: -2, braneAtA: 180, braneAtB: 0, pulse: 0.02, charge: 900 },
-    { radius: 2, flux: 0.45, ringTemp: 2, rotation: 0.7, energy: 16, momentum: 0, winding: 0, mass: 2, braneAtA: 30, braneAtB: 30, braneAt: 120, pulse: 0.03, pickupR: 180, charge: 12 }];
-  const LEFT_OUT = ['energy', 'press', 'damper', 'cooling', 'lightCone', 'arpRate', 'arpLength', 'arpPrimaries', 'arpOctaves', 'ringNote'];
+    { radius: 2, flux: 0.45, ringTemp: 2, rotation: 0.7, energy: 16, momentum: 0, winding: 0, mass: 2, braneAtA: 30, braneAtB: 30, braneAt: 120, pulse: 0.03, pickup: 90, charge: 12 }];
+  const LEFT_OUT = ['energy', 'press', 'damper', 'cooling', 'lightCone', 'ringNote'];
   // (whole numbers step, a primary to the next, and Rotation stops at 99 % of v: past it a warm ring's lines run together)
-  const moving = sliders.filter((p) => !LEFT_OUT.includes(p.id) && !(p.step >= 1 && !/^braneAt|^pickup/.test(p.id)));
+  const moving = sliders.filter((p) => !LEFT_OUT.includes(p.id) && !(p.step >= 1 && !/^braneAt|^pickup$/.test(p.id)));
   const jumps = [];
   let i = 0;
   // (Ring sizes: on Primaries' keyboard a strike of a key is another primary's wherever two change places as the radius
   // moves, and a held key keeps its own, 2dcft-tests.mjs)
-  const kinds = { ...KINDS, mode: ['rings'], below: ['A3'], one: ['tetrahedral'] };
+  const kinds = { ...KINDS, mode: ['rings'] };
   const all = function* () {
     for (const P of configurations({}, kinds)) if (P.probe !== 'primary') yield { ...P, ...FROM[i++ % FROM.length] };
     for (const P of configurations({}, { ...kinds, shape: ['ring'], probe: ['primary'] })) for (const from of FROM) yield { ...P, ...from };
-    // (Mirror's rings: heated, or by T struck by a primary and its partner)
-    for (const P of configurations({}, { ...kinds, mode: ['mirror'], duality: ['s', 't'] })) for (const from of FROM) yield { ...P, ...from };
   };
   for (const P of all()) {
     for (const p of moving) {

@@ -1329,8 +1329,6 @@ export function attachKeyboard(kb) {
   restack = stack;
   placeTools();
   new MutationObserver(stack).observe(strip, { childList: true }); // the page builds its controls later
-  // (and one of them can come and go with the settings: 2d CFTs' Answer after)
-  new MutationObserver(stack).observe(strip, { attributes: true, attributeFilter: ['hidden'], subtree: true });
   document.fonts?.ready.then(stack);
   // the range can change (a historical compass opened to every key): the window keeps its first key
   kb.onBounds(() => {

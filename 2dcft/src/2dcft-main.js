@@ -3,7 +3,7 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { INSTRUMENT } from './2dcft-instrument.js';
-import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, earLines, asFraction, massOn, massive, fluxOn, gauged, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName, chargeOf, keptQuench, boundaryStates, quenchEnd, pickupsOf, keyed, arpeggio, byPrimary, fusing, canon, mirroring, turnOf, upright, primaryCount, keyName, branchOf, lockOf, massNow, gaugeOn, dualOn, strikeOf, warmth } from './2dcft-params.js';
+import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, earLines, asFraction, massOn, massive, fluxOn, gauged, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName, chargeOf, keptQuench, boundaryStates, quenchEnd, pickupsOf, keyed, keyName, branchOf, lockOf, massNow, gaugeOn, dualOn, strikeOf, warmth } from './2dcft-params.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { wasmModel } from './2dcft-wasm.js';
 import { handles } from '../../shared/handles.js';
@@ -71,8 +71,6 @@ const keysOf = (P) => {
   return keyMemo.keys;
 };
 const keyOf = (P, key) => keysOf(P)[key - KEY_FIRST] ?? null;
-// and how many of them past the identity the Arpeggio climbs (the generic theory's T + T̄ alone)
-primaryCount.of = (P) => Math.max(1, keysOf(P).length - 1);
 const keyNames = (P) => (keyed(P) ? new Map(keysOf(P).map((k, i) => [KEY_FIRST + i, keyName(theoryOf(P), k)])) : null);
 // what a press on a key past the last says
 const silentKey = (P) => {
@@ -91,57 +89,6 @@ let struck = { at: 0, seed: seed() }; // when it was struck, and what its String
 let frame = { at: 0, rings: [] };   // every ringing ring, from the engine
 const live = () => (now() - frame.at < 0.5 ? frame.rings : []); // (frames stop when the audio does)
 
-// a step of the Arpeggio taken since the last frame: the key and the primary it struck, the views' until the next
-let lastStep = '';
-function stepped(r) {
-  const name = r ? `${r.key} ${r.f.toFixed(1)}` : '';
-  if (r && name !== lastStep) { focus = r.key; struck = { at: now(), seed: seed() }; }
-  lastStep = name;
-}
-
-// Mode: Fusion (2dcft-fusion.h): the last thing said, a strike or its answer: the primary the ring held (a), the one struck
-// (b), the one it answered with (c, none yet), and what the two could have made, each with its odds; and the names of them
-let said = null;
-const saidField = (t, R, k) => (k.probe === 'primary' ? { ...k, ...model.primary(t, R, k.primary) } : k.probe === 'modulus' ? { ...k, h: 1, hb: 1 } : { ...k, h: 0, hb: 0 });
-const samePrimary = (a, b) => a.probe === b.probe && Math.abs(a.h - b.h) < 1e-6 && Math.abs(a.hb - b.hb) < 1e-6 && (a.probe !== 'primary' || a.primary.sector === b.primary.sector);
-function hear(m) {
-  const P = shell.P, t = theoryOf(P), R = radiusOf(P);
-  if (m.what === 'emptied') { said = null; shell.keys?.focus(null); return; }
-  const a = saidField(t, R, m.a), b = saidField(t, R, m.b), c = m.what === 'answered' ? saidField(t, R, m.c) : null;
-  said = { at: now(), t, a, b, c, odds: model.fuse(t, R, a, b, P.pulse) };
-  shell.keys?.focus(c && m.c.key >= 0 ? KEY_FIRST + m.c.key : null);
-}
-
-// Mode: Canon (2dcft-canon.h): what you played and what the ring gives back, each note with when it starts (now()'s seconds), its
-// length (null: not known yet), its frequency and its climb
-let roll = [];
-const ROLL_S = 6; // s: how far back and how far ahead the Ring view shows it
-function jot(m) {
-  if (m.what === 'cleared') { roll = roll.filter((n) => !n.ring && n.length !== null); return; }
-  if (m.what === 'yours' || m.what === 'answer') {
-    roll = roll.filter((n) => n.length === null || n.at + n.length > now() - ROLL_S - 1);
-    roll.push({ ring: m.what === 'answer', id: m.id, at: now() + m.in, length: m.length, f: m.f, climb: m.climb, until: m.until });
-  } else { const n = roll.findLast((x) => x.id === m.id && x.ring === (m.what === 'answerEnds')); if (n) n.length = m.length; }
-}
-const climbed = (n, t) => n.f / (1 - n.climb * Math.min(t, n.until)) ** 2;
-// the views follow the ring last struck, a note or its answer (the key nearest it, which the keyboard marks while it sounds)
-let answered = null;
-function follow(r) {
-  const n = roll.findLast((x) => x.ring && x.at <= now() && (x.length === null || x.at + x.length > now())) ?? null;
-  if (n && n !== answered) struck = { at: now(), seed: seed() };
-  answered = n;
-  if (r) focus = r.key;
-  shell.keys?.focus(n && r ? r.key : null);
-}
-
-// Mode: Mirror (2dcft-mirror.h): the last strike's torus and its answer; the views follow the ring last struck, and the keyboard
-// marks the answer's key while it is that one
-let torus = null;
-function faceTo(r) {
-  stepped(r);
-  shell.keys?.focus(r && torus && now() > torus.at - 0.05 && Math.abs(r.f / torus.to - 1) < 0.03 ? r.key : null);
-}
-
 const shell = createShell({
   ...INSTRUMENT,
   keyNames, silentKey,
@@ -149,19 +96,16 @@ const shell = createShell({
   onAudio: (a) => spectrum.setAnalyser(a.analyser),
   onNoteOn: (key) => { focus = key; play = null; struck = { at: now(), seed: seed() }; },
   onParam: () => { play = null; },
-  onPanic: () => { frame = { at: now(), rings: [] }; said = null; roll = []; torus = null; },
-  // (the engine's rings come last struck first: in the Arpeggio the views follow its steps from key to key, and in Fusion,
-  // Canon and Mirror the ring's answers)
-  onMessage: (m) => { if (m.type === 'frame') { frame = { at: now(), rings: m.rings }; if (arpeggio(shell.P) || fusing(shell.P)) stepped(m.rings[0]); if (canon(shell.P)) follow(m.rings[0]); if (mirroring(shell.P)) faceTo(m.rings[0]); play = null; } else if (m.type === 'said') hear(m); else if (m.type === 'note') jot(m); else if (m.type === 'turned') torus = { ...m, at: now() + m.in }; },
+  onPanic: () => { frame = { at: now(), rings: [] }; },
+  onMessage: (m) => { if (m.type === 'frame') { frame = { at: now(), rings: m.rings }; play = null; } },
 });
 
 
 const PROBE_NAMES = { energy: 'T + T̄', lambda: 'Λ', modulus: 'the modulus', lightest: 'the lightest operator', quench: 'a quench', primary: 'a primary' };
 // a primary probe's operator, as the controls name it, and the probe's name in the readouts
-// (on the Primaries keyboard, the last key's own: the identity's past the last; in the Arpeggio, its first step's, the
-// lightest's)
-const modeKey = (P) => (keyed(P) ? keyOf(P, focus) ?? keysOf(P)[0] : keysOf(P)[1] ?? keysOf(P)[0]);
-const askedPrimary = (P) => (byPrimary(P) ? modeKey(P) : strikeOf(P)).primary;
+// (on the Primaries keyboard, the last key's own: the identity's past the last)
+const modeKey = (P) => keyOf(P, focus) ?? keysOf(P)[0];
+const askedPrimary = (P) => (keyed(P) ? modeKey(P) : strikeOf(P)).primary;
 const probeName = (r) => {
   if (r.probe !== 'primary') return PROBE_NAMES[r.probe];
   const f = model.primary(r.theory, r.R, r.primary), h = asFraction(f.h), hb = asFraction(f.hb);
@@ -180,7 +124,7 @@ const struckField = (probe, t, R, primary) => {
   return { h: note / 2, hb: note / 2 };
 };
 // what a strike with these controls does (2dcft-params.js strikeOf; a primary that is the identity strikes T + T̄)
-const probeOf = (P) => (byPrimary(P) ? modeKey(P) : strikeOf(P)).probe;
+const probeOf = (P) => (keyed(P) ? modeKey(P) : strikeOf(P)).probe;
 // the free fermion a heated ring of theory t at radius R is, if any (2dcft-massive.h), and the mass the controls give
 // it: a ringing one's too (the frames carry none), the Mass alone (a note's own slide moves it too, unseen here)
 const fermionOf = (t, R) => model.massive.kind(t, R);
@@ -207,7 +151,7 @@ function focusRing() {
   }
   // (on the Primaries keyboard the key's note is Δ × the Ring note, its ring the one ring: no flux, mass or gauge)
   if (keyed(P)) return { key: focus, theory: t, probe, R, eps: P.energy * P.velocity * P.velocity, cooled: 0, f: P.ringNote * model.probeNote(probe, t, R, askedPrimary(P)), omega: Math.max(-OMEGA_MAX, Math.min(OMEGA_MAX, P.rotation)), boundary, primary: askedPrimary(P), flux: 0, mass: 0, gauge: 0, c, live: false };
-  return { key: focus, theory: t, probe, R, eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: upright(P) ? 0 : Math.max(-OMEGA_MAX, Math.min(OMEGA_MAX, P.rotation)), boundary, primary: askedPrimary(P), flux: fluxOn(P) ? P.flux : 0, mass: massOf(P, probe, t, R), gauge: gaugeOf(P, probe, t), c, live: false };
+  return { key: focus, theory: t, probe, R, eps: P.energy * P.velocity * P.velocity, cooled: 0, f: tunedFreq(P, focus), omega: Math.max(-OMEGA_MAX, Math.min(OMEGA_MAX, P.rotation)), boundary, primary: askedPrimary(P), flux: fluxOn(P) ? P.flux : 0, mass: massOf(P, probe, t, R), gauge: gaugeOf(P, probe, t), c, live: false };
 }
 // what it plays, as the engine lists it (computed again when a frame or a control changes); beta:
 // the ring's own, in units of the energy per unit Δ (a quenched ring's 2τ₀; an operator's ring's: its
@@ -220,16 +164,14 @@ let play = null;
 function inNote(P, r) {
   if (r.probe === 'heat' || r.probe === 'quench') return P;
   const share = warmth(P, r, r.probe === 'primary' ? model.primary(r.theory, r.R, r.primary) : null), ringTemp = share * P.ringTemp;
-  if (!byPrimary(P)) return share === 1 ? P : { ...P, ringTemp };
-  // (in the Arpeggio every step's ring is as warm in the lightest's quanta, the orbifold's ∂X∂̄X's too)
-  if (arpeggio(P)) return { ...P, ringTemp: r.probe === 'modulus' ? (ringTemp * model.gapOf(r.theory, r.R)) / model.kTUnit(r.probe, r.theory, r.R, r.primary) : ringTemp };
+  if (!keyed(P)) return share === 1 ? P : { ...P, ringTemp };
   const R = onLine(r.theory) ? r.R : 1, note = model.probeNote(r.probe, r.theory, R, r.primary);
   return { ...P, pulse: P.pulse * note, ringTemp: ringTemp / model.kTUnit(r.probe, r.theory, R, r.primary) };
 }
 function playing() {
   if (play) return play;
   // (a heated or quenched ring's pickups hear its states each at a phase of its own: only how far apart they are matters)
-  const r = focusRing(), P = inNote(shell.P, r), pk = pickupsOf(P, r.probe), theta = ((pk.atL + pk.atR) * Math.PI) / 180;
+  const r = focusRing(), P = inNote(shell.P, r), pk = pickupsOf(P, r.probe), theta = (2 * pk.at * Math.PI) / 180;
   // (a flux threads the circle, and the Dirac point under its mass below 0: 2dcft-params.js fluxOn)
   const threaded = r.theory === 'circle' && !(r.mass > 0) && model.fluxOf(r.flux ?? 0) > 0 ? ` · Φ = ${(r.flux ?? 0).toFixed(2)} Φ₀` : '';
   // Channel: S-dual, the ring the same torus turned on its side is (2dcft-engine.h Ring), where it has one; what it
@@ -266,7 +208,7 @@ function playing() {
   } else {
     const hot = heatable(r) && P.ringTemp > 0;
     const got = model.probeLines({ probe: r.probe, theory: r.theory, R: r.R, kT: P.ringTemp, omega: r.omega, f: r.f, eps: r.eps, cooled: r.cooled, pulse: P.pulse, K: LINES, primary: r.primary, flux: r.flux,
-      theta: (pk.atR * Math.PI) / 180, thetaL: (pk.atL * Math.PI) / 180, readL: pk.readL, readR: pk.readR, earL: pk.earL, earR: pk.earR, flipR: pk.flipR, c: r.c });
+      theta: (pk.at * Math.PI) / 180, thetaL: (pk.at * Math.PI) / 180, readL: pk.readL, readR: pk.readR, earL: pk.earL, earR: pk.earR, flipR: pk.flipR, c: r.c });
     play = { ring: r, lines: got.lines, kT: hot ? P.ringTemp : 0, beta: hot ? 1 / (P.ringTemp * model.kTUnit(r.probe, r.theory, r.R, r.primary) * (1 - Math.abs(r.omega))) : Infinity };
     // (the generic theory: its c, and whether the ring is thermal AdS or a black hole, 2dcft-generic.h)
     const gen = r.theory === 'generic' ? ` · c = ${cText(r.c)} · ${blackText(play.beta < Infinity ? model.ensemble('generic', 1, play.beta, r.omega, 0, r.c).black : 0)}` : '';
@@ -283,15 +225,12 @@ function playing() {
 const targets = { space: [] };
 const spaceHands = handles(shell, $('#space')), ringHands = handles(shell, $('#ring')), stateHands = handles(shell, $('#states'));
 // the controls that play theory id (at radius R; exactly there, so the Rational lock lets go where it would move it),
-// in the family on show where that has it (an All family: its own list)
+// in the family on show where that has it
 const go = (id, R = null, exact = false) => {
   const P = shell.P;
   let c = id === 'circle' || id === 'orbifold' ? { theory: id } : controlsOf(id);
   if (P.theory === 'gauged' && id === 'circle') c = { theory: 'gauged' };
   if (P.theory === 'fermions' && id === 'A3') c = { theory: 'fermions', fermion: 'ising' };
-  if (P.theory === 'allBelow' && MINIMAL.has(id)) c = { below: id };
-  else if (P.theory === 'allOne' && C1_IDS.includes(id)) c = { one: id };
-  else if (P.theory === 'allAbove' && KNOWN.some(([x]) => x === id)) c = { above: id };
   if (R) { c.radius = R; if (exact && lockOf(P) > 0 && Math.abs(radiusOf({ ...P, ...c }) - R) > 1e-9) c.lock = 'off'; }
   return c;
 };
@@ -299,7 +238,7 @@ const go = (id, R = null, exact = false) => {
 // whose family holds a state (familyHead; at a point of the orbifold line that a family pins, of that point's list): none
 // off criticality, gauged or on a strip, which every strike heats
 // (in the modes that pick the operator none: each key, or each step, strikes its own)
-const strikes = (P) => !massOn(P) && !gaugeOn(P) && !opened(P) && !byPrimary(P) && !mirroring(P);
+const strikes = (P) => !massOn(P) && !gaugeOn(P) && !opened(P) && !keyed(P);
 const strikeWith = (t, h, hb = null) => (strikes(shell.P) ? primaryAt(t, h, hb) : null);
 const headOf = (t, R, h, hb) => (strikes(shell.P) ? familyHead(t, R, h, hb, branchOf(shell.P) === 'series') : null);
 
@@ -573,8 +512,7 @@ function drawMinimal(ctx, w, h, P) {
 // The families that run across c = 1 (ℤ_k, N = 1, W₃, the cosets, Ising ×, tricritical²): an axis of c from ½ to
 // 3/2, a row for each family, the Family's row lit and its members marked; the line c = 1, where a member is a point
 // of the orbifold line, and the stretch past it to 8/7, where none is known, shaded. A line through the chosen
-// theory's c meets the other rows there. All 1 < c < 3/2: the same rows from c = 1 to 3/2, every one lit, each
-// theory past c = 1 where its families have it (an N = 1 model also among the cosets).
+// theory's c meets the other rows there.
 const SERIES_ROWS = [['ℤ_k', 'parafermions'], ['N = 1', 'superconformal'], ['W₃', 'w3'], ['cosets', 'coset'], ['Ising ×', 'ising'], ['tricritical²', 'tt']];
 const SUB = (n) => String(n).replace(/\d/g, (x) => '₀₁₂₃₄₅₆₇₈₉'[x]);
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
@@ -616,12 +554,8 @@ const metElsewhere = (P) => {
   return '';
 };
 const TICKS = [[0.5, '½'], [0.7, '7/10'], [0.8, '4/5'], [1, '1'], [8 / 7, '8/7'], [1.25, '5/4'], [4 / 3, '4/3'], [1.5, '3/2']];
-const TICKS_ABOVE = [[1, '1'], [8 / 7, '8/7'], [6 / 5, '6/5'], [5 / 4, '5/4'], [4 / 3, '4/3'], [7 / 5, '7/5'], [1.5, '3/2']];
-function drawSeries(ctx, w, h, shown) {
-  // All 1 < c < 3/2: the chosen theory's controls in its first family, every row lit
-  const all = shown.theory === 'allAbove', P = all ? { ...shown, ...controlsOf(shown.above) } : shown;
-  const lo = all ? 1 : 0.5, past = (s) => !all || s.c[0] > s.c[1];
-  const pad = 14, x0 = pad + 62, x1 = w - pad - 6, yTop = pad + 22, yBot = h - pad - 18;
+function drawSeries(ctx, w, h, P) {
+  const lo = 0.5, pad = 14, x0 = pad + 62, x1 = w - pad - 6, yTop = pad + 22, yBot = h - pad - 18;
   const X = (c) => x0 + ((x1 - x0) * (c - lo)) / (1.5 - lo), rowY = (i) => yTop + ((yBot - yTop) * i) / (SERIES_ROWS.length - 1);
   const at = (family, { controls, c }) => [X(c[0] / c[1]), rowY(SERIES_ROWS.findIndex(([, f]) => f === family)) + offset(family, controls)];
   ctx.font = '10px system-ui, sans-serif';
@@ -632,11 +566,11 @@ function drawSeries(ctx, w, h, shown) {
   ctx.strokeStyle = css('--muted'); ctx.globalAlpha = 0.6;
   ctx.beginPath(); ctx.moveTo(X(1), yTop - 10); ctx.lineTo(X(1), yBot + 10); ctx.stroke(); ctx.globalAlpha = 1;
   ctx.textAlign = 'right';
-  SERIES_ROWS.forEach(([name, family], i) => { ctx.fillStyle = css(all || family === P.theory ? '--text' : '--muted'); ctx.fillText(name, x0 - 10, rowY(i) + 3); });
+  SERIES_ROWS.forEach(([name, family], i) => { ctx.fillStyle = css(family === P.theory ? '--text' : '--muted'); ctx.fillText(name, x0 - 10, rowY(i) + 3); });
   ctx.strokeStyle = css('--grid'); ctx.lineWidth = 1;
   SERIES_ROWS.forEach((_, i) => { ctx.beginPath(); ctx.moveTo(X(lo), rowY(i)); ctx.lineTo(X(1.5), rowY(i)); ctx.stroke(); });
   ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
-  for (const [c, text] of all ? TICKS_ABOVE : TICKS) {
+  for (const [c, text] of TICKS) {
     ctx.fillText(text, X(c), yBot + 18);
     ctx.beginPath(); ctx.moveTo(X(c), yBot + 6); ctx.lineTo(X(c), yBot + 9); ctx.stroke();
   }
@@ -644,33 +578,32 @@ function drawSeries(ctx, w, h, shown) {
   const chosen = chosenOf(P), [cx, cy] = at(P.theory, chosen);
   ctx.strokeStyle = css('--accent'); ctx.globalAlpha = 0.5; ctx.setLineDash([3, 3]);
   ctx.beginPath(); ctx.moveTo(cx, yTop - 8); ctx.lineTo(cx, yBot + 4); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
-  // every family's members, the Family's lit (every one, for All) and labelled by its slider where there is room
+  // every family's members, the Family's lit and labelled by its slider where there is room
   for (const [, family] of SERIES_ROWS) {
-    const lit = all || family === P.theory;
+    const lit = family === P.theory;
     let last = -Infinity;
-    for (const s of SERIES[family].filter(past)) {
+    for (const s of SERIES[family]) {
       const [x, y] = at(family, s);
-      targets.space.push({ x, y, pick: () => (all ? go(member({ ...P, theory: family, ...s.controls }).id) : family === P.theory ? { ...s.controls } : { theory: family, ...s.controls }) });
+      targets.space.push({ x, y, pick: () => (lit ? { ...s.controls } : { theory: family, ...s.controls }) });
       ctx.fillStyle = css(lit ? '--text' : '--muted'); ctx.globalAlpha = lit ? 0.9 : 0.55;
       ctx.beginPath(); ctx.arc(x, y, lit ? 2.2 : 2, 0, 2 * Math.PI); ctx.fill();
       const label = family === 'parafermions' ? s.controls.k : family === 'w3' ? s.controls.p : family === 'superconformal' ? s.controls.m : null;
-      if (family === P.theory && label != null && x - last >= 16) { ctx.globalAlpha = 0.8; ctx.fillText(String(label), x, y + 14); last = x; }
+      if (lit && label != null && x - last >= 16) { ctx.globalAlpha = 0.8; ctx.fillText(String(label), x, y + 14); last = x; }
     }
   }
   ctx.globalAlpha = 1;
   // the chosen theory's RG flow (2dcft-params.js seriesFlow), to its member on these rows or off them at its c
-  const flow = all ? undefined : seriesFlow(P.theory, chosen.controls);
+  const flow = seriesFlow(P.theory, chosen.controls);
   if (flow) {
     const [xb, yb] = flow.family ? at(flow.family, { controls: flow.controls, c: flow.c }) : [X(flow.c[0] / flow.c[1]), cy];
     ctx.strokeStyle = css('--accent-2'); ctx.lineWidth = 1.5;
     flowArrow(ctx, cx - 7, cy + (yb > cy ? 4 : yb < cy ? -4 : 3), xb + 4, yb + (yb > cy ? -5 : yb < cy ? 5 : 3), yb === cy ? -10 : -8, 5);
     ctx.lineWidth = 1;
   }
-  // each ringing key of the Family's theories (of every family, for All): a glow where its member is
-  const places = (all ? SERIES_ROWS.map(([, f]) => f) : [P.theory]).flatMap((family) => SERIES[family].filter(past)
-    .map((s) => ({ family, s, m: member({ ...P, theory: family, ...s.controls }) })));
+  // each ringing key of the Family's theories: a glow where its member is
+  const places = SERIES[P.theory].map((s) => ({ s, m: member({ ...P, ...s.controls }) }));
   for (const r of live()) for (const hit of places.filter(({ m }) => m.id === r.theory && (!m.R || Math.abs(m.R - r.R) < 1e-6))) {
-    const [x, y] = at(hit.family, hit.s), glow = Math.min(1, Math.log1p(r.eps) / Math.log1p(16));
+    const [x, y] = at(P.theory, hit.s), glow = Math.min(1, Math.log1p(r.eps) / Math.log1p(16));
     const g = ctx.createRadialGradient(x, y, 0, x, y, 5 + 12 * glow);
     g.addColorStop(0, css('--accent-2')); g.addColorStop(1, 'transparent');
     ctx.globalAlpha = 0.35 + 0.65 * glow; ctx.fillStyle = g;
@@ -679,7 +612,6 @@ function drawSeries(ctx, w, h, shown) {
   ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2;
   ctx.beginPath(); ctx.arc(cx, cy, 7, 0, 2 * Math.PI); ctx.stroke(); ctx.lineWidth = 1;
   ctx.textAlign = 'left';
-  if (all) { const i = KNOWN.findIndex(([id]) => id === shown.above); return `${KNOWN[i][1]} · ${i + 1} of the ${KNOWN.length} known`; }
   const to = flow === null ? ' · flows to a gapped theory' : flow ? ` · flows to ${flowName(flow)}, c = ${frac(flow.c)}` : '';
   return `${seriesName(P.theory, chosen.controls, P)} · c = ${frac(chosen.c)}${metElsewhere(P)}${to}`;
 }
@@ -818,9 +750,9 @@ function energyRound(ring, beta, P, heatGlow, by) {
 
 // ---- Ring: the last key's ring from above ---------------------------------------------------------------
 // Where it is struck and where it is heard, how hot it is, how it turns, the flux through it and, under a mass, its
-// correlation length. The strike point is at the top (an operator's; heat and a quench take the whole ring); the right
-// pickup listens Right pickup round the ring from it clockwise, the left Left pickup anticlockwise: drag either, or tap
-// the ring where one should go (the right half for the right). The ring is coloured by its temperature, blue when cold through violet to orange (kT in quanta of the note, up to
+// correlation length. The strike point is at the top (an operator's; heat and a quench take the whole ring); the
+// pickups listen as far round from it as Pickups says, the right one clockwise and the left one anticlockwise, its mirror
+// image: drag either, or tap the ring where one should go. The ring is coloured by its temperature, blue when cold through violet to orange (kT in quanta of the note, up to
 // 4), and a probe's energy runs round it in white, a turn a second, as in String. Arrows: Rotation, clockwise for the spin
 // it favours. Ticks: one correlation length ξ = 1/m apart (mL of them round the ring). A quench's light cone, in white
 // inside the ring, spreads from halfway between the pickups to them. The boundary conditions are drawn where they act,
@@ -930,92 +862,6 @@ function slotActions(P, t, slot, quench) {
 }
 // a slot's name on its tag: a brane by its kind and place (a quench's on the circle by its kind alone)
 const slotText = (t, end, quench) => (quench && t === 'circle' ? (end.neumann ? 'Neumann' : 'Dirichlet') : /^[ADE]\d+$/.test(t) || onLine(t) ? endName(t, end, true) : 'the identity’s');
-// Mode: Fusion, the last thing said: a × b, and what the ring answered (… until it has)
-const saidText = (t) => `${keyName(t, said.a)} × ${keyName(t, said.b)} → ${said.c ? keyName(t, said.c) : '…'}`;
-// Mode: Fusion, under the ring: the strike's fusion, a × b, and a bar of all it can make, each as wide as its odds, with
-// the one the ring answered with filled; before the first strike, what to do
-function drawFusion(ctx, box, t) {
-  const W = box.r - box.l, name = (k) => keyName(t, k);
-  ctx.save();
-  ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = css('--muted');
-  if (!said || said.t !== t) {
-    const text = !model.fuses(t) ? 'its fusion rules are not built here: the ring gives no answer' : 'the ring holds 𝟙: strike a key, and it answers';
-    ctx.fillText(text, box.l + 4, (box.t + box.b) / 2 + 4, W - 8); ctx.restore(); return;
-  }
-  const { c, odds } = said, hit = c && odds.find((o) => samePrimary(o, c));
-  ctx.fillStyle = css('--text');
-  ctx.fillText(saidText(t), box.l + 1, box.t + 7);
-  if (hit) { ctx.fillStyle = css('--muted'); ctx.textAlign = 'right'; ctx.fillText(`${(100 * hit.p).toFixed(hit.p < 0.0995 ? 1 : 0)} %`, box.r - 1, box.t + 7); }
-  const top = box.t + 12, H = box.b - top;
-  let x = box.l;
-  ctx.textAlign = 'center';
-  for (const o of odds) {
-    const wide = W * o.p, lit = o === hit;
-    ctx.fillStyle = lit ? css('--accent') : css('--grid');
-    ctx.fillRect(x + 0.5, top, Math.max(0.5, wide - 1), H);
-    const label = name(o);
-    if (ctx.measureText(label).width < wide - 4) { ctx.fillStyle = lit ? '#0b0c0f' : css('--text'); ctx.fillText(label, x + wide / 2, top + H / 2 + 4); }
-    x += wide;
-  }
-  ctx.restore();
-}
-// Mode: Canon, under the ring: the last seconds and the next, now in the middle: your notes, each as long as it was held and as
-// high as it sounded, and the ring's, still to come and as they sound
-function drawRoll(ctx, box) {
-  const mid = (box.l + box.r) / 2, per = (box.r - mid) / ROLL_S, t0 = now();
-  const seen = roll.filter((n) => n.at < t0 + ROLL_S && n.at + (n.length ?? t0 - n.at) > t0 - ROLL_S);
-  ctx.save();
-  ctx.strokeStyle = css('--grid'); ctx.lineWidth = 1; ctx.strokeRect(box.l, box.t, box.r - box.l, box.b - box.t);
-  ctx.fillStyle = css('--grid'); ctx.fillRect(mid, box.t, 1, box.b - box.t);
-  ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = css('--muted'); ctx.textAlign = 'left';
-  if (!seen.length) { ctx.fillText('play a phrase, and pause: the ring gives it back', box.l + 4, (box.t + box.b) / 2 + 4, box.r - box.l - 8); ctx.restore(); return; }
-  const oct = seen.flatMap((n) => [Math.log2(n.f), Math.log2(climbed(n, n.length ?? 0))]), lo = Math.min(...oct), hi = Math.max(...oct, lo + 1);
-  ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillText(`${ROLL_S} s ahead`, box.r - 4, box.t + 11);
-  ctx.textAlign = 'left'; ctx.fillStyle = css('--text'); ctx.fillText('you', box.l + 4, box.t + 11);
-  ctx.fillStyle = css('--accent'); ctx.fillText('the ring', box.l + 26, box.t + 11);
-  const top = box.t + 18, y = (f) => box.b - 5 - ((box.b - top - 5) * (Math.log2(f) - lo)) / (hi - lo);
-  ctx.beginPath(); ctx.rect(box.l, box.t, box.r - box.l, box.b - box.t); ctx.clip();
-  ctx.lineWidth = 3; ctx.lineCap = 'round';
-  for (const n of seen) {
-    const long = n.length ?? Math.max(0, t0 - n.at), sounding = n.at <= t0 && n.at + long >= t0;
-    ctx.strokeStyle = css(n.ring ? '--accent' : '--text'); ctx.globalAlpha = sounding ? 1 : 0.55;
-    ctx.beginPath();
-    for (let i = 0; i <= (n.climb ? 12 : 1); i++) { const t = (long * i) / (n.climb ? 12 : 1), x = mid + (n.at + t - t0) * per; if (i) ctx.lineTo(x + 0.01, y(climbed(n, t))); else ctx.moveTo(x, y(climbed(n, t))); }
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-// Mode: Mirror, under the ring: the torus the last strike's ring sweeps, L across and its inverse temperature up, with the
-// ring along the bottom and the loop that answers it in mint; and beside it how far off the answer is
-const TURN_SAID = { s: 'S: the loop up it', st: 'ST: the diagonal', sti: 'ST⁻¹: the other diagonal', t: 'T-dual' };
-function drawTorus(ctx, box, t) {
-  const turn = turnOf(shell.P), H = box.b - box.t - 12;
-  ctx.save();
-  ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = css('--muted');
-  if (!torus || torus.turn !== turn) { ctx.fillText('strike a key: the same torus, turned, answers', box.l + 4, (box.t + box.b) / 2 + 4, box.r - box.l - 8); ctx.restore(); return; }
-  const on = now() >= torus.at, up = 12 * Math.log2(torus.to / torus.f);
-  let x = box.l + 4;
-  if (torus.y > 0) {
-    // (to scale, within a third of the width: one hotter or colder than fits is drawn at the edge of it)
-    const most = (box.r - box.l) / 3, y = Math.max(H / most, Math.min(H / 6, torus.y)), W = Math.min(most, H / y), h = Math.min(H, W * y), top = box.b - 6 - h, base = box.b - 6;
-    const line = (x0, y0, x1, y1, colour, wide) => { ctx.strokeStyle = colour; ctx.lineWidth = wide; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); };
-    ctx.strokeStyle = css('--grid'); ctx.lineWidth = 1; ctx.strokeRect(x, top, W, h);
-    line(x, base, x + W, base, css('--text'), 2.5);
-    ctx.globalAlpha = on ? 1 : 0.5;
-    if (turn === 's') line(x, base, x, top, css('--accent'), 2.5);
-    else if (turn === 'st') line(x, base, x + W, top, css('--accent'), 2.5);
-    else line(x + W, base, x, top, css('--accent'), 2.5);
-    ctx.globalAlpha = 1;
-    x += W + 12;
-  }
-  const wide = box.r - x - 2, { probe, primary: q } = strikeOf(shell.P);
-  // (by T-duality: a vertex operator and its partner; a twist field, or T + T̄ where m = n = 0, its own)
-  const own = probe === 'energy' ? 'T + T̄' : { sigma: 'σ', tau: 'τ' }[q.sector];
-  ctx.fillStyle = css('--text'); ctx.fillText(torus.y > 0 ? `the ring, ${torus.f.toFixed(1)} Hz · β = ${torus.y.toFixed(2)} L/v` : `${own ?? `(${q.m}, ${q.n})`}, ${torus.f.toFixed(1)} Hz`, x, box.t + 16, wide);
-  ctx.fillStyle = css('--accent'); ctx.fillText(`${torus.y > 0 ? TURN_SAID[turn] : `T-dual ${own ?? `(${q.n}, ${q.m})`}`}, ${torus.to.toFixed(1)} Hz`, x, box.t + 32, wide);
-  ctx.fillStyle = css('--muted'); ctx.fillText(`${up < -0.005 ? '−' : '+'}${Math.abs(up).toFixed(2)} semitones`, x, box.t + 48, wide);
-  ctx.restore();
-}
 const ringTrace = [];
 let ringSpin = 0, ringLast = now(), ringGeom = null;
 // the angle of a point from the top, clockwise, in degrees (−180 … 180)
@@ -1026,7 +872,7 @@ animate(() => {
   ringHands.begin(ctx);
   const { ring, beta, kT } = playing(), P = inNote(shell.P, ring), t = ring.theory, dt = Math.min(0.1, now() - ringLast);
   ringLast = now();
-  const strip = Math.round(canon(shell.P) || mirroring(shell.P) ? Math.max(44, Math.min(96, h * 0.3)) : Math.max(26, Math.min(48, h * 0.18))), cx = w / 2, cy = (h - strip) / 2 + 2;
+  const strip = Math.round(Math.max(26, Math.min(48, h * 0.18))), cx = w / 2, cy = (h - strip) / 2 + 2;
   const R = Math.max(14, Math.min(w * 0.36, (h - strip) / 2 - 24));
   ringGeom = { cx, cy, R };
   // the ring's temperature: a heated ring's, or the warm ring an operator strikes (Ring temperature)
@@ -1110,9 +956,8 @@ animate(() => {
   // the note it is sized to
   ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = css('--text');
   // (its frequency too, where the ring is wide enough to hold it clear of a pickup on its rim)
-  // (in Fusion the primary it sounds: an answer has no key of its own to name)
-  const one = fusing(shell.P) && ring.live ? keyName(t, saidField(t, ring.R, ring)) : noteName(focus), label = `${one} · ${ring.f.toFixed(1)} Hz`;
-  ctx.fillText(ctx.measureText(label).width <= 2 * R - 28 ? label : one, cx, threaded ? cy - rf - 6 : cy + 4);
+  const label = `${noteName(focus)} · ${ring.f.toFixed(1)} Hz`;
+  ctx.fillText(ctx.measureText(label).width <= 2 * R - 28 ? label : noteName(focus), cx, threaded ? cy - rf - 6 : cy + 4);
   ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = css('--muted');
   if (threaded) ctx.fillText(`Φ = ${(ring.flux ?? 0).toFixed(2)} Φ₀`, cx, cy + rf + 14);
   // a quench's boundary state, under the note (a brane on the orbifold with its dial), inside the ring where it fits,
@@ -1126,15 +971,15 @@ animate(() => {
     ringTag(ctx, cx + gw / 2, ty, text, 'right', acts);
   }
   ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
-  // the strike, and the pickups: the right Right pickup clockwise from it, the left Left pickup anticlockwise
-  const pk = pickupsOf(P, ring.probe), thL = (pk.atL * Math.PI) / 180, thR = (pk.atR * Math.PI) / 180, [sx, sy] = on(0);
+  // the strike, and the pickups: each as far round from it as Pickups, the right clockwise, the left anticlockwise
+  const pk = pickupsOf(P, ring.probe), th = (pk.at * Math.PI) / 180, [sx, sy] = on(0);
   // a quench's light cone (Light cone, slowed: 2dcft-engine.cpp quenchCorrelation): from halfway between the pickups
   // the shorter way round, a pair each way at the slowed v, a quarter of the ring in Light cone's time, inside the
   // ring; it meets them at t* = Tθ/π, and fades a second after
-  const apart = Math.min(thL + thR, 2 * Math.PI - thL - thR), T = P.lightCone ?? 0;
+  const apart = Math.min(2 * th, 2 * Math.PI - 2 * th), T = P.lightCone ?? 0;
   let cone = '';
   if (ring.live && ring.probe === 'quench' && !ring.dual && !ring.strip && apart > 0 && T >= 0.025) {
-    const ts = now() - struck.at, tStar = (T * apart) / Math.PI, mid = (thR - thL) / 2 + (thL + thR > Math.PI ? Math.PI : 0);
+    const ts = now() - struck.at, tStar = (T * apart) / Math.PI, mid = 2 * th > Math.PI ? Math.PI : 0;
     const s = Math.min(apart / 2, (Math.PI / 2) * (ts / T)), fade = Math.max(0, Math.min(1, 2 + tStar - ts));
     if (fade > 0 && s > 0) {
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.globalAlpha = 0.85 * fade;
@@ -1146,58 +991,48 @@ animate(() => {
   }
   if (operator) { ctx.fillStyle = css('--accent-2'); ctx.beginPath(); ctx.arc(sx, sy, 8, 0, 2 * Math.PI); ctx.fill(); }
   ctx.font = '600 11px system-ui, sans-serif';
-  // (each dragged round, or put where the ring is tapped, 0 to 180° each: the right half of the ring the right pickup's,
-  // the left half the left's; a dragged one takes its nearer end when the pointer crosses the top or the bottom. With
-  // Pickups on Duplicate or Mirrored either drags the left, and the right follows it. On a strip, the arc between the
-  // middle and an end is the pickup's 0 to 180°: no further)
-  const linked = P.pickupLink === 'duplicate' || P.pickupLink === 'mirrored', { span } = ringGeom;
-  for (const [name, sigma] of [['L', -thL * span], ['R', thR * span]]) {
+  // (either dragged round, or put where the ring is tapped, 0 to 180°, and the other follows as its mirror image. On a
+  // strip, the arc between the middle and an end is a pickup's 0 to 180°: no further)
+  const { span } = ringGeom;
+  for (const [name, sigma] of [['L', -th * span], ['R', th * span]]) {
     const [x, y] = on(sigma), near = Math.abs(sigma) < 0.2 && operator, sgn = name === 'L' ? -1 : 1;
-    ringHands.handle({ id: `pickup${name}`, x, y, params: [linked ? 'pickupL' : `pickup${name}`],
+    ringHands.handle({ id: `pickup${name}`, x, y, params: ['pickup'],
       area: (ax, ay) => Math.abs(Math.hypot(ax - cx, ay - cy) - R) <= 16 && (angleOf(ax, ay) >= 0) === (sgn > 0),
-      set: (nx, ny) => { const a = angleOf(nx, ny), v = (linked ? Math.abs(a) : sgn * a) / (span || 1); return { [linked ? 'pickupL' : `pickup${name}`]: v > 180 ? 180 : v >= 0 ? Math.round(v) : v > -90 ? 0 : 180 }; } });
+      set: (nx, ny) => ({ pickup: Math.min(180, Math.round(Math.abs(angleOf(nx, ny)) / (span || 1))) }) });
     ctx.fillStyle = css('--accent'); ctx.strokeStyle = '#0b0c0f'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(x, y, 5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
     // (beside each other at the top, each to its own side)
-    const both = pk.atL < 8 && pk.atR < 8, [tx, ty] = on(both ? (name === 'L' ? -0.25 : 0.25) : sigma, R + (near ? 20 : 16));
+    const both = pk.at < 8, [tx, ty] = on(both ? (name === 'L' ? -0.25 : 0.25) : sigma, R + (near ? 20 : 16));
     ctx.fillText(name, tx, ty + 4);
   }
   if (operator) { ctx.fillStyle = css('--accent-2'); ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('strike', sx, sy + 22); }
-  // its energy over the last ten seconds (quanta of the note); in Fusion, what the ring was asked and what it answered; in
-  // Canon, the phrase and its answer; in Mirror, the strike's torus and the loop that answers it
+  // its energy over the last ten seconds (quanta of the note)
   ringTrace.push({ at: now(), eps: ring.live ? ring.eps : 0 });
   while (ringTrace.length && ringTrace[0].at < now() - 10) ringTrace.shift();
-  const box = { l: 8, r: w - 8, t: h - strip + 4, b: h - 4 };
-  if (fusing(shell.P)) drawFusion(ctx, box, t);
-  else if (canon(shell.P)) drawRoll(ctx, box);
-  else if (mirroring(shell.P) && t !== 'generic') drawTorus(ctx, box, t);
-  else {
-    const top = Math.max(P.energy, ...ringTrace.map((p) => p.eps)) * 1.1;
-    ctx.strokeStyle = css('--grid'); ctx.lineWidth = 1; ctx.strokeRect(box.l, box.t, box.r - box.l, box.b - box.t);
-    ctx.strokeStyle = colour; ctx.lineWidth = 1.5; ctx.beginPath();
-    ringTrace.forEach((p, i) => { const x = box.r - ((box.r - box.l) * (now() - p.at)) / 10, y = box.b - ((box.b - box.t) * p.eps) / top; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
-    ctx.stroke();
-    ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'left';
-    ctx.fillText('energy, the last 10 s', box.l + 4, box.t + 11);
-    ctx.textAlign = 'right'; ctx.fillText(`${top.toFixed(1)} quanta`, box.r - 4, box.t + 11);
-    ctx.textAlign = 'left';
-  }
+  const box = { l: 8, r: w - 8, t: h - strip + 4, b: h - 4 }, top = Math.max(P.energy, ...ringTrace.map((p) => p.eps)) * 1.1;
+  ctx.strokeStyle = css('--grid'); ctx.lineWidth = 1; ctx.strokeRect(box.l, box.t, box.r - box.l, box.b - box.t);
+  ctx.strokeStyle = colour; ctx.lineWidth = 1.5; ctx.beginPath();
+  ringTrace.forEach((p, i) => { const x = box.r - ((box.r - box.l) * (now() - p.at)) / 10, y = box.b - ((box.b - box.t) * p.eps) / top; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+  ctx.stroke();
+  ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('energy, the last 10 s', box.l + 4, box.t + 11);
+  ctx.textAlign = 'right'; ctx.fillText(`${top.toFixed(1)} quanta`, box.r - 4, box.t + 11);
+  ctx.textAlign = 'left';
   const what = (ring.dual ? 'S-dual, ' : '') + (ring.strip ? 'a strip, heated' : ring.probe === 'heat' ? 'heated' : ring.probe === 'quench' ? `quenched from ${quenchName(t, ring.boundary)}` : `${probeName(ring)} at the top`);
   const turning = Math.abs(omega) > 0.005 ? ` · turning at ${(omega * 100).toFixed(0)} % of v` : '';
   const xi = mu > 0 ? ` · mL = ${(2 * Math.PI * mu).toFixed(2)}` : '';
-  $('#ring-read').textContent = `${fusing(shell.P) && said?.t === t ? saidText(t) : noteName(focus)} · ${what} · ${temp > 0 ? `kT = ${temp.toFixed(2)} quanta` : 'cold'} · ${ring.strip ? 'both pickups hear it alike' : heard(ring, P)}${cone}${turning}${xi}`;
+  $('#ring-read').textContent = `${noteName(focus)} · ${what} · ${temp > 0 ? `kT = ${temp.toFixed(2)} quanta` : 'cold'} · ${ring.strip ? 'both pickups hear it alike' : heard(ring, P)}${cone}${turning}${xi}`;
 }, $('#ring'));
 // what each pickup hears, for the readout: where it sits, and what it reads (an operator's ring)
 const READ_NAME = { dt: '∂ₜO', dth: '∂_θO', d: '∂O', db: '∂̄O' }, EAR_NAME = { tmt: 'T − T̄', t: 'T', tb: 'T̄', mod: '∂X∂̄X', j: '∂X', jb: '∂̄X', eps: 'ε' };
 function heard(ring, P) {
   const op = ring.probe !== 'heat' && ring.probe !== 'quench', pk = pickupsOf(P, ring.probe);
-  const one = (side, at) => {
+  const one = (side) => {
     const ear = op ? EAR_NAME[pk[`ear${side}`]] : null, read = op ? READ_NAME[pk[`read${side}`]] : null, minus = side === 'R' && pk.flipR ? '−' : '';
     const what = ear && read ? ` reads ${minus}${read.replace('O', ear)}` : ear ? ` reads ${minus}${ear}` : read ? ` reads ${minus}${read}` : '';
-    return `${side} ${at.toFixed(0)}°${what}`;
+    return `${side} ${pk.at.toFixed(0)}°${what}`;
   };
-  const link = P.pickupLink === 'mirrored' ? ' (mirrored)' : P.pickupLink === 'duplicate' ? ' (duplicated)' : '';
-  return `${one('L', pk.atL)}, ${one('R', pk.atR)}${link}`;
+  return `${one('L')}, ${one('R')}`;
 }
 // ---- Lines: the last ring's lines now ----------------------------------------------------------------
 // A line's or a state's colour: its phase ψ between the two pickups, mint (--accent) in phase and
@@ -1576,7 +1411,7 @@ function drawGenericStates(ctx, w, h, ring, beta, P) {
   } else weight = (st) => st.count * (st.h + st.hb) * Math.exp(-beta * (st.h + st.hb - ring.omega * (st.h - st.hb)));
   let most = 0;
   for (const st of genericStates) if (st.h + st.hb > 0) most = Math.max(most, weight(st));
-  const pal = palette(), pk = pickupsOf(P), theta = ((pk.atL + pk.atR) * Math.PI) / 180;
+  const pal = palette(), pk = pickupsOf(P), theta = (2 * pk.at * Math.PI) / 180;
   for (const st of genericStates) {
     const d = st.h + st.hb;
     if (d <= 0) continue;
@@ -1661,7 +1496,7 @@ animate(() => {
   const pickable = !kind && !a && !gauge && t === theoryOf(P);
   let most = 0;
   for (const st of statesOf.states) if (st.h + st.hb - d0 > 1e-12) most = Math.max(most, weight(st));
-  const pal = palette(), pk = pickupsOf(P), theta = ((pk.atL + pk.atR) * Math.PI) / 180;
+  const pal = palette(), pk = pickupsOf(P), theta = (2 * pk.at * Math.PI) / 180;
   for (const st of statesOf.states) {
     const d = st.h + st.hb - d0;
     if (d <= 1e-12 || d > STATES_TOP * g) continue;

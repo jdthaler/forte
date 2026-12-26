@@ -25,8 +25,7 @@ const periods = (v) => `${v.toFixed(3)} periods`;
 // (none of what the orbifold or a minimal model it meets on the way has of its own).
 export const branchOf = (P) => {
   switch (P.theory) {
-    case 'minimal': case 'allBelow': return 'minimal';
-    case 'allOne': return P.one === 'circle' || P.one === 'orbifold' ? P.one : 'isolated';
+    case 'minimal': return 'minimal';
     case 'fermions': return P.fermion === 'dirac' ? 'dirac' : 'ising';
     case 'circle': case 'orbifold': case 'isolated': case 'gauged': case 'generic': return P.theory;
     default: return 'series';
@@ -102,9 +101,6 @@ BEYONDS.push(['TT', 'Tricritical Ising²: c = 7/5']);
 export const ISOLATED = [['tetrahedral', 'Tetrahedral (SU(2)₁ / T)'], ['octahedral', 'Octahedral (SU(2)₁ / O)'], ['icosahedral', 'Icosahedral (SU(2)₁ / I)']];
 export const C1 = [['circle', 'Circle (a compact boson)'], ['orbifold', 'Orbifold (the boson on a segment)'], ...ISOLATED];
 export const FAMILIES = [
-  ['allBelow', 'All 0 < c < 1, in order of c'],
-  ['allOne', 'All c = 1'],
-  ['allAbove', 'All 1 < c < 3/2 known, in order of c'],
   ['minimal', 'Minimal models: 0 < c < 1'],
   ['circle', 'Circle (a compact boson): c = 1'],
   ['orbifold', 'Orbifold (the boson on a segment): c = 1'],
@@ -120,28 +116,6 @@ export const FAMILIES = [
   ['generic', 'Generic: any c ≥ 1, struck by T + T̄ or Λ'],
 ];
 export const C1_IDS = C1.map(([id]) => id);
-// The known theories with 1 < c < 3/2 in order of c, those of one c in the order ℤ_k, N = 1, Ising × a minimal
-// model, W₃, the cosets, tricritical Ising² (All 1 < c < 3/2): [id, name, c as [numerator, denominator]]. Ising ×
-// Ising has c = 1: it is the orbifold at R = √2, and plays there.
-const SHORT = { A4: 'tricritical Ising', A5: 'tetracritical Ising', D5: 'three-state Potts', A6: 'pentacritical Ising', D6: 'tricritical Potts' };
-const cFrac = (id) => {
-  const n = +id.replace(/^\D+/, '');
-  if (id[0] === 'Z') return [2 * (n - 1), n + 2];
-  if (id[0] === 'N') return [3 * n * (n + 2) - 24, 2 * n * (n + 2)];
-  if (id[0] === 'I') return [3 * n * (n + 1) - 12, 2 * n * (n + 1)];
-  return { W5: [6, 5], W6: [10, 7], C33: [27, 20], C43: [22, 15], TT: [7, 5] }[id];
-};
-const shortName = (id) => {
-  const n = +id.replace(/^\D+/, '');
-  if (id[0] === 'Z') return `ℤ${SUB(n)} parafermions`;
-  if (id[0] === 'N') return `N = 1, m = ${n}`;
-  if (id[0] === 'I') return `Ising × ${SHORT[id.slice(1)] ?? `${id[1] === 'E' ? E[n] : id[1]}, m = ${n}`}`;
-  return { W5: 'W₃(5, 6)', W6: 'W₃(6, 7)', C33: 'SU(2)₃ × SU(2)₃ / SU(2)₆', C43: 'SU(2)₄ × SU(2)₃ / SU(2)₇', TT: 'tricritical Ising²' }[id];
-};
-const byFamily = [...BEYONDS.filter(([id]) => /^[ZN]/.test(id)), ...ISINGS.filter(([id]) => id !== 'IA3'), ...BEYONDS.filter(([id]) => !/^[ZN]/.test(id))].map(([id]) => id);
-export const KNOWN = byFamily.map((id, i) => ({ id, i, c: cFrac(id) }))
-  .sort((a, b) => a.c[0] * b.c[1] - b.c[0] * a.c[1] || a.i - b.i)
-  .map(({ id, c }) => [id, `${shortName(id)} · c = ${frac(c[0], c[1])}`, c]);
 const SQRT3 = Math.sqrt(3), SQRT6 = Math.sqrt(6);
 const E_AT = [11, 12, 17, 18, 29, 30];
 const whole = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(v)));
@@ -180,9 +154,6 @@ export const member = (P) => {
     }
     case 'ising': return { id: `I${P.series}${mOf(P)}` };
     case 'tt': return { id: 'TT' };
-    case 'allBelow': return { id: P.below };
-    case 'allOne': return { id: P.one };
-    case 'allAbove': return { id: P.above };
     default: return { id: P.theory }; // the circle, the orbifold, the generic theory
   }
 };
@@ -191,27 +162,9 @@ export const theoryId = (P) => member(P).id;
 // T + T̄ strikes (it has no other operator of its own)
 export const generic = (P) => P.theory === 'generic';
 // The mode: Ring sizes (each key a ring of its own, struck by the Probe); Primaries (2dcft-keys.h: one ring, each key
-// one of the theory's primaries); Arpeggio (each held key a ring of its own, struck by the theory's primaries one after
-// another: 2dcft-engine.h); Fusion (the Primaries keyboard, and the ring answers with what the strike's primary and the
-// one it holds fuse into: 2dcft-fusion.h); Canon (Ring sizes', and the ring gives the phrase back moved by a conformal map:
-// 2dcft-canon.h); Mirror (Ring sizes', and each strike is answered by the torus its ring sweeps, turned: 2dcft-mirror.h). In
-// the Primaries, Arpeggio and Fusion modes the mode picks the operator (byPrimary), and the ring is closed and
-// conformal: no strip, mass, gauge or flux
-export const fusing = (P) => P.mode === 'fusion';
-export const keyed = (P) => P.mode === 'primaries' || fusing(P);
-export const arpeggio = (P) => P.mode === 'arpeggio';
-export const canon = (P) => P.mode === 'canon';
-// a canon's answer that need not know the phrase's end, and so can come while you play
-const canonAlong = (P) => canon(P) && (P.canonMap === 'dilate' || P.canonMap === 'invert');
-const NOTE_NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'B♭', 'B'];
-const keyLabel = (v) => `${NOTE_NAMES[Math.round(v) % 12]}${Math.floor(Math.round(v) / 12) - 1}`;
-const semitones = (v) => `${v < -0.5 ? '−' : '+'}${Math.abs(Math.round(v))} st, × ${(2 ** (Math.round(v) / 12)).toFixed(2)}`;
-export const byPrimary = (P) => keyed(P) || arpeggio(P);
-export const mirroring = (P) => P.mode === 'mirror';
-const closed = (P) => byPrimary(P) || mirroring(P); // (a closed conformal ring: no strip, mass, gauge or flux)
-// the Duality as the theory has it: T on the two lines alone, elsewhere S
-export const turnOf = (P) => (P.duality === 't' && !onLines(P) ? 's' : P.duality);
-export const upright = (P) => mirroring(P) && (turnOf(P) === 'st' || turnOf(P) === 'sti'); // (no Rotation: its loop would lie partly in real time)
+// one of the theory's primaries, so that the mode picks the operator, and the ring is closed and conformal: no strip,
+// mass, gauge or flux)
+export const keyed = (P) => P.mode === 'primaries';
 const C_MIN = 1, C_MAX = 1000;
 export const chargeOf = (P) => Math.min(C_MAX, Math.max(C_MIN, P.charge));
 const charge = (v) => `c = ${v < 9.995 ? v.toFixed(2) : v < 99.95 ? v.toFixed(1) : v.toFixed(0)}`;
@@ -325,9 +278,7 @@ const surd = (R) => {
 const settingOf = (c) => {
   switch (c.theory) {
     case 'minimal': case 'ising': return `m = ${c.m}, ${c.series}`;
-    case 'allBelow': return `m = ${c.below.slice(1)}, ${c.below[0]}`;
     case 'circle': case 'orbifold': return `R = ${surd(c.radius)}`;
-    case 'allOne': return c.one === 'circle' || c.one === 'orbifold' ? `${c.one}, R = ${surd(c.radius)}` : '';
     case 'parafermions': return `k = ${c.k}`;
     case 'superconformal': return `m = ${c.m}`;
     case 'w3': return `p = ${c.p}`;
@@ -346,38 +297,32 @@ const namedName = (key, P) => {
 export const namedControls = (key, P) => {
   const [, , ...at] = NAMED_THEORIES.find(([k]) => k === key);
   let c = { ...(at.find((x) => x.theory === P.theory) ?? at[0]) };
-  // with an All entry on show, there where the theory is in its range
-  const { id, R } = playing({ ...P, lock: 'off', ...c });
-  if (P.theory === 'allBelow' && MINIMALS.some(([x]) => x === id)) c = { theory: 'allBelow', below: id };
-  if (P.theory === 'allOne' && C1_IDS.includes(id)) c = { theory: 'allOne', one: id, ...(R ? { radius: R } : {}) };
-  if (P.theory === 'allAbove' && KNOWN.some(([x]) => x === id)) c = { theory: 'allAbove', above: id };
   if (c.radius && lockOf(P) > 0 && Math.abs(radiusOf({ ...P, ...c }) - c.radius) > 1e-9) c.lock = 'off';
   return c;
 };
 // Gauge: a family of its own, the circle's ring gauged part of the way to its orbifold (2dcft-gauge.h), heated, with no
 // flux and no mass
-export const gaugeOn = (P) => !closed(P) && branchOf(P) === 'gauged';
+export const gaugeOn = (P) => !keyed(P) && branchOf(P) === 'gauged';
 export const gauged = (P) => gaugeOn(P) && P.gauge > 0;
 // Criticality: the free fermions, the Ising model and the Dirac point, taken off criticality by a mass (2dcft-massive.h),
 // heated; the Dirac point's two masses one each side of 0, or (massFlux) with a flux through the ring, the one of them
 // that keeps the symmetry the flux twists, on both (its sign only shifts X by πR/2). massNow is the mass as the ring
 // has it, below 0 where the Dirac point has two vacua.
-export const massOn = (P) => !closed(P) && isOne(P, 'ising', 'dirac') && P.criticality !== 'critical';
+export const massOn = (P) => !keyed(P) && isOne(P, 'ising', 'dirac') && P.criticality !== 'critical';
 const massFlux = (P) => massOn(P) && P.criticality === 'massFlux' && branchOf(P) === 'dirac';
 export const massNow = (P, mass = P.mass) => (!massOn(P) ? 0 : massFlux(P) ? -Math.abs(mass) : mass);
 export const massive = (P) => massOn(P) && P.mass !== 0;
 // The open strip (2dcft-strip.h): the theory cut open with a boundary at each end, on the branches whose boundary states
 // are built with a choice of two (the two c = 1 lines and the minimal models), at criticality
 export const stripable = (P) => isOne(P, 'circle', 'orbifold', 'minimal', 'ising', 'dirac');
-const shapeOn = (P) => stripable(P) && !closed(P) && !massOn(P);
+const shapeOn = (P) => stripable(P) && !keyed(P) && !massOn(P);
 export const opened = (P) => shapeOn(P) && P.shape === 'strip';
 // What the menus have a strike do: the probe, or heat where the branch lacks it (no modulus but on the c = 1 catalog; a
 // quench everywhere but T, O and I, whose boundary states are not built; nothing but heat off criticality, gauged or cut
 // open)
 const asked = (P) => {
-  if (byPrimary(P)) return 'keys'; // (each key, or each step, strikes its own operator: a local operator, T + T̄ or a primary)
-  if (generic(P)) return P.probe === 'lambda' && !mirroring(P) ? 'lambda' : 'energy';
-  if (mirroring(P)) return turnOf(P) === 't' ? 'primary' : 'heat'; // (its ring's torus; by T-duality a primary)
+  if (keyed(P)) return 'keys'; // (each key strikes its own operator: a local operator, T + T̄ or a primary)
+  if (generic(P)) return P.probe === 'lambda' ? 'lambda' : 'energy';
   if (massOn(P) || gaugeOn(P) || opened(P)) return 'heat';
   if (P.probe === 'modulus' && !isOne(P, 'circle', 'orbifold', 'isolated', 'dirac')) return 'heat';
   if (P.probe === 'quench' && isOne(P, 'isolated')) return 'heat';
@@ -410,11 +355,11 @@ const placeOffered = (v, P) => v !== 'free' || !dualOn(P);
 const placeOf = (P, place) => (placeOffered(P[place], P) ? P[place] : 'zero');
 // Where a strike has an S-dual channel (2dcft-engine.h Ring): a heated ring, a quench where the theory has strips, a strip;
 // none off criticality. In it a ring holds no flux (its dual has none).
-export const channelOn = (P) => !closed(P) && !massOn(P) && (asked(P) === 'heat' || (quenching(P) && stripable(P)));
+export const channelOn = (P) => !keyed(P) && !massOn(P) && (asked(P) === 'heat' || (quenching(P) && stripable(P)));
 export const dualOn = (P) => channelOn(P) && P.channel === 'dual';
 // A flux threads the circle’s ring (2dcft-model.h fluxOf), and the Dirac point’s, with a mass where Criticality gives it
 // one that keeps the symmetry it twists (massFlux)
-export const fluxOn = (P) => !closed(P) && isOne(P, 'circle', 'dirac') && !opened(P) && !dualOn(P) && (!massOn(P) || massFlux(P));
+export const fluxOn = (P) => !keyed(P) && isOne(P, 'circle', 'dirac') && !opened(P) && !dualOn(P) && (!massOn(P) || massFlux(P));
 // What a note’s own slide can move on the theory the menus name (A slide moves): the ring’s rotation on every one,
 // a flux through the circle’s ring (where it threads one: fluxOn), and the mass off criticality; and
 // what it moves: the choice, where the theory has it, else the rotation (as the engine does: 2dcft-tree.h
@@ -461,8 +406,6 @@ const weights = ({ h, hb }) => {
 // plugins' window has none, and shows the number alone
 // (of(theory, R): R where a family pins a point of the orbifold line)
 export const primaryList = { of: null };
-// and how many primaries the arpeggio has to climb with the settings (the same: 2dcft-main.js)
-export const primaryCount = { of: null };
 
 // The Named primary list (a shortcut, as Named theory is): the primaries a Primary strike can put into the ring, by
 // name where they have one. On the two lines: the lightest (cos(X/R) on the circle; on the orbifold the twist field σ,
@@ -711,108 +654,74 @@ export const warmth = (P, { probe, primary }, field) => {
   if (!warmPrimaries(P)) return 0;
   return branchOf(P) === 'orbifold' && probe === 'primary' && !['sigma', 'tau', 1, 2].includes(primary.sector) ? warmShare(field.h, field.hb) : 1;
 };
-// What a pickup reads of an operator that struck the ring (2dcft-engine.h Read), in the engine's order: O, or one of
-// its first descendants, the same correlator differentiated where it is read
-const READS = [['o', 'O, the operator that struck'], ['dt', '∂ₜO, its rate of change'], ['dth', '∂_θO, its slope round the ring'], ['d', '∂O, its left movers'], ['db', '∂̄O, its right movers']];
-const READ_HINT = (side) => `What the ${side} pickup reads, when an operator strikes the ring: the operator itself, or one of its first descendants, the same correlator differentiated where it is read (⟨∂O(t, θ) O(0, 0)⟩ = ∂⟨O(t, θ) O(0, 0)⟩). ∂ₜO weighs each line by its frequency, brighter. ∂_θO weighs it by its states’ spin, so a spinless operator read at the strike point is silent. ∂O hears only the change in h, the left movers, and ∂̄O only the change in h̄, the right movers: a spinning operator is louder in one than the other (the vertex operator with Momentum and Winding 1 at R = 1.618 has h = 1.25 and h̄ = 0.25, so ∂O hears its note 5 times louder). What it reads never changes the strike. A heated or quenched ring has no operator to read.`;
+// What the pickups read of an operator that struck the ring (2dcft-engine.h Read), in the engine's order: O, or one of
+// its first descendants, the same correlator differentiated where it is read. Each entry is the left pickup's; the right
+// reads its mirror image (pickupsOf)
+const READS = [['o', 'O, the operator that struck'], ['dt', '∂ₜO, its rate of change'], ['dth', '∂_θO, its slope round the ring'], ['d', '∂O on the left, ∂̄O on the right'], ['db', '∂̄O on the left, ∂O on the right']];
+const READ_HINT = 'What the pickups read, when an operator strikes the ring: the operator itself, or one of its first descendants, the same correlator differentiated where it is read (⟨∂O(t, θ) O(0, 0)⟩ = ∂⟨O(t, θ) O(0, 0)⟩). ∂ₜO weighs each line by its frequency, brighter. ∂_θO weighs it by its states’ spin, so a spinless operator read at the strike point is silent. ∂O hears only the change in h, the left movers, and ∂̄O only the change in h̄, the right movers; a mirror exchanges them, so one pickup reads each. A spinning operator is louder in one ear than the other (the vertex operator with Momentum and Winding 1 at R = 1.618 has h = 1.25 and h̄ = 0.25, so ∂O hears its note 5 times louder). What they read never changes the strike. A heated or quenched ring has no operator to read.';
 // and with T + T̄ at the strike, an operator of its own (EarOp, in the engine's order): Virasoro's on every theory, the
 // boson's on the circle, ε on the Ising model
-const EARS = [['same', 'T + T̄, the energy density'], ['tmt', 'T − T̄, the momentum density'], ['t', 'T, the left movers'], ['tb', 'T̄, the right movers'],
-  ['mod', '∂X∂̄X, the modulus'], ['j', '∂X, the left current'], ['jb', '∂̄X, the right current'], ['eps', 'ε, the energy operator']];
+const EARS = [['same', 'T + T̄, the energy density'], ['tmt', 'T − T̄, the momentum density'], ['t', 'T on the left, T̄ on the right'], ['tb', 'T̄ on the left, T on the right'],
+  ['mod', '∂X∂̄X, the modulus'], ['j', '∂X on the left, ∂̄X on the right'], ['jb', '∂̄X on the left, ∂X on the right'], ['eps', 'ε, the energy operator']];
 const earOffered = (v, P) => ['same', 'tmt', 't', 'tb'].includes(v) || (['mod', 'j', 'jb'].includes(v) && isOne(P, 'circle', 'dirac')) || (v === 'eps' && isOne(P, 'ising'));
 const earOn = (P) => asked(P) === 'energy';
-const earShown = (id) => (P) => (earOffered(P[id], P) ? P[id] : 'same');
+const earShown = (P) => (earOffered(P.ear, P) ? P.ear : 'same');
 // A brane's place on the orbifold (placeOf)
 const PLACES = [['zero', 'Stuck at X = 0, a fractional brane'], ['pi', 'Stuck at X = πR, a fractional brane'], ['free', 'Free, a brane and its mirror image']];
 const PLACE_HINT = 'On the orbifold a brane is one of two kinds. Free: a brane at any place on the segment, with its mirror image, which its Brane position moves; brought up to an end of the segment it is still a whole brane and its image there, one on the other. Stuck: a fractional brane, half of one, held at a fixed point of the reflection, X = 0 or X = πR, with half the untwisted states and the twisted ones, which a free brane has not. Two fractional branes meeting at a fixed point can leave it together as a free one, but no position turns one kind into the other. (Neumann, the same in the T-dual: a brane wrapped round the circle with any Wilson line θ and its image, or one of the two that the reflection leaves alone, θ = 0 or 180°.) Heard S-dual, only the stuck ones are offered.';
-// Pickups: Independent, each pickup by its own controls; Duplicate, the right does what the left does (the left's
-// angle, the other way round, its read and its operator); Mirrored, the right is the left's mirror image across the
-// strike, reading the mirror of what it reads: a mirror (parity, θ → −θ) exchanges the left movers and the right movers,
-// so ∂O ↔ ∂̄O, T ↔ T̄ and ∂X ↔ ∂̄X, and ∂_θO and T − T̄ change sign (flipR). pickupsOf(P, probe) is the two as a ring
-// struck by probe plays them (an operator of its own only where the Probe is T + T̄, the boson's on the circle, ε on the
-// Ising model of the free fermions: earOffered; the engine's chunk takes them the same way)
-const LINKS = [['duplicate', 'Duplicate'], ['mirrored', 'Mirrored'], ['independent', 'Independent']];
+// The two pickups are each other's mirror image across the strike: Pickups is how far round each sits, the left one way and
+// the right the other, and the right reads the mirror of what the left reads. A mirror (parity, θ → −θ) exchanges the left
+// movers and the right movers, so ∂O ↔ ∂̄O, T ↔ T̄ and ∂X ↔ ∂̄X, and ∂_θO and T − T̄ change sign (flipR). pickupsOf(P, probe)
+// is the two as a ring struck by probe plays them (an operator of its own only where the Probe is T + T̄, the boson's on
+// the circle, ε on the Ising model of the free fermions: earOffered; the engine's chunk takes them the same way)
 const READ_MIRROR = { d: 'db', db: 'd' }, EAR_MIRROR = { t: 'tb', tb: 't', j: 'jb', jb: 'j' };
-const independent = (P) => (P.pickupLink ?? 'independent') === 'independent';
 export const pickupsOf = (P, probe = struck(P)) => {
-  const own = (id) => (probe === 'energy' && earOn(P) ? earShown(id)(P) : 'same'), earL = own('earL');
-  if (independent(P)) return { atL: P.pickupL, atR: P.pickupR, readL: P.readL, readR: P.readR, earL, earR: own('earR'), flipR: false };
-  const mirrored = P.pickupLink === 'mirrored';
-  return { atL: P.pickupL, atR: P.pickupL, readL: P.readL, readR: mirrored ? READ_MIRROR[P.readL] ?? P.readL : P.readL, earL, earR: mirrored ? EAR_MIRROR[earL] ?? earL : earL,
-    flipR: mirrored && (P.readL === 'dth') !== (earL === 'tmt') };
+  const readL = P.read, earL = probe === 'energy' && earOn(P) ? earShown(P) : 'same';
+  return { at: P.pickup, readL, readR: READ_MIRROR[readL] ?? readL, earL, earR: EAR_MIRROR[earL] ?? earL, flipR: (readL === 'dth') !== (earL === 'tmt') };
 };
-const LINK_HINT = 'How the two pickups are set. Independent: each by its own controls. Duplicate: the right pickup does what the left does, at the same angle from the strike point (the other way round), reading the same. Mirrored: the right pickup is the left’s mirror image across the strike point, at the same angle the other way round and reading the mirror of what the left reads. A mirror (parity, θ → −θ) exchanges the left movers and the right movers, so ∂O and ∂̄O, T and T̄, and ∂X and ∂̄X change places, and ∂_θO and T − T̄ change sign. Where the strike and the ring are their own mirror images (T + T̄ at the strike, on a ring that does not turn) mirrored pickups hear exactly the same, mono; what then tells them apart is what breaks the mirror, Rotation or a spinning operator at the strike (a vertex operator with h ≠ h̄). Duplicated pickups hear such a ring alike only where what they read is its own mirror image (O, ∂ₜO, T + T̄, the modulus, ε); reading ∂O, T or ∂X they hear each line turned opposite ways, by ±kθ, and reading ∂_θO or T − T̄ with opposite signs. In both, the left pickup’s controls set the two and the right’s are hidden. A heated or quenched ring hears only how far apart they are: Duplicate and Mirrored are alike there.';
-const LINKED_NOTE = ' With Pickups on Duplicate or Mirrored, it sets the right pickup’s too (Mirrored: its mirror image).';
 // An operator that hears nothing of the strike with the settings says so in the list, and why ("ε: silent on a cold
-// ring"). How loud each is at its pickup is the engine's own: earLines.of is the model's probeLines (2dcft-main.js;
+// ring"). How loud each is at the pickups is the engine's own: earLines.of is the model's probeLines (2dcft-main.js;
 // with none, as in a plugin's parameters, nothing is named), and an operator is silent at less than a ten-thousandth
-// of the sound T + T̄ makes at the strike point (80 dB under). T + T̄, T and T̄ always carry the Virasoro algebra's
-// c(k³ − k)/12.
+// of the sound T + T̄ makes at the strike point (80 dB under) on both sides. T + T̄, T and T̄ always carry the Virasoro
+// algebra's c(k³ − k)/12.
 export const earLines = { of: null };
 const EAR_SILENT_DB = -80, DEG = Math.PI / 180;
-// the pickup's level in dB under T + T̄'s at the strike point, reading operator ear (side 'L' or 'R'), as the engine
-// makes its lines (2dcft-engine.cpp pickupWeights)
-export const earLevel = (P, side, ear) => {
-  const left = side === 'L', got = earLines.of({ probe: 'energy', theory: theoryId(P), R: radiusOf(P), kT: P.ringTemp, omega: P.rotation, f: 100, eps: 1, pulse: P.pulse,
-    flux: fluxOn(P) ? P.flux : 0, theta: left ? 0 : P.pickupR * DEG, thetaL: left ? P.pickupL * DEG : 0, earL: left ? ear : 'same', earR: left ? 'same' : ear, c: chargeOf(P) });
-  let heard = 0, all = 0;
-  for (const l of got.lines) { heard += (Math.hypot(...(left ? l.gl : l.gr)) * l.amp) ** 2; all += l.amp * l.amp; }
-  return all > 0 ? 10 * Math.log10(heard / all) : -Infinity;
+// the louder pickup's level in dB under T + T̄'s at the strike point, with the pickups' operator ear, as the engine makes
+// its lines (2dcft-engine.cpp pickupWeights)
+export const earLevel = (P, ear) => {
+  const theta = P.pickup * DEG, got = earLines.of({ probe: 'energy', theory: theoryId(P), R: radiusOf(P), kT: P.ringTemp, omega: P.rotation, f: 100, eps: 1, pulse: P.pulse,
+    flux: fluxOn(P) ? P.flux : 0, theta, thetaL: theta, earL: ear, earR: EAR_MIRROR[ear] ?? ear, flipR: ear === 'tmt', c: chargeOf(P) });
+  let left = 0, right = 0, all = 0;
+  for (const l of got.lines) { left += (Math.hypot(...l.gl) * l.amp) ** 2; right += (Math.hypot(...l.gr) * l.amp) ** 2; all += l.amp * l.amp; }
+  return all > 0 ? 10 * Math.log10(Math.max(left, right) / all) : -Infinity;
 };
 // why one is silent: the selection rules the hint gives (the flux as the model folds it, 2dcft-model.h fluxOf)
-const earWhy = (key, side, P) => {
-  const cold = !(P.ringTemp > 0), a = Math.abs(P.flux - Math.round(P.flux)), flux = fluxOn(P) && a > 1e-9, at = side === 'L' ? P.pickupL : P.pickupR;
+const earWhy = (key, P) => {
+  const cold = !(P.ringTemp > 0), a = Math.abs(P.flux - Math.round(P.flux)), flux = fluxOn(P) && a > 1e-9;
   if (key === 'eps') return cold ? 'on a cold ring' : 'on a ring this hot';
   if (key === 'mod' && cold && !flux) return 'on a cold ring without a Flux';
   if (key === 'mod' && Math.abs(radiusOf(P) - 1) < 1e-9) return 'at R = 1';
   if ((key === 'j' || key === 'jb') && !flux) return 'without a Flux';
   if ((key === 'j' || key === 'jb') && Math.abs(a - 0.5) < 1e-9) return 'at half a flux quantum';
-  if (key === 'tmt' && (at === 0 || at === 180)) return at ? 'opposite the strike point' : 'at the strike point';
+  if (key === 'tmt' && (P.pickup === 0 || P.pickup === 180)) return P.pickup ? 'opposite the strike point' : 'at the strike point';
   return 'with these settings';
 };
-const earName = (side) => (key, P) => {
-  if (!earLines.of || !earOn(P) || ['same', 't', 'tb'].includes(key) || !earOffered(key, P)) return null;
-  // (by its symbol alone, so that it fits a phone's dropdown)
-  return earLevel(P, side, key) < EAR_SILENT_DB ? `${EARS.find(([k]) => k === key)[1].split(', ')[0]}: silent ${earWhy(key, side, P)}` : null;
+// (by its symbol alone, so that it fits a phone's dropdown)
+const EAR_SYMBOL = { tmt: 'T − T̄', mod: '∂X∂̄X', j: '∂X, ∂̄X', jb: '∂̄X, ∂X', eps: 'ε' };
+const earName = (key, P) => {
+  if (!earLines.of || !earOn(P) || !EAR_SYMBOL[key] || !earOffered(key, P)) return null;
+  return earLevel(P, key) < EAR_SILENT_DB ? `${EAR_SYMBOL[key]}: silent ${earWhy(key, P)}` : null;
 };
-const EAR_HINT = (side) => `The operator the ${side} pickup reads, when T + T̄ strikes the ring; the list offers what the theory has. It hears what the two operators share, Σ (p_a + p_b) ⟨a|O′|b⟩⟨b|T + T̄|a⟩, so an operator that moves the ring between other states than T + T̄ does is silent. A line of T at level k carries ⟨[L_k, L₋ₖ]⟩ = 2k⟨h⟩ + c(k³ − k)/12, and of T̄ the same with ⟨h̄⟩. T hears the left movers’ lines alone, T̄ the right movers’, and T − T̄, the momentum density, the left’s less the right’s: on a ring that does not turn the two are alike, so at the strike point T − T̄ is silent, and Rotation brings it in. On the circle, ∂X∂̄X (the modulus) hears a line by k⟨p_L p_R⟩: silent at R = 1, where momentum and winding weigh alike, and on a cold ring without a Flux; ∂X and ∂̄X hear k⟨p_L⟩ and k⟨p_R⟩, silent without a Flux. On the Ising model of the free fermions (Family), ε hears a line by k⟨ε⟩/2, the ring’s one-point function of ε, from its σ states: silent on a cold ring, sounding as it warms (Ring temperature). Both the modulus and ε are loudest at a Ring temperature near 0.2 quanta, about 15 dB under T + T̄, and fade again as it rises: by modular invariance a hot ring is a cold one seen the other way round, and holds them as little. Each is normalised as T + T̄ is, and levelled with it. Where one is silent with the settings (under a ten-thousandth of T + T̄’s sound at the strike point), the list says so, and why.`;
+const EAR_HINT = 'The operator the pickups read, when T + T̄ strikes the ring; the list offers what the theory has. The right pickup reads the mirror image of the left’s: a mirror exchanges the left movers and the right movers, so T and T̄, and ∂X and ∂̄X, are one in each ear. A pickup hears what its operator and the strike’s share, Σ (p_a + p_b) ⟨a|O′|b⟩⟨b|T + T̄|a⟩, so an operator that moves the ring between other states than T + T̄ does is silent. A line of T at level k carries ⟨[L_k, L₋ₖ]⟩ = 2k⟨h⟩ + c(k³ − k)/12, and of T̄ the same with ⟨h̄⟩. T hears the left movers’ lines alone, T̄ the right movers’, and T − T̄, the momentum density, the left’s less the right’s: on a ring that does not turn the two are alike, so at the strike point T − T̄ is silent, and Rotation brings it in. On the circle, ∂X∂̄X (the modulus) hears a line by k⟨p_L p_R⟩: silent at R = 1, where momentum and winding weigh alike, and on a cold ring without a Flux; ∂X and ∂̄X hear k⟨p_L⟩ and k⟨p_R⟩, silent without a Flux. On the Ising model of the free fermions (Family), ε hears a line by k⟨ε⟩/2, the ring’s one-point function of ε, from its σ states: silent on a cold ring, sounding as it warms (Ring temperature). Both the modulus and ε are loudest at a Ring temperature near 0.2 quanta, about 15 dB under T + T̄, and fade again as it rises: by modular invariance a hot ring is a cold one seen the other way round, and holds them as little. Each is normalised as T + T̄ is, and levelled with it. Where one is silent with the settings (under a ten-thousandth of T + T̄’s sound at the strike point), the list says so, and why.';
 
 export const GROUPS = [
   {
     title: 'The mode',
     params: [
-      { id: 'mode', label: 'Mode', type: 'select', perform: true, def: 'rings', options: [['rings', 'Ring sizes: each key a ring'], ['primaries', 'Primaries: one ring, a key each'], ['arpeggio', 'Arpeggio: up the primaries'], ['fusion', 'Fusion: the ring answers'], ['canon', 'Canon: your phrase comes back'], ['mirror', 'Mirror: the same torus, turned']],
-        hint: 'How the keyboard plays the theory. Ring sizes: each key is a ring of its own, sized so that what the Probe strikes sounds on the key’s note, and every key plays the same operator. Primaries: there is one ring, whose size the Ring note sets, and each key strikes one of the theory’s primaries into it, so that the keyboard’s scale is the theory’s spectrum: a key sounds at its primary’s Δ times the Ring note, its pitches in the theory’s own ratios. Middle C is the identity, 𝟙, whose key strikes T + T̄ (lines at 2, 3, 4 … × the Ring note); the primaries follow it up the keyboard, lightest first (by Δ, then spin), each pair of weights (h, h̄) once. A primary with spin and its mirror image, of weights (h̄, h), share a key, which strikes their sum, as T + T̄ is one: one wave each way round the ring. Each key shows its primary’s symbol, or its Δ (with ± where it is such a pair, for the two signs of its spin). A rational theory has a finite keyboard: the Ising model three keys (𝟙, σ at ⅛ and ε at 1, three octaves apart), the tricritical Ising model six, the three-state Potts model eight, the circle at R² = p/q (p + 1)(q + 1)/2 (its extended algebra’s 2pq primaries, each with its conjugate and their mirror images on one key) and the orbifold there three more; the keys past the last are dimmed and play nothing. At any other radius the circle’s and the orbifold’s keyboards run on (every vertex operator, or cosine, is a primary: the lightest take the 48 keys after 𝟙), and so do T, O and I’s here (their Virasoro primaries, the 48 lightest, as their extended algebras are not built). The generic theory’s primaries are a continuum, so only 𝟙 plays. On a cold ring a key sounds its primary’s family, lines at Δ, Δ + 1, Δ + 2 … × the Ring note; on a warm one also what its operator does between the ring’s other states, so that the fusion rules can be heard (warm, the Ising model’s σ gains a line at ⅞, from σ × σ = 𝟙 + ε). A held key on the circle or the orbifold keeps its primary as the radius moves, its pitch gliding with its Δ; struck again, it plays what the key is then. The ring is closed and conformal, with no strip, mass, gauge or flux, and the Probe is each key’s own. Arpeggio: each held key is a ring of its own again, and while keys are held the theory’s primaries strike them one after another, lightest first: every held key at the lightest, on its own note, then every one at the next, that primary’s Δ over the lightest’s as many times higher, and so on for as many as Primaries says. One key climbs the theory’s spectrum; a chord with Primaries at 1 is a plain arpeggio. The pedal keeps the steps going once the keys are up. It has no strip, mass, gauge or flux either, and the Probe is each step’s own. Fusion: a dialogue. The keyboard is Primaries’, but the ring remembers: it holds a primary (𝟙, the empty ring, to begin with), your strike fuses with it, and a moment later the ring answers with one of the primaries the two make, which it then holds for your next note. The theory’s fusion rules say which can come, σ × σ = 𝟙 + ε on the Ising model, and their quantum dimensions how often, as a sharp strike leaves the ring: evenly there, and never anything else, while ε × σ is always σ. So the same phrase is answered differently each time, but only ever in ways the theory allows. The Ring view shows what can come and what did, and middle C, 𝟙, asks the ring what it holds. T, O, I and the generic theory give no answer (their rules are not built here). Canon: the other dialogue. The keyboard is Ring sizes’, with every Probe, and the ring listens: when you pause it gives your phrase back moved by one of the theory’s own symmetries, a conformal map. A conformal theory has no size of its own, so an octave up is the same as twice as fast, and what comes back is the same instrument all the same. Mirror: the third. A ring at a temperature is a torus, its circumference one way and its inverse temperature the other, and the theory can’t tell which is which: each strike is answered by the same torus turned, so that how hard you play sets the pitch of the answer, and your pitch how hot it is.' },
-      { id: 'duality', label: 'Duality', type: 'select', def: 's', showIf: (P) => mirroring(P) && !generic(P), options: [['s', 'S: space and time exchanged'], ['st', 'ST: round the diagonal'], ['sti', 'ST⁻¹: the other diagonal'], ['t', 'T-dual: momentum for winding']], offers: (key, P) => key !== 't' || onLines(P),
-        hint: 'Which way the torus is turned to answer you. With y the ring’s inverse temperature over its circumference: S answers at 1/y times your note’s pitch: a hard strike is hot, y small, and the answer high and cool; a soft one is answered low and hot, and at y = 1, the self-dual temperature, the two are one ring. ST takes the loop once round and once up, so its answer is 1/√(1 + y²) times as high, never above your note, bright however softly you play, and its ring turns by a part of itself on the way, which moves the right pickup round. ST⁻¹ is the same twisted the other way: with the pickups together the two sound alike. T-dual, on the circle, the Dirac fermion and the orbifold: the strike is by the operator below, and the same ring answers with its momentum and winding exchanged, R⁴ times as high for a pure momentum: the Radius sets the interval, an octave at R = 1.19, and moves the answer while your note stays put.' },
-      { id: 'canonMap', label: 'Answer', type: 'select', def: 'dilate', showIf: canon, options: [['dilate', 'Dilated: higher is faster'], ['reverse', 'Reversed: backwards in time'], ['climb', 'Climbing: faster and higher as it goes'], ['invert', 'Inverted: high for low']],
-        hint: 'The conformal map your phrase comes back through. Dilated: rings a fraction 1/s the size, at 1/s the times, so that every line is s times as high and the phrase s times as fast: the one Interval sets both. Reversed: t → −t, the last note first, each note’s end its beginning, at the Interval too (each still starts with a strike and cools after it: its losses are what know which way time goes). Climbing: the special conformal map, t → t/(1 + κt), which starts as you played it and speeds up on the way, its pitch rising with it, within each note too. Inverted: each ring in the mirror of the plane’s inversion, a ring of radius r as one of r₀²/r, so that each note comes back as far over the Mirror as it was under it, in your own time.' },
-      { id: 'canonWhen', label: 'When', type: 'select', def: 'pause', showIf: canonAlong, options: [['pause', 'When you pause'], ['along', 'While you play']],
-        hint: 'When the answer comes. When you pause: the whole phrase, once every key has been up for Answer after. While you play: each note Answer after behind you, as a canon’s second voice. A dilated voice that is slower than you falls further and further behind, until you pause; one that is faster gains on you, and when it has caught up it starts again Answer after behind. A phrase reversed, or climbing to its end, has to be over first.' },
-      { id: 'canonInterval', label: 'Interval and tempo', min: -24, max: 24, def: 12, step: 1, fmt: semitones, showIf: (P) => canon(P) && (P.canonMap === 'dilate' || P.canonMap === 'reverse'),
-        hint: 'How far the answer is moved, in semitones, and with it how fast it comes: they are one dilation, as a tape run faster is higher. +12 st: an octave up and twice as fast. +7: a fifth up, three notes in the time of two. −12: an octave down at half the speed. 0: as you played it. Its rings cool, and their dampers come down, as many times faster.' },
-      { id: 'canonClimb', label: 'Climb', min: -24, max: 24, def: 12, step: 1, fmt: semitones, showIf: (P) => canon(P) && P.canonMap === 'climb',
-        hint: 'How far over your phrase its answer has climbed by the last note’s end, in semitones, and how many times as fast it is by then. Its first note starts as you played it. Below 0 it slows and sinks.' },
-      { id: 'canonMirror', label: 'Mirror', min: 36, max: 84, def: 62, step: 1, fmt: keyLabel, showIf: (P) => canon(P) && P.canonMap === 'invert',
-        hint: 'The note that comes back as itself: every other comes back as far on its other side, a note at f as one at f₀²/f. In D4’s the keyboard’s black and white keys are their own mirror image.' },
+      { id: 'mode', label: 'Mode', type: 'select', perform: true, def: 'rings', options: [['rings', 'Ring sizes: each key a ring'], ['primaries', 'Primaries: one ring, a key each']],
+        hint: 'How the keyboard plays the theory. Ring sizes: each key is a ring of its own, sized so that what the Probe strikes sounds on the key’s note, and every key plays the same operator. Primaries: there is one ring, whose size the Ring note sets, and each key strikes one of the theory’s primaries into it, so that the keyboard’s scale is the theory’s spectrum: a key sounds at its primary’s Δ times the Ring note, its pitches in the theory’s own ratios. Middle C is the identity, 𝟙, whose key strikes T + T̄ (lines at 2, 3, 4 … × the Ring note); the primaries follow it up the keyboard, lightest first (by Δ, then spin), each pair of weights (h, h̄) once. A primary with spin and its mirror image, of weights (h̄, h), share a key, which strikes their sum, as T + T̄ is one: one wave each way round the ring. Each key shows its primary’s symbol, or its Δ (with ± where it is such a pair, for the two signs of its spin). A rational theory has a finite keyboard: the Ising model three keys (𝟙, σ at ⅛ and ε at 1, three octaves apart), the tricritical Ising model six, the three-state Potts model eight, the circle at R² = p/q (p + 1)(q + 1)/2 (its extended algebra’s 2pq primaries, each with its conjugate and their mirror images on one key) and the orbifold there three more; the keys past the last are dimmed and play nothing. At any other radius the circle’s and the orbifold’s keyboards run on (every vertex operator, or cosine, is a primary: the lightest take the 48 keys after 𝟙), and so do T, O and I’s here (their Virasoro primaries, the 48 lightest, as their extended algebras are not built). The generic theory’s primaries are a continuum, so only 𝟙 plays. On a cold ring a key sounds its primary’s family, lines at Δ, Δ + 1, Δ + 2 … × the Ring note; on a warm one also what its operator does between the ring’s other states, so that the fusion rules can be heard (warm, the Ising model’s σ gains a line at ⅞, from σ × σ = 𝟙 + ε). A held key on the circle or the orbifold keeps its primary as the radius moves, its pitch gliding with its Δ; struck again, it plays what the key is then. The ring is closed and conformal, with no strip, mass, gauge or flux, and the Probe is each key’s own.' },
       { id: 'ringNote', label: 'Ring note (Δ = 1)', min: 55, max: 1760, def: 440, log: true, fmt: (v) => `${v.toFixed(v < 99.95 ? 1 : 0)} Hz`, showIf: (P) => keyed(P),
         hint: 'The ring’s size, as the pitch of a state of Δ = 1: f₁ = v/L for a ring of circumference L whose waves travel at v. Every line on the Primaries keyboard sounds at its Δ times this, a key at its primary’s: at 440 Hz the Ising model’s σ (Δ = ⅛) is 55 Hz and ε (Δ = 1) 440 Hz. A smaller ring is higher, every key together. Each key’s overtones are this far apart, the ring’s own L₋₁.' },
-      { id: 'answerAfter', label: 'Answer after', perform: true, strip: true, min: 0.05, max: 4, def: 0.5, log: true, showIf: (P) => fusing(P) || canon(P) || (mirroring(P) && !generic(P)), fmt: (v) => `${v.toFixed(2)} s`,
-        hint: 'How long the ring waits. In Fusion and Mirror every strike has its answer this much later, so a phrase comes back in its own rhythm: set it to a beat or a bar and the answers fall between your notes, or to longer than the phrase and the ring waits until you have finished. In Canon it is how long every key has to be up for your phrase to be over, and its answer to begin; or, while you play, how far behind you the answer follows.' },
-      { id: 'answerLength', label: 'Answer length', min: 0.1, max: 8, def: 1.5, log: true, showIf: (P) => fusing(P) || (mirroring(P) && !generic(P)), fmt: (v) => `${v.toFixed(2)} s`,
-        hint: 'How long an answer rings before its damper comes down (it cools meanwhile, as every ring does). In Fusion the ring goes on holding the primary it answered with after the sound has gone, until the next strike. The pedal holds the answers’ dampers off with the keys’.' },
-      { id: 'arpRate', label: 'Steps', min: 0.5, max: 24, def: 6, log: true, fmt: (v) => `${v.toFixed(1)} a second`, showIf: arpeggio,
-        hint: 'How many steps the arpeggio takes a second (6: sixteenths at ♩ = 90). The first key starts it at once, and keys added while it runs join in when their turn comes.' },
-      { id: 'arpOrder', label: 'Order', type: 'select', def: 'up', showIf: arpeggio,
-        options: [['up', 'Up: the lightest primary first'], ['down', 'Down: the heaviest first'], ['updown', 'Up and down'], ['random', 'Random'], ['heat', 'By heat: as a warm ring holds them']],
-        hint: 'The order the steps go in. Up: every held key, low to high, at the lightest primary, then every one at the next, by Δ. Down: the same from the top. Up and down: there and back, the two ends once each. Random: any held key at any of the primaries, never one step twice running. By heat: each primary as often as a ring at the Ring temperature holds it against the others, its Boltzmann factor e^(−(Δ − Δ₁)/kT): a cold ring plays the lightest alone, and the warmer it is the more often a heavy one strikes.' },
-      { id: 'arpPrimaries', label: 'Primaries', min: 1, max: 12, def: 5, step: 1, showIf: arpeggio, stops: (P) => upTo(1, Math.min(12, Math.max(1, primaryCount.of?.(P) ?? 12))),
-        fmt: (v) => (v < 1.5 ? 'the lightest alone' : `the lightest ${v.toFixed(0)}`),
-        hint: 'How many of the theory’s primaries the arpeggio climbs, from the lightest up, in the order the Primaries keyboard has them (the identity left out). A rational theory has only so many: the Ising model two, σ and ε, and past the last it starts again. 1: every step the lightest, on the held keys’ own notes.' },
-      { id: 'arpOctaves', label: 'Within', min: 1, max: 7, def: 7, step: 1, showIf: (P) => arpeggio(P) || fusing(P), fmt: (v, P) => (v > 6.5 ? 'as the ring has them' : `${v.toFixed(0)} oct of the ${P && fusing(P) ? 'lightest' : 'key'}`),
-        hint: 'How far above its key a primary may sound. As the ring has them: each at its Δ over the lightest’s times the key’s note, one ring’s own pitches, which can be far apart (the Ising model’s ε is three octaves over σ). Within a few octaves: a primary that would sound higher strikes a ring twice as large, or four times, so that it comes down by whole octaves until it is within reach, and the steps stay close together. In Fusion it is the answers that come down, to so many octaves over the lightest primary (and one that would sound above 4 kHz comes down in any case).' },
-      { id: 'arpLength', label: 'Step length', min: 0.1, max: 8, def: 1, log: true, showIf: arpeggio, fmt: (v) => `${v.toFixed(2)} steps`,
-        hint: 'How long each step rings before its damper comes down, in steps. Under 1: apart from one another. Over 1: each rings on under the ones after it, so that the primaries sound together. The pedal holds every damper off.' },
     ],
   },
   {
@@ -824,18 +733,12 @@ export const GROUPS = [
         // (a shortcut, shared/shell.js: it lists the names in the family on show)
         sets: (key, P) => (isNamed(key) ? namedControls(key, P) : {}), shows: namedOf, offers: (key, P) => !isNamed(key) || namedControls(key, P).theory === P.theory,
         optionName: (key, P) => (isNamed(key) ? namedName(key, P) : null),
-        hint: 'A shortcut to the theories with names of their own in the family on show, each with where it is in it: choosing one sets the controls below to it (in the ℤ_k parafermions the Ising model is k = 2, among the cosets k = l = 1; All c = 1 lists every named theory with c = 1). It sets nothing else (not the probe, as a preset does). It shows the name of the theory the controls name, or — where it has none here. In the plugins it is in the window only: no parameter of the plugin’s, so a host neither saves nor automates it, only the controls it sets.' },
-      { id: 'below', label: 'c < 1 theory', type: 'select', slider: true, def: 'A3', options: MINIMALS, showIf: (P) => P.theory === 'allBelow',
-        hint: 'Every unitary theory with 0 < c < 1, in order of c: the minimal models (Friedan, Qiu and Shenker), from the Ising model at c = ½ up, crowding under c = 1; at each m its A series, then D, then E where they are (Cappelli, Itzykson and Zuber), which share its c. The slider steps through all sixty, and the readout names each with its m, series and c. The Theory space view draws them, m across and series down, with the Kac table of the one chosen. No radius: the Radius and the mod wheel do nothing here.' },
-      { id: 'one', label: 'c = 1 theory', type: 'select', def: 'circle', options: C1, showIf: (P) => P.theory === 'allOne',
-        hint: 'Every unitary theory with c = 1 (Eberhardt and Levine): the free boson on a circle or on its orbifold, each at the radius the Radius slider sets, and the three isolated theories T, O and I. The Theory space view draws their moduli space.' },
-      { id: 'above', label: 'c > 1 theory', type: 'select', slider: true, def: 'Z5', options: KNOWN.map(([id, name]) => [id, name]), showIf: (P) => P.theory === 'allAbove',
-        hint: 'Every theory known with 1 < c < 3/2, in order of c: the slider walks up from the ℤ₅ parafermions at 8/7, the lowest known, to the Ising model times the m = 30 minimal models just under 3/2, and the readout names each with its c (those of one c in the order ℤ_k, N = 1, Ising ×, W₃, the cosets, tricritical Ising²). They are the members past c = 1 of the families below: the ℤ_k parafermions, the N = 1 minimal models, the Ising model times a minimal model, W₃(5, 6) and W₃(6, 7), the cosets SU(2)₃ × SU(2)₃ / SU(2)₆ and SU(2)₄ × SU(2)₃ / SU(2)₇, and tricritical Ising². Nothing there is classified, and it is conjectured that no theory at all has c just above 1, so these are the known ones, not all. The Theory space view draws them on an axis of c. No radius: the Radius and the mod wheel do nothing here.' },
+        hint: 'A shortcut to the theories with names of their own in the family on show, each with where it is in it: choosing one sets the controls below to it (in the ℤ_k parafermions the Ising model is k = 2, among the cosets k = l = 1). It sets nothing else (not the probe, as a preset does). It shows the name of the theory the controls name, or — where it has none here. In the plugins it is in the window only: no parameter of the plugin’s, so a host neither saves nor automates it, only the controls it sets.' },
       { id: 'isolated', label: 'Isolated theory', type: 'select', def: 'tetrahedral', options: ISOLATED, showIf: (P) => P.theory === 'isolated',
         hint: 'Which of the three isolated c = 1 theories: the self-dual circle’s SU(2) symmetry divided by the rotations of a regular solid, the tetrahedron, the octahedron or the icosahedron. They have no radius to move, and their lightest states are rotor ladders of that solid’s rotation axes.' },
       { id: 'fermion', label: 'Which fermion', type: 'select', def: 'ising', options: [['ising', 'The Ising model, a Majorana fermion: c = ½'], ['dirac', 'The Dirac fermion, the circle at R = √2: c = 1']], showIf: (P) => P.theory === 'fermions',
         hint: 'The two theories here that are free fermions, and stay free when a mass takes them off criticality (Criticality). The Ising model is one Majorana fermion: it is the first minimal model (m = 3) too, and has more here than along that family, the mass, its spin field σ and energy field ε struck into a warm ring, and ε at a pickup. The Dirac fermion is two of them: it is the circle at R = √2 too, held there, so it has everything the circle has, and the mass.' },
-      { id: 'criticality', label: 'Criticality', type: 'select', def: 'critical', showIf: (P) => P.theory === 'fermions' && !closed(P),
+      { id: 'criticality', label: 'Criticality', type: 'select', def: 'critical', showIf: (P) => P.theory === 'fermions' && !keyed(P),
         options: [['critical', 'Critical: no mass'], ['mass', 'With a mass'], ['massFlux', 'With a mass, and a flux through the ring']],
         offers: (v, P) => v !== 'massFlux' || P.fermion === 'dirac', shows: (P) => (P.criticality === 'massFlux' && P.fermion !== 'dirac' ? 'mass' : P.criticality),
         hint: 'Whether a mass takes the free fermion off its critical point. Critical: a conformal theory, which every Probe strikes, and which can be cut open or heard in its S-dual channel. With a mass: the Mass slider sets it, from 0, where the sound is the critical ring’s, out to either side; a strike heats the ring, a closed one, since a massive theory has no operators or boundary states built here. The Dirac fermion’s two masses are one each side of 0. With a mass, and a flux: the Dirac fermion with a flux through its ring. Of its two masses only ψ̄ψ keeps the charge that a flux twists, so it is the one on both sides (its sign makes no difference, a shift of X by a quarter turn of the circle).' },
@@ -845,7 +748,7 @@ export const GROUPS = [
       { id: 'm', label: 'm', perform: true, min: 3, max: 30, def: 3, step: 1, stops: mStops, showIf: withM,
         fmt: (v, P) => `m = ${P && withM(P) ? mOf({ ...P, m: v }) : Math.round(v)}`,
         hint: 'Which minimal model, N = 1 minimal model, or minimal model beside the Ising model. Minimal models: M(m + 1, m), with c = 1 − 6/m(m + 1), from the Ising model (m = 3, c = ½), the tricritical Ising model (4) and on, crowding up under c = 1 (Friedan, Qiu and Shenker). Each is made of finitely many Virasoro representations, the Kac table’s, h = ((m + 1)r − ms)² − 1 over 4m(m + 1), so every line is a whole multiple of one pitch: a chord. In every A model the states (r, r) stand at (r² − 1)/3 × the note, 1, 8/3, 5, 8, 35/3 … (as far as r ≤ m − 1 goes), the lightest, (2, 2), with Δ = 3/2m(m + 1) on the note; the rest stand far above them, the further the larger m. N = 1: theirs, the coset SU(2)_(m−2) × SU(2)₂ / SU(2)_m (Goddard, Kent and Olive), c = 3/2 − 12/m(m + 2): at m = 3 the tricritical Ising model (c = 7/10), at 4 the orbifold at R = √6 (c = 1), then from 81/70 at m = 5 crowding up under 3/2, with more light states the larger m (at 30, 676 representations, the lightest at Δ = 1/320); at even m the Ramond ground state is split in two. Ising ×: the minimal model beside the Ising model, c = ½ + c_m, from Ising² at m = 3 (c = 1, the orbifold at R = √2) up to under 3/2; each state is a pair, one from each, its Δ the sum. No radius: the Radius and the mod wheel do nothing here.' },
-      { id: 'k', label: 'k', min: 2, max: 9, def: 5, step: 1, stops: true, fmt: (v) => `k = ${Math.round(v)}`, showIf: (P) => P.theory === 'parafermions',
+      { id: 'k', label: 'k', perform: true, min: 2, max: 9, def: 5, step: 1, stops: true, fmt: (v) => `k = ${Math.round(v)}`, showIf: (P) => P.theory === 'parafermions',
         hint: 'Which ℤ_k parafermions (Fateev and Zamolodchikov): SU(2) at level k divided by its U(1), c = 2(k − 1)/(k + 2). k = 2 is the Ising model (c = ½), 3 the three-state Potts model (4/5), 4 the orbifold at R = √3 (c = 1); from 5, c = 8/7, the lowest known above 1, to 16/11 at 9 (at 10 it would reach 3/2). Their fields (l, m) have SU(2)_k’s string functions for characters (Gepner and Qiu), h = l(l + 2)/4(k + 2) − m²/4k up to whole numbers, so every line is a whole multiple of one pitch, and the lightest, the spin field, has Δ = (k − 1)/k(k + 2). No radius: the Radius and the mod wheel do nothing here.' },
       { id: 'p', label: 'p', min: 4, max: 6, def: 5, step: 1, stops: true, fmt: (v) => `p = ${Math.round(v)}`, showIf: (P) => P.theory === 'w3',
         hint: 'Which minimal model W₃(p, p + 1) of Zamolodchikov’s W₃ algebra, c = 2(1 − 12/p(p + 1)): p = 4 is the three-state Potts model (c = 4/5); 5 and 6 are W₃(5, 6) and W₃(6, 7), c = 6/5 and 10/7 (Fateev and Lukyanov’s characters), each with every representation paired with itself. Every Δ is a whole number over a common denominator, so every line is a whole multiple of one pitch. No radius: the Radius and the mod wheel do nothing here.' },
@@ -917,7 +820,7 @@ export const GROUPS = [
         hint: 'With End b: Cardy state r, the boundary state at a strip’s end b (see there). A ringing strip follows it, holding its energy.' },
       { id: 'flux', label: 'Flux through the ring', min: 0, max: 1, def: 0, step: 0.01, fmt: (v) => `Φ = ${v.toFixed(2)} Φ₀`, showIf: fluxOn,
         hint: 'A magnetic flux through the ring, in flux quanta Φ₀, for the boson’s winding symmetry: every state’s momentum m becomes m + Φ/Φ₀, as an electron’s on a ring threaded by a flux it never touches (Aharonov and Bohm; Byers and Yang). The momentum lines slide smoothly: each of 1, 4, 9, 16 … × the note splits in two, the states turning one way and the other, m² ± 2m·Φ/Φ₀ × the note above the ring’s new ground state, and the winding and oscillation lines stay put. At half a quantum the fields of odd winding are antiperiodic round the ring and the ladder is m(m + 1) × the note, 2, 6, 12, 20 …, each twice, the key’s own note gone into a second ground state; a whole quantum is the ring with no flux again (its states have each moved up one: m → m + 1). Spinning states spin by (m + Φ/Φ₀)n, not a whole number, so with the pickups apart the flux turns them too. The circle only, and the Dirac fermion, which is a circle: the orbifold’s reflection undoes the symmetry, and T, O, I and the theories with c ≠ 1 have no continuous symmetry to thread. On the Dirac fermion with a mass (Criticality: With a mass, and a flux) it bends the tunnelling between the two vacua (see Mass). Under a quench a Dirichlet brane holds the shifted momenta; a Neumann one has no boundary state with a flux through the ring, so it keeps the lines it has without one (the flux would not move them). A note’s own slide can move it too (A slide moves).' },
-      { id: 'rotation', label: 'Rotation (rim speed)', perform: true, min: -1, max: 1, def: 0, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} % of v`, showIf: (P) => !opened(P) && !upright(P),
+      { id: 'rotation', label: 'Rotation (rim speed)', perform: true, min: -1, max: 1, def: 0, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} % of v`, showIf: (P) => !opened(P),
         hint: 'The ring turning, its rim at this fraction of the speed v of the waves on it (the theory’s speed of light). Its heat then goes preferentially into states that spin with it, e^(−β(E − ΩJ)): the left movers are at temperature T/(1 − Ω) and the right movers at T/(1 + Ω), the imaginary part of the torus’s τ₁. At the same energy the ring is colder, and lines whose states spin fast grow against the spinless ones near them; with the pickups apart, every spinning line reaches one pickup ahead of the other, which one set by the way it turns, the sign. A note’s own slide (MPE) turns its ring alone (with A slide moves on Rotation), adding up to 60 % of v to this sliding up the key and taking as much away sliding down (to 100 % either way in all): its lines keep their pitches, and its spinning ones swell and move across the stereo field, one way or the other as the ring turns. Toward 100 % (the ring stops a hair short of v, where β would be infinite) the movers turning against it freeze: only states with no part moving their way (h̄ = 0, or h = 0 turning the other way) keep any heat, chiral states of whole-number Δ, so the note itself fades unless its own state is one of them. A quenched ring’s states have no spin, so it does nothing to them.' },
       { id: 'ringTemp', label: 'Ring temperature', min: 0, max: 4, def: 0, step: 0.01, showIf: heatable,
         fmt: (v, P) => { if (!P || !vertexOn(P) || branchOf(P) !== 'orbifold') return quanta(v); const { h, hb } = vertexField(P), x = v * warmShare(h, hb); return x < v ? `${quanta(v)}, held at ${x.toFixed(1)}` : quanta(v); },
@@ -929,7 +832,7 @@ export const GROUPS = [
   {
     title: 'The key',
     params: [
-      { id: 'probe', label: 'Probe', type: 'select', perform: true, def: 'heat', showIf: (P) => !opened(P) && !closed(P) && !massOn(P) && !gaugeOn(P),
+      { id: 'probe', label: 'Probe', type: 'select', perform: true, def: 'heat', showIf: (P) => !opened(P) && !keyed(P) && !massOn(P) && !gaugeOn(P),
         options: [['heat', 'Heat: the strike warms the ring'], ['energy', 'Energy density T + T̄'], ['modulus', 'The modulus ∂X∂̄X (Σ JᵃJ̄ᵃ on T, O, I)'], ['lightest', 'The lightest operator'], ['quench', 'Quench: let go from a boundary state'], ['primary', 'Any primary: the operator you choose'], ['lambda', 'Λ = (TT) − 3∂²T/10, the vacuum’s next']],
         // (a page lists what the theory has, the lightest operator and any primary as one entry: shared/shell.js offers)
         offers: probeOffered, shows: probeShown, optionName: probeNamed,
@@ -937,7 +840,7 @@ export const GROUPS = [
       { id: 'namedPrimary', label: 'Named primary', type: 'select', def: 'lightest', options: NAMED_PRIMARIES,
         // (a shortcut, shared/shell.js, as Named theory is: it lists the theory’s primaries, and sets the controls under it)
         sets: setsPrimary, shows: namedPrimaryOf, offers: offersPrimary, optionName: namePrimary,
-        showIf: (P) => !mirroring(P) && (asked(P) === 'lightest' || asked(P) === 'primary'),
+        showIf: (P) => asked(P) === 'lightest' || asked(P) === 'primary',
         hint: 'Which primary a Primary strike puts into the ring, by name where it has one, each with its weights h and h̄. The lightest is the default: cos(X/R) on the circle, whatever its radius; on the orbifold the twist field σ, which is the lightest up to R = 2 and stays the one that strikes past it. On the circle also a unit of momentum, e^(iX/R), of winding, e^(iRX̃), or of both, of spin 1 (at R = 1 the SU(2) current J⁺), and any vertex operator through Momentum m and Winding n; on the orbifold the cosines of the first two, and the twist fields σ and τ. Elsewhere the theory’s primaries in order of Δ, the first the lightest, with their symbols where they have them (the Ising model’s σ and ε; the tricritical Ising model’s σ, ε, σ′, ε′ and ε″; the three-state Potts model’s σ, ε, Z, X and Y, and its W₃ current), and on the A series their Kac labels φᵣ,ₛ. A click on a cell of the Kac table in Theory space, or on a state in States, chooses that primary too. It sets the controls under it and nothing else. In the plugins it is in the window only: no parameter of the plugin’s, so a host saves the controls it sets.' },
       { id: 'twist', label: 'Operator', type: 'select', def: 'untwisted', showIf: twistOn,
         options: [['untwisted', 'A vertex operator: momentum m, winding n'], ['sigma', 'The twist field σ: h = h̄ = 1/16'], ['tau', 'The excited twist field τ: h = h̄ = 9/16']],
@@ -991,15 +894,10 @@ export const GROUPS = [
   {
     title: 'The pickups',
     params: [
-      { id: 'pickupLink', label: 'Pickups', type: 'select', def: 'independent', options: LINKS, hint: LINK_HINT },
-      { id: 'pickupL', label: 'Left pickup', min: 0, max: 180, def: 0, step: 1, fmt: (v) => `${v.toFixed(0)}°`,
-        hint: 'Where the left pickup sits round the ring from the strike point, the other way round from the right. A struck ring rings as a drum does: a line whose states spin by ±s reaches a pickup θ away as cos sθ, so a pickup on a line’s node hears none of it, and spinning lines arrive turned. Each pickup is levelled, so moving it changes what it hears, not how loud. A heated or quenched ring holds its states each at a phase of its own, so there only how far apart the two pickups are matters, Left and Right together. With both at 0° they are one pickup at the strike: mono.' + LINKED_NOTE },
-      { id: 'pickupR', label: 'Right pickup', min: 0, max: 180, def: 30, step: 1, fmt: (v) => `${v.toFixed(0)}°`, showIf: independent,
-        hint: 'Where the right pickup sits round the ring from the strike point. A state of spin s (momentum s round the ring) reaches it turned by s·θ, a twisted torus (the real part of τ₁): spinless lines sound in the middle and spinning ones spread across the stereo field, more as they spin faster; a line whose states come in pairs of spin ±s stands round a struck ring as cos sθ, silent on its nodes (at 90° the energy density’s odd lines). Each pickup is levelled, so it is as loud wherever it sits. A quench holds only spinless states, so it is mono wherever the pickups are.' },
-      { id: 'readL', label: 'Left reads', type: 'select', def: 'o', options: READS, showIf: probing, hint: READ_HINT('left') + LINKED_NOTE },
-      { id: 'readR', label: 'Right reads', type: 'select', def: 'o', options: READS, showIf: (P) => probing(P) && independent(P), hint: READ_HINT('right') },
-      { id: 'earL', label: 'Left operator', type: 'select', def: 'same', options: EARS, showIf: earOn, offers: earOffered, shows: earShown('earL'), optionName: earName('L'), hint: EAR_HINT('left') + LINKED_NOTE },
-      { id: 'earR', label: 'Right operator', type: 'select', def: 'same', options: EARS, showIf: (P) => earOn(P) && independent(P), offers: earOffered, shows: earShown('earR'), optionName: earName('R'), hint: EAR_HINT('right') },
+      { id: 'pickup', label: 'Pickups', min: 0, max: 180, def: 15, step: 1, fmt: (v) => `±${v.toFixed(0)}°`,
+        hint: 'How far round the ring the two pickups, your two ears, sit from the strike point: the left one way, the right as far the other way, its mirror image. Between them a state of spin s (momentum s round the ring) turns by s times the angle from one to the other, a twisted torus (the real part of τ₁): on a heated ring spinless lines sound in the middle and spinning ones spread across the stereo field, more as they spin faster. A struck ring rings as a drum does: a line whose states spin by ±s stands round it as cos sθ, so pickups on a line’s node hear none of it (at 90° the energy density’s odd lines). Where the strike and the ring are their own mirror images the two hear exactly the same, so a struck ring is mono until something breaks the mirror: Rotation, or an operator with spin. They are levelled, so moving them changes what they hear, not how loud. At 0° they are one pickup at the strike, mono, and at 90° they are opposite each other. A quench holds only spinless states, so it settles into the middle wherever they are.' },
+      { id: 'read', label: 'Pickups read', type: 'select', def: 'o', options: READS, showIf: probing, hint: READ_HINT },
+      { id: 'ear', label: 'Pickups’ operator', type: 'select', def: 'same', options: EARS, showIf: earOn, offers: earOffered, shows: earShown, optionName: earName, hint: EAR_HINT },
       { id: 'lightCone', label: 'Light cone (slowed)', min: 0, max: 4, def: 0.6, step: 0.05, showIf: spreading,
         fmt: (v) => (v < 0.025 ? 'at v: too fast to hear' : `${v.toFixed(2)} s to opposite pickups`),
         hint: 'How a quench spreads between the pickups, slowed so that it can be heard. Let go from a boundary state, the ring holds pairs of quasiparticles leaving every point at once, one each way at the speed of light v, so two points r apart are uncorrelated until the pair from halfway between them reaches both, at t = r/2v, and correlated after, over a front as wide as τ₀ (Calabrese and Cardy). At the ring’s own v that takes at most a quarter of its light time, a fraction of the note’s period, too fast to hear: this is the time the front takes to reach pickups opposite each other, slowed, and 0 plays it at v, at once. With the pickups apart a quench starts wide, each line at a phase of its own between the ears, and draws into the middle as the front reaches them: sooner the closer they are, and over a longer while the softer the quench (its τ₀ the longer). With the pickups together it is in the middle throughout. A quench heard as struck only: in its S-dual channel it is a strip, which has no light cone.' },
@@ -1074,51 +972,16 @@ export const PRESETS = [
     { name: 'Primaries on a warm ring: Ising’s σ hears σ × σ = 𝟙 + ε', p: { mode: 'primaries', theory: 'fermions', fermion: 'ising', ringTemp: 0.3 } },
     { name: 'Primaries at the golden radius: a keyboard without end', p: { mode: 'primaries' } },
   ]),
-  ...under('Arpeggios', [
-    // Mode: Arpeggio (2dcft-engine.h): the theory's primaries, step by step, on each held key's ring
-    { name: 'Arpeggio: up the golden circle’s spectrum', p: { mode: 'arpeggio' } },
-    { name: 'Arpeggio: the Ising model’s σ and ε, brought within two octaves', p: { mode: 'arpeggio', theory: 'minimal', series: 'A', m: 3, arpOctaves: 2 } },
-    { name: 'Arpeggio: the three-state Potts model, up and down within two octaves', p: { mode: 'arpeggio', theory: 'minimal', series: 'D', m: 5, arpOctaves: 2, arpPrimaries: 7, arpOrder: 'updown', arpRate: 8 } },
-    { name: 'Arpeggio: the minimal model m = 12, its primaries ringing on together', p: { mode: 'arpeggio', theory: 'minimal', series: 'A', m: 12, arpPrimaries: 6, arpLength: 4, arpRate: 5, cooling: 4 } },
-    { name: 'Arpeggio by heat: a warm rotor’s momenta, as often as it holds them', p: { mode: 'arpeggio', radius: 3, ringTemp: 3, arpOrder: 'heat', arpPrimaries: 8, arpRate: 10 } },
-    { name: 'Arpeggio of the held keys alone, each its lightest primary', p: { mode: 'arpeggio', arpPrimaries: 1, arpRate: 8 } },
-  ]),
-  ...under('The ring answers: fusion', [
-    // Mode: Fusion (2dcft-fusion.h): each strike fuses with the primary the ring holds, and it answers with an outcome
-    { name: 'Fusion: the Ising model, σ × σ = 𝟙 + ε', p: { mode: 'fusion', theory: 'minimal', series: 'A', m: 3, arpOctaves: 4, cooling: 3 } },
-    { name: 'Fusion: the tricritical Ising model’s six primaries', p: { mode: 'fusion', theory: 'minimal', series: 'A', m: 4, arpOctaves: 3, cooling: 3 } },
-    { name: 'Fusion: the three-state Potts model in canon, a beat behind', p: { mode: 'fusion', theory: 'minimal', series: 'D', m: 5, arpOctaves: 3, answerAfter: 0.66, answerLength: 0.66, cooling: 3 } },
-    { name: 'Fusion on the circle at R² = 3/2: momenta add', p: { mode: 'fusion', radius: 1.224745, arpOctaves: 3, cooling: 3 } },
-    { name: 'Fusion of the orbifold’s twist fields: σ × σ is anyone’s guess', p: { mode: 'fusion', theory: 'orbifold', radius: 1.3, pulse: 0.02, arpOctaves: 3, cooling: 3 } },
-    { name: 'Fusion of the ℤ₅ parafermions, their charges adding', p: { mode: 'fusion', theory: 'parafermions', k: 5, arpOctaves: 3, cooling: 3 } },
-  ]),
-  ...under('The ring answers: a canon', [
-    // Mode: Canon (2dcft-canon.h): the phrase given back through a conformal map
-    { name: 'Canon: your phrase, an octave up and twice as fast', p: { mode: 'canon', cooling: 4 } },
-    { name: 'Canon at the fifth, three against two, catching you up', p: { mode: 'canon', canonWhen: 'along', canonInterval: 7, answerAfter: 1.5, theory: 'minimal', series: 'A', m: 5, cooling: 3 } },
-    { name: 'Canon an octave down at half speed, while you play', p: { mode: 'canon', canonWhen: 'along', canonInterval: -12, answerAfter: 0.6, theory: 'orbifold', radius: 1.3, cooling: 5 } },
-    { name: 'Canon backwards: the self-dual ring, last note first', p: { mode: 'canon', canonMap: 'reverse', canonInterval: 0, radius: 1, cooling: 3 } },
-    { name: 'Canon climbing two octaves, faster all the way', p: { mode: 'canon', canonMap: 'climb', canonClimb: 24, theory: 'isolated', isolated: 'icosahedral', cooling: 4 } },
-    { name: 'Canon in the mirror of D4, high for low', p: { mode: 'canon', canonMap: 'invert', canonWhen: 'along', answerAfter: 0.5, probe: 'lightest', cooling: 4 } },
-  ]),
-  ...under('The ring answers: the torus turned', [
-    // Mode: Mirror (2dcft-mirror.h): the ring's torus answered by its S, ST or T-dual
-    { name: 'Mirror: S, how hard you play is how high it answers', p: { mode: 'mirror', cooling: 4 } },
-    { name: 'Mirror: S on the icosahedral theory, answered from below', p: { mode: 'mirror', theory: 'isolated', isolated: 'icosahedral', energy: 4, answerAfter: 0.35, cooling: 4 } },
-    { name: 'Mirror: ST, the diagonal, bright however soft', p: { mode: 'mirror', duality: 'st', theory: 'minimal', series: 'A', m: 4, answerAfter: 0.3, cooling: 4 } },
-    { name: 'Mirror: T-dual at R = 2^¼, momentum answered by winding, an octave up', p: { mode: 'mirror', duality: 't', radius: 2 ** 0.25, answerAfter: 0.4, answerLength: 1, cooling: 4 } },
-    { name: 'Mirror: T-dual on the orbifold at R² = 3/2, a ninth up', p: { mode: 'mirror', duality: 't', theory: 'orbifold', radius: Math.sqrt(1.5), answerAfter: 0.25, answerLength: 0.6, cooling: 3 } },
-  ]),
   ...under('Struck by an operator', [
     // Probe: a local operator struck into the ring; warm past the circle too (2dcft-warm.h), the
     // orbifold's twisted sectors and the Ising model's fermion
     { name: 'Energy density on the vacuum: a missing fundamental', p: { probe: 'energy', cooling: 2.5 } },
     { name: 'Energy density on a warm ring', p: { probe: 'energy', ringTemp: 1.5, cooling: 2.5 } },
-    { name: 'The modulus on a warm circle: spins apart', p: { probe: 'modulus', ringTemp: 1.5, pickupR: 90, cooling: 2.5 } },
+    { name: 'The modulus on a warm turning circle: spins apart', p: { probe: 'modulus', ringTemp: 1.5, rotation: 0.4, pickup: 15, cooling: 2.5 } },
     { name: 'Lightest operator at R = 1: odd harmonics', p: { probe: 'lightest', radius: 1, cooling: 2.5 } },
     { name: 'Twist field of Ising²', p: { probe: 'lightest', theory: 'orbifold', radius: 1.414214, pulse: 0.015, cooling: 2.5 } },
     { name: 'A hot rotor, probed by its lightest operator', p: { probe: 'lightest', radius: 3, ringTemp: 2, cooling: 2.5 } },
-    { name: 'The SU(2) current J⁺ on a warm ring at R = 1', p: { probe: 'primary', radius: 1, momentum: 1, winding: 1, ringTemp: 2, pickupR: 90, cooling: 2.5 } },
+    { name: 'The SU(2) current J⁺ on a warm ring at R = 1', p: { probe: 'primary', radius: 1, momentum: 1, winding: 1, ringTemp: 2, pickup: 45, cooling: 2.5 } },
     { name: 'Three-state Potts model: its W current (3, 0)', p: { probe: 'primary', theory: 'minimal', series: 'D', m: 5, primary: 7, cooling: 2.5 } },
     { name: 'The excited twist field τ of the four-state Potts model', p: { probe: 'primary', theory: 'orbifold', radius: 2, twist: 'tau', cooling: 2.5 } },
     { name: 'The twist field σ in a warm orbifold: the lattice’s momenta round its note', p: { theory: 'orbifold', radius: 1.618034, probe: 'primary', twist: 'sigma', ringTemp: 1, cooling: 3 } },
@@ -1127,14 +990,13 @@ export const PRESETS = [
     { name: 'The excited twist field τ, warm: a harmonic series a whole tone under its note', p: { theory: 'orbifold', radius: 2, probe: 'primary', twist: 'tau', ringTemp: 4, cooling: 3 } },
   ]),
   ...under('What each pickup reads', [
-    // the pickups' operators and what they read of them, and Pickups duplicated and mirrored (pickupsOf)
-    { name: 'A struck drum: the energy density’s odd lines on a node', p: { probe: 'energy', pickupR: 90, cooling: 2.5 } },
-    { name: 'T − T̄ on a turning ring: the momentum density', p: { probe: 'energy', rotation: 0.5, ringTemp: 1, pickupR: 0, earR: 'tmt', cooling: 2.5 } },
-    { name: 'ε on the Ising model: silent cold, heard warm', p: { probe: 'energy', theory: 'fermions', fermion: 'ising', ringTemp: 0.2, pickupR: 0, earR: 'eps', cooling: 2.5 } },
-    { name: 'The modulus at a pickup: momentum against winding', p: { probe: 'energy', radius: 1.618, ringTemp: 0.2, pickupR: 0, earR: 'mod', cooling: 2.5 } },
-    { name: 'A spinning vertex operator: ∂O left, ∂̄O right', p: { probe: 'primary', radius: 1.618, momentum: 1, winding: 1, pickupR: 0, readL: 'd', readR: 'db', cooling: 2.5 } },
-    { name: 'Mirrored pickups reading ∂O and ∂̄O on a turning ring: the turn tells them apart', p: { probe: 'energy', pickupLink: 'mirrored', pickupL: 45, readL: 'd', ringTemp: 0.6, rotation: 0.4, cooling: 2.5 } },
-    { name: 'Duplicated pickups reading ∂O: each line turned opposite ways', p: { probe: 'energy', pickupLink: 'duplicate', pickupL: 30, readL: 'd', ringTemp: 0.6, cooling: 2.5 } },
+    // the pickups' operators and what they read of them (pickupsOf)
+    { name: 'A struck drum: the energy density’s odd lines on a node', p: { probe: 'energy', pickup: 90, cooling: 2.5 } },
+    { name: 'T − T̄ on a turning ring: the momentum density', p: { probe: 'energy', rotation: 0.5, ringTemp: 1, pickup: 30, ear: 'tmt', cooling: 2.5 } },
+    { name: 'ε on the Ising model: silent cold, heard warm', p: { probe: 'energy', theory: 'fermions', fermion: 'ising', energy: 16, ringTemp: 0.2, pickup: 0, ear: 'eps', cooling: 2.5 } },
+    { name: 'The modulus at a pickup: momentum against winding', p: { probe: 'energy', radius: 1.618, energy: 16, ringTemp: 0.2, pickup: 0, ear: 'mod', cooling: 2.5 } },
+    { name: 'A spinning vertex operator: ∂O left, ∂̄O right', p: { probe: 'primary', radius: 1.618, momentum: 1, winding: 1, pickup: 0, read: 'd', cooling: 2.5 } },
+    { name: '∂O left and ∂̄O right on a turning ring: the turn tells them apart', p: { probe: 'energy', pickup: 45, read: 'd', ringTemp: 0.6, rotation: 0.4, cooling: 2.5 } },
   ]),
   ...under('Quenches', [
     // let go from a boundary state; the last three slowed to hear the light cone (2dcft-engine.cpp
@@ -1147,9 +1009,9 @@ export const PRESETS = [
     { name: 'Quench of the Potts model from its free boundary', p: { probe: 'quench', theory: 'minimal', series: 'D', m: 5, cardyS: 2, energy: 4 } },
     { name: 'Quench of the orbifold from its middle: even momenta', p: { probe: 'quench', theory: 'orbifold', radius: 2, place: 'free', braneAt: 90, energy: 4 } },
     { name: 'Quench from a wrapped brane (Neumann)', p: { probe: 'quench', brane: 'neumann', radius: 1.2, energy: 4 } },
-    { name: 'Light cone: a brane let go, heard from opposite sides', p: { probe: 'quench', radius: 2, energy: 4, pickupL: 90, pickupR: 90, lightCone: 1.5 } },
-    { name: 'Light cone: a soft Ising quench, its front slow and wide', p: { probe: 'quench', theory: 'minimal', series: 'A', m: 3, energy: 1, pickupL: 90, pickupR: 90, lightCone: 2.5 } },
-    { name: 'Light cone: a hard Potts quench, its front sharp', p: { probe: 'quench', theory: 'minimal', series: 'D', m: 5, energy: 16, pickupL: 60, pickupR: 60, lightCone: 2 } },
+    { name: 'Light cone: a brane let go, heard from opposite sides', p: { probe: 'quench', radius: 2, energy: 4, pickup: 90, lightCone: 1.5 } },
+    { name: 'Light cone: a soft Ising quench, its front slow and wide', p: { probe: 'quench', theory: 'minimal', series: 'A', m: 3, energy: 1, pickup: 90, lightCone: 2.5 } },
+    { name: 'Light cone: a hard Potts quench, its front sharp', p: { probe: 'quench', theory: 'minimal', series: 'D', m: 5, energy: 16, pickup: 60, lightCone: 2 } },
   ]),
   ...under('Flux and gauge', [
     // a flux through the ring, and the circle gauged part of the way to its orbifold (2dcft-gauge.h)

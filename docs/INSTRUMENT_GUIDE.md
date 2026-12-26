@@ -393,8 +393,7 @@ The page's strip is smaller: only what matters mid-phrase, marked
 `strip: true` as well, and small enough to sit in the keyboard bar, right
 above the keys. That is `volume` and a pedal or what stands in for one (the vibraphone's and
 celesta's held pedal, the piano's una corda, the clavier's mute, the viola
-organista's lifted dampers, the kalimba's and steel pan's let-ring, 2d CFTs'
-Answer after, there in the modes that answer you: a strip control can have a `showIf`);
+organista's lifted dampers, the kalimba's and steel pan's let-ring);
 `test/site-tests.mjs` allows three at most, `volume` among them. Every other
 control stays in its group in the Controls panel, which is never far from the
 keys, and a strip control stays there too: `shared/layout.js` leaves a twin of
