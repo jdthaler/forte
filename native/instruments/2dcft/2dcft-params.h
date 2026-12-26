@@ -244,8 +244,8 @@ inline const PresetValue kPreset27[] = {{p::mode, 2}, {p::theory, 2}, {p::radius
 inline const PresetValue kPreset28[] = {{p::mode, 2}, {p::theory, 4}, {p::isolated, 0}};
 inline const PresetValue kPreset29[] = {{p::mode, 1}, {p::theory, 5}, {p::fermion, 0}, {p::ringTemp, 0.3}};
 inline const PresetValue kPreset30[] = {{p::mode, 2}};
-inline const PresetValue kPreset31[] = {{p::probe, 1}, {p::cooling, 2.5}};
-inline const PresetValue kPreset32[] = {{p::probe, 1}, {p::ringTemp, 1.5}, {p::cooling, 2.5}};
+inline const PresetValue kPreset31[] = {{p::probe, 1}, {p::pickup, 0}, {p::cooling, 2.5}};
+inline const PresetValue kPreset32[] = {{p::probe, 1}, {p::ringTemp, 1.5}, {p::pickup, 0}, {p::cooling, 2.5}};
 inline const PresetValue kPreset33[] = {{p::probe, 2}, {p::ringTemp, 1.5}, {p::rotation, 0.4}, {p::pickup, 15}, {p::cooling, 2.5}};
 inline const PresetValue kPreset34[] = {{p::probe, 3}, {p::radius, 1}, {p::cooling, 2.5}};
 inline const PresetValue kPreset35[] = {{p::probe, 3}, {p::theory, 2}, {p::radius, 1.414214}, {p::pulse, 0.015}, {p::cooling, 2.5}};
@@ -296,12 +296,12 @@ inline const PresetValue kPreset79[] = {{p::theory, 0}, {p::series, 0}, {p::m, 3
 inline const PresetValue kPreset80[] = {{p::theory, 4}, {p::isolated, 2}, {p::channel, 1}, {p::energy, 16}};
 inline const PresetValue kPreset81[] = {{p::radius, 1.618034}, {p::probe, 4}, {p::channel, 1}};
 inline const PresetValue kPreset82[] = {{p::theory, 0}, {p::series, 1}, {p::m, 5}, {p::shape, 1}, {p::cardySA, 2}, {p::cardySB, 2}, {p::channel, 1}};
-inline const PresetValue kPreset83[] = {{p::theory, 12}, {p::charge, 1000}, {p::ringTemp, 0.15}, {p::cooling, 3}};
-inline const PresetValue kPreset84[] = {{p::theory, 12}, {p::charge, 1000}, {p::ringTemp, 0.17}, {p::cooling, 3}};
-inline const PresetValue kPreset85[] = {{p::theory, 12}, {p::charge, 1}, {p::ringTemp, 0.16}, {p::cooling, 3}};
-inline const PresetValue kPreset86[] = {{p::theory, 12}, {p::charge, 1}, {p::probe, 6}, {p::cooling, 3}};
-inline const PresetValue kPreset87[] = {{p::theory, 12}, {p::charge, 1000}, {p::probe, 6}, {p::cooling, 3}};
-inline const PresetValue kPreset88[] = {{p::theory, 12}, {p::charge, 1000}, {p::probe, 6}, {p::ringTemp, 0.17}, {p::cooling, 3}};
+inline const PresetValue kPreset83[] = {{p::theory, 12}, {p::charge, 1000}, {p::ringTemp, 0.15}, {p::pickup, 0}, {p::cooling, 3}};
+inline const PresetValue kPreset84[] = {{p::theory, 12}, {p::charge, 1000}, {p::ringTemp, 0.17}, {p::pickup, 0}, {p::cooling, 3}};
+inline const PresetValue kPreset85[] = {{p::theory, 12}, {p::charge, 1}, {p::ringTemp, 0.16}, {p::pickup, 0}, {p::cooling, 3}};
+inline const PresetValue kPreset86[] = {{p::theory, 12}, {p::charge, 1}, {p::probe, 6}, {p::pickup, 0}, {p::cooling, 3}};
+inline const PresetValue kPreset87[] = {{p::theory, 12}, {p::charge, 1000}, {p::probe, 6}, {p::pickup, 0}, {p::cooling, 3}};
+inline const PresetValue kPreset88[] = {{p::theory, 12}, {p::charge, 1000}, {p::probe, 6}, {p::ringTemp, 0.17}, {p::pickup, 0}, {p::cooling, 3}};
 inline const Preset kPresets[] = {
   {"Golden radius: a bell", nullptr, 0},
   {"Self-dual point: SU(2) × SU(2)", kPreset1, 1},
@@ -334,8 +334,8 @@ inline const Preset kPresets[] = {
   {"Primaries: the tetrahedral theory’s thirteen keys", kPreset28, 3},
   {"Primaries on a warm ring: Ising’s σ hears σ × σ = 𝟙 + ε", kPreset29, 4},
   {"Primaries at the golden radius: a keyboard without end", kPreset30, 1},
-  {"Energy density on the vacuum: a missing fundamental", kPreset31, 2},
-  {"Energy density on a warm ring", kPreset32, 3},
+  {"Energy density on the vacuum: a missing fundamental", kPreset31, 3},
+  {"Energy density on a warm ring", kPreset32, 4},
   {"The modulus on a warm turning circle: spins apart", kPreset33, 5},
   {"Lightest operator at R = 1: odd harmonics", kPreset34, 3},
   {"Twist field of Ising²", kPreset35, 5},
@@ -386,12 +386,12 @@ inline const Preset kPresets[] = {
   {"S-dual icosahedral: a cold ring heard hot", kPreset80, 4},
   {"S-dual quench: the strip with the brane at both ends", kPreset81, 3},
   {"S-dual Potts strip, free at both ends: its quench", kPreset82, 7},
-  {"Generic c = 1000 just under Hawking–Page: thermal AdS, no note", kPreset83, 4},
-  {"Generic c = 1000 just over Hawking–Page: a black hole, the note comes in", kPreset84, 4},
-  {"Generic c = 1 at Hawking–Page: vacuum and black hole even", kPreset85, 4},
-  {"Λ at c = 1: bright, its 6th harmonic loudest", kPreset86, 4},
-  {"Λ at c = 1000: darker, nearly T + T̄’s", kPreset87, 4},
-  {"Λ at c = 1000 just over Hawking–Page: the black hole brings the note in", kPreset88, 5},
+  {"Generic c = 1000 just under Hawking–Page: thermal AdS, no note", kPreset83, 5},
+  {"Generic c = 1000 just over Hawking–Page: a black hole, the note comes in", kPreset84, 5},
+  {"Generic c = 1 at Hawking–Page: vacuum and black hole even", kPreset85, 5},
+  {"Λ at c = 1: bright, its 6th harmonic loudest", kPreset86, 5},
+  {"Λ at c = 1000: darker, nearly T + T̄’s", kPreset87, 5},
+  {"Λ at c = 1000 just over Hawking–Page: the black hole brings the note in", kPreset88, 6},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::energy}, {109, p::cooling}, {111, p::pickup}, {113, p::rotation}, {114, p::radius}};

@@ -21,10 +21,10 @@
 
 namespace forte::nmr {
 
-// Messages to the page: a key struck (its pulse); every voice's state, 30 times a second; a π
+// Messages to the page: a key struck (its pulse); every voice's state, 60 times a second; a π
 // pulse and what it did to each sample's magnetisation; a voice's end.
 enum MessageType : uint16_t { kStrike = 0, kFrame = 1, kPulse = 2, kEnd = 3 };
-constexpr int FRAME_VOICES = 5; // voices a frame carries (six numbers each)
+constexpr int FRAME_VOICES = 4; // voices a frame's message carries (seven numbers each); its key is how many came before
 
 class NmrEngine : public Engine {
  public:
@@ -60,6 +60,7 @@ class NmrEngine : public Engine {
     double nyL = 0, nyR = 0; // the noise's low-pass
     std::array<std::complex<double>, MAX_ELEMS> x{};
     std::array<int16_t, MAX_LINES> slot{};               // the key's line → the voice's, or −1
+    std::array<int8_t, MAX_LINES> tone{};                // the tone each belongs to (standing)
     std::array<double, MAX_LINES> w{};                   // rad/s
     std::array<std::complex<double>, MAX_LINES> a{}, r{}; // amplitude at t0; a sample's turn
   };
@@ -69,6 +70,7 @@ class NmrEngine : public Engine {
   void pulse(); // a π pulse on every sample
   void play(Voice &v, float *L, float *R, int n);
   void frame();
+  double standing(const Voice &v) const;
   double recovered(int key) const;
   std::array<double, p::count> P{};
   bool hasParams = false, pedal = false, pending = false;

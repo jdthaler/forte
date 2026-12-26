@@ -109,7 +109,7 @@ animate(() => {
     else { ctx.globalAlpha = 0.22; ctx.fill(); ctx.globalAlpha = 0.95; ctx.stroke(); }
     ctx.globalAlpha = 1; ctx.lineWidth = 1;
   };
-  // one line on the keyboard's scale: its height the chance |ψ|², its width Γ
+  // one line on the keyboard's scale: its height |ψ|² (how much of the state is left), its width Γ
   const draw = (f0, G, height, color, ghost) => {
     if (!(f0 > F_LO && f0 < F_HI) || !(height > 0)) return;
     const reach = 8 * G, xa = Math.max(padL, Math.floor(X(f0 - reach))), xb = Math.min(w - padR, Math.ceil(X(f0 + reach))), xp = X(f0);

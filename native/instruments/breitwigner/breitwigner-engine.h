@@ -41,7 +41,7 @@ class BreitWignerEngine : public Engine {
 
   struct State {              // a key's state, and what it turns and dies by
     bool on = false;          // it rings
-    bool down = false;        // its key is held
+    bool down = false;        // its key is held (it may have decayed away since: a press makes it again)
     bool open = false;        // its key-up channel is open
     double zr = 0, zi = 0;    // ψ (written turning as e^(+iMt): what is heard is its imaginary part)
     double mass = 0;          // Hz, at rest
@@ -61,6 +61,7 @@ class BreitWignerEngine : public Engine {
   std::array<State, KEYS> states{};
 
  private:
+  void begin(int key);
   void frame();
   std::array<double, p::count> P{};
   bool hasParams = false, sustain = false;

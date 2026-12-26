@@ -21,6 +21,9 @@ double beamRadius(double r, double rlc) {
   const double s = std::sqrt(std::min(r, LC_SHARE * rlc) / rlc), th = std::asin(s);
   return th + std::atan(0.5 * std::tan(th));
 }
+double litRadius(double r, double f) {
+  return std::min(beamRadius(r, lightCylinder(f)), beamRadius(r, lightCylinder(1 / WIDEST_P)));
+}
 
 double beam(double x, double core) {
   const double u = x / CORE_W, v = (x - CONE_AT) / CONE_W;
@@ -60,7 +63,7 @@ Geometry geometryOf(const Setup &s) {
   g.alpha = s.alpha;
   g.rlc = lightCylinder(s.f);
   g.rem = std::min(s.height, LC_SHARE * g.rlc);
-  g.rho = beamRadius(s.height, g.rlc);
+  g.rho = litRadius(s.height, s.f);
   g.beta = s.q * g.rho;
   g.zeta = s.alpha + g.beta;
   return g;

@@ -59,10 +59,29 @@ from the magnetic axis (3θ/2 for a narrow beam): the beam's radius. The
 emission height is a parameter (200 km at the default, which with Rankin's
 measured cone of 5.75° P^−½ at 1 GHz is about where slow pulsars beam
 from), capped at 30 % of the light cylinder. At the bottom of the keyboard
-(A0, 27.5 Hz) the light cylinder is 1735 km out and the beam is 30° wide;
-from about D2 up the cap holds, and every beam is 51° wide. That is why
-millisecond pulsars have wide pulses, a third of a turn or more, while the
-slow ones' are a few percent.
+(A0, 27.5 Hz) the light cylinder is 1735 km out, ρ is 30° and the beam 60°
+wide.
+
+If the fast pulsars' beams went on filling their open lines, ρ would reach
+51° from about D2 up. They don't: Kramer et al. (1998) found the beams of most
+millisecond pulsars much narrower than the P^−½ law of the slow ones. So ρ here
+follows the open lines only as far as a star that turns in 30 ms (33 Hz, about
+C1), and above that it is as wide as that star's, 33° at 200 km. This is the rule
+of population studies (ρ = 5.4° P^−½, and 31.2° below 30 ms: Bates et al. 2014,
+eq. 2). It is a fit to measurements, not a mechanism: nobody knows which part of
+its open lines a fast pulsar lights. *Emission height* narrows or widens every
+key's beam, up to 51° from about 430 km.
+
+Two of the presets are set to pulse widths measured at about 1.4 GHz, at half
+power:
+
+| Pulsar | Measured | Here |
+|---|---|---|
+| PSR B1937+21, main pulse | 8.28° (Shao et al. 2013) | 8.3° |
+| PSR J0437−4715 | 8.9° (Dai et al. 2015) | 9° |
+
+They are narrow even for millisecond pulsars, whose half-power widths run from 5°
+to 124°, with 21° in the middle (23 of them, in Dai et al. 2015 and Yan et al. 2011).
 
 Across its radius, x = Θ/ρ, the beam is a Gaussian **core** on the axis
 (σ = 0.18 ρ, from Rankin's core width of 2.45° P^−½) and a hollow **cone**
@@ -78,11 +97,11 @@ sightline and the magnetic axis is
 (the rotating vector model, Radhakrishnan & Cooke 1969), and the pulse is
 the beam's brightness at Θ, plus the other pole's at π − Θ. A sightline
 through the middle of the beam crosses cone, core, cone: a **triple pulse**.
-One that grazes the edge crosses the cone once: a single narrow pulse.
+One that grazes the edge runs along the cone: a single broad pulse.
 With α near 90° the other pole sweeps past half a turn later: an
 **interpulse**, and with two equal pulses a turn the odd harmonics cancel
 and the note sounds an octave up. With α near 0 the beam hardly moves
-across the sky and the pulses fade into a steady glow.
+across the sky and the pulses fade into a steady glow, which makes no sound.
 
 **Dispersion.** The free electrons along the way slow radio waves by an
 amount that depends on frequency. A pulse at f MHz arrives
@@ -139,8 +158,10 @@ same way. Each half of the band rises and falls with its scattering time,
 and never faster than 1.5 ms, so nothing clicks.
 
 **Single pulses.** Each pulse is brighter or fainter than the average,
-log-normally, with a spread over its mean of *Pulse-to-pulse jitter* (the
-modulation index), cut at five times the mean. A smeared pulse is an
+log-normally, and none is more than five times the average. *Pulse-to-pulse
+jitter* sets the log-normal's spread over its mean, the modulation index. The cut
+lowers it, to 0.90 at 1 and 1.28 at 2, and the readout gives the index played in
+brackets. A smeared pulse is an
 average of several, so the jitter falls as √(P / (P + smear)). The output is
 the power less its long-run mean (the receiver's baseline), so a bright
 pulse rises above it and a faint one leaves a dip.
@@ -167,11 +188,10 @@ PSR J0737−3039A (44 Hz, F1), PSR J0437−4715 (174 Hz, F3), PSR B1937+21
 ## What to listen for
 
 * **The beam's shape.** *Emission height* down to 30 km: short pulses, a
-  buzzy, brassy tone; up to 1000 km: long pulses, a mellow one. The high
-  keys stay mellow whatever you do: their light cylinders are only tens of
-  kilometres out.
+  buzzy, brassy tone; up to 430 km: long pulses, a mellow one.
 * **Where we sit.** *Sightline* from 0 (a triple pulse: a nasal, vowel-like
-  tone from the gaps between its three humps) to 0.9 (one narrow pulse) and
+  tone from the gaps between its three humps) to 0.9 (one broad pulse, rounder and
+  duller) and
   past 1 (the beam's faint edge).
 * **The interpulse.** *Magnetic inclination* toward 90° at a small
   sightline: the note slides up to its octave as the other pole's pulse
@@ -210,7 +230,12 @@ tools/render-pulsars.mjs                 node tools/render-pulsars.mjs → examp
   frequency (radius-to-frequency mapping). Both halves of the band see the
   same beam here.
 * **The emission height cap** at 30 % of the light cylinder is our choice;
-  millisecond pulsars' emission heights are poorly known.
+  millisecond pulsars' emission heights are poorly known. For the keys above
+  about C1 *Emission height* sets the beam a pulsar of 33 turns a second would
+  have from there, and the fast star itself beams from inside the cap.
+* **One rule for every fast pulsar.** Real ones differ far more: more than half
+  of 20 millisecond pulsars show some emission over more than half the turn (Yan
+  et al. 2011), however narrow their main pulse. These faint outer parts are left out.
 * **Aberration and retardation**, which shift the profile's parts at heights
   that are a fair share of the light cylinder, are left out, and so are
   the polarisation and its swing.
@@ -262,6 +287,24 @@ setting.
   core emission region", *ApJ* 352, 247 (1990); "VI. The geometry of the
   conal emission region", *ApJ* 405, 285 (1993): the core and cones,
   and their sizes.
+* M. Kramer, K. M. Xilouris, D. R. Lorimer, O. Doroshenko, A. Jessner,
+  R. Wielebinski, A. Wolszczan and F. Camilo, "The characteristics of millisecond
+  pulsar emission. I. Spectra, pulse shapes, and the beaming fraction", *ApJ* 501,
+  270 (1998), [arXiv:astro-ph/9801177](https://arxiv.org/abs/astro-ph/9801177):
+  their beams are narrower than the slow pulsars' law.
+* S. D. Bates, D. R. Lorimer, A. Rane and J. Swiggum, "PsrPopPy: an open-source
+  package for pulsar population simulations", *MNRAS* (2014),
+  [doi:10.1093/mnras/stu157](https://doi.org/10.1093/mnras/stu157),
+  [arXiv:1311.3427](https://arxiv.org/abs/1311.3427): the beam's radius, constant
+  below 30 ms.
+* L. Shao et al., "A new limit on local Lorentz invariance violation of gravity
+  from solitary pulsars" (2013), [arXiv:1307.2552](https://arxiv.org/abs/1307.2552):
+  the width of PSR B1937+21's pulses.
+* S. Dai et al., "A study of multi-frequency polarization pulse profiles of
+  millisecond pulsars" (2015), [arXiv:1503.01841](https://arxiv.org/abs/1503.01841),
+  and W. M. Yan et al., "Polarization observations of 20 millisecond pulsars" (2011),
+  [arXiv:1102.2274](https://arxiv.org/abs/1102.2274): the widths of 23 millisecond
+  pulsars' pulses, PSR J0437−4715's among them.
 * D. R. Lorimer and M. Kramer, *Handbook of Pulsar Astronomy* (Cambridge
   University Press, 2005): the dispersion constant, smearing in a channel,
   and dedispersion.

@@ -7,9 +7,9 @@ half its width, so the note is a single decaying sine, and the spectrum of that 
 
 Width times lifetime is ħ. That one relation is the whole instrument: a wide line is a short note
 and a narrow line a long one. The presets are real resonances, placed on the keyboard by their
-width over their mass. A ρ meson, 19 % wide, is gone in less than one turn: a thud with hardly a
-pitch. A Z boson, 2.7 %, is a knock on wood. A φ, 0.42 %, is a soft mallet. A J/ψ, 30 parts per
-million wide, is a needle that rings for minutes.
+width over their mass. A ρ meson, 19 % wide, lives for less than one turn and is 60 dB down in
+twelve: a thud with hardly a pitch. A Z boson, 2.7 %, is a knock on wood. A φ, 0.42 %, is a soft
+mallet. A J/ψ, 30 parts per million wide, is a needle that rings for minutes.
 
 Nothing else is added, and nothing is sampled. There is no hammer, no body, no second partial:
 one complex number for each key, turned and shrunk once a sample. What shapes the notes is what
@@ -58,6 +58,11 @@ with a **complex** energy, E = M − iΓ/2 (Gamow, 1928, for a nucleus about to 
 Its size squared is the chance that the state is still there, and it falls exponentially:
 
   |ψ(t)|² = e^(−t/τ),  τ = ħ / Γ
+
+Here the state is made with an amplitude of 1. A key makes it with its velocity v (and a second
+strike or a press can make more), so the |ψ|² that the views draw starts at v². It is how much of
+the state is left, as in a crowd of such particles; the chance that one of them has lived to the
+time t is |ψ(t)|²/|ψ(0)|², which falls by the same law.
 
 The state has no memory: in every moment the same share of what is left decays. Weisskopf and
 Wigner (1930) derived this law, and the line that goes with it, for an excited atom.
@@ -167,8 +172,10 @@ keyboard uses this for the player's hands:
   T is Press production (1 by default) times how hard the key is pressed past half way,
   times the amplitude a key at full velocity makes: how hard the key was struck sets the attack
   alone, and the press the level the note holds at. A light press holds the note lower, never
-  dying faster than it would alone. The state turns at its own mass throughout, and let go of,
-  it decays at its own width again (tested: |ψ| against this law within 2 %).
+  dying faster than it would alone. A note that has already died away comes back while its key is
+  down: a beam needs nothing left to start from (ψ₀ = 0 in the law above). The state turns at its
+  own mass throughout, and let go of, it decays at its own width again (tested: |ψ| against this
+  law within 2 %).
 
 ### 6. Formed, not struck
 
@@ -243,11 +250,15 @@ sample
 which is again the exact solution over the sample for a source turning with the state: every
 sample matches section 6's closed form, held and let go, within the same two parts in ten
 million (tested). A key struck again while its source runs starts a new one; what the first had
-made still rings, and a press keeps making the state once its source has stopped (up to Press
-production times a full velocity's amplitude). A width that changes (the mod wheel, a slide, a channel
-opening), a press and a boost move the multiplier, gliding in 20 ms; the
-number itself is never touched, so nothing clicks. A state is dropped when it is 100 dB under
-a full one. All 128 keys can ring at once, and none is ever stolen.
+made still rings. A press is such a source too, kept in step with what is there, once the key's own
+has stopped.
+
+A width that changes (the mod wheel, a slide) and a boost glide in 20 ms, and a press in 10. The
+key-up channel opens at once, which leaves a corner in the wave. Far above the note it has at most
+(Γ₂/2M)² of the power of a strike's: on C2, 27 dB under it at 6 Hz, and less on higher keys
+(tested). At 500 Hz a low note ends as sharply as it begins. A state is dropped when it is 100 dB
+under a full one; while its key is still down, a press makes it again. All 128 keys can ring at
+once, and none is ever stolen.
 
 ## What to listen for
 
