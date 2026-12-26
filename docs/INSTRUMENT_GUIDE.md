@@ -16,6 +16,11 @@ native port (C++ for the plugins and the WebAssembly; see "The native port"). It
 lives at `docs/template/` and is playable at `/docs/template/`. Then
 replace the bar physics with yours.
 
+**The plugins and the Forte app are stashed** ([PLUGINS.md](PLUGINS.md), *Stashed*): work on the
+pages only, and leave `native/plugin/` and `shared/in-plugin.js` alone. Where this guide says what
+the plugins do, it describes their code as it was left. An instrument's native port is as before,
+since its page plays it.
+
 ## Principles
 
 * **Physics, not samples.** The sound comes from integrating a model of the
@@ -844,9 +849,9 @@ node tools/render-reference.mjs <slug>         # when the sound is meant to chan
 ```
 
 `test/native-tests.mjs` (in `npm test`) fails if the generated files are stale; CI also fails
-if the committed WebAssembly isn't what the source builds, and validates the plugins. Once the
-port is done, set `plugin: { code, ready: true }` in `shared/registry.js`: the front page then
-names it under All Plugins, its page gets a ↓ Plugin button, and the next plugin release (the `release-plugins` workflow) ships it. A slug that is not a C++ identifier (`2dcft`) names its namespace there too
+if the committed WebAssembly isn't what the source builds. Once the port is done, set
+`plugin: { code, ready: true }` in `shared/registry.js` (`test/site-tests.mjs` checks it against
+`native/instruments/`), so that its plugins are ready if they come back. A slug that is not a C++ identifier (`2dcft`) names its namespace there too
 (`plugin: { code, ready: true, ns: 'cft' }`), which the generated tables then use.
 
 ### Going live

@@ -19,15 +19,22 @@ Read first:
   the move of the physics to C++ and WebAssembly. Read it before working on
   `native/` or an instrument's port.
 
+**The plugins and the Forte app are stashed** (Jesse, 2026-12-26; `docs/PLUGINS.md`,
+*Stashed*): work on the website only. A feature goes on the pages, not into
+`native/plugin/`; no page, note or changelog line offers or mentions plugins;
+nothing builds or releases them. Don't suggest work on them. An instrument's
+engine in `native/instruments/<slug>/` is what its page plays, so that work
+goes on as before.
+
 ## Commands
 
 - `npm run serve` serves the site at <http://localhost:8765> (AudioWorklets
   need HTTP).
 - `npm test` runs every `test/*-tests.mjs` in parallel; `npm test gongs`
   runs one suite.
-- `cd native && cmake --preset linux && cmake --build --preset linux &&
-  ctest --preset linux` builds the plugins and the native tests
-  (`native/README.md`; the `wasm` preset needs Emscripten).
+- `cd native && cmake --preset linux -DFORTE_PLUGINS=OFF && cmake --build
+  --preset linux && ctest --preset linux` builds the engines and their native
+  tests (`native/README.md`; the `wasm` preset needs Emscripten).
 - `node tools/release.mjs --dry-run` shows what the next release would
   bump and the changelog entry it would write.
 - `node tools/check-offline.mjs` opens every page offline from the service
@@ -88,7 +95,8 @@ Read first:
 5. **Pull request** into `main`, with *Why*, *What changed* and *Testing*
    sections.
 6. **CI.** `tests` (the JavaScript suites, the release-note rules and
-   `pages`, every page in Chromium) and `native` (the WebAssembly, and the plugins on Linux) run on the
+   `pages`, every page in Chromium) and `native` (the WebAssembly, and the engines' native tests,
+   in the job still called `plugins (linux)`) run on the
    pull request, once per push to it, and again on `main` after the merge. `native` builds nothing when a green run on
    the branch or on `main` already built the same sources (`native/`,
    `package.json`, the committed `.wasm`), so a site or docs change passes
@@ -118,7 +126,7 @@ Only when the owner asks for a release:
    entry at the top of `CHANGELOG.md`, bumps each version named once by
    the largest kind its notes give (Forte in `package.json` and
    `FORTE_VERSION` together), regenerates the plugins'
-   `<slug>-info.cmake`, deletes the notes, and last writes the service
+   `<slug>-info.cmake` (kept in step for when they come back), deletes the notes, and last writes the service
    worker's list of the released site into `sw.js` (`tools/offline.mjs`).
    Nothing else needs rebuilding: the `.wasm` files carry no version.
 2. Commit with every version bumped in the title, e.g.
@@ -126,23 +134,14 @@ Only when the owner asks for a release:
    into `live` whose body is the new changelog entry.
 3. CI runs on it as on any pull request, and `tests` also checks that no
    notes are left. `native` builds nothing when `main`'s latest run was
-   green, since the release changes only versions and saved states (on
-   Linux only otherwise). So it is green in minutes, as long as the page
+   green, since the release changes only versions and saved states. So it is green in minutes, as long as the page
    checks take, and the site waits on nothing slower. Whatever fails
    is fixed on `main` first, then the release branch merges `main` in and
    runs `node tools/offline.mjs` again (`tests` fails a pull request into
    `live` whose `sw.js` doesn't list the site as it is).
 4. Merge it with a merge commit when the owner asks. GitHub Pages
-   publishes `live` at once. The plugins follow: the push to `live` runs
-   `native` in full (macOS, Windows, auval and the release archives, the
-   downloads' Makefile and `install.cmd` tried on each), and when it is
-   green `release-plugins` publishes them if they changed. Until then the
-   downloads stay the latest plugin release's, and each Plugin dialog says
-   which release that is and which instruments or versions are still to
-   come (`shared/plugins.js`). If that run fails, the site stays up with the
-   older plugins: fix it on `main` and release again (a run that failed
-   for no reason of the code's can be re-run on `live` instead). A newer
-   release pushed while it builds replaces it.
+   publishes `live` at once, and that is the whole release: the plugins are
+   stashed, so nothing is built or published after it.
 5. Then bring `live` back into `main` with a pull request: a branch at
    `live` into `main`, merged with a merge commit once green (the
    release-note check looks only at what it adds beyond `live`). No workflow

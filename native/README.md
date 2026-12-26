@@ -1,5 +1,9 @@
 # native/
 
+The plugins and the Forte app are stashed: only the WebAssembly is built for a release
+([docs/PLUGINS.md](../docs/PLUGINS.md), *Stashed*). To build the engines and their tests without
+the plugins, as CI does, configure with `-DFORTE_PLUGINS=OFF`.
+
 Forte's instruments in C++: one source of physics for the plugins (CLAP, VST3, AU v2 and a
 standalone app, on macOS, Windows and Linux) and for the website, which will run it as
 WebAssembly. The plan, its decisions and its progress are in

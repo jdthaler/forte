@@ -1,5 +1,9 @@
 # Installing the Forte plugins
 
+The plugins and the Forte app are stashed for now: the website no longer offers them, and the last
+ones are [Forte 0.63.0's, on GitHub](https://github.com/jdthaler/forte/releases/tag/plugins-v0.63.0).
+Where this page says All Plugins or ↓ Plugin, take the file from there.
+
 Each instrument comes in every format its system has: CLAP, VST3 and a standalone app on
 macOS, Windows and Linux, and an Audio Unit (AU) on macOS. They are instruments: put one on
 an instrument or MIDI track. Each has a window with the instrument's controls, its presets and

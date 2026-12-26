@@ -2,16 +2,26 @@
 
 Forte is in beta: every version is 0.x, and any release may still change an instrument's sound
 or parameters. This page says what 1.0 will mean, what is done towards it, and the features
-wanted before and after it. It was last revised on 2026-12-19.
+wanted before and after it. It was last revised on 2026-12-26.
 
 ## What 1.0 means
 
-From 1.0 on, an instrument's major version changes only when songs saved with its plugins, or
-the sound of its presets, break (README, *Versions*). So 1.0 is mostly a promise of stability,
+From 1.0 on, an instrument's major version changes only when saved settings (your own presets,
+shared links, and songs saved with its plugins if they come back) or the sound of its presets
+break (README, *Versions*). So 1.0 is mostly a promise of stability,
 not a feature milestone. Forte 1.0.0 and every instrument's 1.0.0 will be released together.
 
 Before then, Forte stays in beta, so that features can be added and the instruments retuned
 while that is still free.
+
+## Stashed
+
+Set aside, not dropped: kept in the repository so it can come back if people want it.
+
+- **The plugins and the Forte app** (Jesse, 2026-12-26: "I would prefer to only have to think about
+  the web interface for now"). No page offers them, no release builds them, and new features go on
+  the pages alone; the code, the ids and the last release (`plugins-v0.63.0`) stay.
+  [PLUGINS.md](PLUGINS.md), *Stashed*, says what that means and how to bring them back.
 
 ## Done
 
@@ -23,14 +33,16 @@ while that is still free.
   `native/tests/states/` (below 1.0 only an instrument's latest, since nothing earlier has to keep
   working), and the plugin tests load all of these states into today's plugins.
   `reference.json` keeps each preset's sound.
-- **Windows downloads that install themselves** (`install.cmd`, `install.ps1`), matching
+- **Windows downloads that install themselves** (stashed with the plugins; `install.cmd`, `install.ps1`), matching
   `make install` on macOS and Linux.
-- **A Windows installer and Linux packages**:
-  `Forte-plugins-windows-setup.exe`, `Forte-plugins-linux.deb` and `Forte-plugins-linux.rpm`
-  on All Plugins, each with every instrument; the `native` workflow installs, verifies and
-  uninstalls each on a clean system before a release keeps it.
+- **A Windows installer and Linux packages** (stashed with them):
+  `Forte-plugins-windows-setup.exe`, `Forte-plugins-linux.deb` and `Forte-plugins-linux.rpm`,
+  each with every instrument; the `native` workflow, started by hand, installs, verifies and
+  uninstalls each on a clean system.
 
 ## Decided
+
+Both are about the plugins, if they come back:
 
 - **No notarisation.** The macOS downloads stay unsigned, and a Mac needs the `xattr` or
   `make unquarantine` step before it opens them. Notarising would need a paid Apple Developer
@@ -42,14 +54,16 @@ while that is still free.
 1. Features from the wishlist below, chosen as the beta goes on.
 2. **A freeze review.** Go through each instrument's parameters and presets, and retune,
    rename or drop what should change. After 1.0, each such change costs a major version.
-3. **A release candidate.** Release `main` to `live`, then test it on real devices:
-   - iPhone and iPad in Safari: audio start, text size, zoom on focus, safe areas;
-   - Logic or MainStage on a Mac: some AUs, the organ's Leslie button in the plugin window,
-     and saving, closing and reopening a project;
-   - the Forte app with a MIDI keyboard;
-   - a Windows PC: the installer and `install.cmd`, one VST3 in a DAW, and the app.
+3. **A release candidate.** Release `main` to `live`, then test the site on real devices: iPhone
+   and iPad in Safari (audio start, text size, zoom on focus, safe areas), and a computer with a
+   MIDI keyboard.
 4. Fix what the release candidate turns up, update the docs for a 1.0 reader (README's
-   *Versions*, `native/INSTALL.md`), then release 1.0.0 with no new features in it.
+   *Versions*), then release 1.0.0 with no new features in it.
+
+If the plugins come back first, they are tested too: some AUs in Logic or MainStage on a Mac, the
+organ's Leslie button in the plugin window, and saving, closing and reopening a project; the Forte
+app with a MIDI keyboard; and on a Windows PC the installer and `install.cmd`, one VST3 in a DAW,
+and the app.
 
 ## Wishlist
 
@@ -99,6 +113,8 @@ Every other idea only adds, and can come before or after 1.0.
 | A right-hand drawer | S–M | Done (2026-11-15), for the MIDI devices, where the browser has Web MIDI: the devices plugged in, each with a lamp as it plays, a Seaboard RISE's panel, an FC-300's, and the MIDI settings; it folds to a rail. Since 2026-11-16 it is the MIDI status (the header's went), with the MPE switch at its top. The drawer at the left, Global settings, went on 2026-12-26: its groups are under All controls, and the presets on the controls' bar. (2026-11-07 it was decided against, as a second drawer narrows the views; folding both answers that.) The idea for another, if it comes: How it works docked at the right, to read while playing. |
 
 ### The plugins and the app
+
+Stashed (above): nothing here is worked on until they come back.
 
 | Idea | Size | Notes |
 |------|------|-------|
