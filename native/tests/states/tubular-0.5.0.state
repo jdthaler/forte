@@ -10,7 +10,6 @@ mass 500
 strike 0
 speedMax 6
 damp 0.40000000000000002
-pedalLock 1
 distance 15
 room 0.29999999999999999
 venue 1

@@ -21,7 +21,8 @@ Set aside, not dropped: kept in the repository so it can come back if people wan
 - **The plugins and the Forte app** (Jesse, 2026-12-26: "I would prefer to only have to think about
   the web interface for now"). No page offers them, no release builds them, and new features go on
   the pages alone; the code, the ids and the last release (`plugins-v0.63.0`) stay.
-  [PLUGINS.md](PLUGINS.md), *Stashed*, says what that means and how to bring them back.
+  [PLUGINS.md](PLUGINS.md), *Stashed*, says what that means and how to bring them back. Since then a
+  preset can press Sustain down (`pedal: true`), which the plugins don't do yet.
 - **Combinations** (Jesse, 2026-12-26: "a bit out of scope for Forte"). A page (`combine/`) that played
   up to four instruments, each on its own keys with its own octave, preset and level. To bring it
   back, revert the commit "Stash the Combinations page", then bring the page up to date with `shared/`
