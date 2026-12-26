@@ -123,7 +123,7 @@ inline const PresetValue kPreset17[] = {{p::temperament, 7}, {p::tuningRoot, 7},
 inline const PresetValue kPreset18[] = {{p::cistern, 0.45}, {p::stopped, 1}};
 inline const PresetValue kPreset19[] = {{p::cistern, 2.4}, {p::stopped, 1}};
 inline const PresetValue kPreset20[] = {{p::pumps, 0}, {p::effort, 0.4}, {p::stopped, 1}, {p::low, 1}, {p::cistern, 0.45}};
-inline const PresetValue kPreset21[] = {{p::effort, 0.12}, {p::stopped, 1}, {p::low, 1}};
+inline const PresetValue kPreset21[] = {{p::effort, 0.25}, {p::stopped, 1}, {p::low, 1}};
 inline const PresetValue kPreset22[] = {{p::effort, 0}, {p::stopped, 1}, {p::low, 1}, {p::high, 1}, {p::cistern, 0.7}};
 inline const PresetValue kPreset23[] = {{p::open, 0}, {p::stopped, 1}, {p::effort, 1}, {p::gurgle, 2}, {p::rim, 350}};
 inline const PresetValue kPreset24[] = {{p::rim, 350}, {p::open, 0}, {p::stopped, 1}};
@@ -138,7 +138,7 @@ inline const PresetValue kPreset32[] = {{p::offset, 1.5}, {p::gain, 0.8}};
 inline const PresetValue kPreset33[] = {{p::offset, 0}};
 inline const PresetValue kPreset34[] = {{p::gain, 0.5}, {p::push, 40}};
 inline const PresetValue kPreset35[] = {{p::cutup, 0.65}, {p::rim, 1000}};
-inline const PresetValue kPreset36[] = {{p::open, 0}, {p::stopped, 1}, {p::cutup, 0.5}, {p::rim, 900}, {p::gain, 0.6}};
+inline const PresetValue kPreset36[] = {{p::open, 0}, {p::stopped, 1}, {p::cutup, 0.5}, {p::rim, 1300}};
 inline const Preset kPresets[] = {
   {"Open rank: bronze pipes, bright and reedy", nullptr, 0},
   {"Stopped rank alone: soft and hollow", kPreset1, 2},
@@ -174,9 +174,9 @@ inline const Preset kPresets[] = {
   {"Modern bore: narrowing as Töpfer’s scale", kPreset31, 1},
   {"Lips off centre: a buzzing, nasal rank", kPreset32, 2},
   {"Lips on centre: bronze pipes lose their octaves", kPreset33, 1},
-  {"Half the jet’s gain: a second to wake each pipe", kPreset34, 2},
+  {"Half the jet’s gain: pipes slow to wake", kPreset34, 2},
   {"Open pipes overblown: the octave", kPreset35, 2},
-  {"Stopped pipes overblown: a flat twelfth", kPreset36, 5},
+  {"Stopped pipes overblown: a flat twelfth", kPreset36, 4},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::open}, {109, p::stopped}, {111, p::high}, {113, p::gurgle}, {114, p::effort}};

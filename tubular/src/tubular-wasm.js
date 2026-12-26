@@ -78,15 +78,15 @@ export async function wasmModel() {
       if (tubes.has(id)) return tubes.get(id);
       const n = x.tubular_tube(k, put(P), out()), a = new Float64Array(x.memory.buffer, out(), n).slice();
       const N = a[16], NX = a[17];
-      let i = 18;
+      let i = 19;
       const take = (m) => { const v = a.slice(i, i + m); i += m; return v; };
       const modes = [];
       for (let j = 0; j < N; j++) {
-        const [f, sigRad, J, dampW, gLr, gLi, gRr, gRi, alpha, beta, ka, kb, c0, c1, c2, c3] = take(16);
-        modes.push({ n: j + 1, f, sigRad, J, dampW, gain: [[gLr, gLi], [gRr, gRi]], alpha, beta, ka, kb, c: [c0, c1, c2, c3], w: take(NX) });
+        const [f, sigRad, J, dampW, gLr, gLi, gRr, gRi, sigCord, alpha, beta, ka, kb, c0, c1, c2, c3] = take(17);
+        modes.push({ n: j + 1, f, sigRad, sigCord, J, dampW, gain: [[gLr, gLi], [gRr, gRi]], alpha, beta, ka, kb, c: [c0, c1, c2, c3], w: take(NX) });
       }
       const section = Object.fromEntries(SECTION.map((key, j) => [key, a[4 + j]]));
-      const tube = { key: a[0], L: a[1], mass: a[2], f4: a[3], section, place: { x: a[14], y: a[15] }, NX, modes };
+      const tube = { key: a[0], L: a[1], mass: a[2], f4: a[3], section, place: { x: a[14], y: a[15] }, split: a[18], NX, modes };
       if (tubes.size > 128) tubes.clear();
       tubes.set(id, tube);
       return tube;

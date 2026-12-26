@@ -17,9 +17,11 @@ constexpr int KEY_LO = 33, KEY_HI = 90; // the steel band's compass, six bass to
 
 constexpr int kTuned = 3;    // fundamental (1,1), octave (2,1), third partial (1,2)
 constexpr int kModes = 12;   // the tuned three and up to nine more
-constexpr double kAmp = 1.2; // the fundamental's displacement at velocity 1 for a unit mode shape, in thicknesses (forte: 1.3)
+constexpr double kAmp = 1.29; // the fundamental's displacement at velocity 1 for a unit mode shape and an instant stroke, in thicknesses: 1.2 with the stick's contact, at the centre of a G3 (measured forte: 1.3)
+constexpr double kArm = 0.15; // above C4 the player's arm strikes (f₁/C4)^kArm harder, so that the small notes, whose period the contact is long for, swing as far
 constexpr double kRise = 0.05; // the quadratic coupling per thickness of dome rise: g = kRise·rise·ω₁²
-constexpr double kHarden = 0.015; // the stretching (quartic) term, γ: a full stroke starts ~15 cents sharp
+constexpr double kHarden = 0.015; // the stretching (quartic) term, γ: on a flat note a full stroke starts ~10 cents sharp
+constexpr double kYield = 8;    // the most a note stretches, Σ rₚ²xₚ² (a full stroke’s is 1 to 2, 4 with the hardest sticks): past it the steel yields, and swings no farther
 constexpr double kWindow = 0.03; // modes (of neighbours, or a note's own combination tones) closer than this (relative) are coupled
 constexpr double kSound = 343;   // m/s
 constexpr double kRim = 0.28;    // the drum's radius (m): a 55-gallon drum is 57 cm across
@@ -84,6 +86,10 @@ double domePotential(const Triple *t, int nt, int n, const double *x, const doub
 double ringFreq(int n);
 // Where a key's note sits round the drum (rad): its place in its ring, by fifths or by semitones.
 double noteAzimuth(int key, int layout);
+
+// A note's mass over C4's: its area × thickness, the area as Rossing et al. (1996, fig. 7) found
+// notes to go across the band's pans, length ∝ f^(−2/3).
+double noteMass(int key);
 
 struct Neighbour { int key; double weight; };
 // The notes beside a key on the pan: in its own ring (an octave, laid out in fourths and fifths

@@ -311,8 +311,9 @@ requests.
 * **The musical saw.** Why it rings: S. Shankar, P. Bryde and L. Mahadevan,
   "Geometric control of topological dynamics in a singing saw", *Proc.
   Natl. Acad. Sci. USA* **119**(17), e2117241119 (2022), who found the
-  mode trapped at the S's inflection and measured a Q of about 10 for a J
-  against 150 for an S. J. F. M. Scott and J. Woodhouse found the localised
+  mode trapped at the S's inflection and measured a J's ring dying in a
+  quarter of a second at 85 Hz against half a second at 595 Hz for an S (Qs
+  of 67 and 970). J. F. M. Scott and J. Woodhouse found the localised
   mode asymptotically (*Phil. Trans. R. Soc. A* **339**, 587–625, 1992), and
   R. Worland measured trapped modes in saws (*J. Acoust. Soc. Am.* **139**,
   2011, 2016; **145**, 1750, 2019); the shell equations are L. H. Donnell's
@@ -354,9 +355,9 @@ requests.
   University Press, 1993), and M. Hood redefined sléndro and pélog from them
   (*Selected Reports* **1**, 1966). R. Perrin and colleagues mapped a small
   gamelan gong's normal modes (*J. Acoust. Soc. Am.* **136**, 1942–1950,
-  2014); B. Krueger, K. L. Gee and D. Grimshaw found a Balinese gong ageng's
+  2014); D. W. Krueger, K. L. Gee and J. Grimshaw found a Balinese gong ageng's
   ombak in its nonlinear second harmonic beating with its second round mode
-  (*J. Acoust. Soc. Am.* **128**, EL8–EL13, 2010), and M. Jones and the same
+  (*J. Acoust. Soc. Am.* **128**, EL8–EL13, 2010), and M. E. Jones and the same
   colleagues measured the bars of a gamelan semara dana (*J. Acoust. Soc.
   Am.* **127**, EL197–EL202, 2010); W. A. Sethares and M. Vitale studied
   ombak and octave stretching (*J. Math. Music* **16**, 2022). Earlier

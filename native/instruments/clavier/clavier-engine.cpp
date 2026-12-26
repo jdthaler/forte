@@ -9,7 +9,7 @@
 
 namespace forte::clavier {
 
-constexpr double OUT = 0.1;   // pickup signal (m/s) → output
+constexpr double OUT = 0.062; // pickup signal (m/s) → output
 constexpr double BUSHING = 2; // N·s/m: friction of a released key
 static double strikeSpeed(double vel) { return 0.3 + 3.7 * vel; } // m/s at the tangent (clavier-params.js)
 
@@ -69,7 +69,7 @@ void ClavierEngine::setParams(const double *p) {
   const Tuning t = tuningOf(P.data()); // the keyboard's tuning: a change of it retunes the next note's string
   if (!(t == tuning)) { tuning = t; remodel = true; }
   if (remodel) version++;
-  tone = toneBiquad(P.data(), fs);
+  tone.set(P.data(), fs);
   if (!first) for (int i = 0; i < nVoices; i++) {
     if (pickups) setPickups(*voices[i]);
     if (muteX) setMuteX(*voices[i]);
@@ -367,15 +367,13 @@ void ClavierEngine::block(float *L, float *R, int n) {
   double g = gain < 0 ? gT : gain;
   for (int i = 0; i < n; i++) {
     g += lpG * (gT - g);
-    const double xi = x[i];
-    double y = tone.b0 * xi + tz1;
-    tz1 = tone.b1 * xi - tone.a1 * y + tz2; tz2 = tone.b2 * xi - tone.a2 * y;
-    y = shL.run(shH.run(y));
+    const double y = shL.run(shH.run(tone.run(x[i])));
     const double d = y - dcx + dcR * dcy;
     dcx = y; dcy = d;
     L[i] = (float)(g * d); R[i] = (float)(g * d);
   }
-  settle(tz1, tz2, shL.z1, shL.z2, shH.z1, shH.z2, dcx, dcy);
+  tone.rest();
+  settle(shL.z1, shL.z2, shH.z1, shH.z2, dcx, dcy);
   gain = g;
 }
 

@@ -15,17 +15,22 @@ using cd = std::complex<double>;
 
 // The horns, as built. Bores and bells from published measurements of typical instruments: a
 // tenor trombone of 0.500″ (12.7 mm) bore and 8½″ bell, a B♭ trumpet of 0.459″ (11.65 mm) bore and
-// 4.85″ bell, a flugelhorn of 0.413″ bore and 6″ bell; mouthpieces of their usual sizes. The lips
-// after Adachi & Sato (1996) and Bilbao (2009), at the horn's middle register.
+// 4.85″ bell. The flugelhorn is one by Besson (c. 1900) whose bore A. Myers measured by pulse
+// reflectometry (Characterization and Taxonomy of Historic Brass Musical Instruments from an
+// Acoustical Standpoint, PhD thesis, Edinburgh, 1998, Figure 8.13): 0.2 m of 5.15 mm radius, a cone
+// to 8.2 mm at 0.64 m, then a flare that fits γ = 0.7 and reaches a 6″ bell at 1.31 m. The cups are
+// his too (Appendix E): a Bach 6½AL for the trombone, a Bach 7C for the trumpet, and for the
+// flugelhorn, which is not in it, a soprano saxhorn's. The lips after Adachi & Sato (1996) and
+// Bilbao (2009), at the horn's middle register.
 // The lips sit this far below the note: an outward-striking valve plays above its own resonance,
 // on the horn's, and a player tunes them so (cents).
 constexpr double LIP_CENTS = -600;
 
 static const HornDesign HORNS[NHORNS] = {
   // cupV     throatR  throatL  bbL    bbR      leadL  cylR      cylL  coneL  coneR   flareL mouthR  gamma  fTune      nTune pLo pHi extMax keyLo keyHi lipMass  lipArea  lipWidth habit lipCents
-  {1.6e-6,  3.40e-3, 6e-3,  0.075, 4.6e-3, 0.27, 6.35e-3,  1.35, 0.62, 10e-3,  0.48, 108e-3, 0.70, 233.0819, 4,    2,  8,  0.42,  40,   72,   1.2e-4,  3.0e-5,  1.4e-2, 0,    0},
-  {0.45e-6, 1.82e-3, 5e-3,  0.065, 4.3e-3, 0.24, 5.825e-3, 0.50, 0.30, 8e-3,   0.32, 61.5e-3, 0.75, 466.1638, 4,    2,  9,  0.42,  54,   84,   5.0e-5,  1.6e-5,  1.0e-2, 0,  120},
-  {0.80e-6, 2.10e-3, 5e-3,  0.060, 4.3e-3, 0.10, 5.45e-3,  0.35, 0.70, 17e-3,  0.30, 76e-3,   0.60, 466.1638, 4,    2,  8,  0.42,  52,   79,   5.5e-5,  1.7e-5,  1.0e-2, 0,  150},
+  {6.55e-6, 3.40e-3, 6e-3,  0.075, 4.6e-3, 0.27, 6.35e-3,  1.35, 0.62, 10e-3,  0.48, 108e-3, 0.70, 233.0819, 4,    2,  9,  0.42,  40,   72,   1.2e-4,  3.0e-5,  1.4e-2, 0,    0},
+  {1.21e-6, 1.82e-3, 5e-3,  0.065, 4.3e-3, 0.24, 5.825e-3, 0.50, 0.30, 8e-3,   0.32, 61.5e-3, 0.75, 466.1638, 4,    2,  9,  0.42,  54,   84,   5.0e-5,  1.6e-5,  1.0e-2, 0,  160},
+  {1.47e-6, 2.10e-3, 5e-3,  0.060, 4.3e-3, 0.03, 5.15e-3,  0.17, 0.44, 8.2e-3, 0.67, 76e-3,   0.70, 466.1638, 4,    2,  8,  0.42,  52,   79,   5.5e-5,  1.7e-5,  1.0e-2, 0,  150},
 };
 
 const HornDesign &hornDesign(int horn) { return HORNS[std::clamp(horn, 0, NHORNS - 1)]; }
@@ -295,10 +300,12 @@ Plan planKey(const HornCut &c, double f, double fs, bool tune) {
 Lips lipsFor(int horn, double f, double scale, int partial, double cents, double q, double &r) {
   const HornDesign &h = hornDesign(horn);
   // the player sets the lips below the note: by LIP_CENTS up to the fourth partial, less above it,
-  // where the partials crowd together
-  double lc = LIP_CENTS * std::min(1.0, std::sqrt(4.0 / std::max(1, partial)));
-  if (partial == 3) lc = -500; // (between: the third partial speaks best with the lips a little closer)
-  const double fl = f * std::pow(2.0, (cents + lc + h.lipCents) / 1200);
+  // where the partials crowd together, and a little less on the third, which speaks best so; tighter by
+  // the horn's own lipCents. On the trombone from the fourth partial up they sit just above the partial
+  // below the note's, so that however softly it is blown the note starts on its own partial
+  double lc = (partial == 3 ? -500 : LIP_CENTS * std::min(1.0, std::sqrt(4.0 / std::max(1, partial)))) + h.lipCents;
+  if (horn == 0 && partial > 3) lc = 20 - 1200 * std::log2(partial / (partial - 1.0));
+  const double fl = f * std::pow(2.0, (cents + lc) / 1200);
   // the lips of the same note on the horn at its own size (f × scale), then scaled with the horn:
   // a horn and its lips all twice the size play the same an octave down
   const double ratio = 2 * h.fTune / h.nTune / (fl * scale); // the lips of the note an octave over the horn's B♭ are the reference
@@ -309,12 +316,16 @@ Lips lipsFor(int horn, double f, double scale, int partial, double cents, double
   L.w = h.lipWidth * std::pow(ratio, 0.3) * scale;
   L.H0 = 0.05e-3 * std::pow(ratio, 0.5) * scale;
   r = L.m * TAU * fl / std::max(0.3, q);
+  L.rShut = std::max(r, L.m * TAU * fl / Q_SHUT);
   return L;
 }
 
 double mouthPressure(double velocity, double f, double breath) {
   const double v = std::clamp(velocity, 0.0, 1.0);
-  return breath * 450 * std::pow(12.0, std::pow(v, 1.3)) * std::pow(std::clamp(f, 30.0, 2000.0) / 261.6256, 0.35);
+  // above C4 in proportion to the note's frequency, as the least pressure that sounds a trumpet does
+  // (Fletcher & Tarnopolsky 1999: 4 to 8 Pa per Hz, by the player), up to the trumpet's top C6
+  const double r = std::clamp(f, 30.0, 1050.0) / 261.6256;
+  return breath * 450 * std::pow(12.0, std::pow(v, 1.3)) * (r > 1 ? r : std::pow(r, 0.35));
 }
 
 double regulation(int horn, int key) {

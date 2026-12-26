@@ -59,7 +59,7 @@ function info() {
   const R = model.wireR(f, P.supply), g = model.periods(P.supply);
   const rows = [
     ['note', `${noteName(focus)} · ${fmtHz(f)}${st ? ' (sounding)' : ''}`],
-    ['wire', `${fmtR(R)} from the finger to the end, charging ${CAP * 1e9} nF`],
+    ['wire', `${fmtR(R)} where the finger is, charging ${CAP * 1e9} nF (half as much an octave up)`],
     ['lamp', `strikes at ${V_STRIKE} V, goes out at ${V_EXT} V, charging toward ${P.supply.toFixed(0)} V: a period is RC × ${g.toFixed(3)} = ${(1000 / f).toFixed(2)} ms`],
     ['sync', `${(P.sync * SWING).toFixed(2)} V a flash: a divider fires with the master when its own firing is due within ${(100 * delta).toFixed(1)} % of its period (the slack is ${(100 * P.slack / (1 + P.slack)).toFixed(1)} %)`],
     ...divs.map((d, i) => {

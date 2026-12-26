@@ -38,7 +38,7 @@ Eight presets, each a different idea, in the order to try them. The Presets menu
 | Trombone chorale in a cathedral | a soft choir of trombones in a long echo: play slow chords |
 | Trombone fortissimo: shock waves | as loud as it goes: the sound waves steepen into shock waves inside the tube, and it blazes |
 | The same fortissimo, linear air: never brassy | the same breath in imaginary air that can't form shocks: loud, but never brassy |
-| As brassy as it gets: narrow bell, double shocks | twice the shock waves of real air, and a narrow bell: past anything that could be built |
+| As brassy as it gets: wide bell, double shocks | twice the shock waves of real air, and a wide bell to let them out: past anything that could be built |
 
 The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
 
@@ -46,20 +46,26 @@ The Tour, in the header, plays through the physics step by step, and the rest of
 
 ### 1. The horns
 
-Each horn is a chain of cylinders from the mouthpiece's throat to the bell,
-drawn from its maker's dimensions (size 1, slide in, valves up):
+Each horn is a chain of cylinders from the mouthpiece's throat to the bell
+(size 1, slide in, valves up). The trombone and trumpet are drawn from
+makers' dimensions, the flugelhorn from one by Besson (about 1900) whose
+bore Myers (1998) measured by pulse reflectometry, and the cups from the
+volumes he measured: a Bach 6½AL trombone mouthpiece, a Bach 7C trumpet
+one, and for the flugelhorn, which he did not measure, a soprano
+saxhorn's.
 
 | | trombone | trumpet | flugelhorn |
 |---|---|---|---|
-| mouthpiece cup | 1.6 cm³, throat Ø 6.8 mm | 0.45 cm³, Ø 3.6 mm | 0.80 cm³, Ø 4.2 mm |
-| backbore, leadpipe | 75 mm, 27 cm | 65 mm, 24 cm | 60 mm, 10 cm |
-| cylinder (slide or valves) | 1.35 m, Ø 12.7 mm | 0.50 m, Ø 11.65 mm | 0.35 m, Ø 10.9 mm |
-| bell taper (cone) | 0.62 m to Ø 20 mm | 0.30 m to Ø 16 mm | 0.70 m to Ø 34 mm |
-| flare | 0.48 m, γ = 0.70, bell Ø 216 mm | 0.32 m, γ = 0.75, Ø 123 mm | 0.30 m, γ = 0.60, Ø 152 mm |
-| in B♭, partials | 2–8 | 2–9 | 2–8 |
+| mouthpiece cup | 6.55 cm³, throat Ø 6.8 mm | 1.21 cm³, Ø 3.6 mm | 1.47 cm³, Ø 4.2 mm |
+| backbore, leadpipe | 75 mm, 27 cm | 65 mm, 24 cm | 60 mm, 3 cm |
+| cylinder (slide or valves) | 1.35 m, Ø 12.7 mm | 0.50 m, Ø 11.65 mm | 0.17 m, Ø 10.3 mm |
+| bell taper (cone) | 0.62 m to Ø 20 mm | 0.30 m to Ø 16 mm | 0.44 m to Ø 16.4 mm |
+| flare | 0.48 m, γ = 0.70, bell Ø 216 mm | 0.32 m, γ = 0.75, Ø 123 mm | 0.67 m, γ = 0.70, Ø 152 mm |
+| in B♭, partials | 2–9 | 2–9 | 2–8 |
 
 The flare is a Bessel horn, r ∝ (x₀ + L − x)^(−γ), cut to meet the cone. The
-trombone and trumpet are mostly cylinder; the flugelhorn mostly cone. Each
+trombone and trumpet are mostly cylinder; the flugelhorn widens over most
+of its length. Each
 cylinder is trimmed so that the fourth partial, slide in, is the horn's B♭
 on its own digital bore (B♭3 for the trombone, B♭4 for the others).
 
@@ -116,12 +122,16 @@ m ÿ = −k (y − H₀) − r ẏ + S (p_m − p_c)
 
 with m the lips' moving mass, k = m ω_l², r = m ω_l / Q (**Lip damping**),
 S the area the pressure pushes on, H₀ their rest opening. Pressed shut (y <
-0) the lips are five times stiffer. The trombone's lips tuned to B♭2 are
+0) the lips are four times stiffer, and damped as they are squeezed, to a Q
+of 0.5 (Adachi and Sato's figures). The trombone's lips tuned to B♭2 are
 120 mg over 0.3 cm², 14 mm wide; the trumpet's at B♭3 50 mg, 0.16 cm², 10 mm. They scale
 with the note, m ∝ (f_ref/f)^1.2, and with the horn when it is built bigger
 or smaller (by similarity: mass s³, area s², width s). The player tunes
-them 650 ¢ below the note up to the fourth partial (500 ¢ on the third,
-less higher up, where the partials crowd together); **Lip tension** moves
+them below the note, where an outward-striking valve plays: 600 ¢ below the
+trombone's second partial and 500 ¢ below its third, and from the fourth up
+just above the partial below, so that however softly it is blown the note
+starts on its own partial; on the trumpet and flugelhorn 440 or 450 ¢ below
+the second and fourth, less in between and higher up. **Lip tension** moves
 them from there.
 
 The flow through the opening is Bernoulli's, U = w h √(2 Δp/ρ) (w the
@@ -131,11 +141,13 @@ they make a quadratic in √Δp, solved in closed form each sample (backward
 Euler on the cup), so the lips, the cup and the bore's first wave all
 agree. The lips move by symplectic Euler.
 
-The breath, p_m = **Breath** × 450 Pa × 12^(v^1.3) × (f/261.6 Hz)^0.35, is
-about 0.5 kPa at pianissimo and 5.5 kPa at fortissimo at C4, more for high
-notes, as players blow (Fletcher and Tarnopolsky measured trumpeters'
-blowing pressures rising from a few kilopascals, soft and low, to tens of
-kilopascals, loud and high). The tongue lets it go over **Tonguing** (a raised
+The breath, p_m = **Breath** × 450 Pa × 12^(v^1.3), is about 0.5 kPa at
+pianissimo and 5.5 kPa at fortissimo at C4. Above C4 it goes as the note's
+frequency f, up to C6, as the least pressure that sounds a trumpet does:
+Fletcher and Tarnopolsky measured 4, 7 and 8 Pa per Hz on three players, and
+up to 25 kPa at the most. Here mezzo-forte is 6 Pa per Hz and a fortissimo
+C6 22 kPa. (These lips start more easily than theirs, so pianissimo is
+softer than their players could go.) Below C4 it falls as f^0.35. The tongue lets it go over **Tonguing** (a raised
 cosine), it follows the velocity and key pressure over 30 ms, and released,
 it stops over 30 ms.
 
@@ -155,8 +167,9 @@ The slide is set on the digital bore itself: its input impedance, computed
 in the z-domain from the same lattice, losses and taps that the engine
 runs, has its peak moved onto the note by Newton's method on the slide. The
 partials of the trombone, slide in, sit within 15 ¢ of a harmonic series on
-B♭1 from the fourth up and about 60–80 ¢ flat on the second and third, as on
-real trombones. The position shown is the one a player names (C3 sixth, C4
+B♭1 from the fourth to the ninth, and 56 and 40 ¢ flat on the second and
+third: flatter than a bass trombone's measured by Mattéoli and colleagues,
+about 23 and 18 ¢, so the slide makes up more here. The position shown is the one a player names (C3 sixth, C4
 third).
 
 Lips play a little above the bore's peak, so the note needs an ear: the
@@ -165,7 +178,8 @@ Schmitt trigger on their smoothed motion) and pulls the slide out (or in)
 and loosens (or tightens) the lips together, quickly while the note speaks
 and gently after, until it is in tune. If it has cracked onto a
 neighbouring partial, the player tightens or loosens the lips until it
-jumps. What the ear learned for a key is kept for its next press.
+jumps, in smaller steps each time they go past the note. What the ear
+learned for a key is kept for the next time it is played about as loud.
 
 Oversampling: the horns built a quarter of the size or smaller run at 2, 4
 or 8 times the rate, so their shortest pieces stay a sample long.
@@ -181,18 +195,21 @@ instead of letting it out. The mod wheel and each key's MPE slide move it.
 The radiated pressure at 1 m is scaled by 0.035 to the output, then by a
 voicer's regulation: each key of each horn played at the defaults,
 mezzo-forte, measured once it has spoken, and given the gain that brings it
-to the same level as every other (`tools/brass-levels.mjs`, the median of
-each key and its neighbours, `brass-levels.h`). A horn's second partial is
-weak and its horns built smaller radiate less; the regulation evens that
-out, as an organ builder does, and leaves each note's own dynamics alone.
+to the same level as every other (`tools/brass-levels.mjs`,
+`brass-levels.h`). A horn's second partial is weak and its horns built
+smaller radiate less; the regulation evens that out, as an organ builder
+does. A 3:1 compressor then holds back the loudest notes and chords, and
+leaves mezzo-forte and below alone: from mezzo-forte to fortissimo the
+trombone's B♭3 grows by 18 dB in the horn and 13 dB in what you hear, the
+trumpet's B♭4 by 19 and 12.
 
 ## What to listen for
 
 `examples/brass/`:
 
-1. **`01-trombone-soft-and-loud`**: the same phrase pianissimo, then
+1. **`01-trombone-soft-and-loud`**: the same phrase mezzo-forte, then
    fortissimo. The loud one is not only louder: its treble has come up
-   (the spectral centroid of F3 doubles from 7 to 15 harmonics).
+   (the spectral centroid of F3 rises from the 5th harmonic to the 20th).
 2. **`02-fortissimo-with-and-without-shocks`**: a fortissimo phrase, then
    again with the air's nonlinearity off. Without it the loud notes are
    loud but round.
@@ -228,8 +245,10 @@ tools/brass-levels.mjs               the regulation: node tools/brass-levels.mjs
   partials a little out (the slide is tuned on the staircase, so the notes
   are in tune all the same).
 - **The walls' losses** are a one-pole filter per long segment, exact at
-  100 Hz and 4 kHz; between, it takes about half the loss of e^(−α√f), and
-  above 4 kHz up to twice it. The losses of the short pieces of the flare
+  100 Hz and 4 kHz; between, it takes about half the loss of e^(−α√f), so
+  the trumpet's third to sixth resonances stand up to 2.3 times as tall as
+  a measured one's (Chen, Smith and Wolfe 2012), and above 4 kHz up to
+  twice it. The losses of the short pieces of the flare
   are lumped into the last long segment's.
 - **Steepening** acts on the outgoing wave in the leadpipe and the cylinder
   only: the cone, the flare and the returning wave are linear. A real
@@ -237,9 +256,10 @@ tools/brass-levels.mjs               the regulation: node tools/brass-levels.mjs
   walls' filter and the sample rate.
 - **The lips** are one mass on a spring moving in one direction, without
   the second mode and the sideways motion of real lips, or the vocal
-  tract's resonances. Their tuning per horn is set by ear to speak cleanly;
-  the trumpet's and flugelhorn's top notes (weak peaks, as on the real
-  instruments) can wander by 20–30 ¢ around the note.
+  tract's resonances. How far below the note each horn's are tuned is
+  chosen so that every note starts on its own partial. Blown well past
+  fortissimo (a key pressed as hard as it goes, or Breath far up), some
+  notes, most of them high, sound two partials at once.
 - **The valves** are an extension of the cylinder, not their own loops of
   tubing with their bends; the slide is the same cylinder lengthened.
 - **The radiation** is the low-frequency limit of an unflanged pipe, and
@@ -259,6 +279,11 @@ fortissimo). The horns and the lips are the same at every level.
 - A. Baines (1976). *Brass Instruments: Their History and Development.*
   Faber & Faber, London.
 
+- A. Myers (1998). *Characterization and Taxonomy of Historic Brass Musical
+  Instruments from an Acoustical Standpoint.* PhD thesis, University of
+  Edinburgh. The cups' volumes (Appendix E) and the flugelhorn's bore
+  (Figure 8.13).
+
 **The physics.**
 - A. Hirschberg, J. Gilbert, R. Msallam & A. P. J. Wijnands (1996). "Shock
   waves in trombones." *J. Acoust. Soc. Am.* 99(3), 1754–1758.
@@ -271,6 +296,11 @@ fortissimo). The horns and the lips are the same at every level.
   (2012). "Effects of nonlinear sound propagation on the characteristic
   timbres of brass instruments." *J. Acoust. Soc. Am.* 131(1), 678–688.
   [doi:10.1121/1.3651093](https://doi.org/10.1121/1.3651093).
+- A. Myers & D. M. Campbell (2023). "Spectral enrichment in valve
+  trombones." *Proc. Forum Acusticum*.
+  [doi:10.61782/fa.2023.0736](https://doi.org/10.61782/fa.2023.0736). How
+  the spectral centroid rises in a crescendo: the model's trombone is
+  tested against it.
 - E. Fubini (1935). "Anomalie nella propagazione di onde acustiche di grande
   ampiezza." *Alta Frequenza* 4, 530–581; and D. T. Blackstock (1966).
   "Connection between the Fay and Fubini solutions for plane sound waves of
@@ -285,6 +315,14 @@ fortissimo). The horns and the lips are the same at every level.
 - N. H. Fletcher & A. Tarnopolsky (1999). "Blowing pressure, power, and
   spectrum in trumpet playing." *J. Acoust. Soc. Am.* 105(2), 874–881.
   [doi:10.1121/1.426276](https://doi.org/10.1121/1.426276).
+- J.-M. Chen, J. Smith & J. Wolfe (2012). "Do trumpet players tune
+  resonances of the vocal tract?" *J. Acoust. Soc. Am.* 131(1), 722–727.
+  [doi:10.1121/1.3651241](https://doi.org/10.1121/1.3651241). A trumpet's
+  measured impedance, which the model's is tested against.
+- R. Mattéoli, J. Gilbert, C. Vergez, J.-P. Dalmont, S. Maugeais, S. Terrien
+  & F. Ablitzer (2021). "Minimal blowing pressure allowing periodic
+  oscillations in a model of bass brass instruments."
+  [arXiv:2112.08751](https://arxiv.org/abs/2112.08751). A bass trombone's.
 - A. H. Benade (1976). *Fundamentals of Musical Acoustics.* Oxford
   University Press. The walls' losses, and the bell and mouthpiece pulling
   the partials into a harmonic series.

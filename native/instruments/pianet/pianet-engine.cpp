@@ -13,7 +13,7 @@ namespace forte::pianet {
 // Pickup → output units (a forte note peaks ≈ 0.3). The T's e = −N dΦ/dt is the flux step per
 // sample × the sample rate, so GAIN_EM is quoted per sample at EM_RATE (the 2× rate of a 48 kHz
 // page) and rescaled for other rates.
-constexpr double GAIN_EM = 84, GAIN_ES = 6.5, EM_RATE = 96000;
+constexpr double GAIN_EM = 90, GAIN_ES = 11.7, EM_RATE = 96000;
 constexpr int MAX_VOICES = 40;
 constexpr double FADE = 1.0 / 480; // per-sample fade for retired voices (5 ms at 96 kHz)
 constexpr double GLIDE = 0.015;    // s: the pickup follows its knobs through two such lags (critically damped)

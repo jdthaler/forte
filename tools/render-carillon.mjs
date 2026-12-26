@@ -10,7 +10,7 @@ import { loadEngine } from './engine.mjs';
 import { renderEngine, withRoom, saveExample } from './audio-util.mjs';
 
 const CarillonEngine = await loadEngine(INSTRUMENT);
-const { bellOf, struckPartials, strikeNote } = await wasmModel();
+const { bellOf, bellModes, struckPartials, strikeNote } = await wasmModel();
 
 const FS = 48000, SLUG = 'carillon', TAU = 2 * Math.PI;
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
@@ -46,12 +46,16 @@ const chord = (t, keys, v = 0.7) => keys.map((k) => [t, 'on', N[k] ?? k, v]);
 const arp = (t, keys, dt, v = 0.7) => keys.map((k, i) => [t + i * dt, 'on', N[k] ?? k, v]);
 const tune2 = (t) => arp(t, ['C5', 'E5', 'G5', 'C6'], 0.32).concat(chord(t + 1.6, ['C4', 'E4', 'G4', 'C5']));
 
-// 3. a G4 bell; then only its nominal, superquint and octave nominal (none of them at the strike
-//    note, yet it is still heard); then a sine at the strike note the estimator finds.
+// 3. a G4 bell; then only its nominal, superquint and octave nominal, equally loud, as a worn clapper
+//    plays them (none of them at the strike note, yet it is still heard); then a sine at the strike note
+//    the estimator finds.
 function strikeDemo() {
   const key = N.G4, b = bellOf(key, 'minor'), sn = strikeNote(struckPartials(b, P())).f;
   const bell = play(P(), 3.2, [[0.1, 'on', key, 0.8]]);
-  const noLow = play(P({ only: ['nominal', 'superquint', 'octnom'] }), 3.2, [[0.1, 'on', key, 0.8]]);
+  // the group alone: three of the model's partials, each decaying at its own rate, all as loud as the bell's nominal
+  const group = ['nominal', 'superquint', 'octnom'].map((n) => bellModes(b, P()).find((m) => m.name === n));
+  const at = (x, f, sig) => { let re = 0, im = 0, w = 0; for (let i = Math.round(0.3 * FS); i < 0.6 * FS; i++) { const g = Math.exp(-sig * (i / FS - 0.1)), h = Math.sin((Math.PI * (i / FS - 0.3)) / 0.3) ** 2; re += h * g * x[i] * Math.cos((TAU * f * i) / FS); im += h * g * x[i] * Math.sin((TAU * f * i) / FS); w += 0.5 * h * g * g; } return Math.hypot(re, im) / w; };
+  const noLow = bell.map((x) => { const k = at(x, group[0].f, group[0].sigma); return x.map((_, i) => { const t = i / FS - 0.1; return t < 0 ? 0 : group.reduce((y, m) => y + k * Math.exp(-m.sigma * t) * Math.sin(TAU * m.f * t), 0); }); });
   const n = Math.round(2 * FS), sine = [new Float64Array(n), new Float64Array(n)];
   let pk = 0;
   for (const v of bell[0]) pk = Math.max(pk, Math.abs(v));

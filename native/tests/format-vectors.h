@@ -65,7 +65,7 @@ inline const Case kC24[] = {{1, "1"}, {2, "2"}, {3, "3"}};
 inline const forte::FormatSegment kF25[] = {{kNoLimit, "", " ¢", 1, 0, 1, false, false, false, false}};
 inline const Case kC25[] = {{0, "0.0 ¢"}, {1.3, "1.3 ¢"}, {2.7, "2.7 ¢"}, {4, "4.0 ¢"}, {5.300000000000001, "5.3 ¢"}, {6.7, "6.7 ¢"}, {8, "8.0 ¢"}, {0.8, "0.8 ¢"}};
 inline const forte::FormatSegment kF26[] = {{kNoLimit, "", " ¢", 1, 0, 1, false, false, false, false}};
-inline const Case kC26[] = {{-5, "-5.0 ¢"}, {-3.3000000000000003, "-3.3 ¢"}, {-1.7000000000000002, "-1.7 ¢"}, {0, "0.0 ¢"}, {1.7000000000000002, "1.7 ¢"}, {3.3000000000000003, "3.3 ¢"}, {5, "5.0 ¢"}, {0.3, "0.3 ¢"}};
+inline const Case kC26[] = {{-5, "-5.0 ¢"}, {-3.3000000000000003, "-3.3 ¢"}, {-1.7000000000000002, "-1.7 ¢"}, {0, "0.0 ¢"}, {1.7000000000000002, "1.7 ¢"}, {3.3000000000000003, "3.3 ¢"}, {5, "5.0 ¢"}, {1, "1.0 ¢"}};
 inline const forte::FormatSegment kF27[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "×", "", 1, 0, 2, false, false, false, false}};
 inline const Case kC27[] = {{0, "off"}, {0.65, "×0.65"}, {1.35, "×1.35"}, {2, "×2.00"}, {2.6500000000000004, "×2.65"}, {3.35, "×3.35"}, {4, "×4.00"}, {1, "×1.00"}};
 inline const forte::FormatSegment kF28[] = {{kNoLimit, "", " L", 1, 0, 3, false, false, false, false}};
@@ -89,7 +89,7 @@ inline const Case kC36[] = {{0.25, "0.00"}, {0.42, "0.16"}, {0.72, "0.33"}, {1.2
 inline const forte::FormatSegment kF37[] = {{9.999999999999998, "×", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "×", "", 1, 0, 1, false, false, false, false}};
 inline const Case kC37[] = {{0.1, "×0.10"}, {0.2154434690031884, "×0.22"}, {0.46415888336127786, "×0.46"}, {1, "×1.00"}, {2.154434690031884, "×2.15"}, {4.641588833612779, "×4.64"}, {10, "×10.0"}};
 inline const forte::FormatSegment kF38[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
-inline const Case kC38[] = {{0, "0.00"}, {0.17, "0.17"}, {0.33, "0.33"}, {0.5, "0.50"}, {0.67, "0.67"}, {0.8300000000000001, "0.83"}, {1, "1.00"}, {0.3, "0.30"}};
+inline const Case kC38[] = {{0, "0.00"}, {0.17, "0.17"}, {0.33, "0.33"}, {0.5, "0.50"}, {0.67, "0.67"}, {0.8300000000000001, "0.83"}, {1, "1.00"}, {0.05, "0.05"}};
 inline const forte::FormatSegment kF39[] = {{9.999999999999998, "×", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "×", "", 1, 0, 1, false, false, false, false}};
 inline const Case kC39[] = {{0.1, "×0.10"}, {0.2154434690031884, "×0.22"}, {0.46415888336127786, "×0.46"}, {1, "×1.00"}, {2.154434690031884, "×2.15"}, {4.641588833612779, "×4.64"}, {10, "×10.0"}};
 inline const forte::FormatSegment kF40[] = {{9.999999999999998, "×", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "×", "", 1, 0, 1, false, false, false, false}};
@@ -213,7 +213,7 @@ inline const Case kC98[] = {{0.5, "× 0.50"}, {0.6299605249474366, "× 0.63"}, {
 inline const forte::FormatSegment kF99[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
 inline const Case kC99[] = {{0.4, "× 0.40"}, {0.5428835233189814, "× 0.54"}, {0.7368062997280773, "× 0.74"}, {1, "× 1.00"}, {1.3572088082974532, "× 1.36"}, {1.8420157493201934, "× 1.84"}, {2.5, "× 2.50"}};
 inline const forte::FormatSegment kF100[] = {{kNoLimit, "", " jet widths", 1, 0, 2, false, false, false, false}};
-inline const Case kC100[] = {{0, "0.00 jet widths"}, {0.25, "0.25 jet widths"}, {0.5, "0.50 jet widths"}, {0.75, "0.75 jet widths"}, {1, "1.00 jet widths"}, {1.25, "1.25 jet widths"}, {1.5, "1.50 jet widths"}, {0.4, "0.40 jet widths"}};
+inline const Case kC100[] = {{0, "0.00 jet widths"}, {0.25, "0.25 jet widths"}, {0.5, "0.50 jet widths"}, {0.75, "0.75 jet widths"}, {1, "1.00 jet widths"}, {1.25, "1.25 jet widths"}, {1.5, "1.50 jet widths"}, {0.8, "0.80 jet widths"}};
 inline const forte::FormatSegment kF101[] = {{0.9999999999999999, "× ", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "× ", "", 1, 0, 1, false, false, false, false}};
 inline const Case kC101[] = {{0, "× 0.00"}, {0.65, "× 0.65"}, {1.35, "× 1.4"}, {2, "× 2.0"}, {2.6500000000000004, "× 2.7"}, {3.35, "× 3.4"}, {4, "× 4.0"}, {1, "× 1.0"}};
 inline const forte::FormatSegment kF102[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
@@ -248,16 +248,16 @@ inline const forte::FormatSegment kF116[] = {{kNoLimit, "", " Pa", 1, 0, 0, fals
 inline const Case kC116[] = {{100, "100 Pa"}, {170.99759466766972, "171 Pa"}, {292.4017738212866, "292 Pa"}, {500, "500 Pa"}, {854.9879733383484, "855 Pa"}, {1462.0088691064332, "1462 Pa"}, {2500, "2500 Pa"}, {800, "800 Pa"}};
 inline const forte::FormatSegment kF117[] = {{0, "steady (a blower)", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " strokes/s per foot", 1, 0, 2, false, false, false, false}};
 inline const Case kC117[] = {{0, "steady (a blower)"}, {0.5, "0.50 strokes/s per foot"}, {1, "1.00 strokes/s per foot"}, {1.5, "1.50 strokes/s per foot"}, {2, "2.00 strokes/s per foot"}, {2.5, "2.50 strokes/s per foot"}, {3, "3.00 strokes/s per foot"}};
-inline const forte::FormatSegment kF118[] = {{0.09999999999999999, "", " %", 100, 0, 1, false, false, false, false}, {kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
-inline const Case kC118[] = {{0.01, "1.0 %"}, {0.02154434690031884, "2.2 %"}, {0.04641588833612779, "4.6 %"}, {0.1, "10 %"}, {0.21544346900318836, "22 %"}, {0.4641588833612779, "46 %"}, {1, "100 %"}};
+inline const forte::FormatSegment kF118[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
+inline const Case kC118[] = {{0.5, "50 %"}, {0.5612310241546865, "56 %"}, {0.6299605249474366, "63 %"}, {0.7071067811865476, "71 %"}, {0.7937005259840997, "79 %"}, {0.8908987181403394, "89 %"}, {1, "100 %"}};
 inline const forte::FormatSegment kF119[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
 inline const Case kC119[] = {{0.05, "0.05"}, {0.21, "0.21"}, {0.37, "0.37"}, {0.53, "0.53"}, {0.68, "0.68"}, {0.84, "0.84"}, {1, "1.00"}, {0.7, "0.70"}};
 inline const forte::FormatSegment kF120[] = {{kNoLimit, "", " mm at C4", 1, 0, 2, false, false, false, false}};
 inline const Case kC120[] = {{0.30000000000000004, "0.30 mm at C4"}, {0.65, "0.65 mm at C4"}, {1.05, "1.05 mm at C4"}, {1.4000000000000001, "1.40 mm at C4"}, {1.75, "1.75 mm at C4"}, {2.15, "2.15 mm at C4"}, {2.5, "2.50 mm at C4"}, {0.9, "0.90 mm at C4"}};
 inline const forte::FormatSegment kF121[] = {{kNoLimit, "", " µm at C4", 1, 0, 0, false, false, false, false}};
 inline const Case kC121[] = {{10, "10 µm at C4"}, {42, "42 µm at C4"}, {73, "73 µm at C4"}, {105, "105 µm at C4"}, {137, "137 µm at C4"}, {168, "168 µm at C4"}, {200, "200 µm at C4"}, {40, "40 µm at C4"}};
-inline const forte::FormatSegment kF122[] = {{kNoLimit, "", "", 1, 0, 0, false, false, false, false}};
-inline const Case kC122[] = {{50, "50"}, {79.37005259840997, "79"}, {125.99210498948732, "126"}, {200, "200"}, {317.4802103936399, "317"}, {503.9684199579494, "504"}, {800, "800"}, {500, "500"}};
+inline const forte::FormatSegment kF122[] = {{kNoLimit, "", " at C4", 1, 0, 0, false, false, false, false}};
+inline const Case kC122[] = {{50, "50 at C4"}, {79.37005259840997, "79 at C4"}, {125.99210498948732, "126 at C4"}, {200, "200 at C4"}, {317.4802103936399, "317 at C4"}, {503.9684199579494, "504 at C4"}, {800, "800 at C4"}, {170, "170 at C4"}};
 inline const forte::FormatSegment kF123[] = {{0.9999999999999999, "× ", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "× ", "", 1, 0, 1, false, false, false, false}};
 inline const Case kC123[] = {{0.2, "× 0.20"}, {0.31408356049500397, "× 0.31"}, {0.493242414866094, "× 0.49"}, {0.7745966692414834, "× 0.77"}, {1.21644039911468, "× 1.2"}, {1.910319658419512, "× 1.9"}, {3, "× 3.0"}, {1, "× 1.0"}};
 inline const forte::FormatSegment kF124[] = {{0.9999999999999999, "× ", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "× ", "", 1, 0, 1, false, false, false, false}};
@@ -352,18 +352,18 @@ inline const forte::FormatSegment kF168[] = {{0, "tuned (Simpson)", "", 1, 0, -1
 inline const Case kC168[] = {{0, "tuned (Simpson)"}, {0.17, "17 % of a typical casting error"}, {0.33, "33 % of a typical casting error"}, {0.5, "50 % of a typical casting error"}, {0.67, "67 % of a typical casting error"}, {0.8300000000000001, "83 % of a typical casting error"}, {1, "100 % of a typical casting error"}};
 inline const forte::FormatSegment kF169[] = {{kNoLimit, "", " % of the wall’s mass", 1, 0, 2, false, false, false, false}};
 inline const Case kC169[] = {{0, "0.00 % of the wall’s mass"}, {0.5, "0.50 % of the wall’s mass"}, {1, "1.00 % of the wall’s mass"}, {1.5, "1.50 % of the wall’s mass"}, {2, "2.00 % of the wall’s mass"}, {2.5, "2.50 % of the wall’s mass"}, {3, "3.00 % of the wall’s mass"}, {0.2, "0.20 % of the wall’s mass"}};
-inline const forte::FormatSegment kF170[] = {{0.00009447443335708823, "", "×10⁻⁵", 100208.70532996638, -0.017160653496000277, 1, false, false, false, false}, {0.00009449999999999999, "", "×10⁻⁵", 0, 9.4, 1, false, false, false, false}, {0.00009999999999999988, "", "×10⁻⁵", 100208.70532996638, -0.017160653496000277, 1, false, false, false, false}, {0.0005348098784279058, "", "×10⁻⁴", 10004.160867788534, -0.0003240574751998793, 1, false, false, false, false}, {0.0005349999999999999, "", "×10⁻⁴", 0, 5.3, 1, false, false, false, false}, {0.0005448057192906793, "", "×10⁻⁴", 10004.160867788534, -0.0003240574751998793, 1, false, false, false, false}, {0.0005449999999999999, "", "×10⁻⁴", 0, 5.4, 1, false, false, false, false}, {0.0009046559903505245, "", "×10⁻⁴", 10004.160867788534, -0.0003240574751998793, 1, false, false, false, false}, {0.0009049999999999999, "", "×10⁻⁴", 0, 9, 1, false, false, false, false}, {0.0009999999999999994, "", "×10⁻⁴", 10004.160867788534, -0.0003240574751998793, 1, false, false, false, false}, {kNoLimit, "", "×10⁻³", 1000, 0, 1, false, false, false, false}};
-inline const Case kC170[] = {{0.00005, "5.0×10⁻⁵"}, {0.00009246555971486619, "9.2×10⁻⁵"}, {0.0001709975946676697, "1.7×10⁻⁴"}, {0.000316227766016838, "3.2×10⁻⁴"}, {0.0005848035476425732, "5.9×10⁻⁴"}, {0.001081483747120199, "1.1×10⁻³"}, {0.002, "2.0×10⁻³"}, {0.00025, "2.5×10⁻⁴"}};
+inline const forte::FormatSegment kF170[] = {{0.00009447443335708823, "", "×10⁻⁵", 100208.70532996638, -0.017160653496000277, 1, false, false, false, false}, {0.00009449999999999999, "", "×10⁻⁵", 0, 9.4, 1, false, false, false, false}, {0.00009999999999999988, "", "×10⁻⁵", 100208.70532996638, -0.017160653496000277, 1, false, false, false, false}, {0.0005348096976857729, "", "×10⁻⁴", 10004.156138163633, -0.000319719852561775, 1, false, false, false, false}, {0.0005349999999999999, "", "×10⁻⁴", 0, 5.3, 1, false, false, false, false}, {0.00054480554327424, "", "×10⁻⁴", 10004.156138163633, -0.000319719852561775, 1, false, false, false, false}, {0.0005449999999999999, "", "×10⁻⁴", 0, 5.4, 1, false, false, false, false}, {0.0009046559844590593, "", "×10⁻⁴", 10004.156138163633, -0.000319719852561775, 1, false, false, false, false}, {0.0009049999999999999, "", "×10⁻⁴", 0, 9, 1, false, false, false, false}, {0.0009999999999999994, "", "×10⁻⁴", 10004.156138163633, -0.000319719852561775, 1, false, false, false, false}, {kNoLimit, "", "×10⁻³", 1000, 0, 1, false, false, false, false}};
+inline const Case kC170[] = {{0.00005, "5.0×10⁻⁵"}, {0.00009246555971486619, "9.2×10⁻⁵"}, {0.0001709975946676697, "1.7×10⁻⁴"}, {0.000316227766016838, "3.2×10⁻⁴"}, {0.0005848035476425732, "5.9×10⁻⁴"}, {0.001081483747120199, "1.1×10⁻³"}, {0.002, "2.0×10⁻³"}, {0.0001, "1.0×10⁻⁴"}};
 inline const forte::FormatSegment kF171[] = {{3.9999999999999996, "", " GPa (soft insert)", 1, 0, 1, false, false, false, false}, {9.999999999999998, "", " GPa (hardwood or nylon insert)", 1, 0, 1, false, false, false, false}, {14.999999999999998, "", " GPa (hardwood or nylon insert)", 1, 0, 0, false, false, false, false}, {69.99999999999999, "", " GPa (hard insert)", 1, 0, 0, false, false, false, false}, {149.99999999999997, "", " GPa (bronze or brass)", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " GPa (iron)", 1, 0, 0, false, false, false, false}};
 inline const Case kC171[] = {{1, "1.0 GPa (soft insert)"}, {2.438015986978578, "2.4 GPa (soft insert)"}, {5.943921952763129, "5.9 GPa (hardwood or nylon insert)"}, {14.491376746189438, "14 GPa (hardwood or nylon insert)"}, {35.33020818053945, "35 GPa (hard insert)"}, {86.13561236743655, "86 GPa (bronze or brass)"}, {210, "210 GPa (iron)"}, {200, "200 GPa (iron)"}};
 inline const forte::FormatSegment kF172[] = {{kNoLimit, "", " % of the bell’s", 1, 0, 1, false, false, false, false}};
-inline const Case kC172[] = {{0.5, "0.5 % of the bell’s"}, {1.8, "1.8 % of the bell’s"}, {3, "3.0 % of the bell’s"}, {4.3, "4.3 % of the bell’s"}, {5.5, "5.5 % of the bell’s"}, {6.800000000000001, "6.8 % of the bell’s"}, {8, "8.0 % of the bell’s"}, {2.5, "2.5 % of the bell’s"}};
+inline const Case kC172[] = {{0.5, "0.5 % of the bell’s"}, {2.4000000000000004, "2.4 % of the bell’s"}, {4.3, "4.3 % of the bell’s"}, {6.300000000000001, "6.3 % of the bell’s"}, {8.200000000000001, "8.2 % of the bell’s"}, {10.100000000000001, "10.1 % of the bell’s"}, {12, "12.0 % of the bell’s"}, {6, "6.0 % of the bell’s"}};
 inline const forte::FormatSegment kF173[] = {{kNoLimit, "", " % of the height above the lip", 100, 0, 1, false, false, false, false}};
 inline const Case kC173[] = {{0.04, "4.0 % of the height above the lip"}, {0.11, "11.0 % of the height above the lip"}, {0.17500000000000002, "17.5 % of the height above the lip"}, {0.245, "24.5 % of the height above the lip"}, {0.315, "31.5 % of the height above the lip"}, {0.38, "38.0 % of the height above the lip"}, {0.45, "45.0 % of the height above the lip"}, {0.115, "11.5 % of the height above the lip"}};
 inline const forte::FormatSegment kF174[] = {{kNoLimit, "", "° from the heavy side", 1, 0, 1, false, false, false, false}};
 inline const Case kC174[] = {{0, "0.0° from the heavy side"}, {15, "15.0° from the heavy side"}, {30, "30.0° from the heavy side"}, {45, "45.0° from the heavy side"}, {60, "60.0° from the heavy side"}, {75, "75.0° from the heavy side"}, {90, "90.0° from the heavy side"}, {20, "20.0° from the heavy side"}};
 inline const forte::FormatSegment kF175[] = {{kNoLimit, "", " m/s", 1, 0, 2, false, false, false, false}};
-inline const Case kC175[] = {{0.30000000000000004, "0.30 m/s"}, {0.9, "0.90 m/s"}, {1.55, "1.55 m/s"}, {2.15, "2.15 m/s"}, {2.75, "2.75 m/s"}, {3.4000000000000004, "3.40 m/s"}, {4, "4.00 m/s"}, {2, "2.00 m/s"}};
+inline const Case kC175[] = {{0.2, "0.20 m/s"}, {0.8500000000000001, "0.85 m/s"}, {1.4500000000000002, "1.45 m/s"}, {2.1, "2.10 m/s"}, {2.75, "2.75 m/s"}, {3.35, "3.35 m/s"}, {4, "4.00 m/s"}, {1, "1.00 m/s"}};
 inline const forte::FormatSegment kF176[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
 inline const Case kC176[] = {{0.05, "0.05"}, {0.21, "0.21"}, {0.37, "0.37"}, {0.53, "0.53"}, {0.68, "0.68"}, {0.84, "0.84"}, {1, "1.00"}, {0.7, "0.70"}};
 inline const forte::FormatSegment kF177[] = {{kNoLimit, "", " m", 1, 0, 0, false, false, false, false}};
@@ -396,20 +396,20 @@ inline const forte::FormatSegment kF190[] = {{kNoLimit, "", " ¢", 1, 0, 2, fals
 inline const Case kC190[] = {{-100, "−100.00 ¢"}, {-66.67, "−66.67 ¢"}, {-33.33, "−33.33 ¢"}, {0, "+0.00 ¢"}, {33.33, "+33.33 ¢"}, {66.67, "+66.67 ¢"}, {100, "+100.00 ¢"}};
 inline const forte::FormatSegment kF191[] = {{kNoLimit, "", " ¢", 1, 0, 2, false, false, true, true}};
 inline const Case kC191[] = {{-100, "−100.00 ¢"}, {-66.67, "−66.67 ¢"}, {-33.33, "−33.33 ¢"}, {0, "+0.00 ¢"}, {33.33, "+33.33 ¢"}, {66.67, "+66.67 ¢"}, {100, "+100.00 ¢"}};
-inline const forte::FormatSegment kF192[] = {{kNoLimit, "", " mm at C4", 1, 0, 2, false, false, false, false}};
-inline const Case kC192[] = {{1, "1.00 mm at C4"}, {1.6500000000000001, "1.65 mm at C4"}, {2.35, "2.35 mm at C4"}, {3, "3.00 mm at C4"}, {3.6500000000000004, "3.65 mm at C4"}, {4.3500000000000005, "4.35 mm at C4"}, {5, "5.00 mm at C4"}, {2.5, "2.50 mm at C4"}};
+inline const forte::FormatSegment kF192[] = {{kNoLimit, "", " mm at C4", 0.8, 0, 2, false, false, false, false}};
+inline const Case kC192[] = {{1, "0.80 mm at C4"}, {1.6500000000000001, "1.32 mm at C4"}, {2.35, "1.88 mm at C4"}, {3, "2.40 mm at C4"}, {3.6500000000000004, "2.92 mm at C4"}, {4.3500000000000005, "3.48 mm at C4"}, {5, "4.00 mm at C4"}, {2.5, "2.00 mm at C4"}};
 inline const forte::FormatSegment kF193[] = {{0.000009999999999999989, "", "×10⁻⁶", 1000000, 0, 1, false, false, false, false}, {0.000019476787321135656, "", "×10⁻⁵", 99951.29284325833, 0.00326992681930906, 1, false, false, false, false}, {0.000019499999999999996, "", "×10⁻⁵", 0, 1.9, 1, false, false, false, false}, {0.00009999999999999988, "", "×10⁻⁵", 99951.29284325833, 0.00326992681930906, 1, false, false, false, false}, {0.00011499999999999999, "", "×10⁻⁴", 10022.251653287381, -0.007397326655270837, 1, false, false, false, false}, {0.00011748975549395289, "", "×10⁻⁴", 0, 1.2, 1, false, false, false, false}, {0.00021499999999999997, "", "×10⁻⁴", 10022.251653287381, -0.007397326655270837, 1, false, false, false, false}, {0.0002187761623949553, "", "×10⁻⁴", 0, 2.2, 1, false, false, false, false}, {0.0009999999999999994, "", "×10⁻⁴", 10022.251653287381, -0.007397326655270837, 1, false, false, false, false}, {kNoLimit, "", "×10⁻³", 1000, 0, 1, false, false, false, false}};
 inline const Case kC193[] = {{0.000001, "1.0×10⁻⁶"}, {0.0000031622776601683788, "3.2×10⁻⁶"}, {0.000009999999999999997, "1.0×10⁻⁵"}, {0.000031622776601683795, "3.2×10⁻⁵"}, {0.00009999999999999998, "1.0×10⁻⁴"}, {0.000316227766016838, "3.2×10⁻⁴"}, {0.001, "1.0×10⁻³"}, {0.00002, "2.0×10⁻⁵"}};
 inline const forte::FormatSegment kF194[] = {{kNoLimit, "", " mm", 1, 0, 1, false, false, false, false}};
-inline const Case kC194[] = {{2, "2.0 mm"}, {3.295097944884131, "3.3 mm"}, {5.428835233189813, "5.4 mm"}, {8.94427190999916, "8.9 mm"}, {14.736125994561545, "14.7 mm"}, {24.27848924011669, "24.3 mm"}, {40, "40.0 mm"}, {12, "12.0 mm"}};
+inline const Case kC194[] = {{2, "2.0 mm"}, {3.295097944884131, "3.3 mm"}, {5.428835233189813, "5.4 mm"}, {8.94427190999916, "8.9 mm"}, {14.736125994561545, "14.7 mm"}, {24.27848924011669, "24.3 mm"}, {40, "40.0 mm"}, {14, "14.0 mm"}};
 inline const forte::FormatSegment kF195[] = {{-0.5, "", " ¢", 1, 0, 0, false, false, true, false}, {0, "", " ¢", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " ¢", 1, 0, 0, false, false, true, false}};
 inline const Case kC195[] = {{-300, "-300 ¢"}, {-200, "-200 ¢"}, {-100, "-100 ¢"}, {0, "0 ¢"}, {100, "+100 ¢"}, {200, "+200 ¢"}, {300, "+300 ¢"}};
 inline const forte::FormatSegment kF196[] = {{59.99999999999999, "", " N at 1 mm (very soft felt)", 1, 0, 0, false, false, false, false}, {199.99999999999997, "", " N at 1 mm (soft felt)", 1, 0, 0, false, false, false, false}, {699.9999999999999, "", " N at 1 mm (medium felt)", 1, 0, 0, false, false, false, false}, {2499.9999999999995, "", " N at 1 mm (hard felt)", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " N at 1 mm (wood or brass)", 1, 0, 0, false, false, false, false}};
-inline const Case kC196[] = {{10, "10 N at 1 mm (very soft felt)"}, {31.62277660168379, "32 N at 1 mm (very soft felt)"}, {99.99999999999999, "100 N at 1 mm (soft felt)"}, {316.2277660168379, "316 N at 1 mm (medium felt)"}, {999.9999999999998, "1000 N at 1 mm (hard felt)"}, {3162.27766016838, "3162 N at 1 mm (wood or brass)"}, {10000, "10000 N at 1 mm (wood or brass)"}, {200, "200 N at 1 mm (medium felt)"}};
+inline const Case kC196[] = {{10, "10 N at 1 mm (very soft felt)"}, {31.62277660168379, "32 N at 1 mm (very soft felt)"}, {99.99999999999999, "100 N at 1 mm (soft felt)"}, {316.2277660168379, "316 N at 1 mm (medium felt)"}, {999.9999999999998, "1000 N at 1 mm (hard felt)"}, {3162.27766016838, "3162 N at 1 mm (wood or brass)"}, {10000, "10000 N at 1 mm (wood or brass)"}, {600, "600 N at 1 mm (medium felt)"}};
 inline const forte::FormatSegment kF197[] = {{kNoLimit, "", " g at C4", 1, 0, 1, false, false, false, false}};
-inline const Case kC197[] = {{1, "1.0 g at C4"}, {2.8000000000000003, "2.8 g at C4"}, {4.7, "4.7 g at C4"}, {6.5, "6.5 g at C4"}, {8.3, "8.3 g at C4"}, {10.200000000000001, "10.2 g at C4"}, {12, "12.0 g at C4"}, {4, "4.0 g at C4"}};
+inline const Case kC197[] = {{1, "1.0 g at C4"}, {4.2, "4.2 g at C4"}, {7.300000000000001, "7.3 g at C4"}, {10.5, "10.5 g at C4"}, {13.700000000000001, "13.7 g at C4"}, {16.8, "16.8 g at C4"}, {20, "20.0 g at C4"}, {7, "7.0 g at C4"}};
 inline const forte::FormatSegment kF198[] = {{0.49999999999999994, "", " % from the end", 100, 0, 1, false, false, false, false}, {kNoLimit, "the centre", "", 1, 0.5, -1, false, false, false, false}};
-inline const Case kC198[] = {{0.02, "2.0 % from the end"}, {0.1, "10.0 % from the end"}, {0.18, "18.0 % from the end"}, {0.26, "26.0 % from the end"}, {0.34, "34.0 % from the end"}, {0.42, "42.0 % from the end"}, {0.5, "the centre"}, {0.3, "30.0 % from the end"}};
+inline const Case kC198[] = {{0.02, "2.0 % from the end"}, {0.1, "10.0 % from the end"}, {0.18, "18.0 % from the end"}, {0.26, "26.0 % from the end"}, {0.34, "34.0 % from the end"}, {0.42, "42.0 % from the end"}, {0.5, "the centre"}, {0.46, "46.0 % from the end"}};
 inline const forte::FormatSegment kF199[] = {{kNoLimit, "", " % of the half-width", 100, 0, 0, false, false, false, false}};
 inline const Case kC199[] = {{0, "0 % of the half-width"}, {0.15, "15 % of the half-width"}, {0.3, "30 % of the half-width"}, {0.45, "45 % of the half-width"}, {0.6, "60 % of the half-width"}, {0.75, "75 % of the half-width"}, {0.9, "90 % of the half-width"}, {0.1, "10 % of the half-width"}};
 inline const forte::FormatSegment kF200[] = {{kNoLimit, "", " m/s", 1, 0, 1, false, false, false, false}};
@@ -493,23 +493,23 @@ inline const Case kC238[] = {{-100, "−100.00 ¢"}, {-66.67, "−66.67 ¢"}, {-
 inline const forte::FormatSegment kF239[] = {{kNoLimit, "", " ¢", 1, 0, 2, false, false, true, true}};
 inline const Case kC239[] = {{-100, "−100.00 ¢"}, {-66.67, "−66.67 ¢"}, {-33.33, "−33.33 ¢"}, {0, "+0.00 ¢"}, {33.33, "+33.33 ¢"}, {66.67, "+66.67 ¢"}, {100, "+100.00 ¢"}};
 inline const forte::FormatSegment kF240[] = {{kNoLimit, "± ", " ¢", 1, 0, 1, false, false, false, false}};
-inline const Case kC240[] = {{0, "± 0.0 ¢"}, {5, "± 5.0 ¢"}, {10, "± 10.0 ¢"}, {15, "± 15.0 ¢"}, {20, "± 20.0 ¢"}, {25, "± 25.0 ¢"}, {30, "± 30.0 ¢"}, {2, "± 2.0 ¢"}};
+inline const Case kC240[] = {{0, "± 0.0 ¢"}, {5, "± 5.0 ¢"}, {10, "± 10.0 ¢"}, {15, "± 15.0 ¢"}, {20, "± 20.0 ¢"}, {25, "± 25.0 ¢"}, {30, "± 30.0 ¢"}};
 inline const forte::FormatSegment kF241[] = {{kNoLimit, "", " : 1", 1, 0, 2, false, false, false, false}};
 inline const Case kC241[] = {{1, "1.00 : 1"}, {1.25, "1.25 : 1"}, {1.5, "1.50 : 1"}, {1.75, "1.75 : 1"}, {2, "2.00 : 1"}, {2.25, "2.25 : 1"}, {2.5, "2.50 : 1"}, {1.3, "1.30 : 1"}};
 inline const forte::FormatSegment kF242[] = {{kNoLimit, "", " × thickness", 1, 0, 1, false, false, false, false}};
 inline const Case kC242[] = {{0, "0.0 × thickness"}, {1.7000000000000002, "1.7 × thickness"}, {3.3000000000000003, "3.3 × thickness"}, {5, "5.0 × thickness"}, {6.7, "6.7 × thickness"}, {8.3, "8.3 × thickness"}, {10, "10.0 × thickness"}, {3, "3.0 × thickness"}};
 inline const forte::FormatSegment kF243[] = {{0.9999999999999999, "", " s", 1, 0, 2, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 1, false, false, false, false}};
-inline const Case kC243[] = {{0.2, "0.20 s"}, {0.3698622388594648, "0.37 s"}, {0.6839903786706788, "0.68 s"}, {1.264911064067352, "1.3 s"}, {2.3392141905702926, "2.3 s"}, {4.325934988480796, "4.3 s"}, {8, "8.0 s"}, {1.6, "1.6 s"}};
+inline const Case kC243[] = {{0.2, "0.20 s"}, {0.3698622388594648, "0.37 s"}, {0.6839903786706788, "0.68 s"}, {1.264911064067352, "1.3 s"}, {2.3392141905702926, "2.3 s"}, {4.325934988480796, "4.3 s"}, {8, "8.0 s"}, {1.3, "1.3 s"}};
 inline const forte::FormatSegment kF244[] = {{kNoLimit, "σ ∝ f^", "", 1, 0, 2, false, false, false, false}};
-inline const Case kC244[] = {{0, "σ ∝ f^0.00"}, {0.33, "σ ∝ f^0.33"}, {0.67, "σ ∝ f^0.67"}, {1, "σ ∝ f^1.00"}, {1.33, "σ ∝ f^1.33"}, {1.67, "σ ∝ f^1.67"}, {2, "σ ∝ f^2.00"}};
+inline const Case kC244[] = {{0, "σ ∝ f^0.00"}, {0.33, "σ ∝ f^0.33"}, {0.67, "σ ∝ f^0.67"}, {1, "σ ∝ f^1.00"}, {1.33, "σ ∝ f^1.33"}, {1.67, "σ ∝ f^1.67"}, {2, "σ ∝ f^2.00"}, {0.5, "σ ∝ f^0.50"}};
 inline const forte::FormatSegment kF245[] = {{kNoLimit, "", " %", 100, 0, 2, false, false, false, false}};
-inline const Case kC245[] = {{0, "0.00 %"}, {0.0017000000000000001, "0.17 %"}, {0.0033, "0.33 %"}, {0.005, "0.50 %"}, {0.0067, "0.67 %"}, {0.0083, "0.83 %"}, {0.01, "1.00 %"}, {0.0015, "0.15 %"}};
+inline const Case kC245[] = {{0, "0.00 %"}, {0.0033, "0.33 %"}, {0.0067, "0.67 %"}, {0.01, "1.00 %"}, {0.013300000000000001, "1.33 %"}, {0.0167, "1.67 %"}, {0.02, "2.00 %"}, {0.005, "0.50 %"}};
 inline const forte::FormatSegment kF246[] = {{kNoLimit, "", " × the band’s", 1, 0, 2, false, false, false, false}};
 inline const Case kC246[] = {{0.25, "0.25 × the band’s"}, {0.38, "0.38 × the band’s"}, {0.5700000000000001, "0.57 × the band’s"}, {0.87, "0.87 × the band’s"}, {1.31, "1.31 × the band’s"}, {1.98, "1.98 × the band’s"}, {3, "3.00 × the band’s"}, {1, "1.00 × the band’s"}};
 inline const forte::FormatSegment kF247[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " %", 100, 0, 2, false, false, false, false}};
 inline const Case kC247[] = {{0, "off"}, {0.0017000000000000001, "0.17 %"}, {0.0033, "0.33 %"}, {0.005, "0.50 %"}, {0.0067, "0.67 %"}, {0.0083, "0.83 %"}, {0.01, "1.00 %"}, {0.003, "0.30 %"}};
 inline const forte::FormatSegment kF248[] = {{0.9999999999999999, "", " ms", 1, 0, 2, false, false, false, false}, {kNoLimit, "", " ms", 1, 0, 1, false, false, false, false}};
-inline const Case kC248[] = {{0.2, "0.20 ms"}, {0.31408356049500397, "0.31 ms"}, {0.493242414866094, "0.49 ms"}, {0.7745966692414834, "0.77 ms"}, {1.21644039911468, "1.2 ms"}, {1.910319658419512, "1.9 ms"}, {3, "3.0 ms"}, {0.7, "0.70 ms"}};
+inline const Case kC248[] = {{0.2, "0.20 ms"}, {0.31408356049500397, "0.31 ms"}, {0.493242414866094, "0.49 ms"}, {0.7745966692414834, "0.77 ms"}, {1.21644039911468, "1.2 ms"}, {1.910319658419512, "1.9 ms"}, {3, "3.0 ms"}, {1.2, "1.2 ms"}};
 inline const forte::FormatSegment kF249[] = {{kNoLimit, "", " % of the half-length", 100, 0, 0, false, false, false, false}};
 inline const Case kC249[] = {{0, "0 % of the half-length"}, {0.16, "16 % of the half-length"}, {0.32, "32 % of the half-length"}, {0.48, "48 % of the half-length"}, {0.63, "63 % of the half-length"}, {0.79, "79 % of the half-length"}, {0.95, "95 % of the half-length"}, {0.35, "35 % of the half-length"}};
 inline const forte::FormatSegment kF250[] = {{kNoLimit, "", " % of the half-width", 100, 0, 0, false, false, false, false}};
@@ -643,9 +643,9 @@ inline const Case kC313[] = {{-100, "−100.00 ¢"}, {-66.67, "−66.67 ¢"}, {-
 inline const forte::FormatSegment kF314[] = {{kNoLimit, "", " ¢", 1, 0, 2, false, false, true, true}};
 inline const Case kC314[] = {{-100, "−100.00 ¢"}, {-66.67, "−66.67 ¢"}, {-33.33, "−33.33 ¢"}, {0, "+0.00 ¢"}, {33.33, "+33.33 ¢"}, {66.67, "+66.67 ¢"}, {100, "+100.00 ¢"}};
 inline const forte::FormatSegment kF315[] = {{kNoLimit, "", " N", 1, 0, 2, false, false, false, false}};
-inline const Case kC315[] = {{0.2, "0.20 N"}, {0.31408356049500397, "0.31 N"}, {0.493242414866094, "0.49 N"}, {0.7745966692414834, "0.77 N"}, {1.21644039911468, "1.22 N"}, {1.910319658419512, "1.91 N"}, {3, "3.00 N"}, {0.8, "0.80 N"}};
-inline const forte::FormatSegment kF316[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "± ", " %", 59.97599759975998, 0.012121212121210192, 0, false, false, false, false}};
-inline const Case kC316[] = {{0, "off"}, {0.17, "± 10 %"}, {0.33, "± 20 %"}, {0.5, "± 30 %"}, {0.67, "± 40 %"}, {0.8300000000000001, "± 50 %"}, {1, "± 60 %"}};
+inline const Case kC315[] = {{0.5, "0.50 N"}, {0.7565428747114508, "0.76 N"}, {1.1447142425533319, "1.14 N"}, {1.7320508075688772, "1.73 N"}, {2.6207413942088964, "2.62 N"}, {3.9654064565001885, "3.97 N"}, {6, "6.00 N"}, {2, "2.00 N"}};
+inline const forte::FormatSegment kF316[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "± ", " %", 89.94899489948988, 0.07575757575761599, 0, false, false, false, false}};
+inline const Case kC316[] = {{0, "off"}, {0.17, "± 15 %"}, {0.33, "± 30 %"}, {0.5, "± 45 %"}, {0.67, "± 60 %"}, {0.8300000000000001, "± 75 %"}, {1, "± 90 %"}};
 inline const forte::FormatSegment kF317[] = {{kNoLimit, "", " Hz", 1, 0, 1, false, false, false, false}};
 inline const Case kC317[] = {{2, "2.0 Hz"}, {3.2, "3.2 Hz"}, {4.3, "4.3 Hz"}, {5.5, "5.5 Hz"}, {6.7, "6.7 Hz"}, {7.800000000000001, "7.8 Hz"}, {9, "9.0 Hz"}, {5, "5.0 Hz"}};
 inline const forte::FormatSegment kF318[] = {{kNoLimit, "", " g", 1, 0, 0, false, false, false, false}};
@@ -697,7 +697,7 @@ inline const Case kC340[] = {{0.3, "× 0.30"}, {0.58, "× 0.58"}, {0.87, "× 0.8
 inline const forte::FormatSegment kF341[] = {{-0.5, "", " ¢ from the usual", 1, 0, 0, false, false, true, false}, {0, "", " ¢ from the usual", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " ¢ from the usual", 1, 0, 0, false, false, true, false}};
 inline const Case kC341[] = {{-300, "-300 ¢ from the usual"}, {-200, "-200 ¢ from the usual"}, {-100, "-100 ¢ from the usual"}, {0, "0 ¢ from the usual"}, {100, "+100 ¢ from the usual"}, {200, "+200 ¢ from the usual"}, {300, "+300 ¢ from the usual"}};
 inline const forte::FormatSegment kF342[] = {{kNoLimit, "Q ", "", 1, 0, 1, false, false, false, false}};
-inline const Case kC342[] = {{3, "Q 3.0"}, {4.1000000000000005, "Q 4.1"}, {5.6000000000000005, "Q 5.6"}, {7.7, "Q 7.7"}, {10.600000000000001, "Q 10.6"}, {14.600000000000001, "Q 14.6"}, {20, "Q 20.0"}, {10, "Q 10.0"}};
+inline const Case kC342[] = {{5, "Q 5.0"}, {6.300000000000001, "Q 6.3"}, {7.9, "Q 7.9"}, {10, "Q 10.0"}, {12.600000000000001, "Q 12.6"}, {15.9, "Q 15.9"}, {20, "Q 20.0"}};
 inline const forte::FormatSegment kF343[] = {{kNoLimit, "", " ms", 1, 0, 0, false, false, false, false}};
 inline const Case kC343[] = {{2, "2 ms"}, {3.6986223885946474, "4 ms"}, {6.839903786706787, "7 ms"}, {12.649110640673518, "13 ms"}, {23.392141905702925, "23 ms"}, {43.25934988480796, "43 ms"}, {80, "80 ms"}, {12, "12 ms"}};
 inline const forte::FormatSegment kF344[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
@@ -891,7 +891,7 @@ inline const Case kC437[] = {{0.25, "× 0.25"}, {0.39685026299204984, "× 0.40"}
 inline const forte::FormatSegment kF438[] = {{0.9999999999999999, "× ", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "× ", "", 1, 0, 1, false, false, false, false}};
 inline const Case kC438[] = {{0.25, "× 0.25"}, {0.39685026299204984, "× 0.40"}, {0.6299605249474366, "× 0.63"}, {1, "× 1.0"}, {1.5874010519681994, "× 1.6"}, {2.519842099789747, "× 2.5"}, {4, "× 4.0"}};
 inline const forte::FormatSegment kF439[] = {{kNoLimit, "", " g", 1, 0, 1, false, false, false, false}};
-inline const Case kC439[] = {{1, "1.0 g"}, {1.6475489724420656, "1.6 g"}, {2.7144176165949063, "2.7 g"}, {4.47213595499958, "4.5 g"}, {7.368062997280773, "7.4 g"}, {12.139244620058346, "12.1 g"}, {20, "20.0 g"}, {3, "3.0 g"}};
+inline const Case kC439[] = {{1, "1.0 g"}, {1.8493111942973237, "1.8 g"}, {3.4199518933533937, "3.4 g"}, {6.324555320336759, "6.3 g"}, {11.696070952851462, "11.7 g"}, {21.62967494240398, "21.6 g"}, {40, "40.0 g"}, {6, "6.0 g"}};
 inline const forte::FormatSegment kF440[] = {{kNoLimit, "", " Hz", 1, 0, 0, false, false, false, false}};
 inline const Case kC440[] = {{20, "20 Hz"}, {43.08869380063768, "43 Hz"}, {92.83177667225557, "93 Hz"}, {200, "200 Hz"}, {430.8869380063767, "431 Hz"}, {928.3177667225559, "928 Hz"}, {2000, "2000 Hz"}, {800, "800 Hz"}};
 inline const forte::FormatSegment kF441[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
@@ -984,10 +984,10 @@ inline const forte::FormatSegment kF484[] = {{0.49999999999999994, "none: an ope
 inline const Case kC484[] = {{0, "none: an open tube"}, {67, "67 g"}, {133, "133 g"}, {200, "200 g"}, {267, "267 g"}, {333, "333 g"}, {400, "400 g"}, {120, "120 g"}};
 inline const forte::FormatSegment kF485[] = {{0.00005943215125325929, "", "×10⁻⁵", 100143.39586817328, -0.001737450252295994, 1, false, false, false, false}, {0.00005949999999999999, "", "×10⁻⁵", 0, 5.9, 1, false, false, false, false}, {0.00009238489837543649, "", "×10⁻⁵", 100143.39586817328, -0.001737450252295994, 1, false, false, false, false}, {0.00009249999999999997, "", "×10⁻⁵", 0, 9.2, 1, false, false, false, false}, {0.00009999999999999988, "", "×10⁻⁵", 100143.39586817328, -0.001737450252295994, 1, false, false, false, false}, {0.00010499999999999998, "", "×10⁻⁴", 10005.089645292499, -0.0031572934849899317, 1, false, false, false, false}, {0.00010666091885894322, "", "×10⁻⁴", 0, 1.1, 1, false, false, false, false}, {0.0009999999999999994, "", "×10⁻⁴", 10005.089645292499, -0.0031572934849899317, 1, false, false, false, false}, {kNoLimit, "", "×10⁻³", 1000, 0, 1, false, false, false, false}};
 inline const Case kC485[] = {{0.00001, "1.0×10⁻⁵"}, {0.000025873402367724457, "2.6×10⁻⁵"}, {0.00006694329500821695, "6.7×10⁻⁵"}, {0.00017320508075688776, "1.7×10⁻⁴"}, {0.00044814047465571634, "4.5×10⁻⁴"}, {0.001159491881803038, "1.2×10⁻³"}, {0.003, "3.0×10⁻³"}, {0.0001, "1.0×10⁻⁴"}};
-inline const forte::FormatSegment kF486[] = {{299.99999999999994, "", " N at 1 mm (leather-wrapped)", 1, 0, 0, false, false, false, false}, {2999.9999999999995, "", " N at 1 mm (rawhide)", 1, 0, 0, false, false, false, false}, {14999.999999999998, "", " N at 1 mm (plastic)", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " N at 1 mm (brass)", 1, 0, 0, false, false, false, false}};
-inline const Case kC486[] = {{50, "50 N at 1 mm (leather-wrapped)"}, {158.11388300841895, "158 N at 1 mm (leather-wrapped)"}, {499.9999999999999, "500 N at 1 mm (rawhide)"}, {1581.1388300841895, "1581 N at 1 mm (rawhide)"}, {4999.999999999998, "5000 N at 1 mm (plastic)"}, {15811.388300841902, "15811 N at 1 mm (brass)"}, {50000, "50000 N at 1 mm (brass)"}, {1500, "1500 N at 1 mm (rawhide)"}};
+inline const forte::FormatSegment kF486[] = {{599.9999999999999, "", " N at 1 mm (leather-wrapped)", 1, 0, 0, false, false, false, false}, {5999.999999999999, "", " N at 1 mm (rawhide)", 1, 0, 0, false, false, false, false}, {14999.999999999998, "", " N at 1 mm (plastic)", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " N at 1 mm (brass)", 1, 0, 0, false, false, false, false}};
+inline const Case kC486[] = {{50, "50 N at 1 mm (leather-wrapped)"}, {158.11388300841895, "158 N at 1 mm (leather-wrapped)"}, {499.9999999999999, "500 N at 1 mm (leather-wrapped)"}, {1581.1388300841895, "1581 N at 1 mm (rawhide)"}, {4999.999999999998, "5000 N at 1 mm (rawhide)"}, {15811.388300841902, "15811 N at 1 mm (brass)"}, {50000, "50000 N at 1 mm (brass)"}, {3000, "3000 N at 1 mm (rawhide)"}};
 inline const forte::FormatSegment kF487[] = {{kNoLimit, "", " g", 1, 0, 0, false, false, false, false}};
-inline const Case kC487[] = {{50, "50 g"}, {142, "142 g"}, {233, "233 g"}, {325, "325 g"}, {417, "417 g"}, {508, "508 g"}, {600, "600 g"}, {220, "220 g"}};
+inline const Case kC487[] = {{50, "50 g"}, {142, "142 g"}, {233, "233 g"}, {325, "325 g"}, {417, "417 g"}, {508, "508 g"}, {600, "600 g"}, {150, "150 g"}};
 inline const forte::FormatSegment kF488[] = {{0.0024999999999999996, "the cap", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " % down the tube", 100, 0, 1, false, false, false, false}};
 inline const Case kC488[] = {{0, "the cap"}, {0.085, "8.5 % down the tube"}, {0.165, "16.5 % down the tube"}, {0.25, "25.0 % down the tube"}, {0.335, "33.5 % down the tube"}, {0.41500000000000004, "41.5 % down the tube"}, {0.5, "50.0 % down the tube"}};
 inline const forte::FormatSegment kF489[] = {{kNoLimit, "", " m/s", 1, 0, 1, false, false, false, false}};
@@ -1032,8 +1032,8 @@ inline const forte::FormatSegment kF508[] = {{0.9999999999999999, "×", "", 1, 0
 inline const Case kC508[] = {{0.5, "×0.50"}, {0.7937005259840997, "×0.79"}, {1.2599210498948732, "×1.26"}, {2, "×2.00"}, {3.1748021039363987, "×3.17"}, {5.039684199579494, "×5.04"}, {8, "×8.00"}, {1, "×1 (about a gram)"}};
 inline const forte::FormatSegment kF509[] = {{kNoLimit, "", " L", 1, 0, 3, false, false, false, false}};
 inline const Case kC509[] = {{0.03, "0.030 L"}, {0.108, "0.108 L"}, {0.187, "0.187 L"}, {0.265, "0.265 L"}, {0.343, "0.343 L"}, {0.422, "0.422 L"}, {0.5, "0.500 L"}, {0.11, "0.110 L"}};
-inline const forte::FormatSegment kF510[] = {{kNoLimit, "", " s⁻¹", 1, 0, 0, false, false, false, false}};
-inline const Case kC510[] = {{2, "2 s⁻¹"}, {3.6986223885946474, "4 s⁻¹"}, {6.839903786706787, "7 s⁻¹"}, {12.649110640673518, "13 s⁻¹"}, {23.392141905702925, "23 s⁻¹"}, {43.25934988480796, "43 s⁻¹"}, {80, "80 s⁻¹"}, {20, "20 s⁻¹"}};
+inline const forte::FormatSegment kF510[] = {{9.949999999999998, "", " s⁻¹", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " s⁻¹", 1, 0, 0, false, false, false, false}};
+inline const Case kC510[] = {{0.5, "0.5 s⁻¹"}, {1.164993050750713, "1.2 s⁻¹"}, {2.7144176165949063, "2.7 s⁻¹"}, {6.324555320336759, "6.3 s⁻¹"}, {14.736125994561544, "15 s⁻¹"}, {34.334968757302285, "34 s⁻¹"}, {80, "80 s⁻¹"}, {20, "20 s⁻¹"}};
 inline const forte::FormatSegment kF511[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const Case kC511[] = {{0, "off"}, {0.17, "17 %"}, {0.33, "33 %"}, {0.5, "50 %"}, {0.67, "67 %"}, {0.8300000000000001, "83 %"}, {1, "100 %"}, {0.3, "30 %"}};
 inline const forte::FormatSegment kF512[] = {{kNoLimit, "", " mm", 1, 0, 2, false, false, false, false}};
@@ -1090,8 +1090,8 @@ inline const forte::FormatSegment kF537[] = {{kNoLimit, "", " ¢", 1, 0, 1, fals
 inline const Case kC537[] = {{0, "0.0 ¢"}, {2, "2.0 ¢"}, {4, "4.0 ¢"}, {6, "6.0 ¢"}, {8, "8.0 ¢"}, {10, "10.0 ¢"}, {12, "12.0 ¢"}, {1.2, "1.2 ¢"}};
 inline const forte::FormatSegment kF538[] = {{0, "none (ideal string)", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "×", "", 1, 0, 2, false, false, false, false}};
 inline const Case kC538[] = {{0, "none (ideal string)"}, {0.67, "×0.67"}, {1.33, "×1.33"}, {2, "×2.00"}, {2.67, "×2.67"}, {3.33, "×3.33"}, {4, "×4.00"}, {1, "×1.00"}};
-inline const forte::FormatSegment kF539[] = {{kNoLimit, "×", "", 1, 0, 2, false, false, false, false}};
-inline const Case kC539[] = {{0.25, "×0.25"}, {0.39685026299204984, "×0.40"}, {0.6299605249474366, "×0.63"}, {1, "×1.00"}, {1.5874010519681994, "×1.59"}, {2.519842099789747, "×2.52"}, {4, "×4.00"}};
+inline const forte::FormatSegment kF539[] = {{9.999999999999998, "×", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "×", "", 1, 0, 1, false, false, false, false}};
+inline const Case kC539[] = {{0.25, "×0.25"}, {0.47659214649846826, "×0.48"}, {0.9085602964160697, "×0.91"}, {1.7320508075688772, "×1.73"}, {3.3019272488946263, "×3.30"}, {6.29469038052989, "×6.29"}, {12, "×12.0"}, {1, "×1.00"}};
 inline const forte::FormatSegment kF540[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "×", "", 1, 0, 2, false, false, false, false}};
 inline const Case kC540[] = {{0, "off"}, {0.65, "×0.65"}, {1.35, "×1.35"}, {2, "×2.00"}, {2.6500000000000004, "×2.65"}, {3.35, "×3.35"}, {4, "×4.00"}, {1, "×1.00"}};
 inline const forte::FormatSegment kF541[] = {{kNoLimit, "", " kHz", 0.001, 0, 1, false, false, false, false}};
@@ -1121,7 +1121,7 @@ inline const Case kC552[] = {{-15, "-15.0 dB"}, {-10, "-10.0 dB"}, {-5, "-5.0 dB
 inline const forte::FormatSegment kF553[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const Case kC553[] = {{0, "off"}, {0.17, "17 %"}, {0.33, "33 %"}, {0.5, "50 %"}, {0.67, "67 %"}, {0.8300000000000001, "83 %"}, {1, "100 %"}};
 inline const forte::FormatSegment kF554[] = {{kNoLimit, "", " Hz", 1, 0, 2, false, false, false, false}};
-inline const Case kC554[] = {{1, "1.00 Hz"}, {2.5, "2.50 Hz"}, {4, "4.00 Hz"}, {5.5, "5.50 Hz"}, {7, "7.00 Hz"}, {8.5, "8.50 Hz"}, {10, "10.00 Hz"}, {5, "5.00 Hz"}};
+inline const Case kC554[] = {{0.8, "0.80 Hz"}, {2.35, "2.35 Hz"}, {3.85, "3.85 Hz"}, {5.4, "5.40 Hz"}, {6.95, "6.95 Hz"}, {8.450000000000001, "8.45 Hz"}, {10, "10.00 Hz"}, {5, "5.00 Hz"}};
 inline const forte::FormatSegment kF555[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const Case kC555[] = {{0, "0 %"}, {0.17, "17 %"}, {0.33, "33 %"}, {0.5, "50 %"}, {0.67, "67 %"}, {0.8300000000000001, "83 %"}, {1, "100 %"}, {0.12, "12 %"}};
 inline const forte::FormatSegment kF556[] = {{0.0010057730630017385, "", " dB", 0, -60, 1, false, false, false, false}, {kNoLimit, "", " dB", 20, 0, 1, true, false, false, false}};
@@ -1245,21 +1245,21 @@ inline const Case kC614[] = {{-100, "−100.00 ¢"}, {-66.67, "−66.67 ¢"}, {-
 inline const forte::FormatSegment kF615[] = {{kNoLimit, "", " mm", 1, 0, 2, false, false, false, false}};
 inline const Case kC615[] = {{1.2, "1.20 mm"}, {1.47, "1.47 mm"}, {1.73, "1.73 mm"}, {2, "2.00 mm"}, {2.27, "2.27 mm"}, {2.5300000000000002, "2.53 mm"}, {2.8, "2.80 mm"}, {1.9, "1.90 mm"}};
 inline const forte::FormatSegment kF616[] = {{kNoLimit, "", " % of tine", 100, 0, 0, false, false, false, false}};
-inline const Case kC616[] = {{0, "0 % of tine"}, {0.25, "25 % of tine"}, {0.5, "50 % of tine"}, {0.75, "75 % of tine"}, {1, "100 % of tine"}, {1.25, "125 % of tine"}, {1.5, "150 % of tine"}, {0.35, "35 % of tine"}};
+inline const Case kC616[] = {{0, "0 % of tine"}, {0.25, "25 % of tine"}, {0.5, "50 % of tine"}, {0.75, "75 % of tine"}, {1, "100 % of tine"}, {1.25, "125 % of tine"}, {1.5, "150 % of tine"}, {0.16, "16 % of tine"}};
 inline const forte::FormatSegment kF617[] = {{kNoLimit, "", " % of length", 100, 0, 0, false, false, false, false}};
-inline const Case kC617[] = {{0.2, "20 % of length"}, {0.33, "33 % of length"}, {0.47000000000000003, "47 % of length"}, {0.6, "60 % of length"}, {0.73, "73 % of length"}, {0.87, "87 % of length"}, {1, "100 % of length"}, {0.8, "80 % of length"}};
-inline const forte::FormatSegment kF618[] = {{kNoLimit, "", " mm from clamp", 1, 0, 1, false, false, false, false}};
-inline const Case kC618[] = {{2, "2.0 mm from clamp"}, {8.5, "8.5 mm from clamp"}, {14.5, "14.5 mm from clamp"}, {21, "21.0 mm from clamp"}, {27.5, "27.5 mm from clamp"}, {33.5, "33.5 mm from clamp"}, {40, "40.0 mm from clamp"}, {8, "8.0 mm from clamp"}};
+inline const Case kC617[] = {{0.2, "20 % of length"}, {0.33, "33 % of length"}, {0.47000000000000003, "47 % of length"}, {0.6, "60 % of length"}, {0.73, "73 % of length"}, {0.87, "87 % of length"}, {1, "100 % of length"}, {0.83, "83 % of length"}};
+inline const forte::FormatSegment kF618[] = {{kNoLimit, "", " × factory line", 1, 0, 2, false, false, false, false}};
+inline const Case kC618[] = {{0.25, "0.25 × factory line"}, {0.63, "0.63 × factory line"}, {1, "1.00 × factory line"}, {1.3800000000000001, "1.38 × factory line"}, {1.75, "1.75 × factory line"}, {2.13, "2.13 × factory line"}, {2.5, "2.50 × factory line"}};
 inline const forte::FormatSegment kF619[] = {{9.999999999999998, "×", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "×", "", 1, 0, 0, false, false, false, false}};
-inline const Case kC619[] = {{0.01, "×0.01"}, {0.04262769748452454, "×0.04"}, {0.18171205928321393, "×0.18"}, {0.7745966692414834, "×0.77"}, {3.301927248894626, "×3.30"}, {14.075355588178855, "×14"}, {60, "×60"}, {15, "×15"}};
+inline const Case kC619[] = {{0.01, "×0.01"}, {0.04262769748452454, "×0.04"}, {0.18171205928321393, "×0.18"}, {0.7745966692414834, "×0.77"}, {3.301927248894626, "×3.30"}, {14.075355588178855, "×14"}, {60, "×60"}, {25, "×25"}};
 inline const forte::FormatSegment kF620[] = {{-0.5, "", " ¢", 1, 0, 0, false, false, true, false}, {0, "", " ¢", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " ¢", 1, 0, 0, false, false, true, false}};
 inline const Case kC620[] = {{-100, "-100 ¢"}, {-67, "-67 ¢"}, {-33, "-33 ¢"}, {0, "0 ¢"}, {33, "+33 ¢"}, {67, "+67 ¢"}, {100, "+100 ¢"}};
 inline const forte::FormatSegment kF621[] = {{9.999999999999998, "×", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "×", "", 1, 0, 0, false, false, false, false}};
-inline const Case kC621[] = {{5, "×5.00"}, {13.572088082974531, "×14"}, {36.84031498640386, "×37"}, {100, "×100"}, {271.44176165949057, "×271"}, {736.8062997280775, "×737"}, {2000, "×2000"}};
+inline const Case kC621[] = {{5, "×5.00"}, {13.572088082974531, "×14"}, {36.84031498640386, "×37"}, {100, "×100"}, {271.44176165949057, "×271"}, {736.8062997280775, "×737"}, {2000, "×2000"}, {12, "×12"}};
 inline const forte::FormatSegment kF622[] = {{kNoLimit, "", " × f₀", 1, 0, 2, false, false, false, false}};
-inline const Case kC622[] = {{0.1, "0.10 × f₀"}, {0.1762734383267615, "0.18 × f₀"}, {0.31072325059538586, "0.31 × f₀"}, {0.5477225575051662, "0.55 × f₀"}, {0.9654893846056297, "0.97 × f₀"}, {1.701901334924234, "1.70 × f₀"}, {3, "3.00 × f₀"}, {0.45, "0.45 × f₀"}};
-inline const forte::FormatSegment kF623[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
-inline const Case kC623[] = {{0.02, "0.02"}, {0.04308869380063768, "0.04"}, {0.09283177667225558, "0.09"}, {0.2, "0.20"}, {0.43088693800637673, "0.43"}, {0.9283177667225558, "0.93"}, {2, "2.00"}, {0.8, "0.80"}};
+inline const Case kC622[] = {{0.1, "0.10 × f₀"}, {0.1762734383267615, "0.18 × f₀"}, {0.31072325059538586, "0.31 × f₀"}, {0.5477225575051662, "0.55 × f₀"}, {0.9654893846056297, "0.97 × f₀"}, {1.701901334924234, "1.70 × f₀"}, {3, "3.00 × f₀"}, {0.9, "0.90 × f₀"}};
+inline const forte::FormatSegment kF623[] = {{0.09999999999999999, "", "", 1, 0, 3, false, false, false, false}, {kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
+inline const Case kC623[] = {{0.02, "0.020"}, {0.04308869380063768, "0.043"}, {0.09283177667225558, "0.093"}, {0.2, "0.20"}, {0.43088693800637673, "0.43"}, {0.9283177667225558, "0.93"}, {2, "2.00"}, {0.065, "0.065"}};
 inline const forte::FormatSegment kF624[] = {{9.999999999999998, "×", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "×", "", 1, 0, 0, false, false, false, false}};
 inline const Case kC624[] = {{0.1, "×0.10"}, {0.2154434690031884, "×0.22"}, {0.46415888336127786, "×0.46"}, {1, "×1.00"}, {2.154434690031884, "×2.15"}, {4.641588833612779, "×4.64"}, {10, "×10"}};
 inline const forte::FormatSegment kF625[] = {{kNoLimit, "", "", 1, 0, 2, false, false, true, false}};
@@ -1271,7 +1271,7 @@ inline const Case kC627[] = {{0, "0 µs"}, {0.00017, "170 µs"}, {0.000330000000
 inline const forte::FormatSegment kF628[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, true}};
 inline const Case kC628[] = {{0.25, "0.25"}, {0.41000000000000003, "0.41"}, {0.68, "0.68"}, {1.12, "1.12"}, {1.84, "1.84"}, {3.0300000000000002, "3.03"}, {5, "5.00"}, {1.8, "1.80"}};
 inline const forte::FormatSegment kF629[] = {{kNoLimit, "", " mm", 1, 0, 2, false, false, false, false}};
-inline const Case kC629[] = {{0.4, "0.40 mm"}, {1.1500000000000001, "1.15 mm"}, {1.9500000000000002, "1.95 mm"}, {2.7, "2.70 mm"}, {3.45, "3.45 mm"}, {4.25, "4.25 mm"}, {5, "5.00 mm"}, {1.2, "1.20 mm"}};
+inline const Case kC629[] = {{0.4, "0.40 mm"}, {1.1500000000000001, "1.15 mm"}, {1.9500000000000002, "1.95 mm"}, {2.7, "2.70 mm"}, {3.45, "3.45 mm"}, {4.25, "4.25 mm"}, {5, "5.00 mm"}, {1.7, "1.70 mm"}};
 inline const forte::FormatSegment kF630[] = {{-0.005, "", " w", 1, 0, 2, false, false, false, false}, {0.004999999999999999, "centred", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " w", 1, 0, 2, false, false, true, false}};
 inline const Case kC630[] = {{-1.2, "-1.20 w"}, {-0.8, "-0.80 w"}, {-0.4, "-0.40 w"}, {0, "centred"}, {0.4, "+0.40 w"}, {0.8, "+0.80 w"}, {1.2, "+1.20 w"}};
 inline const forte::FormatSegment kF631[] = {{kNoLimit, "", " mm", 1, 0, 2, false, false, false, false}};
@@ -1297,7 +1297,7 @@ inline const Case kC640[] = {{0, "0.00"}, {0.17, "0.17"}, {0.33, "0.33"}, {0.5, 
 inline const forte::FormatSegment kF641[] = {{kNoLimit, "", " kHz", 0.001, 0, 1, false, false, false, false}};
 inline const Case kC641[] = {{1500, "1.5 kHz"}, {2176.5269808211165, "2.2 kHz"}, {3158.179798828189, "3.2 kHz"}, {4582.57569495584, "4.6 kHz"}, {6649.399761150976, "6.6 kHz"}, {9648.398657607058, "9.6 kHz"}, {14000, "14.0 kHz"}, {6000, "6.0 kHz"}};
 inline const forte::FormatSegment kF642[] = {{kNoLimit, "", " dB/oct", 1, 0, 1, false, false, false, false}};
-inline const Case kC642[] = {{-8, "-8.0 dB/oct"}, {-6, "-6.0 dB/oct"}, {-4, "-4.0 dB/oct"}, {-2, "-2.0 dB/oct"}, {0, "0.0 dB/oct"}, {2, "2.0 dB/oct"}, {4, "4.0 dB/oct"}, {-3.5, "-3.5 dB/oct"}};
+inline const Case kC642[] = {{-8, "-8.0 dB/oct"}, {-6, "-6.0 dB/oct"}, {-4, "-4.0 dB/oct"}, {-2, "-2.0 dB/oct"}, {0, "0.0 dB/oct"}, {2, "2.0 dB/oct"}, {4, "4.0 dB/oct"}, {-3, "-3.0 dB/oct"}};
 inline const forte::FormatSegment kF643[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const Case kC643[] = {{0, "0 %"}, {0.17, "17 %"}, {0.33, "33 %"}, {0.5, "50 %"}, {0.67, "67 %"}, {0.8300000000000001, "83 %"}, {1, "100 %"}, {0.2, "20 %"}};
 inline const forte::FormatSegment kF644[] = {{0.0010057730630017385, "", " dB", 0, -60, 1, false, false, false, false}, {kNoLimit, "", " dB", 20, 0, 1, true, false, false, false}};
@@ -1331,15 +1331,15 @@ inline const Case kC657[] = {{0.1, "10.0 % of length"}, {0.23500000000000001, "2
 inline const forte::FormatSegment kF658[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
 inline const Case kC658[] = {{0.1, "× 0.10"}, {0.2154434690031884, "× 0.22"}, {0.46415888336127786, "× 0.46"}, {1, "× 1.00"}, {2.154434690031884, "× 2.15"}, {4.641588833612779, "× 4.64"}, {10, "× 10.00"}};
 inline const forte::FormatSegment kF659[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
-inline const Case kC659[] = {{0.05, "0.05"}, {0.21, "0.21"}, {0.37, "0.37"}, {0.53, "0.53"}, {0.68, "0.68"}, {0.84, "0.84"}, {1, "1.00"}, {0.6, "0.60"}};
+inline const Case kC659[] = {{0.05, "0.05"}, {0.21, "0.21"}, {0.37, "0.37"}, {0.53, "0.53"}, {0.68, "0.68"}, {0.84, "0.84"}, {1, "1.00"}, {0.5, "0.50"}};
 inline const forte::FormatSegment kF660[] = {{kNoLimit, "", " mm", 1, 0, 2, false, false, true, true}};
 inline const Case kC660[] = {{-2, "−2.00 mm"}, {-1.33, "−1.33 mm"}, {-0.67, "−0.67 mm"}, {0, "+0.00 mm"}, {0.67, "+0.67 mm"}, {1.33, "+1.33 mm"}, {2, "+2.00 mm"}, {0.3, "+0.30 mm"}};
 inline const forte::FormatSegment kF661[] = {{kNoLimit, "", " mm", 1, 0, 2, false, false, false, false}};
 inline const Case kC661[] = {{0.1, "0.10 mm"}, {0.15704178024750198, "0.16 mm"}, {0.246621207433047, "0.25 mm"}, {0.3872983346207417, "0.39 mm"}, {0.60822019955734, "0.61 mm"}, {0.955159829209756, "0.96 mm"}, {1.5, "1.50 mm"}, {0.3, "0.30 mm"}};
 inline const forte::FormatSegment kF662[] = {{kNoLimit, "", " V", 1, 0, 0, false, false, false, false}};
 inline const Case kC662[] = {{10, "10 V"}, {19.786024464679265, "20 V"}, {39.14867641168863, "39 V"}, {77.45966692414834, "77 V"}, {153.2618864787106, "153 V"}, {303.24434353706647, "303 V"}, {600, "600 V"}, {150, "150 V"}};
-inline const forte::FormatSegment kF663[] = {{0.9999999999999999, "", " MΩ", 1, 0, 2, false, false, false, false}, {kNoLimit, "", " MΩ", 1, 0, 0, false, false, false, false}};
-inline const Case kC663[] = {{0.2, "0.20 MΩ"}, {0.6324555320336759, "0.63 MΩ"}, {1.9999999999999998, "2 MΩ"}, {6.324555320336759, "6 MΩ"}, {19.999999999999996, "20 MΩ"}, {63.245553203367606, "63 MΩ"}, {200, "200 MΩ"}, {22, "22 MΩ"}};
+inline const forte::FormatSegment kF663[] = {{0.9999999999999999, "", " MΩ", 1, 0, 2, false, false, false, false}, {9.999999999999998, "", " MΩ", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " MΩ", 1, 0, 0, false, false, false, false}};
+inline const Case kC663[] = {{0.05, "0.05 MΩ"}, {0.15811388300841897, "0.16 MΩ"}, {0.49999999999999994, "0.50 MΩ"}, {1.5811388300841898, "1.6 MΩ"}, {4.999999999999999, "5.0 MΩ"}, {15.811388300841902, "16 MΩ"}, {50, "50 MΩ"}, {0.32, "0.32 MΩ"}};
 inline const forte::FormatSegment kF664[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const Case kC664[] = {{0, "0 %"}, {0.17, "17 %"}, {0.33, "33 %"}, {0.5, "50 %"}, {0.67, "67 %"}, {0.8300000000000001, "83 %"}, {1, "100 %"}, {0.35, "35 %"}};
 inline const forte::FormatSegment kF665[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
@@ -1390,8 +1390,8 @@ inline const forte::FormatSegment kF687[] = {{0, "off", "", 1, 0, -1, false, fal
 inline const Case kC687[] = {{0, "off"}, {0.65, "× 0.65"}, {1.35, "× 1.35"}, {2, "× 2.00"}, {2.6500000000000004, "× 2.65"}, {3.35, "× 3.35"}, {4, "× 4.00"}, {1, "× 1.00"}};
 inline const forte::FormatSegment kF688[] = {{kNoLimit, "", " s", 1, 0, 1, false, false, false, false}};
 inline const Case kC688[] = {{1, "1.0 s"}, {1.8493111942973237, "1.8 s"}, {3.4199518933533937, "3.4 s"}, {6.324555320336759, "6.3 s"}, {11.696070952851462, "11.7 s"}, {21.62967494240398, "21.6 s"}, {40, "40.0 s"}, {14, "14.0 s"}};
-inline const forte::FormatSegment kF689[] = {{kNoLimit, "", " s⁻¹·(f/kHz)²", 1, 0, 2, false, false, false, false}};
-inline const Case kC689[] = {{0, "0.00 s⁻¹·(f/kHz)²"}, {1.35, "1.35 s⁻¹·(f/kHz)²"}, {2.6500000000000004, "2.65 s⁻¹·(f/kHz)²"}, {4, "4.00 s⁻¹·(f/kHz)²"}, {5.3500000000000005, "5.35 s⁻¹·(f/kHz)²"}, {6.65, "6.65 s⁻¹·(f/kHz)²"}, {8, "8.00 s⁻¹·(f/kHz)²"}, {0.5, "0.50 s⁻¹·(f/kHz)²"}};
+inline const forte::FormatSegment kF689[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
+inline const Case kC689[] = {{0, "× 0.00"}, {2.6500000000000004, "× 2.65"}, {5.3500000000000005, "× 5.35"}, {8, "× 8.00"}, {10.65, "× 10.65"}, {13.350000000000001, "× 13.35"}, {16, "× 16.00"}, {1, "× 1.00"}};
 inline const forte::FormatSegment kF690[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
 inline const Case kC690[] = {{0, "× 0.00"}, {0.67, "× 0.67"}, {1.33, "× 1.33"}, {2, "× 2.00"}, {2.67, "× 2.67"}, {3.33, "× 3.33"}, {4, "× 4.00"}, {1, "× 1.00"}};
 inline const forte::FormatSegment kF691[] = {{kNoLimit, "", " s⁻¹", 1, 0, 0, false, false, false, false}};
@@ -1403,7 +1403,7 @@ inline const Case kC693[] = {{0.5, "0.5 cm"}, {2.9000000000000004, "2.9 cm"}, {5
 inline const forte::FormatSegment kF694[] = {{0.9999999999999999, "", " mm", 1, 0, 2, false, false, false, false}, {kNoLimit, "", " mm", 1, 0, 1, false, false, false, false}};
 inline const Case kC694[] = {{0.5, "0.50 mm"}, {0.8237744862210328, "0.82 mm"}, {1.3572088082974532, "1.4 mm"}, {2.23606797749979, "2.2 mm"}, {3.6840314986403864, "3.7 mm"}, {6.069622310029173, "6.1 mm"}, {10, "10.0 mm"}, {2, "2.0 mm"}};
 inline const forte::FormatSegment kF695[] = {{-0.05, "", " dB", 1, 0, 1, false, false, true, false}, {0, "", " dB", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " dB", 1, 0, 1, false, false, true, false}};
-inline const Case kC695[] = {{-12, "-12.0 dB"}, {-7, "-7.0 dB"}, {-2, "-2.0 dB"}, {3, "+3.0 dB"}, {8, "+8.0 dB"}, {13, "+13.0 dB"}, {18, "+18.0 dB"}, {0, "0.0 dB"}};
+inline const Case kC695[] = {{-12, "-12.0 dB"}, {-6, "-6.0 dB"}, {0, "0.0 dB"}, {6, "+6.0 dB"}, {12, "+12.0 dB"}, {18, "+18.0 dB"}, {24, "+24.0 dB"}};
 inline const forte::FormatSegment kF696[] = {{kNoLimit, "", " N/m", 400, 0, 0, false, false, false, false}};
 inline const Case kC696[] = {{0.05, "20 N/m"}, {0.21, "84 N/m"}, {0.37, "148 N/m"}, {0.53, "212 N/m"}, {0.68, "272 N/m"}, {0.84, "336 N/m"}, {1, "400 N/m"}, {0.6, "240 N/m"}};
 inline const forte::FormatSegment kF697[] = {{kNoLimit, "", " mm", 1, 0, 1, false, false, false, false}};
@@ -1449,13 +1449,13 @@ inline const Case kC716[] = {{0.05, "0.05"}, {0.21, "0.21"}, {0.37, "0.37"}, {0.
 inline const forte::FormatSegment kF717[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
 inline const Case kC717[] = {{0.1, "× 0.10"}, {0.1849311194297324, "× 0.18"}, {0.3419951893353394, "× 0.34"}, {0.632455532033676, "× 0.63"}, {1.1696070952851463, "× 1.17"}, {2.162967494240398, "× 2.16"}, {4, "× 4.00"}, {1, "× 1.00"}};
 inline const forte::FormatSegment kF718[] = {{kNoLimit, "", " × 10⁻³", 1000, 0, 2, false, false, false, false}};
-inline const Case kC718[] = {{0.0002, "0.20 × 10⁻³"}, {0.0004308869380063768, "0.43 × 10⁻³"}, {0.0009283177667225557, "0.93 × 10⁻³"}, {0.002, "2.00 × 10⁻³"}, {0.004308869380063768, "4.31 × 10⁻³"}, {0.00928317766722556, "9.28 × 10⁻³"}, {0.02, "20.00 × 10⁻³"}, {0.0012, "1.20 × 10⁻³"}};
+inline const Case kC718[] = {{0.0002, "0.20 × 10⁻³"}, {0.0004308869380063768, "0.43 × 10⁻³"}, {0.0009283177667225557, "0.93 × 10⁻³"}, {0.002, "2.00 × 10⁻³"}, {0.004308869380063768, "4.31 × 10⁻³"}, {0.00928317766722556, "9.28 × 10⁻³"}, {0.02, "20.00 × 10⁻³"}, {0.0004, "0.40 × 10⁻³"}};
 inline const forte::FormatSegment kF719[] = {{kNoLimit, "", " mm", 1, 0, 2, false, false, false, false}};
-inline const Case kC719[] = {{0.2, "0.20 mm"}, {0.31408356049500397, "0.31 mm"}, {0.493242414866094, "0.49 mm"}, {0.7745966692414834, "0.77 mm"}, {1.21644039911468, "1.22 mm"}, {1.910319658419512, "1.91 mm"}, {3, "3.00 mm"}, {1, "1.00 mm"}};
+inline const Case kC719[] = {{1.3, "1.30 mm"}, {1.6774310148973364, "1.68 mm"}, {2.1644421613380826, "2.16 mm"}, {2.792848008753788, "2.79 mm"}, {3.6036998998291323, "3.60 mm"}, {4.649967677196777, "4.65 mm"}, {6, "6.00 mm"}, {3, "3.00 mm"}};
 inline const forte::FormatSegment kF720[] = {{kNoLimit, "", " mm", 1, 0, 2, false, false, false, false}};
-inline const Case kC720[] = {{0.15, "0.15 mm"}, {0.23098354826123643, "0.23 mm"}, {0.35568933044900625, "0.36 mm"}, {0.5477225575051661, "0.55 mm"}, {0.8434326653017492, "0.84 mm"}, {1.298793798338866, "1.30 mm"}, {2, "2.00 mm"}, {0.3, "0.30 mm"}};
+inline const Case kC720[] = {{0.35, "0.35 mm"}, {0.5252910914042646, "0.53 mm"}, {0.7883735163105242, "0.79 mm"}, {1.1832159566199232, "1.18 mm"}, {1.775808003485201, "1.78 mm"}, {2.665188926500485, "2.67 mm"}, {4, "4.00 mm"}, {0.7, "0.70 mm"}};
 inline const forte::FormatSegment kF721[] = {{kNoLimit, "", " mm", 1, 0, 2, false, false, false, false}};
-inline const Case kC721[] = {{-1, "-1.00 mm"}, {-0.67, "-0.67 mm"}, {-0.33, "-0.33 mm"}, {0, "0.00 mm"}, {0.33, "0.33 mm"}, {0.67, "0.67 mm"}, {1, "1.00 mm"}, {0.25, "0.25 mm"}};
+inline const Case kC721[] = {{0, "0.00 mm"}, {0.33, "0.33 mm"}, {0.67, "0.67 mm"}, {1, "1.00 mm"}, {1.33, "1.33 mm"}, {1.67, "1.67 mm"}, {2, "2.00 mm"}, {0.58, "0.58 mm"}};
 inline const forte::FormatSegment kF722[] = {{999.9999999999999, "", " Hz", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " kHz", 0.001, 0, 1, false, false, false, false}};
 inline const Case kC722[] = {{500, "500 Hz"}, {924.6555971486619, "925 Hz"}, {1709.9759466766968, "1.7 kHz"}, {3162.2776601683795, "3.2 kHz"}, {5848.035476425731, "5.8 kHz"}, {10814.83747120199, "10.8 kHz"}, {20000, "20.0 kHz"}, {7000, "7.0 kHz"}};
 inline const forte::FormatSegment kF723[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
@@ -3682,7 +3682,7 @@ inline const Vector kAll[] = {
   {"piano.lengthScale", {"lengthScale", "", "", forte::ParamKind::continuous, 0.5, 2, 1, 0, true, false, nullptr, 0, kF23, 1}, kC23, 7},
   {"piano.unisons", {"unisons", "", "", forte::ParamKind::continuous, 1, 3, 2, 1, false, false, nullptr, 0, kF24, 1}, kC24, 3},
   {"piano.unisonDetune", {"unisonDetune", "", "", forte::ParamKind::continuous, 0, 8, 0.8, 0.1, false, false, nullptr, 0, kF25, 1}, kC25, 8},
-  {"piano.polDetune", {"polDetune", "", "", forte::ParamKind::continuous, -5, 5, 0.3, 0.1, false, false, nullptr, 0, kF26, 1}, kC26, 8},
+  {"piano.polDetune", {"polDetune", "", "", forte::ParamKind::continuous, -5, 5, 1, 0.1, false, false, nullptr, 0, kF26, 1}, kC26, 8},
   {"piano.longi", {"longi", "", "", forte::ParamKind::continuous, 0, 4, 1, 0.05, false, false, nullptr, 0, kF27, 2}, kC27, 8},
   {"piano.strikePos", {"strikePos", "", "", forte::ParamKind::continuous, 0.02, 0.5, 0.12, 0.001, false, false, nullptr, 0, kF28, 1}, kC28, 8},
   {"piano.offset", {"offset", "", "", forte::ParamKind::continuous, -1, 1, 0, 0.01, false, false, nullptr, 0, kF29, 1}, kC29, 7},
@@ -3694,7 +3694,7 @@ inline const Vector kAll[] = {
   {"piano.voicing", {"voicing", "", "", forte::ParamKind::continuous, 0, 6, 2.5, 0.1, false, false, nullptr, 0, kF35, 1}, kC35, 8},
   {"piano.velocity", {"velocity", "", "", forte::ParamKind::continuous, 0.25, 6, 2.5, 0.01, true, false, nullptr, 0, kF36, 11}, kC36, 8},
   {"piano.bridge", {"bridge", "", "", forte::ParamKind::continuous, 0.1, 10, 1, 0, true, false, nullptr, 0, kF37, 2}, kC37, 7},
-  {"piano.bridgeH", {"bridgeH", "", "", forte::ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kF38, 1}, kC38, 8},
+  {"piano.bridgeH", {"bridgeH", "", "", forte::ParamKind::continuous, 0, 1, 0.05, 0.01, false, false, nullptr, 0, kF38, 1}, kC38, 8},
   {"piano.lossLow", {"lossLow", "", "", forte::ParamKind::continuous, 0.1, 10, 1, 0, true, false, nullptr, 0, kF39, 2}, kC39, 7},
   {"piano.lossHigh", {"lossHigh", "", "", forte::ParamKind::continuous, 0.1, 10, 1, 0, true, false, nullptr, 0, kF40, 2}, kC40, 7},
   {"piano.torsionLoss", {"torsionLoss", "", "", forte::ParamKind::continuous, 0.2, 10, 3, 0, true, false, nullptr, 0, kF41, 2}, kC41, 8},
@@ -3756,7 +3756,7 @@ inline const Vector kAll[] = {
   {"pipes.velocity", {"velocity", "", "", forte::ParamKind::continuous, 0.05, 1, 0.7, 0.01, false, false, nullptr, 0, kF97, 1}, kC97, 8},
   {"pipes.cutup", {"cutup", "", "", forte::ParamKind::continuous, 0.5, 2, 1, 0, true, false, nullptr, 0, kF98, 2}, kC98, 7},
   {"pipes.gain", {"gain", "", "", forte::ParamKind::continuous, 0.4, 2.5, 1, 0, true, false, nullptr, 0, kF99, 1}, kC99, 7},
-  {"pipes.offset", {"offset", "", "", forte::ParamKind::continuous, 0, 1.5, 0.4, 0.01, false, false, nullptr, 0, kF100, 1}, kC100, 8},
+  {"pipes.offset", {"offset", "", "", forte::ParamKind::continuous, 0, 1.5, 0.8, 0.01, false, false, nullptr, 0, kF100, 1}, kC100, 8},
   {"pipes.noise", {"noise", "", "", forte::ParamKind::continuous, 0, 4, 1, 0.05, false, false, nullptr, 0, kF101, 2}, kC101, 8},
   {"pipes.room", {"room", "", "", forte::ParamKind::continuous, 0, 1, 0.55, 0.01, false, false, nullptr, 0, kF102, 1}, kC102, 8},
   {"pipes.volume", {"volume", "", "", forte::ParamKind::continuous, 0, 2, 0.8, 0.01, false, false, nullptr, 0, kF103, 2}, kC103, 8},
@@ -3774,11 +3774,11 @@ inline const Vector kAll[] = {
   {"harmonium.detune", {"detune", "", "", forte::ParamKind::continuous, 0, 40, 12, 0.5, false, false, nullptr, 0, kF115, 1}, kC115, 8},
   {"harmonium.pressure", {"pressure", "", "", forte::ParamKind::continuous, 100, 2500, 800, 0, true, false, nullptr, 0, kF116, 1}, kC116, 8},
   {"harmonium.pump", {"pump", "", "", forte::ParamKind::continuous, 0, 3, 0, 0.05, false, false, nullptr, 0, kF117, 2}, kC117, 7},
-  {"harmonium.pallet", {"pallet", "", "", forte::ParamKind::continuous, 0.01, 1, 1, 0, true, false, nullptr, 0, kF118, 2}, kC118, 7},
+  {"harmonium.pallet", {"pallet", "", "", forte::ParamKind::continuous, 0.5, 1, 1, 0, true, false, nullptr, 0, kF118, 1}, kC118, 7},
   {"harmonium.velocity", {"velocity", "", "", forte::ParamKind::continuous, 0.05, 1, 0.7, 0.01, false, false, nullptr, 0, kF119, 1}, kC119, 8},
   {"harmonium.set", {"set", "", "", forte::ParamKind::continuous, 0.3, 2.5, 0.9, 0.05, false, false, nullptr, 0, kF120, 1}, kC120, 8},
   {"harmonium.clearance", {"clearance", "", "", forte::ParamKind::continuous, 10, 200, 40, 1, false, false, nullptr, 0, kF121, 1}, kC121, 8},
-  {"harmonium.q", {"q", "", "", forte::ParamKind::continuous, 50, 800, 500, 0, true, false, nullptr, 0, kF122, 1}, kC122, 8},
+  {"harmonium.q", {"q", "", "", forte::ParamKind::continuous, 50, 800, 170, 0, true, false, nullptr, 0, kF122, 1}, kC122, 8},
   {"harmonium.throat", {"throat", "", "", forte::ParamKind::continuous, 0.2, 3, 1, 0, true, false, nullptr, 0, kF123, 2}, kC123, 8},
   {"harmonium.cell", {"cell", "", "", forte::ParamKind::continuous, 0.2, 4, 1, 0, true, false, nullptr, 0, kF124, 2}, kC124, 8},
   {"harmonium.cassF", {"cassF", "", "", forte::ParamKind::continuous, 300, 3000, 1500, 0, true, false, nullptr, 0, kF125, 1}, kC125, 8},
@@ -3826,12 +3826,12 @@ inline const Vector kAll[] = {
   {"vibraphone.cents11", {"cents11", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF167, 1}, kC167, 7},
   {"carillon.historic", {"historic", "", "", forte::ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kF168, 2}, kC168, 7},
   {"carillon.asym", {"asym", "", "", forte::ParamKind::continuous, 0, 3, 0.2, 0.01, false, false, nullptr, 0, kF169, 1}, kC169, 8},
-  {"carillon.eta", {"eta", "", "", forte::ParamKind::continuous, 0.00005, 0.002, 0.00025, 0, true, false, nullptr, 0, kF170, 11}, kC170, 8},
+  {"carillon.eta", {"eta", "", "", forte::ParamKind::continuous, 0.00005, 0.002, 0.0001, 0, true, false, nullptr, 0, kF170, 11}, kC170, 8},
   {"carillon.hardness", {"hardness", "", "", forte::ParamKind::continuous, 1, 210, 200, 0, true, false, nullptr, 0, kF171, 6}, kC171, 8},
-  {"carillon.clapMass", {"clapMass", "", "", forte::ParamKind::continuous, 0.5, 8, 2.5, 0.1, false, false, nullptr, 0, kF172, 1}, kC172, 8},
+  {"carillon.clapMass", {"clapMass", "", "", forte::ParamKind::continuous, 0.5, 12, 6, 0.1, false, false, nullptr, 0, kF172, 1}, kC172, 8},
   {"carillon.strikeHeight", {"strikeHeight", "", "", forte::ParamKind::continuous, 0.04, 0.45, 0.115, 0.005, false, false, nullptr, 0, kF173, 1}, kC173, 8},
   {"carillon.strikeAngle", {"strikeAngle", "", "", forte::ParamKind::continuous, 0, 90, 20, 0.5, false, false, nullptr, 0, kF174, 1}, kC174, 8},
-  {"carillon.speedMax", {"speedMax", "", "", forte::ParamKind::continuous, 0.3, 4, 2, 0.05, false, false, nullptr, 0, kF175, 1}, kC175, 8},
+  {"carillon.speedMax", {"speedMax", "", "", forte::ParamKind::continuous, 0.2, 4, 1, 0.05, false, false, nullptr, 0, kF175, 1}, kC175, 8},
   {"carillon.velocity", {"velocity", "", "", forte::ParamKind::continuous, 0.05, 1, 0.7, 0.01, false, false, nullptr, 0, kF176, 1}, kC176, 8},
   {"carillon.distance", {"distance", "", "", forte::ParamKind::continuous, 10, 600, 30, 0, true, false, nullptr, 0, kF177, 1}, kC177, 8},
   {"carillon.around", {"around", "", "", forte::ParamKind::continuous, 0, 90, 0, 0.5, false, false, nullptr, 0, kF178, 1}, kC178, 7},
@@ -3850,11 +3850,11 @@ inline const Vector kAll[] = {
   {"carillon.cents11", {"cents11", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF191, 1}, kC191, 7},
   {"celesta.thick", {"thick", "", "", forte::ParamKind::continuous, 1, 5, 2.5, 0.05, false, false, nullptr, 0, kF192, 1}, kC192, 8},
   {"celesta.eta", {"eta", "", "", forte::ParamKind::continuous, 0.000001, 0.001, 0.00002, 0, true, false, nullptr, 0, kF193, 10}, kC193, 8},
-  {"celesta.gap", {"gap", "", "", forte::ParamKind::continuous, 2, 40, 12, 0, true, false, nullptr, 0, kF194, 1}, kC194, 8},
+  {"celesta.gap", {"gap", "", "", forte::ParamKind::continuous, 2, 40, 14, 0, true, false, nullptr, 0, kF194, 1}, kC194, 8},
   {"celesta.detune", {"detune", "", "", forte::ParamKind::continuous, -300, 300, 0, 1, false, false, nullptr, 0, kF195, 3}, kC195, 7},
-  {"celesta.hardness", {"hardness", "", "", forte::ParamKind::continuous, 10, 10000, 200, 0, true, false, nullptr, 0, kF196, 5}, kC196, 8},
-  {"celesta.mass", {"mass", "", "", forte::ParamKind::continuous, 1, 12, 4, 0.1, false, false, nullptr, 0, kF197, 1}, kC197, 8},
-  {"celesta.strike", {"strike", "", "", forte::ParamKind::continuous, 0.02, 0.5, 0.3, 0.005, false, false, nullptr, 0, kF198, 2}, kC198, 8},
+  {"celesta.hardness", {"hardness", "", "", forte::ParamKind::continuous, 10, 10000, 600, 0, true, false, nullptr, 0, kF196, 5}, kC196, 8},
+  {"celesta.mass", {"mass", "", "", forte::ParamKind::continuous, 1, 20, 7, 0.1, false, false, nullptr, 0, kF197, 1}, kC197, 8},
+  {"celesta.strike", {"strike", "", "", forte::ParamKind::continuous, 0.02, 0.5, 0.46, 0.005, false, false, nullptr, 0, kF198, 2}, kC198, 8},
   {"celesta.across", {"across", "", "", forte::ParamKind::continuous, 0, 0.9, 0.1, 0.01, false, false, nullptr, 0, kF199, 1}, kC199, 8},
   {"celesta.speedMax", {"speedMax", "", "", forte::ParamKind::continuous, 0.5, 5, 2.5, 0.1, false, false, nullptr, 0, kF200, 1}, kC200, 8},
   {"celesta.velocity", {"velocity", "", "", forte::ParamKind::continuous, 0.05, 1, 0.6, 0.01, false, false, nullptr, 0, kF201, 1}, kC201, 8},
@@ -3896,15 +3896,15 @@ inline const Vector kAll[] = {
   {"kalimba.cents9", {"cents9", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF237, 1}, kC237, 7},
   {"kalimba.cents10", {"cents10", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF238, 1}, kC238, 7},
   {"kalimba.cents11", {"cents11", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF239, 1}, kC239, 7},
-  {"steelpan.accuracy", {"accuracy", "", "", forte::ParamKind::continuous, 0, 30, 2, 0.5, false, false, nullptr, 0, kF240, 1}, kC240, 8},
+  {"steelpan.accuracy", {"accuracy", "", "", forte::ParamKind::continuous, 0, 30, 10, 0.5, false, false, nullptr, 0, kF240, 1}, kC240, 7},
   {"steelpan.aspect", {"aspect", "", "", forte::ParamKind::continuous, 1, 2.5, 1.3, 0.01, false, false, nullptr, 0, kF241, 1}, kC241, 8},
   {"steelpan.rise", {"rise", "", "", forte::ParamKind::continuous, 0, 10, 3, 0.1, false, false, nullptr, 0, kF242, 1}, kC242, 8},
-  {"steelpan.t60", {"t60", "", "", forte::ParamKind::continuous, 0.2, 8, 1.6, 0, true, false, nullptr, 0, kF243, 2}, kC243, 8},
-  {"steelpan.damping", {"damping", "", "", forte::ParamKind::continuous, 0, 2, 0, 0.01, false, false, nullptr, 0, kF244, 1}, kC244, 7},
-  {"steelpan.coupling", {"coupling", "", "", forte::ParamKind::continuous, 0, 0.01, 0.0015, 0.0001, false, false, nullptr, 0, kF245, 1}, kC245, 8},
+  {"steelpan.t60", {"t60", "", "", forte::ParamKind::continuous, 0.2, 8, 1.3, 0, true, false, nullptr, 0, kF243, 2}, kC243, 8},
+  {"steelpan.damping", {"damping", "", "", forte::ParamKind::continuous, 0, 2, 0.5, 0.01, false, false, nullptr, 0, kF244, 1}, kC244, 8},
+  {"steelpan.coupling", {"coupling", "", "", forte::ParamKind::continuous, 0, 0.02, 0.005, 0.0001, false, false, nullptr, 0, kF245, 1}, kC245, 8},
   {"steelpan.skirt", {"skirt", "", "", forte::ParamKind::continuous, 0.25, 3, 1, 0.01, true, false, nullptr, 0, kF246, 1}, kC246, 8},
   {"steelpan.wall", {"wall", "", "", forte::ParamKind::continuous, 0, 0.01, 0.003, 0.0001, false, false, nullptr, 0, kF247, 2}, kC247, 8},
-  {"steelpan.contact", {"contact", "", "", forte::ParamKind::continuous, 0.2, 3, 0.7, 0, true, false, nullptr, 0, kF248, 2}, kC248, 8},
+  {"steelpan.contact", {"contact", "", "", forte::ParamKind::continuous, 0.2, 3, 1.2, 0, true, false, nullptr, 0, kF248, 2}, kC248, 8},
   {"steelpan.along", {"along", "", "", forte::ParamKind::continuous, 0, 0.95, 0.35, 0.01, false, false, nullptr, 0, kF249, 1}, kC249, 8},
   {"steelpan.across", {"across", "", "", forte::ParamKind::continuous, 0, 0.95, 0.2, 0.01, false, false, nullptr, 0, kF250, 1}, kC250, 8},
   {"steelpan.roll", {"roll", "", "", forte::ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kF251, 2}, kC251, 7},
@@ -3971,7 +3971,7 @@ inline const Vector kAll[] = {
   {"regal.cents9", {"cents9", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF312, 1}, kC312, 7},
   {"regal.cents10", {"cents10", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF313, 1}, kC313, 7},
   {"regal.cents11", {"cents11", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF314, 1}, kC314, 7},
-  {"clavichord.press", {"press", "", "", forte::ParamKind::continuous, 0.2, 3, 0.8, 0, true, false, nullptr, 0, kF315, 1}, kC315, 8},
+  {"clavichord.press", {"press", "", "", forte::ParamKind::continuous, 0.5, 6, 2, 0, true, false, nullptr, 0, kF315, 1}, kC315, 8},
   {"clavichord.bebung", {"bebung", "", "", forte::ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kF316, 2}, kC316, 7},
   {"clavichord.rate", {"rate", "", "", forte::ParamKind::continuous, 2, 9, 5, 0.1, false, false, nullptr, 0, kF317, 1}, kC317, 8},
   {"clavichord.mass", {"mass", "", "", forte::ParamKind::continuous, 4, 40, 12, 0, true, false, nullptr, 0, kF318, 1}, kC318, 8},
@@ -3998,7 +3998,7 @@ inline const Vector kAll[] = {
   {"brass.bellSize", {"bellSize", "", "", forte::ParamKind::continuous, 0.6, 1.5, 1, 0.01, false, false, nullptr, 0, kF339, 2}, kC339, 8},
   {"brass.breath", {"breath", "", "", forte::ParamKind::continuous, 0.3, 2, 1, 0.01, false, false, nullptr, 0, kF340, 2}, kC340, 8},
   {"brass.lipTension", {"lipTension", "", "", forte::ParamKind::continuous, -300, 300, 0, 1, false, false, nullptr, 0, kF341, 3}, kC341, 7},
-  {"brass.lipQ", {"lipQ", "", "", forte::ParamKind::continuous, 3, 20, 10, 0.1, true, false, nullptr, 0, kF342, 1}, kC342, 8},
+  {"brass.lipQ", {"lipQ", "", "", forte::ParamKind::continuous, 5, 20, 10, 0.1, true, false, nullptr, 0, kF342, 1}, kC342, 7},
   {"brass.tongue", {"tongue", "", "", forte::ParamKind::continuous, 2, 80, 12, 0, true, false, nullptr, 0, kF343, 1}, kC343, 8},
   {"brass.velocity", {"velocity", "", "", forte::ParamKind::continuous, 0.05, 1, 0.6, 0.01, false, false, nullptr, 0, kF344, 1}, kC344, 8},
   {"brass.room", {"room", "", "", forte::ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kF345, 1}, kC345, 8},
@@ -4065,7 +4065,7 @@ inline const Vector kAll[] = {
   {"marimba.cents9", {"cents9", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF406, 1}, kC406, 7},
   {"marimba.cents10", {"cents10", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF407, 1}, kC407, 7},
   {"marimba.cents11", {"cents11", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF408, 1}, kC408, 7},
-  {"gamelan.ombak", {"ombak", "", "", forte::ParamKind::continuous, 0, 15, 5, 0.1, false, false, nullptr, 0, kF409, 2}, kC409, 7},
+  {"gamelan.ombak", {"ombak", "", "", forte::ParamKind::continuous, 0, 15, 7.5, 0.1, false, false, nullptr, 0, kF409, 2}, kC409, 7},
   {"gamelan.thick", {"thick", "", "", forte::ParamKind::continuous, 0.25, 3, 1, 0.01, true, false, nullptr, 0, kF410, 1}, kC410, 8},
   {"gamelan.along", {"along", "", "", forte::ParamKind::continuous, 0, 0.9, 0.12, 0.01, false, false, nullptr, 0, kF411, 1}, kC411, 8},
   {"gamelan.across", {"across", "", "", forte::ParamKind::continuous, 0, 0.9, 0.15, 0.01, false, false, nullptr, 0, kF412, 1}, kC412, 7},
@@ -4095,7 +4095,7 @@ inline const Vector kAll[] = {
   {"cimbalom.detune", {"detune", "", "", forte::ParamKind::continuous, 0, 8, 1, 0.05, false, false, nullptr, 0, kF436, 1}, kC436, 8},
   {"cimbalom.bridge", {"bridge", "", "", forte::ParamKind::continuous, 0.25, 4, 1, 0, true, false, nullptr, 0, kF437, 2}, kC437, 7},
   {"cimbalom.loss", {"loss", "", "", forte::ParamKind::continuous, 0.25, 4, 1, 0, true, false, nullptr, 0, kF438, 2}, kC438, 7},
-  {"cimbalom.mass", {"mass", "", "", forte::ParamKind::continuous, 1, 20, 3, 0, true, false, nullptr, 0, kF439, 1}, kC439, 8},
+  {"cimbalom.mass", {"mass", "", "", forte::ParamKind::continuous, 1, 40, 6, 0, true, false, nullptr, 0, kF439, 1}, kC439, 8},
   {"cimbalom.stick", {"stick", "", "", forte::ParamKind::continuous, 20, 2000, 800, 0, true, false, nullptr, 0, kF440, 1}, kC440, 8},
   {"cimbalom.strike", {"strike", "", "", forte::ParamKind::continuous, 0.03, 0.5, 0.12, 0.005, false, false, nullptr, 0, kF441, 1}, kC441, 8},
   {"cimbalom.velocity", {"velocity", "", "", forte::ParamKind::continuous, 0.05, 1, 0.7, 0.01, false, false, nullptr, 0, kF442, 1}, kC442, 8},
@@ -4142,8 +4142,8 @@ inline const Vector kAll[] = {
   {"tubular.wall", {"wall", "", "", forte::ParamKind::continuous, 0.5, 5, 1.6, 0.05, false, false, nullptr, 0, kF483, 1}, kC483, 8},
   {"tubular.cap", {"cap", "", "", forte::ParamKind::continuous, 0, 400, 120, 1, false, false, nullptr, 0, kF484, 2}, kC484, 8},
   {"tubular.eta", {"eta", "", "", forte::ParamKind::continuous, 0.00001, 0.003, 0.0001, 0, true, false, nullptr, 0, kF485, 9}, kC485, 8},
-  {"tubular.hardness", {"hardness", "", "", forte::ParamKind::continuous, 50, 50000, 1500, 0, true, false, nullptr, 0, kF486, 4}, kC486, 8},
-  {"tubular.mass", {"mass", "", "", forte::ParamKind::continuous, 50, 600, 220, 1, false, false, nullptr, 0, kF487, 1}, kC487, 8},
+  {"tubular.hardness", {"hardness", "", "", forte::ParamKind::continuous, 50, 50000, 3000, 0, true, false, nullptr, 0, kF486, 4}, kC486, 8},
+  {"tubular.mass", {"mass", "", "", forte::ParamKind::continuous, 50, 600, 150, 1, false, false, nullptr, 0, kF487, 1}, kC487, 8},
   {"tubular.strike", {"strike", "", "", forte::ParamKind::continuous, 0, 0.5, 0, 0.005, false, false, nullptr, 0, kF488, 2}, kC488, 7},
   {"tubular.speedMax", {"speedMax", "", "", forte::ParamKind::continuous, 0.5, 6, 3, 0.1, false, false, nullptr, 0, kF489, 1}, kC489, 8},
   {"tubular.velocity", {"velocity", "", "", forte::ParamKind::continuous, 0.05, 1, 0.6, 0.01, false, false, nullptr, 0, kF490, 1}, kC490, 8},
@@ -4166,7 +4166,7 @@ inline const Vector kAll[] = {
   {"fortepiano.hardness", {"hardness", "", "", forte::ParamKind::continuous, 0.2, 5, 1, 0, true, false, nullptr, 0, kF507, 1}, kC507, 7},
   {"fortepiano.hammerMass", {"hammerMass", "", "", forte::ParamKind::continuous, 0.5, 8, 1, 0, true, false, nullptr, 0, kF508, 3}, kC508, 8},
   {"fortepiano.strike", {"strike", "", "", forte::ParamKind::continuous, 0.03, 0.5, 0.11, 0.001, false, false, nullptr, 0, kF509, 1}, kC509, 8},
-  {"fortepiano.damper", {"damper", "", "", forte::ParamKind::continuous, 2, 80, 20, 0, true, false, nullptr, 0, kF510, 1}, kC510, 8},
+  {"fortepiano.damper", {"damper", "", "", forte::ParamKind::continuous, 0.5, 80, 20, 0, true, false, nullptr, 0, kF510, 2}, kC510, 8},
   {"fortepiano.sympathy", {"sympathy", "", "", forte::ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kF511, 2}, kC511, 8},
   {"fortepiano.cloth", {"cloth", "", "", forte::ParamKind::continuous, 0.3, 3, 1, 0.05, false, false, nullptr, 0, kF512, 1}, kC512, 8},
   {"fortepiano.detune", {"detune", "", "", forte::ParamKind::continuous, 0, 12, 1.5, 0.1, false, false, nullptr, 0, kF513, 1}, kC513, 8},
@@ -4195,7 +4195,7 @@ inline const Vector kAll[] = {
   {"grand.sympathy", {"sympathy", "", "", forte::ParamKind::continuous, 0, 1, 0.25, 0.01, false, false, nullptr, 0, kF536, 2}, kC536, 8},
   {"grand.detune", {"detune", "", "", forte::ParamKind::continuous, 0, 12, 1.2, 0.1, false, false, nullptr, 0, kF537, 1}, kC537, 8},
   {"grand.stiffness", {"stiffness", "", "", forte::ParamKind::continuous, 0, 4, 1, 0.01, false, false, nullptr, 0, kF538, 2}, kC538, 8},
-  {"grand.loss", {"loss", "", "", forte::ParamKind::continuous, 0.25, 4, 1, 0, true, false, nullptr, 0, kF539, 1}, kC539, 7},
+  {"grand.loss", {"loss", "", "", forte::ParamKind::continuous, 0.25, 12, 1, 0, true, false, nullptr, 0, kF539, 2}, kC539, 8},
   {"grand.longi", {"longi", "", "", forte::ParamKind::continuous, 0, 4, 1, 0.05, false, false, nullptr, 0, kF540, 2}, kC540, 8},
   {"grand.maxFreq", {"maxFreq", "", "", forte::ParamKind::continuous, 3000, 16000, 10000, 0, true, false, nullptr, 0, kF541, 1}, kC541, 8},
   {"grand.gFrame", {"gFrame", "", "", forte::ParamKind::continuous, 0.000001, 0.003, 0.00005, 0, true, false, nullptr, 0, kF542, 7}, kC542, 8},
@@ -4210,7 +4210,7 @@ inline const Vector kAll[] = {
   {"grand.mid", {"mid", "", "", forte::ParamKind::continuous, -15, 15, 0, 0.5, false, false, nullptr, 0, kF551, 3}, kC551, 7},
   {"grand.treble", {"treble", "", "", forte::ParamKind::continuous, -15, 15, 0, 0.5, false, false, nullptr, 0, kF552, 3}, kC552, 7},
   {"grand.tremDepth", {"tremDepth", "", "", forte::ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kF553, 2}, kC553, 7},
-  {"grand.tremRate", {"tremRate", "", "", forte::ParamKind::continuous, 1, 10, 5, 0.05, false, false, nullptr, 0, kF554, 1}, kC554, 8},
+  {"grand.tremRate", {"tremRate", "", "", forte::ParamKind::continuous, 0.8, 10, 5, 0.05, false, false, nullptr, 0, kF554, 1}, kC554, 8},
   {"grand.room", {"room", "", "", forte::ParamKind::continuous, 0, 1, 0.12, 0.01, false, false, nullptr, 0, kF555, 1}, kC555, 8},
   {"grand.volume", {"volume", "", "", forte::ParamKind::continuous, 0, 2, 0.8, 0.01, false, false, nullptr, 0, kF556, 2}, kC556, 8},
   {"grand.cents1", {"cents1", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF557, 1}, kC557, 7},
@@ -4272,20 +4272,20 @@ inline const Vector kAll[] = {
   {"organ.cents10", {"cents10", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF613, 1}, kC613, 7},
   {"organ.cents11", {"cents11", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF614, 1}, kC614, 7},
   {"tines.tineDiameter", {"tineDiameter", "", "", forte::ParamKind::continuous, 1.2, 2.8, 1.9, 0.01, false, false, nullptr, 0, kF615, 1}, kC615, 8},
-  {"tines.springMass", {"springMass", "", "", forte::ParamKind::continuous, 0, 1.5, 0.35, 0.01, false, false, nullptr, 0, kF616, 1}, kC616, 8},
-  {"tines.springPos", {"springPos", "", "", forte::ParamKind::continuous, 0.2, 1, 0.8, 0.01, false, false, nullptr, 0, kF617, 1}, kC617, 8},
-  {"tines.strike", {"strike", "", "", forte::ParamKind::continuous, 2, 40, 8, 0.5, false, false, nullptr, 0, kF618, 1}, kC618, 8},
-  {"tines.barMass", {"barMass", "", "", forte::ParamKind::continuous, 0.01, 60, 15, 0, true, false, nullptr, 0, kF619, 2}, kC619, 8},
+  {"tines.springMass", {"springMass", "", "", forte::ParamKind::continuous, 0, 1.5, 0.16, 0.01, false, false, nullptr, 0, kF616, 1}, kC616, 8},
+  {"tines.springPos", {"springPos", "", "", forte::ParamKind::continuous, 0.2, 1, 0.83, 0.01, false, false, nullptr, 0, kF617, 1}, kC617, 8},
+  {"tines.strike", {"strike", "", "", forte::ParamKind::continuous, 0.25, 2.5, 1, 0.01, false, false, nullptr, 0, kF618, 1}, kC618, 7},
+  {"tines.barMass", {"barMass", "", "", forte::ParamKind::continuous, 0.01, 60, 25, 0, true, false, nullptr, 0, kF619, 2}, kC619, 8},
   {"tines.barTune", {"barTune", "", "", forte::ParamKind::continuous, -100, 100, 0, 1, false, false, nullptr, 0, kF620, 3}, kC620, 7},
-  {"tines.blockMass", {"blockMass", "", "", forte::ParamKind::continuous, 5, 2000, 100, 0, true, false, nullptr, 0, kF621, 2}, kC621, 7},
-  {"tines.mountRatio", {"mountRatio", "", "", forte::ParamKind::continuous, 0.1, 3, 0.45, 0, true, false, nullptr, 0, kF622, 1}, kC622, 8},
-  {"tines.mountDamp", {"mountDamp", "", "", forte::ParamKind::continuous, 0.02, 2, 0.8, 0, true, false, nullptr, 0, kF623, 1}, kC623, 8},
+  {"tines.blockMass", {"blockMass", "", "", forte::ParamKind::continuous, 5, 2000, 12, 0, true, false, nullptr, 0, kF621, 2}, kC621, 8},
+  {"tines.mountRatio", {"mountRatio", "", "", forte::ParamKind::continuous, 0.1, 3, 0.9, 0, true, false, nullptr, 0, kF622, 1}, kC622, 8},
+  {"tines.mountDamp", {"mountDamp", "", "", forte::ParamKind::continuous, 0.02, 2, 0.065, 0, true, false, nullptr, 0, kF623, 2}, kC623, 8},
   {"tines.hardness", {"hardness", "", "", forte::ParamKind::continuous, 0.1, 10, 1, 0, true, false, nullptr, 0, kF624, 2}, kC624, 7},
   {"tines.tipExp", {"tipExp", "", "", forte::ParamKind::continuous, -0.5, 1, 0, 0.05, false, false, nullptr, 0, kF625, 1}, kC625, 7},
   {"tines.hammerMass", {"hammerMass", "", "", forte::ParamKind::continuous, 0.3, 3, 1, 0, true, false, nullptr, 0, kF626, 1}, kC626, 8},
   {"tines.hysteresis", {"hysteresis", "", "", forte::ParamKind::continuous, 0, 0.001, 0.0002, 0.00001, false, false, nullptr, 0, kF627, 1}, kC627, 8},
   {"tines.velocity", {"velocity", "", "", forte::ParamKind::continuous, 0.25, 5, 1.8, 0.01, true, false, nullptr, 0, kF628, 1}, kC628, 8},
-  {"tines.gap", {"gap", "", "", forte::ParamKind::continuous, 0.4, 5, 1.2, 0.05, false, false, nullptr, 0, kF629, 1}, kC629, 8},
+  {"tines.gap", {"gap", "", "", forte::ParamKind::continuous, 0.4, 5, 1.7, 0.05, false, false, nullptr, 0, kF629, 1}, kC629, 8},
   {"tines.offset", {"offset", "", "", forte::ParamKind::continuous, -1.2, 1.2, 0.4, 0.01, false, false, nullptr, 0, kF630, 3}, kC630, 7},
   {"tines.poleRadius", {"poleRadius", "", "", forte::ParamKind::continuous, 0.3, 4, 1, 0.05, false, false, nullptr, 0, kF631, 1}, kC631, 8},
   {"tines.cable", {"cable", "", "", forte::ParamKind::continuous, 100, 6000, 1000, 0, true, false, nullptr, 0, kF632, 1}, kC632, 8},
@@ -4298,7 +4298,7 @@ inline const Vector kAll[] = {
   {"tines.tremRate", {"tremRate", "", "", forte::ParamKind::continuous, 0.5, 10, 4, 0.05, false, false, nullptr, 0, kF639, 1}, kC639, 8},
   {"tines.drive", {"drive", "", "", forte::ParamKind::continuous, 0, 1, 0.15, 0.01, false, false, nullptr, 0, kF640, 1}, kC640, 8},
   {"tines.tone", {"tone", "", "", forte::ParamKind::continuous, 1500, 14000, 6000, 0, true, false, nullptr, 0, kF641, 1}, kC641, 8},
-  {"tines.voicing", {"voicing", "", "", forte::ParamKind::continuous, -8, 4, -3.5, 0.1, false, false, nullptr, 0, kF642, 1}, kC642, 8},
+  {"tines.voicing", {"voicing", "", "", forte::ParamKind::continuous, -8, 4, -3, 0.1, false, false, nullptr, 0, kF642, 1}, kC642, 8},
   {"tines.room", {"room", "", "", forte::ParamKind::continuous, 0, 1, 0.2, 0.01, false, false, nullptr, 0, kF643, 1}, kC643, 8},
   {"tines.volume", {"volume", "", "", forte::ParamKind::continuous, 0, 2, 0.8, 0.01, false, false, nullptr, 0, kF644, 2}, kC644, 8},
   {"tines.cents1", {"cents1", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF645, 1}, kC645, 7},
@@ -4315,11 +4315,11 @@ inline const Vector kAll[] = {
   {"reeds.solder", {"solder", "", "", forte::ParamKind::continuous, 0.05, 5, 1, 0, true, false, nullptr, 0, kF656, 1}, kC656, 8},
   {"reeds.strike", {"strike", "", "", forte::ParamKind::continuous, 0.1, 0.9, 0.4, 0.005, false, false, nullptr, 0, kF657, 1}, kC657, 8},
   {"reeds.hardness", {"hardness", "", "", forte::ParamKind::continuous, 0.1, 10, 1, 0, true, false, nullptr, 0, kF658, 1}, kC658, 7},
-  {"reeds.velocity", {"velocity", "", "", forte::ParamKind::continuous, 0.05, 1, 0.6, 0.01, false, false, nullptr, 0, kF659, 1}, kC659, 8},
+  {"reeds.velocity", {"velocity", "", "", forte::ParamKind::continuous, 0.05, 1, 0.5, 0.01, false, false, nullptr, 0, kF659, 1}, kC659, 8},
   {"reeds.offset", {"offset", "", "", forte::ParamKind::continuous, -2, 2, 0.3, 0.01, false, false, nullptr, 0, kF660, 1}, kC660, 8},
   {"reeds.gap", {"gap", "", "", forte::ParamKind::continuous, 0.1, 1.5, 0.3, 0, true, false, nullptr, 0, kF661, 1}, kC661, 8},
   {"reeds.bias", {"bias", "", "", forte::ParamKind::continuous, 10, 600, 150, 0, true, false, nullptr, 0, kF662, 1}, kC662, 8},
-  {"reeds.rbias", {"rbias", "", "", forte::ParamKind::continuous, 0.2, 200, 22, 0, true, false, nullptr, 0, kF663, 2}, kC663, 8},
+  {"reeds.rbias", {"rbias", "", "", forte::ParamKind::continuous, 0.05, 50, 0.32, 0, true, false, nullptr, 0, kF663, 3}, kC663, 8},
   {"reeds.drive", {"drive", "", "", forte::ParamKind::continuous, 0, 1, 0.35, 0.01, false, false, nullptr, 0, kF664, 1}, kC664, 8},
   {"reeds.tremDepth", {"tremDepth", "", "", forte::ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kF665, 1}, kC665, 7},
   {"reeds.tremRate", {"tremRate", "", "", forte::ParamKind::continuous, 2, 10, 5.6, 0.05, false, false, nullptr, 0, kF666, 1}, kC666, 8},
@@ -4345,13 +4345,13 @@ inline const Vector kAll[] = {
   {"clavier.keyMass", {"keyMass", "", "", forte::ParamKind::continuous, 2, 40, 8, 0, true, false, nullptr, 0, kF686, 1}, kC686, 8},
   {"clavier.knock", {"knock", "", "", forte::ParamKind::continuous, 0, 4, 1, 0.05, false, false, nullptr, 0, kF687, 2}, kC687, 8},
   {"clavier.t60", {"t60", "", "", forte::ParamKind::continuous, 1, 40, 14, 0, true, false, nullptr, 0, kF688, 1}, kC688, 8},
-  {"clavier.hf", {"hf", "", "", forte::ParamKind::continuous, 0, 8, 0.5, 0.05, false, false, nullptr, 0, kF689, 1}, kC689, 8},
+  {"clavier.hf", {"hf", "", "", forte::ParamKind::continuous, 0, 16, 1, 0.05, false, false, nullptr, 0, kF689, 1}, kC689, 8},
   {"clavier.stiff", {"stiff", "", "", forte::ParamKind::continuous, 0, 4, 1, 0.01, false, false, nullptr, 0, kF690, 1}, kC690, 8},
   {"clavier.yarn", {"yarn", "", "", forte::ParamKind::continuous, 20, 8000, 2000, 0, true, false, nullptr, 0, kF691, 1}, kC691, 8},
   {"clavier.xLower", {"xLower", "", "", forte::ParamKind::continuous, 1, 30, 10.3, 0.1, false, false, nullptr, 0, kF692, 1}, kC692, 8},
   {"clavier.xUpper", {"xUpper", "", "", forte::ParamKind::continuous, 0.5, 15, 2.7, 0.1, false, false, nullptr, 0, kF693, 1}, kC693, 8},
   {"clavier.field", {"field", "", "", forte::ParamKind::continuous, 0.5, 10, 2, 0, true, false, nullptr, 0, kF694, 2}, kC694, 8},
-  {"clavier.gain", {"gain", "", "", forte::ParamKind::continuous, -12, 18, 0, 0.5, false, false, nullptr, 0, kF695, 3}, kC695, 8},
+  {"clavier.gain", {"gain", "", "", forte::ParamKind::continuous, -12, 24, 0, 0.5, false, false, nullptr, 0, kF695, 3}, kC695, 7},
   {"clavier.mute", {"mute", "", "", forte::ParamKind::continuous, 0.05, 1, 0.6, 0.01, false, false, nullptr, 0, kF696, 1}, kC696, 8},
   {"clavier.muteX", {"muteX", "", "", forte::ParamKind::continuous, 3, 60, 14, 0.5, false, false, nullptr, 0, kF697, 1}, kC697, 8},
   {"clavier.room", {"room", "", "", forte::ParamKind::continuous, 0, 1, 0.2, 0.01, false, false, nullptr, 0, kF698, 1}, kC698, 8},
@@ -4374,10 +4374,10 @@ inline const Vector kAll[] = {
   {"pianet.grab", {"grab", "", "", forte::ParamKind::continuous, 0.5, 0.95, 0.8, 0.01, false, false, nullptr, 0, kF715, 1}, kC715, 7},
   {"pianet.velocity", {"velocity", "", "", forte::ParamKind::continuous, 0.05, 1, 0.7, 0.01, false, false, nullptr, 0, kF716, 1}, kC716, 8},
   {"pianet.tipMass", {"tipMass", "", "", forte::ParamKind::continuous, 0.1, 4, 1, 0, true, false, nullptr, 0, kF717, 1}, kC717, 8},
-  {"pianet.loss", {"loss", "", "", forte::ParamKind::continuous, 0.0002, 0.02, 0.0012, 0, true, false, nullptr, 0, kF718, 1}, kC718, 8},
-  {"pianet.gap", {"gap", "", "", forte::ParamKind::continuous, 0.2, 3, 1, 0, true, false, nullptr, 0, kF719, 1}, kC719, 8},
-  {"pianet.plateGap", {"plateGap", "", "", forte::ParamKind::continuous, 0.15, 2, 0.3, 0, true, false, nullptr, 0, kF720, 1}, kC720, 8},
-  {"pianet.offset", {"offset", "", "", forte::ParamKind::continuous, -1, 1, 0.25, 0.01, false, false, nullptr, 0, kF721, 1}, kC721, 8},
+  {"pianet.loss", {"loss", "", "", forte::ParamKind::continuous, 0.0002, 0.02, 0.0004, 0, true, false, nullptr, 0, kF718, 1}, kC718, 8},
+  {"pianet.gap", {"gap", "", "", forte::ParamKind::continuous, 1.3, 6, 3, 0, true, false, nullptr, 0, kF719, 1}, kC719, 8},
+  {"pianet.plateGap", {"plateGap", "", "", forte::ParamKind::continuous, 0.35, 4, 0.7, 0, true, false, nullptr, 0, kF720, 1}, kC720, 8},
+  {"pianet.offset", {"offset", "", "", forte::ParamKind::continuous, 0, 2, 0.58, 0.01, false, false, nullptr, 0, kF721, 1}, kC721, 8},
   {"pianet.tone", {"tone", "", "", forte::ParamKind::continuous, 500, 20000, 7000, 0, true, false, nullptr, 0, kF722, 2}, kC722, 8},
   {"pianet.drive", {"drive", "", "", forte::ParamKind::continuous, 0, 1, 0.35, 0.01, false, false, nullptr, 0, kF723, 1}, kC723, 8},
   {"pianet.room", {"room", "", "", forte::ParamKind::continuous, 0, 1, 0.2, 0.01, false, false, nullptr, 0, kF724, 1}, kC724, 8},

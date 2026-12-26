@@ -33,7 +33,7 @@ inline const char *const kKeys_stringing[] = {"cp70", "grand", "single"};
 namespace stringing_ { enum : int { cp70, grand, single }; }
 inline const FormatSegment kFormat_detune[] = {{kNoLimit, "", " ¢", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_stiffness[] = {{0, "none (ideal string)", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "×", "", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_loss[] = {{kNoLimit, "×", "", 1, 0, 2, false, false, false, false}};
+inline const FormatSegment kFormat_loss[] = {{9.999999999999998, "×", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "×", "", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_longi[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "×", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_maxFreq[] = {{kNoLimit, "", " kHz", 0.001, 0, 1, false, false, false, false}};
 inline const char *const kChoices_mount[] = {"Iron frame, no soundboard (CP-70)", "A spruce soundboard (acoustic grand)"};
@@ -77,7 +77,7 @@ inline const FormatSegment kFormat_cents10[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, false, false, true, true}};
 
 inline const ParamInfo kParams[p::count] = {
-  {"hardness", "Felt hardness", "Action", ParamKind::continuous, 0.2, 5, 1, 0, true, false, nullptr, 0, kFormat_hardness, 1},
+  {"hardness", "Hammer hardness", "Action", ParamKind::continuous, 0.2, 5, 1, 0, true, false, nullptr, 0, kFormat_hardness, 1},
   {"strike", "Strike position", "Action", ParamKind::continuous, 0.03, 0.5, 0.12, 0.001, false, false, nullptr, 0, kFormat_strike, 1},
   {"damper", "Damper", "Action", ParamKind::continuous, 3, 80, 25, 0, true, false, nullptr, 0, kFormat_damper, 1},
   {"sympathy", "Sympathetic resonance", "Action", ParamKind::continuous, 0, 1, 0.25, 0.01, false, false, nullptr, 0, kFormat_sympathy, 2},
@@ -86,7 +86,7 @@ inline const ParamInfo kParams[p::count] = {
   {"detune", "Unison mistuning", "Strings", ParamKind::continuous, 0, 12, 1.2, 0.1, false, false, nullptr, 0, kFormat_detune, 1},
   {"stiffness", "Wire bending stiffness", "Strings", ParamKind::continuous, 0, 4, 1, 0.01, false, false, nullptr, 0, kFormat_stiffness, 2},
   {"stretch", "Stretch tuning", "Strings", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
-  {"loss", "String losses", "Strings", ParamKind::continuous, 0.25, 4, 1, 0, true, false, nullptr, 0, kFormat_loss, 1},
+  {"loss", "String losses", "Strings", ParamKind::continuous, 0.25, 12, 1, 0, true, false, nullptr, 0, kFormat_loss, 2},
   {"kc", "Tension modulation (pitch glide)", "Strings", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
   {"longi", "Longitudinal modes (phantom partials)", "Strings", ParamKind::continuous, 0, 4, 1, 0.05, false, false, nullptr, 0, kFormat_longi, 2},
   {"maxFreq", "Highest partial", "Strings", ParamKind::continuous, 3000, 16000, 10000, 0, true, false, nullptr, 0, kFormat_maxFreq, 1},
@@ -103,7 +103,7 @@ inline const ParamInfo kParams[p::count] = {
   {"mid", "Middle (peak 1 kHz)", "EQ (preamp)", ParamKind::continuous, -15, 15, 0, 0.5, false, false, nullptr, 0, kFormat_mid, 3},
   {"treble", "Treble (shelf 3.5 kHz)", "EQ (preamp)", ParamKind::continuous, -15, 15, 0, 0.5, false, false, nullptr, 0, kFormat_treble, 3},
   {"tremDepth", "Tremolo depth", "Tremolo (preamp)", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_tremDepth, 2},
-  {"tremRate", "Tremolo rate", "Tremolo (preamp)", ParamKind::continuous, 1, 10, 5, 0.05, false, true, nullptr, 0, kFormat_tremRate, 1},
+  {"tremRate", "Tremolo rate", "Tremolo (preamp)", ParamKind::continuous, 0.8, 10, 5, 0.05, false, true, nullptr, 0, kFormat_tremRate, 1},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.12, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},
@@ -142,15 +142,15 @@ inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pr
 inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::scale, 1}, {p::stringing, 1}, {p::mount, 1}};
 inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::scale, 1}, {p::stringing, 1}, {p::mount, 1}, {p::hardness, 0.2}, {p::strike, 0.14}};
 inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stringing, 1}, {p::mount, 1}, {p::boardH, 7.5}, {p::detune, 2}, {p::hardness, 0.7}};
-inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stringing, 1}, {p::mount, 1}, {p::boardH, 7.5}, {p::detune, 9}, {p::hardness, 4.5}, {p::loss, 1.5}};
+inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::stringing, 1}, {p::mount, 1}, {p::boardH, 7.5}, {p::detune, 9}, {p::hardness, 4.5}, {p::loss, 2.5}};
 inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::mount, 1}, {p::listen, 1}};
 inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::mount, 1}, {p::listen, 0}};
 inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::mount, 1}, {p::listen, 0.5}, {p::stringing, 1}};
 inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::scale, 1}, {p::stringing, 1}};
 inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::scale, 1}, {p::stringing, 2}, {p::detune, 0}, {p::hardness, 0.5}};
 inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 4}};
-inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::loss, 4}, {p::hardness, 0.4}, {p::damper, 60}, {p::treble, -8}, {p::bass, 4}};
-inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::detune, 6}, {p::hardness, 3}, {p::loss, 1.8}, {p::bass, 4}, {p::mid, -4}, {p::treble, 5}};
+inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::loss, 12}, {p::hardness, 0.4}, {p::damper, 60}, {p::treble, -8}, {p::bass, 4}};
+inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::detune, 6}, {p::hardness, 3}, {p::loss, 3}, {p::bass, 4}, {p::mid, -4}, {p::treble, 5}};
 inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::bass, 4}, {p::mid, -5}, {p::treble, 7}};
 inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::rIn, 22}};
 inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::tremDepth, 0.6}, {p::tremRate, 5.5}};
@@ -170,7 +170,7 @@ inline const PresetValue kPreset38[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pr
 inline const PresetValue kPreset39[] = {{p::glideOn, 0}, {p::slideOn, 0}, {p::pressOn, 0}, {p::strike, 0.5}, {p::stiffness, 0}, {p::hardness, 0.25}, {p::loss, 0.25}, {p::gFrame, 0.000001}, {p::stringing, 2}, {p::damper, 5}};
 inline const Preset kPresets[] = {
   {"CP-70", kPreset0, 3},
-  {"Ballad: soft felt, slow stereo tremolo", kPreset1, 8},
+  {"Ballad: soft hammers, slow stereo tremolo", kPreset1, 8},
   {"Arena ballad: wide, bright, a little sour", kPreset2, 9},
   {"Straight from the string maker: bright, long", kPreset3, 6},
   {"Dub chords: dark, round, all low end", kPreset4, 9},
@@ -189,7 +189,7 @@ inline const Preset kPresets[] = {
   {"Piezo and microphones mixed", kPreset17, 6},
   {"Concert-grand strings on the CP-70’s frame", kPreset18, 5},
   {"Long single strings on an iron frame", kPreset19, 7},
-  {"Hard, worn felt: a bright clank", kPreset20, 4},
+  {"Hard, worn hammers: a bright clank", kPreset20, 4},
   {"Dead strings, felt dampers down hard", kPreset21, 8},
   {"Tour-worn CP-70: loose unisons, hard hammers", kPreset22, 9},
   {"Stage EQ: bright and scooped", kPreset23, 6},

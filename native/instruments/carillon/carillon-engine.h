@@ -7,7 +7,7 @@
 //
 // A carillon has no dampers: key-up does nothing, and the bells ring until they die away. One voice
 // per bell. A bell's modes come from the FEM's table (bell-table.h) scaled to its note: a few
-// hundred multiplications and some Bessel recurrences when it is struck, no eigen-solve, so the
+// hundred multiplications when it is struck, no eigen-solve, so the
 // engine builds a bell in noteOn. Voices live in a fixed pool: nothing is
 // allocated after construction.
 #pragma once

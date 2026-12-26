@@ -90,7 +90,7 @@ export const INSTRUMENTS = [
     accent: '#9fb4ff',
   },
   {
-    id: 'harmonium', name: 'Free-Reed Organ', section: 'traditional', theme: 'wood', ready: true, version: '0.12.0', trim: -7,
+    id: 'harmonium', name: 'Free-Reed Organ', section: 'traditional', theme: 'wood', ready: true, version: '0.12.0', trim: -1.5,
     plugin: { code: 'Harm', ready: true },
     after: 'the harmonium and the accordion',
     tagline: 'Brass reeds driven by the airflow they choke; paired reeds tuned a little apart give the musette shimmer.',
@@ -185,7 +185,7 @@ export const INSTRUMENTS = [
     accent: '#c8784a',
   },
   {
-    id: 'gamelan', name: 'Gamelan', section: 'traditional', theme: 'foundry', ready: true, version: '0.5.0', trim: 2,
+    id: 'gamelan', name: 'Gamelan', section: 'traditional', theme: 'foundry', ready: true, version: '0.5.0', trim: 1.5,
     plugin: { code: 'Gmln', ready: true },
     after: 'the gamelan of Java and Bali',
     tagline: 'Bronze bars over bamboo tubes and bossed gongs, in pélog and sléndro; in Bali every bar has a partner tuned a few hertz away, so each note shimmers as the pair beats.',
@@ -244,12 +244,12 @@ export const INSTRUMENTS = [
     id: 'tines', name: 'Tine Piano', section: 'electric', theme: 'electric', ready: true, version: '0.17.0', trim: -3,
     plugin: { code: 'Tine', ready: true },
     after: 'the Fender Rhodes',
-    tagline: 'Each key an asymmetric tuning fork of steel tine and brass bar, heard through a nonlinear magnetic pickup.',
+    tagline: 'Each key an asymmetric tuning fork of steel tine and tone bar, heard through a nonlinear magnetic pickup.',
     physics: 'Coupled cantilevers · pickup nonlinearity',
     accent: '#ef5a4a',
   },
   {
-    id: 'reeds', name: 'Reed Piano', section: 'electric', theme: 'electric', ready: true, version: '0.16.0', trim: -1,
+    id: 'reeds', name: 'Reed Piano', section: 'electric', theme: 'electric', ready: true, version: '0.16.0', trim: 0,
     plugin: { code: 'Reed', ready: true },
     after: 'the Wurlitzer 200A',
     tagline: 'Struck steel reeds tuned with solder, sensed as one plate of a charged capacitor.',

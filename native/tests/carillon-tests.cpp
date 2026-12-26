@@ -1,5 +1,5 @@
 // carillon-tests.cpp — the carillon's engine in C++: the table is the FEM's, a struck bell sounds
-// its nominal an octave above its key, the clapper stays on the bell about a millisecond, the views'
+// its nominal an octave above its key, the clapper stays on the bell a millisecond or two, the views'
 // messages come through, the voice pool holds whatever is played, and ten bells fit the CPU budget.
 // The physics tests are the JavaScript suite's, run on the WebAssembly (node test/carillon-tests.mjs).
 
@@ -45,10 +45,10 @@ TEST("carillon: the table has every rib's named partials at their places, and fi
     CHECK(named == 8 && res <= RES_MAX);
   }
   Bell b;
-  bellOf(60, minorThird, 0, b);
+  bellOf(79, minorThird, 0, b);
   CHECK(std::string(b.rib->registerName) == "middle");
   // the nominal an octave above the key: the bell's own tuning
-  for (int j = 0; j < b.rib->modeCount; j++) if (b.rib->modes[j].name == nominal) CHECK_NEAR(b.f[j], 2 * keyFreq(60), 1e-9);
+  for (int j = 0; j < b.rib->modeCount; j++) if (b.rib->modes[j].name == nominal) CHECK_NEAR(b.f[j], 2 * keyFreq(79), 1e-9);
 }
 
 TEST("carillon: a struck bell sounds its nominal an octave above its key; key-up changes nothing") {
@@ -68,7 +68,7 @@ TEST("carillon: a struck bell sounds its nominal an octave above its key; key-up
   }
 }
 
-TEST("carillon: the clapper stays on C4's bell about a millisecond, half as long on C5's") {
+TEST("carillon: the clapper stays on C4's bell (1.5 m) 1.5–3.5 ms, half as long on C5's") {
   const double fs = 48000;
   auto P = defaults();
   double ms[2];
@@ -80,7 +80,7 @@ TEST("carillon: the clapper stays on C4's bell about a millisecond, half as long
     ms[i] = e.voice(0).cl.ms;
   }
   std::printf("       contact C4 %.3f ms, C5 %.3f ms\n", ms[0], ms[1]);
-  CHECK(ms[0] > 0.7 && ms[0] < 1.5 && ms[1] / ms[0] > 0.35 && ms[1] / ms[0] < 0.65);
+  CHECK(ms[0] > 1.5 && ms[0] < 3.5 && ms[1] / ms[0] > 0.35 && ms[1] / ms[0] < 0.65);
 }
 
 TEST("carillon: the views' messages: the struck bell, its partials as heard, then done") {

@@ -10,9 +10,9 @@ namespace forte::cimbalom {
 
 using std::numbers::pi;
 
-// the microphones' pressure, as heard: the dulcimer's lighter, smaller board radiates more for the
-// same force, so it is heard from a little further off to match the cimbalom
-constexpr double OUT_BOARD[2] = {0.005, 0.0025};
+// the microphones' pressure (Pa), as heard: the dulcimer's lighter, smaller board radiates more for
+// the same force, so it is heard from a little further off to match the cimbalom
+constexpr double OUT_BOARD[2] = {0.64, 0.277};
 constexpr double BEND_T = 0.02;     // s: a note's own bend glides as the instruments that bend glide theirs
 constexpr double KAPPA = 0.5;       // the sympathetic strings' share of the bridge's motion at full Sympathy
 constexpr int REPORT_BLOCKS = 4;    // the page's state every few blocks
@@ -116,7 +116,9 @@ void CimbalomEngine::build(Voice &v) {
   if (expr.bendOf(v.key) != 1) retune(v, expr.bendOf(v.key)); // bent before it was struck
   v.ver = version; v.built = quality;
   v.S = 0; v.fade = 1; v.fadeStep = 0; v.peak = 0; v.level = 0; v.age = 0; v.quiet = 0; v.strokes = 0;
+  // a bridge that moves × m as freely takes × m the power from the same force: the board speaks √m louder
   v.w = segmentWeights(C.place);
+  for (double &w : v.w) w *= std::sqrt(mp.bridge);
   v.h = Hammer{};
 }
 
@@ -343,7 +345,8 @@ void CimbalomEngine::symRefresh() {
       d.loud = d.oV;
     }
     sym.set(key, m.data(), n);
-    const auto w = segmentWeights(C.place);
+    auto w = segmentWeights(C.place);
+    for (double &x : w) x *= std::sqrt(mp.bridge);
     const Sympathetic::Tap t[NSEG] = {{0, w[0], 0}, {1, w[1], 0}, {2, w[2], 0}};
     sym.route(key, t, NSEG);
   }

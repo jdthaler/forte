@@ -13,7 +13,7 @@
 // the walls' losses (a filter per segment) keep its shock finite.
 //
 // The player's ear listens to the lips and moves the slide (or the valve's trim) until the note is
-// in tune; what it learned is kept for the key's next press. Voices come from a fixed pool, each
+// in tune; what it learned is kept for the key's next press about as loud. Voices come from a fixed pool, each
 // with its own delay memory; nothing is allocated in process().
 #pragma once
 
@@ -87,13 +87,14 @@ class BrassEngine : public Engine {
     // the ear: the lips' crossings of their mean, the slide's trim ρ (× the horn's length)
     double ym = 0, yPrev = 0, yl1 = 0, yl2 = 0, tCross = -1, fm = 0, trim = 1, lipTrim = 0, slideNow = 0, bendNow = 1;
     int crossings = 0;
+    double reach = 0; // cents the lips move a period while the player reaches for a cracked note
     double yAmp = 0, yMax = 0, yMin = 0;
     bool down = false, active = false, low = false;
     double liftK = 1; // how many times longer than usual the breath takes to stop (forte/lift.h)
   };
   std::array<Voice, POOL> pool;
-  // the ear's memory: each key's trim the last time it played (with the plan it had)
-  double learned[128] = {}, learnedLip[128] = {};
+  // the ear's memory: each key's trim the last time it played (with the plan it had, and the breath)
+  double learned[128] = {}, learnedLip[128] = {}, learnedAt[128] = {};
   Plan learnedPlan[128];
   int planVersion = 0, learnedVersion[128] = {};
   // the tests: the player's ear on (it trims the slide and the lips) or off (the plan alone)
@@ -105,6 +106,8 @@ class BrassEngine : public Engine {
 
  private:
   void start(Voice &v, double velocity);
+  double blow(const Voice &v, double velocity) const;
+  void recall(Voice &v, double velocity) const;
   void retune(Voice &v, bool reset);
   void step(Voice &v, double &outL, double &outR);
   void listen(Voice &v);

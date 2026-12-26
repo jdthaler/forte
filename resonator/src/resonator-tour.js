@@ -29,9 +29,9 @@ Then the same phrase with the coils on: the hammer gives the attack, and the coi
     preset: 'Grown from silence',
     set: { attack: 0.02 },
     play: [note('C2', { dur: 7, vel: 0.9 }), note('C6', { at: 7.5, dur: 3, vel: 0.9 })],
-    text: `A heavy bass string stores a lot of energy for each millimetre it swings, and loses it slowly, so a coil with a few newtons to give takes **seconds** to fill it: C2 swells for a long time even with the drive full on at once.
+    text: `A heavy bass string stores a lot of energy for each millimetre it swings, and loses it slowly, so a coil that pulls with a tenth of a newton at most takes **seconds** to fill it: C2 swells for a long time even with the drive full on at once.
 
-A light treble string fills in a few cycles: C6 speaks almost as fast as it is struck.`,
+A light treble string fills in a fraction of a second: C6 is nearly there after some two hundred cycles.`,
   },
   {
     title: 'One harmonic alone',
@@ -59,7 +59,7 @@ At C3 the coil hangs at a fifth of the length, where the 4th partial swings free
     views: ['Swell', 'Spectrum'],
     preset: 'Open loop, beating',
     play: [note('A3', { dur: 4.2, vel: 0.8 }), { at: 4.4, set: { loop: 'pll' } }, note('A3', { at: 4.5, dur: 4.5, vel: 0.8 })],
-    text: `With the loop open, the coil is fed a steady oscillator at the keyboard’s pitch. The note’s two or three strings are tuned slightly apart, so they **beat** against it and against each other, and the note wavers.
+    text: `With the loop open, the coil is fed a steady oscillator at the keyboard’s pitch. The note’s two or three strings are tuned slightly apart, so they **beat** against it and against each other, and the note wavers. The strings’ upper partials, a little sharp of whole multiples, hardly answer it.
 
 With the **phase-locked loop**, the drive follows what the pickup hears: the strings settle on one frequency of their own and the coil pushes exactly when they move toward it. The cents trace in the Swell view goes flat when it locks.`,
   },

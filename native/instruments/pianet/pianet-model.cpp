@@ -108,12 +108,18 @@ double reedSigma(double f, double h, double eta) {
   return AIR_SIGMA + PI * f * (eta + (tedDelta() * u) / (1 + u * u));
 }
 
+double solder(int m, double tipMass) {
+  const double s = std::max(0, m - KEY_LO), t = std::min(1.0, s / (KEY_HI - KEY_LO));
+  const double own = REED.rBass * fdlibm::exp(-(s * s) / (REED.rSpan * REED.rSpan));
+  return tipMass <= 1 ? tipMass * own : own + (tipMass - 1) * pow(REED.rBass, 1 - t) * pow(R_MORE_TREBLE, t);
+}
+
 KeyReed keyReed(int m, double tipMass, double loss, double fs, double ratio) {
   const double E = STEEL.E, rho = STEEL.rho, t = std::min(1.0, std::max(0.0, (double)(m - KEY_LO) / (KEY_HI - KEY_LO)));
   // the key's pitch in the keyboard's tuning (ratio exactly 1 at the defaults): the length is cut
   // to it; the reed's section, solder and voicing stay the key's
   const double f0 = keyFreq(m) * ratio, b = REED.b, h = REED.hBass * (1 - t) + REED.hTreble * t;
-  const double r = tipMass * pow(REED.rBass, 1 - t) * pow(REED.rTreble, t), bl = REED.blob;
+  const double r = solder(m, tipMass), bl = REED.blob;
   KeyReed kr;
   kr.unit = unitReed(r, 1 - bl / 2, (r * (bl * bl + pow(bl / 2, 2))) / 12, REED.nModes);
   const UnitReed &u = kr.unit;
@@ -124,7 +130,7 @@ KeyReed keyReed(int m, double tipMass, double loss, double fs, double ratio) {
   for (int n = 0; n < u.nModes; n++) {
     const double f = (u.Lam[n] * c) / (TWO_PI * L * L);
     if (f > std::min(20000.0, 0.45 * fs)) break;
-    const double sigma = reedSigma(f, h, loss);
+    const double sigma = reedSigma(f, h, n ? OVERTONE_LOSS * loss : loss);
     kr.modes[N++] = {f, sigma, fdlibm::log(1000) / sigma, f / f0, nrm * u.shape(n, xc), nrm * u.shape(n, 1), 0};
   }
   // stiffness at the pad, and tip deflection per unit pad deflection (static, kept modes)
@@ -147,7 +153,29 @@ KeyReed padAt(const KeyReed &kr, double x) {
 }
 
 // ---- pickups -----------------------------------------------------------------------------------
-double voicingT(int m) { const double r = 261.63 / keyFreq(m); return r >= 1 ? std::sqrt(r) : std::sqrt(std::sqrt(r)); }
+const double SWING_F[SWING_N] = {
+  3.753, 3.155, 2.629, 2.171, 1.760, 1.401, 1.136, 0.996, 0.984, 1.076, 1.060, 1.065, 1.031, 0.923, 0.789,
+  0.655, 0.534, 0.434, 0.352, 0.285, 0.231, 0.1867, 0.1512, 0.1226, 0.0993, 0.0805, 0.0623, 0.0482, 0.0373,
+  0.0288};
+const double SWING_MAX[SWING_N] = {
+  5.425, 4.772, 4.034, 3.304, 2.649, 2.101, 1.788, 1.634, 1.479, 1.317, 1.202, 1.206, 1.198, 1.102, 0.941,
+  0.770, 0.622, 0.507, 0.416, 0.335, 0.270, 0.220, 0.1774, 0.1440, 0.1167, 0.0948, 0.0732, 0.0566, 0.0437,
+  0.0339};
+double swing(const double (&table)[SWING_N], int m) {
+  const double x = std::min(SWING_N - 1.0, std::max(0.0, (m - KEY_MIN) / (double)SWING_STEP));
+  const int i = std::min(SWING_N - 2, (int)x);
+  return table[i] * pow(table[i + 1] / table[i], x - i);
+}
+double voicing(int m) { return std::sqrt(swing(SWING_F, m) / swing(SWING_F, 60)); }
+// The T's poles, set so that every reed at its widest swing Y gives the same fundamental. With
+// D = ℓ + g and s = √(1 − (Y/D)²), e ∝ ω (1/s − 1) / Y (the flux 1/(D + Y sin ωt)'s first harmonic),
+// so 1/s = 1 + A Y/ω. A pole must also clear the swing, which sets the gaps from C2 down.
+double poleGap(int m) {
+  constexpr double A = 0.057, CLEAR = 1.07; // A: rad/ms per mm (3 mm at C4); the gap over the widest swing, at least
+  const double Y = swing(SWING_MAX, m), w = TWO_PI * keyFreq(m) * 1e-3, s = 1 / (1 + A * Y / w); // mm, rad/ms
+  return std::max(CLEAR * Y, Y / std::sqrt(1 - s * s) - EM_ELL * 1e3);
+}
+double voicingT(int m) { return poleGap(m) / poleGap(60); }
 double emH2(double Y, double g) { const double e = Y / (EM_ELL + g); return (2 * (1 - std::sqrt(1 - e * e))) / e; }
 PlateRail::PlateRail(double fs) : d(fdlibm::exp(-1 / (fs * ES.R * ES.Cbus))), Q(ES.Cbus * ES.Vb) {}
 

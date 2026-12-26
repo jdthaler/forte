@@ -2,7 +2,8 @@
 // from a frame by their tops, each capped at the top by a brass plug where the mallet strikes it,
 // and a felt damper bar that presses on all of them near the top unless the pedal is down.
 //
-//    ═════════════════════════  frame rail (the tubes hang by cords at their tops)
+//    ═════════════════════════  frame rail (the tubes hang by cords at their tops, which take
+//                               some of each mode's swing there)
 //      ▄▄▄    ▄▄▄    ▄▄▄        the cap: a brass plug and striking ring (mass m_c, inertia J_c)
 //      ▓ ▓ ◀──── mallet (rawhide, Hertzian contact) strikes the cap's edge
 //    ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬  felt damper bar, 7 cm below the tops
@@ -16,7 +17,8 @@
 // determinant, its mode shapes the null vectors, written in a basis (e^{−αx}, e^{α(x−L)},
 // cos βx, sin βx) that stays well conditioned for any length. Each mode radiates as a line of
 // transverse dipoles (a thin cylinder; 2πa² of volume per unit length, × the exact 2-D factor for
-// a fat one), which sets its radiation loss and what two microphones in front of the frame hear.
+// a fat one), which sets its radiation loss and what two microphones in front of the frame hear,
+// straight from it and back from the hall.
 #pragma once
 
 #include <array>
@@ -53,6 +55,20 @@ struct Section {
   double mc, Jc;           // the cap: mass (kg) and rotary inertia about the tube's end (kg m²)
 };
 inline constexpr double CAP_DEPTH = 0.025; // m: how far the plug goes into the tube
+// The cord a tube hangs from, at its top: it takes energy as a stiffness with a lossy part does, the
+// tube's weight over CORD_LEN (m) at CORD_F (Hz), a hanging cord being as stiff sideways as the
+// weight on it over its length. It grows as √f, between a lossy spring's and a dashpot's, as a
+// polymer's does. The length and the power are fitted to the ring times of two recorded sets (the
+// README).
+inline constexpr double CORD_LEN = 0.01, CORD_F = 300, GRAVITY = 9.81;
+// No tube is quite round, so each mode is a pair, one along its wider way and one across it, at
+// slightly different frequencies. The mallet lands at an angle to both and moves both: the second
+// has PAIR_SHARE (sin² of the angle) of the sound, and the two beat. The lowest PAIRS modes have
+// theirs here; the others die before they could beat. The share and the split (splitOf) are
+// measured on the same recordings.
+inline constexpr int PAIRS = 8;
+inline constexpr double PAIR_SHARE = 0.15;
+double splitOf(int key); // the second's frequency over the first's, less 1: each key's tube its own
 Section sectionOf(int material, double diameterMm, double wallMm, double capGrams);
 
 // Euler–Bernoulli's free–free frequency n (from 0) for a tube of length L, without its cap.
@@ -80,9 +96,10 @@ struct Mode {
   Roots r;
   std::array<double, 4> c;
   double sigRad; // 1/s: the amplitude's decay rate by radiation
+  double sigCord; // 1/s: by the cord it hangs from
   double J;      // ∫(1 − μ²)|I(kμ)|² dμ, the far field's share (m²/kg)
   double dampW;  // the damper felt's grip on it, relative to the strike note's modes (4–6)
-  std::array<std::complex<double>, 2> gain; // Pa per (m/s² · √kg) at the left and right microphones
+  std::array<std::complex<double>, 2> gain; // Pa per (m/s² · √kg) at the left and right microphones, with the hall's
 };
 
 // w(x) and ψ(x) of a mode, x from the bottom (0) to the top (L).
@@ -102,7 +119,8 @@ double fatCylinder(double ka);
 // Where the frame hangs each tube and where the microphones stand: the naturals in a front row,
 // 7.5 cm apart, the sharps in a row 12 cm behind between them, the compass centred; two
 // microphones 70 cm apart, `distance` in front of the front row, 60 cm below the caps.
-inline constexpr double SPACING = 0.075, ROW = 0.12, MIC_HALF = 0.35, MIC_DROP = 0.6, DAMPER_Z = 0.07, DAMPER_W = 0.03;
+inline constexpr double HALL = 3; // m: where the hall's sound is as loud as the tubes' own, averaged over directions
+inline constexpr double SPACING = 0.075, ROW = 0.12, MIC_HALF = 0.35, MIC_DROP = 0.6, DAMPER_Z = 0.07, DAMPER_W = 0.08;
 struct Place { double x, y; };
 Place placeOf(int key);
 
@@ -113,7 +131,7 @@ struct Tube {
   int material = 0;
   double diameterMm = 0, wallMm = 0, capGrams = 0, ratio = 1; // what it was built for (with distance)
   Section s{};
-  double L = 0, mass = 0, f4 = 0, distance = 0;
+  double L = 0, mass = 0, f4 = 0, distance = 0, split = 0;
   Place place{};
   int count = 0;
   std::array<Mode, MAX_MODES> m{};

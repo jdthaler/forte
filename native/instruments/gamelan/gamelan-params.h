@@ -70,7 +70,7 @@ inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const ParamInfo kParams[p::count] = {
   {"instrument", "Instrument", "Gamelan", ParamKind::choice, 0, 4, 0, 1, false, false, kChoices_instrument, 5, nullptr, 0, kKeys_instrument},
   {"laras", "Tuning (laras)", "Gamelan", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_laras, 2, nullptr, 0, kKeys_laras},
-  {"ombak", "Paired tuning (ombak)", "Gamelan", ParamKind::continuous, 0, 15, 5, 0.1, false, true, nullptr, 0, kFormat_ombak, 2},
+  {"ombak", "Paired tuning (ombak)", "Gamelan", ParamKind::continuous, 0, 15, 7.5, 0.1, false, true, nullptr, 0, kFormat_ombak, 2},
   {"thick", "Bar thickness (× the smith’s)", "Bars", ParamKind::continuous, 0.25, 3, 1, 0.01, true, false, nullptr, 0, kFormat_thick, 1},
   {"along", "Strike point (centre → end)", "Bars", ParamKind::continuous, 0, 0.9, 0.12, 0.01, false, true, nullptr, 0, kFormat_along, 1},
   {"across", "Off the long axis", "Bars", ParamKind::continuous, 0, 0.9, 0.15, 0.01, false, false, nullptr, 0, kFormat_across, 1},
@@ -110,7 +110,7 @@ inline const ParamInfo kParams[p::count] = {
 
 inline const PresetValue kPreset0[] = {{p::glideOn, 0}};
 inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::ombak, 8}, {p::temperament, 9}, {p::cents2, -33.3}, {p::cents4, 9}, {p::cents7, 20}, {p::cents9, 19}};
-inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::ombak, 6.5}, {p::mallet, 0.8}, {p::thick, 0.7}, {p::along, 0.25}, {p::damping, 1}, {p::hand, 0.06}, {p::t60, 5}};
+inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::ombak, 5}, {p::mallet, 0.8}, {p::thick, 0.7}, {p::along, 0.25}, {p::damping, 1}, {p::hand, 0.06}, {p::t60, 5}};
 inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::instrument, 4}, {p::ombak, 7}, {p::mallet, 0.6}, {p::damping, 1}};
 inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::ombak, 2}};
 inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::instrument, 1}, {p::ombak, 0}};
@@ -136,7 +136,7 @@ inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::along, 0}, {p::acro
 inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::across, 0.8}, {p::along, 0.4}};
 inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::ombak, 0}, {p::along, 0}, {p::across, 0}, {p::mallet, 4}};
 inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::ombak, 0.5}, {p::damping, 2}, {p::t60, 12}, {p::mallet, 3}};
-inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::ombak, 1.5}, {p::along, 0.7}, {p::across, 0}, {p::tubes, 0}, {p::rolloff, 0}, {p::t60, 10}, {p::damping, 2}};
+inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::ombak, 1.5}, {p::along, 0.7}, {p::across, 0}, {p::tubes, 0}, {p::mallet, 1.1}, {p::rolloff, 0}, {p::t60, 10}, {p::damping, 2}};
 inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::ombak, 15}};
 inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::tubes, 0}, {p::ombak, 0}};
 inline const PresetValue kPreset31[] = {{p::glideOn, 0}, {p::tubes, 2}, {p::ombak, 0}};
@@ -163,7 +163,7 @@ inline const Preset kPresets[] = {
   {"Singing kettles: soft sticks, a 1.5 Hz tide", kPreset14, 7},
   {"Gong ageng: its own slow beat", kPreset15, 3},
   {"Great gong as a drone: soft and very long", kPreset16, 7},
-  {"A flat gong: no curvature, no beat", kPreset17, 4},
+  {"A flat gong: no curvature, no slow beat", kPreset17, 4},
   {"Gong struck out on its face: a clang", kPreset18, 4},
   {"Gong tuned 1 : 2: the octave blooms", kPreset19, 5},
   {"Twelve notes (the keyboard’s tuning)", kPreset20, 2},
@@ -174,7 +174,7 @@ inline const Preset kPresets[] = {
   {"Struck off the axis: the bar twists", kPreset25, 3},
   {"One bar, soft and dead centre: a pure tone", kPreset26, 5},
   {"½ Hz: every note breathes", kPreset27, 5},
-  {"Three beats at once: 1.5, 4 and 8 Hz", kPreset28, 8},
+  {"Three beats at once: 1.5, 4 and 8 Hz", kPreset28, 9},
   {"15 Hz: the shimmer turns rough", kPreset29, 2},
   {"One bar without its tube: quieter, longer", kPreset30, 3},
   {"Twice the tube: louder, soon gone", kPreset31, 3},
@@ -207,7 +207,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .modWheel = p::ombak, .modWheelMax = 15,
     .slide = p::ombak, .slideMax = 15, .slideMin = 0,
     .controllers = kControllers, .controllerCount = 5,
-    .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2, .roomGain = 0.6, .venue = p::venue, .tone = -1, .trimDb = 2},
+    .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2, .roomGain = 0.6, .venue = p::venue, .tone = -1, .trimDb = 1.5},
     .midiVelocity = midiVelocity, .create = create,
   };
 }

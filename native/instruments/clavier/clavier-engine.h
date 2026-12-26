@@ -11,8 +11,8 @@
 //      acceleration, the yarn modes through the force there
 // The tension of the speaking length follows its stretch, so key pressure (the rubber wrapping the
 // string round the anvil) and large swings (Kirchhoff–Carrier) both move the pitch. The pickups
-// sense the speaking length's height under each pole through an exponential field; the selected
-// tone networks make one biquad on the sum, then the amplifier's shelves.
+// sense the speaking length's height under each pole through an exponential field; the tone tabs'
+// network filters the sum (ToneStack), then the amplifier's shelves.
 //
 // Space and CC64 engage the mute bar; aftertouch and the pitch wheel (up only) press held keys
 // harder, and a note's own bend (MPE) presses its key as the wheel would, on top of the wheel. A
@@ -107,8 +107,7 @@ class ClavierEngine : public Engine {
   NoteExpression expr{kBendSemitones}; // each key's own bend: as far as the wheel presses
   double k, lpF, lpFall, lpM, killDecay;
   double fA1[FRAME_MODES], fA2[FRAME_MODES], fB[FRAME_MODES], magSum = 0; // the frame's steps; Σ every string's steel under the pickups
-  ToneBiquad tone{};
-  double tz1 = 0, tz2 = 0;
+  ToneStack tone;
   struct Shelf { double b0, b1, b2, a1, a2, z1 = 0, z2 = 0; double run(double x); };
   Shelf shL, shH;
   double dcx = 0, dcy = 0, dcR, gain = -1, lpG;

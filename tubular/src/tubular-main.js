@@ -65,7 +65,7 @@ const shell = createShell({
 // ---- the focus key: its tube and its modes ------------------------------------------------------
 let T = null, heard = [];
 const fmtHz = (f) => (f < 1000 ? f.toFixed(1) : f.toFixed(0));
-const T60 = (m, P) => 6.91 / (m.sigRad + Math.PI * m.f * P.eta);
+const T60 = (m, P) => 6.91 / (m.sigRad + m.sigCord + Math.PI * m.f * P.eta);
 // a mode at the strike point (fraction of the length down from the top), from its shape's points
 function at(m, strike) {
   const u = (1 - Math.min(1, Math.max(0, strike))) * (T.NX - 1), j = Math.min(T.NX - 2, Math.floor(u)), fr = u - j;
@@ -93,7 +93,7 @@ function update() {
     return `<tr class="${STRIKE.includes(i) ? 'strike' : ''}"><td>${m.n}</td><td>${fmtHz(m.f)}</td><td>${h.toFixed(3)}</td><td>${h > 0.75 ? `${n} ${off >= 0 ? '+' : '−'}${Math.abs(off).toFixed(0)} ¢` : ''}</td><td>${t < 10 ? t.toFixed(2) : t.toFixed(0)}</td><td>${dbx > -60 ? dbx.toFixed(0) : '—'}</td><td>${dbh > -60 ? dbh.toFixed(0) : '—'}</td></tr>`;
   });
   $('#modes').innerHTML = '<tr><th>mode</th><th>f (Hz)</th><th>× strike note</th><th>nearest harmonic</th><th>T₆₀ (s)</th><th>at mallet (dB)</th><th>heard (dB)</th></tr>' + rows.join('')
-    + `<tr><td colspan="7" class="note">The strike note, ${fmtHz(s0)} Hz, is half of mode 4: the key’s pitch. Gold: modes 4–6, which the ear hears as its 2nd, 3rd and 4th harmonics. T₆₀: the metal and the sound radiated, with the damper off. Heard: at the microphones ${P.distance.toFixed(1)} m away, just after a stroke at 60 % velocity (the mallet’s contact, about ${(1000 * tau).toFixed(1)} ms, passes the modes below ${fmtHz(1 / (2 * tau))} Hz). `
+    + `<tr><td colspan="7" class="note">The strike note, ${fmtHz(s0)} Hz, is half of mode 4: the key’s pitch. Gold: modes 4–6, which the ear hears as its 2nd, 3rd and 4th harmonics. T₆₀: the metal, the sound radiated and the cord, with the damper off. Heard: at the microphones ${P.distance.toFixed(1)} m away, with the hall’s share, just after a stroke at 60 % velocity (the mallet’s contact, about ${(1000 * tau).toFixed(1)} ms, passes the modes below ${fmtHz(1 / (2 * tau))} Hz). `
     + `${T.modes.length} modes under 20 kHz${T.modes.length > 24 ? ' (the first 24 shown)' : ''}. Mallet ${(1000 * M.m).toFixed(0)} g, ${(M.K * 1e-3 ** M.p).toFixed(0)} N at 1 mm.</td></tr>`;
   spectrum.set(s0, [{ f: s0, color: '#ffffff', alpha: 0.35 }].concat(T.modes.map((m, i) => ({ f: m.f, color: STRIKE.includes(i) ? css('--accent') : '#a88a5a', alpha: STRIKE.includes(i) ? 0.9 : 0.6 }))));
   $('#ladder-read').textContent = T.modes.length > 5 ? `modes 4 : 5 : 6 = ${STRIKE.map((i) => (T.modes[i].f / s0).toFixed(2)).join(' : ')} × ${fmtHz(s0)} Hz` : '';
@@ -165,7 +165,8 @@ animate(() => {
   if (mallet) hands.handle(mallet);
   const yd = top + model.DAMPER_Z * sy;
   ctx.fillStyle = lift > 0.5 ? 'rgba(110,90,70,0.35)' : '#4a3a2e';
-  ctx.fillRect(4, yd - 2 - 2 * lift, w - 8, 4);
+  const bar = Math.max(4, model.DAMPER_W * sy);
+  ctx.fillRect(4, yd - bar / 2 - 2 * lift, w - 8, bar);
   $('#tube-read').textContent = fresh && live.contactMs ? `mallet contact ${live.contactMs.toFixed(2)} ms, peak force ${live.Fmax.toFixed(0)} N` : `${(1000 * T.L).toFixed(0)} mm long`;
 }, fcv);
 

@@ -693,7 +693,7 @@ console.log('descriptors');
 // instruments whose physics stops short of A0–C8 (each README says why)
 const RANGE_LIMITS = {
   bubbles: [57, 108], // below A3 a bubble would be over 3 cm across: a spherical cap, not the breathing sphere the model rings
-  carillon: [41, 108], // below F2 a bell would outweigh the largest carillon bourdons ever cast (about 20 t)
+  carillon: [41, 108], // C3's bell is as heavy as the largest carillon bourdon ever cast (19 t); F2's is three times that
   windharp: [21, 100], // above E7 no string sheds at its note in the reference wind (Re below 47)
   springs: [21, 96], // above C7 the spring's F_C is far above hearing: a few nearly harmonic modes, no chirp
   bowed: [21, 98], // above D7 the string, at C6's stress, no longer settles into Helmholtz motion at the voiced touch

@@ -44,10 +44,10 @@ const demos = [
     return cat(play(P(), 3.2, ph), play(preset('Untuned'), 3.2, ph));
   }],
   // C4 struck and its hand lifted at once, ringing for three seconds: fourths and fifths (G4 and
-  // G5 take up its twelfth, C5 its octave), then a chromatic layout, where only the octave rings on
+  // G5 take up its twelfth, C5 its octave), then a chromatic layout, where only the octave is taken up
   ['05-neighbours-ring-along-fifths-then-chromatic', () => {
     const ph = [[0.1, 'on', 60, 0.9], [0.2, 'off', 60]];
-    return cat(play(P({ letRing: true, coupling: 0.006 }), 3, ph), play(P({ letRing: true, coupling: 0.006, layout: 'chromatic' }), 3, ph));
+    return cat(play(P({ letRing: true, coupling: 0.01 }), 3, ph), play(P({ letRing: true, coupling: 0.01, layout: 'chromatic' }), 3, ph));
   }],
   // a rolled chord, the roll swelling with the mod wheel
   ['06-rolled-chord', () => play(preset('Rolled', { roll: 0.3 }), 5, [

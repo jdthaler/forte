@@ -15,7 +15,8 @@
 //          where their partials meet (the struck side's 2nd and the far side's 3rd)
 //   dampers ─▶ the cimbalom's felt bar, on every string unless the pedal lifts it (or, if chosen, a held key)
 //   other notes ─▶ every undamped course rings along with the bridge (forte/sympathetic.h)
-//   soundboard ─▶ an orthotropic plate's modes, driven along the bridge, to two microphones
+//   soundboard ─▶ an orthotropic plate's modes, driven along the bridge, each heard by two
+//          microphones as strongly as Rayleigh's integral has it at its own frequency
 //
 // Coordinates along a string: X from the bridge the hammer is nearer (X = 0) along its struck side
 // (length L); the far side, where there is one, from the same bridge the other way (length L′).
@@ -45,7 +46,7 @@ constexpr int DULCIMER_LEFT = 74;                 // D5: from here up a key play
 // The model's parameters, in the page's units (its P).
 struct Params {
   int build = build_::cimbalom, head = head_::cotton;
-  double detune = 1, bridge = 1, loss = 1, mass = 3, stick = 800, strike = 0.12, roll = 0, sympathy = 0.5;
+  double detune = 1, bridge = 1, loss = 1, mass = 6, stick = 800, strike = 0.12, roll = 0, sympathy = 0.5;
   int dampers = dampers_::keys;
   Tuning tuning;
 };
@@ -93,18 +94,20 @@ int partials(const Course &C, int str, bool far, const Params &P, double xh, int
 double sigmaString(const Course &C, double f, double loss); // air (viscous, with a √f boundary layer) and the wire's friction
 constexpr double SIGMA_DAMPER = 28; // s⁻¹: the felt bar on a string (T₆₀ ≈ 0.25 s)
 
-// ---- the soundboard: an equivalent simply supported orthotropic plate, driven along the bridge
-struct BoardSpec { double a, b, rhoh, aniso, G0, eta, mb; };
+// ---- the soundboard: an equivalent simply supported orthotropic plate, driven along the bridge.
+// Its weight is the board's with its bars, bridges and posts, not a bare plate's. The bridge's line
+// runs from (x₀, y₀) in the bass to (x₁, y₁) in the treble, bowed by `bow` (shares of a and b).
+struct BoardSpec { double a, b, rhoh, aniso, G0, eta, mb; double x0, x1, y0, y1, bow; };
 inline const BoardSpec BOARDS[2] = {
-  {1.20, 0.60, 1.6, 12, 1.8e-3, 0.05, 0.030}, // the concert cimbalom's: big, braced, on a closed case
-  {0.90, 0.42, 1.2, 10, 5.0e-3, 0.05, 0.020},  // the hammered dulcimer's: smaller and lighter, so the bridges move more
+  {1.27, 0.65, 24, 12, 3.5e-4, 0.07, 0.150, 0.42, 0.90, 0.74, 0.18, -0.14}, // the concert cimbalom's: big, braced, in a case of about 95 kg
+  {0.90, 0.47, 4.5, 10, 2.4e-3, 0.07, 0.020, 0.42, 0.825, 0.69, 0.21, -0.046}, // the hammered dulcimer's: smaller and lighter, so the bridges move more
 };
-constexpr int BOARD_MODES = 48;
+constexpr int BOARD_MODES = 96;
 constexpr int NSEG = 3; // points along the bridges that drive the board: bass, middle, treble
 struct BoardModel {
   int K = 0;
   BoardSpec spec{};
-  std::vector<double> f, sigma, phi, mic; // phi[k·NSEG + s], mic[2k + j]
+  std::vector<double> f, sigma, phi, mic; // phi[k·NSEG + s], mic[2k + j]: Pa per (kg^½ m/s²)
   std::vector<int> mm, nn;
   double Ginf = 0, fTop = 0, N0 = 0;
   double shape(int k, double x, double y) const;
@@ -113,6 +116,7 @@ const BoardModel &boardModel(int build);
 std::array<double, 2> bridgePoint(double place, int build); // (x, y) on the board
 std::array<double, NSEG> segmentWeights(double place);
 inline constexpr double MICS[2][2] = {{0.3, 0.35}, {0.7, 0.6}}; // (x/a, y/b)
+inline constexpr double MIC_HEIGHT = 0.8; // m over the board
 // Driving-point admittance (s/kg) at the course's bridge point: [Re, Im].
 std::array<double, 2> boardAdmittance(int build, double place, double f);
 
