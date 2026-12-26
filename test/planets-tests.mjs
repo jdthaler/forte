@@ -215,6 +215,16 @@ test('spin: ₀S₂ splits into singlets m χ Ω apart (spin 8×, heard at C4)',
   const still = render(60, P({ spin: 0, lat: 60 }), 1, 1.6, { sustain: true }).L;
   assert.ok(tone(still, f, a, b) > 3 * tone(L, f + 0.5 * step, a, b));
 });
+test('where the quake is sets which of the split note\'s five tones are heard: 61° N the pair next to the note, 61° S the note itself, near the equator the outer pair', () => {
+  const e0 = T[0], m = e0.modes.find((x) => x.type === 'S' && x.n === 0 && x.l === 2), f = tunedFreq(P(), 60), step = m.chi / e0.day / e0.f0S2 * f;
+  const at = (lat) => { const { L } = render(60, P({ lat }), 1, 5, { sustain: true }), v = [-2, -1, 0, 1, 2].map((q) => tone(L, f + q * step, Math.round(0.2 * FS), Math.round(5 * FS))), top = Math.max(...v); return v.map((x) => 20 * Math.log10(x / top)); };
+  const north = at(61), south = at(-61), low = at(3), say = (v) => v.map((x) => x.toFixed(0)).join(' ');
+  console.log(`         61° N ${say(north)}, 61° S ${say(south)}, 3° N ${say(low)} dB`);
+  assert.equal(P().lat, 61);
+  assert.ok(Math.min(north[1], north[3]) > -1 && Math.abs(north[2] + 4) < 1.5 && Math.max(north[0], north[4]) < -15, `61° N ${say(north)}`);
+  assert.ok(south[2] === 0 && Math.max(south[0], south[1], south[3], south[4]) < -9, `61° S ${say(south)}`);
+  assert.ok(Math.min(low[0], low[4]) > -1 && Math.max(low[1], low[2], low[3]) < -10, `3° N ${say(low)}`);
+});
 test('a fast spin keeps its tones where they belong in the treble: at 10×, ₀S₂\'s outer singlets at C6 stand 2χΩ either side of the note, and the block\'s length changes nothing', () => {
   const e0 = T[0], m = e0.modes.find((x) => x.type === 'S' && x.n === 0 && x.l === 2), key = 84, f = tunedFreq(P(), key);
   const out = 2 * 10 * m.chi / e0.day / e0.f0S2; // of the note: 0.298
