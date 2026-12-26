@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import * as sx from '../shared/fc300-sysex.js';
 import { footModel, drive, face, PEDALS } from '../shared/fc300.js';
-import { createInput, volumePedal, pedalVolume, pedalGain, setLevel, morphControl, footMorph } from '../shared/midi.js';
+import { createInput, volumePedal, pedalVolume, pedalGain, setLevel } from '../shared/midi.js';
 
 let failures = 0;
 function test(name, fn) {
@@ -95,9 +95,7 @@ test('driven by Forte: CTL 1 and 2 are the sustain and sostenuto pedals down whi
   r = drive({ pedal: 'toe1', down: true }, { soft: true });
   assert.deepEqual([r.soft, r.send], [false, [[0xb0, 67, 0]]]);
   assert.deepEqual(drive({ pedal: 'exp1', value: 40 }).send, [[0xb0, 7, 40]]);
-  r = drive({ pedal: 'exp2', value: 127 });
-  assert.deepEqual([r.send, r.morph], [[], 127], 'EXP 2: the page\'s Morph');
-  assert.equal(drive({ pedal: 'exp1', value: 40 }).morph, null);
+  assert.deepEqual(drive({ pedal: 'exp2', value: 127 }).send, [[0xb0, 1, 127]], 'EXP 2: the mod wheel');
   assert.deepEqual(drive({ pedal: 'toe2', down: true }).send, [], 'EXP 2\'s toe switch: free');
 });
 
@@ -158,13 +156,6 @@ test('a device\'s CC7 moves the Volume control where the page has one; a song\'s
     assert.deepEqual(moved, [50], 'an instrument that maps CC7 keeps it');
     song.letGo(); device.letGo();
   } finally { volumePedal(null); setLevel(7, 127); setLevel(11, 127); }
-});
-
-test('EXP 2 moves the page\'s Morph while it has one', () => {
-  const got = [];
-  assert.equal(footMorph(64), false, 'no Morph: nothing taken');
-  morphControl((v) => got.push(v));
-  try { assert.equal(footMorph(90), true); assert.deepEqual(got, [90]); } finally { morphControl(null); }
 });
 
 if (failures) { console.log(`\n${failures} failing`); process.exit(1); }

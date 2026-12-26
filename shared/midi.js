@@ -49,7 +49,7 @@
 //     after the instrument's): choosePreset; a Seaboard's, from its preset arrows, steps from
 //     the preset playing instead (riseProgram), so it keeps in step with the pedals and the menu;
 //   - it gets a section of the page's MIDI devices drawer (shared/fc300.js), which can drive it over
-//     SysEx, and its EXP 2 moves the page's Morph, once the page knows which device it is: it comes
+//     SysEx, once the page knows which device it is: it comes
 //     through a MIDI interface (a UM-ONE), whose name says nothing of it. One is known by its
 //     switches (CC80–83) once one is pressed, by its answer over SysEx where the browser already
 //     allows that, by the interface it came by before, or because the player says so, in the
@@ -233,13 +233,6 @@ export function pedalVolume(p, v) {
   return Math.min(p.max, Math.max(p.min, x));
 }
 
-// The page's Morph slider (shared/morph.js gives it: morphControl(fn), fn(v) for v 0..127), which an
-// FC-300's EXP 2 moves, as it comes (its CC1) and driven alike; a keyboard's mod wheel stays the mod wheel
-let morphTo = null;
-export function morphControl(fn) { morphTo = fn; }
-/** An FC-300's EXP 2 at v (0..127) on the page's Morph: false when the page has none. */
-export function footMorph(v) { if (!morphTo) return false; morphTo(v); return true; }
-
 // A Roland FC-300's section of the drawer (shared/fc300.js), loaded the first time one is seen:
 // an input that sends its switches (CC80–83), one with the name the last one came by, one that
 // answers as an FC-300 over SysEx (seekFoot), or one the player says it is on
@@ -345,7 +338,6 @@ export function startMIDI({ onMIDI, status = () => {}, button = null, controller
           // an FC-300's switches, as it comes (unless the player said none is on this one)
           if ((d[0] & 0xf0) === 0xb0 && d[1] >= 80 && d[1] <= 83 && !feet.has(inp.id) && !(inp.name && footPrefs().not === inp.name)) footed(inp);
           if (feet.has(inp.id)) foot((f) => f.midi(inp.id, d));
-          if (feet.has(inp.id) && (d[0] & 0xf0) === 0xb0 && d[1] === 1 && footMorph(d[2])) return; // its EXP 2: Morph
           input(inp.id).take(d);
         };
         // A Seaboard sends MPE (notes on channels 2–16, each bending ±48 semitones, ROLI
@@ -522,7 +514,7 @@ export function midiDevices() {
   return box;
 }
 // What a device is, in its row: a MIDI interface's name says nothing of what is plugged into it,
-// so the player can say a Roland FC-300 is (it then has its panel, and its EXP 2 moves Morph), or
+// so the player can say a Roland FC-300 is (it then has its panel), or
 // that none is; the row shows what the page found by itself (startMIDI)
 const WHAT = [['', 'MIDI device'], ['fc300', 'Roland FC-300']];
 function whatIs(d) {
@@ -530,7 +522,7 @@ function whatIs(d) {
   for (const [v, text] of WHAT) sel.add(new Option(text, v));
   sel.value = d.is ?? '';
   sel.setAttribute('aria-label', `What ${d.name || 'this MIDI device'} is`);
-  sel.title = 'What is plugged in here. A Roland FC-300 comes through a MIDI interface, which can’t say so: it shows by itself once one of its CTL pedals is pressed. If it doesn’t, choose Roland FC-300 on the interface it is plugged into: it gets its panel below, and its EXP 2 pedal moves Morph';
+  sel.title = 'What is plugged in here. A Roland FC-300 comes through a MIDI interface, which can’t say so: it shows by itself once one of its CTL pedals is pressed. If it doesn’t, choose Roland FC-300 on the interface it is plugged into: it gets its panel below';
   sel.addEventListener('change', () => { const { choose } = plugged; unfocus(sel); choose?.(d.id, sel.value); });
   return sel;
 }

@@ -680,10 +680,9 @@ export function createShell(cfg) {
     if (key !== listed) { listed = key; moves.tell(); }
   };
   let listed = '';
-  // a control moved: the menu names the preset the sound is now, or says Custom configuration, and
-  // with Morph on the top is the sound as it is (shared/user-presets.js, shared/morph.js), unless it
-  // was one a preset keeps as it was (the volume, the room: cfg.keep) and the chosen preset doesn't
-  // set it, as a volume pedal moves it
+  // a control moved: the menu names the preset the sound is now, or says Custom configuration
+  // (shared/user-presets.js), unless it was one a preset keeps as it was (the volume, the room:
+  // cfg.keep) and the chosen preset doesn't set it, as a volume pedal moves it
   const kept = new Set(cfg.keep ?? []);
   const unchoose = (ids) => {
     const ps = $('#preset');

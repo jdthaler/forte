@@ -418,7 +418,7 @@ messages:
 | On the FC-300 | It sends | In Forte |
 |---|---|---|
 | EXP 1 | CC7, volume | moves the Volume control across its whole range (toe down: its top; heel down: silent) |
-| EXP 2 | CC1, the mod wheel | the Morph slider (toe down: the top preset; heel down: the bottom one), switching Morph on as it leaves the toe, whatever the instrument. A keyboard's mod wheel, and a Seaboard RISE's pad (Y), still move the mod wheel's control |
+| EXP 2 | CC1, the mod wheel | whatever the mod wheel moves on that instrument, such as the spin on the Black Hole, the ring's radius on the 2d CFTs or the tremolo on the Electric Grand, Tine and Reed Pianos |
 | CTL 1 | CC80 | the sustain pedal (or what Space is: hold, the Leslie) |
 | CTL 2 | CC81 | the sostenuto pedal |
 | EXP 1's toe switch | CC82 | the soft pedal (the Ribbon Piano's una corda, the Regal's tremulant) |
@@ -442,10 +442,9 @@ when you say so: each device in the drawer's *Plugged in* list has a small
 menu, *MIDI device* or *Roland FC-300*. The browser remembers the interface,
 and where it already lets the page talk SysEx, the page asks every port and
 finds the FC-300 by itself. Until then its pedals still play (the switches,
-the volume, the presets), but EXP 2 is a mod wheel, as a keyboard's is, not
-Morph. Once known, the drawer draws it: each switch lit while down, each expression pedal as far
-down as it is, the number pedals' lights as its own show a patch, and what
-each pedal does on that instrument. *Let Forte drive it* (the browser asks
+the volume, the presets). Once known, the drawer draws it: each switch lit
+while down, each expression pedal as far down as it is, the number pedals'
+lights as its own show a patch, and what each pedal does on that instrument. *Let Forte drive it* (the browser asks
 once to let the page talk SysEx to MIDI devices) puts it in its System
 Exclusive mode, from Roland's MIDI implementation in its manual: it then
 sends each pedal as the foot moves it, so CTL 1 and 2 are down only while
@@ -497,7 +496,7 @@ keys still play), and brings them back.
 Last among the groups under **All controls** comes what every instrument has:
 Output (the room and the venue), **Velocity** (the computer keys' velocity, and
 with Web MIDI the MIDI keys' velocity curve, Soft, Normal or Hard, which every
-instrument shares), Tuning and Morph.
+instrument shares) and Tuning.
 
 The presets come under headings: the instrument's own first (its stops, its
 makers, its real machines), then voices to play, other ways to play and to
@@ -510,21 +509,6 @@ the page's settings under a name in your browser, and *Copy a link to
 these settings* makes a link that opens the page playing them, to send
 to someone. *Your presets and files…* lists yours, and saves them to a
 file or opens one.
-
-**Morph**, the last group under All controls, slides from one preset to
-another. Switched on, the preset in the Presets menu is the top of the morph,
-and a slider runs down to a second menu, the bottom (Default settings, the
-instrument's presets or your own). Every control the two set moves part of
-the way as you slide down, a number smoothly and a choice or a switch
-halfway; volume, the room and the tuning stay as you have them. Choosing a
-preset from the Presets menu puts it at the top, with the slider there too.
-Moving a control yourself makes the top the sound as it is then (*Custom
-configuration*, unless it is a preset's), the slider back at the top.
-**Swap** trades the top and the bottom, the slider turning over with them,
-so the sound stays as it is. Switching Morph off goes back to the top;
-**Keep this mix** switches it off and leaves the controls where the slider
-put them, a new mix to change or save. A Roland FC-300's EXP 2 pedal moves
-the slider (toe down the top, heel down the bottom), switching Morph on.
 
 **Tuning**, under All controls, is the same on every instrument: the
 **pitch** standard (A = 440 Hz, or 415 for baroque pitch, 392, 422.5, 430,

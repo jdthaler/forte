@@ -674,9 +674,8 @@ const shortLabel = (t) => t.replace(/\s*\([^()]*\)\s*$/, '').replace(/\s+=\s.*$/
 
 // What every instrument has alike goes last in the Controls panel, in one order whatever the
 // instrument: Output (the room and the venue), Velocity (the computer keys', and where the browser
-// has Web MIDI the MIDI keys' curve: shared/midi.js touchControl), Tuning, then Morph
-// (shared/morph.js).
-const SHARED = ['output', 'velocity', 'tuning', 'morph'];
+// has Web MIDI the MIDI keys' curve: shared/midi.js touchControl), then Tuning.
+const SHARED = ['output', 'velocity', 'tuning'];
 let velocityBox = null; // the Velocity group's place for the computer keys' velocity (placeControls)
 function placeShared() {
   const home = sidebar.querySelector('#groups');

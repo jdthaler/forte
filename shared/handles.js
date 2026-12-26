@@ -1,7 +1,7 @@
 // handles.js — views you can change: a view draws the instrument, and what it draws can be taken hold of. Drag the
 // mallet along the bar, the pickup along the string or a point along its curve and the control it stands for moves;
 // tap a figure, a level or a theory and it is chosen. The controls stay the one place a setting is kept: a view only
-// moves them, by hand, as their sliders would (so the presets, the morph and a link follow), and a note already
+// moves them, by hand, as their sliders would (so the presets and a link follow), and a note already
 // sounding hears it as it hears the slider. Every instrument does it alike:
 //
 //   - what can be dragged wears a white ring, the same in every view, which grows under the pointer; what can be

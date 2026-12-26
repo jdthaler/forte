@@ -10,7 +10,7 @@
 // height, that every view shows in Perform, with the presets and More controls in the keyboard
 // bar instead of the controls' bar, and the screen kept awake there once audio runs, and not in
 // Discover), that a preset picked from the menu plays, that what every instrument has alike (Output,
-// Velocity, Tuning, Morph) ends the Controls, that the MIDI devices drawer is there only where the
+// Velocity, Tuning) ends the Controls, that the MIDI devices drawer is there only where the
 // browser has Web MIDI, and out of sight until Enable MIDI; that it then opens from its rail (or a
 // phone's header) with the devices, the MPE switch, Expression, MPE and faders and the MIDI settings
 // in sight and folds away again, and that the header has no MIDI status beside it, and
@@ -118,7 +118,7 @@ const COUNT = () => {
     viewsOn: n('.forte-view-toggles button[aria-pressed="true"]'),
     mode: [...document.querySelectorAll('.forte-views-bar .forte-mode button')].filter((e) => e.checkVisibility()).length,
     presetsMenu: [...document.querySelectorAll('.forte-controls-bar #preset')].filter((e) => e.checkVisibility()).length,
-    sharedGroups: [...document.querySelectorAll('#groups > .group > summary')].map((e) => e.textContent.trim()).slice(-4).filter((t) => ['Output', 'Velocity', 'Tuning', 'Morph'].includes(t)).length,
+    sharedGroups: [...document.querySelectorAll('#groups > .group > summary')].map((e) => e.textContent.trim()).slice(-3).filter((t) => ['Output', 'Velocity', 'Tuning'].includes(t)).length,
     controllerGroups: [...document.querySelectorAll('#groups > .group > summary')].filter((e) => ['Expression', 'MPE and faders'].includes(e.textContent.trim())).length,
     midiDrawer: n('#forte-midi'),
     listen: n('button[data-src]'),
@@ -630,7 +630,7 @@ function failures(r, instrument) {
   if (!(c.mainControls && c.allControls)) f.push(`the page opens on ${c.mainControls} main controls, ${c.allControls ? 'with' : 'without'} All controls (the descriptor's main)`);
   if (!c.mode) f.push('no Discover | Perform in the views\' bar');
   if (!c.presetsMenu) f.push('no Presets menu on the controls\' bar');
-  if (c.sharedGroups < 4) f.push(`${c.sharedGroups} of the groups every instrument has at the end of the Controls (Output, Velocity, Tuning, Morph)`);
+  if (c.sharedGroups < 3) f.push(`${c.sharedGroups} of the groups every instrument has at the end of the Controls (Output, Velocity, Tuning)`);
   if (c.controllerGroups) f.push(`${c.controllerGroups} of Expression and MPE and faders among the Controls, not in the MIDI devices drawer`);
   const midi = !SIZES.find((s) => s.name === r.size)?.ios; // (iOS sizes: no Web MIDI)
   if (midi && !c.midiDrawer) f.push('no MIDI devices drawer, with Web MIDI');
