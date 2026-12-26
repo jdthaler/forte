@@ -70,13 +70,13 @@ function info() {
   const names = c.keys > 1 ? `${noteName(c.key0)} and ${noteName(c.key1)}` : noteName(c.key0);
   const wire = (s) => `${s.brass ? 'brass' : 'iron'} ${(s.d * 1000).toFixed(2)} mm`;
   const pair = c.strings.slice(0, 2), four = c.strings[2];
-  const dc = model.cents(focus, P, P.press + 0.1) - model.cents(focus, P, P.press);
+  const dc = model.cents(focus, P, P.press + 1) - model.cents(focus, P, P.press);
   const fa = Math.sqrt(s0.Tnom / s0.mu) / (2 * c.a);
   const rows = [
     ['strings', `${pair.length} × ${wire(s0)}${four ? `, and a 4′ ${wire(four)} on its own bridge` : ''}, shared by ${names}${c.keys > 1 ? ' (fretted: the higher key wins)' : ''}`],
-    ['speaking length', `${cm(c.L)} from the bridge to this key’s tangent; afterlength ${cm(c.a)} to the hitchpin (sounds ${fa.toFixed(0)} Hz, if the listing lets it)`],
+    ['speaking length', `${cm(c.L)} from the bridge to this key’s tangent; ${cm(c.a)} on, the listing holds the string (the afterlength between would sound ${fa.toFixed(0)} Hz, if the cloth let it)`],
     ['tension', `${s0.Tnom.toFixed(1)} N a string with the key down (${(s0.T0).toFixed(1)} N at rest) · ${(s0.stress / 1e6).toFixed(0)} MPa · B = ${s0.B.toExponential(1)}`],
-    ['the tangent', `${mm(c.z)} up under ${P.press.toFixed(2)} N; each 0.1 N more raises the note ${dc.toFixed(1)} ¢`],
+    ['the tangent', `${mm(c.z)} up with ${P.press.toFixed(2)} N on the key; another newton raises the note ${dc.toFixed(1)} ¢`],
     ['tuned for its give', `on a rigid nut the note would be ${signed(c.centsNominal)} ¢; the tangent, riding the strings on the key and finger (${P.mass.toFixed(0)} g), raises ${gives(P)}, and the strings are tuned for the partials that sound`],
     ['stroke', `the tangent meets the strings at ${(100 * tangentSpeed(P.velocity)).toFixed(0)} cm/s (computer keys)`],
   ];
@@ -97,10 +97,10 @@ animate((t) => {
   if (!course) return;
   const c = course, st = state && state.course === courseNumber() ? state : null, sh = st && shape ? shape : null;
   const phase = st ? st.phase : 'idle';
-  const pad = 14, x0 = pad + 10, x1 = w - pad - 10, Xs = (X) => x0 + (X / c.l) * (x1 - x0);
+  const pad = 14, x0 = pad + 10, x1 = w - pad - 10, Xs = (X) => x0 + (X / c.wire) * (x1 - x0);
   const yRest = h * 0.62, zScale = (h * 0.4) / model.BED; // the key bed's height at the top of the travel
   const Y = (y) => yRest - y * zScale;
-  exaggeration = zScale / ((x1 - x0) / c.l);
+  exaggeration = zScale / ((x1 - x0) / c.wire);
   // the tangent's height: the engine's while a key holds it, falling to the rest line otherwise
   const z = st && (phase === 'held' || phase === 'lifting') ? st.z : 0;
   zShown += (z - zShown) * Math.min(1, dt * 30);
@@ -116,25 +116,25 @@ animate((t) => {
   vmax = Math.max(peak, vmax * Math.exp(-dt / 1.5));
   const vScale = sh && phase !== 'idle' ? (h * 0.16) / vmax : 0;
   const vib = (X) => {
-    if (!vScale) return 0;
+    if (!vScale || X > c.l) return 0; // (beyond, the cloth holds the string)
     let y = 0;
     if (open || X < L) { const len = open ? c.l : L; for (let n = 0; n < qs.length; n++) y += qs[n] * Math.sin(((n + 1) * Math.PI * X) / len); }
     else for (let n = 0; n < ps.length; n++) y += ps[n] * Math.sin(((n + 1) * Math.PI * (X - L)) / a);
     return y * vScale;
   };
-  const statik = (X) => (open ? 0 : X < L ? (zShown * X) / L : (zShown * (c.l - X)) / a);
+  const statik = (X) => (open || X > c.l ? 0 : X < L ? (zShown * X) / L : (zShown * (c.l - X)) / a);
   // the rest line, the bridge, the hitchpin and the listing woven in by it
-  ctx.strokeStyle = css('--grid'); ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(Xs(0), yRest); ctx.lineTo(Xs(c.l), yRest); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = css('--grid'); ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(Xs(0), yRest); ctx.lineTo(Xs(c.wire), yRest); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle = '#8a6a44';
   ctx.beginPath(); ctx.moveTo(Xs(0) - 7, yRest + 12); ctx.lineTo(Xs(0) + 7, yRest + 12); ctx.lineTo(Xs(0), yRest); ctx.closePath(); ctx.fill();
   ctx.fillStyle = css('--muted');
-  ctx.beginPath(); ctx.arc(Xs(c.l), yRest, 3.5, 0, TAU); ctx.fill();
-  const lw = c.listingWidth;
+  ctx.beginPath(); ctx.arc(Xs(c.wire), yRest, 3.5, 0, TAU); ctx.fill();
+  const cloth = c.wire - 0.7 * model.afterLength(c.course); // where it begins, this far behind the tangent
   ctx.fillStyle = css('--accent-2'); ctx.globalAlpha = 0.18 + 0.25 * Math.min(1, shell.P.listing);
-  ctx.fillRect(Xs(c.l - lw), yRest - h * 0.07, Xs(c.l) - Xs(c.l - lw), h * 0.12); ctx.globalAlpha = 1;
+  ctx.fillRect(Xs(cloth), yRest - h * 0.07, Xs(cloth + c.listingWidth) - Xs(cloth), h * 0.12); ctx.globalAlpha = 1;
   ctx.fillStyle = css('--muted');
   ctx.textAlign = 'left'; ctx.fillText('bridge', Xs(0) - 8, yRest + 24);
-  ctx.textAlign = 'right'; ctx.fillText('listing · hitchpin', Xs(c.l) + 6, yRest + 24);
+  ctx.textAlign = 'right'; ctx.fillText('listing · hitchpin', Xs(c.wire) + 6, yRest + 24);
   // the other tangent of a fretted pair, waiting under the string
   ctx.textAlign = 'center';
   if (c.keys > 1) {
@@ -150,7 +150,7 @@ animate((t) => {
   ctx.fillStyle = css('--text'); ctx.fillText(noteName(st && st.key >= 0 ? st.key : focus), Xs(L), h - 4);
   // the finger's force on the key, as an arrow up the tangent
   if (st && phase === 'held' && st.F > 0) {
-    const len = Math.min(h * 0.28, 22 * st.F), xa = Xs(L) + 9, ya = yRest + 4 + h * 0.3;
+    const len = Math.min(h * 0.28, 9 * st.F), xa = Xs(L) + 9, ya = yRest + 4 + h * 0.3;
     ctx.strokeStyle = css('--accent-2'); ctx.fillStyle = css('--accent-2'); ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(xa, ya); ctx.lineTo(xa, ya - len); ctx.stroke(); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(xa - 4, ya - len + 5); ctx.lineTo(xa + 4, ya - len + 5); ctx.lineTo(xa, ya - len); ctx.closePath(); ctx.fill();
@@ -159,7 +159,7 @@ animate((t) => {
   ctx.strokeStyle = c.strings[0].brass ? css('--brass') : css('--iron'); ctx.lineWidth = 1.6;
   ctx.beginPath();
   for (let i = 0; i <= 240; i++) {
-    const X = (i / 240) * c.l, y = Y(statik(X)) - vib(X);
+    const X = (i / 240) * c.wire, y = Y(statik(X)) - vib(X);
     if (i) ctx.lineTo(Xs(X), y); else ctx.moveTo(Xs(X), y);
   }
   ctx.stroke(); ctx.lineWidth = 1;
@@ -193,9 +193,9 @@ animate(() => {
   ctx.font = '10px system-ui, sans-serif';
   const padL = 34, padR = 34, padT = 8, padB = 16, now = performance.now() / 1000, span = 5;
   const X = (t) => padL + ((t - (now - span)) / span) * (w - padL - padR);
-  // ranges: the pitch's, at least ±5 ¢, and the finger's, at least 0–2 N
+  // ranges: the pitch's, at least ±5 ¢, and the finger's, at least 0–5 N
   // (the pitch's from most of the trace: a stroke's brief overshoot is drawn clipped, not scaled to)
-  let fMax = Math.max(2, shell.P.press * 1.15);
+  let fMax = Math.max(5, shell.P.press * 1.15);
   const cs = [];
   for (const [, cc, F, on] of trace) if (on) { cs.push(Math.abs(cc)); fMax = Math.max(fMax, F * 1.15); }
   fMax = traceHands.steady('force', fMax);

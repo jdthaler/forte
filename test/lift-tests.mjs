@@ -13,28 +13,32 @@ async function test(name, fn) {
   try { await fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
 }
 
-const fs = 24000, T = 1, END = T + 2;
+const fs = 24000;
+// How long the note is held: a second, but on the clavichord until it has died. While it sounds, its string
+// and the falling tangent's flick meet in or out of step, louder or softer as the key has it.
+const HOLD = { clavichord: 8 };
+const held = (id) => HOLD[id] ?? 1;
 // What each instrument plays for the test: a note held for T s and let go, or (the hurdy-gurdy,
 // whose melody string a lift lets go only to the key still held under it) a second key over a first.
 const SCENES = {
-  hurdygurdy: (key, v) => [[0, 'on', key - 4, 0.7], [0.3, 'on', key, 0.7], [T, 'off', key, v]],
+  hurdygurdy: (key, v) => [[0, 'on', key - 4, 0.7], [0.3, 'on', key, 0.7], [held('hurdygurdy'), 'off', key, v]],
 };
 // Those that took release velocity before every instrument did, each with a release of its own for
 // none (the harpsichord's jack as at 0.6, a pipe's pallet closing in 8 ms): not a middling one's.
 const OWN_NONE = ['harpsichord', 'pipes', 'harmonium', 'regal', 'windharp'];
-// Those where a slow lift damps more: the clavichord's tangent leaving the strings slowly, and a
+// Those where a slow lift damps more: the clavichord's tangent letting the strings down gently, and a
 // bow dragged off the saw's blade or the Chladni plate (a fast lift springs it clear and rings on).
 const SLOW_DAMPS = ['clavichord', 'saw', 'chladni'];
-const scene = (id, key, v) => (SCENES[id] ?? ((k, x) => [[0, 'on', k, 0.7], [T, 'off', k, x]]))(key, v);
+const scene = (id, key, v) => (SCENES[id] ?? ((k, x) => [[0, 'on', k, 0.7], [held(id), 'off', k, x]]))(key, v);
 
 async function render(id, v) {
   const p = await player(id, fs);
   const [lo, hi] = p.I.range || [36, 96];
   const key = Math.min(hi, Math.max(lo + 4, 64));
-  return p.render(END, scene(id, key, v));
+  return p.render(held(id) + 2, scene(id, key, v));
 }
 const same = (a, b) => a[0].every((x, i) => Object.is(x, b[0][i])) && a[1].every((x, i) => Object.is(x, b[1][i]));
-const tail = ([L, R]) => { let s = 0; for (let i = T * fs; i < END * fs; i++) s += L[i] * L[i] + R[i] * R[i]; return s; };
+const tail = ([L, R]) => { let s = 0; for (let i = L.length - 2 * fs; i < L.length; i++) s += L[i] * L[i] + R[i] * R[i]; return s; };
 
 console.log('lift');
 
