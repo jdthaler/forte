@@ -311,8 +311,9 @@ requests.
 * **The musical saw.** Why it rings: S. Shankar, P. Bryde and L. Mahadevan,
   "Geometric control of topological dynamics in a singing saw", *Proc.
   Natl. Acad. Sci. USA* **119**(17), e2117241119 (2022), who found the
-  mode trapped at the S's inflection and measured a Q of about 10 for a J
-  against 150 for an S. J. F. M. Scott and J. Woodhouse found the localised
+  mode trapped at the S's inflection and measured a J's ring dying in a
+  quarter of a second at 85 Hz against half a second at 595 Hz for an S (Qs
+  of 67 and 970). J. F. M. Scott and J. Woodhouse found the localised
   mode asymptotically (*Phil. Trans. R. Soc. A* **339**, 587–625, 1992), and
   R. Worland measured trapped modes in saws (*J. Acoust. Soc. Am.* **139**,
   2011, 2016; **145**, 1750, 2019); the shell equations are L. H. Donnell's
