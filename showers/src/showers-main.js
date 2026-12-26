@@ -166,10 +166,13 @@ animate(() => {
   if (d) ctx.fillText(`${d.particle}, ${d.gev >= 1000 ? `${(d.gev / 1000).toFixed(2)} TeV` : `${d.gev.toFixed(d.gev < 10 ? 1 : 0)} GeV`}`, x0, h - 3);
 }, $('#event'));
 
-// The shower's profile along the crystal, the first stretching modes' strain, and the modes' levels.
+// The shower's profile along the crystal, the first stretching modes' strain, the piezo that reads it, and the
+// modes' levels.
+const profileHands = handles(shell, $('#profile'));
 animate(() => {
   const { ctx, w, h } = fit($('#profile'));
   ctx.clearRect(0, 0, w, h);
+  profileHands.begin(ctx);
   const P = shell.P, d = deposits.get(focus), T = P.depth;
   const barsW = Math.min(150, w * 0.32), padL = 30, padR = barsW + 16, padT = 14, padB = 22, W = Math.max(10, w - padL - padR), H = Math.max(10, h - padT - padB);
   const span = T * 1.25, X = (t) => padL + (W * t) / span, Y = (v) => padT + H * (1 - v);
@@ -203,6 +206,14 @@ animate(() => {
   }
   ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif';
   ctx.fillText('front', padL, h - 6); ctx.fillText('back', X(T) - 22, h - 6); ctx.fillText(`${T.toFixed(1)} X₀`, X(T) + 3, h - 6);
+  // the piezo, and the strain of each of those modes where it sits
+  if (P.sensor === 'piezo') {
+    const xp = X(P.piezo * T);
+    ctx.strokeStyle = css('--text'); ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.moveTo(xp, padT); ctx.lineTo(xp, padT + H); ctx.stroke(); ctx.globalAlpha = 1;
+    for (let n = 1; n <= 3; n++) { ctx.fillStyle = cols[n - 1]; ctx.beginPath(); ctx.arc(xp, Y(0.5 + 0.42 * Math.sin(n * Math.PI * P.piezo)), 3, 0, 2 * Math.PI); ctx.fill(); }
+    ctx.fillStyle = css('--text'); ctx.textAlign = 'center'; ctx.fillText('piezo', Math.max(padL + 14, xp), padT - 4); ctx.textAlign = 'left';
+    profileHands.handle({ x: xp, y: padT + H, params: ['piezo'], cursor: 'ew-resize', area: [padL, padT, X(T), padT + H], set: (x) => ({ piezo: (x - padL) / (X(T) - padL) }) });
+  }
   // the modes' levels now, in dB under the loudest
   const r = rings.get(focus), bx = w - barsW - 6;
   if (r) {

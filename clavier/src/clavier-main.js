@@ -111,10 +111,17 @@ animate(() => {
     arr.forEach((v, i) => (i ? ctx.lineTo(Xp(i), Y(v)) : ctx.moveTo(Xp(i), Y(v))));
     ctx.stroke();
   }
+  // what the tone tabs then let through, at each partial's own frequency, under the most they pass
+  const tabs = Array.from({ length: n }, (_, i) => model.toneResponse(M.modes[i]?.f ?? (i + 1) * S.f0, P)), most = Math.max(...tabs);
+  if (most > 0) {
+    ctx.strokeStyle = css('--text'); ctx.setLineDash([4, 3]); ctx.beginPath();
+    tabs.forEach((v, i) => { const y = padT + ((h - padT - padB) * Math.min(range, -db(v / most))) / range; if (i) ctx.lineTo(Xp(i), y); else ctx.moveTo(Xp(i), y); });
+    ctx.stroke(); ctx.setLineDash([]);
+  }
   ctx.lineWidth = 1;
 }, $('#comb'));
 $('#comb-legend').innerHTML = `<span><i style="background:${css('--accent')}"></i>selected mix (faint: inverted)</span>`
-  + `<span><i style="background:${css('--accent-2')}"></i>A · lower pickup</span><span><i style="background:#7cb8ff"></i>B · upper pickup</span><span>partial number →</span>`;
+  + `<span><i style="background:${css('--accent-2')}"></i>A · lower pickup</span><span><i style="background:#7cb8ff"></i>B · upper pickup</span><span><i style="background:${css('--text')}"></i>tone tabs (dashed)</span><span>partial number →</span>`;
 
 // ---------------------------------------------------------------------------
 // Slow motion: run the real engine for one strike, a hold and a release, then

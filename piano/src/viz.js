@@ -351,9 +351,10 @@ function niceStep(x) {
 // ---------------------------------------------------------------------------
 // Cross-section (as the hammer sees it) and planform (top view).
 
-export function drawSection(canvas, model, P) {
+export function drawSection(canvas, model, P, hands) {
   const { ctx, w, h } = fitCanvas(canvas);
   ctx.clearRect(0, 0, w, h);
+  hands?.begin(ctx);
   const muted = css('--muted'), text = css('--text');
   const tapered = !model.info.uniform;
   const sec = tapered ? model.secAt(model.xh) : model.sec; // the section the hammer meets
@@ -384,6 +385,12 @@ export function drawSection(canvas, model, P) {
     ctx.setLineDash([]);
   }
   ctx.restore();
+  // the ring that turns it, at the end of its width: a flat side to the hammer at 0°, its edge at 90°
+  if (hands && P.shape !== 'round') {
+    const r = Math.max(cw * 0.3, (sec.w * sc) / 2 + 12);
+    ctx.strokeStyle = muted; ctx.globalAlpha = 0.4; ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, 0); ctx.stroke(); ctx.globalAlpha = 1;
+    hands.handle({ x: cx + r * Math.cos(psi), y: cy - r * Math.sin(psi), params: ['roll'], set: (x, y) => ({ roll: (Math.atan2(cy - y, x - cx) * 180) / Math.PI }) });
+  }
   // hammer arrow from below at the strike offset
   const off = (P.offset || 0) * sec.lever * sc;
   ctx.strokeStyle = '#d8c7a0'; ctx.fillStyle = '#d8c7a0'; ctx.lineWidth = 2;

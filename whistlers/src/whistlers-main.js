@@ -84,12 +84,14 @@ function buildPackets(s) {
 }
 
 // The Earth, its field lines and the plasmasphere; the stroke's crack travelling the played line.
+const fieldHands = handles(shell, $('#field'));
 animate(() => {
   const { ctx, w, h } = fit($('#field'));
   ctx.clearRect(0, 0, w, h);
+  fieldHands.begin(ctx);
   if (!line) return;
   const P = shell.P, now = performance.now(), Lf = line.L, rTop = 1 + K.TOP_KM / K.RE_KM;
-  const s = Math.max(1e-3, Math.min((w - 24) / (Lf * 1.04 + 1.15), (h - 16) / (0.8 * Lf))), cx = 12 + 1.1 * s, cy = h / 2;
+  const fits = fieldHands.steady('L', Lf), s = Math.max(1e-3, Math.min((w - 24) / (fits * 1.04 + 1.15), (h - 16) / (0.8 * fits))), cx = 12 + 1.1 * s, cy = h / 2;
   const X = (r, l) => cx + s * r * Math.cos(l), Y = (r, l) => cy - s * r * Math.sin(l);
   const path = (L) => {
     const l0 = Math.acos(Math.sqrt(Math.min(1, rTop / L)));
@@ -154,6 +156,8 @@ animate(() => {
     ctx.beginPath(); ctx.arc(X(Lf, 0) + j * 6, cy + j * 10, 2, 0, 2 * Math.PI); ctx.fill();
   }
   ctx.globalAlpha = 1;
+  // the plasmapause, where the shaded edge crosses the equator
+  if (X(P.plasmapause, 0) < w - 4) fieldHands.handle({ x: X(P.plasmapause, 0), y: cy, params: ['plasmapause'], cursor: 'ew-resize', set: (x) => ({ plasmapause: (x - cx) / s }) });
 }, $('#field'));
 
 // Frequency against arrival time: the first hop and its echoes, Eckersley's law, the nose.

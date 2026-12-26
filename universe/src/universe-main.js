@@ -145,6 +145,9 @@ function table() {
 }
 
 // The waves: every wavelength's temperature now, the harmonics as bars, and the history below.
+// Where Planck measured the first peaks of the temperature spectrum (2018 results. I, table 5), on the scale of the
+// waves: a wave of k = mπ/r_s* is seen at the multipole mπ/θ*, and 100 θ* = 1.0411 (2018 results. VI).
+const PLANCK_PEAKS = [220.6, 538.1, 809.8, 1147.8, 1446.8, 1779, 2075].map((l) => (l * 0.010411) / Math.PI);
 const waveHands = handles(shell, $('#waves'));
 animate(() => {
   const { ctx, w, h } = fit($('#waves'));
@@ -162,6 +165,10 @@ animate(() => {
   ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center';
   for (let m = 1; m <= hmax; m++) ctx.fillText(String(m), X(m), padT + Hh + 11);
   ctx.textAlign = 'left';
+  // Planck's peaks, along the top
+  ctx.strokeStyle = css('--text'); ctx.fillStyle = css('--muted'); ctx.globalAlpha = 0.8;
+  for (const m of PLANCK_PEAKS) if (m <= hmax) { ctx.beginPath(); ctx.moveTo(X(m), 1); ctx.lineTo(X(m), 9); ctx.stroke(); }
+  ctx.globalAlpha = 1; ctx.fillText('Planck’s peaks', X(PLANCK_PEAKS.findLast((m) => m <= hmax)) + 6, 9);
   // the harmonics: bars, the odd ones (compressions at recombination) in the accent
   const bw = Math.max(3, Math.min(14, W / hmax / 3));
   const own = slid(t);

@@ -90,11 +90,22 @@ animate((t) => { if (t - infoT > 250 && visible($('#info'))) { infoT = t; info()
 // a note sliding its trap, or letting go of its slide: its crystal, a few times a second
 animate((t) => { if (t - pullT > 120) { pullT = t; if (pull(shell.P) !== pulled) update(); } });
 
-// The crystal, as a camera on the trap sees it: each ion's fluorescence, smeared along the
-// motion the engine reports (its RMS displacement, exaggerated to fit when the key is struck or its
-// trap's radial pull changes, and by as much from then on, so the smear shrinks as the note dies
-// away), the electrodes beside it, and the laser's line flashing when a key is struck.
-let scale = 0, scaledFor = '';
+// The crystal, as a camera on the trap sees it: the ions glowing in the cooling light and moving as the
+// last kick set them going, slowed until the eye can follow it (one turn of the trap in SLOW_TURN
+// seconds), the electrodes beside them, and the laser's line flashing when a key is struck.
+//
+// The motion is the model's: each mode swings from the kick at its own √λ, so the push starts at the
+// ions the beam hit and travels down the chain. How far each ion swings is what the engine reports
+// (its RMS displacement), so each mode is scaled as the note's motion dies away: through the resistor
+// at its own rate, and faster in the cooling light once the key is up. It is exaggerated to fit when
+// the key is struck or its trap's radial pull changes, and by as much from then on.
+const SLOW_TURN = 1.6;
+let scale = 0, scaledFor = '', motion = null; // motion: { for, amp[m], t0, at }, the kick the view replays
+// The modes' amplitudes just after the last kick, and their decay rates (1/s) with the key down
+function kicked(c, f, P) {
+  const tau = P.pulse * 1e-6;
+  return c.lam.map((l, m) => (l > 1e-9 ? (c.kick[m] * model.pulse(SLOW * f * Math.sqrt(l), tau)) / Math.sqrt(l) : 0));
+}
 // how far off the axis the chain is at z: on the straight line between the ions either side (as the
 // engine aims its beam, ionchain-model.cpp)
 function chainAt(c, z) {
@@ -152,19 +163,37 @@ animate((t) => {
   const arm = Math.min(0.36 * h, toEdge(X(zb), ux, w), toEdge(Y(xb), uy, h));
   crystalHands.handle({ x: X(zb) + arm * ux, y: Y(xb) + arm * uy, params: ['angle'], set: (x, y) => ({ angle: (Math.atan2(way * (Y(xb) - y), way * (x - X(zb))) * 180) / Math.PI }) });
   if (zEnd > 0) crystalHands.handle({ x: X(zb), y: Y(xb), params: ['beam'], cursor: 'ew-resize', set: (x) => ({ beam: (x - w / 2) / k / zEnd }) });
-  // the ions: a glow each, smeared over its motion
+  // the ions, where the slowed motion has them now, and faintly the track each is swinging over
   const zs = st?.z ?? [], xs = st?.x ?? [];
   const most = Math.max(1e-12, ...zs, ...xs);
   const fitFor = `${kickAt} ${st?.alpha}`;
-  if (fitFor !== scaledFor) { scaledFor = fitFor; scale = 0; }
+  if (fitFor !== scaledFor) { scaledFor = fitFor; scale = 0; motion = null; }
   scale = Math.max(scale, most); // the exaggeration: the loudest ion's motion since then
+  if (st && !motion) motion = { t0: performance.now(), a: kicked(c, st.f, P) };
+  const at = new Float64Array(2 * c.N), rms = new Float64Array(2 * c.N); // x, z of each ion: now, and its swing's size
+  if (st && motion) {
+    const s = (performance.now() - motion.t0) / 1000, turn = (2 * Math.PI * s) / SLOW_TURN;
+    for (let m = 0; m < c.M; m++) {
+      const a = motion.a[m] * Math.exp(-c.sR[m] * s);
+      if (!a) continue;
+      const now = a * Math.sin(Math.sqrt(c.lam[m]) * turn);
+      for (let d = 0; d < 2 * c.N; d++) { at[d] += c.B[d][m] * now; rms[d] += (c.B[d][m] * a) ** 2 / 2; }
+    }
+  }
+  // the engine's own size for the motion, over the model's: the note's loudness, and what the cooling has taken
+  let own = 0, mine = 0;
+  for (let j = 0; j < c.N; j++) { own += (zs[j] ?? 0) ** 2 + (xs[j] ?? 0) ** 2; mine += rms[2 * j] + rms[2 * j + 1]; }
+  const share = mine > 0 && scale > 0 ? Math.sqrt(own / mine) / scale : 0;
   const room = 0.2 * Math.min(c.N > 1 ? c.spacing : 1, 1);
   const r0 = Math.max(2.5, Math.min(9, 0.12 * c.spacing * k));
   const cooled = st?.cooled;
   for (let j = 0; j < c.N; j++) {
     const az = scale > 0 && zs[j] ? (room * zs[j]) / scale : 0, ax = scale > 0 && xs[j] ? (room * xs[j]) / scale : 0;
-    const cx = X(c.z[j]), cy = Y(c.x[j]);
-    const rz = r0 + az * k, rx = r0 + ax * k;
+    // its track: as far as a steady swing of that size goes, √2 the RMS
+    ctx.fillStyle = 'rgba(150,110,255,0.16)';
+    ctx.beginPath(); ctx.ellipse(X(c.z[j]), Y(c.x[j]), r0 * 0.7 + Math.SQRT2 * az * k, r0 * 0.7 + Math.SQRT2 * ax * k, 0, 0, 2 * Math.PI); ctx.fill();
+    const cx = X(c.z[j] + room * share * at[2 * j + 1]), cy = Y(c.x[j] + room * share * at[2 * j]);
+    const rz = r0, rx = r0;
     const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(rz, rx) * 1.3);
     const bright = cooled ? 1 : 0.85;
     g.addColorStop(0, `rgba(235,225,255,${bright})`); g.addColorStop(0.35, acc); g.addColorStop(1, 'rgba(120,80,255,0)');

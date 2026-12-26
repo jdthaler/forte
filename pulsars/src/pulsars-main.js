@@ -182,17 +182,19 @@ animate(() => {
   }
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(sweepCv, x0, yt, x1 - x0, yb - yt);
-  // the dispersion curve, folded on the turn, where nothing takes it out
-  if (P.dedisp === 'none') {
-    ctx.strokeStyle = css('--accent-2'); ctx.setLineDash([3, 3]); ctx.beginPath();
+  // the dispersion curve, folded on the turn: along the pulse where nothing takes it out, and otherwise fainter,
+  // where the pulse would be if nothing had
+  {
+    const turns = Math.abs(model.delay(P.dm, lo) - model.delay(P.dm, hi)) * geo.f, N = Math.round(Math.min(2400, Math.max(120, 40 * turns)));
+    ctx.strokeStyle = css('--accent-2'); ctx.globalAlpha = P.dedisp === 'none' ? 1 : 0.65; ctx.setLineDash([3, 3]); ctx.beginPath();
     let last = null;
-    for (let r = 0; r <= 120; r++) {
-      const f = hi - (r * (hi - lo)) / 120, d = (model.delay(P.dm, f) - model.delay(P.dm, hi)) * geo.f, ph = (((d + 0.5) % 1) + 1) % 1;
-      const x = x0 + ((x1 - x0) * ph) / 2, y = yt + ((yb - yt) * r) / 120;
+    for (let r = 0; r <= N; r++) {
+      const f = hi - (r * (hi - lo)) / N, d = (model.delay(P.dm, f) - model.delay(P.dm, hi)) * geo.f, ph = (((d + 0.5) % 1) + 1) % 1;
+      const x = x0 + ((x1 - x0) * ph) / 2, y = yt + ((yb - yt) * r) / N;
       if (last === null || Math.abs(ph - last) > 0.5) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       last = ph;
     }
-    ctx.stroke(); ctx.setLineDash([]);
+    ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
   }
   ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted');
   ctx.fillText(fmtMHz(hi), 2, yt + 9); ctx.fillText(fmtMHz(lo), 2, yb);

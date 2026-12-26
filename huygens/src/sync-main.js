@@ -85,6 +85,7 @@ function refreshMarks() {
 // an: log.analyze(). Locks come from shared firings, so their ratios are exact.
 function updateTables(an, hold) {
   const live = an.notes;
+  raster.pairs = an.pairs; raster.touch();
   // the spectrum's markers: what each oscillator plays (bright) and was designed to play (faint)
   spectrum.set(live.length ? Math.min(...live.map((o) => o.f)) : 0, live.flatMap((o) => [{ f: o.fTarget, color: '#9393a0', alpha: 0.35 }, { f: o.f, alpha: 0.9 }]));
   $('#hold-read').textContent = hold ? `supply servo ${(1200 * -hold).toFixed(1)} ¢` : '';
