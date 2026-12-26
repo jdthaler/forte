@@ -59,7 +59,8 @@ export const ready = () => OrganWasmEngine.ready();
 // teeth, gear }; keyWheel(key, d) and percWheel(key, third), the wheel a drawbar or the percussion
 // taps; drawbarGain(n); keyAnalysis(key, P), the nine tones a key sounds against the harmonic
 // series, with their levels (in the keyboard's tuning, P's pitch and temperament); wheelLevelDb(w), wireOhms(key, d), filterGain(w, ratio, drift) and
-// pickupHarmonics(w, relief) { h2, h3 }, the generator and its wiring; leslieGeometry(p) { wall, micDist }, the cabinet's rear wall and the microphones' distance.
+// pickupHarmonics(w, relief) { h2, h3 }, the generator and its wiring; scannerTap(setting, plate, sections), the section of the delay line that the scanner hears on
+// setting 1–3 with its rotor at plate 0…8; leslieGeometry(p) { wall, micDist }, the cabinet's rear wall and the microphones' distance.
 export async function wasmModel() {
   const x = await ready(), s = scratch(x);
   const TUNING = { gears: 0, et: 1, harmonic: 2 }, LEVELS = { b3: 0, flat: 1 };
@@ -89,6 +90,7 @@ export async function wasmModel() {
       const [h2, h3] = s.f64(2);
       return { h2, h3 };
     },
+    scannerTap: (setting, plate, sections) => x.organ_scanner_tap(setting, plate, sections),
     leslieGeometry(p) {
       x.organ_leslie_geometry(p.hornRadius, p.micDist, s.at);
       const [wall, micDist] = s.f64(2);
