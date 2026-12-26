@@ -34,6 +34,8 @@ const Base = wasmEngine(BUILD, { messages: views });
 
 // A star as the engine takes it (stars-engine.h, offer): key, K, δ Scuti?, N, ν_max (μHz) and
 // T_eff (for how its linewidths grow), then its modes.
+// starNote is the part of a keyStar the page sends with a note.
+export const starNote = (d) => ({ id: d.id, key: d.key, K: d.K, family: d.family, N: d.N, modes: d.modes, sz: { numax: d.sz.numax }, star: { T: d.star.T } });
 const ARRAYS = ['f', 'l', 'm', 'zeta', 'p', 'gamma', 'wEnv', 'wCore', 'asat', 'mult'], HEAD = 6;
 function pack(d, out) {
   const N = d.N;
@@ -95,7 +97,7 @@ export const ready = () => StarWasmEngine.ready();
 // the engine takes them, modes; its heard pitch); starAt(s, M), the track; zams(M); legendre and Elm,
 // the inclination's visibilities.
 const STAGES = ['dwarf', 'subgiant', 'giant', 'dscuti'];
-const SZ = ['dnu', 'numax', 'eps', 'd02', 'alpha', 'fwhm', 'gamma', 'dPi', 'q'];
+const SZ = ['dnu', 'numax', 'eps', 'd02', 'd01', 'alpha', 'fwhm', 'gamma', 'dPi', 'q'];
 const TYPES = { l: Int8Array, m: Int8Array, mult: Int32Array };
 const starOf = (a) => ({ M: a[0], R: a[1], T: a[2], L: a[3], s: a[4], stage: STAGES[a[5]], track: a[6] });
 export async function wasmModel() {

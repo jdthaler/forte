@@ -9,13 +9,13 @@ export const TOUR = tour('ring', [
     play: [note('C4', { dur: 3 }), chord('C3 G3 C4', { at: 3, dur: 3 })],
     text: `A bunch of particles circles a storage ring, and a **pickup** (two electrodes) feels it pass once a turn. Each key is a ring whose revolution frequency is the note.
 
-With the bunch injected cleanly, the pickup hears a bare pulse train: a comb of harmonics, an organ-like buzz. A short bunch makes a sharp pulse, so its brightness is the bunch length.`,
+With the bunch injected cleanly, it hears a bare pulse train: a comb of harmonics, an organ-like buzz. A short bunch makes a sharp pulse, so its brightness is the bunch length.`,
   },
   {
     title: 'Betatron oscillation: sidebands',
     views: ['Phase space of C4', 'Spectrum'],
     play: [note('C4', { dur: 6 })],
-    text: `Kicked on the way in, the bunch also swings **across** the beam pipe, the betatron oscillation, a fraction of a cycle per turn: the **tune** (0.31 here). The phase-space view shows the particles turning by that fraction, seen once a turn.
+    text: `Kicked on the way in, the bunch also swings **across** the beam pipe, the betatron oscillation, a fraction of a cycle per turn: the **tune** (0.31 here). The phase-space view turns by the same fraction every turn, so there the kicked bunch stands still off centre until its particles fall out of step.
 
 Sampled once a turn, that sideways swing appears in the spectrum as **sidebands** between the harmonics, at the fractional tune.`,
   },
@@ -25,7 +25,7 @@ Sampled once a turn, that sideways swing appears in the spectrum as **sidebands*
     play: [note('C4', { dur: 7 })],
     text: `Not every particle has the same energy, and with **chromaticity** the tune depends on energy: the particles turn at slightly different rates and smear round the circle. The centroid the pickup hears fades.
 
-But each particle also swings in energy, the **synchrotron** oscillation, so they gather again every synchrotron period: the sidebands fade and **come back**, about four times a second.`,
+But each particle also swings in energy, the **synchrotron** oscillation, so they gather again every synchrotron period: the sidebands fade and **come back**, about four times a second. Radiation slowly blurs the energies, so each return is a little weaker.`,
   },
   {
     title: 'Octupoles: filamentation for good',

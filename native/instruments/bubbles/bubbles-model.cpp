@@ -42,6 +42,16 @@ double riseDistance(double t, double U) {
   return ((U * U) / (2 * G)) * lc;
 }
 
+// A bubble fed steadily (V = Qt) lifts off as its buoyancy moves the liquid around it, ½ρ d(Vv)/dt =
+// ρgV − 4πμav, and is clear once its centre has risen by its radius R. In a thin liquid v = gt, so
+// T_i = √(2R/g) and the rate is √(g/2R) (Davidson & Schüler 1960; Oğuz & Prosperetti 1993: gas pushed
+// faster only makes bigger bubbles); in a thick one it creeps, and T_v = 5μ/ρgR (Wong et al. 1998).
+// Between them T² = T_v T + T_i², within 3 % of the equation solved.
+double fastestRate(double R, const Liquid &liq) {
+  const double tv = (2.5 * liq.mu) / (liq.rho * G * R);
+  return 1 / (tv + std::sqrt(tv * tv + (2 * R) / G));
+}
+
 Acoustics acoustics(double R, const Env &env) {
   const Liquid &liq = *env.liq;
   const Gas &gas = *env.gas;

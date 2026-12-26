@@ -31,7 +31,7 @@ Deep down the bass also rings shorter: the bubble is far from the surface, which
     views: ['Damping', 'Spectrogram'],
     preset: 'Helium: up less than √γ, and duller',
     play: [run('A3 A4 A5 A6', { step: 0.6, dur: 0.15 }), { at: 2.5, set: { gas: 'sf6' } }, run('A3 A4 A5 A6', { at: 2.6, step: 0.6, dur: 0.15 })],
-    text: `A small bubble is squeezed too fast for heat to flow, and rings **adiabatically**, its spring stiffened by the gas’s γ; a big one has time to share heat with the water and is softer. Between, heat flow damps the ring.
+    text: `The gas heats as it is squeezed. In a big bubble it is too thick for that heat to reach the water within a cycle: the bubble rings **adiabatically**, its spring stiffened by the gas’s γ. A small one leaks heat to the water, so its spring is softer and it dies sooner.
 
 Helium conducts heat so well that it rings duller and rises in pitch less than its γ would say. Heavy SF₆ (γ = 1.10) rings two semitones **lower**, and on and on.`,
   },

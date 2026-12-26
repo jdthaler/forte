@@ -19,18 +19,20 @@ const shell = createShell({
   ...INSTRUMENT,
   arrows: { param: 'velocity', step: 0.05 },
   onAudio: (a) => spectrum.setAnalyser(a.analyser),
-  onNoteOn: (key) => { focus = key; injected = performance.now(); kick = shell.P.kick; update(); },
+  onNoteOn: (key) => { focus = key; injected = performance.now(); kick = shell.P.kick; inject(kick, shell.P.phase, injected); update(); },
   onParam: () => update(),
 });
 
 // The lines the pickup's spectrum shows: the harmonics, weighed by the bunch's form factor, and
-// the betatron sidebands beside them.
+// the betatron sidebands beside them (the lowest, at the tune times f_rev, beside no harmonic).
 function spectrumLines(r, P, fmax = 12000) {
   const out = [], sig = Math.hypot(r.sigma, PICKUP_SIGMA * r.frev);
+  const swing = P.pickup === 'delta' ? 1 : Math.min(1, P.kick * P.size); // the difference signal is all oscillation
+  const sideband = (s) => { if (P.kick > 0) out.push({ f: s * r.frev, amp: swing * model.formFactor(s, sig), kind: 'sideband' }); };
+  sideband(P.tune);
   for (let n = 1; n * r.frev < fmax; n++) {
-    const a = model.formFactor(n, sig);
-    out.push({ f: n * r.frev, amp: a, kind: 'harmonic' });
-    if (P.kick > 0) for (const s of [n - P.tune, n + P.tune]) out.push({ f: s * r.frev, amp: a * Math.min(1, P.kick * P.size), kind: 'sideband' });
+    out.push({ f: n * r.frev, amp: model.formFactor(n, sig), kind: 'harmonic' });
+    sideband(n - P.tune); sideband(n + P.tune);
   }
   return out;
 }
@@ -42,28 +44,61 @@ function update() {
   $('#focus-name').textContent = noteName(focus);
   $('#focus-name2').textContent = noteName(focus);
   const row = (k, v) => `<tr><td>${k}</td><td>${v}</td></tr>`;
+  const left = (t) => Math.exp(-t / P.damping), pc = (v) => `${(100 * v).toPrecision(2)} %`; // what radiation leaves of the oscillation after t s
   $('#ringtab').innerHTML = [
     row('revolution frequency f_rev', `${r.frev.toFixed(2)} Hz`),
     row('synchrotron frequency', `${r.fsyn.toFixed(2)} Hz (Qs = ${r.Qs.toFixed(4)})`),
-    row('betatron sidebands', `(n ± ${P.tune.toFixed(3)})·f_rev: ${((1 - P.tune) * r.frev).toFixed(1)}, ${((1 + P.tune) * r.frev).toFixed(1)} Hz, …`),
+    row('betatron sidebands', `(n ± ${P.tune.toFixed(3)})·f_rev: ${[P.tune, 1 - P.tune, 1 + P.tune].sort((a, b) => a - b).map((s) => (s * r.frev).toFixed(1)).join(', ')} Hz, …`),
     row('chromaticity of this ring', `Q′ = ${r.chroma.toFixed(1)}`),
-    row('dephasing D = Q′σδ/Qs', `${r.D.toFixed(2)}: the signal falls to ${(100 * Math.exp(-2 * r.D * r.D)).toPrecision(2)} % half way`),
+    row('dephasing D = Q′σδ/Qs', `${r.D.toFixed(2)}: the signal falls to ${pc(left(0.5 / r.fsyn) * model.chromatic(r.D, -(left(0.5 / r.fsyn) ** 2)))} half way, back to ${pc(left(1 / r.fsyn) * model.chromatic(r.D, left(1 / r.fsyn) ** 2))}`),
     row('bunch length', `${(100 * r.sigma).toFixed(2)} % of the ring: harmonic ${Math.max(1, Math.round(1 / (2 * Math.PI * r.sigma)))} is down 4.3 dB`),
     row('amplitude detuning', `μ = ${(r.mu * 1e4).toFixed(2)}×10⁻⁴ per turn at 1σ`),
   ].join('');
 }
 
-// Deterministic Gaussian particles: their transverse place (x, p), their momentum's synchrotron
-// coordinates (a, b, in units of σδ) and an equilibrium place for when radiation has damped them.
-const parts = (() => {
+// The phase-space view's particles, tracked from one frame to the next: their transverse place
+// (x, p, in σ), arrival time and energy (t, e, in the bunch's own spreads). Four at a time are
+// mirror images and take mirrored quanta, so so few make a steady centroid.
+const gauss = (() => {
   let s = 12345;
-  const u = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return (s + 0.5) / 4294967296; };
-  const g = () => Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u());
-  return Array.from({ length: 360 }, () => ({ x: g(), p: g(), a: g(), b: g(), ex: g(), ep: g() }));
+  const u = () => { // mulberry32: evenly spread in pairs too
+    s = (s + 0x6d2b79f5) | 0;
+    let v = Math.imul(s ^ (s >>> 15), 1 | s);
+    v = (v + Math.imul(v ^ (v >>> 7), 61 | v)) ^ v;
+    return (((v ^ (v >>> 14)) >>> 0) + 0.5) / 4294967296;
+  };
+  return () => Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u());
 })();
+const parts = Array.from({ length: 360 }, () => ({ x: 0, p: 0, t: 0, e: 0 }));
+const fours = (f) => { // f(particle, its x, p, t and e numbers)
+  for (let i = 0; i < parts.length; i += 4) {
+    const x = gauss(), p = gauss(), t = gauss(), e = gauss();
+    for (let k = 0; k < 4; k++) { const a = k & 1 ? -1 : 1, b = k & 2 ? -1 : 1; f(parts[i + k], a * x, a * p, b * t, b * e); }
+  }
+};
+let tracked = 0; // up to when (performance.now)
+function inject(kick, late, at) {
+  fours((q, x, p, t, e) => Object.assign(q, { x: x + kick, p, t: t + late, e }));
+  tracked = at;
+}
+inject(0, 0, performance.now());
+// Bring them up to now, in steps of 20 ms at most, in the frame turning with the tune. There a
+// particle's phase slips by its amplitude detuning and, through the chromaticity, by D = Q′σδ/Qs
+// times how far its arrival time has moved. Radiation damps both oscillations, and its quanta keep
+// the beam its size.
+function track(now, r, P) {
+  const seconds = Math.min(20, Math.max(0, now - tracked) / 1000), steps = Math.ceil(seconds / 0.02), dt = seconds / steps;
+  tracked = now;
+  const keep = Math.exp(-dt / P.damping), keep2 = keep * keep, nx = Math.sqrt(1 - keep2), nt = Math.sqrt(1 - keep2 * keep2);
+  const phi = 2 * Math.PI * r.fsyn * dt, cs = Math.cos(phi), sn = Math.sin(phi), detune = 2 * Math.PI * r.mu * r.frev * dt;
+  for (let s = 0; s < steps; s++) fours((q, gx, gp, gt, ge) => {
+    const t = keep2 * (q.t * cs + q.e * sn) + nt * gt, e = keep2 * (q.e * cs - q.t * sn) + nt * ge;
+    const a = detune * (q.x * q.x + q.p * q.p) + r.D * (t - q.t), c = Math.cos(a), d = Math.sin(a);
+    const x = keep * (q.x * c - q.p * d) + nx * gx, p = keep * (q.x * d + q.p * c) + nx * gp;
+    q.x = x; q.p = p; q.t = t; q.e = e;
+  });
+}
 
-// Phase space, in the frame turning with the tune: each particle's phase slips by its amplitude
-// detuning and its chromatic phase, (Q′/Qs)·δ's swing; radiation pulls them back to equilibrium.
 const phaseHands = handles(shell, $('#phase'));
 animate(() => {
   const { ctx, w, h } = fit($('#phase'));
@@ -74,23 +109,20 @@ animate(() => {
   ctx.strokeStyle = css('--grid');
   ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
   for (const rr of [1, 2, 3]) { ctx.beginPath(); ctx.arc(cx, cy, rr * sc, 0, 2 * Math.PI); ctx.stroke(); }
-  const phiS = 2 * Math.PI * r.Qs * N, d = Math.exp(-N / (r.frev * P.damping)), e = Math.sqrt(1 - d * d);
-  const chr = (r.chroma * r.sigmaDelta) / r.Qs, sn = Math.sin(phiS), cs = 1 - Math.cos(phiS);
+  track(performance.now(), r, P);
   let mx = 0, my = 0;
   ctx.fillStyle = css('--accent');
   ctx.globalAlpha = 0.75;
-  for (const q of parts) {
-    const x = q.x + kick, p = q.p, ph = 2 * Math.PI * r.mu * (x * x + p * p) * N + chr * (q.a * sn + q.b * cs);
-    const X = d * (x * Math.cos(ph) - p * Math.sin(ph)) + e * q.ex, Y = d * (x * Math.sin(ph) + p * Math.cos(ph)) + e * q.ep;
-    mx += X; my += Y;
-    ctx.fillRect(cx + X * sc - 1.5, cy - Y * sc - 1.5, 3, 3);
+  for (const { x, p } of parts) {
+    mx += x; my += p;
+    ctx.fillRect(cx + x * sc - 1.5, cy - p * sc - 1.5, 3, 3);
   }
   ctx.globalAlpha = 1;
   mx /= parts.length; my /= parts.length;
   ctx.strokeStyle = css('--accent-2'); ctx.lineWidth = 2;
   ctx.beginPath(); ctx.arc(cx + mx * sc, cy - my * sc, 7, 0, 2 * Math.PI); ctx.stroke(); ctx.lineWidth = 1;
   ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif';
-  ctx.fillText(`turn ${Math.floor(N)}`, 8, 14);
+  if (injected > 0) ctx.fillText(`turn ${Math.floor(N)}`, 8, 14);
   ctx.fillText('x / σ', w - 34, cy - 4);
   phaseHands.handle({ x: cx + P.kick * sc, y: cy, params: ['kick'], cursor: 'ew-resize', set: (x) => ({ kick: (x - cx) / sc }) }); // where the next bunch is kicked to
 }, $('#phase'));

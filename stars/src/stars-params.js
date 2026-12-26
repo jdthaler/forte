@@ -6,7 +6,7 @@ import { TUNING_GROUP } from '../../shared/tuning.js';
 import { under } from '../../shared/under.js';
 
 // The speed-up K: chosen so that the Sun itself is a key, G6 (1568 Hz), on the 1 M☉ track.
-export const K0 = 510800;
+export const K0 = 510700;
 
 const dB = (v) => `${(20 * Math.log10(Math.max(v, 1e-3))).toFixed(1)} dB`;
 const kfmt = (v) => `${(Math.round(v / 100) * 100).toLocaleString('en-US')}×`;
@@ -21,7 +21,7 @@ export const GROUPS = [
       { id: 'mass', label: 'Mass of the track', min: 0.9, max: 1.8, def: 1, step: 0.05, fmt: (v) => `${v.toFixed(2)} M☉`, showIf: (P) => P.family === 'track',
         hint: 'The keyboard follows one star as it ages: dwarfs on the top keys, subgiants in the middle, red giants below. A heavier star’s comb is a little denser at the same pitch, and its dwarfs are hotter, with broader modes.' },
       { id: 'speedup', label: 'Speed-up K', min: 350000, max: 1000000, def: K0, log: true, fmt: kfmt,
-        hint: 'μHz × K = Hz. A larger K puts older, larger stars on every key, and their modes ring for fewer seconds.' },
+        hint: 'How many times faster than life you hear the stars: μHz × K = Hz. A larger K puts an older, larger star on each key, whose modes stand a little further apart and beat faster.' },
     ],
   },
   {
@@ -30,9 +30,9 @@ export const GROUPS = [
       { id: 'spin', label: 'Rotation period', min: 0, max: 30, def: 1, step: 0.1, fmt: spinFmt,
         hint: 'Splits each mode into 2l + 1 components, m·Ω/2π apart: slow beats at the Sun’s 25.4-day rate (0.46 μHz), a chorus when fast. The mod wheel spins the star up.' },
       { id: 'coreRatio', label: 'Core spins faster by', min: 1, max: 30, def: 5, step: 0.5, fmt: (v) => `× ${v.toFixed(1)}`, showIf: (P) => P.family === 'track',
-        hint: 'Red giants’ cores spin faster than their envelopes. The dipole modes trapped in the core split by half the core’s rate.' },
+        hint: 'Red giants’ cores spin faster than their envelopes. The dipole modes trapped in the core split by half the core’s rate: 1.1 μHz at × 5 of the Sun’s rate, where Kepler’s red giants show about 0.3, and 0.9 at most.' },
       { id: 'incl', label: 'Inclination', min: 0, max: 90, def: 60, step: 1, fmt: (v) => `${v.toFixed(0)}°${v === 0 ? ' (pole-on)' : v === 90 ? ' (equator-on)' : ''}`,
-        hint: 'The angle between the rotation axis and your line of sight. Pole-on you see only the m = 0 components; equator-on the outer ones, m = ±l.' },
+        hint: 'The angle between the rotation axis and your line of sight. From over the pole each mode is one tone (m = 0). From over the equator it splits into tones that beat, faster the faster the star spins.' },
     ],
   },
   {
@@ -43,9 +43,9 @@ export const GROUPS = [
       { id: 'damping', label: 'Damping (linewidths)', min: 0.1, max: 10, def: 1, log: true, fmt: (v) => `× ${v < 1 ? v.toFixed(2) : v.toFixed(1)}`,
         hint: 'Multiplies every linewidth Γ: broader modes breathe faster and ring down sooner; narrow ones are near-steady tones.' },
       { id: 'slope', label: 'Linewidth slope', min: 0, max: 2, def: 1, step: 0.01, fmt: (v) => (v === 0 ? 'off: one linewidth per star' : `× ${v.toFixed(2)}`), showIf: (P) => P.family === 'track',
-        hint: 'Real modes damp faster the higher they sit: Γ grows about as (ν/ν_max)^α across the envelope, α near 3 for the Sun and stars like it, about 1.5 for red giants (Kepler’s measurements, fitted by Lund et al.). This scales α: higher, the star’s upper modes breathe faster and die sooner, its lower ones linger; off, every mode of a star has one width.' },
+        hint: 'Real modes damp faster the higher they sit. In the Sun and stars like it Γ is nearly level up to ν_max and then climbs steeply, about 4 times wider at 1.3 ν_max (Kepler’s measurements, by Lund et al.); in red giants it grows more evenly. This scales that growth: higher, the star’s upper modes breathe faster and die sooner; off, every mode of a star has one width.' },
       { id: 'flare', label: 'Flare kick (× the modes’ rms)', perform: true, min: 0, max: 3, def: 0.7, step: 0.01, fmt: (v) => (v === 0 ? 'none' : `× ${v.toFixed(2)}`),
-        hint: 'A coherent kick to every mode at key-down (velocity sets its size), so the note starts at once: the wave packet echoes through the star at the large separation.' },
+        hint: 'A coherent kick to every mode at key-down (velocity sets its size), the wave packet echoing through the star at the large separation. At none a key finds its star already ringing; the bigger the kick, the quieter the star it strikes, silent from × 1 up.' },
       { id: 'growth', label: 'δ Scuti growth time', min: 0.05, max: 2, def: 0.25, log: true, fmt: (v) => `${v.toFixed(2)} s`, showIf: (P) => P.family === 'dscuti',
         hint: 'How fast an unstable mode grows (1/γ). Real growth times are years; here they are compressed.' },
       { id: 'velocity', label: 'Velocity (computer keys)', min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2),
@@ -70,7 +70,7 @@ export const PRESETS = [
     { name: 'The Sun’s track (1 M☉)', p: {} },
     { name: 'Procyon’s track (1.5 M☉): hot, broad modes', p: { mass: 1.5 } },
     { name: 'A smaller speed-up: younger stars on every key', p: { speedup: 350000 } },
-    { name: 'Red giants with fast cores: play the low keys', p: { coreRatio: 25, spin: 2 } },
+    { name: 'Cores spun 30 times too fast: play the low keys', p: { coreRatio: 25, spin: 2 } },
     { name: 'Sped up a million times, as ξ Hydrae was', p: { speedup: 1000000, mass: 1.8 } },
     { name: 'Kepler-56: a giant leaning from its planets', p: { mass: 1.3, spin: 0.34, coreRatio: 12, incl: 47 } },
     { name: 'HD 52265: turning 2.3 times the Sun’s rate', p: { mass: 1.25, spin: 2.3, incl: 36 } },
@@ -87,7 +87,7 @@ export const PRESETS = [
     { name: 'A string section: fast spinners, warm wind', p: { spin: 30, damping: 2, mass: 1.6, flare: 0.2 } },
     { name: 'A stormy surface: hard driving, a hard flare', p: { driving: 1.5, flare: 2.4, damping: 3, slope: 0, spin: 10 } },
     { name: 'δ Scuti swell: a second to bloom', p: { family: 'dscuti', growth: 0.4, spin: 3, flare: 0.15, incl: 45 } },
-    { name: 'Pad: narrow modes that fade in', p: { flare: 0.1, damping: 0.3, spin: 4, incl: 90 } },
+    { name: 'Pad: narrow modes that beat twice a second', p: { flare: 0.1, damping: 0.3, spin: 4, incl: 90 } },
   ]),
   ...under('Watching a star turn', [
     { name: 'The Sun as it is: side-on, nothing strikes it', p: { incl: 83, flare: 0 } },

@@ -71,7 +71,7 @@ inline const ParamInfo kParams[p::count] = {
   {"wire", "Wire diameter", "Coil", ParamKind::continuous, 0.5, 2, 1, 0, true, false, nullptr, 0, kFormat_wire, 1},
   {"helix", "Helix angle", "Coil", ParamKind::continuous, 1, 20, 3, 0.1, false, false, nullptr, 0, kFormat_helix, 1},
   {"drive", "Beads driven", "Coil", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_drive, 2, nullptr, 0, kKeys_drive},
-  {"endLoss", "Mounts: loss per reflection", "Damping", ParamKind::continuous, 0.005, 1, 0.06, 0, true, false, nullptr, 0, kFormat_endLoss, 2},
+  {"endLoss", "Mounts: loss per reflection", "Damping", ParamKind::continuous, 0.005, 1, 0.05, 0, true, false, nullptr, 0, kFormat_endLoss, 2},
   {"eta", "Steel’s internal friction", "Damping", ParamKind::continuous, 0.00001, 0.003, 0.0002, 0, true, false, nullptr, 0, kFormat_eta, 9},
   {"oil", "Oil bath", "Damping", ParamKind::continuous, 0, 30, 0, 0.1, false, false, nullptr, 0, kFormat_oil, 2},
   {"hand", "Hand on the spring", "Damping", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_hand, 2},
@@ -102,44 +102,44 @@ inline const ParamInfo kParams[p::count] = {
   {"liftOn", "Lift: how fast a key comes up", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
 };
 
-inline const PresetValue kPreset1[] = {{p::spread, 0.3}, {p::bead, 0.6}, {p::endLoss, 0.01}, {p::mallet, 1.2}, {p::eta, 0.00003}, {p::damper, 1.2}};
-inline const PresetValue kPreset2[] = {{p::springs, 3}, {p::spread, 0.5}, {p::mallet, 1}, {p::endLoss, 0.015}, {p::damper, 2}};
-inline const PresetValue kPreset3[] = {{p::spread, 6}, {p::bead, 1.2}, {p::mallet, 0.15}, {p::endLoss, 0.02}, {p::wire, 1.4}};
+inline const PresetValue kPreset1[] = {{p::spread, 0.3}, {p::bead, 0.6}, {p::endLoss, 0.005}, {p::mallet, 1.2}, {p::eta, 0.00001}, {p::damper, 1.2}};
+inline const PresetValue kPreset2[] = {{p::springs, 3}, {p::spread, 0.5}, {p::mallet, 1}, {p::endLoss, 0.008}, {p::damper, 2}};
+inline const PresetValue kPreset3[] = {{p::spread, 6}, {p::bead, 1.2}, {p::mallet, 0.15}, {p::endLoss, 0.015}, {p::wire, 1.4}};
 inline const PresetValue kPreset4[] = {{p::springs, 1}, {p::hand, 0.4}, {p::mallet, 0.5}, {p::endLoss, 0.1}, {p::damper, 0.08}};
-inline const PresetValue kPreset5[] = {{p::spread, 0.4}, {p::bead, 3}, {p::mallet, 2}, {p::endLoss, 0.02}, {p::wire, 1.6}, {p::damper, 0.12}};
-inline const PresetValue kPreset6[] = {{p::springs, 1}, {p::wire, 1.7}, {p::coil, 0.8}, {p::mallet, 0.15}, {p::bead, 4}, {p::eta, 0.00002}, {p::endLoss, 0.03}};
+inline const PresetValue kPreset5[] = {{p::spread, 0.4}, {p::bead, 3}, {p::mallet, 1.4}, {p::endLoss, 0.015}, {p::wire, 1.6}, {p::damper, 0.12}};
+inline const PresetValue kPreset6[] = {{p::springs, 1}, {p::wire, 1.7}, {p::coil, 0.8}, {p::mallet, 0.15}, {p::bead, 4}, {p::eta, 0.00002}, {p::endLoss, 0.025}};
 inline const PresetValue kPreset7[] = {{p::springs, 1}, {p::mallet, 0.9}, {p::bead, 3}, {p::endLoss, 0.15}, {p::coil, 0.7}, {p::wire, 1.4}};
-inline const PresetValue kPreset8[] = {{p::springs, 1}, {p::coil, 0.6}, {p::wire, 1.2}, {p::mallet, 1.2}, {p::endLoss, 0.008}, {p::bead, 0.8}, {p::damper, 5}, {p::eta, 0.00005}};
-inline const PresetValue kPreset9[] = {{p::springs, 1}, {p::wire, 1.3}, {p::helix, 8}, {p::bead, 0.7}, {p::mallet, 0.25}, {p::damper, 4}, {p::endLoss, 0.04}};
-inline const PresetValue kPreset10[] = {{p::springs, 1}, {p::coil, 1.8}, {p::wire, 0.6}, {p::helix, 6}, {p::mallet, 0.3}, {p::damper, 2.5}, {p::endLoss, 0.05}, {p::bead, 0.8}};
+inline const PresetValue kPreset8[] = {{p::springs, 1}, {p::coil, 0.6}, {p::wire, 1.2}, {p::mallet, 1.2}, {p::endLoss, 0.005}, {p::bead, 0.8}, {p::damper, 5}, {p::eta, 0.00003}};
+inline const PresetValue kPreset9[] = {{p::springs, 1}, {p::wire, 1.3}, {p::helix, 8}, {p::bead, 0.7}, {p::mallet, 0.25}, {p::damper, 4}, {p::endLoss, 0.03}};
+inline const PresetValue kPreset10[] = {{p::springs, 1}, {p::coil, 1.8}, {p::wire, 0.6}, {p::helix, 6}, {p::mallet, 0.3}, {p::damper, 2.5}, {p::endLoss, 0.03}, {p::eta, 0.00005}, {p::bead, 0.8}};
 inline const PresetValue kPreset11[] = {{p::springs, 1}, {p::coil, 1.4}, {p::wire, 0.8}, {p::helix, 2}, {p::drive, 1}, {p::mallet, 0.25}, {p::damper, 4}, {p::endLoss, 0.03}, {p::bead, 0.6}};
 inline const PresetValue kPreset12[] = {{p::springs, 3}, {p::spread, 3}};
-inline const PresetValue kPreset13[] = {{p::springs, 3}, {p::spread, 6}, {p::mallet, 0.05}, {p::endLoss, 0.03}, {p::damper, 2.5}, {p::coil, 1.4}, {p::bead, 1.5}};
-inline const PresetValue kPreset14[] = {{p::springs, 3}, {p::spread, 6}, {p::endLoss, 0.008}, {p::eta, 0.00003}, {p::damper, 5}, {p::coil, 1.6}, {p::mallet, 0.6}};
+inline const PresetValue kPreset13[] = {{p::springs, 3}, {p::spread, 6}, {p::mallet, 0.05}, {p::endLoss, 0.02}, {p::damper, 2.5}, {p::coil, 1.4}, {p::bead, 1.5}};
+inline const PresetValue kPreset14[] = {{p::springs, 3}, {p::spread, 6}, {p::endLoss, 0.005}, {p::eta, 0.00001}, {p::damper, 5}, {p::coil, 1.6}, {p::mallet, 0.6}};
 inline const PresetValue kPreset15[] = {{p::oil, 6}, {p::endLoss, 0.1}};
 inline const PresetValue kPreset16[] = {{p::springs, 1}, {p::oil, 1.5}, {p::endLoss, 0.3}, {p::bead, 4}, {p::mallet, 0.8}, {p::damper, 1}};
 inline const PresetValue kPreset17[] = {{p::springs, 1}};
-inline const PresetValue kPreset18[] = {{p::bead, 0.3}, {p::endLoss, 0.012}, {p::eta, 0.00006}};
+inline const PresetValue kPreset18[] = {{p::bead, 0.3}, {p::endLoss, 0.006}, {p::eta, 0.00002}};
 inline const PresetValue kPreset19[] = {{p::bead, 6}, {p::endLoss, 0.3}};
 inline const PresetValue kPreset20[] = {{p::coil, 1.7}, {p::springs, 1}};
 inline const PresetValue kPreset21[] = {{p::helix, 15}, {p::springs, 1}};
-inline const PresetValue kPreset22[] = {{p::coil, 0.5}, {p::wire, 2}, {p::springs, 1}, {p::bead, 0.5}, {p::endLoss, 0.03}};
-inline const PresetValue kPreset23[] = {{p::springs, 3}, {p::spread, 0.4}, {p::endLoss, 0.012}, {p::eta, 0.00004}, {p::mallet, 0.5}, {p::bead, 2}, {p::damper, 1.5}};
-inline const PresetValue kPreset24[] = {{p::bead, 30}, {p::spread, 0.3}, {p::mallet, 1}, {p::endLoss, 0.012}};
+inline const PresetValue kPreset22[] = {{p::coil, 0.5}, {p::wire, 2}, {p::springs, 1}, {p::bead, 0.5}, {p::endLoss, 0.025}};
+inline const PresetValue kPreset23[] = {{p::springs, 3}, {p::spread, 0.4}, {p::endLoss, 0.006}, {p::eta, 0.00001}, {p::mallet, 0.5}, {p::bead, 2}, {p::damper, 1.5}};
+inline const PresetValue kPreset24[] = {{p::bead, 30}, {p::spread, 0.3}, {p::mallet, 1}, {p::endLoss, 0.006}};
 inline const PresetValue kPreset25[] = {{p::hand, 0.45}, {p::mallet, 0.15}, {p::springs, 1}};
-inline const PresetValue kPreset26[] = {{p::mallet, 2}};
+inline const PresetValue kPreset26[] = {{p::mallet, 1.6}};
 inline const PresetValue kPreset27[] = {{p::drive, 1}, {p::helix, 18}, {p::springs, 1}, {p::bead, 0.5}, {p::mallet, 0.15}};
-inline const PresetValue kPreset28[] = {{p::springs, 3}, {p::spread, 2}, {p::mallet, 2}, {p::endLoss, 0.03}, {p::damper, 1.5}};
+inline const PresetValue kPreset28[] = {{p::springs, 3}, {p::spread, 2}, {p::mallet, 1.6}, {p::endLoss, 0.02}, {p::damper, 1.5}};
 inline const PresetValue kPreset29[] = {{p::coil, 2}, {p::wire, 0.5}, {p::springs, 1}};
 inline const PresetValue kPreset30[] = {{p::coil, 1.425}, {p::helix, 2}, {p::endLoss, 0.7}, {p::eta, 0.00001}, {p::bead, 0.3}, {p::mallet, 0.15}, {p::springs, 1}, {p::damper, 1}};
 inline const PresetValue kPreset31[] = {{p::springs, 1}, {p::endLoss, 0.005}, {p::eta, 0.00001}, {p::bead, 3}, {p::mallet, 0.7}, {p::damper, 4}};
-inline const PresetValue kPreset32[] = {{p::coil, 1.9}, {p::wire, 0.55}, {p::springs, 1}, {p::mallet, 0.15}, {p::endLoss, 0.02}};
-inline const PresetValue kPreset33[] = {{p::family, 1}, {p::springs, 1}, {p::helix, 6}, {p::endLoss, 0.02}, {p::eta, 0.00005}, {p::mallet, 0.5}, {p::damper, 2}};
-inline const PresetValue kPreset34[] = {{p::family, 1}, {p::spread, 3}, {p::helix, 2}, {p::coil, 0.6}, {p::endLoss, 0.01}, {p::mallet, 0.1}, {p::damper, 4}};
+inline const PresetValue kPreset32[] = {{p::coil, 1.9}, {p::wire, 0.55}, {p::springs, 1}, {p::mallet, 0.15}, {p::endLoss, 0.012}, {p::eta, 0.00005}};
+inline const PresetValue kPreset33[] = {{p::family, 1}, {p::springs, 1}, {p::helix, 6}, {p::endLoss, 0.01}, {p::eta, 0.00001}, {p::mallet, 0.5}, {p::damper, 2}};
+inline const PresetValue kPreset34[] = {{p::family, 1}, {p::spread, 3}, {p::helix, 2}, {p::coil, 0.6}, {p::endLoss, 0.01}, {p::eta, 0.0001}, {p::mallet, 0.1}, {p::damper, 4}};
 inline const PresetValue kPreset35[] = {{p::family, 1}, {p::springs, 3}, {p::spread, 6}, {p::damper, 0.12}, {p::mallet, 0.12}};
-inline const PresetValue kPreset36[] = {{p::family, 1}, {p::spread, 5}, {p::coil, 1.6}, {p::endLoss, 0.01}, {p::mallet, 2}, {p::damper, 5}, {p::bead, 2}};
-inline const PresetValue kPreset37[] = {{p::family, 1}, {p::helix, 6}, {p::springs, 3}, {p::spread, 6}, {p::mallet, 0.6}, {p::endLoss, 0.01}, {p::eta, 0.00003}, {p::damper, 4}};
-inline const PresetValue kPreset38[] = {{p::family, 1}, {p::spread, 5}, {p::helix, 6}, {p::endLoss, 0.02}, {p::eta, 0.00005}, {p::mallet, 0.8}, {p::damper, 4}};
+inline const PresetValue kPreset36[] = {{p::family, 1}, {p::spread, 5}, {p::coil, 1.6}, {p::endLoss, 0.005}, {p::eta, 0.00005}, {p::mallet, 2}, {p::damper, 5}, {p::bead, 2}};
+inline const PresetValue kPreset37[] = {{p::family, 1}, {p::helix, 6}, {p::springs, 3}, {p::spread, 6}, {p::mallet, 0.6}, {p::endLoss, 0.005}, {p::eta, 0.00001}, {p::damper, 4}};
+inline const PresetValue kPreset38[] = {{p::family, 1}, {p::spread, 5}, {p::helix, 6}, {p::endLoss, 0.01}, {p::eta, 0.00001}, {p::mallet, 0.8}, {p::damper, 4}};
 inline const Preset kPresets[] = {
   {"Two springs per key", nullptr, 0},
   {"Spring harp: long, even, gently struck", kPreset1, 6},
@@ -151,7 +151,7 @@ inline const Preset kPresets[] = {
   {"Felt thumb piano", kPreset7, 6},
   {"Small stiff coils: a singing bell", kPreset8, 8},
   {"A car’s coil spring, struck", kPreset9, 7},
-  {"An old mattress spring: boing", kPreset10, 8},
+  {"An old mattress spring: boing", kPreset10, 9},
   {"Screen-door spring, twanged lengthwise", kPreset11, 9},
   {"Three springs cut apart: a tank’s wash", kPreset12, 2},
   {"Kicked reverb tank: three springs crash", kPreset13, 7},
@@ -173,11 +173,11 @@ inline const Preset kPresets[] = {
   {"Thin wire, wide coil: hardly a note, all chirp", kPreset29, 3},
   {"Lossy mounts, clean steel: only F_C rings on", kPreset30, 8},
   {"Nearly lossless: one tap, a hundred echoes", kPreset31, 6},
-  {"Drooping coils: every echo a falling wah", kPreset32, 5},
+  {"Drooping coils: every echo a falling wah", kPreset32, 6},
   {"Slinky: falling whistles", kPreset33, 7},
-  {"Ray gun: two Slinkys and a hard tap", kPreset34, 7},
+  {"Ray gun: two Slinkys and a hard tap", kPreset34, 8},
   {"Slinky snare: three at once, cut short", kPreset35, 5},
-  {"Whale calls: slack Slinkys, softly pushed", kPreset36, 7},
+  {"Whale calls: slack Slinkys, softly pushed", kPreset36, 8},
   {"Three loose Slinkies: a cavern of whistles", kPreset37, 8},
   {"Two Slinkys, never quite together", kPreset38, 7},
 };
