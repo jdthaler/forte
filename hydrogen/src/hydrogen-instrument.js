@@ -30,7 +30,7 @@ export const INSTRUMENT = {
   strike: 'how loud the note starts; a press then sets the level it holds at', // what velocity does, where it isn't how loud (shared/rise.js)
   aftertouch: 'its discharge current, up to four times: brighter, broader lines', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   lift: 'the afterglow when the discharge stops: a slow lift draws it out, a fast one cuts it short', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
-  main: ['gas', 'excitation', 'temperature', 'window', 'density', 'alphaScale'], // the controls its page opens on (shared/layout.js)
+  main: ['gas', 'excitation', 'slowmo', 'temperature', 'window', 'density', 'alphaScale'], // the controls its page opens on (shared/layout.js)
   faders: ['shutter', 'glow', 'laserLevel', 'temperature', 'density'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/hydrogen), built as WebAssembly
   wasm: { name: 'HydrogenWasmEngine', module: new URL('./hydrogen-wasm.js', import.meta.url).href, binary: new URL('../wasm/hydrogen.wasm', import.meta.url).href },

@@ -259,6 +259,7 @@ body.main-controls #groups { display: none; }
 .forte-main-set.sliders { flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0 18px; }
 .forte-main-set.sliders > h3 { grid-column: 1 / -1; }
 .forte-main-set:not(:has(> .param:not([hidden]))) { display: none; } /* the settings leave none of it */
+body.main-controls .forte-main .more-only { display: none; } /* not among these with the settings as they are (mainIf) */
 .forte-main-set > h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
 .forte-main-row { flex: 1 1 360px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 0 26px; align-items: end; }
 .forte-main label > .gloss { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* still read out */
