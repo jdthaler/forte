@@ -365,7 +365,10 @@ async function infoWindows(tab) {
       const name = card.querySelector('h2').textContent, b = card.querySelector('.forte-info'), n = card.querySelectorAll('.details').length;
       if (card.querySelector('.details').checkVisibility()) bad.push(`the numbers of ${name} show under its picture`);
       b?.click();
-      if (![...document.querySelectorAll('.forte-info-pop .details')].some((d) => d.checkVisibility() && /\d/.test(d.textContent))) bad.push(`the ⓘ of ${name} doesn't open its numbers`);
+      const shown = [...document.querySelectorAll('.forte-info-pop .details')].filter((d) => d.checkVisibility());
+      if (shown.length !== n) bad.push(`the ⓘ of ${name} doesn't open its numbers`);
+      // (before a key is played some have none yet, and say so)
+      else if (shown.some((d) => ![...d.children].some((e) => e.tagName !== 'H3' && e.textContent.trim()))) bad.push(`the ⓘ of ${name} opens a heading with nothing under it`);
       b?.click();
       if (card.querySelectorAll('.details').length !== n) bad.push(`the numbers of ${name} don't go back when its ⓘ closes`);
     }
