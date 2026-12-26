@@ -26,7 +26,18 @@ FORTE_EXPORT double clavecin_clapper_cap(double r) { return clapperCap(r); }
 FORTE_EXPORT double clavecin_clapper_mass(double r) { return clapperMass(r); }
 FORTE_EXPORT double clavecin_hertz_k(double r) { return hertzK(r); }
 FORTE_EXPORT double clavecin_hertz_time(double m, double K, double v) { return hertzTime(m, K, v); }
-FORTE_EXPORT double clavecin_hertz_share(double w, double tau) { return hertzShare(w, tau); }
+FORTE_EXPORT double clavecin_ion_charge(double r, double E) { return ionCharge(r, E); }
+FORTE_EXPORT double clavecin_clapper_radius(double r, double key) { return clapperRadius(r, key); }
+// A blow of a ball of radius r at `speed` on a bell cast for f: the bounce, the first contact's time, its
+// contacts, the energies left (J) in the table's modes, in the rest of the bell and in the ball; then the
+// amplitude of each of the table's modes per m/s.
+FORTE_EXPORT int clavecin_blow(double f, double r, double strikeH, double metal, double speed, double *out) {
+  const Blow o = blowOf(bellOf(f), r, strikeH, metal, speed);
+  int k = 0;
+  for (double v : {o.bounce, o.time, (double)o.hits, o.heard, o.rest, o.ball}) out[k++] = v;
+  for (double v : o.amp) out[k++] = v;
+  return k;
+}
 FORTE_EXPORT double clavecin_radiation(int l, double ka) { return radiationEfficiency(l, ka); }
 FORTE_EXPORT double clavecin_corona(double V, double V0) { return corona(V, V0); }
 FORTE_EXPORT double clavecin_key_time(double ms, double v) { return keyTime(ms, v); }
@@ -53,8 +64,18 @@ FORTE_EXPORT double clavecin_charge(ClavecinEngine *e, int which) {
 }
 FORTE_EXPORT void clavecin_set_charge(ClavecinEngine *e, double V) { e->setCharge(V); }
 // A key's pair, or null; its fields: 0 key, 1 down, 2 x, 3 v, 4 q, 5 lever, 6 V_B, 7 strokes,
-// 8 sparks, 9 last stroke (m/s), 10 last spark (J), 11 D, 12 modes, 13 level, 14 clapper mass.
+// 8 sparks, 9 last stroke (m/s), 10 last spark (J), 11 D, 12 modes, 13 level, 14 clapper mass,
+// 15 the lever's sparks, 16 its last (J), 17 the clapper's bounce, 18 and 19 the energy ringing in bells A
+// and B (J: each mode's ½v², at a peak of its motion or not).
 FORTE_EXPORT Voice *clavecin_pair(ClavecinEngine *e, int key) { return e->voiceOf(key); }
+static double ringing(const ClavecinEngine::Bells &b) { // y₁ and y₂ are two samples of each mode's velocity, a·cos: a² from both
+  double e = 0;
+  for (int j = 0; j < b.n; j++) {
+    const double r = std::sqrt(b.a2[j]), c = b.a1[j] / (2 * r), u = b.y1[j], w = b.y2[j] * r;
+    e += 0.5 * (u * u + w * w - 2 * u * w * c) / (1 - c * c);
+  }
+  return e;
+}
 FORTE_EXPORT double clavecin_pair_get(Voice *v, int which) {
   switch (which) {
     case 0: return v->key;
@@ -74,6 +95,9 @@ FORTE_EXPORT double clavecin_pair_get(Voice *v, int which) {
     case 14: return v->m;
     case 15: return v->leverSparks;
     case 16: return v->lastLever;
+    case 17: return v->e;
+    case 18: return ringing(v->A);
+    case 19: return ringing(v->B);
     default: return 0;
   }
 }
