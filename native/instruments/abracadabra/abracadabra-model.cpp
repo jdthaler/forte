@@ -101,10 +101,29 @@ double linePdf(double delta, double fa, double v0, double vlab) {
   return labSpeedPdf(v, v0, vlab) * C_KMS * C_KMS / (fa * v);
 }
 
+// ∫₀ᵛ of labSpeedPdf: d/dv of this is it, term by term.
+double labSpeedCdf(double v, double v0, double vlab) {
+  if (v <= 0) return 0;
+  const double a = (v - vlab) / v0, b = (v + vlab) / v0;
+  return (std::erf(a) + std::erf(b)) / 2 + v0 * (std::exp(-b * b) - std::exp(-a * a)) / (2 * std::sqrt(PI) * vlab);
+}
+double lineBelow(double delta, double fa, double v0, double vlab) { return delta <= 0 ? 0 : labSpeedCdf(C_KMS * std::sqrt(2 * delta / fa), v0, vlab); }
+
 double lineMean(double fa, double v0, double vlab) { return fa * (vlab * vlab + 1.5 * v0 * v0) / (2 * C_KMS * C_KMS); }
 
 double lineSpread(double fa, double v0, double vlab) { return fa * std::sqrt(2 * vlab * vlab * v0 * v0 + 1.5 * v0 * v0 * v0 * v0) / (2 * C_KMS * C_KMS); }
-double coherenceTime(double fa, double v0, double vlab) { return 1 / (std::sqrt(2.0) * PI * lineSpread(fa, v0, vlab)); }
+
+// Of v² = |v_lab + u|², u Gaussian with v0²/2 each way: a noncentral χ² with three degrees of freedom.
+double autocorrelation(double t, double fa, double v0, double vlab) {
+  const double x = PI * fa * (v0 / C_KMS) * (v0 / C_KMS) * t, y = 1 + x * x, r = vlab / v0;
+  return std::exp(-r * r * x * x / y) / std::sqrt(y * std::sqrt(y));
+}
+double coherenceTime(double fa, double v0, double vlab) {
+  // it only falls, and without the lab's motion reaches 1/e where 1 + x² = e^(4/3): x = 1.67
+  double lo = 0, hi = 1.7 / (PI * fa * (v0 / C_KMS) * (v0 / C_KMS));
+  for (int i = 0; i < 60; i++) { const double m = (lo + hi) / 2; (autocorrelation(m, fa, v0, vlab) > std::exp(-1.0) ? lo : hi) = m; }
+  return (lo + hi) / 2;
+}
 
 double Rng::uniform() {
   uint32_t t = (s += 0x6d2b79f5u);

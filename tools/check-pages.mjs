@@ -438,7 +438,10 @@ const CONTROL_ROLES = new Set(['button', 'checkbox', 'slider', 'combobox', 'link
 // moves the control it stands for (its label by the pointer says so), and is let go where it was.
 async function rings(tab) {
   await tab.evaluate(() => { for (const b of document.querySelectorAll('.forte-view-toggles button[aria-pressed="false"]')) b.click(); });
-  await tab.waitForTimeout(400);
+  // (and each view drawn at the size it has settled to: its rings stand where its last frame put them, and a
+  // busy machine can take longer over that frame than any fixed wait)
+  await settled(tab);
+  await tab.evaluate(() => new Promise((drawn) => { requestAnimationFrame(() => requestAnimationFrame(drawn)); }));
   return tab.evaluate(() => {
     const out = [], tip = () => document.querySelector('.forte-view-tip')?.textContent;
     for (const cv of document.querySelectorAll('canvas')) {

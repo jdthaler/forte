@@ -52,6 +52,7 @@ export async function wasmModel() {
     ellipE: (k) => x.abracadabra_ellip_e(k),
     speedPdf: (v, v0, vlab) => x.abracadabra_speed_pdf(v, v0, vlab),
     linePdf: (d, fa, v0, vlab) => x.abracadabra_line_pdf(d, fa, v0, vlab),
+    lineBelow: (d, fa, v0, vlab) => x.abracadabra_line_below(d, fa, v0, vlab),
     lineMean: (fa, v0, vlab) => x.abracadabra_line_mean(fa, v0, vlab),
     lineSpread: (fa, v0, vlab) => x.abracadabra_line_spread(fa, v0, vlab),
     coherenceTime: (fa, v0, vlab) => x.abracadabra_coherence_time(fa, v0, vlab),
