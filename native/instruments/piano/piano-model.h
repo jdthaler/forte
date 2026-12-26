@@ -29,7 +29,7 @@ constexpr double BRIDGE_G = 6e-4;        // s/kg, ~ piano soundboard mobility at
 constexpr double LEAN = 0.27;
 constexpr int SIDE_PARTIALS = 16;
 constexpr double AIR_ETA = 1.8e-5, AIR_RHO = 1.2; // air's viscosity (Pa·s) and density
-constexpr double WINDING = 0.25;  // s⁻¹: the rubbing of a wound string's winding
+constexpr double WINDING = 0.05;  // s⁻¹: the rubbing of a wound string's winding (an estimate: README)
 constexpr double WRAP_RHO = 7000; // kg/m³: round copper wire in turns, π/4 of copper's
 constexpr int MAX_N = 3 * (NMAX_MODES + 4) * 3; // the most modes a voice can have: 3 families × 3 unisons
 
