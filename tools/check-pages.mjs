@@ -2,14 +2,12 @@
 // what a layout regression breaks: errors in the console, a page that scrolls sideways (as
 // loaded, with the menus, Controls and every view turned on, and with audio started), the
 // controls each page should place (the perform controls above the keys, the ⓘ buttons, "Default
-// settings" among the presets and the Presets menu on the controls' bar, Discover | Perform in the views' bar, the keys,
+// settings" among the presets and the Presets menu on the controls' bar, the keys,
 // the Quality choice in the header, set while audio plays, and the latency beside the CPU readout
 // once it plays), that each toggle turns its view or
 // group of controls off and on (and on the desktop, that what's turned on is still on after a
-// reload, that each bar's fold button folds its panel away and back, that the handle shares the
-// height, that every view shows in Perform, with the presets and More controls in the keyboard
-// bar instead of the controls' bar, and the screen kept awake there once audio runs, and not in
-// Discover), that a preset picked from the menu plays, that what every instrument has alike (Output,
+// reload, that each bar's fold button folds its panel away and back, and that the handle shares the
+// height), that a preset picked from the menu plays, that what every instrument has alike (Output,
 // Velocity, Tuning) ends the Controls, that the MIDI devices drawer is there only where the
 // browser has Web MIDI, and out of sight until Enable MIDI; that it then opens from its rail (or a
 // phone's header) with the devices, the MPE switch, Expression, MPE and faders and the MIDI settings
@@ -116,7 +114,6 @@ const COUNT = () => {
     controlGroups: n('#controls [data-key]'),
     hands: [...document.querySelectorAll('canvas')].filter((c) => c.handles).length, // views that can be changed
     viewsOn: n('.forte-view-toggles button[aria-pressed="true"]'),
-    mode: [...document.querySelectorAll('.forte-views-bar .forte-mode button')].filter((e) => e.checkVisibility()).length,
     presetsMenu: [...document.querySelectorAll('.forte-controls-bar #preset')].filter((e) => e.checkVisibility()).length,
     sharedGroups: [...document.querySelectorAll('#groups > .group > summary')].map((e) => e.textContent.trim()).slice(-3).filter((t) => ['Output', 'Velocity', 'Tuning'].includes(t)).length,
     controllerGroups: [...document.querySelectorAll('#groups > .group > summary')].filter((e) => ['Expression', 'MPE and faders'].includes(e.textContent.trim())).length,
@@ -205,7 +202,7 @@ async function allControls(tab) {
   return out;
 }
 // With everything on: still on after a reload, each panel folded away and back by its bar, the
-// height shared by the handle, and every view shown in Perform.
+// height shared by the handle.
 async function remembered(tab) {
   const out = [];
   await tab.reload({ waitUntil: 'networkidle' });
@@ -240,20 +237,6 @@ async function remembered(tab) {
     if (!(after[0] > before[0] + 30 && after[1] < before[1] - 30)) out.push(`dragging the handle 60px down takes the views from ${before[0]} to ${after[0]}px and the controls from ${before[1]} to ${after[1]}px`);
     await tab.mouse.move(x, y + 60); await tab.mouse.down(); await tab.mouse.move(x, y, { steps: 4 }); await tab.mouse.up();
   }
-  await tab.locator('.forte-mode button[data-mode="perform"]').click(CLICK).catch(() => {});
-  await tab.waitForTimeout(250);
-  if (!(await tab.evaluate(SHOWN, ROWS[0][1])).every(Boolean)) out.push('Perform does not show every view turned on');
-  // and gives the views the controls' bar's room: the presets and More controls are in the keyboard bar
-  const tools = await tab.evaluate(() => ({
-    presets: !!document.querySelector('.forte-kbbar .forte-presets select')?.checkVisibility(),
-    bar: !!document.querySelector('.forte-controls-bar')?.checkVisibility(),
-  }));
-  if (!tools.presets || tools.bar) out.push(`Perform: the presets are ${tools.presets ? '' : 'not '}in the keyboard bar, and the controls' bar is ${tools.bar ? 'still shown' : 'gone'}`);
-  const more = tab.locator('.forte-kbbar .forte-fold');
-  await more.click(CLICK).catch(() => {});
-  await tab.waitForTimeout(150);
-  if (!((await tab.evaluate(HEIGHTS))[1] > 0)) out.push('Perform: More controls in the keyboard bar doesn\'t open the controls');
-  await more.click(CLICK).catch(() => {});
   return out;
 }
 
@@ -366,7 +349,6 @@ async function infoWindows(tab) {
 const CONTROLS = () => [...document.querySelectorAll('#controls [id^="p-"]')].map((e) => `${e.id}=${e.type === 'checkbox' ? e.checked : e.value}`).join(' ');
 async function guidedTour(tab) {
   const out = [];
-  await tab.locator('.forte-mode button[data-mode="discover"]').click(CLICK).catch(() => {});
   const before = await tab.evaluate(CONTROLS);
   await tab.locator('.forte-tour-start').click(CLICK);
   for (let i = 0; i < 12; i++) {
@@ -476,19 +458,6 @@ async function accessible(ctx, tab) {
   return out;
 }
 
-// The Screen Wake Lock, counted: headless Chromium refuses the real one.
-const WAKE_LOCK = () => {
-  window.__wake = 0;
-  const request = async () => {
-    window.__wake++;
-    const lock = new EventTarget();
-    lock.released = false;
-    lock.release = async () => { if (!lock.released) { lock.released = true; window.__wake--; } };
-    return lock;
-  };
-  Object.defineProperty(navigator, 'wakeLock', { value: { request }, configurable: true });
-};
-
 // How long one page view may take. A view takes half a minute or so, two at most on a machine
 // loaded far past its cores; one that hangs (a call into a page whose renderer never answers waits for ever) fails by
 // name, with the step it was at, and its context is closed so the other views carry on.
@@ -531,7 +500,6 @@ async function viewPage(browser, url, page, size, at) {
   const { name, ios, ...device } = size;
   const ctx = at.ctx = await browser.newContext({ ...device, deviceScaleFactor: 1 });
   if (ios) await ctx.addInitScript(() => { delete Navigator.prototype.requestMIDIAccess; });
-  if (name === 'desktop') await ctx.addInitScript(WAKE_LOCK);
   const tab = await ctx.newPage();
   at.debug = await ctx.newCDPSession(tab); // for stuckIn()
   at.scripts = new Map();
@@ -573,7 +541,7 @@ async function viewPage(browser, url, page, size, at) {
     if (counts.allControls) broken.push(...await allControls(tab));
     step('turning the views off and on');
     if (await toggles(tab, broken)) { await tab.waitForTimeout(250); await sideways('every view on'); }
-    step('reloading, folding and Perform');
+    step('reloading and folding');
     if (name === 'desktop' && counts.views) broken.push(...await remembered(tab));
     step('choosing a preset and folding the keys');
     if (counts.presets) broken.push(...await presetsAndKeys(tab));
@@ -588,14 +556,6 @@ async function viewPage(browser, url, page, size, at) {
       step('reading the latency');
       const ms = await tab.waitForFunction(() => document.querySelector('header #latency .forte-num')?.textContent, null, { timeout: 8000 }).then((h) => h.jsonValue(), () => '');
       if (!/^\d+$/.test(ms)) broken.push('no latency beside the CPU readout once the audio plays (shared/latency.js)');
-      // (remembered() left the page in Perform)
-      if (name === 'desktop' && counts.views) {
-        step('checking the wake lock');
-        const held = await tab.evaluate(() => window.__wake);
-        await click('.forte-mode button[data-mode="discover"]');
-        const after = await tab.evaluate(() => window.__wake);
-        if (held !== 1 || after !== 0) broken.push(`the screen is kept awake ${held} time(s) in Perform with audio running, ${after} in Discover (should be 1, then 0)`);
-      }
       // the Quality choice reaches the playing engine (shared/quality.js), and back
       step('changing Quality while audio plays');
       const q = await tab.evaluate(() => { const s = document.querySelector('#quality'); if (!s) return false; for (const v of ['low', 'medium', 'high']) { s.value = v; s.dispatchEvent(new Event('change')); } return true; });
@@ -628,7 +588,6 @@ function failures(r, instrument) {
   if (!c.performControls) f.push('no perform controls above the keys');
   if (!c.views) f.push('no toggles for the views');
   if (!(c.mainControls && c.allControls)) f.push(`the page opens on ${c.mainControls} main controls, ${c.allControls ? 'with' : 'without'} All controls (the descriptor's main)`);
-  if (!c.mode) f.push('no Discover | Perform in the views\' bar');
   if (!c.presetsMenu) f.push('no Presets menu on the controls\' bar');
   if (c.sharedGroups < 3) f.push(`${c.sharedGroups} of the groups every instrument has at the end of the Controls (Output, Velocity, Tuning)`);
   if (c.controllerGroups) f.push(`${c.controllerGroups} of Expression and MPE and faders among the Controls, not in the MIDI devices drawer`);

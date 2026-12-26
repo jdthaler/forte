@@ -487,8 +487,7 @@ and say which in the footer help.
 - **The views and the Controls panel**, one above the other, each headed
   by a bar. A bar has its toggles, then its tools, then a button (a
   chevron) that folds its panel away. The views' bar has a toggle for
-  each view, named by its `data-view` (or its `<h2>`), and **Discover |
-  Perform**; a tap on a toggle turns that view on or off, and the page
+  each view, named by its `data-view` (or its `<h2>`); a tap on a toggle turns that view on or off, and the page
   remembers which are on. The controls' bar has one button, **All controls**:
   off, as every page opens, the panel holds the descriptor's `main` controls,
   moved out of their groups into one panel (`.forte-main`; six or more sliders of one
@@ -521,8 +520,8 @@ and say which in the footer help.
   Octave and Transpose (`midiSettings`); folded, its rail has one lamp for
   every device (`midiLamp`). Wider than
   1100px it is a column beside the views and the controls, its chevron
-  folding it to a rail (open at first in Discover once a device is plugged
-  in, folded in Perform; then as remembered); narrower, the rail stays and the
+  folding it to a rail (open at first once a device is plugged in, then as
+  remembered); narrower, the rail stays and the
   drawer opens over the views; on a phone it is a sheet, opened from a button at
   the right of the header (a MIDI socket, `.forte-midi-open`). Over the page it
   stops above the keys, which stay playable. Other code adds a section with a
@@ -564,18 +563,6 @@ and say which in the footer help.
   (`.kb-help`: computer keys, MIDI, readouts) go behind ⌨, and the button
   after ⌨ folds the keys away (and their size and range tools), leaving
   the bar; every page remembers it alike.
-- **Perform** is for playing and for a projector: the views that are on,
-  filling the screen, with no toggles and no text in them. The views' bar
-  is just Discover | Perform, over their corner, and the controls' bar
-  goes: the presets menu and its chevron, "More controls", move to the end of
-  the keyboard bar (not on a phone held sideways, where the bar has no
-  room). The Controls panel waits behind that chevron (at the share last
-  chosen; on a phone, in place of the views). The card's `.card-head`,
-  `.caption`, `.legend`, `.readout`, `<dl>` and `<table>` are hidden, and
-  `fillText` draws nothing on their canvases (a card with
-  `data-keep-text` keeps its text). Full screen appears, and while an
-  AudioContext runs the page holds a screen wake lock. The mode is the
-  same on every page; the rest is remembered per page.
 - On phones there is no room to share: the page scrolls between the
   header and the controls and keys, which stay put, and the Controls
   panel follows the views; the views' toggles slide sideways when they don't fit. Upright,
@@ -595,11 +582,9 @@ To fit in:
 - Give a card whose `<h2>` changes at runtime a stable name with
   `data-view="…"`.
 - Mark the one or two views that best show the instrument playing with
-  `data-perform` on their `.card`: they are the ones on at first. In
-  Perform the views lose their titles,
-  captions and canvas text and grow to fill the screen, so draw them to
-  read as pictures, and let their canvases stretch (Perform sizes them
-  with flex, overriding a fixed height).
+  `data-perform` on their `.card`: they are the ones on at first. Draw them to
+  read as pictures, and let their canvases stretch: a link's preview
+  (`tools/make-previews.mjs`) shows them with no text.
 - Keep sliders, menus and buttons out of the views. A custom control
   surface (drawbars, a console) is a `.card` with `data-control`; it
   heads the Controls panel. Only small things fit the keyboard bar.
@@ -717,7 +702,7 @@ reports all failures; `node tools/test-all.mjs <name>` runs a subset.
 
 The page itself is checked by `node tools/check-pages.mjs <slug>`: in
 headless Chromium at phone, tablet and desktop sizes, no console errors, no
-sideways scrolling, and the perform controls, ⓘ buttons, "Default settings",
+sideways scrolling, and the controls by the keys, ⓘ buttons, "Default settings",
 Tour and keys in place, and each tour taken from start to end on a computer and a phone (CI's
 `pages` job runs it on every page).
 
@@ -731,7 +716,8 @@ again when its page's look changes much):
 node tools/make-previews.mjs <slug>      # → <slug>/preview.jpg + the tags in <slug>/index.html
 ```
 
-It plays a chord on the page in Perform, at 1200×630, with the buttons hidden.
+It plays a chord on the page at 1200×630, the views alone above the keys, with
+no text in them and the buttons hidden.
 `node tools/make-previews.mjs --tags` rewrites only the tags (after a tagline
 changes); `test/site-tests.mjs` checks both. Then run it for `index` too: the
 front page's picture is made of sixteen instruments' pictures.

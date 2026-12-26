@@ -533,16 +533,6 @@ to the device, not the sound: one choice for every instrument in this
 browser, which presets and links leave alone. If the sound starts to
 crackle, the page suggests a lower setting.
 
-There are two modes. **Discover** shows it all. **Perform** shows just
-the views you turned on, filling the screen, with no toggles and no text
-in them: for playing,
-or for a projector (**Full screen** fills it). The controls in the
-keyboard's bar stay where they are, the presets menu joins them, and the
-chevron beside it (**More controls**) brings back the rest; the MIDI devices
-drawer, once MIDI is on, starts folded to its rail.
-Once the audio is on, Perform keeps the screen from dimming and locking
-(where the browser can: Chrome, Edge, and Safari from iOS 16.4).
-
 **Tour**, in the header beside How it works, is a guided tour of the
 instrument's physics: a card that walks through it a step at a time,
 each step showing the views that make it visible, setting the

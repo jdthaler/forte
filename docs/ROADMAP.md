@@ -32,6 +32,10 @@ Set aside, not dropped: kept in the repository so it can come back if people wan
   which an FC-300's EXP 2 moved: numbers glide, choices and switches change halfway, and the volume,
   the room and the tuning stay. To bring it back, revert the commit "Stash Morph". The plugins'
   code still has it.
+- **Perform** (Jesse, 2026-12-26: "We aren't going to be performing anytime soon"). A second mode for
+  every page: the views turned on filling the screen, with no text in them, the presets beside the
+  keys, a Full screen button, and the screen kept awake while the audio ran. To bring it back, revert
+  the commit "Stash Perform".
 - **Four modes of the 2d CFTs** (Jesse, 2026-12-26: Fusion and Mirror were "too complicated to think
   about"), each in a commit of its own. *Arpeggio*: held keys climbing the theory's primaries step by
   step. *Fusion*: play two primaries, and the theory answers with what they fuse to. *Canon*: your
