@@ -88,6 +88,7 @@ class SawEngine : public Engine {
   void bendFor(Voice &v, double f, bool fresh); // the blade bent for the note f
   void retune(Voice &v, double f);              // the modes' frequencies for the note f, on the same bend
   void place(Voice &v);                         // where the bow or mallet and the microphone meet the modes
+  void coefficients(Voice &v);                  // the modes' steps for their ω and σ now, and the edge's response to the bow
   void steal(const Voice *keep);
   void run(float *L, float *R, int n);
   void report();
