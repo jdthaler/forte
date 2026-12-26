@@ -58,28 +58,28 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="Spins">
-          <div class="card-head"><h2>The spins of <b id="spins-key">C4</b></h2><span class="muted" id="spins-read"></span></div>
+          <div class="card-head"><h2>The spins of <b id="spins-key">C4</b></h2><span class="plain-line">atoms ring while they stay in step</span><span class="muted" id="spins-read"></span></div>
           <canvas id="spins"></canvas>
           <div class="caption">The sample’s magnetisation in the plane the pulse tipped it into, seen turning with its line: each arrow is the spins in one slice of the field, a little faster or slower than the rest, so they fan out and their sum (the bright arrow, the note) shrinks. A π pulse (the pedal) flips the fan over, so the fast ones are behind and catch up: the arrows close again into the echo. The ring is what T₂ and diffusion leave, which no echo can pass. The couplings’ beat is not in this picture: the Receiver view has it.</div>
         </div>
         <div class="card" data-perform data-view="Receiver">
-          <div class="card-head"><h2>The receiver</h2><span class="muted" id="rx-read">each note’s signal against time · ticks: π pulses</span></div>
+          <div class="card-head"><h2>The receiver</h2><span class="plain-line">the pedal brings a note back</span><span class="muted" id="rx-read">each note’s signal against time · ticks: π pulses</span></div>
           <canvas id="receiver"></canvas>
           <div class="caption">How strong each sounding sample’s signal is, over the last few seconds: it starts at the pulse and fades as the spins dephase, and in a molecule with couplings it throbs as they beat. The dashed line with each is what an echo could still bring back (T₂ and diffusion). A π pulse (a tick) turns the fade around, and the signal swells back as the spins come back into step: water’s to that line, a coupled molecule’s only as far as the beat, which the pulse does not undo, has it at that moment.</div>
         </div>
       </div>
       <div class="row">
         <div class="card" data-view="NMR spectrum">
-          <div class="card-head"><h2>NMR spectrum of <b id="nmr-key">C4</b></h2><span class="muted" id="nmr-read"></span></div>
+          <div class="card-head"><h2>NMR spectrum of <b id="nmr-key">C4</b></h2><span class="plain-line">each line is one tone of the note</span><span class="muted" id="nmr-read"></span></div>
           <canvas id="nmrspec"></canvas>
-          <div class="caption">The spectrum a chemist would plot for this key’s magnet: chemical shift in ppm, falling to the right, each line as wide as the field’s spread and T₂ make it. Under it, the same lines in hertz: the notes you hear. On the low keys, weak magnets, J is no longer small beside the shifts’ spacing, and the multiplets lean towards each other. Drag the ring on the strongest line’s side to widen the lines (a worse field) or sharpen them.</div>
+          <div class="caption">The spectrum a chemist would plot for this key’s magnet: chemical shift in ppm, falling to the right, each line as wide as the field’s spread and T₂ make it. In hertz they are the notes you hear. On the low keys, weak magnets, J is no longer small beside the shifts’ spacing, and the multiplets lean towards each other. Drag the ring on the strongest line’s side to widen the lines (a worse field) or sharpen them.</div>
           <div class="details">
             <h3>The magnet of <b id="focus-name">C4</b></h3>
             <dl id="info"></dl>
           </div>
         </div>
         <div class="card" data-view="Magnetisation">
-          <div class="card-head"><h2>Magnetisation along the field</h2><span class="muted">every key’s sample · T₁ brings it back</span></div>
+          <div class="card-head"><h2>Magnetisation along the field</h2><span class="plain-line">each key recovers in time</span><span class="muted">every key’s sample · T₁ brings it back</span></div>
           <canvas id="mz"></canvas>
           <div class="caption">How much of each key’s magnetisation points along the field, ready for its next pulse: full at rest, emptied by a 90° pulse (or partly, by a softer one), turned upside down by a π pulse, and growing back in T₁. A key struck again before it has grown back sounds quieter; struck while upside down, it sounds inverted. Dashed: where the hardest strike leaves a rested key. Drag its ring to tip the spins farther or less.</div>
         </div>

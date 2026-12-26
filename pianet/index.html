@@ -58,8 +58,10 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform>
-          <div class="card-head"><h2>Pad and reed, slow motion</h2><span class="muted" id="phase" style="flex: none; width: 14em; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums"></span></div>
+          <div class="card-head"><h2>Pad and reed, slow motion</h2><span class="plain-line">a sticky pad plucks a steel reed</span><span class="muted" id="phase" style="flex: none; width: 14em; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums"></span></div>
           <canvas id="reed"></canvas>
+          <div class="legend"><span><i style="background:var(--bond)"></i>pad force</span><span><i style="background:var(--accent)"></i>tip height</span></div>
+          <div class="legend plain"><span><i style="background:var(--bond)"></i>the pad’s pull</span><span><i style="background:var(--accent)"></i>the reed’s tip</span></div>
           <div class="caption">The pad’s face is bonded to the reed: lifting the key drags the reed up until the bond’s edge peels away (the band under the pad shrinks), then the reed rings. Heights exaggerated; traces below: pad force and tip height. Drag the pickup’s ring to move it: the magnet’s distance under the tip, or how high the plate’s edge sits.</div>
           <div class="details">
             <h3>Reed of <b id="focus-name">C4</b></h3>
@@ -68,12 +70,12 @@
           </div>
         </div>
         <div class="card">
-          <div class="card-head"><h2>Where the pad lets go</h2><span class="muted">force vs deflection at the pad</span></div>
+          <div class="card-head"><h2>Where the pad lets go</h2><span class="plain-line">a faster key pulls it further</span><span class="muted">force vs deflection at the pad</span></div>
           <canvas id="force"></canvas>
           <div class="caption">The reed’s spring line, the static tack F₀, and the release points for key speeds from 3 to 40 cm/s: faster keys peel the bond at a higher force. Ringed: this note.</div>
         </div>
         <div class="card">
-          <div class="card-head"><h2>What the pickup hears</h2><span class="muted" id="hears-read"></span></div>
+          <div class="card-head"><h2>What the pickup hears</h2><span class="plain-line">near the magnet, the sound bites</span><span class="muted" id="hears-read"></span></div>
           <canvas id="hears"></canvas>
           <div class="caption">The magnet’s flux, or the plate’s capacitance, against the height of the reed’s tip. Band: this note’s swing. Below: the signal it makes over three swings, and dashed, what a pickup with a straight curve (the dashed line) would make: a pure tone. The bend between the two is every harmonic you hear. Drag the ring to move the pickup.</div>
         </div>

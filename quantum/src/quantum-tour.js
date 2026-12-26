@@ -12,7 +12,7 @@ But the levels are not evenly spaced (in a box, the higher they are the further 
   },
   {
     title: 'Revivals',
-    views: ['Quantum carpet', 'Return probability |⟨ψ(0)|ψ(t)⟩|²'],
+    views: ['Quantum carpet', 'Return probability'],
     play: [note('C4', { dur: 9 })],
     text: `The smearing is not forever. Because the levels’ spacing grows evenly, at the **revival time** T_rev every component is back in phase and the packet re-forms whole: the note comes back.
 
@@ -29,7 +29,7 @@ Then the same note in the square well: a tone that dissolves and reassembles. Th
   },
   {
     title: 'Octave echoes: a molecule',
-    views: ['Return probability |⟨ψ(0)|ψ(t)⟩|²', 'Spectrogram'],
+    views: ['Return probability', 'Spectrogram'],
     preset: 'Morse molecule: octave echoes at T_rev/4',
     play: [run('C4 E4 G4', { step: 1.4, dur: 1.2 })],
     text: `The Morse potential describes a vibrating diatomic molecule. Its packets revive too, with an **octave echo** at T_rev/4, where the packet is in two copies, and the return probability touches ½.
@@ -38,7 +38,7 @@ Played at tempo, each note comes back on the beat and an octave up on the off-be
   },
   {
     title: 'Decoherence: no way back',
-    views: ['Return probability |⟨ψ(0)|ψ(t)⟩|²', 'Spectrogram'],
+    views: ['Return probability', 'Spectrogram'],
     preset: 'Dephasing: no way back',
     play: [note('C4', { dur: 8 })],
     text: `A revival needs the phases to stay coherent. Add random **dephasing** (an environment nudging each level) and the components can no longer find their way back into step: the attack is nearly as loud, only duller, but **almost nothing returns**.
