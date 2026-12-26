@@ -62,9 +62,12 @@ std::complex<double> transit(int p, double theta) {
 }
 
 double surfaceResistance(double f, double T) {
-  if (T >= TC) return R_NORMAL * std::sqrt(f / F_REF);
-  const double r = f / 1.5e9;
-  return (BCS_A * r * r / T) * std::exp(-BCS_GAP / T) + R_RES;
+  const double normal = R_NORMAL * std::sqrt(f / F_REF);
+  if (T >= TC) return normal;
+  const double r = f / 1.5e9, t = T / TC;
+  const double gap = std::sqrt(std::cos(0.5 * std::numbers::pi * t * t)); // Δ(T)/Δ₀ (Sheahen 1966)
+  const double d = (BCS_GAP * gap) / T, th = std::tanh(d / 2);
+  return std::min(normal, (BCS_A * r * r / T) * std::exp(-d) / (std::sqrt(gap) * th * std::sqrt(th)) + R_RES);
 }
 
 // A pillbox cell of radius R is β_g λ/2 long, λ the π mode's wavelength, so πR/d = j01/(β_g √(1 − k))
