@@ -27,7 +27,7 @@ The undercut is how a mallet-percussion maker tunes overtones: by taking metal a
     play: [run('F4 A4 C5 F5', { step: 0.6, dur: 1.5 }), { at: 2.8, set: { tubes: true } }, run('F4 A4 C5 F5', { at: 2.9, step: 0.6, dur: 1.5 })],
     text: `Without its tube a bar is thin and quiet: a vibrating bar is a poor radiator, its two faces pushing air in opposite directions. Under each bar hangs a tube closed at the bottom, a **quarter-wave resonator** tuned to the bar.
 
-The bar drives the air at the tube’s mouth and the tube radiates it: the fundamental comes up by some 30 dB, and the note gets shorter, because the sound it gives off is energy the bar loses.`,
+The bar drives the air at the tube’s mouth and the tube radiates it: the fundamental comes up by 20 to 25 dB, and the note gets shorter, because the sound it gives off is energy the bar loses.`,
   },
   {
     title: 'Two oscillators, sharing air',
@@ -36,7 +36,7 @@ The bar drives the air at the tube’s mouth and the tube radiates it: the funda
     play: [note('F3', { dur: 6, vel: 0.7 })],
     text: `With the tube pushed up to 7 mm under the bar, the two oscillators are strongly coupled through the thin layer of air between them. Like two pendulums on a string, the pair **splits into two modes** a few hertz apart, and the note throbs as the energy passes back and forth (watch the energy trace in the tube view).
 
-At the normal 30 mm gap the coupling is weak and the pair rings as one.`,
+At the normal 27 mm gap the coupling is weak and the pair rings as one.`,
   },
   {
     title: 'The motor: vibrato that is really tremolo',
@@ -44,7 +44,7 @@ At the normal 30 mm gap the coupling is weak and the pair rings as one.`,
     play: [{ at: 0, pedal: true }, chord('A3 C4 E4 G4', { dur: 0.6, vel: 0.6 }), { at: 6.5, pedal: false }],
     text: `A shaft through the tops of the tubes carries a disc in each mouth, turned by a motor. As a disc turns it **opens and closes the tube**, changing both how strongly the tube couples to the bar and its pitch.
 
-So every line in the spectrogram pulses, twice per revolution: the vibraphone’s famous "vibrato" is mostly a tremolo, a swing in loudness. The pedal lifts the damper felt so the chord rings on.`,
+So each note’s fundamental pulses in the spectrogram, twice per revolution, while the partials above it, which the tube doesn’t take up, hold steady. The vibraphone’s famous "vibrato" is mostly a tremolo, a swing in loudness. The pedal lifts the damper felt so the chord rings on.`,
   },
   {
     title: 'Discs out of step',

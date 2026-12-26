@@ -17,9 +17,9 @@ constexpr double WHEEL_LAG = 0.015; // s: the wheel's inertia against the hand
 constexpr double SHOT = 0.09;       // s: the coup a hard key gives
 constexpr double LIFT_TIME = 0.03;  // s: a string hooked onto or off the wheel
 constexpr double BEND_T = 0.02;     // s: the pitch wheel's glide
-// Low bows one chanterelle and hears it as the pair: two strings a cent or two apart half lock on
-// their bridge, and add at about 0.8 of in phase.
-constexpr double LOW_PAIR = 1.6;
+// Low bows one chanterelle and hears it as the pair: at the default unison the two beat, and come to
+// 3.4 dB over one alone on average (measured over the keys; strings that knew nothing of each other: 3).
+constexpr double LOW_PAIR = 1.48;
 constexpr double COTTON = 12;       // s⁻¹: the cotton's damping of a string resting on the stopped wheel (T60 ≈ 0.6 s)
 // Strings that have left the wheel leave the loop once this quiet (mean v² at the wheel, m²/s²):
 // High waits until about 130 dB below a bowed note, Medium and Low 80 and 70.
@@ -76,6 +76,7 @@ void HurdyGurdyEngine::setParams(const double *P) {
   }
   Fr = friction(Pm);
   zeta = contactZeta(Pm.bounce);
+  hold = chienHold(Pm);
   const double G = bridgeG(Pm);
   for (auto &s : S) if (s->id != TROMP) kB[bridgeOf(s->id)] = (2 * G) / (1 + G * zBridge(s->id, Pm));
   for (auto &s : S) {
@@ -123,8 +124,9 @@ void HurdyGurdyEngine::noteOn(int key, double velocity) {
   if (!held[key]) { held.set(key); nHeld++; }
   const int top = topKey();
   if (top != melody) { melody = top; sagR = 1; restop(); melodyForce(); }
-  // a key struck hard: the wrist gives the crank a coup as the tangent lands
-  if (velocity > 0.55) { shotA = std::min(1.0, (velocity - 0.55) / 0.45); shotAt = t; }
+  // a key struck hard: the wrist gives the crank a coup as the tangent lands, or, from rest, as soon
+  // as the hand has the wheel up to speed
+  if (velocity > 0.55) { shotA = std::min(1.0, (velocity - 0.55) / 0.45); shotAt = t + (int64_t)((1 - drive) * Pm.start * fs); }
 }
 
 // Lift: a slow lift lets the tangent sag off the string, so the pitch slides down to the next stop
@@ -207,7 +209,7 @@ void HurdyGurdyEngine::run(float *Lo, float *Ro, int n) {
     if (shotAt >= 0) {
       const double ts = (double)(t + i - shotAt) / fs;
       if (ts >= SHOT) shotAt = -1;
-      else { const double s = fdlibm::sin(PI * ts / SHOT); sg = std::max(sg, shotA * s * s); }
+      else if (ts >= 0) { const double s = fdlibm::sin(PI * ts / SHOT); sg = std::max(sg, shotA * s * s); }
     }
     surge = sg;
     const double target = drive * Pm.crank * (1 + Pm.uneven * fdlibm::sin(TAU * phase)) * (1 + Pm.coup * sg);
@@ -224,13 +226,13 @@ void HurdyGurdyEngine::run(float *Lo, float *Ro, int n) {
       Str &s = *sp;
       if (!s.active) continue;
       if (s.FN != s.FT) s.FN = s.FN < s.FT ? std::min(s.FT, s.FN + dF[s.id]) : std::max(s.FT, s.FN - dF[s.id]);
-      if (s.id == TROMP) fd[1] = s.tickChien(chien, Pm.tirant, Pm.chienMass, zeta, vB, s.FN, Fr);
+      if (s.id == TROMP) fd[1] = s.tickChien(chien, hold, Pm.chienMass, zeta, vB, s.FN, Fr);
       else {
         const double f = s.tick(Vt[bridgeOf(s.id)] - kself[s.id] * s.ob, kself[s.id], vB, s.FN, Fr);
         fd[driveOf(s.id)] += lowOne && s.id == CH1 ? LOW_PAIR * f : f;
       }
     }
-    if (!tr.active) { chien.y = -Pm.tirant / CHIEN_K; chien.v = 0; chien.Fs = 0; chien.Fc = Pm.tirant; }
+    if (!tr.active) { chien.y = -hold / CHIEN_K; chien.v = 0; chien.Fs = 0; chien.Fc = hold; }
     // the soundboard, driven at the bridge and at the chien's foot
     double l = 0, r = 0;
     for (int m = 0; m < M; m++) {
@@ -293,7 +295,7 @@ void HurdyGurdyEngine::report() {
   int on = 0, sounding = 0;
   for (auto &s : S) { if (s->FT > 0) on |= 1 << s->id; if (s->active) sounding |= 1 << s->id; }
   const Str &c = *S[CH1];
-  const double v[13] = {rate, phase, vB, buzzThreshold(Pm), c.L.Ls, c.L.beta, (double)(chien.hits - hits0) / dt, Pm.tirant,
+  const double v[13] = {rate, phase, vB, buzzThreshold(Pm), c.L.Ls, c.L.beta, (double)(chien.hits - hits0) / dt, hold,
                         running ? 1.0 : 0.0, (double)on, (double)sounding, liftMax, surge};
   m.type = msg::state; m.count = 13;
   for (int q = 0; q < 13; q++) m.values[q] = (float)v[q];

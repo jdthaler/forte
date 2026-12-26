@@ -85,7 +85,7 @@ const rms = (x, a, b) => { let s = 0; for (let i = a; i < b; i++) s += x[i] * x[
 const QUIET = { split: 0, treadle: 0 }; // a perfect bowl on an even spindle
 const REF = { ...DEFAULTS, wet: 0.85, v0: 0.5, rough: 0, speed: 0.5, loss: 4e-4, split: 0, water: 0 }; // the keys' regulation (glass-model.cpp)
 // What the tests check the C++ against, from first principles rather than from its code:
-const GLASS = { E: 70e9, rho: 2500, nu: 0.22 }, C_AIR = 343;   // the C++'s glass and air (glass-model.h)
+const GLASS = { E: 70e9, rho: 2500, nu: 0.22 }, C_AIR = 343, RHO_AIR = 1.2; // the C++'s glass and air (glass-model.h)
 const pulpDamping = (N) => (6 * N) / (N + 0.1);                // its pressed pulp (glass-model.h, SKIN.cr, SKIN.nHalf)
 const ringBryan = (n) => 2 / (n * n + 1);                      // a thin ring's Bryan factor (Bryan 1890)
 // Rayleigh's inextensional field of a spherical shell (unit sphere; Theory of Sound, vol. 1, §§ 234–235).
@@ -102,11 +102,15 @@ function family(n, key = 69) {
   const I1 = (w * w * 3 * GLASS.rho * (1 + GLASS.nu) * b.a ** 4 * I2) / (GLASS.E * b.h * b.h * n * n * (n * n - 1) ** 2);
   return { b, m, I1, I2 };
 }
-// A sphere's order-n radiation efficiency 1/(ka |h_n′(ka)|), from the closed form of the
+// The far pressure of a sphere whose surface moves as an order-n harmonic, per unit of that
+// velocity (× ρ₀c a/r, and without the delay): iⁿ e^{−ix}/(x h_n′(x)), x = ka, for the wave that
+// goes outward with e^{iωt} (h_n⁽²⁾, the conjugate of the h_n below). From the closed form of the
 // spherical Hankel function h_n(x) = (−i)ⁿ⁺¹ (e^{ix}/x) Σ_k i^k (n+k)!/(k!(n−k)!(2x)^k)
-// and h_n′ = h_{n−1} − (n+1)/x h_n (the C++ uses Bessel recurrences instead).
-function radiationEff(n, x) {
-  const mul = ([a, b], [c, d]) => [a * c - b * d, a * d + b * c], fact = (k) => (k < 2 ? 1 : k * fact(k - 1));
+// and h_n′ = h_{n−1} − (n+1)/x h_n (the C++ has Bessel recurrences for its size, and a filter from
+// the reverse Bessel polynomials for the sound).
+const mul = ([a, b], [c, d]) => [a * c - b * d, a * d + b * c];
+function sphereWave(n, x) {
+  const fact = (k) => (k < 2 ? 1 : k * fact(k - 1));
   const h = (l) => {
     let s = [0, 0];
     for (let k = 0; k <= l; k++) {
@@ -117,8 +121,10 @@ function radiationEff(n, x) {
     return mul(mul(pre, [Math.cos(x) / x, Math.sin(x) / x]), s);
   };
   const a = h(n - 1), b = h(n), d = [a[0] - ((n + 1) / x) * b[0], a[1] - ((n + 1) / x) * b[1]];
-  return 1 / (x * Math.hypot(d[0], d[1]));
+  const D = x * (d[0] ** 2 + d[1] ** 2); // 1/(x d*) = d/(x |d|²)
+  return mul(mul([[1, 0], [0, 1], [-1, 0], [0, -1]][n % 4], [Math.cos(x), -Math.sin(x)]), [d[0] / D, d[1] / D]);
 }
+const radiationEff = (n, x) => Math.hypot(...sphereWave(n, x)); // the sphere's radiation efficiency, 1/(ka |h_n′(ka)|)
 
 console.log('shell');
 test("Rayleigh's field stretches nothing, and its bending is a pure twist (κθ + κφ = 0)", () => {
@@ -220,6 +226,25 @@ test('radiation efficiency: the closed form, (ka)ⁿ⁺¹/((n+1)(2n−1)!!) for 
     for (const m of b.modes) { const want = radiationEff(m.n, (2 * PI * m.f * b.a) / C_AIR); near(m.rad, want, 1e-9 * want, `key ${k}, water ${water}, n=${m.n}`); }
   }
 });
+test("a bowl loses what it radiates: each family's loss is the glass's, the mount's and a panel's ρ₀c ε²/(2ρh), times the share of Rayleigh's motion square to the wall", () => {
+  for (const key of [KEY_LO, 69, 84, KEY_HI]) for (const water of [0, 0.6]) {
+    const Q = { ...REF, water }, b = bowl(key, Q);
+    for (const m of b.modes) {
+      let out = 0, all = 0; const N = 2000;
+      for (let i = 0; i < N; i++) {
+        const th = ((i + 0.5) / N) * (PI / 2), z = rayleighField(m.n, th, 0), v = rayleighField(m.n, th, PI / (2 * m.n)).v;
+        out += z.w ** 2 * Math.sin(th); all += (z.u ** 2 + v ** 2 + z.w ** 2) * Math.sin(th);
+      }
+      // power ½ρ₀c ε² ∫w² dA out of the energy ½M q̇² (the water's share of it included): an amplitude rate of P/(2E)
+      const eps = radiationEff(m.n, (2 * PI * m.f * b.a) / C_AIR);
+      const want = ((RHO_AIR * C_AIR * eps * eps) / (2 * GLASS.rho * b.h * (1 + m.load))) * (out / all);
+      near(m.sigma - PI * m.f * Q.loss - 0.15, want, 1e-3 * want + 1e-9, `key ${key}, water ${water}, (${m.n},0) (s⁻¹)`);
+    }
+  }
+  const T = (k, i) => 6.91 / bowl(k, REF).modes[i].sigma;
+  assert.ok(T(55, 0) > 15 && T(84, 1) < 0.5, `G3 ${T(55, 0).toFixed(1)} s, C6 (3,0) ${T(84, 1).toFixed(2)} s`);
+  console.log(`        T60 of (2,0) … (5,0): ${[55, 67, 84].map((k) => `${k}: ${[0, 1, 2, 3].map((i) => T(k, i).toFixed(2)).join(' / ')} s`).join('; ')}`);
+});
 test('speaking threshold: linear stability (glass loss + Bryan drain) predicts where the engine starts to grow', () => {
   const key = 69, Nc = speakingThreshold(key, P(QUIET)), m = bowl(key, P(QUIET)).modes[0];
   const need = m.sigma + transport(m, DEFAULTS.speed) ** 2 / (m.sigma + (pulpDamping(Nc) * 4) / (2 * m.M));
@@ -290,6 +315,33 @@ test('stick–slip: once the bowl speaks, the skin sticks once per cycle', () =>
     assert.ok(Math.abs(perCycle - 1) < 0.05, `${key}: ${perCycle.toFixed(3)} sticks per cycle`);
   }
 });
+test("harmonics: each goes out as well as a sphere that size radiates its own frequency, not the note's (the finger's force through every family's compliance and spherical wave, within 1 dB)", () => {
+  const MIC_L = (35 * PI) / 180, seen = [];
+  for (const key of [55, 67, 79]) {
+    const b = bowl(key, P(QUIET)), t0 = 1.5 * FS, n = Math.round(0.5 * FS), F = new Float64Array(n + 128), L = new Float64Array(n + 128);
+    const { L: out } = run(P({ ...QUIET, rough: 0, speed: 0.3 }), [[0, 'on', key, 1]], 2.1, (e, s) => { // the finger's force, every sample
+      if (s >= t0 && s < t0 + n) { const tr = e.trF; for (let i = 0; i < 128; i++) F[s - t0 + i] = tr[(e.tw - 128 + i + 1024) % 1024]; }
+    });
+    for (let i = 0; i < n; i++) L[i] = out[t0 + i];
+    const f0 = peakFreq(L, 0, n, keyFreq(key));
+    // the pressure per newton at frequency f: Σ n a sin(nα) H_n(ka) iω/(M(ω_n² − ω² + 2iσω))
+    const pressure = (f) => {
+      const w = 2 * PI * f; let re = 0, im = 0;
+      for (const m of b.modes) {
+        const wn = 2 * PI * m.f, d = [wn * wn - w * w, 2 * m.sigma * w], D = m.M * (d[0] ** 2 + d[1] ** 2);
+        const v = mul([0, w], [d[0] / D, -d[1] / D]), h = mul(v, sphereWave(m.n, (w * b.a) / C_AIR)), g = m.n * b.a * Math.sin(m.n * MIC_L);
+        re += g * h[0]; im += g * h[1];
+      }
+      return Math.hypot(re, im);
+    };
+    const dB = (x) => 20 * Math.log10(x), ref = tone(L, f0, 0, n);
+    // relative to the second harmonic, which no family is near (the note itself sits on its resonance)
+    const want = (h) => dB((tone(F, h * f0, 0, n) * pressure(h * f0)) / (tone(F, 2 * f0, 0, n) * pressure(2 * f0))), got = (h) => dB(tone(L, h * f0, 0, n) / tone(L, 2 * f0, 0, n));
+    for (const h of [3, 4, 5]) near(got(h), want(h), 1, `key ${key}, harmonic ${h} over the second (dB)`);
+    seen.push(`${key}: ${[2, 3, 4, 5].map((h) => dB(tone(L, h * f0, 0, n) / ref).toFixed(0)).join(' ')}`);
+  }
+  console.log(`        harmonics 2–5 re the note, dB: ${seen.join('; ')}`);
+});
 test('a split doublet turning under the finger warbles: ±split/2 at 2n× the rotation rate', () => {
   const key = 72, f = keyFreq(key);
   const track = (o) => { const { L } = hold(key, 0.6, 4, P({ treadle: 0, ...o })); return pitchTrack(L, 1.5 * FS, 4 * FS, f, 10); };
@@ -314,7 +366,7 @@ test('Bryan: once the finger lifts, the free pattern precesses at (1 − B)Ω; a
   assert.ok(Math.abs(fm - 4 * (1 - ringBryan(2)) * rot) > 0.15, 'a ring\'s Bryan factor would be audibly different');
   console.log(`        A4 at ${rot} rev/s: ${fm.toFixed(2)} Hz (hemisphere ${(4 * (1 - 0.277) * rot).toFixed(2)}, ring ${(4 * (1 - ringBryan(2)) * rot).toFixed(2)})`);
 });
-test('free ringing decays at the glass loss rate, with or without spin (Coriolis step conserves energy)', () => {
+test('free ringing decays at the bowl\'s loss rate, with or without spin (Coriolis step conserves energy)', () => {
   for (const speed of [0.25, 1.5]) {
     const E = []; run(P({ ...QUIET, speed }), [[0, 'on', 76, 1], [0.6, 'off', 76]], 3, (e, s) => {
       const v = e.voices[0]; if (!v || s < 0.8 * FS || s % 9600) return; // every 0.2 s once the finger is off
@@ -352,6 +404,22 @@ test('pressure window: too light is silent, the middle sings (2,0), pressing har
   assert.ok(hard.hi / hard.n2 > 100 * (mid.hi / mid.n2), `hard: higher modes ${(20 * Math.log10(hard.hi / hard.n2)).toFixed(0)} dB re (2,0)`);
   console.log(`        E4: higher modes ${(20 * Math.log10(mid.hi / mid.n2)).toFixed(0)} dB re (2,0) at normal touch, ${(20 * Math.log10(hard.hi / hard.n2)).toFixed(0)} dB pressing hard`);
 });
+test('the mod wheel: every bowl of the compass still speaks to a gentle touch with the wheel all the way up, and louder than at rest', () => {
+  const { param, max } = INSTRUMENT.modWheel, lv = (k, o) => { const { L, R } = hold(k, 0.3, 4, P(o)); return rms(L, 3.5 * FS, 4 * FS) + rms(R, 3.5 * FS, 4 * FS); };
+  for (const k of [53, 55, 57, 60, 64, 69, 79, 93]) {
+    const d = 20 * Math.log10(lv(k, { [param]: max }) / lv(k, {}));
+    assert.ok(d > 1, `${k}: ${d.toFixed(1)} dB with the wheel up`);
+  }
+});
+test('every preset speaks to a gentle touch, in the bass and the treble (but the ones named for not speaking)', () => {
+  for (const pr of PRESETS) {
+    if (/^(Dry fingers|Fast treadle|Just past the threshold)/.test(pr.name)) continue;
+    for (const k of [55, 83]) {
+      const { L, R } = hold(k, 0.3, 3, P(pr.p)), d = 20 * Math.log10((rms(L, 2.6 * FS, 3 * FS) + rms(R, 2.6 * FS, 3 * FS)) / 2);
+      assert.ok(d > -36, `${pr.name}, key ${k}: ${d.toFixed(0)} dBFS`);
+    }
+  }
+});
 test('MIDI aftertouch presses harder: a too-light note speaks when pressure arrives', () => {
   const params = P({ ...QUIET, press: 1.1 }), key = 72; // 0.92× threshold until pressed, then 1.85×
   const quiet = hold(key, 0.3, 3.5, params), pressed = run(params, [[0, 'on', key, 0.3], [0.2, 'msg', { type: 'pressure', value: 1, key: null }]], 3.5);
@@ -369,7 +437,7 @@ test('every preset, played at the computer keys\' touch, peaks below 0.6 (the sq
     assert.ok(p < 0.6, `${pr.name}, key ${k}: ${p.toFixed(2)}`);
   }
 });
-test('speaking time (to within 6 dB of full): 0.4–0.8 s at mid velocity, 0.85–1.6 s for a light touch', () => {
+test('speaking time (to within 6 dB of full): 0.3–0.8 s at mid velocity, 0.6–1.6 s for a light touch, soonest at the top', () => {
   const onset = (key, vel) => {
     const { L, R } = hold(key, vel, 3, P()), x = L.map((v, i) => Math.abs(v) + Math.abs(R[i])), W = 960;
     const env = []; for (let i = 0; i + W <= x.length; i += W) { let p = 0; for (let j = i; j < i + W; j++) p = Math.max(p, x[j]); env.push(p); }
@@ -377,8 +445,9 @@ test('speaking time (to within 6 dB of full): 0.4–0.8 s at mid velocity, 0.85�
     return env.findIndex((p) => p > 0.5 * full) * (W / FS);
   };
   const mid = [53, 67, 81, 93].map((k) => onset(k, 0.6)), soft = [53, 67, 81, 93].map((k) => onset(k, 0.2));
-  for (const t of mid) assert.ok(t > 0.4 && t < 0.8, `velocity 0.6: ${mid.map((x) => x.toFixed(2)).join(', ')} s`);
-  for (const t of soft) assert.ok(t > 0.85 && t < 1.6, `velocity 0.2: ${soft.map((x) => x.toFixed(2)).join(', ')} s`);
+  for (const t of mid) assert.ok(t > 0.3 && t < 0.8, `velocity 0.6: ${mid.map((x) => x.toFixed(2)).join(', ')} s`);
+  for (const t of soft) assert.ok(t > 0.6 && t < 1.6, `velocity 0.2: ${soft.map((x) => x.toFixed(2)).join(', ')} s`);
+  assert.ok(mid[3] < Math.min(...mid.slice(0, 3)) && soft[3] < Math.min(...soft.slice(0, 3)), 'the smallest bowl first');
   console.log(`        F3, G4, A5, A6: ${mid.map((x) => x.toFixed(2)).join(' / ')} s at 0.6; ${soft.map((x) => x.toFixed(2)).join(' / ')} s at 0.2`);
 });
 test('every parameter at its min and max: finite, bounded, and silent after a release', () => {

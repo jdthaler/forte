@@ -11,8 +11,8 @@
 //   3. the tangential friction between skin pad and rim: the contact sticks if the force that
 //      holds it is below μs·N, and otherwise slips at the speed that solves the Stribeck law
 //      (safeguarded Newton);
-//   4. output: the rim's radial velocity at two microphone azimuths, each family weighted by its
-//      radiation efficiency.
+//   4. output: the rim's radial velocity, each family sent out as its own wave of a sphere (a
+//      high-pass filter: glass-model.h, wave), at two microphone azimuths.
 //
 // One voice per key, from a fixed pool. A bowl's modes depend on the split, the loss and the
 // water: they are built off the audio thread (forte/background.h) and each voice rebuilds its
@@ -80,10 +80,14 @@ class ArmonicaEngine : public Engine {
     int cap = MODES; // the families it plays (the Quality when it started: build)
     std::array<double, MODES> qc{}, qc1{}, qs{}, qs1{};
     std::array<double, MODES> a1c{}, a2c{}, bc{}, a1s{}, a2s{}, bs{}, buc{}, bus{};
-    std::array<double, MODES> nd{}, cpsi{}, spsi{}, g{}, gain{}, cmL{}, smL{}, cmR{}, smR{}, gcL{}, gsL{}, gcR{}, gsR{};
+    std::array<double, MODES> nd{}, cpsi{}, spsi{}, g{}, gcL{}, gsL{}, gcR{}, gsR{};
     std::array<double, MODES> cx{}, sx{}, dc{}, ds{}, bet{}, bes{}, det{};
     std::array<double, MODES> sh{}, nf{}; // each family's motion under the finger (× the rim's: rubShape), and n × that
     std::array<int, MODES> n{};
+    // each family's wave: its sections, and their states for the pattern's two parts in the room
+    std::array<std::array<Section, WAVE_SECTIONS>, MODES> wave{};
+    std::array<int, MODES> sections{};
+    std::array<std::array<std::array<double, 4>, WAVE_SECTIONS>, MODES> wz{};
   };
 
   // read by the tests (through the WebAssembly's hooks): the voices in the order they started,

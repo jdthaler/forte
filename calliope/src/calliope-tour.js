@@ -15,9 +15,9 @@ Each whistle is a thin sheet of steam from a slit round a cup, striking the lip 
     views: ['Whistle', 'Spectrogram'],
     preset: 'Just steamed up: cold whistles',
     play: [note('C5', { dur: 6 }), run('C5 D5 E5 F5 G5', { at: 6.5, step: 0.5, dur: 0.48 })],
-    text: `A bell’s pitch is set by the **speed of sound in the gas inside it**. Steam is lighter than air, so a hot whistle sounds about **20 % higher** than the same whistle blown with air (Barry and Ommundsen’s measurements).
+    text: `A bell’s pitch is set by the **speed of sound in the gas inside it**. Steam is lighter than air, so a hot whistle, about half full of it, sounds **20 % higher** than the same whistle blown with air (Barry and Ommundsen’s measurements).
 
-A cold bell condenses the steam on its wall, so it fills with air and sounds about **three semitones flat**. As the steam heats its copper the bell fills with steam and the note climbs to pitch, over a few seconds. The notes after it start flat again: their bells are still cold.`,
+A cold bell condenses the steam on its wall, so it fills with air and sounds about **three semitones flat**. As the steam heats its copper the bell holds more of it, and the note climbs to pitch over about ten seconds. The notes after it start flat again: their bells are still cold.`,
   },
   {
     title: 'A chord draws the boiler down',
@@ -40,10 +40,10 @@ The Delta Queen’s calliope had such a pedal once.`,
     title: 'Slow valves and quilling',
     views: ['Whistle', 'Spectrogram'],
     preset: 'Slow valves: every note slides up',
-    play: [run('G4 C5 E5 G5', { step: 0.7, dur: 0.6 }), { at: 3, set: { open: 6, close: 8, travel: 0.2 } }, run('G4 C5 E5 G5', { at: 3.1, step: 0.7, dur: 0.6 })],
+    play: [run('G4 C5 E5 G5', { step: 0.7, dur: 0.6 }), { at: 3, set: { open: 6, close: 8, travel: 0.25 } }, run('G4 C5 E5 G5', { at: 3.1, step: 0.7, dur: 0.6 })],
     text: `A valve lifted slowly lets the steam **swell in**: the jet starts slow, so the whistle speaks low and soft and slides up as the pressure under its slit rises, and droops again as the valve closes.
 
-Then quick valves opened only a fifth of the way: the valve throttles the steam before the slit, and every note is **softer and flatter**, as an engineer quills a locomotive’s whistle.`,
+Then quick valves opened only a quarter of the way: the valve throttles the steam before the slit, and every note is **softer and flatter**, as an engineer quills a locomotive’s whistle.`,
   },
   {
     title: 'Heard across the river',

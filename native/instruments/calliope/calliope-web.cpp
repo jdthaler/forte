@@ -42,6 +42,7 @@ FORTE_EXPORT double calliope_x_hot() { return xHot(); }
 FORTE_EXPORT double calliope_c_hot() { return cHot(); }
 FORTE_EXPORT double calliope_jet_speed(double p0) { return jetSpeed(p0); }
 FORTE_EXPORT double calliope_mass_flux(double p0) { return massFlux(p0); }
+FORTE_EXPORT double calliope_jet_reach(double p0) { return jetReach(p0); }
 FORTE_EXPORT double calliope_spread(double h, double W) { return jetSpread(h, W); }
 FORTE_EXPORT double calliope_cut_w(double f) { return cutW(f); }
 FORTE_EXPORT double calliope_bell_d(double f) { return bellD(f); }
@@ -61,7 +62,7 @@ FORTE_EXPORT double calliope_row_pan(int key) { return rowPan(key); }
 // The constants: P_A, T_HOT, T_COLD, STEAM_RATIO, P_DESIGN, THETA, K_JET, CD_SLIT, VALVE_SLIT, D_REF,
 // H_REF, MOUTH, K_LINE, V_M, H_SOURCE, H_EAR, KEY_LO, KEY_HI, GAMMA_S, R_S, the four listening distances.
 FORTE_EXPORT void calliope_constants(double *out) {
-  const double v[24] = {P_A, T_HOT, T_COLD, STEAM_RATIO, P_DESIGN, THETA, K_JET, CD_SLIT, VALVE_SLIT, D_REF, H_REF, MOUTH, K_LINE, V_M, H_SOURCE, H_EAR,
+  const double v[24] = {P_A, tHot(), T_COLD, STEAM_RATIO, P_DESIGN, THETA, K_JET, CD_SLIT, VALVE_SLIT, D_REF, H_REF, MOUTH, K_LINE, V_M, H_SOURCE, H_EAR,
                         (double)KEY_LO, (double)KEY_HI, GAMMA_S, R_S, LISTEN_D[0], LISTEN_D[1], LISTEN_D[2], LISTEN_D[3]};
   for (int i = 0; i < 24; i++) out[i] = v[i];
 }
