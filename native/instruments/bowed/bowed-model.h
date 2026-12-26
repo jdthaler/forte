@@ -92,6 +92,12 @@ std::vector<BoardMode> boardModes(double fMax, double eta, const Board &B = BOAR
 
 // ---- friction -----------------------------------------------------------------------------------
 struct Friction { double mus, mud, v0, tau, grain; };
+// Rosin's lag (s) at a wheel speed, for `ms` at the default speed. The contact forgets its
+// temperature by conduction and, in proportion to the sliding speed, as cold rosin is carried in
+// and hot rosin out (Smith & Woodhouse 2000; Maestre, Spa & Smith 2014: a loss C_C·T·|v|), so its
+// rate rises with the speed; FRESH is the second's share of it at the default speed (an estimate).
+constexpr double FRESH = 1.0 / 3;
+inline double rosinLag(double ms, double speed) { return ms / 1000 / (1 + FRESH * (speed / defaults().speed - 1)); }
 Friction friction(const Params &P);
 inline double mu(double u, const Friction &F) { return F.mud + ((F.mus - F.mud) * F.v0) / (F.v0 + std::fabs(u)); }
 // The bow (wheel) junction's state: s = 0 sticking, ±1 slipping that way; u the lagged slip speed.
@@ -150,7 +156,18 @@ Motion classifyMotion(const double *iv, int n);
 // The voiced touch: half of Schelleng's maximum on the default wheels (computed once).
 double voiced(int key);
 inline double touch(double vel) { return 0.75 + 0.36 * vel; } // 1 at vel 0.7
-inline double keyForce(int key, double vel, double force, double after = 0) { return voiced(key) * force * touch(vel) * (1 + 1.5 * after); }
+// The force at the default wheels: AFTER is what a full press (aftertouch) adds to it.
+constexpr double AFTER = 0.4;
+inline double keyForce(int key, double vel, double force, double after = 0) { return voiced(key) * force * touch(vel) * (1 + AFTER * after); }
+// The hand follows the wheel, as a player's does: it presses in proportion to the wheels' speed
+// (Schelleng's bounds both rise with v_B; less HAND_V, since a fresh string on a creeping wheel
+// turns raucous at a lighter touch than they say), and for the place it takes the lighter of what
+// his two bounds ask: nearer the bridge than the voiced β it stays as far under F_max (∝ 1/β),
+// further out as far above F_min (∝ 1/β²; there a fresh note falls into two or three slips a period
+// well below F_max). Both are 1 at the defaults.
+constexpr double HAND_V = 0.01; // m/s
+inline double handSpeed(double speed) { return (speed - HAND_V) / (defaults().speed - HAND_V); }
+inline double handPlace(double beta) { const double x = defaults().beta / beta; return x > 1 ? x : x * x; }
 inline double riseTime(double vel, double attackMs) { return attackMs / 1000 / (0.15 + 0.85 * vel); }
 
 } // namespace forte::bowed

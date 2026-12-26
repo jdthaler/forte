@@ -30,6 +30,7 @@ ClavecinEngine::ClavecinEngine(double fs) : Engine(fs), dt(1 / fs) {
 }
 
 void ClavecinEngine::setParams(const double *v) {
+  settings++;
   std::memcpy(P.data(), v, sizeof(double) * p::count);
   hasParams = true;
   tuning = tuningOf(P.data());
@@ -49,33 +50,42 @@ void ClavecinEngine::coefs(Bells &b, double bend) {
   }
 }
 
-void ClavecinEngine::build(Voice &v, int key) {
-  v.key = key;
-  v.bell = bellOf(keyFreq(key) * tuning.ratio(key));
+void ClavecinEngine::cast(Voice &v) {
+  v.cast = settings;
+  v.bell = bellOf(keyFreq(v.key) * tuning.ratio(v.key));
+  v.r = clapperRadius(P[p::ball], v.key); v.m = clapperMass(v.r); v.gap = P[p::gap]; v.L = P[p::thread]; v.Ceff = clapperCap(v.r);
+  const Blow blow = blowOf(v.bell, v.r, P[p::strike], P[p::bounce], BLOW_SPEED);
+  v.e = blow.bounce;
   BellMode modes[TIMBRE_MODES];
   int n = bellModes(v.bell, P[p::eta], P[p::strike], 0.45 * fs, modes);
-  if (n > maxModes(quality)) { // Medium and Low keep the modes that send out the most sound from a blow: (reach·rad)²/σ
-    auto heard = [](const BellMode &m) { return m.reach * m.reach * m.rad * m.rad / m.sigma; };
+  if (n > maxModes(quality)) { // Medium and Low keep the modes that send out the most sound from a blow: (amplitude·rad)²/σ
+    auto heard = [&](const BellMode &m) { return blow.amp[m.j] * blow.amp[m.j] * m.rad * m.rad / m.sigma; };
     std::stable_sort(modes, modes + n, [&](const BellMode &a, const BellMode &b) { return heard(a) > heard(b); });
     n = maxModes(quality);
   }
   const double up = std::pow(2.0, P[p::unison] / 1200);
   for (Bells *b : {&v.A, &v.B}) {
+    double y1[TIMBRE_MODES] = {}, y2[TIMBRE_MODES] = {}; // what still rings, by the table's modes
+    for (int i = 0; i < b->n; i++) { y1[b->j[i]] = b->y1[i]; y2[b->j[i]] = b->y2[i]; }
     b->n = n;
-    for (int j = 0; j < n; j++) {
-      b->f[j] = modes[j].f * (b == &v.B ? up : 1); b->sigma[j] = modes[j].sigma; b->reach[j] = modes[j].reach; b->rad[j] = modes[j].rad;
-      b->y1[j] = b->y2[j] = 0;
+    for (int i = 0; i < n; i++) {
+      const BellMode &m = modes[i];
+      b->j[i] = m.j; b->f[i] = m.f * (b == &v.B ? up : 1); b->sigma[i] = m.sigma; b->hit[i] = blow.amp[m.j]; b->rad[i] = m.rad;
+      b->y1[i] = y1[m.j]; b->y2[i] = y2[m.j];
     }
   }
-  v.bentNow = v.bent = expr.bendOf(key);
   coefs(v.A, v.bentNow); coefs(v.B, v.bentNow);
+}
+
+void ClavecinEngine::build(Voice &v, int key) {
+  v.key = key;
+  v.A.n = v.B.n = 0; // nothing rings
+  v.bentNow = v.bent = expr.bendOf(key);
+  cast(v);
   const double p0 = rowPan(key);
   pan(p0 - PAN_PAIR, v.gA); pan(p0 + PAN_PAIR, v.gB);
-  v.r = P[p::ball]; v.m = clapperMass(v.r); v.gap = P[p::gap]; v.L = P[p::thread]; v.e = P[p::bounce];
-  v.Ceff = clapperCap(v.r); v.K = hertzK(v.r);
-  // the clapper hangs still between its bells, at the rod's potential: a ball of radius r at V in the
-  // room carries about 4πε₀ r V
-  v.x = v.v = 0; v.y = 0; v.VB = V; v.q = 4 * PI * EPS0 * v.r * V; v.leverQuiet = 0; v.leverWait = -1;
+  // the clapper hangs still between its bells, all at the rod's potential, no field between them
+  v.x = v.v = 0; v.y = 0; v.VB = V; v.q = 0; v.leverQuiet = 0; v.leverWait = -1;
   v.peak = v.level = v.age = v.quiet = 0; v.strokes = v.sparks = v.leverSparks = 0; v.lastLever = 0; v.flags = 0;
   v.dead = false;
 }
@@ -102,11 +112,11 @@ void ClavecinEngine::noteOn(int key, double velocity) {
     build(*v, key);
     v->inUse = true;
     byKey[key] = freeIdx;
-  }
+  } else if (v->cast != settings) cast(*v); // still ringing, and the settings have changed since
   v->down = true; v->age = 0; v->quiet = 0;
   v->yTo = reachOf(key);
   v->yRate = 1 / std::max(1e-3, keyTime(P[p::travel], velocity));
-  v->fresh = true;
+  v->fresh = std::fabs(V - v->VB) <= 0.1 * V; // (a key that comes back quickly finds its clapper still running)
   newest.down(key);
 }
 
@@ -132,9 +142,8 @@ void ClavecinEngine::pressure(double value, int key) {
 }
 
 void ClavecinEngine::strike(Voice &v, Bells &b, double speed) {
-  const double J = v.m * speed * (1 + v.e), tau = hertzTime(v.m, v.K, std::max(speed, 1e-4));
   for (int j = 0; j < b.n; j++) {
-    const double dv = -J * b.reach[j] * hertzShare(TAU * b.f[j] * v.bentNow, tau);
+    const double dv = -speed * b.hit[j];
     b.y1[j] += dv; b.y2[j] += dv * b.cs[j];
   }
   v.lastStroke = speed; v.strokes++;
@@ -218,10 +227,17 @@ void ClavecinEngine::processBlock(float *L, float *R, int n) {
       }
       if (v.leverQuiet > 0) v.leverQuiet -= dt;
       // the clapper
-      const double VA = V, d = 2 * (v.gap + v.r), E = (VA - v.VB) / d;
+      const double VA = V, d = 2 * (v.gap + v.r), E = (VA - v.VB) / d, w0 = std::sqrt(GRAV / v.L);
+      if (v.fresh) { // its first charge, as the field comes on: the nearer bell's, which drives it to the other
+        const double q0 = ionCharge(v.r, E);
+        if (std::fabs(v.q) < std::fabs(q0)) {
+          const double q = (std::fabs(v.q) > 0.5 * std::fabs(q0) ? v.q * q0 < 0 : v.x > 0) ? -q0 : q0; // (and as the field grows, more of the same)
+          if (q > 0) { V -= (q - v.q) / Cs; dQ += q - v.q; } // off the charged bell; the other's comes from the earth
+          v.q = q;
+        }
+      }
       const bool idle = !v.down && std::fabs(E) < 1 && std::fabs(v.v) < 1e-6 && std::fabs(v.x) < 1e-7;
       if (!idle) {
-        const double w0 = std::sqrt(GRAV / v.L);
         const double F = v.q * E - v.m * w0 * w0 * v.x - (v.m * w0 / PEND_Q) * v.v;
         v.v += (F / v.m) * dt;
         v.x += v.v * dt;
@@ -319,7 +335,7 @@ void ClavecinEngine::postView() {
   s.type = msg::state; s.key = (int16_t)(f ? f->key : 0);
   const double qc = f ? contactCharge(f->r, std::fabs(V - f->VB) / (2 * (f->gap + f->r))) : 0;
   const double vals[] = {V, Iglobe, Ileak, Icorona, Iload, f ? f->VB : 0, f ? f->x / f->gap : 0, f ? f->v : 0, f && qc > 0 ? f->q / qc : 0, f ? f->y : 0,
-                         Vi, sparkRate, strokeRate, f ? f->lastSpark * 1e6 : 0, f ? f->lastStroke : 0, f ? f->bell.D : 0, P[p::gap], P[p::ball]};
+                         Vi, sparkRate, strokeRate, f ? f->lastSpark * 1e6 : 0, f ? f->lastStroke : 0, f ? f->bell.D : 0, P[p::gap], f ? f->r : P[p::ball]};
   s.count = sizeof(vals) / sizeof(vals[0]);
   for (int i = 0; i < s.count; i++) s.values[i] = (float)vals[i];
   post(s);

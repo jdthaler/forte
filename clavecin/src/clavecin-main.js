@@ -68,10 +68,10 @@ function update() {
   if (!msg || msg.key !== focus) pairRead(null);
 }
 function pairRead(m) {
-  const P = shell.P;
+  const P = shell.P, r = M.clapperRadius(P.ball, focus);
   const rows = [
     `bells ${cm(B.D)} across, ${B.mass < 1 ? `${(B.mass * 1000).toFixed(0)} g` : `${B.mass.toFixed(2)} kg`}, ${(B.C * 1e12).toFixed(1)} pF with its wire`,
-    `clapper ${mm(2 * P.ball)} across, ${(M.clapperMass(P.ball) * 1000).toFixed(2)} g, ${mm(P.gap)} from each bell`,
+    `clapper ${mm(2 * r)} across, ${(M.clapperMass(r) * 1000).toFixed(2)} g, ${mm(P.gap)} from each bell`,
   ];
   if (m) {
     rows.push(`second bell ${kv(m.VB)} · lever ${m.lever >= 0.999 ? 'on earth' : m.lever <= 0.001 ? 'on the charged rod' : `${mm((1 - m.lever) * M.LEVER_GAP)} from earth`}`);
@@ -203,7 +203,7 @@ animate(() => {
   const P = shell.P, m = msg && msg.key === focus ? msg : null, live = msg?.pairs.find((p) => p.key === focus);
   if (dark) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h); }
   ctx.font = '10px system-ui, sans-serif';
-  const R = B.D / 2, g = P.gap, r = P.ball;
+  const R = B.D / 2, g = P.gap, r = M.clapperRadius(P.ball, focus);
   // the bowls as large as fit, leaving room below their label for the lever between its two rods
   const span = 4 * R + 2 * (g + r) + 0.02, room = 0.86 * h - 52;
   const s = Math.max(1, Math.min((0.92 * w) / span, (0.42 * h) / (R + 0.01), room / (R + M.LEVER_GAP), (room - 14) / R));

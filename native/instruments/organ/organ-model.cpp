@@ -167,6 +167,16 @@ void keyAnalysis(int key, int tuning, int levels, double mainsHz, const forte::T
   }
 }
 
+const int SCAN_TAPS[3][PLATES] = {
+  {0, 1, 2, 3, 4, 5, 6, 7, 8}, {0, 1, 2, 4, 6, 8, 10, 11, 12}, {0, 1, 3, 6, 9, 12, 15, 17, 18},
+};
+double scannerTap(int setting, double plate, double sections) {
+  const int *t = SCAN_TAPS[std::max(1, std::min(3, setting)) - 1];
+  const double p = std::max(0.0, std::min(PLATES - 1.0, plate));
+  const int j = std::min(PLATES - 2, (int)p);
+  return (t[j] + (t[j + 1] - t[j]) * (p - j)) * sections / LINE;
+}
+
 Geometry leslieGeometry(double hornRadius, double micDist) {
   const double wall = std::max(CABINET, hornRadius + 0.04);
   return {wall, std::max(micDist, wall + MIC_CLEAR)};

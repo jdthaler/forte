@@ -61,6 +61,10 @@ export const ready = () => RegalWasmEngine.ready();
 // sounds with ({ f0, fNat, L, b, h, M, m, k, S, c, h0, bs, Ls, Ks, zc, Vb, ds, tube: [{ len, area }] });
 // impedance(key, rank, P, f, lossless), its tube's input impedance { mag, phase }; firstPeak(key, rank,
 // P, lo, hi); cylinder(len, area, f, lossless) and cylinderPeak(len, area, lo, hi); endCorrection(area);
+// openEnd(ka, x), the open end's reflection { R: its size, l: its end correction over the radius, U: the
+// flow out of the mouth over the arriving wave's }, the engine's own with x = a/(c h) (h its step), and
+// endMax(x, extra), the most that sends back of any frequency; engineTube(key, rank, P, fs), |Z| of the
+// tube the engine steps at each frequency of fs, the reed shut;
 // contact(q, h0) { I, dI }; gapArea(q, h0, bs, Ls); cantilever(L, h, b, M); tuneRatio(f0, shape);
 // bellowsPressure(P0, fill); measure(key, rank, P, fs, P0, t0, t1, seed), the pitch a reed sounds alone
 // over [t0, t1] s (by default the tuning's window: 0.4–1 s, the bass 0.8–1.6 s)
@@ -96,6 +100,14 @@ export async function wasmModel() {
       return { mag: o[0], phase: o[1] };
     },
     cylinderPeak: (len, area, lo, hi) => x.regal_cylinder_peak(len, area, lo, hi),
+    openEnd(ka, steps = 0) { x.regal_open_end(ka, steps, s.at); const o = s.f64(3); return { R: o[0], l: o[1], U: o[2] }; },
+    endMax: (steps, extra = 0) => x.regal_end_max(steps, extra),
+    engineTube(key, rank, P, fs) {
+      const pp = setP(P), o = new Float64Array(x.memory.buffer, s.at + at, fs.length);
+      o.set(fs);
+      x.regal_tube(key, rank, pp, fs.length, s.at + at);
+      return Float64Array.from(new Float64Array(x.memory.buffer, s.at + at, fs.length));
+    },
     endCorrection: (area) => x.regal_end_correction(area),
     contact(q, h0) { x.regal_contact(q, h0, s.at); const o = s.f64(2); return { I: o[0], dI: o[1] }; },
     gapArea: (q, h0, bs, Ls) => x.regal_gap_area(q, h0, bs, Ls),
