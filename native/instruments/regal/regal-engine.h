@@ -9,7 +9,8 @@
 // across it, its stiffness, its losses and its contact with the shallot (symplectic Euler); the
 // flow through the gap then follows from Bernoulli and the wave arriving from the tube, in closed
 // form; the boot's pressure is stepped implicitly through its pallet; and the tube's waves cross
-// its junctions (Kelly–Lochbaum) to the open end, which radiates.
+// its junctions (Kelly–Lochbaum) to the open end, which reflects as Levine and Schwinger's pipe does
+// (EndFilter, regal-model.h) and radiates the rest.
 //
 // One voice per key, holding a reed for each rank (16′, 8′, 4′); the stops open and close the
 // ranks' mutes over 20 ms. Beyond 16 keys the quietest released key fades out over 30 ms. Voices
@@ -64,12 +65,13 @@ class RegalEngine : public Engine {
     const Reed *R = nullptr;
     int os = 1;
     double h = 0, m = 1, k = 1, c = 0, S = 0, h0 = 0, bs = 0, Ls = 0, Ks = 0, zc = 0;
-    double Ch = 0, Kp = 0, Z0 = 0, Zend = 0, beta = 0, eta = 0, noiseAmp = 0;
+    double Ch = 0, Kp = 0, Z0 = 0, Zend = 0, eta = 0, noiseAmp = 0;
+    EndFilter end;
     int nseg = 0, lenR[MAX_SEG] = {}, lenL[MAX_SEG] = {}, offR[MAX_SEG] = {}, offL[MAX_SEG] = {}, posR[MAX_SEG] = {}, posL[MAX_SEG] = {};
     double rj[MAX_SEG] = {}, gl[MAX_SEG] = {};
     bool ap = false;
     // state
-    double q = 0, v = 0, Pb = 0, pd = 0, U = 0, Uin = 0, lp = 0, Um = 0, out = 0, apx = 0, apy = 0;
+    double q = 0, v = 0, Pb = 0, pd = 0, U = 0, Uin = 0, Um = 0, uEnd = 0, out = 0, apx = 0, apy = 0;
     double env = 0, energy = 0, envK = 0.9999, Gl = 0, shutT = 0;
     uint32_t rng = 1;
     bool asleep = true;
@@ -90,6 +92,11 @@ class RegalEngine : public Engine {
     void reset();
     // one step with the chest at Pw and the pallet open by `open` (0..1)
     void step(double Pw, double open);
+    // the tube's half of a step: the waves arriving at each segment's ends (aL[0] at the reed), then, with
+    // the wave in0 the reed sends in, all of them across the junctions to the open end
+    void arrive(double *aR, double *aL);
+    void travel(double in0, double *aR, double *aL);
+    double openEndTick(double x); // the wave x at the mouth: what comes back, uEnd the flow out of it
     double noise();
   };
   struct Voice {
@@ -156,5 +163,9 @@ class RegalEngine : public Engine {
 // The pitch a reed sounds alone in the engine at the default wind (Hz), measured over [t0, t1] s
 // of a held note at sample rate fs: the tuning tool's and the tests' measure.
 double measureReed(const Reed &R, double fs, double P0, double t0, double t1, uint32_t seed = 12345);
+
+// A reed's tube as the engine steps it, the reed shut: its input impedance at each of n frequencies, from
+// the pressure at the reed after one step's puff of flow (for the tests: is it the tube that was cut?).
+void tubeImpedance(const Reed &R, double seconds, int n, const double *f, double *re, double *im);
 
 } // namespace forte::regal

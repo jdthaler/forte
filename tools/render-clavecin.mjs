@@ -28,7 +28,7 @@ function air(p = P()) {
 
 const demos = [
   ['01-an-air-on-electric-bells', () => air()],
-  // one pair held: the clapper shuttles about eleven times a second, both bells sounding a few cents
+  // one pair held: the clapper shuttles about eleven times a second at c³, both bells sounding a few cents
   // apart; then the same with them in perfect unison
   ['02-one-pair-its-tremolo-then-in-unison', () => cat(play(P({ unison: 12 }), 4, note(0.1, 84, 0.7, 3.4)), play(P({ unison: 0 }), 4, note(0.1, 84, 0.7, 3.4)))],
   // the globe stopped: a chord held runs the conductor down, the strokes slowing and softening
@@ -40,7 +40,7 @@ const demos = [
   ['05-close-hung-clappers-then-wide-gaps', () => cat(play(P({ gap: 1.5 * LIGNE, limit: 9000 }), 3.6, note(0.1, 84, 0.7, 3.2)), play(P({ gap: 5 * LIGNE }), 3.6, note(0.1, 84, 0.7, 3.2)))],
   // the bells alone, then the sparks loud: the crack at the lever as each key goes down, and the
   // smaller ones at every stroke
-  ['06-silent-sparks-then-loud-ones', () => { const n = line([[0.1, 79, 1.2], [1.5, 84, 1.2], [2.9, 88, 1.6]]); return cat(play(P({ crack: 0 }), 4.8, n), play(P({ crack: 0.006 }), 4.8, n)); }],
+  ['06-silent-sparks-then-loud-ones', () => { const n = line([[0.1, 79, 1.2], [1.5, 84, 1.2], [2.9, 88, 1.6]]); return cat(play(P({ crack: 0 }), 4.8, n), play(P({ crack: 0.003 }), 4.8, n)); }],
 ];
 
 for (const [name, fn] of demos) saveExample(SLUG, name, await withRoom(fn(), 0.3, FS), FS);
