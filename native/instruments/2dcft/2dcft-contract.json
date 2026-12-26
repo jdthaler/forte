@@ -108,8 +108,8 @@
     {"name":"Primaries: the tetrahedral theory’s thirteen keys","values":{"mode":"extended","theory":"isolated","isolated":"tetrahedral"}},
     {"name":"Primaries on a warm ring: Ising’s σ hears σ × σ = 𝟙 + ε","values":{"mode":"virasoro","theory":"fermions","fermion":"ising","ringTemp":0.3}},
     {"name":"Primaries at the golden radius: a keyboard without end","values":{"mode":"extended"}},
-    {"name":"Energy density on the vacuum: a missing fundamental","values":{"probe":"energy","cooling":2.5}},
-    {"name":"Energy density on a warm ring","values":{"probe":"energy","ringTemp":1.5,"cooling":2.5}},
+    {"name":"Energy density on the vacuum: a missing fundamental","values":{"probe":"energy","pickup":0,"cooling":2.5}},
+    {"name":"Energy density on a warm ring","values":{"probe":"energy","ringTemp":1.5,"pickup":0,"cooling":2.5}},
     {"name":"The modulus on a warm turning circle: spins apart","values":{"probe":"modulus","ringTemp":1.5,"rotation":0.4,"pickup":15,"cooling":2.5}},
     {"name":"Lightest operator at R = 1: odd harmonics","values":{"probe":"lightest","radius":1,"cooling":2.5}},
     {"name":"Twist field of Ising²","values":{"probe":"lightest","theory":"orbifold","radius":1.414214,"pulse":0.015,"cooling":2.5}},
@@ -160,11 +160,11 @@
     {"name":"S-dual icosahedral: a cold ring heard hot","values":{"theory":"isolated","isolated":"icosahedral","channel":"dual","energy":16}},
     {"name":"S-dual quench: the strip with the brane at both ends","values":{"radius":1.618034,"probe":"quench","channel":"dual"}},
     {"name":"S-dual Potts strip, free at both ends: its quench","values":{"theory":"minimal","series":"D","m":5,"shape":"strip","cardySA":2,"cardySB":2,"channel":"dual"}},
-    {"name":"Generic c = 1000 just under Hawking–Page: thermal AdS, no note","values":{"theory":"generic","charge":1000,"ringTemp":0.15,"cooling":3}},
-    {"name":"Generic c = 1000 just over Hawking–Page: a black hole, the note comes in","values":{"theory":"generic","charge":1000,"ringTemp":0.17,"cooling":3}},
-    {"name":"Generic c = 1 at Hawking–Page: vacuum and black hole even","values":{"theory":"generic","charge":1,"ringTemp":0.16,"cooling":3}},
-    {"name":"Λ at c = 1: bright, its 6th harmonic loudest","values":{"theory":"generic","charge":1,"probe":"lambda","cooling":3}},
-    {"name":"Λ at c = 1000: darker, nearly T + T̄’s","values":{"theory":"generic","charge":1000,"probe":"lambda","cooling":3}},
-    {"name":"Λ at c = 1000 just over Hawking–Page: the black hole brings the note in","values":{"theory":"generic","charge":1000,"probe":"lambda","ringTemp":0.17,"cooling":3}}
+    {"name":"Generic c = 1000 just under Hawking–Page: thermal AdS, no note","values":{"theory":"generic","charge":1000,"ringTemp":0.15,"pickup":0,"cooling":3}},
+    {"name":"Generic c = 1000 just over Hawking–Page: a black hole, the note comes in","values":{"theory":"generic","charge":1000,"ringTemp":0.17,"pickup":0,"cooling":3}},
+    {"name":"Generic c = 1 at Hawking–Page: vacuum and black hole even","values":{"theory":"generic","charge":1,"ringTemp":0.16,"pickup":0,"cooling":3}},
+    {"name":"Λ at c = 1: bright, its 6th harmonic loudest","values":{"theory":"generic","charge":1,"probe":"lambda","pickup":0,"cooling":3}},
+    {"name":"Λ at c = 1000: darker, nearly T + T̄’s","values":{"theory":"generic","charge":1000,"probe":"lambda","pickup":0,"cooling":3}},
+    {"name":"Λ at c = 1000 just over Hawking–Page: the black hole brings the note in","values":{"theory":"generic","charge":1000,"probe":"lambda","ringTemp":0.17,"pickup":0,"cooling":3}}
   ]
 }
