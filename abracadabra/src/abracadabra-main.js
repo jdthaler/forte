@@ -7,6 +7,7 @@ import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './abracadabra-instrument.js';
 import { sci } from './abracadabra-params.js';
 import { wasmModel } from './abracadabra-wasm.js';
+import { SEG, segment, curve, sigmas } from './abracadabra-search.js';
 import { attachVibrations } from '../../shared/vibrations.js';
 
 // The views draw what the engine plays: its model, from the same C++, built as WebAssembly.
@@ -20,10 +21,9 @@ let focus = 60;
 let frame = { at: 0, voices: [] }; // every charged key, from the engine's frames
 
 // The search: the last key struck, mixed down to its axion, averaged in spectra of SEG samples
-// (Hann, half overlapping), as the experiment averages its.
-const SEG = 256;
-const search = { key: -1, rate: 64, re: [], im: [], sum: null, n: 0, bins: [], held: 0 };
-function resetSearch(key) { Object.assign(search, { key, re: [], im: [], sum: null, n: 0, held: 0 }); }
+// (abracadabra-search.js). charge: the most its magnet has held while they were taken.
+const search = { key: -1, rate: 64, re: [], im: [], sum: null, n: 0, bins: [], charge: 0 };
+function resetSearch(key) { Object.assign(search, { key, re: [], im: [], sum: null, n: 0, charge: 0 }); }
 
 const now = () => performance.now() / 1000;
 const faOf = (P, key) => K.SCALE * tunedFreq(P, key);
@@ -67,16 +67,7 @@ function binsFor(P, key) {
 function accumulate() {
   const P = shell.P;
   if (!search.sum) { search.bins = binsFor(P, search.key); search.sum = new Float64Array(search.bins.length); }
-  let w2 = 0;
-  for (let i = 0; i < SEG; i++) w2 += (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / SEG)) ** 2;
-  search.bins.forEach((d, b) => {
-    let re = 0, im = 0;
-    for (let i = 0; i < SEG; i++) {
-      const h = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / SEG), a = (-2 * Math.PI * d * i) / search.rate, c = Math.cos(a), s = Math.sin(a);
-      re += h * (search.re[i] * c - search.im[i] * s); im += h * (search.re[i] * s + search.im[i] * c);
-    }
-    search.sum[b] += (re * re + im * im) / (search.rate * w2) / 2; // one-sided, as the real signal's
-  });
+  segment(search.re, search.im, search.rate, search.bins).forEach((p, b) => { search.sum[b] += p; });
   search.n++;
 }
 
@@ -166,17 +157,11 @@ animate(() => {
   searchHands.begin(ctx);
   const P = shell.P, key = search.key >= 0 ? search.key : focus, fa = faOf(P, key);
   const bins = search.sum ? search.bins : binsFor(P, key), df = search.rate / SEG;
-  const sig = model.squidFlux(P.coupling, K.RHO_DM, P.field, P.size / 100) * (frame.voices.find((x) => x.key === key)?.charge ?? 1);
+  search.charge = Math.max(search.charge, frame.voices.find((x) => x.key === key)?.charge ?? 0);
+  const sig = model.squidFlux(P.coupling, K.RHO_DM, P.field, P.size / 100) * (search.charge || 1);
   const floor = P.noise ** 2;
-  // what the halo predicts in each bin: the line's power in it, per Hz, over the floor
-  const expect = bins.map((d) => {
-    let s = 0;
-    for (let j = 0; j < 8; j++) {
-      const x = d - df / 2 + (df * (j + 0.5)) / 8;
-      s += (1 - P.stream) * model.linePdf(x, fa, P.halo, K.V_LAB) + (P.stream > 0 ? P.stream * streamPdf(x, fa, P.streamSpeed) : 0);
-    }
-    return floor + sig * sig * s / 8;
-  });
+  // what the halo predicts the bars average to: the line's power in each bin, per Hz, over the floor
+  const expect = lineIn(P, fa, bins, df).map((v) => floor + sig * sig * v);
   const avg = search.sum ? Array.from(search.sum, (v) => v / search.n) : null;
   const all = [...expect, ...(avg ?? [])].filter((v) => v > 0);
   let lo = Math.log10(Math.max(1e-6, Math.min(...all, floor || 1e9) * 0.5)), hi = Math.log10(Math.max(...all) * 2);
@@ -203,21 +188,23 @@ animate(() => {
   // the readout: how long it has averaged, and how far the axion's bins stand above the noise
   let read = `${noteName(key)}: hold a key to average`;
   if (avg && search.n > 0) {
-    let excess = 0, m = 0;
-    expect.forEach((v, b) => { if (v > floor * 1.05 || floor === 0) { excess += avg[b] - floor; m++; } });
+    const picked = expect.flatMap((v, b) => (v > floor * 1.05 ? [b] : []));
     const T = (SEG / search.rate) * (search.n + 1) / 2;
     read = `${noteName(key)}: ${search.n} spectr${search.n === 1 ? 'um' : 'a'}, ${T.toFixed(0)} s`;
-    if (floor > 0 && m > 0) read += ` · the axion’s bins ${(excess / (floor * Math.sqrt(m / search.n))).toFixed(1)} σ above the noise`;
+    if (floor > 0 && picked.length) read += ` · the axion’s bins ${sigmas(avg, picked, floor, search.n).toFixed(1)} σ above the noise`;
   }
   $('#search-read').textContent = read;
 }, $('#search'));
 
-// The stream's line: a narrow Maxwellian at speed vs, 20 km/s across (the C++ draws the waves;
-// this is its shape, for the curve).
-function streamPdf(d, fa, vs) {
-  if (d <= 0) return 0;
-  const v = K.C_KMS * Math.sqrt((2 * d) / fa), s = K.STREAM_SIGMA * Math.SQRT2;
-  return (model.speedPdf(v, s, vs) * K.C_KMS ** 2) / (fa * v);
+// The line in the search's bins, worked out again only when something in it changes.
+let lineAt = '', line = [];
+function lineIn(P, fa, bins, df) {
+  const at = [fa, P.halo, P.stream, P.streamSpeed, bins[0], bins.length, df].join();
+  if (at !== lineAt) {
+    lineAt = at;
+    line = curve((d, v0, vlab) => model.lineBelow(d, fa, v0, vlab), bins, df, { v0: P.halo, vlab: K.V_LAB, share: P.stream, vs: P.streamSpeed, sigma: K.STREAM_SIGMA });
+  }
+  return line;
 }
 
 // Where it sits: coupling against mass, log–log.
@@ -239,10 +226,10 @@ animate(() => {
   // CAST and the stars: everything above is ruled out
   ctx.fillStyle = css('--muted'); ctx.globalAlpha = 0.18; ctx.fillRect(padL, 6, w - padL - 6, Y(6.6e-11) - 6); ctx.globalAlpha = 1;
   ctx.fillStyle = css('--muted'); ctx.fillText('CAST, stars: ruled out', padL + 4, Y(6.6e-11) - 14);
-  // ABRACADABRA-10 cm: the masses it searched, and its best limit
+  // ABRACADABRA-10 cm: the masses its two runs searched, and its best limit
   ctx.strokeStyle = css('--accent-2'); ctx.fillStyle = css('--accent-2');
   const yA = Y(3.2e-11);
-  ctx.beginPath(); ctx.moveTo(X(0.41e-9), yA + 8); ctx.lineTo(X(0.41e-9), yA + 12); ctx.lineTo(X(8.27e-9), yA + 12); ctx.lineTo(X(8.27e-9), yA + 8); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(X(0.31e-9), yA + 8); ctx.lineTo(X(0.31e-9), yA + 12); ctx.lineTo(X(8.27e-9), yA + 12); ctx.lineTo(X(8.27e-9), yA + 8); ctx.stroke();
   ctx.beginPath(); ctx.arc(X(2.99e-9), yA, 3, 0, 2 * Math.PI); ctx.fill();
   ctx.fillText('ABRACADABRA-10 cm', X(8.27e-9) + 4, yA + 12);
   // the QCD axion: g = (α / 2π f_a) |E/N − 1.92|, m = 5.70 μeV × 10¹² GeV / f_a (KSVZ: E/N = 0; DFSZ: 8/3)
