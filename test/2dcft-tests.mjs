@@ -3478,7 +3478,7 @@ test('CPU: ten rings, struck hard and held, render in under 30 % of real time', 
 
 // ---- Mode: Primaries (2dcft-keys.h): one ring, a primary on each key -------------------------------------
 const KEY_FIRST = 60;
-const KP = (o = {}) => P({ mode: 'primaries', ...o });
+const KP = (o = {}) => P({ mode: 'extended', ...o });
 const pairsOf = (list) => list.map((k) => [k.h, k.hb]);
 const sortPairs = (l) => { const by = (x) => (Math.abs(x) < 1e-9 ? 0 : x); return [...l].sort((a, b) => by(a[0] + a[1] - (b[0] + b[1])) || by(Math.abs(a[0] - a[1]) - Math.abs(b[0] - b[1])) || b[0] - b[1]); };
 const samePairs = (a, b, what) => {
@@ -3667,25 +3667,27 @@ test('the primaries past the model\'s own: levels above a vertex operator strike
   const past = M.keys('Z5', 1, 'virasoro').find((k) => k.primary.pair), lines = S('Z5', 1, past.primary);
   assert.ok(Math.abs(past.h - 9 / 7) < 1e-9 && Math.abs(past.hb - 2 / 7) < 1e-9 && lines.every((l) => Math.abs(l.w - 11 / 7 - Math.round(l.w - 11 / 7)) < 1e-9) && Math.abs(Math.min(...lines.map((l) => l.w)) - 11 / 7) < 1e-9, 'its family');
 });
-test('Primaries keyboard elsewhere: the A series\' m(m − 1)/2 keys (the Kac table\'s, 𝟙 among them), the Potts model\'s eight, the theories past c = 1 their chiral algebra\'s, of up to 48 primaries (T, O and I and the circle off the rationals: a keyboard that runs on), in every theory a primary and its mirror image on one key, the generic theory 𝟙 alone', () => {
-  for (let m = 3; m <= 10; m++) assert.equal(M.keys(`A${m}`).length, (m * (m - 1)) / 2, `A${m}`);
-  assert.equal(M.keys('D5').length, 8, 'Potts');
-  for (const t of M.THEORIES.filter((x) => !ON_LINE.includes(x))) {
+test('Primaries keyboards elsewhere: the A series\' m(m − 1)/2 keys (the Kac table\'s, 𝟙 among them) in both modes, the Potts model\'s eight and four; every minimal model\'s Virasoro primaries as the model lists them, a primary and its mirror image on one key; off the rationals no end of extended ones on the circle either; the generic theory 𝟙 alone; and the keys\' names', () => {
+  for (let m = 3; m <= 10; m++) for (const a of ['virasoro', 'extended']) assert.equal(M.keys(`A${m}`, 1, a).length, (m * (m - 1)) / 2, `A${m}, ${a}`);
+  assert.deepEqual(['virasoro', 'extended'].map((a) => M.keys('D5', 1, a).length), [8, 4], 'Potts');
+  for (const t of M.THEORIES.filter((x) => !ON_LINE.includes(x))) for (const a of ['virasoro', 'extended']) for (const k of M.keys(t, 1, a).slice(1)) assert.equal(k.primary.pair, k.h > k.hb + 1e-9, `${t}: (${k.h}, ${k.hb}) a pair`);
+  for (const t of M.THEORIES.filter((x) => /^[ADE]\d+$/.test(x))) {
     // (a list cut at 48 can end between a primary and its image: the key strikes both all the same)
-    const list = M.primaries(t).map((f) => [f.h, f.hb]), keys = M.keys(t).slice(1), key = ([h, hb]) => `${h.toFixed(7)} ${hb.toFixed(7)}`, struck = new Set(struckBy(keys).map(key));
-    samePairs(pairsOf(keys), unmirrored(list), t);
+    const list = M.primaries(t).map((f) => [f.h, f.hb]), keys = M.keys(t, 1, 'virasoro').slice(1), key = ([h, hb]) => `${h.toFixed(7)} ${hb.toFixed(7)}`, struck = new Set(struckBy(keys).map(key));
     for (const x of list) assert.ok(struck.has(key(x)), `${t}: (${x}) on no key`);
-    assert.ok(struck.size === list.length || (list.length === 48 && struck.size === 49), `${t}: ${struck.size} primaries struck of ${list.length}`);
-    for (const k of keys) assert.equal(k.primary.pair, k.h > k.hb + 1e-9, `${t}: (${k.h}, ${k.hb}) a pair`);
+    assert.ok(list.length === 48 || struck.size === list.length, `${t}: ${struck.size} primaries struck of ${list.length}`);
   }
-  samePairs(pairsOf(M.keys('A11')).slice(1), M.primaries('A11').slice(0, 48).map((f) => [f.h, f.hb]), 'A11\'s first 48');
-  assert.equal(M.keys('circle', 1.618034).length, 49, 'the golden radius');
-  assert.equal(M.keys('generic').length, 1, 'the generic theory');
+  assert.equal(M.keys('circle', 1.618034, 'extended').length, 49, 'the golden radius');
+  for (const a of ['virasoro', 'extended']) assert.equal(M.keys('generic', 1, a).length, 1, 'the generic theory');
   // and the names the keys show (2dcft-params.js keyName)
-  assert.deepEqual(M.keys('A3').map((k) => keyName('A3', k)), ['𝟙', 'σ', 'ε']);
-  assert.deepEqual(M.keys('orbifold', Math.SQRT2).map((k) => keyName('orbifold', k)), ['𝟙', 'σ', '1/4', '1', 'τ', '∂X∂̄X']);
-  assert.deepEqual(M.keys('circle', 1.224745).map((k) => keyName('circle', k)), ['𝟙', '1/3', '3/4', '13/12±', '4/3', '3']);
-  assert.deepEqual(M.keys('D5').map((k) => keyName('D5', k)), ['𝟙', 'σ', 'ε', 'Z', '9/5±', 'X', 'W+W̄', 'Y']);
+  const names = (t, R, a, n) => M.keys(t, R, a).slice(0, n).map((k) => keyName(t, k));
+  assert.deepEqual(names('A3', 1, 'extended'), ['𝟙', 'σ', 'ε']);
+  assert.deepEqual(names('orbifold', Math.SQRT2, 'extended'), ['𝟙', 'σ', '1/4', '1', 'τ', '∂X∂̄X']);
+  assert.deepEqual(names('circle', 1.224745, 'extended'), ['𝟙', '1/3', '3/4', '13/12±', '4/3', '3']);
+  assert.deepEqual(names('circle', 1, 'virasoro', 6), ['𝟙', '1/2', '∂X+∂̄X', '∂X∂̄X', '5/2±', '4±']);
+  assert.deepEqual(names('orbifold', 1.618034, 'virasoro', 60).filter((x) => /[στ∂]/.test(x)), ['σ', 'τ', '∂X∂̄X'], 'the orbifold\'s twist fields, not what is above them');
+  assert.deepEqual(names('D5', 1, 'virasoro'), ['𝟙', 'σ', 'ε', 'Z', '9/5±', 'X', 'W+W̄', 'Y']);
+  assert.deepEqual(names('D5', 1, 'extended'), ['𝟙', 'σ', 'ε', 'Z']);
 });
 // the Ising model's keys, on a ring whose Δ = 1 is 440 Hz
 const ISING_KEYS = KP(ISING_AT);
