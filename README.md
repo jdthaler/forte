@@ -136,22 +136,22 @@ be half pressed on the pianos, electric pianos, bars, tubes and cimbalom: the
 felts then rest lightly, and notes die away slowly under them. Once MIDI is
 on, every other instrument page turns it on by itself.
 
-**The MIDI devices drawer** is at the right of every page once MIDI is on,
-where the browser has Web MIDI (Chrome, Edge, Firefox; not Safari, iPhone
-or iPad). It is the page's MIDI status: it lists the devices plugged in, each with a lamp that
-lights as it plays, under the **MPE switch** (below), then a Seaboard
-RISE's panel and an FC-300's (below), then the Expression switches, *MPE
-and faders* (below) and **the MIDI settings**, One-way slide (below), Octave
-and Transpose. Folded to a rail, it keeps one lamp that lights as any
-device plays. *Enable MIDI* in the header turns MIDI on, and with it the
-drawer; after, the header has nothing of MIDI's. On a phone it
-opens as a sheet from the MIDI button at the right of the header. On a
-desktop it stays as you leave it, open at first once a device is plugged
-in, and folds to a rail. Octave and
+**The MIDI panel** takes the keys' place, on every page, where the browser
+has Web MIDI (Chrome, Edge, Firefox; not Safari, iPhone or iPad). *Enable
+MIDI* in the header turns MIDI on, and then **MIDI | Keys**, at the right of
+the bar above the keys, swaps the two; the browser remembers which. A real
+keyboard still shows on the small one in the middle of that bar, and the lamp
+on MIDI lights as any device plays. At the panel's left are the devices plugged
+in, each with a lamp that lights as it plays, under the **MPE switch**
+(below), and **the MIDI settings**, One-way slide (below), Octave and
+Transpose; then what a controller's faders and pad move (on a Seaboard
+RISE's drawing, while one is plugged in) and what each finger does (below);
+and folded under those, a RISE's own settings and an FC-300 (below). The
+button at the bar's right end hides the panel, as it hides the keys. Octave and
 Transpose move the MIDI keys up to four octaves and twelve semitones either
 way, so a 25-key controller reaches all 88 keys, or a piece fingered in C
 sounds in D. Every page keeps what you set there, and while the keys are
-moved the drawer says so, in the instrument's colour. A note held while you change them ends where it
+moved the panel says so, in the instrument's colour. A note held while you change them ends where it
 began. The keys on the screen and the computer keys play what they show
 (`←`/`→` move the computer keys).
 
@@ -165,13 +165,13 @@ ways from where the finger lands: up the key as the wheel goes up, down the
 key as far the other way (the 2d CFTs' ring turns one way or the other),
 or, where a control has no room below its setting (a bebung, a plunger, a
 pallet open fully), as up does (or not at all: One-way slide, Up only, in
-the drawer's MIDI settings). The MPE switch, at the top of the MIDI devices
-drawer, is one switch for every instrument and page. On, MPE is on when the
+the MIDI panel's settings). The MPE switch, at the top of the MIDI
+panel, is one switch for every instrument and page. On, MPE is on when the
 controller announces it (its MPE Configuration Message), and any other
 keyboard plays as it was. Off, a controller that sends MPE plays notes
 alone, each as hard as it was struck: its glide, slide and press move
 nothing, neither its own note nor all of them. (The instrument's Expression
-switches, further down the drawer, turn each of those off for one instrument
+switches, beside what each finger does, turn each of those off for one instrument
 and its presets.) A Seaboard plays as MPE from the moment MIDI connects it,
 since it may not announce itself.
 
@@ -185,10 +185,9 @@ fader on a stop pulls it at halfway up. The first touch of each shows which
 control it moves. Pad Y is the mod wheel's control wherever the instrument
 has one.
 
-**Choosing what each moves:** *MPE and faders* in the MIDI devices drawer
-(press its name to unfold it), and the RISE's panel beside its drawing, have a
-dropdown for each of the faders (1, 2, 3), the pad's X and Y, and Strike,
-Glide, Slide, Press and Lift. A fader takes any control of the
+**Choosing what each moves:** the MIDI panel has a dropdown for each of the
+faders (1, 2, 3) and the pad's X and Y, and, under *What each finger does*,
+for Strike, Glide, Slide, Press and Lift. A fader takes any control of the
 instrument, slider, dropdown or stop, or nothing. A dimension does what the
 instrument gives it, for its own note (on the 2d CFTs' Slide, its ring's
 Rotation, Flux or Mass), or takes any slider for every note at once: from
@@ -198,8 +197,8 @@ fastest lift. Slide and Glide go as far the other way too. The newest finger
 leads, or for Press the one pressing hardest, and a slide or a glide stays
 where its last finger left it until the next note. Strike and Lift go on
 setting how loud a note is and how it ends. The choices are kept in the
-browser for each instrument, whatever preset is chosen; *Back to the
-instrument's own* undoes them all.
+browser for each instrument, whatever preset is chosen; *Reset* undoes them
+all.
 
 **Seeing it move:** while MPE has a slider away from where it is set, a bright
 line marks where, one for each finger that moves it alone, with the slot lit
@@ -208,8 +207,8 @@ stays where you set it. It marks a dimension's chosen control, a note's own
 slide, and a press or a glide that comes to moving a control (more wind, a
 heavier bow).
 
-**Expression:** in the MIDI devices drawer, every instrument has a switch for each
-of the five ways a key is played beyond which key it is, as a Seaboard names
+**Expression:** in the MIDI panel, at the end of its line under *What each finger
+does*, every instrument has a switch for each of the five ways a key is played beyond which key it is, as a Seaboard names
 them: Strike (how hard it goes down), Glide (a note's own pitch bend), Slide
 (its own CC74), Press (aftertouch and MPE pressure) and Lift (how fast it
 comes up). Each is on until you or a preset turns it off: Strike off plays
@@ -291,14 +290,14 @@ squeezed, the Breit-Wigner Keyboard's boost (up only: the state's energy is
 γ times its mass, and it lives γ times longer), and the Storage Ring's tune
 (its sidebands move; its pitch can't).
 
-**The RISE's panel:** while a Seaboard is plugged in, each page draws it in
-the MIDI devices drawer: its faders and pad with the controls they move (each a dropdown, as above) and where they are,
-its keywave with a dot for each finger (across: the key and its Glide; up:
-its Slide; size: its Press), and its five dimensions (Strike, Glide, Slide,
-Press and Lift), each lit as it comes in, with what it does on that
-instrument and, at the end of its line, its Expression switch (the same one
-as in Controls: off, the line dims and says what the instrument does
-instead). A light beside the faders says which mode they are in. The RISE's
+**The RISE's panel:** while a Seaboard is plugged in, the MIDI panel draws it:
+its faders and pad with the controls they move (each a dropdown, as above) and where they are,
+and its keywave with a dot for each finger (across: the key and its Glide; up:
+its Slide; size: its Press). Beside it, each of the five dimensions (Strike,
+Glide, Slide, Press and Lift) lights as it comes in, with how far it is, what it
+does on that instrument and, at the end of its line, its Expression switch. A
+line under the faders says so when the RISE is in its cyan mode, where they set
+its own sensitivity instead. The RISE's
 mode button sends nothing, so it shows white once a fader sends and cyan once
 a fader moves the RISE's own Glide, Slide or Press sensitivity (seen in the
 settings it reads, below); until then it asks for a fader. Strike sets
@@ -320,10 +319,9 @@ note again. On the Timpani and Tabla a firm press is still
 the heel in the head, which raises the pitch. Its preset arrows step through the Presets menu from the
 preset playing, whichever way it got there (the FC-300's pedals, the menu),
 so the two stay in step; the first press after the RISE has counted
-elsewhere goes the way its own number lies. The chevron folds the
-panel to a rail.
+elsewhere goes the way its own number lies.
 
-**The RISE's own settings:** under *On the RISE*, the panel reads the RISE's
+**The RISE's own settings:** folded under the drawing, the panel reads the RISE's
 settings over SysEx (the browser asks once to let the page "control and
 reprogram" MIDI devices): its MIDI mode, bend range, how it sends Press and
 Slide, its faders' CCs, octave and firmware, and says what differs from what
@@ -434,15 +432,15 @@ which the Leslie's switch wants). The FC-300 has only a 5-pin MIDI OUT, so
 it reaches a computer through a USB MIDI interface (or a keyboard's MIDI
 IN that passes it on).
 
-**The FC-300 in the MIDI devices drawer:** the FC-300 reaches the computer
+**The FC-300 in the MIDI panel:** the FC-300 reaches the computer
 through a MIDI interface (a Roland UM-ONE, say), whose name says nothing of
 what is plugged into it, so a page has to learn which device it is. It
 knows once it hears one of the FC-300's switches (press CTL 1 or CTL 2), or
-when you say so: each device in the drawer's *Plugged in* list has a small
+when you say so: each device in the panel's *Plugged in* list has a small
 menu, *MIDI device* or *Roland FC-300*. The browser remembers the interface,
 and where it already lets the page talk SysEx, the page asks every port and
 finds the FC-300 by itself. Until then its pedals still play (the switches,
-the volume, the presets). Once known, the drawer draws it: each switch lit
+the volume, the presets). Once known, the panel draws it: each switch lit
 while down, each expression pedal as far down as it is, the number pedals'
 lights as its own show a patch, and what each pedal does on that instrument. *Let Forte drive it* (the browser asks
 once to let the page talk SysEx to MIDI devices) puts it in its System
@@ -458,7 +456,7 @@ MainStage with it. Nothing is written to it (its own pedal settings are in a
 bulk-dump format Roland doesn't document). It needs Chrome or Edge.
 
 **Latency:** once the audio is on, the top of the page shows it beside the
-CPU readout: how long the sound takes to leave the speakers after the
+CPU's share: how long the sound takes to leave the speakers after the
 instrument makes it, the browser's audio buffer and the audio device's share
 together (hover over it for each; a Safari before 18.4 reports only the
 buffer, and the readout says ≥). Play through wired headphones or speakers.
@@ -469,15 +467,16 @@ computer keyboard a few more than a MIDI keyboard.
 
 Each instrument page reads top to bottom. At the top, the instrument's
 name opens the menu of every instrument (and Forte's home page), next to
-**How it works**. At the right, where the browser has Web MIDI, is the MIDI
-devices drawer. In the middle are the views, pictures
+**How it works**. In the middle are the views, pictures
 of the physics as it plays, and below them the instrument's main controls:
 what a player works by hand on the real one (an organ's drawbars, a
 harpsichord's stops) and the few settings that are its own physics. **More
 controls**, at the right of their bar (on a phone, after the last of them),
-brings every other one, in groups, and the browser remembers it. The
-**Presets** menu and the **Volume** are at the left of the same bar, always in
-sight. The views' bar turns each view on or off; the main views are on at first, and
+brings every other one, in groups, and the browser remembers it. At the left of
+the same bar are the **Presets**, in two menus: the first chooses a kind (*Start
+here*, eight to begin with; the headings the rest are under; your own) and
+opens its presets in the second (on a phone held upright, one menu, whose headings
+fold). The **Volume** is in its middle. Both are always in sight. The views' bar turns each view on or off; the main views are on at first, and
 the page remembers your choice. On most instruments you can play with the pictures too: a view
 with a hand beside its title can be changed where it is drawn. Drag a white
 ring (where the hammer strikes, how far off the pickup sits, how the star
@@ -525,9 +524,9 @@ their new notes. Presets keep your tuning, but for the few that need one of
 their own (a baroque organ, a gamelan's scale): the next preset gives yours
 back. Your own presets and links carry it.
 
-**Quality**, beside the CPU readout at the top of the page (the share of the
-time the audio takes; hover over it for the worst moment and the voices
-sounding) and the latency, is for phones and older computers. **High** plays all the physics, as the instruments always have;
+**Quality** is for phones and older computers: press **CPU and Latency** at the
+top of the page (the share of the time the audio takes, and its delay; hover
+over them for the worst moment and the voices sounding) to choose it. **High** plays all the physics, as the instruments always have;
 **Medium** and **Low** play less of what costs the most and is heard the
 least (fewer voices sounding at once, fewer partials, the sympathetic
 strings lighter or off), and each instrument's notes say what. It belongs
@@ -544,8 +543,10 @@ back your views and settings.
 
 **The keys** fill the width at the key size you choose (− +), like
 GarageBand's: a phone shows an octave or so, a laptop most of the range.
-◀ ▶ move an octave, and the overview of the whole range above them drags
-anywhere. On a tablet or phone, play with as many fingers as you like:
+In the middle of the bar above them ◀ ▶ move an octave, and the overview of the
+whole range drags anywhere; at its left is what you play with besides the keys,
+and at its right end, as on the views' bar and the controls', the button that
+hides them. On a tablet or phone, play with as many fingers as you like:
 slide across the keys for a glissando, and strike lower on a key, or
 press harder with an Apple Pencil, to play louder. On the nine with
 aftertouch (Viola Organista, Tangent Clavier, Free-Reed Organ, Glass

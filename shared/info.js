@@ -11,9 +11,8 @@
 //             them as ever, so what they say stays live
 //     near    what it explains (the control, the view): the window opens beside it, not over it,
 //             and moves with it as the page scrolls
-//     sides   where to try, in order: 'above', 'below', 'left', 'right'. Unless given, a control's
-//             in a drawer goes beside the drawer, any other's above it. The window also keeps off
-//             the keys, and where it fits nowhere takes the roomier of above and below and scrolls
+//     sides   where to try, in order: 'above', 'below', 'right', 'left' unless given. The window
+//             also keeps off the keys (and the MIDI panel in their place), and where it fits nowhere takes the roomier of above and below and scrolls
 
 import { unfocus } from './focus.js';
 
@@ -93,8 +92,8 @@ function follow() {
   requestAnimationFrame(follow);
 }
 
-// its ⓘ scrolled out of sight, or gone with its view or its drawer: the window goes too
-const sight = new IntersectionObserver((seen) => { if (open && seen.some((e) => e.target === open.button) && !seen.at(-1).isIntersecting) closeInfo(); });
+// its ⓘ scrolled out of sight, or gone with its view or its panel: the window goes too
+const sight = typeof IntersectionObserver !== 'undefined' && new IntersectionObserver((seen) => { if (open && seen.some((e) => e.target === open.button) && !seen.at(-1).isIntersecting) closeInfo(); });
 
 export function closeInfo() {
   if (!open) return;
@@ -105,7 +104,7 @@ export function closeInfo() {
   pop.hidden = true;
 }
 
-const usual = (near) => (near.closest('#forte-midi') ? ['left', 'above', 'below'] : ['above', 'below', 'right', 'left']);
+const USUAL = ['above', 'below', 'right', 'left'];
 
 export function explains(button, { title: name, text: from, near, sides }) {
   button.setAttribute('aria-controls', 'forte-info-pop');
@@ -116,7 +115,7 @@ export function explains(button, { title: name, text: from, near, sides }) {
     if (!again) {
       if (!pop) make();
       title.textContent = name;
-      open = { button, near, sides: sides ?? usual(near), holes: fill(from) };
+      open = { button, near, sides: sides ?? USUAL, holes: fill(from) };
       const numbers = !!text.querySelector('.details');
       pop.classList.toggle('numbers', numbers);
       pop.classList.toggle('long', !numbers && text.textContent.length > 600);
@@ -138,7 +137,7 @@ if (typeof document !== 'undefined') {
   const mine = (t) => !!t?.closest && (pop.contains(t) || open.near.contains(t) || !!t.closest('#keyboard'));
   document.addEventListener('pointerdown', (e) => { began = e.target; }, true);
   document.addEventListener('pointerup', (e) => { if (open && !mine(began) && !mine(e.target)) closeInfo(); }, true);
-  // (before any other Escape: a drawer the ⓘ is in stays open)
+  // (before any other Escape)
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { closeInfo(); e.stopPropagation(); } }, true);
   addEventListener('resize', () => { if (open) place(); });
 }
