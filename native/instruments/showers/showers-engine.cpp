@@ -25,7 +25,7 @@ ColliderShowersEngine::ColliderShowersEngine(double fs) : Engine(fs), rng(0x5eed
 
 void ColliderShowersEngine::build(Voice &v) {
   const int count = v.c.count;
-  Crystal c = crystalOf(v.key, P.data(), 0.45 * fs);
+  Crystal c = crystalOf(v.key, P.data(), 0.45 * fs, bend);
   // the modes keep their amplitudes where they are the same mode (a new depth or width moves them)
   std::array<double, MAX_MODES> ar{}, ai{};
   for (int j = 0; j < c.count; j++) for (int i = 0; i < count; i++)
@@ -40,6 +40,7 @@ void ColliderShowersEngine::build(Voice &v) {
 void ColliderShowersEngine::setParams(const double *p) {
   for (int i = 0; i < p::count; i++) P[i] = p[i];
   hasParams = true;
+  bend.solve(slenderness(P[p::depth], P[p::width]));
   for (Voice &v : voices) build(v);
 }
 
@@ -96,8 +97,7 @@ void ColliderShowersEngine::kick(Voice &v, const Kicks &k, double scale, double 
 // A particle of `energy` GeV at `velocity` landing on key's crystal: it and its neighbours take
 // their shares, as it lands `offset` off the crystal's axis.
 void ColliderShowersEngine::deposit(int key, const Deposit &d, double energy, double velocity, Particle kind, double offset) {
-  const double slender = slenderness(P[p::depth], P[p::width]);
-  const Kicks k = kicksOf(d, slender);
+  const Kicks k = kicksOf(d, bend);
   for (int j = -2; j <= 2; j++) {
     const int kk = key + j;
     if (kk < FIRST || kk > LAST) continue;
@@ -215,7 +215,7 @@ void ColliderShowersEngine::process(float *L, float *R, int n) {
         Deposit d;
         shower(d, photon, u * P[p::energy], P[p::depth], rng);
         const Share s = crystalShare(x, P[p::width], 0);
-        kick(v, kicksOf(d, c.slender), u * s.e, s.xbar, frac);
+        kick(v, kicksOf(d, bend), u * s.e, s.xbar, frac);
         if (v.key == focus && sinceHit >= fs / HIT_HZ) {
           sinceHit = 0;
           Message m;

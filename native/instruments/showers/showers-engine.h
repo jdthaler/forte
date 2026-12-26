@@ -62,6 +62,7 @@ class ColliderShowersEngine : public Engine {
   bool hasParams = false, sustain = false;
   forte::NoteExpression expr{0.5}; // each key's own bend (its crystal's speed of sound, a few per cent) and slide (its impact point)
   double struck[128] = {}; // each key's last velocity, for a fast lift's pile-up (forte/lift.h)
+  Bending bend; // the crystals' bending modes (every key's crystal is as slender)
   int focus = -1, sinceReport = 0, sinceHit = 0;
   Rng rng;
   std::vector<Voice> voices; // reserved (twice kMaxVoices, for the stolen ones fading out): never reallocates
