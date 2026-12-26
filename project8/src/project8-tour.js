@@ -6,7 +6,7 @@ export const TOUR = tour('project8', [
     title: 'An electron’s radio song',
     views: ['The receiver', 'Spectrogram'],
     play: [note('C4', { dur: 6 })],
-    text: `An electron in a magnetic field circles at its **cyclotron frequency**, about 26 billion times a second in Project 8’s magnet, and gives off radio waves as it goes. The more energy it has, the slower it circles, so Project 8 measures single electrons’ energies by listening to them.
+    text: `An electron in a magnetic field circles at its **cyclotron frequency**, about 26 billion times a second in Project 8’s magnet, and gives off radio waves as it goes. The more energy it has, the slower it circles, so Project 8 measures single electrons’ energies by listening.
 
 Each key is one electron, its frequency scaled into hearing. Hold it: as it radiates it loses energy and its frequency **climbs**, quickly at first and then slowing: the chirp. Every note climbs by the same ratio, so a held chord stays in tune with itself.`,
   },
