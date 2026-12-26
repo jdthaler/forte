@@ -13,13 +13,10 @@
 #include "forte/engine.h"
 #include "forte/expression.h"
 #include "forte/press.h"
-#include "2dcft-canon.h"
-#include "2dcft-fusion.h"
 #include "2dcft-gauge.h"
 #include "2dcft-generic.h"
 #include "2dcft-keys.h"
 #include "2dcft-lambda.h"
-#include "2dcft-mirror.h"
 #include "2dcft-massive.h"
 #include "2dcft-model.h"
 #include "2dcft-params.h"
@@ -180,11 +177,11 @@ class Ring {
 // at the ring's temperature, as many as PROBE_LINES of the strongest, shared by every key on one
 // theory, radius, temperature, rotation and pickups (PROBE_CACHE of them kept, the oldest replaced).
 //
-// What a pickup reads of such a ring (2dcft-params.js readL, readR): the operator that struck it, O, or one of
+// What a pickup reads of such a ring (2dcft-params.js read): the operator that struck it, O, or one of
 // its first descendants, the same correlator differentiated where it is read: ∂ₜO, ∂_θO, ∂O = (∂ₜ + ∂_θ)/2 (the
 // change in h, the left movers'), ∂̄O = (∂ₜ − ∂_θ)/2 (in h̄, the right movers'), each in units of the note's Δ.
 enum Read : int { READ_O = 0, READ_DT, READ_DTH, READ_D, READ_DB };
-// and with T + T̄ at the strike an operator of its own (earL, earR): T + T̄ itself, T − T̄, T, T̄; on the circle the
+// and with T + T̄ at the strike an operator of its own (ear): T + T̄ itself, T − T̄, T, T̄; on the circle the
 // boson's ∂X∂̄X (the modulus), ∂X and ∂̄X; on the Ising model ε.
 enum EarOp : int { EAR_SAME = 0, EAR_TMT, EAR_T, EAR_TB, EAR_MOD, EAR_J, EAR_JB, EAR_EPS };
 // Those a ring of theory t struck by p has: an operator of its own only with T + T̄ at the strike, the boson's only on
@@ -199,11 +196,9 @@ struct Ear {
   bool operator==(const Ear &e) const { return phi == e.phi && read == e.read && op == e.op && flip == e.flip; }
   bool operator!=(const Ear &e) const { return !(*this == e); }
 };
-// Pickups (2dcft-params.js pickupsOf): Independent, each pickup by its own controls; Duplicate, the right does what
-// the left does (its angle, the other way round, its read and its operator); Mirrored, the right is the left's mirror
-// image across the strike. A mirror (parity, θ → −θ) exchanges the left movers and the right movers: ∂O ↔ ∂̄O, T ↔ T̄,
-// ∂X ↔ ∂̄X, while ∂_θ and T − T̄ change sign. (Where the strike and the ring are their own mirror images, the two
-// mirrored pickups hear the same: a test checks it.)
+// The two are each other's mirror image across the strike (2dcft-params.js pickupsOf). A mirror (parity, θ → −θ) exchanges
+// the left movers and the right movers: ∂O ↔ ∂̄O, T ↔ T̄, ∂X ↔ ∂̄X, while ∂_θ and T − T̄ change sign. (Where the strike and
+// the ring are their own mirror images, the two hear the same: a test checks it.)
 inline int mirrorRead(int r) { return r == READ_D ? READ_DB : r == READ_DB ? READ_D : r; }
 inline int mirrorOp(int o) { return o == EAR_T ? EAR_TB : o == EAR_TB ? EAR_T : o == EAR_J ? EAR_JB : o == EAR_JB ? EAR_J : o; }
 inline bool mirrorFlips(int read, int op) { return (read == READ_DTH) != (op == EAR_TMT); }
@@ -307,20 +302,7 @@ int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, dou
 // primaryCode, and the flux through it, in flux quanta, and a strip's end b, strip::endCode, or 0: a ring (its end a in the boundary's
 // place)), FRAME_RINGS to a message; a message's key is how many more rings the
 // frame's later messages hold (0: this one ends it). One empty frame says the last has gone.
-// And in the dialogue modes, what is said: kSaid, at a strike and at its answer (SAID_VALUES numbers: which, Said; then the
-// primary the ring holds, the one struck and the one it answers with, each its key (−1: past the keyboard), its probe and
-// its primaryCode; and the answer's odds), and when the ring is emptied (kEmptied: every one of them the identity).
-// In Mode: Canon, the phrase and its answer, a note at a time: kNote, ROLL_VALUES numbers: which, Roll; the note's number (its
-// answer's the same); then, a strike's (yours, or the answer's when it is known), how long until it sounds, its length (−1:
-// not yet known), its frequency, and how that climbs (canon::Image climb, until); a release's, its length.
-// And in Mode: Mirror, a strike's torus: kTurned, TURNED_VALUES numbers: which answer (mirror::Turn), the ring's y = β/2π, its
-// frequency and its answer's (as heard: brought within reach by octaves), the answer's twist (radians), and how long until it sounds.
-enum MessageType : uint16_t { kFrame = 0, kSaid = 1, kNote = 2, kTurned = 3 };
-constexpr int TURNED_VALUES = 6;
-enum Roll : int { kYours = 0, kYoursEnds = 1, kAnswer = 2, kAnswerEnds = 3, kCleared = 4 };
-constexpr int ROLL_VALUES = 7;
-enum Said : int { kAsked = 0, kAnswered = 1, kEmptied = 2 };
-constexpr int SAID_VALUES = 11;
+enum MessageType : uint16_t { kFrame = 0 };
 constexpr int FRAME_RINGS = 2;
 constexpr int FRAME_VALUES = 12;
 // A quench's boundary state as a ring of theory t keeps it: only what the theory reads of it (the brane on the
@@ -335,8 +317,6 @@ double primaryCode(const Operator &q);
 // a boundary state as one number a float holds exactly: strip::endCode
 double boundaryCode(const Boundary &b);
 constexpr double FRAME_T = 1.0 / 30;
-constexpr double ANSWER_TOP = 4000; // Hz: an answer that would sound higher comes down by octaves
-constexpr double ANSWER_LOW = 27.5; // Hz: and one that would sound lower comes up by them (Mode: Mirror)
 
 class CftEngine : public Engine {
  public:
@@ -370,24 +350,6 @@ class CftEngine : public Engine {
     Operator primary;    // and, a primary, which
     bool keyed = false;  // a key of the Primaries keyboard (Modes: Virasoro and Extended primaries, 2dcft-keys.h): its note Δ·f₁ on one ring
     bool silent = false; // and one whose key has gone past the theory's last primary (its radius moved): fading out
-    // a step of the Arpeggio (Mode: Arpeggio): which of the theory's primaries struck it, 0 the lightest, or −1: a key's
-    // own strike; how many octaves down it was brought (Octaves); the key's own note (Hz), which the lightest sounds; and
-    // how long until its damper falls (Step length)
-    int rung = -1, octave = 0;
-    double fNote = 0, gate = 0;
-    // the ring's answer, on no key: in Mode: Fusion its own primary's, down until its Answer length is up; in Mode: Canon
-    // the image of a note played, `note` that note's number, its time running speed times as fast as the phrase's (and
-    // climbing: canon::Image)
-    bool reply = false;
-    int note = 0;
-    double speed = 1, climb = 0, until = 0, sounded = 0;
-    // in Mode: Mirror, the ring turned: which way (−1: no such answer), its twist (radians: how far its right pickup is moved
-    // round), and its energy in its own quanta over the strike's, share, whose loudness it has: eps the loudness, eps·share the
-    // energy it is as warm as
-    int turn = -1;
-    // (by T, the primary's partner: its pitch over its strike's at that strike, ratio, which the radius moves)
-    double twist = 0, share = 1, ratio = 1;
-    bool closed() const { return keyed || rung >= 0; } // struck by a primary of its own: a closed conformal ring, no flux, mass or gauge
     double cooled = 0;   // a probe ring: e-folds its note's line has lost since the strike (2dcft-model.h)
     double tau = 0;      // and the pulse that struck it, in periods of its note (Probe time, followed as it rings)
     // and the energy its lines hold (quanta), as the last chunk played them, with any strike since: eps, which sets
@@ -449,14 +411,12 @@ class CftEngine : public Engine {
     bool keyed = false;   // a primaries mode: the key's own primary (2dcft-keys.h); then each key names its own
     bool silent = false;  // and a key past the theory's last primary, which plays nothing
   };
-  // (rung: a step of the Arpeggio's primary, below; −1, a key's own strike)
-  Named named(int key, int rung = -1) const;
-  // Mode: Primaries (2dcft-keys.h): whether it is on; the keys of theory t at radius R, made again only when they change;
+  Named named(int key) const;
+  // Modes: Virasoro and Extended primaries (2dcft-keys.h): whether one is on; the keys of theory t at radius R, made again only when they change;
   // and the pulse a ring struck by p takes, Probe time in periods of its note (on the Primaries keyboard, Probe time is
   // in periods of the Ring note: every key hears one pulse)
-  // (Mode: Fusion has the same keyboard, and the ring answers: converse)
   Algebra algebra() const { return std::lround(P[p::mode]) == mode_::virasoro ? Algebra::virasoro : Algebra::extended; } // whose primaries they are
-  bool keyed() const { return std::lround(P[p::mode]) == mode_::virasoro || std::lround(P[p::mode]) == mode_::extended || fuses(); }
+  bool keyed() const { return tree.byPrimary; }
   const KeyField *keyOf(Theory t, double R, int key) const;
   double pulseOf(Probe pr, Theory t, double R, const Operator &q) const;
   mutable KeyField keyMap[KEY_PRIMARIES + 1];
@@ -464,88 +424,15 @@ class CftEngine : public Engine {
   mutable Algebra keyAlgebra = Algebra::extended;
   mutable Theory keyTheory = CIRCLE;
   mutable double keyR = -1;
-  // Mode: Arpeggio. Every held key is a ring of its own, whose lightest primary sounds the key's note, and the steps strike
-  // the theory's primaries into the held rings one after another, lightest first (2dcft-keys.h's list, without the
-  // identity): every held key at the first primary, then every one at the second, and so on for as many as Primaries says,
-  // so that with one it is a chord's own arpeggio, and one key climbs the theory's spectrum, each primary at its Δ over
-  // the lightest's times the key's note. A step is a strike of its own (strike), let go of after its Step length.
-  bool arpeggio() const { return std::lround(P[p::mode]) == mode_::arpeggio; }
-  bool byPrimary() const { return keyed() || arpeggio(); } // (the mode picks the operator: one closed conformal ring, no strip, mass, gauge or flux)
-  int rungs() const;             // how many primaries it climbs now
-  struct Echo;
-  struct Facing;
-  Voice *strike(int key, double velocity, int rung = -1, const KeyField *said = nullptr, const Echo *echo = nullptr, const Facing *face = nullptr);
-  void step();                   // the next step: a strike
-  void arpeggiate(double dt);    // the steps' clock, once a chunk; and a change of the Mode under held keys
-  bool holding() const;          // whether any key is held (or was, under the pedal)
-  double heldVel[128] = {};      // each held key's strike, 0: not held
-  bool heldDown[128] = {};       // and whether its key is down still (else the pedal holds it)
-  int lastStep = -1, stepUp = 1; // the last step, 128 × its primary + its key, and which way Up and down is going
-  double toStep = 0;             // s until the next
-  bool stepping = false;         // the steps run
-  int wasMode = -1;              // the Mode at the last chunk
-  // Mode: Fusion (2dcft-fusion.h). The ring holds a primary, 𝟙 to begin with. A strike sounds its key's primary and, Answer
-  // after later, the ring answers: with one of the primaries the two fuse into, picked by its odds, which it then holds. So
-  // a phrase is answered in its own rhythm, each note by what it made of the one before. The answer rings for Answer
-  // length, on a ring of the one size, brought down by whole octaves to be Within so many of the lightest primary, and
-  // under ANSWER_TOP in any case. A new theory, or Panic, empties the ring to 𝟙.
-  bool fuses() const { return std::lround(P[p::mode]) == mode_::fusion; }
-  void converse(double dt);      // the answers' clocks, once a chunk
-  void empty();                  // the ring back to 𝟙
-  double ringRadius() const;     // the radius the controls name
-  struct Ask { int key; KeyField field; double velocity, in; };
-  static constexpr int ASKS = 32;
-  Ask asks[ASKS];                // the strikes still to be answered, in order
-  int asked = 0;
-  Theory heldTheory = CIRCLE;    // the theory it is held in, the primary the ring holds and its key's place (−1: past the keyboard)
-  bool holdsOne = false;         // (none yet: 𝟙)
-  fusion::Op heldOp;
-  KeyField heldField;
-  int heldKey = 0;
-  std::vector<fusion::Channel> channels;
-  // Mode: Canon (2dcft-canon.h). The keyboard is Ring sizes', and the ring listens: a phrase is what is played until every key
-  // has been up for Answer after, and then its image is played, all of it (When: at a rest). While you play (DILATE and
-  // INVERT, which need not know the phrase's end), each note has its image Answer after behind instead, and an image faster than
-  // the phrase, which would catch up with it, starts again as far behind when it does. The controls are the answer's as
-  // they are the phrase's; bends, slides and presses are not repeated.
-  bool canons() const { return std::lround(P[p::mode]) == mode_::canon; }
-  bool answering(const Voice &v) const { return v.keyed ? fuses() : v.turn >= 0 ? tree.mirrors && v.turn == tree.turn : canons(); } // whether an answer's own mode is still on
-  struct Note { int id = 0, key = 0; double velocity = 0, on = 0, off = 0, speed = 1; bool down = false, echoed = false; };
-  struct Echo { int id = 0, key = 0; double velocity = 0, f = 0, in = 0; canon::Image m; }; // (m.length < 0: not known yet, its key still down)
-  static constexpr int NOTES = 256;
-  Note notes[NOTES];              // the phrase
-  Echo echoes[NOTES];             // the images still to sound
-  int noted = 0, echoing = 0, noteId = 0;
-  bool phrase = false;            // one is being played
-  double clock = 0, origin = 0, rest = 0; // s: the phrase's, the time its images are measured from, and how long every key has been up
-  double mirrored(double f) const;       // f in the mirror (INVERT)
-  void listen(int key, double velocity); // a strike heard
-  void letGo(int key);                   // a key up
-  void repeat(double dt);                // the phrase's clock and its images', once a chunk
-  void quiet();                          // the phrase and its images forgotten
-  void roll(Roll what, int id, double in = 0, double length = 0, double f = 0, double climb = 0, double until = 0);
-  // Mode: Mirror (2dcft-mirror.h). The keyboard is Ring sizes', each ring closed and conformal (no strip, mass, gauge or flux)
-  // and struck with heat, or by T a primary; and Answer after each strike the torus the ring sweeps then is played turned, by
-  // the loop the Duality names, for Answer length. The answer is a ring of its own, at the temperature the turn gives it, with
-  // the strike's loudness (its own energy may be next to none, or many times more), and it cools as every ring does.
-  // What it is struck with, and which way its answer is turned, are the tree's (Tree::mirrors, turn, still).
-  struct Facing { int key = 0; mirror::Turn turn = mirror::S; double f = 0, in = 0, eps = 0, share = 1, omega = 0, twist = 0, ratio = 1; };
-  Facing facing[NOTES];            // the answers still to sound
-  int faced = 0;
-  void face(const Voice &v, double add); // v, just struck with so much energy, will be answered
-  void reflect(double dt);               // the answers' clock, once a chunk
-  void say(Said what, const KeyField &b, int bKey, const KeyField &c, int cKey, double odds);
-  uint64_t dice = 0x6172706567670000ull; // Random's and By heat's
   // A ringing ring follows the controls (held notes change as the settings do): a brane's place glides, over dt s, and
   // anything else named makes it over into the ring a strike would make now, holding the energy it holds.
   void follow(Voice &v, const Named &n, double dt);
   const ProbeSpectrum &spectrumOf(Probe p, Theory t, double R, double beta, double omega, const Ear *ears, const Operator &q = {}, double tau = 0, double flux = 0, double fKey = 0, double c = 0);
   // where a ring's rim speed, flux and mass go: the controls', as the tree has them, with the note's own slide (MPE) on
   // the one it moves (Tree::slides), signed (up the key or down): up to 0.6 of v, half a flux quantum, or 2 of μ
-  // (reply: an answer's own ring, in Mode: Fusion and Canon, which no finger is on, and no slide moves)
-  double spinOf(int key, bool reply = false) const;
-  double fluxOn(int key, bool reply = false) const;
-  double massOn(int key, bool reply = false) const;
+  double spinOf(int key) const;
+  double fluxOn(int key) const;
+  double massOn(int key) const;
   std::array<double, p::count> P{};
   Tree tree; // what P's menus have chosen (setParams)
   bool hasParams = false, sustain = false, told = true;

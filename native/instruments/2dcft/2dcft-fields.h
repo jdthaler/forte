@@ -48,7 +48,7 @@ namespace forte::cft {
 enum class Algebra : int { virasoro = 0, extended = 1 };
 
 // A primary's operator as a key strikes it: the primary O itself (the model's Primary: on the lines m, n and the sector,
-// elsewhere its place in fieldsOf's list, from 1), up and upb levels above it on the left and on the right (the
+// elsewhere its place in the theory's list, indexOf below), up and upb levels above it on the left and on the right (the
 // lines' Virasoro primaries within a vertex operator's or a twist field's family, above), or, with its mirror image Ō beside it, their sum
 // (O + Ō)/√2 (pair: O has spin). Its two-point function is the two's own, half each, and their cross terms:
 //   - Ō on a ring turning at Ω is O on one turning at −Ω, seen in a mirror: the same lines, X_Ō(φ; Ω) = X_O(φ; −Ω)*. So
@@ -65,6 +65,11 @@ struct Operator : Primary {
 // Every primary of either algebra a strike can put into theory t's ring, but the identity's (none on the lines, whose m, n
 // and sector name theirs): the model's own list first (2dcft-model.h primaries), then what the two lists below add to it.
 const std::vector<Field> &fieldsOf(Theory t);
+// An Operator's index there: from 1 in the model's list, as the Primary control counts it, and from LISTED + 1 in what is added
+// (at most 127); and one as the theory keeps it, past either's end its last.
+constexpr int LISTED = 128;
+int indexOf(Theory t, int place);
+int keptIndex(Theory t, int index);
 // The algebra's, as places in it, from 0: each (h, h̄) once, at least the FIELDS lightest (with h ≥ h̄). Built once for all the
 // theories (fieldsReady, never on the audio thread).
 constexpr int FIELDS = 48;

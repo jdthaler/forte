@@ -170,7 +170,14 @@ const std::vector<Field> &fieldsOf(Theory t) { return catalogOf(t).all; }
 const std::vector<int> &primariesOf(Algebra a, Theory t) { return catalogOf(t).of[(int)a]; }
 void fieldsReady() { catalogs(); }
 
-bool modelled(Theory t, const Operator &q) { return onLines(t) ? !levelled(q) : q.index <= (int)primaries(t).size(); }
+int indexOf(Theory t, int place) { const int own = primaries(t).size(); return place < own ? place + 1 : LISTED + place - own + 1; }
+int keptIndex(Theory t, int index) {
+  if (fieldsOf(t).empty()) return 1; // (the lines, the generic theory)
+  const int own = primaries(t).size(), more = (int)fieldsOf(t).size() - own;
+  return index <= LISTED || more <= 0 ? std::clamp(index, 1, std::max(1, own)) : LISTED + std::min(index - LISTED, more);
+}
+
+bool modelled(Theory t, const Operator &q) { return onLines(t) ? !levelled(q) : keptIndex(t, q.index) <= LISTED; }
 
 Field fieldOf(Theory t, double R, const Operator &q) {
   if (onLines(t)) {
@@ -178,8 +185,7 @@ Field fieldOf(Theory t, double R, const Operator &q) {
     return {f.h + q.up, f.hb + q.upb};
   }
   if (modelled(t, q)) return primaryOf(t, R, q);
-  const Pairs &f = fieldsOf(t);
-  return q.index <= (int)f.size() ? f[q.index - 1] : Field{0, 0};
+  return fieldsOf(t)[primaries(t).size() + keptIndex(t, q.index) - LISTED - 1];
 }
 
 bool strikes(Probe p, Theory t, const Operator &q) {

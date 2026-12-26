@@ -9,7 +9,6 @@
 #pragma once
 
 #include "2dcft-keys.h" // (Operator)
-#include "2dcft-mirror.h"
 #include "2dcft-model.h"
 #include "2dcft-strip.h"
 
@@ -30,10 +29,7 @@ enum class Branch { circle, orbifold, minimal, isolated, gauged, ising, dirac, g
 
 struct Tree {
   Branch branch = Branch::circle;
-  bool byPrimary = false; // the mode picks the operator (Primaries, Arpeggio): one closed conformal ring, no strip, mass, gauge or flux
-  bool mirrors = false;   // Mode: Mirror: as closed and conformal, struck with heat, or by T-duality by the vertex operator or twist field named
-  mirror::Turn turn = mirror::S; // and the way its answer's torus is turned: the Duality, T on the two lines alone, elsewhere S
-  bool still = false;     // by ST and ST⁻¹, no Rotation (2dcft-mirror.h)
+  bool byPrimary = false; // the mode picks the operator (Primaries): one closed conformal ring, no strip, mass, gauge or flux
   Probe asked = HEAT;     // what a strike does: the Probe, or heat where the branch lacks it (the Probe's own operator: struck)
   bool open = false;      // a strip
   bool dual = false;      // heard in its S-dual channel
@@ -44,7 +40,6 @@ struct Tree {
   int slides = 0;         // what a note's own slide moves (slideTo_): the choice where it is there, else the rotation
 
   // the controls' values as the ring has them: 0 where the branch has none
-  double rotation(double omega) const { return still ? 0 : omega; }
   double mass(double mu) const { return !massive ? 0 : massFlux ? -(mu < 0 ? -mu : mu) : mu; }
   double flux(double phi) const { return fluxed ? phi : 0; }
   double gauge(double g) const { return gauged ? g : 0; }

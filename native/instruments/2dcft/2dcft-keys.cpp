@@ -199,7 +199,7 @@ int keyFields(Algebra a, Theory t, double R, KeyField *out, int max) {
   }
   const std::vector<Field> &f = fieldsOf(t);
   for (const int i : primariesOf(a, t)) {
-    KeyField k; k.probe = PRIMARY; k.primary.m = 0; k.primary.n = 0; k.primary.index = i + 1; k.h = f[i].h; k.hb = f[i].hb;
+    KeyField k; k.probe = PRIMARY; k.primary.m = 0; k.primary.n = 0; k.primary.index = indexOf(t, i); k.h = f[i].h; k.hb = f[i].hb;
     keys.take(k);
   }
   return 1 + keys.n;
