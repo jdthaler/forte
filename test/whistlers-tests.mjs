@@ -3,7 +3,8 @@
 // The model (the C++, through whistlers-wasm.js) is checked against independent physics: the cold
 // plasma's refractive index differentiated here, the dense-plasma group index in closed form, the
 // dipole field line's length integrated here in Cartesian coordinates, Carpenter and Anderson's
-// densities, Eckersley's law in the low-frequency limit, the gyrofrequency of the IGRF dipole, the
+// densities, the ionosphere's published delay and a Chapman layer's integrated here, Eckersley's law
+// in the low-frequency limit, the gyrofrequency of the IGRF dipole, the
 // waveguide's cutoff c/2h, and the double exponential's spectrum. Then the engine against the
 // model: the nose on every key, the falling tone's frequency as it arrives, echoes, the receiver,
 // the travel time, the tweeks, ducts, chorus, the release, the duct's cutoff, level and Quality.
@@ -13,6 +14,8 @@ import { INSTRUMENT, DEFAULTS, PRESETS } from '../whistlers/src/whistlers-instru
 import { wasmModel } from '../whistlers/src/whistlers-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { tunedFreq } from '../shared/tuning.js';
+import { score } from '../shared/tour.js';
+import { TOUR } from '../whistlers/src/whistlers-tour.js';
 
 const Engine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
@@ -104,7 +107,7 @@ test('Carpenter and Anderson\'s densities: the plasmasphere 10^(3.9043 − 0.314
   near(M.density(6, 4.7, 3), 3 * M.density(6, 4.7), 1e-12, 'the density knob scales it');
   assert.equal(M.alpha(4, 4.7), K.ALPHA_PS); assert.equal(M.alpha(10, 4.7), K.ALPHA_TROUGH);
 });
-test('a whole line\'s delay at a frequency is ∫ n_g ds / c along the dipole line r = L cos²λ, integrated here as a polyline from the ionosphere\'s top to the other side', () => {
+test('a whole line\'s delay at a frequency is ∫ n_g ds / c along the dipole line r = L cos²λ, integrated here as a polyline from the ionosphere\'s top to the other side, and the ionosphere\'s own', () => {
   const p = P();
   for (const L of [4.3, 6, 11, 20]) {
     const ln = M.line(L, p), N = 20000, f = 0.25 * ln.fce;
@@ -118,8 +121,24 @@ test('a whole line\'s delay at a frequency is ∫ n_g ds / c along the dipole li
       }
       prev = pt;
     }
-    near(M.delay(L, p, f) / t, 1, 2e-5, `L = ${L}`);
+    near((M.delay(L, p, f) - 6.9 / Math.sqrt(f)) / t, 1, 2e-5, `L = ${L}`);
     near(Math.cos(ln.lam0) ** 2 * L, 1 + K.TOP_KM / K.RE_KM, 1e-12, 'the line leaves the ionosphere at its top');
+  }
+});
+test('the ionosphere below 1000 km: 98 ms at 5 kHz as published (Singh et al. 1998, critical frequency 5 MHz), and within a fifth of the group delay through a Chapman layer of 5 MHz under both feet, integrated here', () => {
+  const p = P(), ion = M.line(6, p).ion;
+  near(ion / Math.sqrt(5000), 0.098, 5e-4, 'at 5 kHz');
+  near(M.line(6, P({ density: 0.04 })).ion / ion, 0.2, 1e-12, 'the plasma density knob scales it too');
+  for (const L of [4.2, 9, 20]) for (const f of [50, 2000]) {
+    // its peak 300 km up, scale height 65 km, along the dipole line, in 1 km steps
+    let t = 0;
+    for (let h = 90.5; h < 1000; h++) {
+      const r = 1 + h / K.RE_KM, s2 = 1 - r / L, q = Math.sqrt(1 + 3 * s2), z = (h - 300) / 65;
+      const fpe = 5e6 * Math.exp((1 - z - Math.exp(-z)) / 4), fce = (29404.8e-9 * 27.99249e9 * q) / r ** 3;
+      const n = (x) => Math.sqrt(1 + (fpe * fpe) / (x * (fce - x))), e = f * 1e-4;
+      t += (((f + e) * n(f + e) - (f - e) * n(f - e)) / (2 * e)) * (q / (2 * Math.sqrt(s2))) / 299792.458;
+    }
+    near((2 * t * Math.sqrt(f)) / ion, 1, 0.2, `L = ${L}, ${f} Hz`);
   }
 });
 test('Eckersley\'s law: far below the nose the delay goes as D / √f (D within 2 % across an octave)', () => {
@@ -144,6 +163,30 @@ test('tuning: every key\'s field line has its nose on the note, within 0.01 cent
     for (let k = 21; k <= 108; k++) { const L = M.lineFor(keyF(k, p), p); worst = Math.max(worst, Math.abs(cents(M.line(L, p).nose.f, keyF(k, p)))); }
     assert.ok(worst < 0.01, `${worst} cents`);
   }
+});
+test('in any plasma and with the plasmapause anywhere, a key\'s nose, the least of its line\'s delay, is its note within 0.01 cents, and higher keys are lines farther in', () => {
+  for (const density of [0.01, 0.05, 0.3, 10]) for (let plasmapause = 2.5; plasmapause <= 9; plasmapause += 0.65) {
+    const p = P({ density, plasmapause });
+    let last = Infinity;
+    for (let k = 21; k <= 108; k++) {
+      const L = M.lineFor(keyF(k, p), p), f = keyF(k, p), t = M.delay(L, p, f), what = `density ${density}, plasmapause ${plasmapause.toFixed(2)}, key ${k}`;
+      assert.ok(Math.abs(cents(M.line(L, p).nose.f, f)) < 0.01, `${what}: ${cents(M.line(L, p).nose.f, f)} cents`);
+      for (const r of [0.6, 0.97, 1.03]) assert.ok(M.delay(L, p, r * f) > t, `${what}: ${r} of it arrives sooner`);
+      assert.ok(L < last, `${what}: L ${L} after ${last}`);
+      last = L;
+    }
+  }
+});
+test('what the page says of the plasmapause: at 4.7 the plasma inside is about forty times the trough\'s (Carpenter and Anderson\'s formulas) and G7 to C8 lie in it, at 9 the keys from A♯4 up; the tour\'s scale crosses it on its last two notes', () => {
+  near(10 ** (3.9043 - 0.3145 * 4.7) / (6400 * 4.7 ** -4.5 + 1 - Math.exp(-0.27)), 42, 1, 'the ratio');
+  const inside = (p) => Array.from({ length: 88 }, (_, i) => 21 + i).filter((k) => M.lineFor(keyF(k, p), p) < p.plasmapause);
+  assert.deepEqual(inside(P()), [103, 104, 105, 106, 107, 108]);
+  assert.equal(inside(P({ plasmapause: 9 }))[0], 70);
+  const keys = score(TOUR.steps.find((s) => s.title === 'The plasmapause')).map((n) => n.key), p = P();
+  const falls = keys.map((k) => { const L = M.lineFor(keyF(k), p); return M.delay(L, p, keyF(k) / 2) - M.delay(L, p, keyF(k)); });
+  assert.deepEqual(keys.filter((k) => inside(p).includes(k)), keys.slice(-2));
+  for (let i = 1; i < keys.length - 2; i++) assert.ok(falls[i] < falls[i - 1], `key ${keys[i]}: quicker than the last`);
+  for (const f of falls.slice(-2)) assert.ok(f > 2.5 * falls.at(-3), 'and slower inside');
 });
 test('the keyboard is a map of the magnetosphere: C8 inside the plasmasphere near L = 4, A0 far out near L = 23', () => {
   const p = P();
@@ -231,6 +274,22 @@ test('the crack: a click at once, then tweeks ringing down onto the waveguide\'s
   const t = 0.04, want = M.tweekFreq(1, p.iono, p.distance, t + p.distance / K.C_KM);
   const f = peak(d, f1 * 0.98, f1 * 1.3, (t - 0.004) * FS, (t + 0.004) * FS);
   assert.ok(Math.abs(cents(f, want)) < 30 && want > f1 && want < 1.03 * f1, `${f.toFixed(0)} Hz vs ${want.toFixed(0)} (cutoff ${f1.toFixed(0)})`);
+});
+test('the crack loses 2 % at each bounce off the ionosphere: a mode\'s level falls by 0.98 for every one of the stroke\'s mirror images that has arrived, near and far', () => {
+  for (const distance of [500, 2000, 7000]) {
+    // (the lowest key, with the real travel time: its whistler is minutes away)
+    const p = P({ sferic: 1, distance, travel: true }), t0 = distance / 299792.458, [x] = note(21, p, t0 + 0.09);
+    // the images stand 2h, 4h, 6h … up: how many are nearer than c t is how often what arrives at t has bounced
+    const bounces = (t) => { let n = 0; while (Math.hypot(distance, 2 * (n + 1) * p.iono) < 299792.458 * t) n++; return n; };
+    const level = (t) => { // of the first mode at t, over the same without loss: its glide's own amplitude there
+      const f = M.tweekFreq(1, p.iono, distance, t);
+      return tone(x, f, (t - 0.004) * FS, (t + 0.004) * FS) / M.tweekAmp(1, p.iono, distance, f);
+    };
+    const a = t0 + 0.015, near0 = level(a);
+    for (const b of [0.03, 0.05, 0.08].map((t) => t0 + t)) {
+      near(20 * Math.log10(level(b) / near0), 20 * Math.log10(0.98) * (bounces(b) - bounces(a)), 1, `${distance} km, ${((b - t0) * 1000).toFixed(0)} ms after it arrives (dB)`);
+    }
+  }
 });
 test('ducts: three ducts sound three noses, the key\'s and the lines a step out and in', () => {
   const k = 84, p = P({ ducts: 3, spread: 0.02, travel: true }), L0 = M.lineFor(keyF(k), p);

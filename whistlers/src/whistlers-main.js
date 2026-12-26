@@ -65,18 +65,21 @@ const tint = (u) => (u < 0.5 ? css('--accent') : css('--accent-2')); // u = 0 th
 function buildPackets(s) {
   const P = shell.P, ln = model.line(s.L, P), N = 96, lam0 = ln.lam0;
   const fs = [];
+  // half the ionosphere's delay under each foot, where a packet waits: the line is drawn above it
+  const under = (f) => (0.5 * ln.ion) / Math.sqrt(f);
   for (let k = 0; k <= 10; k++) fs.push({ f: ln.nose.f * 2 ** (-k / 2), u: k / 10 });
   for (const r of [1.08, 1.16]) if (r * ln.nose.f < K.DUCT_CUTOFF * ln.fce) fs.push({ f: r * ln.nose.f, u: 0 });
-  const lam = Array.from({ length: N + 1 }, (_, j) => -lam0 + (2 * lam0 * j) / N);
+  const lam = [-lam0, ...Array.from({ length: N + 1 }, (_, j) => -lam0 + (2 * lam0 * j) / N), lam0];
   return fs.map(({ f, u }) => {
-    const cum = [0];
+    const cum = [0, under(f)];
     for (let j = 1; j <= N; j++) {
       const at = (j - 0.5) / N, l = -lam0 + 2 * lam0 * at, sn = Math.sin(l), c = Math.cos(l), q = Math.sqrt(1 + 3 * sn * sn);
       const fce = (ln.fce * q) / c ** 6, n = ln.neq * c ** (-2 * ln.alpha);
       const ng = model.groupIndex(K.FPE_K * Math.sqrt(n), fce, f);
-      cum.push(cum[j - 1] + (ng * ln.L * K.RE_KM * c * q * (lam[j] - lam[j - 1])) / K.C_KM);
+      cum.push(cum[j] + (ng * ln.L * K.RE_KM * c * q * ((2 * lam0) / N)) / K.C_KM);
     }
-    return { f, u, cum, lam, total: cum[N] };
+    cum.push(cum[N + 1] + under(f));
+    return { f, u, cum, lam, total: cum[N + 2] };
   });
 }
 
@@ -119,7 +122,9 @@ animate(() => {
   if (st && Math.abs(st.L - Lf) < 1e-6 * Lf) {
     const T = st.clock + (now - st.at) / 1000;
     const flash = (now - st.at) / 1000;
-    if (flash < 0.25) {
+    if (!st.travel) { // the stroke was before the key: the whistler is heard as it arrives
+      if (flash < 6) { ctx.fillStyle = css('--accent-2'); ctx.globalAlpha = Math.min(1, 6 - flash); ctx.fillText(`lightning struck ${fmtT(T)} ago`, 4, h - 6); ctx.globalAlpha = 1; }
+    } else if (flash < 0.25) {
       ctx.strokeStyle = css('--accent-2'); ctx.lineWidth = 2; ctx.globalAlpha = 1 - flash / 0.25;
       ctx.beginPath(); ctx.moveTo(south[0] - 6, south[1] + 10); ctx.lineTo(south[0] + 2, south[1] + 3); ctx.lineTo(south[0] - 3, south[1] + 1); ctx.lineTo(...south); ctx.stroke();
       ctx.globalAlpha = 1; ctx.lineWidth = 1;

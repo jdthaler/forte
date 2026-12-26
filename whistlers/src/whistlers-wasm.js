@@ -34,14 +34,15 @@ export async function wasmModel() {
   return {
     constants: { F_CE1: C(0), FPE_K: C(1), C_KM: C(2), RE_KM: C(3), TOP_KM: C(4), CA_A: C(5), CA_B: C(6), CA_DL: C(7), CA_TROUGH: C(8),
       ALPHA_PS: C(9), ALPHA_TROUGH: C(10), DUCT_CUTOFF: C(11), DUCT_EDGE: C(12), STROKE_T1: C(13), STROKE_T2: C(14), BOUNCE_R: C(15),
-      NLO: C(16), NT, LOW_SPAN: C(18), B0_NT: C(19), GYRO_HZ_PER_NT: C(20) },
+      NLO: C(16), NT, LOW_SPAN: C(18), B0_NT: C(19), GYRO_HZ_PER_NT: C(20), D_ION: C(21) },
     // the field line whose nose is f Hz
     lineFor(f, P) { put(P); return x.whistlers_line_for(f, s.at); },
-    // the line at L: { L, fce, neq, alpha, lam0, nose: { f, tau, tau2 } }
+    // the line at L: { L, fce, neq, alpha, lam0, nose: { f, tau, tau2 }, ion } (ion the dispersion of
+    // the ionosphere under its two ends, s √Hz)
     line(L, P) {
       const out = put(P); x.whistlers_line(L, s.at, out);
-      const a = new Float64Array(x.memory.buffer, out, 7);
-      return { L, fce: a[0], neq: a[1], alpha: a[2], lam0: a[3], nose: { f: a[4], tau: a[5], tau2: a[6] } };
+      const a = new Float64Array(x.memory.buffer, out, 8);
+      return { L, fce: a[0], neq: a[1], alpha: a[2], lam0: a[3], nose: { f: a[4], tau: a[5], tau2: a[6] }, ion: a[7] };
     },
     delay(L, P, f) { put(P); return x.whistlers_delay(L, s.at, f); },
     delayTo(L, P, f, lam) { put(P); return x.whistlers_delay_to(L, s.at, f, lam); },
@@ -60,6 +61,7 @@ export async function wasmModel() {
     tweekFreq: (m, h, d, t) => x.whistlers_tweek_freq(m, h, d, t),
     tweekStart: (m, h, d, ftop) => x.whistlers_tweek_start(m, h, d, ftop),
     tweekAmp: (m, h, d, f) => x.whistlers_tweek_amp(m, h, d, f),
+    tweekLoss: (h, d, t) => x.whistlers_tweek_loss(h, d, t),
   };
 }
 
