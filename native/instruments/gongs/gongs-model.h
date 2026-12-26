@@ -116,7 +116,11 @@ double gongPitch(int key, const double *P);
 void keyGong(Gong &g, int key, const double *P, double fs, const Shell &S);
 // Damping of each mode (internal friction, thermoelastic, radiation): g.loss and g.sigma.
 void modeLoss(Gong &g, const double *P);
-double radiationEfficiency(double x, double pc, double ka);
+// Radiation efficiency of one face, x = f/f_c, pc = perimeter × λ_c/area: Maidanik's edge modes, rolled
+// off below ka = 1. His rim is held up but free to tilt. Well below coincidence a clamped one radiates
+// twice that and a free one, where the edge's shear leaves no net volume, a tenth (fitted to the round
+// modes of a thin disc in free air, solved exactly: test/gongs-tests.mjs).
+double radiationEfficiency(double x, double pc, double ka, bool freeRim);
 
 // Mallet: a Hertzian sphere (head modulus E_m, radius HEAD·a, mass μ × the gong's).
 constexpr double HEAD = 0.08, HEAD_NU = 0.45;
