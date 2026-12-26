@@ -205,7 +205,7 @@ animate(() => {
   const cx = TX(Math.min(fB.length - 1, t * FS));
   ctx.strokeStyle = text; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(cx, ty0); ctx.lineTo(cx, ty1); ctx.stroke(); ctx.globalAlpha = 1;
   ctx.fillStyle = accent; ctx.fillText(`bridge force (±${Fm.toFixed(1)} N)`, tx0, ty0 - 2);
-  ctx.fillStyle = accent2; ctx.fillText(`felt contact force (peak ${Fc.toFixed(0)} N)`, tx0 + 150, ty0 - 2);
+  ctx.fillStyle = accent2; ctx.fillText(`hammer contact force (peak ${Fc.toFixed(0)} N)`, tx0 + 150, ty0 - 2);
   ctx.fillStyle = muted; ctx.textAlign = 'right'; ctx.fillText(`${(dur * 1000).toFixed(0)} ms`, tx1, ty1 + 11); ctx.textAlign = 'left';
 }, motionCanvas);
 

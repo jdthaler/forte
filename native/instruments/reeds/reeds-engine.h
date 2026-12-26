@@ -1,8 +1,8 @@
 // reeds-engine.h — the real-time reed piano, on the engine contract (forte/engine.h):
 //
 //   reeds (modes + felt hammer) ─▶ C(y) of each reed in its slot ─▶ Σ δC
-//   ─▶ comb node (R·C0 high-pass) ─▶ preamp × tremolo (LED + photocell)
-//   ─▶ preamp saturation ─▶ ↓2 ─▶ speakers (two 4"×8" ovals) or direct out
+//   ─▶ comb node (R·C0 high-pass) ─▶ preamp, its gain the tremolo's (LED + photocell)
+//   ─▶ power amplifier, clipping ─▶ ↓2 ─▶ speakers (two 4"×8" ovals) or direct out
 //
 // The reeds and everything up to the decimator run 2× oversampled. The gap and the reed's rest
 // height glide (the C(y) table is blended from block to block), and switching outputs crossfades.
@@ -140,14 +140,14 @@ class ReedEngine : public Engine {
   std::array<double, T> fir{};
   std::array<double, 128> hist{};
   int hi = 0;
-  double u = 0, xPrev = 0, ldr = 0, tremPhase = 0;
+  double u = 0, xPrev = 0, ldr = 0, tremAt = 0, tremPhase = 0;
   DCBlock dc;
   std::array<Biquad, 4> spk{};
   double hpA = 0, hpX1 = 0, hpY1 = 0;
   std::array<double, SLOT_Y.n> capTables[2]{};
   double gap = 0, gapT = 0, gapN = 0, y0T = 0;
   double mix = 1, mixStep;
-  double drive = 1, tremInc = 0, ldrOn = 0, ldrOff = 0;
+  double drive = 1, tremInc = 0, tremGlide = 0, ldrOn = 0, ldrOff = 0;
 
   // the reeds, built off the audio thread for each version of solder, strike, hardness and the tuning
   struct Snapshot { std::atomic<uint64_t> version{0}; std::atomic<double> solder{1}, strike{0.4}, hardness{1}, ratio[12] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}; };

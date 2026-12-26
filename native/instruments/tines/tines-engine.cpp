@@ -9,7 +9,7 @@
 namespace forte::tines {
 
 constexpr double TAU = 2 * PI;
-constexpr double OUT_SCALE = 3.6e-4;
+constexpr double OUT_SCALE = 2.8e-4;
 constexpr double SMOOTH_T = 0.01; // s: glide of the output-stage controls
 // A pickup being moved glides through two one-poles of this time constant, so it starts and stops
 // moving smoothly: the flux change through the coil is heard as a soft thump, not a click.
@@ -60,7 +60,7 @@ void TinesEngine::Voice::start(TinesEngine &eng, int key_, const VoiceData &d) {
   wid = wid1 = tWid = pu.wid; yoff = yoff1 = tYoff = pu.yoff; gain = gain1 = tGain = pu.gain;
   pickupMoving = false;
   phiPrev = flux(yoff);
-  hasDamper = d.hasDamper;
+  hasDamper = d.hasDamper; air = d.air;
   keyDown = true; damped = false; killing = false; dead = false;
   hammerOn = false; contactSamples = 0; Fmax = 0; peak = 0; quiet = 0; age = 0;
   yMin = 0; yMax = 0; liftK = 1;
@@ -116,25 +116,22 @@ double TinesEngine::Voice::swing() const {
   return 0.46 * std::sqrt(s);
 }
 
-// Strike the tine mm from the clamp from now on (NaN: where the data was built for), its modes
-// weighted at that point.
-void TinesEngine::Voice::aim(double mm) {
-  if (mm == aimed || (mm != mm && aimed != aimed)) return;
-  aimed = mm;
-  for (int i = 0; i < Nall; i++) w[i] = mm == mm ? strikeWeight(&ws[(size_t)i * STRIKES], mm) : w0[i];
+// Strike the tine at times the factory's line from now on (NaN: where the data was built for), its
+// modes weighted at that point.
+void TinesEngine::Voice::aim(double at) {
+  if (at == aimed || (at != at && aimed != aimed)) return;
+  aimed = at;
+  for (int i = 0; i < Nall; i++) w[i] = at == at ? strikeWeight(&ws[(size_t)i * STRIKES], at) : w0[i];
   tune(bend);
 }
 
 // Press: a sustainer, a driver coil beside the pickup fed from it, holding the tine's tip. Tuned
-// on the fork's fundamental (its lowest mode the pickup hears) as the hammer leaves: a full press
+// on the fork's fundamental as the hammer leaves: a full press
 // holds the tip's swing there at HOLD times what the hardest blow (HAMMER_TOP, MIDI's 127) gives it,
 // however hard it was struck (forte/press.h Sustainer).
 constexpr double HOLD = 1, HAMMER_TOP = 5;
 void TinesEngine::Voice::tuneSustainer() {
-  double top = 0;
-  for (int i = 0; i < N; i++) top = std::max(top, std::fabs(pk[i]));
-  int f = -1;
-  for (int i = 0; i < N; i++) if (std::fabs(pk[i]) >= 0.1 * top && (f < 0 || om[i] < om[f])) f = i;
+  const int f = fundamentalOf(pk.data(), om.data(), N);
   if (f < 0) return;
   const double B = twoPoleAmplitude(q[f], q1[f], a1[f], a2[f]);
   sus.tune(sig[f], pk[f], om[f] / TAU, hardest(std::fabs(pk[f]) * om[f] * B, struckAt, HAMMER_TOP) * blow.ratio(), HOLD, 1 / k);
@@ -143,13 +140,8 @@ void TinesEngine::Voice::tuneSustainer() {
 void TinesEngine::Voice::strike(double v) {
   struckAt = v;
   N = Nall; // every mode takes the blow
-  { // Press: follow the blow on the fundamental (the lowest mode the pickup hears: tuneSustainer)
-    double top = 0;
-    for (int i = 0; i < N; i++) top = std::max(top, std::fabs(pk[i]));
-    int f = -1;
-    for (int i = 0; i < N; i++) if (std::fabs(pk[i]) >= 0.1 * top && (f < 0 || om[i] < om[f])) f = i;
-    blow.start(f < 0 ? 0 : om[f] / TAU, 1 / k, v, HAMMER_TOP);
-  }
+  const int f = fundamentalOf(pk.data(), om.data(), N); // Press: follow the blow on it (tuneSustainer)
+  blow.start(f < 0 ? 0 : om[f] / TAU, 1 / k, v, HAMMER_TOP);
   double u = 0;
   for (int i = 0; i < N; i++) u += w[i] * q[i];
   eta = u - 1.5 * v * k; etaPrev = eta - v * k;
@@ -183,6 +175,14 @@ double TinesEngine::Voice::contactForce(double dFree) {
 
 void TinesEngine::Voice::render(double *buf, int n, TinesEngine &eng) {
   const double *A1 = damped ? a1d.data() : a1.data(), *A2 = damped ? a2d.data() : a2.data();
+  // the air drags on a wide swing: a loud note's fundamental falls faster at first
+  std::array<double, MAX_MODES> b1, b2;
+  if (const int f = fundamentalOf(pk.data(), om.data(), N); f >= 0) {
+    std::copy_n(A1, N, b1.begin()); std::copy_n(A2, N, b2.begin());
+    const double A = std::fabs(pk[f]) * twoPoleAmplitude(q[f], q1[f], A1[f], A2[f]);
+    drawIn(A1[f], A2[f], air * om[f] * std::min(A, 0.1) * k, b1[f], b2[f]);
+    A1 = b1.data(); A2 = b2.data();
+  }
   const bool drive = !damped && press.on() && sus.ready(); // Press: the sustainer pushes the tip
   if (!drive) sus.rest();
   const bool full = os == OS; // else Low's voice at the output rate
