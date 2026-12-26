@@ -10,7 +10,7 @@ export const TOUR = tour('saw', [
     title: 'A bowed blade',
     views: ['The saw', 'Spectrogram'],
     play: [note('A4', { dur: 3.5, vel: 0.6 }), note('E5', { at: 3.8, dur: 3.5, vel: 0.6 })],
-    text: `A saw blade, its handle held between the knees and its tip in the fingers, bent into an **S** and bowed on its smooth back edge. The note swells as the bow’s stick and slip build it up, then sings nearly as a pure tone: one line in the spectrogram, wavering with the knee’s vibrato.
+    text: `A saw blade, its handle held between the knees and its tip in the fingers, bent into an **S** and bowed on its smooth back edge. The note swells as the bow’s stick and slip build it up, then sings nearly as a pure tone: one bright line in the spectrogram, its harmonics some 30 dB fainter, wavering with the knee’s vibrato.
 
 Where does a tone that pure come from, in a flat strip of steel with dozens of ways to vibrate?`,
   },
@@ -35,7 +35,7 @@ Bent tighter, the curvature also lifts the note and squeezes the mode into a nar
     views: ['The trap', 'Spectrogram'],
     preset: 'Struck with a felt mallet',
     play: [note('G4', { dur: 3, vel: 0.7 }), { at: 3.2, set: { bend: 2 } }, note('G4', { at: 3.4, dur: 3, vel: 0.7 })],
-    text: `Struck with a felt mallet, a well-bent saw rings for seconds. Then the bend is loosened: the dip grows shallow, the mode spreads along the blade until it reaches the knees and the fingers, and the note dies in a moment.
+    text: `Struck with a felt mallet, a well-bent saw rings for seconds. Then the bend is loosened: the dip grows shallow, the mode spreads along the blade until it reaches the knees and the fingers, and the note dies away in about a second.
 
 The leak is a **tunnelling** rate (Gamow’s): the bounce in the dip times the chance of getting through the curved blade on either side.`,
   },
@@ -44,15 +44,15 @@ The leak is a **tunnelling** rate (Gamow’s): the bounce in the dip times the c
     views: ['The trap', 'The saw'],
     preset: 'Struck with a felt mallet',
     play: [note('D5', { dur: 2.5, vel: 0.7 }), { at: 2.7, set: { shape: 'J' } }, note('D5', { at: 2.9, dur: 2.5, vel: 0.7 })],
-    text: `Now the same blade, bent into a **J**: curved one way along its whole length. There is no inflection, so no dip in the band edge and nothing to trap the wave: it runs to the hands, and the strike gives a dull clunk (Shankar and his colleagues measured a Q of about 10, against 150 for the S).
+    text: `Now the same blade, bent into a **J**: curved one way along its whole length. There is no inflection, so no dip in the band edge and nothing to trap the wave: it runs to the hands, and the strike gives a dull clunk, gone in a fraction of a second (Shankar and his colleagues’ measurements make a J’s Q about 67, against 500 for a struck S and 970 for a bowed one).
 
 It is the bend’s turning over that makes a saw sing.`,
   },
   {
     title: 'The sweet spot',
     views: ['The saw', 'Spectrogram'],
-    play: [note('A4', { dur: 3, vel: 0.6 }), { at: 3.2, set: { place: 5 } }, note('A4', { at: 3.4, dur: 3, vel: 0.6 }), note('C6', { at: 6.8, dur: 3, vel: 0.6 })],
-    text: `Bowed at the inflection, the bow drives the trapped mode where it moves most. Moved **5 cm** along, it barely moves the mode at all: the A falls silent. High up, the second trapped mode (whose shape changes sign at the inflection) sits close above the note and moves there, so the bow catches it and the C jumps up to it.
+    play: [note('A4', { dur: 3, vel: 0.6 }), { at: 3.2, set: { place: 7 } }, note('A4', { at: 3.4, dur: 2.5, vel: 0.6 }), { at: 6.1, set: { place: 5 } }, note('C6', { at: 6.3, dur: 3, vel: 1 })],
+    text: `Bowed at the inflection, the bow drives the trapped mode where it moves most. Moved **7 cm** along, it barely moves the mode at all: the A falls silent. At 5 cm, a C is bowed hard: the second trapped mode (whose shape changes sign at the inflection) moves most there, so the bow catches it and the C jumps up to it.
 
 Players hunt for the sweet spot with the bow, and follow it along the blade as the note changes.`,
   },
