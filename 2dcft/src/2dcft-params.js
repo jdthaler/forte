@@ -654,71 +654,65 @@ export const warmth = (P, { probe, primary }, field) => {
   if (!warmPrimaries(P)) return 0;
   return branchOf(P) === 'orbifold' && probe === 'primary' && !['sigma', 'tau', 1, 2].includes(primary.sector) ? warmShare(field.h, field.hb) : 1;
 };
-// What a pickup reads of an operator that struck the ring (2dcft-engine.h Read), in the engine's order: O, or one of
-// its first descendants, the same correlator differentiated where it is read
-const READS = [['o', 'O, the operator that struck'], ['dt', '∂ₜO, its rate of change'], ['dth', '∂_θO, its slope round the ring'], ['d', '∂O, its left movers'], ['db', '∂̄O, its right movers']];
-const READ_HINT = (side) => `What the ${side} pickup reads, when an operator strikes the ring: the operator itself, or one of its first descendants, the same correlator differentiated where it is read (⟨∂O(t, θ) O(0, 0)⟩ = ∂⟨O(t, θ) O(0, 0)⟩). ∂ₜO weighs each line by its frequency, brighter. ∂_θO weighs it by its states’ spin, so a spinless operator read at the strike point is silent. ∂O hears only the change in h, the left movers, and ∂̄O only the change in h̄, the right movers: a spinning operator is louder in one than the other (the vertex operator with Momentum and Winding 1 at R = 1.618 has h = 1.25 and h̄ = 0.25, so ∂O hears its note 5 times louder). What it reads never changes the strike. A heated or quenched ring has no operator to read.`;
+// What the pickups read of an operator that struck the ring (2dcft-engine.h Read), in the engine's order: O, or one of
+// its first descendants, the same correlator differentiated where it is read. Each entry is the left pickup's; the right
+// reads its mirror image (pickupsOf)
+const READS = [['o', 'O, the operator that struck'], ['dt', '∂ₜO, its rate of change'], ['dth', '∂_θO, its slope round the ring'], ['d', '∂O on the left, ∂̄O on the right'], ['db', '∂̄O on the left, ∂O on the right']];
+const READ_HINT = 'What the pickups read, when an operator strikes the ring: the operator itself, or one of its first descendants, the same correlator differentiated where it is read (⟨∂O(t, θ) O(0, 0)⟩ = ∂⟨O(t, θ) O(0, 0)⟩). ∂ₜO weighs each line by its frequency, brighter. ∂_θO weighs it by its states’ spin, so a spinless operator read at the strike point is silent. ∂O hears only the change in h, the left movers, and ∂̄O only the change in h̄, the right movers; a mirror exchanges them, so one pickup reads each. A spinning operator is louder in one ear than the other (the vertex operator with Momentum and Winding 1 at R = 1.618 has h = 1.25 and h̄ = 0.25, so ∂O hears its note 5 times louder). What they read never changes the strike. A heated or quenched ring has no operator to read.';
 // and with T + T̄ at the strike, an operator of its own (EarOp, in the engine's order): Virasoro's on every theory, the
 // boson's on the circle, ε on the Ising model
-const EARS = [['same', 'T + T̄, the energy density'], ['tmt', 'T − T̄, the momentum density'], ['t', 'T, the left movers'], ['tb', 'T̄, the right movers'],
-  ['mod', '∂X∂̄X, the modulus'], ['j', '∂X, the left current'], ['jb', '∂̄X, the right current'], ['eps', 'ε, the energy operator']];
+const EARS = [['same', 'T + T̄, the energy density'], ['tmt', 'T − T̄, the momentum density'], ['t', 'T on the left, T̄ on the right'], ['tb', 'T̄ on the left, T on the right'],
+  ['mod', '∂X∂̄X, the modulus'], ['j', '∂X on the left, ∂̄X on the right'], ['jb', '∂̄X on the left, ∂X on the right'], ['eps', 'ε, the energy operator']];
 const earOffered = (v, P) => ['same', 'tmt', 't', 'tb'].includes(v) || (['mod', 'j', 'jb'].includes(v) && isOne(P, 'circle', 'dirac')) || (v === 'eps' && isOne(P, 'ising'));
 const earOn = (P) => asked(P) === 'energy';
-const earShown = (id) => (P) => (earOffered(P[id], P) ? P[id] : 'same');
+const earShown = (P) => (earOffered(P.ear, P) ? P.ear : 'same');
 // A brane's place on the orbifold (placeOf)
 const PLACES = [['zero', 'Stuck at X = 0, a fractional brane'], ['pi', 'Stuck at X = πR, a fractional brane'], ['free', 'Free, a brane and its mirror image']];
 const PLACE_HINT = 'On the orbifold a brane is one of two kinds. Free: a brane at any place on the segment, with its mirror image, which its Brane position moves; brought up to an end of the segment it is still a whole brane and its image there, one on the other. Stuck: a fractional brane, half of one, held at a fixed point of the reflection, X = 0 or X = πR, with half the untwisted states and the twisted ones, which a free brane has not. Two fractional branes meeting at a fixed point can leave it together as a free one, but no position turns one kind into the other. (Neumann, the same in the T-dual: a brane wrapped round the circle with any Wilson line θ and its image, or one of the two that the reflection leaves alone, θ = 0 or 180°.) Heard S-dual, only the stuck ones are offered.';
-// Pickups: Independent, each pickup by its own controls; Duplicate, the right does what the left does (the left's
-// angle, the other way round, its read and its operator); Mirrored, the right is the left's mirror image across the
-// strike, reading the mirror of what it reads: a mirror (parity, θ → −θ) exchanges the left movers and the right movers,
-// so ∂O ↔ ∂̄O, T ↔ T̄ and ∂X ↔ ∂̄X, and ∂_θO and T − T̄ change sign (flipR). pickupsOf(P, probe) is the two as a ring
-// struck by probe plays them (an operator of its own only where the Probe is T + T̄, the boson's on the circle, ε on the
-// Ising model of the free fermions: earOffered; the engine's chunk takes them the same way)
-const LINKS = [['duplicate', 'Duplicate'], ['mirrored', 'Mirrored'], ['independent', 'Independent']];
+// The two pickups are each other's mirror image across the strike: Pickups is how far round each sits, the left one way and
+// the right the other, and the right reads the mirror of what the left reads. A mirror (parity, θ → −θ) exchanges the left
+// movers and the right movers, so ∂O ↔ ∂̄O, T ↔ T̄ and ∂X ↔ ∂̄X, and ∂_θO and T − T̄ change sign (flipR). pickupsOf(P, probe)
+// is the two as a ring struck by probe plays them (an operator of its own only where the Probe is T + T̄, the boson's on
+// the circle, ε on the Ising model of the free fermions: earOffered; the engine's chunk takes them the same way)
 const READ_MIRROR = { d: 'db', db: 'd' }, EAR_MIRROR = { t: 'tb', tb: 't', j: 'jb', jb: 'j' };
-const independent = (P) => (P.pickupLink ?? 'independent') === 'independent';
 export const pickupsOf = (P, probe = struck(P)) => {
-  const own = (id) => (probe === 'energy' && earOn(P) ? earShown(id)(P) : 'same'), earL = own('earL');
-  if (independent(P)) return { atL: P.pickupL, atR: P.pickupR, readL: P.readL, readR: P.readR, earL, earR: own('earR'), flipR: false };
-  const mirrored = P.pickupLink === 'mirrored';
-  return { atL: P.pickupL, atR: P.pickupL, readL: P.readL, readR: mirrored ? READ_MIRROR[P.readL] ?? P.readL : P.readL, earL, earR: mirrored ? EAR_MIRROR[earL] ?? earL : earL,
-    flipR: mirrored && (P.readL === 'dth') !== (earL === 'tmt') };
+  const readL = P.read, earL = probe === 'energy' && earOn(P) ? earShown(P) : 'same';
+  return { at: P.pickup, readL, readR: READ_MIRROR[readL] ?? readL, earL, earR: EAR_MIRROR[earL] ?? earL, flipR: (readL === 'dth') !== (earL === 'tmt') };
 };
-const LINK_HINT = 'How the two pickups are set. Independent: each by its own controls. Duplicate: the right pickup does what the left does, at the same angle from the strike point (the other way round), reading the same. Mirrored: the right pickup is the left’s mirror image across the strike point, at the same angle the other way round and reading the mirror of what the left reads. A mirror (parity, θ → −θ) exchanges the left movers and the right movers, so ∂O and ∂̄O, T and T̄, and ∂X and ∂̄X change places, and ∂_θO and T − T̄ change sign. Where the strike and the ring are their own mirror images (T + T̄ at the strike, on a ring that does not turn) mirrored pickups hear exactly the same, mono; what then tells them apart is what breaks the mirror, Rotation or a spinning operator at the strike (a vertex operator with h ≠ h̄). Duplicated pickups hear such a ring alike only where what they read is its own mirror image (O, ∂ₜO, T + T̄, the modulus, ε); reading ∂O, T or ∂X they hear each line turned opposite ways, by ±kθ, and reading ∂_θO or T − T̄ with opposite signs. In both, the left pickup’s controls set the two and the right’s are hidden. A heated or quenched ring hears only how far apart they are: Duplicate and Mirrored are alike there.';
-const LINKED_NOTE = ' With Pickups on Duplicate or Mirrored, it sets the right pickup’s too (Mirrored: its mirror image).';
 // An operator that hears nothing of the strike with the settings says so in the list, and why ("ε: silent on a cold
-// ring"). How loud each is at its pickup is the engine's own: earLines.of is the model's probeLines (2dcft-main.js;
+// ring"). How loud each is at the pickups is the engine's own: earLines.of is the model's probeLines (2dcft-main.js;
 // with none, as in a plugin's parameters, nothing is named), and an operator is silent at less than a ten-thousandth
-// of the sound T + T̄ makes at the strike point (80 dB under). T + T̄, T and T̄ always carry the Virasoro algebra's
-// c(k³ − k)/12.
+// of the sound T + T̄ makes at the strike point (80 dB under) on both sides. T + T̄, T and T̄ always carry the Virasoro
+// algebra's c(k³ − k)/12.
 export const earLines = { of: null };
 const EAR_SILENT_DB = -80, DEG = Math.PI / 180;
-// the pickup's level in dB under T + T̄'s at the strike point, reading operator ear (side 'L' or 'R'), as the engine
-// makes its lines (2dcft-engine.cpp pickupWeights)
-export const earLevel = (P, side, ear) => {
-  const left = side === 'L', got = earLines.of({ probe: 'energy', theory: theoryId(P), R: radiusOf(P), kT: P.ringTemp, omega: P.rotation, f: 100, eps: 1, pulse: P.pulse,
-    flux: fluxOn(P) ? P.flux : 0, theta: left ? 0 : P.pickupR * DEG, thetaL: left ? P.pickupL * DEG : 0, earL: left ? ear : 'same', earR: left ? 'same' : ear, c: chargeOf(P) });
-  let heard = 0, all = 0;
-  for (const l of got.lines) { heard += (Math.hypot(...(left ? l.gl : l.gr)) * l.amp) ** 2; all += l.amp * l.amp; }
-  return all > 0 ? 10 * Math.log10(heard / all) : -Infinity;
+// the louder pickup's level in dB under T + T̄'s at the strike point, with the pickups' operator ear, as the engine makes
+// its lines (2dcft-engine.cpp pickupWeights)
+export const earLevel = (P, ear) => {
+  const theta = P.pickup * DEG, got = earLines.of({ probe: 'energy', theory: theoryId(P), R: radiusOf(P), kT: P.ringTemp, omega: P.rotation, f: 100, eps: 1, pulse: P.pulse,
+    flux: fluxOn(P) ? P.flux : 0, theta, thetaL: theta, earL: ear, earR: EAR_MIRROR[ear] ?? ear, flipR: ear === 'tmt', c: chargeOf(P) });
+  let left = 0, right = 0, all = 0;
+  for (const l of got.lines) { left += (Math.hypot(...l.gl) * l.amp) ** 2; right += (Math.hypot(...l.gr) * l.amp) ** 2; all += l.amp * l.amp; }
+  return all > 0 ? 10 * Math.log10(Math.max(left, right) / all) : -Infinity;
 };
 // why one is silent: the selection rules the hint gives (the flux as the model folds it, 2dcft-model.h fluxOf)
-const earWhy = (key, side, P) => {
-  const cold = !(P.ringTemp > 0), a = Math.abs(P.flux - Math.round(P.flux)), flux = fluxOn(P) && a > 1e-9, at = side === 'L' ? P.pickupL : P.pickupR;
+const earWhy = (key, P) => {
+  const cold = !(P.ringTemp > 0), a = Math.abs(P.flux - Math.round(P.flux)), flux = fluxOn(P) && a > 1e-9;
   if (key === 'eps') return cold ? 'on a cold ring' : 'on a ring this hot';
   if (key === 'mod' && cold && !flux) return 'on a cold ring without a Flux';
   if (key === 'mod' && Math.abs(radiusOf(P) - 1) < 1e-9) return 'at R = 1';
   if ((key === 'j' || key === 'jb') && !flux) return 'without a Flux';
   if ((key === 'j' || key === 'jb') && Math.abs(a - 0.5) < 1e-9) return 'at half a flux quantum';
-  if (key === 'tmt' && (at === 0 || at === 180)) return at ? 'opposite the strike point' : 'at the strike point';
+  if (key === 'tmt' && (P.pickup === 0 || P.pickup === 180)) return P.pickup ? 'opposite the strike point' : 'at the strike point';
   return 'with these settings';
 };
-const earName = (side) => (key, P) => {
-  if (!earLines.of || !earOn(P) || ['same', 't', 'tb'].includes(key) || !earOffered(key, P)) return null;
-  // (by its symbol alone, so that it fits a phone's dropdown)
-  return earLevel(P, side, key) < EAR_SILENT_DB ? `${EARS.find(([k]) => k === key)[1].split(', ')[0]}: silent ${earWhy(key, side, P)}` : null;
+// (by its symbol alone, so that it fits a phone's dropdown)
+const EAR_SYMBOL = { tmt: 'T − T̄', mod: '∂X∂̄X', j: '∂X, ∂̄X', jb: '∂̄X, ∂X', eps: 'ε' };
+const earName = (key, P) => {
+  if (!earLines.of || !earOn(P) || !EAR_SYMBOL[key] || !earOffered(key, P)) return null;
+  return earLevel(P, key) < EAR_SILENT_DB ? `${EAR_SYMBOL[key]}: silent ${earWhy(key, P)}` : null;
 };
-const EAR_HINT = (side) => `The operator the ${side} pickup reads, when T + T̄ strikes the ring; the list offers what the theory has. It hears what the two operators share, Σ (p_a + p_b) ⟨a|O′|b⟩⟨b|T + T̄|a⟩, so an operator that moves the ring between other states than T + T̄ does is silent. A line of T at level k carries ⟨[L_k, L₋ₖ]⟩ = 2k⟨h⟩ + c(k³ − k)/12, and of T̄ the same with ⟨h̄⟩. T hears the left movers’ lines alone, T̄ the right movers’, and T − T̄, the momentum density, the left’s less the right’s: on a ring that does not turn the two are alike, so at the strike point T − T̄ is silent, and Rotation brings it in. On the circle, ∂X∂̄X (the modulus) hears a line by k⟨p_L p_R⟩: silent at R = 1, where momentum and winding weigh alike, and on a cold ring without a Flux; ∂X and ∂̄X hear k⟨p_L⟩ and k⟨p_R⟩, silent without a Flux. On the Ising model of the free fermions (Family), ε hears a line by k⟨ε⟩/2, the ring’s one-point function of ε, from its σ states: silent on a cold ring, sounding as it warms (Ring temperature). Both the modulus and ε are loudest at a Ring temperature near 0.2 quanta, about 15 dB under T + T̄, and fade again as it rises: by modular invariance a hot ring is a cold one seen the other way round, and holds them as little. Each is normalised as T + T̄ is, and levelled with it. Where one is silent with the settings (under a ten-thousandth of T + T̄’s sound at the strike point), the list says so, and why.`;
+const EAR_HINT = 'The operator the pickups read, when T + T̄ strikes the ring; the list offers what the theory has. The right pickup reads the mirror image of the left’s: a mirror exchanges the left movers and the right movers, so T and T̄, and ∂X and ∂̄X, are one in each ear. A pickup hears what its operator and the strike’s share, Σ (p_a + p_b) ⟨a|O′|b⟩⟨b|T + T̄|a⟩, so an operator that moves the ring between other states than T + T̄ does is silent. A line of T at level k carries ⟨[L_k, L₋ₖ]⟩ = 2k⟨h⟩ + c(k³ − k)/12, and of T̄ the same with ⟨h̄⟩. T hears the left movers’ lines alone, T̄ the right movers’, and T − T̄, the momentum density, the left’s less the right’s: on a ring that does not turn the two are alike, so at the strike point T − T̄ is silent, and Rotation brings it in. On the circle, ∂X∂̄X (the modulus) hears a line by k⟨p_L p_R⟩: silent at R = 1, where momentum and winding weigh alike, and on a cold ring without a Flux; ∂X and ∂̄X hear k⟨p_L⟩ and k⟨p_R⟩, silent without a Flux. On the Ising model of the free fermions (Family), ε hears a line by k⟨ε⟩/2, the ring’s one-point function of ε, from its σ states: silent on a cold ring, sounding as it warms (Ring temperature). Both the modulus and ε are loudest at a Ring temperature near 0.2 quanta, about 15 dB under T + T̄, and fade again as it rises: by modular invariance a hot ring is a cold one seen the other way round, and holds them as little. Each is normalised as T + T̄ is, and levelled with it. Where one is silent with the settings (under a ten-thousandth of T + T̄’s sound at the strike point), the list says so, and why.';
 
 export const GROUPS = [
   {
@@ -900,15 +894,10 @@ export const GROUPS = [
   {
     title: 'The pickups',
     params: [
-      { id: 'pickupLink', label: 'Pickups', type: 'select', def: 'independent', options: LINKS, hint: LINK_HINT },
-      { id: 'pickupL', label: 'Left pickup', min: 0, max: 180, def: 0, step: 1, fmt: (v) => `${v.toFixed(0)}°`,
-        hint: 'Where the left pickup sits round the ring from the strike point, the other way round from the right. A struck ring rings as a drum does: a line whose states spin by ±s reaches a pickup θ away as cos sθ, so a pickup on a line’s node hears none of it, and spinning lines arrive turned. Each pickup is levelled, so moving it changes what it hears, not how loud. A heated or quenched ring holds its states each at a phase of its own, so there only how far apart the two pickups are matters, Left and Right together. With both at 0° they are one pickup at the strike: mono.' + LINKED_NOTE },
-      { id: 'pickupR', label: 'Right pickup', min: 0, max: 180, def: 30, step: 1, fmt: (v) => `${v.toFixed(0)}°`, showIf: independent,
-        hint: 'Where the right pickup sits round the ring from the strike point. A state of spin s (momentum s round the ring) reaches it turned by s·θ, a twisted torus (the real part of τ₁): spinless lines sound in the middle and spinning ones spread across the stereo field, more as they spin faster; a line whose states come in pairs of spin ±s stands round a struck ring as cos sθ, silent on its nodes (at 90° the energy density’s odd lines). Each pickup is levelled, so it is as loud wherever it sits. A quench holds only spinless states, so it is mono wherever the pickups are.' },
-      { id: 'readL', label: 'Left reads', type: 'select', def: 'o', options: READS, showIf: probing, hint: READ_HINT('left') + LINKED_NOTE },
-      { id: 'readR', label: 'Right reads', type: 'select', def: 'o', options: READS, showIf: (P) => probing(P) && independent(P), hint: READ_HINT('right') },
-      { id: 'earL', label: 'Left operator', type: 'select', def: 'same', options: EARS, showIf: earOn, offers: earOffered, shows: earShown('earL'), optionName: earName('L'), hint: EAR_HINT('left') + LINKED_NOTE },
-      { id: 'earR', label: 'Right operator', type: 'select', def: 'same', options: EARS, showIf: (P) => earOn(P) && independent(P), offers: earOffered, shows: earShown('earR'), optionName: earName('R'), hint: EAR_HINT('right') },
+      { id: 'pickup', label: 'Pickups', min: 0, max: 180, def: 15, step: 1, fmt: (v) => `±${v.toFixed(0)}°`,
+        hint: 'How far round the ring the two pickups, your two ears, sit from the strike point: the left one way, the right as far the other way, its mirror image. Between them a state of spin s (momentum s round the ring) turns by s times the angle from one to the other, a twisted torus (the real part of τ₁): on a heated ring spinless lines sound in the middle and spinning ones spread across the stereo field, more as they spin faster. A struck ring rings as a drum does: a line whose states spin by ±s stands round it as cos sθ, so pickups on a line’s node hear none of it (at 90° the energy density’s odd lines). Where the strike and the ring are their own mirror images the two hear exactly the same, so a struck ring is mono until something breaks the mirror: Rotation, or an operator with spin. They are levelled, so moving them changes what they hear, not how loud. At 0° they are one pickup at the strike, mono, and at 90° they are opposite each other. A quench holds only spinless states, so it settles into the middle wherever they are.' },
+      { id: 'read', label: 'Pickups read', type: 'select', def: 'o', options: READS, showIf: probing, hint: READ_HINT },
+      { id: 'ear', label: 'Pickups’ operator', type: 'select', def: 'same', options: EARS, showIf: earOn, offers: earOffered, shows: earShown, optionName: earName, hint: EAR_HINT },
       { id: 'lightCone', label: 'Light cone (slowed)', min: 0, max: 4, def: 0.6, step: 0.05, showIf: spreading,
         fmt: (v) => (v < 0.025 ? 'at v: too fast to hear' : `${v.toFixed(2)} s to opposite pickups`),
         hint: 'How a quench spreads between the pickups, slowed so that it can be heard. Let go from a boundary state, the ring holds pairs of quasiparticles leaving every point at once, one each way at the speed of light v, so two points r apart are uncorrelated until the pair from halfway between them reaches both, at t = r/2v, and correlated after, over a front as wide as τ₀ (Calabrese and Cardy). At the ring’s own v that takes at most a quarter of its light time, a fraction of the note’s period, too fast to hear: this is the time the front takes to reach pickups opposite each other, slowed, and 0 plays it at v, at once. With the pickups apart a quench starts wide, each line at a phase of its own between the ears, and draws into the middle as the front reaches them: sooner the closer they are, and over a longer while the softer the quench (its τ₀ the longer). With the pickups together it is in the middle throughout. A quench heard as struck only: in its S-dual channel it is a strip, which has no light cone.' },
@@ -988,11 +977,11 @@ export const PRESETS = [
     // orbifold's twisted sectors and the Ising model's fermion
     { name: 'Energy density on the vacuum: a missing fundamental', p: { probe: 'energy', cooling: 2.5 } },
     { name: 'Energy density on a warm ring', p: { probe: 'energy', ringTemp: 1.5, cooling: 2.5 } },
-    { name: 'The modulus on a warm circle: spins apart', p: { probe: 'modulus', ringTemp: 1.5, pickupR: 90, cooling: 2.5 } },
+    { name: 'The modulus on a warm turning circle: spins apart', p: { probe: 'modulus', ringTemp: 1.5, rotation: 0.4, pickup: 15, cooling: 2.5 } },
     { name: 'Lightest operator at R = 1: odd harmonics', p: { probe: 'lightest', radius: 1, cooling: 2.5 } },
     { name: 'Twist field of Ising²', p: { probe: 'lightest', theory: 'orbifold', radius: 1.414214, pulse: 0.015, cooling: 2.5 } },
     { name: 'A hot rotor, probed by its lightest operator', p: { probe: 'lightest', radius: 3, ringTemp: 2, cooling: 2.5 } },
-    { name: 'The SU(2) current J⁺ on a warm ring at R = 1', p: { probe: 'primary', radius: 1, momentum: 1, winding: 1, ringTemp: 2, pickupR: 90, cooling: 2.5 } },
+    { name: 'The SU(2) current J⁺ on a warm ring at R = 1', p: { probe: 'primary', radius: 1, momentum: 1, winding: 1, ringTemp: 2, pickup: 45, cooling: 2.5 } },
     { name: 'Three-state Potts model: its W current (3, 0)', p: { probe: 'primary', theory: 'minimal', series: 'D', m: 5, primary: 7, cooling: 2.5 } },
     { name: 'The excited twist field τ of the four-state Potts model', p: { probe: 'primary', theory: 'orbifold', radius: 2, twist: 'tau', cooling: 2.5 } },
     { name: 'The twist field σ in a warm orbifold: the lattice’s momenta round its note', p: { theory: 'orbifold', radius: 1.618034, probe: 'primary', twist: 'sigma', ringTemp: 1, cooling: 3 } },
@@ -1001,14 +990,13 @@ export const PRESETS = [
     { name: 'The excited twist field τ, warm: a harmonic series a whole tone under its note', p: { theory: 'orbifold', radius: 2, probe: 'primary', twist: 'tau', ringTemp: 4, cooling: 3 } },
   ]),
   ...under('What each pickup reads', [
-    // the pickups' operators and what they read of them, and Pickups duplicated and mirrored (pickupsOf)
-    { name: 'A struck drum: the energy density’s odd lines on a node', p: { probe: 'energy', pickupR: 90, cooling: 2.5 } },
-    { name: 'T − T̄ on a turning ring: the momentum density', p: { probe: 'energy', rotation: 0.5, ringTemp: 1, pickupR: 0, earR: 'tmt', cooling: 2.5 } },
-    { name: 'ε on the Ising model: silent cold, heard warm', p: { probe: 'energy', theory: 'fermions', fermion: 'ising', ringTemp: 0.2, pickupR: 0, earR: 'eps', cooling: 2.5 } },
-    { name: 'The modulus at a pickup: momentum against winding', p: { probe: 'energy', radius: 1.618, ringTemp: 0.2, pickupR: 0, earR: 'mod', cooling: 2.5 } },
-    { name: 'A spinning vertex operator: ∂O left, ∂̄O right', p: { probe: 'primary', radius: 1.618, momentum: 1, winding: 1, pickupR: 0, readL: 'd', readR: 'db', cooling: 2.5 } },
-    { name: 'Mirrored pickups reading ∂O and ∂̄O on a turning ring: the turn tells them apart', p: { probe: 'energy', pickupLink: 'mirrored', pickupL: 45, readL: 'd', ringTemp: 0.6, rotation: 0.4, cooling: 2.5 } },
-    { name: 'Duplicated pickups reading ∂O: each line turned opposite ways', p: { probe: 'energy', pickupLink: 'duplicate', pickupL: 30, readL: 'd', ringTemp: 0.6, cooling: 2.5 } },
+    // the pickups' operators and what they read of them (pickupsOf)
+    { name: 'A struck drum: the energy density’s odd lines on a node', p: { probe: 'energy', pickup: 90, cooling: 2.5 } },
+    { name: 'T − T̄ on a turning ring: the momentum density', p: { probe: 'energy', rotation: 0.5, ringTemp: 1, pickup: 30, ear: 'tmt', cooling: 2.5 } },
+    { name: 'ε on the Ising model: silent cold, heard warm', p: { probe: 'energy', theory: 'fermions', fermion: 'ising', energy: 16, ringTemp: 0.2, pickup: 0, ear: 'eps', cooling: 2.5 } },
+    { name: 'The modulus at a pickup: momentum against winding', p: { probe: 'energy', radius: 1.618, energy: 16, ringTemp: 0.2, pickup: 0, ear: 'mod', cooling: 2.5 } },
+    { name: 'A spinning vertex operator: ∂O left, ∂̄O right', p: { probe: 'primary', radius: 1.618, momentum: 1, winding: 1, pickup: 0, read: 'd', cooling: 2.5 } },
+    { name: '∂O left and ∂̄O right on a turning ring: the turn tells them apart', p: { probe: 'energy', pickup: 45, read: 'd', ringTemp: 0.6, rotation: 0.4, cooling: 2.5 } },
   ]),
   ...under('Quenches', [
     // let go from a boundary state; the last three slowed to hear the light cone (2dcft-engine.cpp
@@ -1021,9 +1009,9 @@ export const PRESETS = [
     { name: 'Quench of the Potts model from its free boundary', p: { probe: 'quench', theory: 'minimal', series: 'D', m: 5, cardyS: 2, energy: 4 } },
     { name: 'Quench of the orbifold from its middle: even momenta', p: { probe: 'quench', theory: 'orbifold', radius: 2, place: 'free', braneAt: 90, energy: 4 } },
     { name: 'Quench from a wrapped brane (Neumann)', p: { probe: 'quench', brane: 'neumann', radius: 1.2, energy: 4 } },
-    { name: 'Light cone: a brane let go, heard from opposite sides', p: { probe: 'quench', radius: 2, energy: 4, pickupL: 90, pickupR: 90, lightCone: 1.5 } },
-    { name: 'Light cone: a soft Ising quench, its front slow and wide', p: { probe: 'quench', theory: 'minimal', series: 'A', m: 3, energy: 1, pickupL: 90, pickupR: 90, lightCone: 2.5 } },
-    { name: 'Light cone: a hard Potts quench, its front sharp', p: { probe: 'quench', theory: 'minimal', series: 'D', m: 5, energy: 16, pickupL: 60, pickupR: 60, lightCone: 2 } },
+    { name: 'Light cone: a brane let go, heard from opposite sides', p: { probe: 'quench', radius: 2, energy: 4, pickup: 90, lightCone: 1.5 } },
+    { name: 'Light cone: a soft Ising quench, its front slow and wide', p: { probe: 'quench', theory: 'minimal', series: 'A', m: 3, energy: 1, pickup: 90, lightCone: 2.5 } },
+    { name: 'Light cone: a hard Potts quench, its front sharp', p: { probe: 'quench', theory: 'minimal', series: 'D', m: 5, energy: 16, pickup: 60, lightCone: 2 } },
   ]),
   ...under('Flux and gauge', [
     // a flux through the ring, and the circle gauged part of the way to its orbifold (2dcft-gauge.h)

@@ -268,9 +268,9 @@ export async function wasmModel() {
       const n = params.length;
       s.f64(n).set(params.map((p) => nativeValue(p, P[p.id])));
       x.cft_tree(s.at, R, s.at + 8 * n);
-      const [theory, fixedR, branch, asked, open, dual, massive, gauged, slides, mass, flux, gauge, earL, earR, lock, probe, primary, warmth, bound, a, b] = s.f64(21, 8 * n);
+      const [theory, fixedR, branch, asked, open, dual, massive, gauged, slides, mass, flux, gauge, ear, lock, probe, primary, warmth, bound, a, b] = s.f64(20, 8 * n);
       return { theory: RINGS[theory], fixedR, branch: BRANCHES[branch], asked: PROBES[asked], open: !!open, dual: !!dual, massive: !!massive, gauged: !!gauged, slides: ['spin', 'flux', 'mass'][slides], mass, flux, gauge,
-        earL: EAR_IDS[earL], earR: EAR_IDS[earR], lock, probe: PROBES[probe], primary: primaryOfCode(primary), warmth, bound: boundaryOf(bound), a: boundaryOf(a), b: boundaryOf(b) };
+        ear: EAR_IDS[ear], lock, probe: PROBES[probe], primary: primaryOfCode(primary), warmth, bound: boundaryOf(bound), a: boundaryOf(a), b: boundaryOf(b) };
     },
     // the lines as the engine lists them: fixed ones, and moving families at R: [{ key, m, n, d0, count }]
     fixedLines: (t, D, max = 4000) => call(5, max, (at) => x.cft_fixed_lines(T(t), D, at, max)).map(([key, m, n, d0, count]) => ({ key, m, n, d0, count })),

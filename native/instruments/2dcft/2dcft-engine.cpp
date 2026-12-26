@@ -1440,14 +1440,12 @@ void CftEngine::process(float *L, float *R, int n) {
 void CftEngine::chunk(float *L, float *R, int n) {
   chunks++;
   const double dt = n / fs, fmax = std::min(0.45 * fs, 20000.0);
-  // the pickups: the right θ_R round the ring from the strike one way, the left θ_L the other, each reading O or a
-  // descendant of it, and with T + T̄ at the strike an operator of its own (where the theory has it); Pickups on
-  // Duplicate or Mirrored, the right's taken from the left's (mirrorRead, mirrorOp)
-  const int link = static_cast<int>(std::lround(P[p::pickupLink]));
-  const bool linked = link != pickupLink_::independent, mirrored = link == pickupLink_::mirrored;
-  const double thetaL = P[p::pickupL] * (TAU / 360), thetaR = linked ? thetaL : P[p::pickupR] * (TAU / 360);
-  const int readL = static_cast<int>(P[p::readL]), readR = !linked ? static_cast<int>(P[p::readR]) : mirrored ? mirrorRead(readL) : readL;
-  const int earL = tree.ear((int)std::lround(P[p::earL])), earR = !linked ? tree.ear((int)std::lround(P[p::earR])) : mirrored ? mirrorOp(earL) : earL;
+  // the pickups: the right θ round the ring from the strike one way, the left as far the other, its mirror image; the
+  // left reads O or a descendant of it, and with T + T̄ at the strike an operator of its own (where the theory has it),
+  // the right the mirror of what it reads (mirrorRead, mirrorOp)
+  const double theta = P[p::pickup] * (TAU / 360);
+  const int readL = static_cast<int>(P[p::read]), earL = tree.ear((int)std::lround(P[p::ear]));
+  const Ear ears[2] = {{-theta, readL, earL}, {theta, mirrorRead(readL), mirrorOp(earL), mirrorFlips(readL, earL)}};
   const double most = fd::pow(1000.0, dt / SWELL_T), glidePsi = 1 - fd::exp(-dt / PSI_T);
   const double wheelR = fd::pow(2.0, wheel * kBendSemitones / 12);
   lock.set(lockOf(P.data())); // the Radius's rational lock (its table built again only when it changes)
@@ -1493,13 +1491,13 @@ void CftEngine::chunk(float *L, float *R, int n) {
       if (!(v.eps > EPS_END)) { v.clear(); continue; }
       v.ring.update(fd::exp(v.lnR), omega, v.fKey * v.bend, v.eps, fmax, 4, v.flux, v.mass, tree.dual, v.gauge);
       // (its states each ring at a phase of their own, so only how far apart the pickups are matters)
-      k = v.ring.lines(v.K, thetaL + thetaR, scratch, {keys, freqs, amps, cpsi, spsi});
+      k = v.ring.lines(v.K, 2 * theta, scratch, {keys, freqs, amps, cpsi, spsi});
       for (int j = 0; j < k; j++) { lre[j] = 1; lim[j] = 0; }
-      if (thetaL + thetaR == 0) for (int j = 0; j < k; j++) { cpsi[j] = 1; spsi[j] = 0; }
+      if (theta == 0) for (int j = 0; j < k; j++) { cpsi[j] = 1; spsi[j] = 0; }
       // a quench, with the pickups apart, as its front reaches them (Light cone: quenchCorrelation): each line at
       // ±φ/2 at the two, φ its own phase times 1 − η (not in its S-dual channel: that is a strip, with no light cone)
       if (v.since == 0 || v.coneBeta < 0) v.coneBeta = v.ring.beta;
-      const double apart = std::min(thetaL + thetaR, TAU - (thetaL + thetaR));
+      const double apart = std::min(2 * theta, TAU - 2 * theta);
       if (v.probe == QUENCH && v.ring.playsQuench() && v.ring.quench && apart > 0 && P[p::lightCone] > 0) {
         const double c = quenchCorrelation(v.since, apart, v.coneBeta, P[p::lightCone]);
         if (c < 1) for (int j = 0; j < k; j++) {
@@ -1548,7 +1546,6 @@ void CftEngine::chunk(float *L, float *R, int n) {
       const double a = t == CIRCLE ? fluxOf(v.flux) : 0, kT = P[p::ringTemp] * tree.warmth(v.probe, v.primary, R);
       const bool warmTwist = t == ORBIFOLD && (v.probe == PRIMARY || v.probe == LIGHTEST) && kT > 0;
       const int every = warmTwist && v.probe == PRIMARY && v.primary.sector == 2 ? PROBE_EVERY_T : warmTwist ? PROBE_EVERY_W : v.probe == PRIMARY || (v.probe == LIGHTEST && a != 0) ? PROBE_EVERY_V : PROBE_EVERY;
-      const Ear ears[2] = {{-thetaL, readL, earL}, {thetaR, readR, earR, mirrored && mirrorFlips(readL, earL)}};
       if (v.specR < 0 || ((R != v.specR || omega != v.specOm || a != v.specA || ears[0] != v.specEars[0] || ears[1] != v.specEars[1] || kT != v.specKT || v.charge != v.specC || v.tau != v.specTau) && (chunks + turn) % every == 0)) {
         v.specR = R; v.specOm = omega; v.specA = a; v.specEars[0] = ears[0]; v.specEars[1] = ears[1]; v.specKT = kT; v.specC = v.charge; v.specTau = v.tau;
       }

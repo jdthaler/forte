@@ -98,10 +98,9 @@ of the physics, and drawn by a view:
   operator, or which boundary state a quench lets the ring go from (the state the strike
   prepares, not a boundary the ring has); then how long it acts, how hard the hardest strike is, the heater a
   press holds it at and the damper at key-up.
-* **The pickups** (drawn by Ring): where the two ears listen, each its own way round from the strike
-  point, and, when an operator strikes, what each reads: the operator or a descendant of it, and
-  under T + T̄ an operator of its own (§8, the end). **Pickups** sets them independently, or makes the
-  right a duplicate of the left or its mirror image. Under a quench, **Light cone** slows the front
+* **The pickups** (drawn by Ring): where the two ears listen, the right one the left's mirror image
+  across the strike point, and, when an operator strikes, what they read: the operator or a descendant of it, and
+  under T + T̄ an operator of their own (§8, the end). Under a quench, **Light cone** slows the front
   that spreads from the boundary state, so that the two ears are heard coming into step as it
   reaches them (§16).
 * **MPE**: what a note's own slide (CC74) moves on its ring alone, up the key one way and down it
@@ -158,8 +157,8 @@ most), m on the E series only to 11, 12, 17, 18, 29 and 30, a Cardy state to its
 The views choose too. Tap a theory in **Theory space** to play it (a point on the circle or the
 orbifold line plays that line at the radius there, a named point exactly there), a cell of the Kac
 table to strike with its primary, or a state in **States** to strike with the primary whose family
-holds it. In **Ring**, drag either pickup round the ring, or tap the ring where one should go (the right half
-for the right pickup, the left half for the left; duplicated or mirrored, either moves both). Ring shows the boundary conditions too, where they act, and
+holds it. In **Ring**, drag either pickup round the ring, or tap the ring where one should go; the other
+follows as its mirror image. Ring shows the boundary conditions too, where they act, and
 changes them there: an open strip's ends a and b at its cut, and the boundary state |B⟩ a quench lets the ring go
 from in its middle. Tap a minimal model's tag for its next boundary state (‹ and › step back and on); tap a brane's
 tag for the other kind, Dirichlet or Neumann, and drag its dial, a small drawing of the target, to move it round
@@ -499,9 +498,9 @@ Flux set part way, one way threads toward half a quantum and the other back towa
 
 A state of spin s carries momentum s round the ring. Two **pickups** θ apart round it hear it
 turned by sθ from one to the other: the second pickup's view of a state is the first's with the
-ring twisted by θ, a torus with real τ₁ = θ/2π. (**Right pickup** sits θ_R from the strike point
-one way round and **Left pickup** θ_L the other, so θ = θ_L + θ_R: a heated ring is the same all
-round, and only how far apart they are matters. A struck one is not: §8, the end.) A line's
+ring twisted by θ, a torus with real τ₁ = θ/2π. (**Pickups** is how far each sits from the
+strike point, the right one way round and the left the other, so θ is twice that: a heated ring is
+the same all round, and only how far apart they are matters. A struck one is not: §8, the end.) A line's
 cross-spectrum between the pickups is
 
   X_i = Σ_states n e^(−β(Δ − Ωs)) e^(isθ),
@@ -551,7 +550,7 @@ So the four real directions of the torus's two complex numbers are all on the in
 |---|---|
 | Re τ₂ = β/2π | the temperature: the strike, cooling, the damper and the heater |
 | Im τ₂ = t/2π | time: the sound itself |
-| Re τ₁ = θ/2π | Left pickup + Right pickup |
+| Re τ₁ = θ/2π | Pickups, twice over |
 | Im τ₁ = −βΩ/2π | Rotation, and a note's own slide |
 
 and a fifth, on the circle: the flux, a twist of the torus's spatial cycle by the windings' U(1).
@@ -833,13 +832,13 @@ not one near the note.
 
 **The pickups on a struck ring.** An operator strikes the ring at one point, so a struck ring is
 not the same all round, and each pickup hears it where it sits. A line's states of spin s reach a
-pickup φ round as e^(isφ) (the right pickup's φ = θ_R, the left's −θ_L), and the line's weight
+pickup φ round as e^(isφ) (the right pickup's φ = θ, the left's −θ), and the line's weight
 there is its cross-spectrum X(φ) = Σ (pa + pe) e^(isφ) over its weight at the strike, X(0): the
 ring's mean answer, coherent as a drum's. So a line whose states come in pairs of spin ±s stands
 round the ring as cos sφ. Struck cold by T + T̄, each line at k × the note is T's half and T̄'s
-alike, turned opposite ways, and a Right pickup at 90° hears the even lines whole and none of the
-odd, on their nodes. The left pickup at θ_L hears the conjugate of what a right one at θ_L hears
-(the weights are real), so at one angle each way the two are mirror images.
+alike, turned opposite ways, and pickups at 90° hear the even lines whole and none of the
+odd, on their nodes. The left pickup hears the conjugate of what a right one reading the same hears
+(the weights are real).
 
 **On a warm ring** a pickup away from the strike hears less, and the heavier the operator the less.
 Heat screens an operator's correlations round the ring. On a ring long against ħ/kT its two-point
@@ -855,7 +854,7 @@ ring, where the two fronts meet, hears as much as the strike point. So T + T̄ (
 one quantum of its gap warm, reaches a pickup 60° from the strike about 47 dB under its strike
 point, where e^(iX/R) is 8 dB under; four quanta warm it is 200 dB under, silent.
 
-**What each pickup reads** (**Left reads**, **Right reads**): the operator O, or one of its first
+**What the pickups read** (**Pickups read**): the operator O, or one of its first
 descendants, the same correlator differentiated where it is read, ⟨∂O(t, φ) O(0, 0)⟩ =
 ∂⟨O(t, φ) O(0, 0)⟩. A line of frequency w (in units of the note's Δ) between states that differ by s
 in spin comes in by iw for ∂ₜO, by is for ∂_θO (X's slope round the ring), and by the chiral halves
@@ -865,8 +864,7 @@ line, so ∂O hears that line 5 times louder than ∂̄O; a spinless operator re
 point is silent, each state of spin s having its mirror at −s. What a pickup reads never changes the
 strike.
 
-**An operator at each pickup** (**Left operator**, **Right operator**), with T + T̄ at the strike.
-The pickup then hears what the two operators share,
+**An operator at the pickups** (**Pickups' operator**), with T + T̄ at the strike. A pickup then hears what the two operators share,
 
   S_O′(w) = Σ_ab (p_a + p_b) ⟨a|O′|b⟩⟨b|T + T̄|a⟩,
 
@@ -925,23 +923,18 @@ and the reads against iw and h/h̄. These pickups come from PhuzzBox's Conformal
 the ring's linear response, Σ (p_a − p_b): here a strike's lines carry their energy, Σ (p_a + p_b),
 and the halves' coth(βk/2) comes with it.
 
-**Duplicated and mirrored pickups** (**Pickups**). Independent, each pickup has its own controls.
-Duplicate gives the right pickup the left's: its angle (the other way round from the strike), its read
-and its operator. Mirrored makes the right pickup the left's mirror image across the strike point: the
-same angle the other way round, reading the mirror of what the left reads. A mirror, parity θ → −θ,
+**One pickup is the other's mirror image.** The right pickup is the left's mirror image across the
+strike point: the same angle the other way round, reading the mirror of what the left reads. A mirror, parity θ → −θ,
 exchanges the left movers and the right movers, so it takes ∂ = (∂ₜ + ∂_θ)/2 to ∂̄, T to T̄ and ∂X to
 ∂̄X (on the circle it keeps a state's momentum m and turns its winding n round, so p_L and p_R change
 places), and changes the sign of ∂_θ and of T − T̄; O, ∂ₜO, T + T̄, the modulus and ε are their own
 mirror images. So where the strike and the ring are mirror-symmetric too (T + T̄ at the strike, on a
-ring that does not turn, under a flux or not) mirrored pickups hear exactly the same: the two halves
+ring that does not turn, under a flux or not) the pickups hear exactly the same: the two halves
 of a line of T + T̄, c_T e^(ikφ) and c_T̄ e^(−ikφ), are equal there, and ∂O at −θ, ik c_T e^(−ikθ), is
 ∂̄O at θ. Then what tells them apart is what breaks the mirror: Rotation, which parity turns the other
-way (the right at Ω hears what the left hears at −Ω), or a spinning operator at the strike. Duplicated
-pickups on that same ring hear the same only reading what is its own mirror image; reading ∂O, T or ∂X
-they hear each line turned by 2kθ from one to the other, and reading ∂_θO or T − T̄ with opposite
-signs. The tests check all of these from the engine's lines (to 1e-9) and, for a still ring, in the
-sound sample for sample. A heated or quenched ring hears only how far apart the pickups are, so
-Duplicate and Mirrored are alike there, the two pickups 2θ_L apart.
+way (the right at Ω hears what the left hears at −Ω), or a spinning operator at the strike. The tests
+check all of these from the engine's lines (to 1e-9) and, for a still ring, in the sound sample for
+sample. A heated or quenched ring hears only how far apart the pickups are, twice their angle.
 
 ### 9. Synthesis
 

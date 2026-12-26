@@ -507,16 +507,16 @@ FORTE_EXPORT int cft_massive_states(int k, double mu, double Emax, double *out, 
 // ---- The tests' hooks ----
 // What the menus have chosen, as the engine reads the controls P (2dcft-tree.h): the theory and the radius its family pins
 // it at, the branch, what a strike does (the probe the menus ask for), whether it is a strip, S-dual, with a mass, gauged,
-// what a slide moves, the mass, the flux and the gauge the ring has, each pickup's operator, and the Rational lock's N; then
+// what a slide moves, the mass, the flux and the gauge the ring has, the pickups' operator (the left's), and the Rational lock's N; then
 // what strikes, the probe and its operator (primaryCode), the share of the Ring temperature it finds at radius R, a quench's
-// boundary state and a strip's ends (strip::endCode), into out: 21 numbers
+// boundary state and a strip's ends (strip::endCode), into out: 20 numbers
 FORTE_EXPORT void cft_tree(const double *P, double R, double *out) {
   const Tree t = treeOf(P);
   const Member m = memberOf(P);
   const Strike s = t.byPrimary ? Strike{} : struckBy(P, t, m);
   const strip::Ends e = t.open ? strip::kept(m.theory, endsOf(P, t)) : strip::Ends{};
   const double v[] = {(double)m.theory, m.R, (double)t.branch, (double)t.asked, (double)t.open, (double)t.dual, (double)t.massive, (double)t.gauged, (double)t.slides,
-                      t.mass(P[p::mass]), t.flux(P[p::flux]), t.gauge(P[p::gauge]), (double)t.ear((int)P[p::earL]), (double)t.ear((int)P[p::earR]), (double)lockOf(P),
+                      t.mass(P[p::mass]), t.flux(P[p::flux]), t.gauge(P[p::gauge]), (double)t.ear((int)P[p::ear]), (double)lockOf(P),
                       (double)s.probe, primaryCode(s.primary), t.warmth(s.probe, s.primary, R), boundaryCode(keptBoundary(m.theory, s.probe == QUENCH, quenchOf(P, t))), strip::endCode(e.a), strip::endCode(e.b)};
   std::copy(std::begin(v), std::end(v), out);
 }

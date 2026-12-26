@@ -177,11 +177,11 @@ class Ring {
 // at the ring's temperature, as many as PROBE_LINES of the strongest, shared by every key on one
 // theory, radius, temperature, rotation and pickups (PROBE_CACHE of them kept, the oldest replaced).
 //
-// What a pickup reads of such a ring (2dcft-params.js readL, readR): the operator that struck it, O, or one of
+// What a pickup reads of such a ring (2dcft-params.js read): the operator that struck it, O, or one of
 // its first descendants, the same correlator differentiated where it is read: ∂ₜO, ∂_θO, ∂O = (∂ₜ + ∂_θ)/2 (the
 // change in h, the left movers'), ∂̄O = (∂ₜ − ∂_θ)/2 (in h̄, the right movers'), each in units of the note's Δ.
 enum Read : int { READ_O = 0, READ_DT, READ_DTH, READ_D, READ_DB };
-// and with T + T̄ at the strike an operator of its own (earL, earR): T + T̄ itself, T − T̄, T, T̄; on the circle the
+// and with T + T̄ at the strike an operator of its own (ear): T + T̄ itself, T − T̄, T, T̄; on the circle the
 // boson's ∂X∂̄X (the modulus), ∂X and ∂̄X; on the Ising model ε.
 enum EarOp : int { EAR_SAME = 0, EAR_TMT, EAR_T, EAR_TB, EAR_MOD, EAR_J, EAR_JB, EAR_EPS };
 // Those a ring of theory t struck by p has: an operator of its own only with T + T̄ at the strike, the boson's only on
@@ -196,11 +196,9 @@ struct Ear {
   bool operator==(const Ear &e) const { return phi == e.phi && read == e.read && op == e.op && flip == e.flip; }
   bool operator!=(const Ear &e) const { return !(*this == e); }
 };
-// Pickups (2dcft-params.js pickupsOf): Independent, each pickup by its own controls; Duplicate, the right does what
-// the left does (its angle, the other way round, its read and its operator); Mirrored, the right is the left's mirror
-// image across the strike. A mirror (parity, θ → −θ) exchanges the left movers and the right movers: ∂O ↔ ∂̄O, T ↔ T̄,
-// ∂X ↔ ∂̄X, while ∂_θ and T − T̄ change sign. (Where the strike and the ring are their own mirror images, the two
-// mirrored pickups hear the same: a test checks it.)
+// The two are each other's mirror image across the strike (2dcft-params.js pickupsOf). A mirror (parity, θ → −θ) exchanges
+// the left movers and the right movers: ∂O ↔ ∂̄O, T ↔ T̄, ∂X ↔ ∂̄X, while ∂_θ and T − T̄ change sign. (Where the strike and
+// the ring are their own mirror images, the two hear the same: a test checks it.)
 inline int mirrorRead(int r) { return r == READ_D ? READ_DB : r == READ_DB ? READ_D : r; }
 inline int mirrorOp(int o) { return o == EAR_T ? EAR_TB : o == EAR_TB ? EAR_T : o == EAR_J ? EAR_JB : o == EAR_JB ? EAR_J : o; }
 inline bool mirrorFlips(int read, int op) { return (read == READ_DTH) != (op == EAR_TMT); }
