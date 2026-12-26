@@ -258,7 +258,7 @@ body.main-controls #groups { display: none; }
 .forte-main-set.sliders > h3 { grid-column: 1 / -1; }
 .forte-main-set:not(:has(> .param:not([hidden]))) { display: none; } /* the settings leave none of it */
 .forte-main-set > h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
-.forte-main-row { flex: 1 1 360px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 0 26px; align-items: start; }
+.forte-main-row { flex: 1 1 360px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 0 26px; align-items: end; }
 .forte-main label > .gloss { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* still read out */
 .forte-main-row > .param.check { flex-wrap: nowrap; }
 .forte-main-row > .param.check > label { min-width: 0; }
@@ -389,9 +389,11 @@ body[data-instrument] .forte-info:hover, body[data-instrument] .forte-info[aria-
 :is(#controls, .forte-drawer) .param .row .forte-info { margin-right: auto; } /* next to its label */
 /* the octaves' names on the white keys, dark enough to read (they were 2.9 : 1, now about 5 : 1) */
 body[data-instrument] .wk .c-label { color: #5f5c55; font-size: 10px; }
-/* a long readout ("2.50 mm at C4 → 2.00 mm at C8") wraps in its share of the row, short ones never;
-   unwrapped it ran into the next column */
-#controls .param:not([data-face]) .row > .val { flex: none; max-width: 62%; white-space: normal; text-align: right; }
+/* a long readout ("2.50 mm at C4 → 2.00 mm at C8") that doesn't fit beside its label goes under it, so
+   the label keeps its line; side by side they squeezed it to a word a line */
+#controls .param:not([data-face]) .row { flex-wrap: wrap; row-gap: 0; }
+#controls .param:not([data-face]) .row > label { flex: 0 1 auto; max-width: calc(100% - 26px); }
+#controls .param:not([data-face]) .row > .val { flex: none; max-width: 100%; margin-left: auto; white-space: normal; text-align: right; }
 .forte-param-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
 :is(#controls, .forte-drawer) .param > .hint { display: none; }
 .forte-info-pop {
