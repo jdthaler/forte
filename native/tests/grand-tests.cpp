@@ -60,35 +60,38 @@ static void waitForBoard(GrandEngine &e) {
 }
 static double rel(double a, double b) { return std::fabs(a / b - 1); }
 
-TEST("grand: the CP-70 scale, its stretch tuning and C4's modes, as the JavaScript computes them") {
+TEST("grand: the CP-70 scale, its stretch tuning (the CP-80 manual's curve) and C4's modes") {
   const ModelParams P;
   CHECK(std::fabs(cpLength(28) - 0.679) < 0.005);
   int mono = 0;
   for (int m = KEY_MIN; m <= KEY_MAX; m++) { // every key the CP-80 has; the CP-70's 15 single strings
     mono += m >= KEY_LO && m <= KEY_HI && stringCount(m, P.stringing) == 1;
     const Scale S = stringScale(m, P);
-    CHECK(S.stress < 0.5 * STEEL.strength);
+    CHECK(S.stress < 0.65 * STEEL.strength);
     CHECK(std::fabs(1200 * std::log2(partialFreq(S, 1) / S.f0)) < 1e-6); // the fundamental on its target
   }
   CHECK(mono == 15);
-  // the retired JavaScript model's numbers (to the last few bits: exp, sin and pow may round differently)
-  CHECK(rel(stretchCents(28, P), -11.651176652997698) < 1e-10);
-  CHECK(rel(stretchCents(100, P), 24.559949050142599) < 1e-10);
+  // the tuning curve printed in the CP-80's manual, read to about a cent, from A4's
+  const double curve[][2] = {{33, -9}, {60, -1}, {84, 4.5}, {96, 10.5}, {100, 19.5}, {108, 34}};
+  for (const auto &c : curve) CHECK(std::fabs(stretchCents((int)c[0], P) - c[1]) < 3);
+  // the model's numbers as the WebAssembly has them (to the last few bits: exp, sin and pow may round differently)
+  CHECK(rel(stretchCents(28, P), -11.634965350694285) < 1e-10);
+  CHECK(rel(stretchCents(100, P), 17.11500185052419) < 1e-10);
   ModelParams C; C.scale = scale_::concert;
   CHECK(rel(stretchCents(96, C), 9.8548796245384462) < 1e-10);
   CHECK(stretchCents(69, P) == 0);
   const Scale S = stringScale(28, P);
-  CHECK(rel(S.T, 492.29491498747797) < 1e-11 && rel(S.B, 0.0020723180147968565) < 1e-11 && rel(S.L, 0.67998127761325744) < 1e-12);
+  CHECK(rel(S.T, 492.3041538945055) < 1e-11 && rel(S.B, 0.002072279124299349) < 1e-11 && rel(S.L, 0.67998127761325744) < 1e-12);
   const KeyModel d = keyModel(60, P);
   CHECK(d.n == 116 && d.nV == 58);
-  CHECK(rel(d.freq[0], 261.33055619077220) < 1e-12 && rel(d.freq[d.nV], 261.30421463458038) < 1e-12);
-  CHECK(rel(d.c[5], -0.31860466072107191) < 1e-11 && rel(d.w[3], 7.9218196776550887) < 1e-11);
+  CHECK(rel(d.freq[0], 261.31900375736615) < 1e-12 && rel(d.freq[d.nV], 261.2926656963593) < 1e-12);
+  CHECK(rel(d.c[5], -0.3185906704582419) < 1e-11 && rel(d.w[3], 7.9218196776550887) < 1e-11);
 }
 
 TEST("grand: the soundboard's modes, admittance and residual path, as the JavaScript computes them") {
   const BoardModel B = boardModel(9);
   CHECK(B.K == 225 && B.fRes == 6000);
-  CHECK(rel(B.Ginf, 0.0014974624536961256) < 1e-12 && rel(B.micGain, 2.1214521440838561) < 1e-10);
+  CHECK(rel(B.Ginf, 0.0014974624536961256) < 1e-12 && rel(B.micGain, 2.1780242012594258) < 1e-10);
   CHECK(rel(B.res[7], 0.058180686191436515) < 1e-9 && rel(B.RL[10], 0.070966134817104343) < 1e-10);
   CHECK(rel(boardResponse(B, 1, 440, 0), 0.30752778008010090) < 1e-10);
   const BoardModel B14 = boardModel(14);

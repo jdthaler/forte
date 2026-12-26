@@ -86,8 +86,29 @@ test('the scale: plain steel within its strength, four strings (three wound) on 
     const c = M.course(key, P()), d = M.course(key, P({ build: 'dulcimer' }));
     assert.ok(c.stress < 1.5e9 && d.stress < 1.5e9, `${key}: ${(c.stress / 1e9).toFixed(2)} GPa`); // music wire breaks above 2 GPa
     assert.equal(c.strings, c.wound ? 3 : 4, `${key}`);
-    assert.equal(c.wound, key < 52); assert.equal(d.strings, 2);
+    assert.equal(c.wound, key < 55); assert.equal(d.strings, 2);
     if (key >= 33 && key <= 93 && !c.wound) assert.ok(c.stress > 0.4e9, `${key}: ${c.stress}`);
+  }
+});
+test('the cimbalom\'s strings are real ones: the wire of a set sold for Schunda\'s layout, the stretch of a recorded C4, a maker\'s total pull', () => {
+  // Cord-On Studio's plain strings for Schunda's layout, by music-wire gauge: No. 19 for the C4 course,
+  // 18 for D4, 17 for A3 and E4, 13 for A5, 12 for the top (No. n is 0.125 + 0.05 n mm)
+  for (const [key, gauge] of [[60, 19], [62, 18], [64, 17], [81, 13], [90, 12]]) {
+    const d = M.course(key, P()).d * 1e3, want = 0.125 + 0.05 * gauge;
+    assert.ok(Math.abs(d - want) < 0.055, `${key}: ${d.toFixed(3)} mm, sold ${want.toFixed(3)}`);
+  }
+  // nine partials of a recorded C4 (V. Herencsár, archive.org) give B = 7.0e-4; D3 1.9 to 2.9e-4
+  const B = (key) => M.course(key, P()).B;
+  assert.ok(Math.abs(B(60) / 7.0e-4 - 1) < 0.1 && B(50) > 1.9e-4 && B(50) < 2.9e-4, `B ${B(60)} at C4, ${B(50)} at D3`);
+  // the 58 notes from C2 pull 12 tonnes together (B. Kovács, maker: 118 kN)
+  let pull = 0; for (let key = 36; key <= 93; key++) { const c = M.course(key, P()); pull += c.T * c.strings; }
+  assert.ok(pull > 0.8 * 118e3 && pull < 1.2 * 118e3, `${(pull / 1e3).toFixed(0)} kN`);
+});
+test('no key dies far faster than its neighbours: the bridge\'s share at the fundamental', () => {
+  for (const [build, lo, hi] of [['cimbalom', 36, 93], ['dulcimer', 43, 86]]) {
+    const p = P({ build, detune: 0 }), g = [];
+    for (let key = lo; key <= hi; key++) { const q = M.partials(key, p, { nmax: 1 })[0]; g.push(8.686 * (q.sigma + M.course(key, p).strings * q.sigB)); }
+    g.forEach((d, i) => { const n = g.slice(Math.max(0, i - 4), i + 5).sort((a, b) => a - b), med = n[n.length >> 1]; assert.ok(d < 2.5 * med, `${build} ${lo + i}: ${d.toFixed(0)} dB/s among ${med.toFixed(0)}`); });
   }
 });
 test('the bridge drains a partial at Re Y·β²/2ω², G·T/L for the fundamental of a flexible string', () => {
@@ -164,6 +185,47 @@ test('hammer faces: bare wood brighter than leather, leather than cotton', () =>
   const b = (head) => brightness(note(72, P({ head }), 0.1).L, 4000);
   const [c, l, w] = ['cotton', 'leather', 'wood'].map(b);
   assert.ok(w > l + 2 && l > c + 2, `cotton ${c.toFixed(1)}, leather ${l.toFixed(1)}, wood ${w.toFixed(1)} dB`);
+});
+// the first 0.1 s of a note in bands: energy (dB) from a to b Hz, against that from 0.75 f₀ to c
+function bands(x, f0, list, c = 16000) {
+  const N = 4800, n = 8192, w = (i) => (i < 3600 ? 1 : (N - i) / 1200), E = new Map();
+  const power = (a, b) => {
+    let e = 0;
+    for (let k = Math.ceil((a * n) / FS); (k * FS) / n < b; k++) {
+      if (!E.has(k)) { let re = 0, im = 0; for (let i = 0; i < N; i++) { const ph = (2 * Math.PI * k * i) / n, v = w(i) * x[i]; re += v * Math.cos(ph); im += v * Math.sin(ph); } E.set(k, re * re + im * im); }
+      e += E.get(k);
+    }
+    return e;
+  };
+  const ref = power(0.75 * f0, c);
+  return list.map(([a, b]) => 10 * Math.log10(power(a, b) / ref));
+}
+const mono = ({ L, R }) => L.map((v, i) => (v + R[i]) / 2);
+const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
+test('the note stands over the board\'s knock, as on recorded dulcimers (−8 to −33 dB)', () => {
+  const knock = (key) => bands(mono(note(key, P(), 0.12, 0.9)), et(key), [[40, 0.75 * et(key)]], 8000)[0];
+  const mid = [60, 62, 64, 65, 67, 69, 71, 72, 74].map(knock), top = [76, 79, 81, 84, 88].map(knock);
+  assert.ok(mean(mid) < -8 && Math.max(...mid) < -5, `C4 to D5: ${mid.map((v) => v.toFixed(0)).join(' ')} dB`);
+  assert.ok(mean(top) < 0, `E5 to E6: ${top.map((v) => v.toFixed(0)).join(' ')} dB`);
+});
+test('the dulcimer\'s upper partials are as strong as recorded ones: 1.5 to 4 kHz in the first 0.1 s', () => {
+  // six notes of a real dulcimer (Freesound pack 19445): 1.5–2.5 and 2.5–4 kHz against the energy below 1.5 kHz
+  const REAL = [[62, -15, -10], [66, -17, -17], [67, -15, -18], [69, -13, -14], [72, -21, -19], [74, -11, -9]];
+  const p = P({ build: 'dulcimer', head: 'wood', mass: 3, dampers: 'none', strike: 0.1, detune: 1.5 });
+  const got = REAL.map(([key]) => bands(mono(note(key, p, 0.12, 0.7)), et(key), [[1500, 2500], [2500, 4000]], 1500));
+  for (const i of [0, 1]) { const g = mean(got.map((v) => v[i])), want = mean(REAL.map((v) => v[i + 1])); assert.ok(Math.abs(g - want) < 6, `${i ? '2.5–4' : '1.5–2.5'} kHz: ${g.toFixed(1)} dB, recorded ${want.toFixed(1)}`); }
+});
+test('Bridge mobility: a freer bridge takes more power, so louder at once, and gone sooner', () => {
+  // power into the board ∝ Re Y at the same force: × 4 is 6 dB, less what the strings lose meanwhile
+  const at = (bridge) => { const { L, R } = note(64, P({ bridge }), 2.2), e = (a, b) => 10 * Math.log10(mean([L, R].map((x) => x.subarray(a * FS, b * FS).reduce((s, v) => s + v * v, 0)))); return [e(0, 0.1), e(1.5, 2.1)]; };
+  const [a, late] = at(1), [b, lateB] = at(4);
+  assert.ok(b - a > 4 && b - a < 6.5, `${(b - a).toFixed(1)} dB at the start`);
+  assert.ok(lateB - late < b - a - 6, `${(lateB - late).toFixed(1)} dB after 1.5 s`);
+});
+test('every face stays on the strings a millisecond or more, as Peterson measured (2 to 4 ms on a dulcimer)', () => {
+  const on = (o, key, vel) => { let t = 0; note(key, P(o), 0.06, vel, { hook: (e) => { const v = e.voices[0]; if (v) t = v.onTime * 1e3; } }); return t; };
+  for (const head of ['cotton', 'leather', 'wood']) for (const key of [45, 60, 81]) for (const vel of [0.3, 0.9]) { const t = on({ head }, key, vel); assert.ok(t > 1 && t < 3.5, `${head} ${key} ${vel}: ${t.toFixed(2)} ms`); }
+  for (const key of [60, 67, 74]) { const t = on({ build: 'dulcimer', head: 'wood', mass: 3 }, key, 0.6); assert.ok(t > 1.8 && t < 4, `dulcimer ${key}: ${t.toFixed(2)} ms`); }
 });
 test('a heavier hammer stays on the strings longer', () => {
   const on = (mass) => { let t = 0; note(60, P({ mass }), 0.06, 0.7, { hook: (e) => { const v = e.voices[0]; if (v) t = v.onTime; } }); return t; };
