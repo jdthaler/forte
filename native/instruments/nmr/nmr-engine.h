@@ -79,7 +79,7 @@ class NmrEngine : public Engine {
   uint32_t seed = 0x2545f491u;
   std::array<std::unique_ptr<KeySystem>, 128> sys{};
   std::array<int, 128> sysSample{};
-  std::array<double, 128> sysF0{}, mz{}, mzT{};
+  std::array<double, 128> sysF0{}, sysNote{}, mz{}, mzT{};
   std::array<std::complex<double>, MAX_ELEMS> scratch{};
   NoteExpression expr{48};
   Presses press;

@@ -9,7 +9,8 @@ chord. Ethanol's CH₃, CH₂ and OH lines stand 1 : 3.25 : 4.37 apart.
 
 The key sets the magnet: its field puts the sample's lowest line on the note. A4 needs 9.75 T,
 a 415 MHz spectrometer, close to the commonest kind there is; C8 would need 3.9 GHz, more than
-any magnet built (30.5 T, 1.3 GHz: ethanol's E6).
+any magnet built (30.5 T, 1.3 GHz: ethanol's E6). Or let every key share **one magnet**, as in a
+laboratory, and tune the receiver instead: *The key sets*, under More controls.
 
 Each note fades as the spins drift out of step in a field that is never quite even. Nothing is
 lost yet: the pedal fires a **π pulse** that flips them over, the fast ones fall behind and
@@ -51,6 +52,18 @@ at δ sounds at
 which is audio for any magnet. A key's magnet is the one that puts the sample's lowest shift on
 the key's note in the keyboard's tuning: f₀ = f_note / δ_lowest. Every other line then follows
 at its shift's ratio, so the chord moves with the key.
+
+A real laboratory has one magnet, and tunes its receiver. With *The key sets* on **The receiver**,
+f₀ is the *Magnet* control's on every key (chemists name a magnet by it: 60 MHz is 1.41 T), and
+the key moves the reference, so that the lowest shift is again on the note:
+
+    f = f_note + (δ − δ_lowest) · f₀
+
+The lines then keep their distance in hertz and not their ratios. Ethanol in a 60 MHz magnet has its
+CH₂ 143 Hz and its OH 214 Hz above every note: at C4 that is 262, 404 and 476 Hz, and three octaves
+up it is a cluster less than two semitones wide. At 400 MHz it is 262, 1214 and 1690 Hz. The fade is
+the same length on every key too, since the shim's share is of one field. The molecule's average
+frequency is its protons' mean shift, however its lines lean (tested).
 
 ### 2. Shifts and couplings: the spins' Hamiltonian
 
@@ -224,6 +237,9 @@ imaginary one jumps to its negative.
 * **The echo.** Hold a note, let it fade, press the pedal at τ: it returns at 2τ, swelling and fading
   symmetrically. In ethanol the echo's chord is coloured by the couplings, which the pulse does not
   refocus.
+* **One magnet.** Set *The key sets* to the receiver, hold a chord's worth of keys one at a time, and go
+  up the keyboard: the molecule closes up, from a wide chord in the bass to a cluster in the treble.
+  Then turn the Magnet up, and it spreads again.
 * **The train.** Hold the pedal with the echo train on: the notes pulse back every echo time. Water's
   fall only by T₂; a molecule's change colour from one echo to the next, as its couplings go on beating.
 * **The press.** Let a note fade, then press into its key: it swells back without a pulse and holds,

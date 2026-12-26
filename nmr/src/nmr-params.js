@@ -31,6 +31,12 @@ export const GROUPS = [
   {
     title: 'The magnet',
     params: [
+      { id: 'tunes', label: 'The key sets', face: 'selector', shortLabels: ['Magnet', 'Receiver'], type: 'select', def: 'magnet',
+        options: [['magnet', 'The magnet (each key its own)'], ['receiver', 'The receiver (one magnet for all)']],
+        hint: 'How a key puts the sample’s lowest line on its note. The magnet: each key has a field of its own, so every line keeps its ratio to the note and the molecule is the same chord on every key. The receiver: every key shares one magnet, as in a real laboratory, and the key tunes the reference its signal is mixed down against. The lines then stand the same number of hertz above every note: a wide chord in the bass, a tight cluster in the treble.' },
+      { id: 'magnet', label: 'Magnet', min: 20, max: 1000, def: 60, log: true, showIf: (P) => P.tunes === 'receiver',
+        fmt: (v) => `${v < 100 ? v.toFixed(1) : v.toFixed(0)} MHz`,
+        hint: 'The one magnet’s strength, named as chemists name it, by the frequency its protons precess at: 60 MHz is 1.4 T, a bench-top spectrometer; 400 MHz, 9.4 T, a laboratory’s; 1000 MHz, 23.5 T, among the strongest built. The lines’ spacing in hertz grows with it, so a weak magnet closes a molecule’s chord up around the note and a strong one spreads it out. The couplings stay a few hertz wide whatever the field.' },
       { id: 'shim', label: 'Field inhomogeneity (shim)', perform: true, min: 0.2, max: 2000, def: 5, log: true,
         fmt: (v) => (v < 10 ? `${v.toFixed(1)} ppb` : v < 1000 ? `${v.toFixed(0)} ppb` : `${(v / 1000).toFixed(2)} ppm`),
         hint: 'How far the field varies across the sample, in parts per billion of it: the width of every line. Spins in a slightly stronger field precess slightly faster, so they drift out of step and the note fades, in about 1/(π × width): a well-shimmed magnet (1 ppb) rings for a second, a bad one (500 ppb) for milliseconds. The width is a share of the field, so higher keys, in stronger magnets, fade faster. A π pulse (the pedal) brings this dephasing back as an echo. The mod wheel spoils the shim.' },
@@ -118,6 +124,8 @@ export const PRESETS = [
     { name: 'White matter at 3 tesla: a short, dry note', p: { sample: 'water', t2: 0.069, t1: 1.084 } },
   ]),
   ...under('Magnets, good and bad', [
+    { name: 'One 60 MHz magnet: the keys tune the receiver', p: { tunes: 'receiver', magnet: 60 } },
+    { name: 'One 400 MHz magnet: ethanol spread wide', p: { tunes: 'receiver', magnet: 400, shim: 2 } },
     { name: 'Perfect shim: the couplings beat', p: { shim: 0.3, t2: 4, t1: 5, acquire: 'ring' } },
     { name: '2-Propanol in a perfect magnet: it beats', p: { sample: 'propanol', shim: 0.2, t2: 12, t1: 12, flip: 60 } },
     { name: 'A gradient: the note dies and comes back', p: { sample: 'water', profile: 'gradient', shim: 40, t2: 8, t1: 8, flip: 45 } },
