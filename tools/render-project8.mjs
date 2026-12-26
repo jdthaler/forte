@@ -24,10 +24,10 @@ const demos = [
     ...chord(0.1, [57, 64, 69, 72], 0.75, 2.8), ...chord(3, [53, 60, 65, 69], 0.7, 2.8),
     ...chord(5.9, [55, 62, 67, 71], 0.7, 2.8), ...chord(8.8, [57, 64, 69, 73], 0.75, 2.6),
   ])],
-  // one electron, the key held, until its pitch angle has opened past the trap's and it leaves
-  ['02-one-electron-radiates-out', () => play(P(), 7.5, [[0.1, 'on', 64, 0.8], [7.2, 'off', 64]])],
+  // one electron in a perfect vacuum, the key held, until its pitch angle has closed past the trap's and it leaves
+  ['02-one-electron-radiates-out', () => play(P({ gas: 1e-11 }), 7.5, [[0.1, 'on', 64, 0.8], [7.2, 'off', 64]])],
   // the same tune as the gas rises: a vacuum, then a collision every few tenths of a second (each a
-  // jump in pitch), then every few milliseconds, then Phase II's, every fifth of a millisecond
+  // step in frequency too small to hear, or the end), then every few milliseconds, then Phase II's, every fifth of a millisecond
   ['03-the-gas-rising', () => cat(...[1e-11, 3e-9, 1e-7, 2e-6].map((gas) => play(P({ gas }), 3.2, notes(0.1, 0.4, tune.slice(0, 7), 0.8, 0.38))))],
   // tritium: every key a different electron off the β spectrum, sharp of its key by its neutrino
   ['04-tritium-electrons', () => play(preset('Tritium: each electron sharp by its neutrino’s energy'), 6, notes(0.1, 0.35, [60, 60, 60, 60, 67, 67, 67, 67, 72, 72, 72, 72], 0.75, 0.3))],
@@ -35,7 +35,7 @@ const demos = [
   ['05-waveguide-then-antennas', () => cat(...['Krypton-83m', 'Antenna ring'].map((name) => play(preset(name), 4, chord(0.1, [52, 59, 64, 68], 0.75, 3.3))))],
   // a deep trap (wide bounces, a Doppler vibrato), then a long one (slow bounces)
   ['06-deep-trap-then-long-trap', () => cat(...[preset('A deep trap'), P({ length: 60, depth: 3 })].map((p) => play(p, 4.5, notes(0.1, 1.4, [62, 69, 74], 0.8, 1.3))))],
-  // 3 tesla: ten times the radiated power, so chirps ten times as fast and electrons gone in half a second
+  // 3 tesla: ten times the radiated power, so chirps ten times as fast and electrons gone in about a second
   ['07-three-tesla', () => play(preset('3 tesla'), 6, notes(0.1, 0.7, tune, 0.8, 0.65))],
   // 300 keV: relativistic electrons, the antennas' harmonics bright
   ['08-relativistic-electrons', () => play(preset('Relativistic'), 6, notes(0.1, 0.6, [45, 52, 57, 61, 64, 69], 0.8, 2))],

@@ -15,18 +15,19 @@ Rng testRng(12345u);
 extern "C" {
 FORTE_EXPORT double project8_constant(int i) {
   const double c[] = {C, QE, ME_KG, ME_EV, EPS0, KB, HBARC_EV_NM, A0_NM, ALPHA, KR_K, T2_ENDPOINT, T_Z, SIGMA_INEL, SIGMA_REF_EV,
-                      ELASTIC_SHARE, GAS_T, LOSS_EXC, LOSS_ION, INEL_ANGLE, TF_SCREEN, GUIDE_A, TE11};
+                      ELASTIC_SHARE, GAS_T, LOSS_EXC, LOSS_ION, INEL_ANGLE, TF_SCREEN, GUIDE_A, TE11, GUIDE_RUN};
   return c[i];
 }
 FORTE_EXPORT double project8_gyro() { return gyro(); }
 FORTE_EXPORT double project8_cyclotron(double B, double K) { return cyclotron(B, K); }
 FORTE_EXPORT double project8_cooling_time(double B) { return coolingTime(B); }
 FORTE_EXPORT double project8_power(double B, double K, double c) { return power(B, K, c); }
-// An electron of energy K at pitch angle cos θ, cooled for t s in B: its energy, cos θ, γ∥ and u⊥ into out.
-FORTE_EXPORT void project8_cool(double K, double c, double B, double t, int steps, double *out) {
+// An electron of energy K at pitch angle cos θ, cooled for t s in B, uniform or (trapped) a bottle's:
+// its energy, cos θ, γ∥ and u⊥ into out.
+FORTE_EXPORT void project8_cool(double K, double c, double B, double t, int steps, int trapped, double *out) {
   Electron e = Electron::of(K, c);
   const double tau = coolingTime(B);
-  for (int i = 0; i < steps; i++) e.cool(t / steps, tau);
+  for (int i = 0; i < steps; i++) if (trapped) e.coolTrapped(t / steps, tau); else e.cool(t / steps, tau);
   out[0] = e.kinetic(); out[1] = e.cosTheta(); out[2] = e.gpar; out[3] = e.uPerp();
 }
 // The trap for parameters P: Δ, the widest held cos θ, the walls' z (m), the reference electron's
@@ -45,6 +46,7 @@ FORTE_EXPORT double project8_axial(double K, double c, double Lm) {
 }
 FORTE_EXPORT double project8_guide_cutoff() { return guideCutoff(); }
 FORTE_EXPORT double project8_guide_index(double f, double L, double cot) { return guideIndex(f, L, cot); }
+FORTE_EXPORT double project8_guide_carries(double f) { return guideCarries(f); }
 FORTE_EXPORT double project8_bessel(int n, double x) { return besselJ(n, x); }
 FORTE_EXPORT double project8_bessel_d(int n, double x) { return besselJd(n, x); }
 FORTE_EXPORT double project8_side_on(int n, double b) { return sideOn(n, b); }

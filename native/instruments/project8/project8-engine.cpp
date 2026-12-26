@@ -48,13 +48,15 @@ static double referenceEnergy(const double *P) {
   }
 }
 
-// The receiver's amplitudes for the electron now: the waveguide's carrier, ∝ √P ∝ u⊥; the antennas'
-// harmonics n β⊥ J′ₙ(nβ⊥) × ω (Schott, seen side-on), those under 0.45 fs at angular step w a
-// sample. Both relative to the reference electron's fundamental at 90°.
+// The receiver's amplitudes for the electron now: the waveguide's carrier, ∝ β⊥ (the current that
+// drives its mode is the electron's velocity across it), where the guide carries it at all (above its
+// cutoff in the key's own field: a pitch bend doesn't silence a note); the antennas' harmonics
+// n β⊥ J′ₙ(nβ⊥) × ω (Schott, seen side-on), those under 0.45 fs at angular step w a sample. Both
+// relative to the reference electron's fundamental at 90°.
 void Project8Engine::amplitudes(const Voice &v, std::array<double, MAX_HARMONICS> &a, int &nh, double w) const {
   const Electron &e = v.e;
   if ((int)P[p::receiver] == receiver_::guide) {
-    a[0] = e.uPerp() * v.aRef;
+    a[0] = e.betaPerp() * v.aRef * guideCarries(gyro() * v.trap.B / e.gamma());
     nh = 1;
     return;
   }
@@ -87,11 +89,11 @@ void Project8Engine::start(Voice &v, int key, double velocity) {
   // the key's scale: the reference electron's cyclotron frequency in this field onto the note
   v.fRef = cyclotron(v.trap.B, v.Kref);
   v.scale = keyFreq(key) * tuningOf(P.data()).ratio(key) / v.fRef;
-  const double gr = 1 + v.Kref / ME_EV, ur = std::sqrt(gr * gr - 1), br = ur / gr;
+  const double gr = 1 + v.Kref / ME_EV, br = std::sqrt(gr * gr - 1) / gr;
   // (the antennas' harmonics add up to a pulse at most Σ aₙ high: that at full velocity is OUT)
   double sum = 0;
   for (int k = 1; k <= MAX_HARMONICS; k++) sum += sideOn(k, br);
-  v.aRef = (int)P[p::receiver] == receiver_::guide ? 1 / ur : gr / sum;
+  v.aRef = (int)P[p::receiver] == receiver_::guide ? 1 / br : gr / sum;
   v.bendNow = wheel * expr.bendOf(key);
   v.optical = rng.exponential(1);
   v.psi = TAU * rng.uniform();
@@ -174,7 +176,7 @@ void Project8Engine::play(Voice &v, float *L, float *R, int n) {
   // the electron: radiation, then the gas, then whether the trap still holds it
   v.age += dt; // (to the end of this step, where its collisions and escape are counted)
   if (v.trapped) {
-    v.e.cool(dt, tau);
+    v.e.coolTrapped(dt, tau);
     // the gas: the step's optical depth, each collision where the depth to the next runs out
     const double gas = expr.slideOr(v.key, P[p::gas]);
     const double depth = gas <= NO_GAS ? 0 : collisionRate(gas, v.e.kinetic()) * dt, t0 = v.age - dt;
