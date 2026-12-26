@@ -369,7 +369,7 @@ export const INSTRUMENTS = [
     accent: '#ff7a45',
   },
   {
-    id: 'arc', name: 'Singing Arc', section: 'experimental', theme: 'electric', ready: true, version: '0.11.0', trim: 7,
+    id: 'arc', name: 'Singing Arc', section: 'experimental', theme: 'electric', ready: true, version: '0.11.0', trim: 20.5,
     plugin: { code: 'SArc', ready: true },
     after: "William Duddell’s singing arc (1900)",
     tagline: 'An electric arc lamp that sings: its negative resistance drives an LC circuit, and the arc itself is the loudspeaker.',

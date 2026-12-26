@@ -3,7 +3,7 @@
 //
 // Name demos NN-what-you-hear; the landing page plays the first one.
 
-import { INSTRUMENT, DEFAULTS } from '../arc/src/arc-instrument.js';
+import { INSTRUMENT, DEFAULTS, PRESETS } from '../arc/src/arc-instrument.js';
 import { KEY_LO, KEY_HI, tuneKey } from '../arc/src/arc-model.js';
 import { wasmModel } from '../arc/src/arc-wasm.js';
 import { loadEngine } from './engine.mjs';
@@ -31,15 +31,14 @@ function tune(notes, bpm, t0 = 0.1, gap = 0.04) {
 const G4 = 67, A4 = 69, B4 = 71, C5 = 72, D5 = 74, E5 = 76, Fs4 = 66;
 const demos = [
   // Duddell played "God Save the Queen" on his arc at the Institution of Electrical Engineers in 1900:
-  // its first phrase, on one arc
+  // its first phrase, on one arc at the values he printed (the preset with his name)
   ['01-god-save-the-queen-on-one-arc', () => {
     const { ev, end } = tune([[G4, 1], [G4, 1], [A4, 1], [Fs4, 1.5], [G4, 0.5], [A4, 1], [B4, 1], [B4, 1], [C5, 1], [B4, 1.5], [A4, 0.5], [G4, 1], [A4, 1], [G4, 1], [Fs4, 1], [G4, 3]], 96);
-    return play(P(), end + 0.6, ev);
+    return play(P(PRESETS.find((p) => p.name === 'Duddell’s singing arc').p), end + 0.6, ev);
   }],
   // one key held while the rheostat lets more and more current through, 1.6 → 20 A: the falling curve
-  // flattens (R_d = −B/I²); past 7 A the arc starts to hiss; a silent arc could not start above 12 A, but
-  // this one is singing and holds on (the arc is bistable) to the top of the range, where it dies and
-  // leaves only the hiss
+  // flattens (R_d = −B/I²); a silent arc could not start above 12 A, but this one is singing and holds on
+  // (the arc is bistable) to about 17 A, where it dies; at 18 A, Ayrton's hissing current, the arc hisses
   ['02-arc-current-raised-singing-then-hissing', () => {
     const p = P({ current: 1.6 }), T = 11.5;
     return play(p, T, [[0.05, 'on', 64, 1], [T - 0.3, 'off', 64], ...sweep(p, T, 'current', (t) => 1.6 * (20 / 1.6) ** Math.min(1, t / (T - 1.5)))]);

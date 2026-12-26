@@ -34,10 +34,12 @@ That thermal memory sets an upper limit: an arc can’t sing faster than its col
 C5, then E5 added: the pitch steps down. Let E5 go and C5 comes back. One arc is a monophonic instrument (the *Several arcs* preset gives a lamp per key).`,
   },
   {
-    title: 'Singing and hissing',
+    title: 'Too much current: the hiss',
     views: ['V–I loop', 'Spectrogram'],
-    play: [note('E4', { dur: 8 }), { at: 2, set: { current: 6 } }, { at: 4, set: { current: 9 } }, { at: 6, set: { current: 14 } }],
-    text: `E4 held while the current through the arc rises. The falling curve flattens, and at about 7 A the arc starts to **hiss**: the column turns turbulent and noise fills the top of the spectrogram. Higher still, the song dies and only the hiss is left.`,
+    play: [note('E4', { dur: 8 }), { at: 2, set: { current: 8 } }, { at: 4, set: { current: 15 } }, { at: 6, set: { current: 20 } }],
+    text: `E4 held while the current through the arc rises, to 8, 15 and 20 A. The note grows louder while the falling curve flattens under it.
+
+Past about 18 A the arc **hisses**. Hertha Ayrton found why: the crater outgrows the end of the carbon and air reaches it. The voltage drops ten volts and stays there whatever the current, so the curve no longer falls, and the song dies.`,
   },
   {
     title: 'The talking arc',
