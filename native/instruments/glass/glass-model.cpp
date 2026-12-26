@@ -3,6 +3,7 @@
 #include "glass-model.h"
 
 #include <algorithm>
+#include <complex>
 #include <cstdint>
 #include <limits>
 
@@ -35,10 +36,14 @@ Rayleigh rayleighOf(int n) {
     return (4 * std::pow(t, 2 * n + 1) * (8 * t * t + q * q)) / std::pow(1 + t * t, 4);
   }, 0, 1);
   const double I3 = simpson([n](double t) { return (16 * std::pow(t, 2 * n + 3)) / std::pow(1 + t * t, 4); }, 0, 1);
+  const double out = simpson([n](double t) { // ∫ w² sinθ dθ, w = (n + cosθ) tⁿ: I₂ without its 8t²
+    const double q = (n + 1) + (n - 1) * t * t;
+    return (4 * std::pow(t, 2 * n + 1) * q * q) / std::pow(1 + t * t, 4);
+  }, 0, 1);
   const double nu = GLASS.nu, n2 = (double)n * n;
   return {I1, I2, I3,
           std::sqrt((n2 * (n2 - 1) * (n2 - 1) * I1) / (3 * (1 + nu) * I2)), // ω = λ (h/a²) √(E/ρ)
-          (2 * I3) / I2};
+          (2 * I3) / I2, out / I2};
 }
 const Rayleigh &rayleigh(int n) {
   static const std::array<Rayleigh, N_MAX + 1> table = [] {
@@ -92,6 +97,51 @@ double radiationEff(int n, double ka) {
   return 1 / (ka * std::hypot(dj, dy));
 }
 
+// The poles of H_n: the roots of (s + n + 1) θ_n(s) − s θ_n′(s), degree n + 1, by Durand and
+// Kerner's iteration. θ_n(s) = Σ_k (2n−k)!/(2ⁿ⁻ᵏ k! (n−k)!) sᵏ.
+static Wave waveOf(int n) {
+  using C = std::complex<double>;
+  const auto fact = [](int q) { double r = 1; for (int i = 2; i <= q; i++) r *= i; return r; };
+  const int N = n + 1;
+  double D[N_MAX + 2] = {};
+  for (int i = 0; i <= n; i++) {
+    const double c = fact(2 * n - i) / (std::pow(2.0, n - i) * fact(i) * fact(n - i));
+    D[i] += (n + 1 - i) * c; D[i + 1] += c;
+  }
+  C z[N_MAX + 1];
+  for (int i = 0; i < N; i++) z[i] = std::polar((double)N, 0.4 + (2 * PI * i) / N);
+  for (int it = 0; it < 200; it++) for (int i = 0; i < N; i++) {
+    C v = D[N], d = 1;
+    for (int q = N - 1; q >= 0; q--) v = v * z[i] + D[q];
+    for (int j = 0; j < N; j++) if (j != i) d *= z[i] - z[j];
+    z[i] -= v / d;
+  }
+  Wave w;
+  for (int i = 0; i < N; i++) {
+    if (std::fabs(z[i].imag()) < 1e-9) w.poles[w.count++] = {false, 0, -z[i].real()};
+    else if (z[i].imag() > 0) w.poles[w.count++] = {true, -2 * z[i].real(), std::norm(z[i])};
+  }
+  return w;
+}
+const Wave &wave(int n) {
+  static const std::array<Wave, N_MAX + 1> table = [] {
+    std::array<Wave, N_MAX + 1> t{};
+    for (int k = 2; k <= N_MAX; k++) t[k] = waveOf(k);
+    return t;
+  }();
+  return table[std::max(2, std::min(N_MAX, n))];
+}
+int waveSections(int n, double ka, double f, double fs, Section out[WAVE_SECTIONS]) {
+  const Wave &w = wave(n);
+  const double K = ka / std::tan((PI * f) / fs); // s = K (1 − z⁻¹)/(1 + z⁻¹)
+  for (int i = 0; i < w.count; i++) {
+    const auto [pair, b, r] = w.poles[i];
+    if (pair) { const double d = K * K + b * K + r; out[i] = {(K * K) / d, (2 * (r - K * K)) / d, (K * K - b * K + r) / d, true}; }
+    else out[i] = {K / (K + r), (r - K) / (K + r), 0, false};
+  }
+  return w.count;
+}
+
 // Deterministic per-key pseudo-random number in [−1, 1] (bowls are individuals).
 double keyNoise(int m, int salt) {
   uint32_t t = (uint32_t)(int64_t)((m + 977.0 * salt) * 2654435761.0); // JavaScript's >>> 0 of an exact product
@@ -125,9 +175,11 @@ Bowl bowl(int key, const BowlParams &P) {
     Mode &m = b.modes[b.count++];
     m.n = n; m.f = f; m.fEmpty = fEmpty; m.load = load;
     m.f1 = f * (1 - split / 2); m.f2 = f * (1 + split / 2);
-    m.sigma = PI * f * P.loss + 0.15;
     m.M = M; m.bryan = r.bryan;
     m.rad = radiationEff(n, (2 * PI * f * a) / C_AIR);
+    // The glass's loss, the mount's, and the sound's own: the outside radiates ½ρ₀c ε² ∫w² dA out
+    // of the energy ½M q̇², a panel's ρ₀c ε²/(2ρh) times the share of the motion square to the wall.
+    m.sigma = PI * f * P.loss + 0.15 + (RHO_AIR * C_AIR * m.rad * m.rad * r.normal) / (2 * GLASS.rho * h * (1 + load));
     m.psi = (PI / (2 * n)) * keyNoise(key, 10 + n);
   }
   return b;
