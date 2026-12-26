@@ -137,14 +137,16 @@ int oversample(int id, double fs) {
 }
 
 // ---- the chien ----------------------------------------------------------------------------------
-// Lifting needs F_s > F_t: the drag's mean, about the sliding friction's share on the bridge side
-// (1 − β)·μd·F_N, and the sawtooth's peak above it, Z₀v_B/β.
+double chienDrag(const Params &P) {
+  const StringDesign s = stringDesign(TROMP, P);
+  return (1 - loopDesign(s, s.L, P, 48000).beta) * friction(P).mud * wheelForce(TROMP, P);
+}
+
+// Lifting needs F_s > F_t: the drag's mean, and the sawtooth's peak above it, Z₀v_B/β.
 double buzzThreshold(const Params &P) {
   const StringDesign s = stringDesign(TROMP, P);
-  const Loop L = loopDesign(s, s.L, P, 48000);
-  const double mean = (1 - L.beta) * friction(P).mud * wheelForce(TROMP, P);
-  const double v = std::max(0.0, P.tirant - mean) * L.beta / s.Z0;
-  return v / (PI * WHEEL_D);
+  const double beta = loopDesign(s, s.L, P, 48000).beta;
+  return (chienHold(P) - chienDrag(P)) * beta / s.Z0 / (PI * WHEEL_D);
 }
 
 // In units of the contact's natural frequency and the speed it lands with, the penetration is

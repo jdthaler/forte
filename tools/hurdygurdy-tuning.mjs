@@ -34,10 +34,11 @@ export function peakFreq(x, f, fs = FS) {
   return ((best + (0.5 * (a - c)) / (a - 2 * b + c)) * fs) / N;
 }
 
-// The notes: each key on the chanterelles alone (the second in unison), then each drone alone, the
+// The notes: each key on the chanterelles alone (the second 1.5 ¢ sharp), then each drone alone, the
 // wheel turning steadily, measured over 2.4 s from 1 s in: the two chanterelles, coupled on their
-// bridge, take a while to fall into step, and wander a little when they do.
-const quiet = { ...DEFAULTS, uneven: 0, unison: 0, chanterelles: false, trompette: false, mouche: false, petit: false, gros: false };
+// bridge, take a while to fall into step. So close they do, and sound one steady note; at 0 ¢ they
+// can settle against each other instead, cents away.
+const quiet = { ...DEFAULTS, uneven: 0, unison: 1.5, chanterelles: false, trompette: false, mouche: false, petit: false, gros: false };
 export const NOTES = [
   ...Array.from({ length: RANGE[1] - RANGE[0] + 1 }, (_, i) => ({ row: i, key: RANGE[0] + i, P: { ...quiet, chanterelles: true }, ev: [[0, 'on', RANGE[0] + i, 0.5]] })),
   { row: 100, key: 62, P: { ...quiet, trompette: true, keep: true, tirant: 8 } },
