@@ -322,7 +322,7 @@ tools/render-saw.mjs                 node tools/render-saw.mjs → examples/saw/
 
 ## Quality
 
-The Quality setting (in the top bar, beside the CPU readout) trims how many
+The Quality setting (behind CPU and Latency in the top bar) trims how many
 of the trapped modes a saw plays, the note first (5 at High; 3 at Medium,
 the note, the next one along and the lowest with three nodal lines; 2 at
 Low), and how many saws sound at once (16, 10 and 6: past that, the oldest

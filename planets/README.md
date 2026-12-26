@@ -297,7 +297,7 @@ tools/render-planets.mjs                node tools/render-planets.mjs → exampl
 
 ## Quality
 
-The Quality setting (in the top bar, beside the CPU readout) trims how many
+The Quality setting (behind CPU and Latency in the top bar) trims how many
 multiplets a key plays and how many keys ring at once: 128 multiplets at High,
 80 at Medium and 40 at Low (the loudest, so the crack is a little duller), and
 24, 12 and 6 keys (past that, the oldest is let go). The note, ₀S₂, keeps its

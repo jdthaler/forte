@@ -1,14 +1,14 @@
 // layout.js — the layout of every instrument page, the same on a phone, a tablet
 // and a desktop. Top to bottom:
 //   header    the instrument's name, which is also the menu (shared/nav.js); How it
-//             works; audio, Enable MIDI (until MIDI is on: the MIDI devices drawer is its
+//             works; audio, Enable MIDI (until MIDI is on: the MIDI panel is its
 //             status) and Panic;
 //   views     a bar, then the pictures only, the ones turned on sharing the space in rows.
 //             The bar has a toggle for each view (a tap turns it on or off: at first the
 //             main views, cards marked data-perform, are on and the rest off), then a
 //             button that folds the views away;
 //   controls  a bar, with the presets (and "Default settings", which stands in for the page's
-//             Reset button) and the volume at its left, then the Controls panel (#controls),
+//             Reset button) at its left and the volume in its middle, then the Controls panel (#controls),
 //             which opens on the instrument's main controls: any control surface a page marks data-control, such as the organ's
 //             drawbars, then those its descriptor lists (main), a real instrument's own and the
 //             few that most change its physics. More controls, at the bar's end, opens the panel
@@ -35,8 +35,10 @@ import { rotaryKnob, fillOf } from './faces.js';
 import { focusedByPointer, unfocus } from './focus.js';
 import { explains } from './info.js';
 import { installDropdowns } from './dropdown.js';
+import { presetMenus } from './preset-menus.js';
 import { inPlugin } from './in-plugin.js';
-import { midiSettings, midiDevices, midiLamp, midiState, touchControl } from './midi.js';
+import { midiLamp, midiState, touchControl } from './midi.js';
+import { midiPanel, panelPrefs } from './midi-panel.js';
 import { latencyOf, LATE_MS } from './latency.js';
 
 const body = document.body;
@@ -45,6 +47,7 @@ const STORE = `forte/${body.dataset.instrument || 'page'}/layout/v1`;
 const touch = matchMedia('(pointer: coarse)').matches;
 // (in a plugin's window, never: it is a desktop's, however short the views' frame; shared/in-plugin.js)
 const phoneQuery = matchMedia(inPlugin ? 'not all' : '(max-width: 600px), (max-width: 1050px) and (max-height: 500px)'); // as shared/layout.css
+const uprightQuery = matchMedia('(max-width: 600px)'); // a phone held upright: one Presets menu, not two
 const sidewaysQuery = matchMedia(inPlugin ? 'not all' : '(max-width: 1050px) and (max-height: 500px)'); // a phone held sideways, as layout.css
 const SIZES = ['s', 'm', 'l', 'xl'];
 const KEY_W = { s: 22, m: 30, l: 42, xl: 56 }; // the narrowest a white key may be, px
@@ -692,18 +695,13 @@ function placeShared() {
   // (moved only when they are out of place: the panel is watched for changes)
   if (last.some((g, i) => home.children[home.children.length - last.length + i] !== g)) home.append(...last);
 }
-// What only a controller plays goes in the MIDI devices drawer: the Expression switches and, under
-// them, what MPE and the faders move (shared/moves.js). Where there is no Web MIDI there is nothing
-// to switch but what a finger does on a key (lower is louder, a slide along it presses), so they are
-// left out, and each instrument plays as it is set.
-const CONTROLLER = { expression: 'expression', 'mpe and faders': 'moves' };
-function placeController() {
+// What only a controller plays, the Expression switches, is in the MIDI panel, beside what each finger
+// moves (shared/midi-panel.js): not among the controls. Where there is no Web MIDI there is nothing to
+// switch but what a finger does on a key (lower is louder, a slide along it presses): each instrument
+// plays as it is set.
+function dropController() {
   if (inPlugin) return;
-  for (const det of sidebar.querySelectorAll('#groups > details.group')) {
-    const key = CONTROLLER[det.querySelector('summary')?.textContent.trim().toLowerCase()];
-    if (!key) continue;
-    if (midiDrawer) midiDrawer.section(key, det); else det.remove();
-  }
+  for (const det of sidebar.querySelectorAll('#groups > details.group')) if (det.querySelector('summary')?.textContent.trim() === 'Expression') det.remove();
 }
 
 // Once the page has built its parameters: each gets its ⓘ, and the ones marked
@@ -762,10 +760,10 @@ function placeControls() {
       if (info) explains(info, { title: label, text: hint, near: p });
     }
   }
-  placeController();
+  dropController();
 }
 
-// The volume, at the left of the controls' bar beside the presets, whatever the panel shows
+// The volume, in the middle of the controls' bar, whatever the panel shows
 const volumeBox = el('div', 'forte-perform forte-volume');
 
 // The presets menu offers "Default settings", which presses the page's Reset.
@@ -777,12 +775,13 @@ function addDefaults() {
 }
 
 // ---------------------------------------------------------------------------
-// the controls' bar's tools, at its left: the presets, then the volume; and in the header MIDI
+// the controls' bar's tools: the presets at its left, named as the views are on theirs, and the volume in its middle
 
 const presets = sidebar?.querySelector('.preset-row');
 if (presets) {
   presets.classList.add('forte-presets');
-  bars.controls?.tools.appendChild(presets);
+  const menu = presets.querySelector('#preset');
+  bars.controls?.tools.append(el('span', 'forte-toggles-label', 'Presets'), ...(menu && !inPlugin ? [presetMenus(menu, uprightQuery)] : []), presets);
   // "Default settings": stop the page seeing it as a preset, and reset instead
   presets.addEventListener('change', (e) => {
     if (e.target.value !== '__default') return;
@@ -792,165 +791,44 @@ if (presets) {
     unfocus(e.target);
   }, true);
 }
-bars.controls?.tools.appendChild(volumeBox);
+bars.controls?.tools.after(volumeBox);
 // ---------------------------------------------------------------------------
-// the MIDI devices drawer, at the right of every instrument page once MIDI is on (Enable MIDI in the
-// header, and from then on every page by itself), where the browser has Web MIDI. It
-// is the page's MIDI status (the header has none): the devices plugged in, each with a lamp that
-// lights as it plays, under the MPE switch (shared/midi.js midiDevices, mpeSwitch), a Seaboard RISE's
-// panel while one is plugged in (shared/rise.js), a Roland FC-300's once one is seen
-// (shared/fc300.js), the Expression switches and what MPE and the faders move (placeController), and
-// the MIDI settings, One-way slide, Octave and Transpose (midiSettings);
-// folded, its rail has a lamp for them all. Each section folds, as the browser remembers. On a
-// desktop the drawer is a column beside the views and the controls, or folded a rail; in a narrower
-// window (a tablet upright) the rail stays and the drawer opens over the views; on a phone it is a
-// sheet over all but the keys, from its button in the header. Docked, it stays as it was left (at
-// first, open once a device is plugged in); over the page, it
-// opens only when asked.
+// the MIDI panel (shared/midi-panel.js), in place of the keys while the player has it on show, once MIDI
+// is on (Enable MIDI in the header, and from then on every page by itself), where the browser has Web
+// MIDI. The MIDI | Keys switch in the keyboard bar (attachKeyboard) chooses, for every page; its MIDI side
+// has a lamp that lights as any device plays, and is the page's MIDI status (the header has none). A page
+// opens on the keys all the same while nothing is plugged in. It hides as the keys do (keys-folded).
+// Body classes: midi-on, and midi-shown while the panel has the keys' place.
 
-const narrowQuery = matchMedia(inPlugin ? 'not all' : '(max-width: 1099px)'); // as shared/layout.css
-const drawerMode = () => (phoneQuery.matches ? 'sheet' : narrowQuery.matches ? 'over' : 'docked');
-// its sections: their place in it, and whether each starts open (a key not here goes last, open)
-const SECTIONS = { devices: [10, true], rise: [30, true], fc300: [35, true], expression: [50, false], moves: [60, false], midi: [70, true] };
-const SIDE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>';
-// a MIDI socket: five pins in a ring, its key at the bottom
-const SOCKET = '<svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.2"/><path d="M7.6 16.1v-1.8h2.8v1.8"/><circle class="pin" cx="4.6" cy="9.4" r="0.9"/><circle class="pin" cx="13.4" cy="9.4" r="0.9"/><circle class="pin" cx="5.9" cy="5.6" r="0.9"/><circle class="pin" cx="12.1" cy="5.6" r="0.9"/><circle class="pin" cx="9" cy="4.4" r="0.9"/></svg>';
-let midiDrawer = null; // the drawer, where there is Web MIDI
+let panel = null;      // the panel, where there is Web MIDI
 let devicesIn = false; // a MIDI device plugged in (shared/midi.js's forte-midi-devices event)
-
-// the drawer; opens() whether it starts open, docked, until the player opens or folds
-// it (then as they left it); flag the body's class while it is open
-function makeDrawer({ id, name, fold: foldText, store, sections, opens, flag, lamp }) {
-  let s = {};
-  try { s = JSON.parse(localStorage.getItem(store) || '{}') || {}; } catch { /* corrupt */ }
-  const bool = (v) => (typeof v === 'boolean' ? v : null);
-  const prefs = {
-    open: bool(s.open),
-    sections: Object.fromEntries(Object.entries(s.sections && typeof s.sections === 'object' ? s.sections : {}).filter(([, v]) => typeof v === 'boolean')),
-  };
-  const aside = el('aside', 'forte-drawer');
-  aside.id = id;
-  aside.setAttribute('aria-label', name);
-  const head = el('div', 'forte-drawer-head');
-  const fold = button('');
-  fold.className = 'forte-fold forte-drawer-fold';
-  fold.innerHTML = SIDE;
-  fold.setAttribute('aria-controls', id);
-  head.append(el('b', '', name), lamp, fold);
-  const inner = el('div', 'forte-drawer-body');
-  aside.append(head, inner);
-  // over the page: a tap outside it (but on the keys) folds it
-  const shade = el('div', 'forte-drawer-shade');
-  mainEl.append(aside);
-  mainEl.prepend(shade);
-  const d = {
-    el: aside, body: inner, floating: false, openers: [fold],
-    save: () => { try { localStorage.setItem(store, JSON.stringify(prefs)); } catch { /* storage unavailable */ } },
-    isOpen: () => (drawerMode() === 'docked' ? (prefs.open ?? opens()) : d.floating),
-    set(on) {
-      if (drawerMode() === 'docked') { prefs.open = on; d.save(); } else d.floating = on;
-      showDrawer();
-    },
-    show() {
-      const on = d.isOpen(), mode = drawerMode(), was = aside.classList.contains('is-open');
-      aside.classList.toggle('is-open', on);
-      shade.classList.toggle('is-open', on && mode !== 'docked');
-      body.classList.toggle(flag, on);
-      const say = on ? foldText : name;
-      for (const b of d.openers) { b.setAttribute('aria-expanded', String(on)); b.title = say; b.setAttribute('aria-label', say); }
-      inner.inert = !on; // a rail, or a sheet out of sight: nothing in it to reach
-      aside.inert = mode === 'sheet' && !on;
-      return was !== on && mode === 'docked'; // the views and the controls have a new width
-    },
-    // a section: a fold of its own, open as it was left
-    section(key, det) {
-      const [order, open] = sections[key] ?? [80, true];
-      det.dataset.drawer = key;
-      det.dataset.order = String(order);
-      det.classList.add('forte-drawer-section');
-      if (det.tagName === 'DETAILS') {
-        det.open = prefs.sections[key] ?? open;
-        if (!det.dataset.remembers) {
-          det.dataset.remembers = '';
-          det.addEventListener('toggle', () => { prefs.sections[key] = det.open; d.save(); });
-        }
-      }
-      const after = [...inner.children].find((c) => c !== det && +c.dataset.order > order);
-      if (det.parentNode !== inner || det.nextElementSibling !== (after ?? null)) inner.insertBefore(det, after ?? null);
-    },
-  };
-  fold.addEventListener('click', () => { d.set(!d.isOpen()); unfocus(fold); });
-  // folded, the rail opens it wherever it is tapped
-  head.addEventListener('click', (e) => { if (!d.isOpen() && !fold.contains(e.target)) d.set(true); });
-  shade.addEventListener('click', () => d.set(false));
-  return d;
+let picked = false;    // the player has chosen on this page
+const midiShown = () => body.classList.contains('midi-on') && panelPrefs().shown === true && (picked || devicesIn);
+let showSwap = () => {}; // the switch (attachKeyboard)
+function showMidi(on = midiShown()) {
+  if (on) panel.fill();
+  const was = body.classList.contains('midi-shown');
+  body.classList.toggle('midi-shown', on);
+  showSwap();
+  if (was !== on) window.dispatchEvent(new Event('resize')); // the views have a new height
 }
-function showDrawer() {
-  const mode = drawerMode();
-  for (const m of ['docked', 'over', 'sheet']) body.classList.toggle(`drawer-${m}`, m === mode);
-  if (midiDrawer?.show()) window.dispatchEvent(new Event('resize'));
-}
-function details(name) {
-  const det = el('details', 'forte-drawer-own');
-  det.append(el('summary', '', name));
-  return det;
-}
-if (mainEl && sidebar && !inPlugin && navigator.requestMIDIAccess) {
-  midiDrawer = makeDrawer({
-    id: 'forte-midi', name: 'MIDI devices', fold: 'Fold the MIDI devices away',
-    store: 'forte/midi-drawer/v1', sections: SECTIONS, opens: () => devicesIn, flag: 'midi-open', lamp: midiLamp(),
-  });
-  midiDrawer.section('devices', midiDevices());
-  const det = details('MIDI settings');
-  det.append(midiSettings());
-  midiDrawer.section('midi', det);
+if (footer && sidebar && !inPlugin && navigator.requestMIDIAccess) {
+  panel = midiPanel();
+  footer.append(panel.element);
   document.addEventListener('forte-midi-devices', (e) => {
-    const any = e.detail > 0, first = !body.classList.contains('has-midi-drawer');
-    body.classList.add('has-midi-drawer');
-    if (midiState() === 'denied') midiDrawer.set(true); // it says why
-    else if (any !== devicesIn || first) { devicesIn = any; showDrawer(); }
-    if (first) window.dispatchEvent(new Event('resize'));
+    body.classList.add('midi-on');
+    devicesIn = e.detail > 0;
+    showMidi(midiState() === 'denied' || midiShown()); // (denied: it says why)
   });
-  // on a phone, the header's right end opens it
-  const status = header?.querySelector('.status');
-  if (status) {
-    const opener = button('');
-    opener.className = 'forte-midi-open';
-    opener.innerHTML = SOCKET;
-    opener.setAttribute('aria-controls', midiDrawer.el.id);
-    opener.addEventListener('click', () => { midiDrawer.set(!midiDrawer.isOpen()); unfocus(opener); });
-    status.append(opener);
-    midiDrawer.openers.push(opener);
-  }
-  // over the page, Esc folds it
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || drawerMode() === 'docked' || document.querySelector('dialog[open]')) return;
-    if (midiDrawer.isOpen()) midiDrawer.set(false);
-  });
-  // a section by its key: { section, element } adds it (shared/rise.js, shared/fc300.js);
-  // { section } alone opens the drawer at it (shared/midi.js: the MIDI status, { section: 'devices' })
-  document.addEventListener('forte-drawer', (e) => {
-    const s = typeof e.detail === 'string' ? { section: e.detail } : e.detail ?? {};
-    if (s.element) { midiDrawer.section(s.section, s.element); return; }
-    const sec = midiDrawer.body.querySelector(`[data-drawer="${s.section}"]`);
-    if (!sec) return;
-    if (sec.tagName === 'DETAILS') sec.open = true;
-    midiDrawer.set(true);
-    requestAnimationFrame(() => sec.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
-  });
-  const reset = () => { midiDrawer.floating = false; showDrawer(); };
-  phoneQuery.addEventListener('change', reset);
-  narrowQuery.addEventListener('change', reset);
-  showDrawer();
 }
 
 let restack = () => {}; // the keyboard bar's fitting (attachKeyboard)
 if (header) {
   // "MIDI off" says no more than "Enable MIDI" does: the status shows once MIDI is asked for
   // (by the button, or by MIDI turning itself on again, which hides the button with no click);
-  // with a MIDI devices drawer, never: that is the status
+  // with a MIDI panel, never: that is the status
   const midi = header.querySelector('#midi');
-  if (midi && midiDrawer) midi.hidden = true;
+  if (midi && panel) midi.hidden = true;
   else if (midi && header.querySelector('#midi-btn')) {
     midi.hidden = true;
     new MutationObserver(() => { midi.hidden = false; }).observe(midi, { childList: true, characterData: true, subtree: true });
@@ -962,7 +840,6 @@ if (header) {
 function apply() {
   placeControls();
   addDefaults();
-  showDrawer();
   body.classList.toggle('no-views', !shown.length);
   addGroups();
   placeMain();
@@ -1011,13 +888,15 @@ if (window.ResizeObserver) {
 // the keyboard bar (called by shared/keyboard.js once the page builds its keys)
 
 const KEYS = 'forte/keys/v1';
-// a keyboard's three white keys and two black ones, with the chevron that folds them (layout.css turns it)
-const KEYS_ICON = '<svg viewBox="0 0 22 16" aria-hidden="true"><rect class="k" x="1.5" y="3.5" width="13" height="10" rx="1.5"/><path class="k" d="M5.8 3.5v10M10.2 3.5v10"/><rect class="b" x="4.6" y="3.5" width="2.4" height="5.5"/><rect class="b" x="9" y="3.5" width="2.4" height="5.5"/><path class="c" d="M17 7l2.5 2.5L22 7" transform="translate(-1.5 -0.5)"/></svg>';
 export function attachKeyboard(kb) {
   const kbEl = document.querySelector('#keyboard');
   let row = document.querySelector('footer .kb-help');
   if (!row) { row = el('div', 'kb-help'); kbEl.before(row); }
+  // the bar in three parts: at its left ⌨ and what you play with (the strip and the pedal), in its middle
+  // the overview of the range with ◀ ▶, at its right the key size, MIDI | Keys and the button that hides them
   const bar = el('div', 'forte-kbbar');
+  const play = el('div', 'forte-kbplay'), middle = el('div', 'forte-kbrange'), end = el('div', 'forte-kbend');
+  bar.append(play, middle, end);
 
   // The page's hints (computer keys, MIDI) and readouts wait behind ⌨.
   const hints = [...row.children];
@@ -1034,7 +913,7 @@ export function attachKeyboard(kb) {
     kbtn.addEventListener('click', () => { show(pop.hidden); unfocus(kbtn); });
     document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !pop.contains(e.target) && !kbtn.contains(e.target)) show(false); }, true);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') show(false); });
-    bar.appendChild(kbtn);
+    play.appendChild(kbtn);
     row.appendChild(pop);
   }
 
@@ -1069,7 +948,10 @@ export function attachKeyboard(kb) {
     return at >= 0 && at !== first ? at : null;
   };
   kb.onNames?.(() => { const at = toNames(); if (at !== null) show(at, false); });
+  let fitted = false;
   function fit(zooming = false) {
+    if (fitted && !kbEl.clientWidth) { stack(); draw(); return; } // out of sight: as they were
+    fitted = true;
     const w = kbEl.clientWidth || innerWidth;
     const n = Math.min(whites.length, Math.max(5, Math.floor(w / KEY_W[prefs.kb])));
     if (first === 0 && count === whites.length && n < whites.length && !zooming) {
@@ -1087,37 +969,45 @@ export function attachKeyboard(kb) {
     stack();
     show(first, false);
   }
-  // The strip shares the bar's line where it fits beside the rest,
-  // with room left for the overview; otherwise it takes a line of its own above it. A phone held
-  // sideways keeps one line: where that squeezes something (a pedal button or a control's name cut
-  // short), the overview gives up its ◀ ▶ (it still scrolls the keys when dragged or tapped), and
-  // where that isn't enough, the key size's − + go too (the size stays as set with the phone upright).
+  // The overview is in the middle of the window wherever there is room for it between the two sides
+  // (centred: each side as wide as the wider, --side), or between them as they are; where there is
+  // neither, the strip takes a line of its own above the rest (stacked). A phone held sideways keeps one
+  // line: where that squeezes something (a pedal button or a control's name cut short), the overview gives
+  // up its ◀ ▶ (it still scrolls the keys when dragged or tapped), and where that isn't enough, the key
+  // size's − + go too (the size stays as set with the phone upright).
+  const GUTTER = 14, STEPS = 84, LEAST_MAP = 140, TIGHT_MAP = 88; // px: between the parts; ◀ ▶ and their gaps; the narrowest overview, and on a phone
   function stack() {
-    bar.classList.remove('stacked', 'tight', 'tighter');
-    if (!(strip.parentNode === bar && strip.childElementCount) || !bar.isConnected) return;
+    bar.classList.remove('stacked', 'centred', 'tight', 'lone', 'tighter');
+    if (!bar.isConnected) return;
+    const stripped = bar.contains(strip) && strip.childElementCount > 0;
+    const above = (on) => { if (on !== (strip.parentNode === bar)) if (on) bar.prepend(strip); else play.insertBefore(strip, play.querySelector(':scope > .forte-pedal')); };
     if (sidewaysQuery.matches) {
+      if (!stripped) return;
+      above(false);
       const squeezed = (e) => e.scrollWidth > e.clientWidth + 1;
       // a name cut inside its control (an ellipsis), which the control's own width doesn't show; a
       // fraction of a pixel short is enough to cut it, and scrollWidth rounds that away
       const named = (e) => { const r = document.createRange(); r.selectNodeContents(e); const s = getComputedStyle(e); return r.getBoundingClientRect().width > e.getBoundingClientRect().width - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) + 0.01; };
-      const cut = () => [...bar.children, ...strip.children].some(squeezed) || [...strip.querySelectorAll('label')].some(named);
-      if (cut()) { bar.classList.add('tight'); if (cut()) bar.classList.add('tighter'); }
+      const cut = () => [bar, play, ...play.children, ...strip.children].some(squeezed) || [...strip.querySelectorAll('label')].some(named);
+      for (const step of ['tight', 'lone', 'tighter']) if (cut()) bar.classList.add(step);
       return;
     }
-    bar.classList.add('measure');
-    const over = bar.scrollWidth > bar.clientWidth + 1;
+    bar.classList.add('measure'); // nothing shrunk
+    const W = bar.clientWidth, wide = (e) => (e?.offsetWidth ?? 0), right = wide(end), its = wide(strip);
+    const alone = wide(play) - (strip.parentNode === play && its ? its + (play.childElementCount > 1 ? 6 : 0) : 0), left = alone + (its ? its + (alone ? 6 : 0) : 0); // the left side without the strip, and with
+    const map = middle.getClientRects().length > 0; // (not while the keys are folded away, or all on screen)
     bar.classList.remove('measure');
-    bar.classList.toggle('stacked', over);
-    // a phone held upright: when what's left wraps onto a second line, ◀ ▶ go (the overview
-    // still pans) if that brings it back to one, leaving the views a line more
-    if (over && phoneQuery.matches && wraps()) {
+    const need = map ? STEPS + LEAST_MAP : 0, room = (a, b) => W - a - b - (map ? 2 : 1) * GUTTER;
+    const stacked = stripped && room(left, right) < need, l = stacked ? alone : left;
+    bar.classList.toggle('stacked', stacked);
+    if (stripped) above(stacked);
+    if (map && room(l, right) < need) { // a phone: the overview alone; then of MIDI | Keys the one not shown; then no − +
       bar.classList.add('tight');
-      if (wraps()) bar.classList.remove('tight');
+      for (const step of ['lone', 'tighter']) if (W - l - wide(end) - 2 * GUTTER < TIGHT_MAP) bar.classList.add(step);
     }
-  }
-  function wraps() {
-    const tops = [...bar.children].filter((e) => e !== strip && e.offsetWidth).map((e) => e.getBoundingClientRect().top);
-    return Math.max(...tops) - Math.min(...tops) > 20; // the overview sits lower than the buttons beside it
+    const side = Math.max(l, right);
+    bar.classList.toggle('centred', room(side, side) >= need);
+    bar.style.setProperty('--side', `${side}px`);
   }
   prev.addEventListener('click', () => { show(first - 7); unfocus(prev); });
   next.addEventListener('click', () => { show(first + 7); unfocus(next); });
@@ -1155,6 +1045,7 @@ export function attachKeyboard(kb) {
       g.fillStyle = colour(m + 1, '#1b1b1f');
       g.fillRect((i + 1) * per - per * 0.3, 0, per * 0.6, h * 0.6);
     });
+    if (!kbEl.clientWidth) return; // no keys on show: only what sounds
     // dim what is off the keyboard; frame what is on it
     const x0 = first * per, x1 = (first + count) * per;
     g.fillStyle = 'rgba(10, 10, 14, 0.62)';
@@ -1182,29 +1073,50 @@ export function attachKeyboard(kb) {
   sizes.setAttribute('role', 'group');
   sizes.setAttribute('aria-label', 'Key size');
   sizes.append(smaller, larger);
-  // The keys fold away (a MIDI keyboard plays, or nothing does), leaving the bar: the views and the
-  // controls take their room, and the computer keys still play. Every page remembers it alike.
+  // MIDI | Keys: which of them is below the bar, once MIDI is on (the MIDI panel above)
+  const swap = el('div', 'forte-swap');
+  swap.setAttribute('role', 'group');
+  swap.setAttribute('aria-label', 'Below: MIDI or the keys');
+  const midiB = button(''), keysB = button('Keys', 'The keys');
+  midiB.append(midiLamp(), 'MIDI');
+  midiB.title = 'Your MIDI devices, and what a controller moves here, in place of the keys';
+  swap.append(midiB, keysB);
+  for (const [b, on] of [[midiB, true], [keysB, false]]) b.addEventListener('click', () => {
+    picked = true; panelPrefs({ shown: on });
+    if (body.classList.contains('keys-folded')) unfold(true);
+    showMidi(); unfocus(b);
+  });
+  showSwap = () => {
+    const on = body.classList.contains('midi-shown');
+    midiB.setAttribute('aria-pressed', String(on)); keysB.setAttribute('aria-pressed', String(!on));
+    foldKeys(body.classList.contains('keys-folded')); // its words
+    fit(); draw();
+  };
+  // The keys, or the MIDI panel in their place, fold away (a MIDI keyboard plays, or nothing does), leaving
+  // the bar: the views and the controls take their room, and the computer keys still play. Every page
+  // remembers it alike.
   const keysFold = button('');
-  keysFold.className = 'forte-keys-fold';
-  keysFold.innerHTML = KEYS_ICON;
+  keysFold.className = 'forte-fold forte-keys-fold';
+  keysFold.innerHTML = CHEVRON;
   keysFold.setAttribute('aria-controls', kbEl.id || 'keyboard');
   const foldKeys = (on) => {
     body.classList.toggle('keys-folded', on);
     keysFold.setAttribute('aria-expanded', String(!on));
-    keysFold.title = on ? 'Show the keys' : 'Hide the keys: the views and the controls take their room';
+    const them = body.classList.contains('midi-shown') ? 'the MIDI panel' : 'the keys';
+    keysFold.title = on ? `Show ${them}` : `Hide ${them}: the views and the controls take their room`;
     keysFold.setAttribute('aria-label', keysFold.title);
   };
-  keysFold.addEventListener('click', () => {
-    const on = !body.classList.contains('keys-folded');
-    try { localStorage.setItem(KEYS, JSON.stringify({ folded: on })); } catch { /* storage unavailable */ }
-    foldKeys(on); unfocus(keysFold);
-    if (!on) requestAnimationFrame(() => fit());
+  function unfold(show) {
+    try { localStorage.setItem(KEYS, JSON.stringify({ folded: !show })); } catch { /* storage unavailable */ }
+    foldKeys(!show);
+    if (show) requestAnimationFrame(() => fit()); else stack();
     window.dispatchEvent(new Event('resize'));
-  });
+  }
+  keysFold.addEventListener('click', () => { unfold(body.classList.contains('keys-folded')); unfocus(keysFold); });
   foldKeys((() => { try { return JSON.parse(localStorage.getItem(KEYS) || '{}')?.folded === true; } catch { return false; } })());
-  // the keyboard's own tools on the left (whether it shows, key size, then which keys), what you play with on the right
-  bar.append(keysFold, sizes, prev, map, next);
-  if (strip.parentNode === footer) bar.appendChild(strip); // the page's own strip, if any
+  middle.append(prev, map, next);
+  end.append(sizes, swap, keysFold);
+  if (strip.parentNode === footer) play.append(strip); // the page's own strip, if any
 
   // The pedal: a button that presses Space, so pages need no touch-specific code.
   const label = body.dataset.space;
@@ -1215,7 +1127,7 @@ export function attachKeyboard(kb) {
     if (label === 'Sustain' || label === 'Hold') pedal.prepend(pedalGlyph()); // a pedal (not the organ's Leslie switch or the Clavinet's mute bar)
     if (body.dataset.spaceMode === 'tap') {
       pedal.addEventListener('click', () => { space('keydown'); space('keyup'); });
-      bar.appendChild(pedal);
+      play.append(pedal);
     } else {
       // two of them: above the keys, and in the Controls panel (placePedal), lit together. Held, it
       // is down while a finger is on it; tapped, it stays down until the next tap, but for one that does
@@ -1256,7 +1168,7 @@ export function attachKeyboard(kb) {
         showAll();
       });
       if (stays) pedal.title = `Hold it down, or tap it to keep it down. Same as holding Space`;
-      bar.append(wire(pedal));
+      play.append(wire(pedal));
       const twinPedal = button(label, pedal.title);
       twinPedal.className = 'forte-pedal';
       if (pedal.firstChild?.nodeName === 'svg') twinPedal.prepend(pedalGlyph());
@@ -1287,9 +1199,9 @@ export function attachKeyboard(kb) {
       show((i + j + 1 - count) / 2, false);
     },
   };
-  if (window.ResizeObserver) new ResizeObserver(() => fit()).observe(kbEl);
+  if (window.ResizeObserver) { const seen = new ResizeObserver(() => fit()); seen.observe(kbEl); seen.observe(bar); }
   else window.addEventListener('resize', () => fit());
-  fit();
+  fit(); showSwap();
 }
 
 // ---------------------------------------------------------------------------

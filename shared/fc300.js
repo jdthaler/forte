@@ -1,5 +1,5 @@
-// fc300.js — a Roland FC-300 MIDI foot controller, drawn in the MIDI devices drawer at the right of an
-// instrument page (shared/layout.js) once one is seen: its ▼ ▲, CTL 1 and 2, five number pedals and two
+// fc300.js — a Roland FC-300 MIDI foot controller, drawn in the MIDI panel of an instrument page
+// (shared/midi-panel.js) once one is seen: its ▼ ▲, CTL 1 and 2, five number pedals and two
 // expression pedals with their toe switches, each lit as it moves, with what it does on this
 // instrument. shared/midi.js opens it once it knows which input is the FC-300's (it sends its
 // switches, CC80–83; it comes by the interface the last one came by; it answers here over SysEx,
@@ -188,7 +188,7 @@ export function fc300Panel() {
   if (panel) return panel;
   const model = footModel();
   const inputs = new Map(); // input id → its name
-  const det = el('details', 'forte-fc300 forte-drawer-own');
+  const det = el('details', 'forte-fc300');
   const sum = el('summary', '', 'Roland FC-300');
   const body = el('div', 'forte-fc300-body');
   const { svg, parts } = drawing();
@@ -348,7 +348,7 @@ export function fc300Panel() {
 
   const showSection = () => {
     if (det.isConnected || !document.querySelector('#forte-midi')) return; // in a plugin's window: nothing
-    document.dispatchEvent(new CustomEvent('forte-drawer', { detail: { section: 'fc300', element: det } }));
+    document.dispatchEvent(new CustomEvent('forte-midi-section', { detail: { section: 'fc300', element: det } }));
   };
   say('As it comes: it plays Forte as it is (Standard mode, channel 1).');
   note.textContent = standardNote;

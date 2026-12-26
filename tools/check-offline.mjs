@@ -93,7 +93,7 @@ for (const page of PAGES) {
     if (!res?.ok()) errors.push(`HTTP ${res?.status()}`);
     await tab.waitForTimeout(300);
     if (page && await tab.evaluate(() => { const b = document.querySelector('#start'); b?.click(); return !!b; })) {
-      const ran = await tab.waitForFunction(() => { const c = document.querySelector('#cpu'); return !c || !/audio off/i.test(c.textContent); }, null, { timeout: 8000 }).then(() => true, () => false);
+      const ran = await tab.waitForFunction(() => { const c = document.querySelector('#cpu'); return !c || /\d/.test(c.querySelector('.forte-num')?.textContent); }, null, { timeout: 8000 }).then(() => true, () => false);
       if (!ran) errors.push('audio does not start offline');
       const state = await tab.evaluate(() => document.querySelector('#cpu')?.textContent.trim());
       if (/error|fail/i.test(state ?? '')) errors.push(`#cpu says "${state}"`);
