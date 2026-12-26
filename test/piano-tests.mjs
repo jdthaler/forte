@@ -304,8 +304,10 @@ test('a string’s own losses: air (Stokes), and its material’s in tension and
   // at first and 1.2 later (his Fig. 4), what the string loses by itself
   const eb = voiceData(63, P()).sigma[0] * 20 * Math.log10(Math.E);
   assert.ok(eb > 1.1 && eb < 1.7, `E♭4 by itself: ${eb.toFixed(2)} dB/s`);
-  // a wound string's winding rubs: C2 loses more by itself than C3, whose air drag is the larger
-  assert.ok(voiceData(36, P()).sigma[0] > 1.5 * voiceData(48, P()).sigma[0]);
+  // a wound string: what C2 loses by itself must leave room for the soundboard's share in what Bensa
+  // et al. (2003) measured on a grand, b₁ + b₃ω²: 0.25 s⁻¹ at its fundamental and 0.45 at its 20th partial
+  const c2 = voiceData(36, P()).sigma;
+  assert.ok(c2[0] > 0.05 && c2[0] < 0.5 * 0.25 && c2[19] < 1.2 * 0.45, `C2 by itself: ${c2[0].toFixed(3)}, 20th partial ${c2[19].toFixed(3)} s⁻¹`);
   // a flat ribbon, broad across the air, dies faster than wire; on edge it slips through it
   const s0 = (o) => voiceData(60, P(o)).sigma[0], flat = s0({ shape: 'ribbon', aspect: 12, lossHigh: 0.1 }), edge = s0({ shape: 'ribbon', aspect: 12, roll: 90, lossHigh: 0.1 });
   assert.ok(flat > 2 * s0({ lossHigh: 0.1 }) && edge < 0.6 * flat, `ribbon ${flat.toFixed(3)}, on edge ${edge.toFixed(3)} s⁻¹`);
