@@ -10,7 +10,7 @@ chord. Ethanol's CH₃, CH₂ and OH lines stand 1 : 3.25 : 4.37 apart.
 The key sets the magnet: its field puts the sample's lowest line on the note. A4 needs 9.75 T,
 a 415 MHz spectrometer, close to the commonest kind there is; C8 would need 3.9 GHz, more than
 any magnet built (30.5 T, 1.3 GHz: ethanol's E6). Or let every key share **one magnet**, as in a
-laboratory, and tune the receiver instead: *The key sets*, under More controls.
+laboratory, and tune the receiver instead: *The key sets*, on Basic.
 
 Each note fades as the spins drift out of step in a field that is never quite even. Nothing is
 lost yet: the pedal fires a **π pulse** that flips them over, the fast ones fall behind and
