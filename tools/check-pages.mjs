@@ -368,6 +368,21 @@ async function midiPanel(tab) {
   return out;
 }
 
+// With less motion asked for, a change of the layout happens at once (shared/forte.css): folding the
+// controls away and bringing them back starts no transition, however short, which would leave the
+// panel without its height until the next frame.
+const AT_ONCE = async () => {
+  const fold = document.querySelector('.forte-controls-bar .forte-fold'), main = document.querySelector('main');
+  if (!fold?.checkVisibility() || !main) return [];
+  const late = () => main.getAnimations().map((a) => a.transitionProperty ?? a.animationName);
+  fold.click();
+  const away = late();
+  for (let n = 0; n < 3; n++) await new Promise(requestAnimationFrame); // folded, and drawn so
+  fold.click();
+  const out = [...new Set([...away, ...late()])];
+  return out.length ? [`with Reduce Motion on, folding the controls and bringing them back waits for a transition (${out.join(', ')})`] : [];
+};
+
 // An ⓘ (shared/info.js) opens a small window inside the page's, over it: nothing else on the page
 // moves or changes size. One at a time: another's replaces it, and Escape closes it. Tried on a
 // view's, a control's and, where one is in sight, the strip's.
@@ -621,6 +636,7 @@ async function viewPage(browser, url, page, size, at) {
     // for less motion. A smooth scroll starts when the browser is ready, on a busy machine well after
     // the click, and then moved the page under the next step)
     await tab.emulateMedia({ reducedMotion: 'reduce' });
+    broken.push(...await tab.evaluate(AT_ONCE));
     if (await click('.forte-controls-bar .forte-fold')) { await sideways('Controls folded, or on a phone in sight'); await tab.keyboard.press('Escape'); await click('.forte-controls-bar .forte-fold'); }
     await tab.emulateMedia({ reducedMotion: null });
     step('opening explanations');
