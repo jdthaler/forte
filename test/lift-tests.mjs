@@ -25,16 +25,27 @@ const OWN_NONE = ['harpsichord', 'pipes', 'harmonium', 'regal', 'windharp'];
 // Those where a slow lift damps more: the clavichord's tangent leaving the strings slowly, and a
 // bow dragged off the saw's blade or the Chladni plate (a fast lift springs it clear and rings on).
 const SLOW_DAMPS = ['clavichord', 'saw', 'chladni'];
-const scene = (id, key, v) => (SCENES[id] ?? ((k, x) => [[0, 'on', k, 0.7], [T, 'off', k, x]]))(key, v);
+// Those whose neighbouring notes, tied and in tune, hand the sound to and fro 2 to 4 times a second
+// (the steel pan): how loud one tail is depends on where in that beat the hand lands, so theirs is
+// taken over releases across half a second, not at one moment.
+const BEATS = ['steelpan'];
+const scene = (id, key, v, t) => (SCENES[id] ?? ((k, x) => [[0, 'on', k, 0.7], [t, 'off', k, x]]))(key, v);
 
-async function render(id, v) {
+async function render(id, v, t = T) {
   const p = await player(id, fs);
   const [lo, hi] = p.I.range || [36, 96];
   const key = Math.min(hi, Math.max(lo + 4, 64));
-  return p.render(END, scene(id, key, v));
+  return p.render(t + END - T, scene(id, key, v, t));
 }
 const same = (a, b) => a[0].every((x, i) => Object.is(x, b[0][i])) && a[1].every((x, i) => Object.is(x, b[1][i]));
-const tail = ([L, R]) => { let s = 0; for (let i = T * fs; i < END * fs; i++) s += L[i] * L[i] + R[i] * R[i]; return s; };
+const tail = ([L, R], t = T) => { let s = 0; for (let i = t * fs; i < (t + END - T) * fs; i++) s += L[i] * L[i] + R[i] * R[i]; return s; };
+// a slow lift's tail against a middling one's (their energies' ratio; over a beat, its geometric mean)
+async function slowTail(id, slow, mid) {
+  if (!BEATS.includes(id)) return tail(slow) / tail(mid);
+  let sum = 0;
+  for (let n = 0; n < 8; n++) { const t = 0.75 + n / 16; sum += Math.log(tail(await render(id, 0.05, t), t) / tail(await render(id, 0.5, t), t)); }
+  return Math.exp(sum / 8);
+}
 
 console.log('lift');
 
@@ -44,7 +55,8 @@ await test('every instrument: no release velocity plays as a middling one, sampl
     const none = await render(id, -1), mid = await render(id, 0.5), slow = await render(id, 0.05), fast = await render(id, 0.95);
     if (!OWN_NONE.includes(id) && !same(none, mid)) wrong.push(`${id}: −1 and 0.5 differ`);
     if (same(slow, mid) && same(fast, mid)) wrong.push(`${id}: neither a slow nor a fast lift changes anything`);
-    if (SLOW_DAMPS.includes(id) ? tail(slow) > tail(mid) : tail(slow) < 0.95 * tail(mid)) wrong.push(`${id}: a slow lift's tail is ${(tail(slow) / tail(mid)).toFixed(3)} of a middling one's`);
+    const longer = await slowTail(id, slow, mid);
+    if (SLOW_DAMPS.includes(id) ? longer > 1 : longer < 0.95) wrong.push(`${id}: a slow lift's tail is ${longer.toFixed(3)} of a middling one's`);
   }
   assert.deepEqual(wrong, []);
 });

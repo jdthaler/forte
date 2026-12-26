@@ -40,6 +40,7 @@ FORTE_EXPORT double steelpan_pulse(double f, double tau) { return pulseSpectrum(
 FORTE_EXPORT double steelpan_contact(double tau0Ms, double f1, double v) { return contactTime(tau0Ms, f1, v); }
 FORTE_EXPORT double steelpan_skirt(int key, double scale) { return skirtLength(key, scale); }
 FORTE_EXPORT double steelpan_radiation(double f, double L) { return radiation(f, L); }
+FORTE_EXPORT double steelpan_note_mass(int key) { return noteMass(key); }
 FORTE_EXPORT double steelpan_ring_time(int key, double t60) { return ringTime(key, t60); }
 FORTE_EXPORT double steelpan_constant(int which) { return which == 0 ? kAmp : which == 1 ? kRise : which == 2 ? kHarden : kWindow; }
 // The notes beside a key: count, and (key, weight) pairs in out.
