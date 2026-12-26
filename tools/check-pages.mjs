@@ -226,14 +226,18 @@ const SAYS = () => {
 async function viewLevels(tab) {
   const out = [], opens = await tab.evaluate(SAYS);
   if (opens.on !== 'Basic') out.push(`the views open on ${opens.on || 'no level'}`);
-  await tab.evaluate(() => { // the words drawn on the pictures from here on
-    window.forteWords = [];
-    const write = CanvasRenderingContext2D.prototype.fillText;
+  await tab.evaluate(() => { // the words drawn on the pictures from here on, and how many pictures were begun (views.js's fit)
+    window.forteWords = []; window.fortePictures = 0;
+    const write = CanvasRenderingContext2D.prototype.fillText, begin = CanvasRenderingContext2D.prototype.setTransform;
+    CanvasRenderingContext2D.prototype.setTransform = function (...m) { if (this.canvas.offsetParent && this.canvas.closest('.forte-stage')) window.fortePictures++; return begin.apply(this, m); };
     CanvasRenderingContext2D.prototype.fillText = function (t, ...at) { if (this.canvas.offsetParent && this.canvas.closest('.forte-stage')) window.forteWords.push(`${this.canvas.id}: ${t}`); return write.call(this, t, ...at); };
   });
   for (const level of ['Minimal', 'Advanced', 'Basic']) {
     await tab.locator('.forte-view-levels button', { hasText: level }).click(CLICK); await tab.waitForTimeout(100);
-    await tab.evaluate(() => { window.forteWords.length = 0; }); await tab.waitForTimeout(250);
+    await tab.evaluate(() => { window.forteWords.length = 0; window.fortePictures = 0; });
+    // (a page with every view on can take over 250 ms a frame on a busy runner: wait for one, not for a time)
+    await tab.waitForFunction(() => window.fortePictures > 0, null, { timeout: 10000 }).catch(() => out.push(`no picture drawn in 10 s with the views on ${level}`));
+    await tab.waitForTimeout(250);
     const s = await tab.evaluate(SAYS), words = await tab.evaluate(() => [...new Set(window.forteWords)]);
     if (s.on !== level) out.push(`${level} pressed for the views, ${s.on || 'nothing'} is on`);
     if (await tab.evaluate(WIDE) > 0) out.push(`scrolls sideways with the views on ${level}`);
