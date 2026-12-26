@@ -4,8 +4,8 @@ import { NUM_WHEELS, PC_NAMES } from './tonewheels.js';
 
 // The model the views draw from: the WebAssembly's (organ-wasm.js wasmModel), which the page
 // hands over (useModel) before it draws.
-let wheelSpec, leslieGeometry;
-export function useModel(m) { ({ wheelSpec, leslieGeometry } = m); }
+let wheelSpec, leslieGeometry, scannerTap;
+export function useModel(m) { ({ wheelSpec, leslieGeometry, scannerTap } = m); }
 
 function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 
@@ -254,10 +254,11 @@ export class OutputView {
 
 // ---------------------------------------------------------------------------
 
-// The vibrato's delay line, from the preamp at its left to its last section, and the scanner on it: how
-// far along each setting sweeps, where the scanner is, and below, where it has been in the last half second,
-// blue as it moves away (later and later, so flat) and amber as it comes back (sharp).
-const SWEEP = { 1: 0.33, 2: 0.62, 3: 1 }; // the share of the line V1, V2 and V3 sweep (VIB_DEPTH, organ-engine.cpp)
+// The vibrato's delay line, from the preamp at its left to its last section, and the scanner on it: the
+// nine taps each setting is wired to (unevenly spaced, as the organ's: the model's scannerTap), where the
+// scanner is, and below, where it has been in the last half second, blue as it moves away (later and
+// later, so flat) and amber as it comes back (sharp).
+const PLATES = 8; // the rotor passes this many gaps between plates each way
 export class ScannerView {
   constructor(canvas, hands) {
     this.cv = canvas; this.hands = hands;
@@ -266,28 +267,36 @@ export class ScannerView {
     this.path = []; // where it has been: [t, tap, moving away]
   }
   set(st) { this.st = st; }
-  // cents: how far the moving tap bends the pitch, either way, on an ideal line
-  swing(P) { return (1200 / Math.LN2) * 2 * this.depth(P) * P.sectionDelay * 1e-6 * P.scanRate * (this.st?.shaft ?? 1); }
-  depth(P) { return P.vib === 'off' ? 0 : SWEEP[P.vib[1]] * P.sections; }
+  // cents: how far the scanner bends the pitch, either way, where its taps are farthest apart, on an ideal line
+  swing(P) {
+    let step = 0;
+    if (P.vib !== 'off') for (let j = 0; j < PLATES; j++) step = Math.max(step, scannerTap(+P.vib[1], j + 1, P.sections) - scannerTap(+P.vib[1], j, P.sections));
+    return (1200 / Math.LN2) * 2 * PLATES * step * P.sectionDelay * 1e-6 * P.scanRate * (this.st?.shaft ?? 1);
+  }
   draw(P) {
     const { ctx, w, h } = fit(this.cv);
     ctx.clearRect(0, 0, w, h);
     this.hands.begin(ctx);
     const muted = css('--muted'), text = css('--text'), away = css('--accent-2'), back = css('--accent'), grid = css('--grid');
-    const N = P.sections, on = P.vib !== 'off', depth = this.depth(P), now = performance.now();
+    const N = P.sections, on = P.vib !== 'off', set = on ? +P.vib[1] : 0, now = performance.now();
+    const at = (phase) => (on ? scannerTap(set, PLATES * (1 - Math.abs(2 * phase - 1)), N) : 0); // the section it hears, by its phase
+    const depth = at(0.5), wired = on ? Array.from({ length: PLATES + 1 }, (_, j) => scannerTap(set, j, N)) : [];
     // the sweep turns at its rate, held to where the engine says the scanner is
     const dt = Math.min(0.1, (now - this.t) / 1000), turning = on && this.st ? P.scanRate * this.st.shaft : 0;
     const t0ms = this.t, from = this.phase;
     this.t = now;
     this.phase = (from + turning * dt) % 1;
-    // the ends of the sweep it passed since the last frame, which fall between frames
-    if (turning && dt < 0.1) for (const end of [0.5, 1, 1.5]) if (end > from && end < from + turning * dt) this.path.push([t0ms + ((end - from) / turning) * 1000, end === 1 ? 0 : depth, end !== 1]);
-    if (turning && depth) {
-      const half = Math.min(1, this.st.scanPos / depth) / 2;
+    // the taps it passed since the last frame, which fall between frames
+    if (turning && dt < 0.1) for (let j = Math.floor(from * 2 * PLATES) + 1; j / (2 * PLATES) < from + turning * dt; j++) {
+      const q = j / (2 * PLATES), p = q % 1;
+      this.path.push([t0ms + ((q - from) / turning) * 1000, at(p), p > 0 && p <= 0.5]);
+    }
+    if (turning) {
+      const half = Math.min(1, this.st.scanPos / PLATES) / 2;
       const off = [half, 1 - half].map((p) => ((p - this.phase + 1.5) % 1) - 0.5).sort((a, b) => Math.abs(a) - Math.abs(b))[0];
       this.phase = (this.phase + 0.2 * off + 1) % 1;
     }
-    const tap = depth * (1 - Math.abs(2 * this.phase - 1));
+    const tap = at(this.phase);
     if (turning) this.path.push([now, tap, this.phase < 0.5]);
     while (this.path.length && now - this.path[0][0] > 500) this.path.shift();
 
@@ -311,6 +320,9 @@ export class ScannerView {
       }
       ctx.beginPath(); ctx.arc(X(k), y, 2, 0, 2 * Math.PI); ctx.fill();
     }
+    // the nine taps the scanner is wired to
+    ctx.fillStyle = text;
+    for (const k of wired) { ctx.beginPath(); ctx.arc(X(k), y, 3.5, 0, 2 * Math.PI); ctx.fill(); }
     ctx.lineWidth = 1;
     ctx.strokeStyle = 'rgba(236,230,216,0.3)';
     ctx.beginPath(); ctx.moveTo(X(1), low); ctx.lineTo(x1, low); ctx.stroke();
@@ -318,7 +330,7 @@ export class ScannerView {
     // how far each setting sweeps: tap one to choose it
     ctx.textAlign = 'center';
     for (const n of [1, 2, 3]) {
-      const x = X(SWEEP[n] * N), its = on && +P.vib[1] === n;
+      const x = X(scannerTap(n, PLATES, N)), its = on && +P.vib[1] === n;
       ctx.fillStyle = its ? back : muted;
       ctx.fillText(`${P.vib[0] === 'C' ? 'C' : 'V'}${n}`, x, y - 22);
       ctx.beginPath(); ctx.moveTo(x - 4, y - 17); ctx.lineTo(x + 4, y - 17); ctx.lineTo(x, y - 11); ctx.fill();

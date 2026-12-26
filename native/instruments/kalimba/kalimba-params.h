@@ -56,13 +56,13 @@ inline const FormatSegment kFormat_cents10[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, false, false, true, true}};
 
 inline const ParamInfo kParams[p::count] = {
-  {"back", "Back length (clamp to bridge)", "Tines", ParamKind::continuous, 0, 1.5, 1.12, 0.01, false, false, nullptr, 0, kFormat_back, 2},
+  {"back", "Back length (clamp to bridge)", "Tines", ParamKind::continuous, 0, 1.5, 0.35, 0.01, false, false, nullptr, 0, kFormat_back, 2},
   {"thick", "Tine thickness", "Tines", ParamKind::continuous, 0.6, 2.5, 1.2, 0.05, false, false, nullptr, 0, kFormat_thick, 1},
   {"t60", "Ring time (C4 fundamental)", "Tines", ParamKind::continuous, 0.5, 30, 6, 0, true, false, nullptr, 0, kFormat_t60, 2},
   {"damping", "Damping vs frequency", "Tines", ParamKind::continuous, 0, 2, 0.8, 0.01, false, false, nullptr, 0, kFormat_damping, 1},
   {"fullRange", "Full range (A0–C8)", "Tines", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
   {"pluck", "Pluck point", "Thumb", ParamKind::continuous, 0.3, 1, 0.9, 0.005, false, false, nullptr, 0, kFormat_pluck, 1},
-  {"thumb", "Release", "Thumb", ParamKind::continuous, 0.05, 5, 0.6, 0, true, false, nullptr, 0, kFormat_thumb, 4},
+  {"thumb", "Release", "Thumb", ParamKind::continuous, 0.05, 5, 0.12, 0, true, false, nullptr, 0, kFormat_thumb, 4},
   {"ring", "Let the tines ring", "Thumb", ParamKind::toggle, 0, 1, 1, 1, false, true, nullptr, 0, nullptr, 0},
   {"box", "Box size (volume)", "Box", ParamKind::continuous, 0.2, 30, 0.88, 0, true, false, nullptr, 0, kFormat_box, 2},
   {"hole", "Sound hole", "Box", ParamKind::continuous, 0, 100, 25, 1, false, false, nullptr, 0, kFormat_hole, 2},
@@ -93,56 +93,56 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset0[] = {{p::glideOn, 0}, {p::liftOn, 0}};
-inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::thumb, 0.08}};
+inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::thumb, 0.05}, {p::pluck, 1}, {p::damping, 0.6}};
 inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::thumb, 2.5}, {p::cover, 0.5}};
-inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::t60, 30}, {p::damping, 1}, {p::thumb, 1.2}, {p::box, 3}, {p::hole, 40}, {p::thick, 2}, {p::fullRange, 1}};
-inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::fullRange, 1}, {p::thick, 2.5}, {p::box, 30}, {p::hole, 100}, {p::thumb, 0.9}, {p::t60, 3}, {p::ring, 0}, {p::pluck, 0.85}};
-inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::t60, 0.5}, {p::damping, 0.2}, {p::thumb, 0.3}, {p::pluck, 0.6}, {p::thick, 2.5}, {p::box, 2}, {p::hole, 50}, {p::fullRange, 1}};
+inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::t60, 30}, {p::damping, 0.6}, {p::thumb, 1.2}, {p::box, 3}, {p::hole, 40}, {p::thick, 2}, {p::fullRange, 1}};
+inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::fullRange, 1}, {p::back, 1.12}, {p::thick, 2.5}, {p::box, 30}, {p::hole, 100}, {p::thumb, 0.9}, {p::t60, 3}, {p::damping, 0.4}, {p::ring, 0}, {p::pluck, 0.85}};
+inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::t60, 0.5}, {p::damping, 0.1}, {p::thumb, 0.3}, {p::pluck, 0.6}, {p::back, 1.12}, {p::thick, 2.5}, {p::box, 2}, {p::hole, 50}, {p::fullRange, 1}};
 inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::ring, 0}, {p::t60, 0.9}, {p::thumb, 0.4}, {p::box, 3}, {p::hole, 60}, {p::thick, 1.8}};
-inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::box, 0.2}, {p::hole, 12}, {p::thick, 0.9}, {p::t60, 2.5}, {p::thumb, 0.25}};
-inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::cover, 0.85}, {p::hole, 100}, {p::box, 0.5}, {p::thick, 1.6}, {p::thumb, 0.3}, {p::t60, 5}};
+inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::box, 0.2}, {p::hole, 12}, {p::thick, 0.9}, {p::t60, 2.5}, {p::damping, 0.4}};
+inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::cover, 0.85}, {p::hole, 100}, {p::box, 0.5}, {p::thick, 1.6}, {p::t60, 5}, {p::damping, 0.4}};
 inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::buzz, 2}};
-inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::buzz, 8}, {p::box, 14}, {p::hole, 100}, {p::thick, 1.7}, {p::thumb, 0.12}, {p::fullRange, 1}};
-inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::buzz, 5}, {p::box, 6}, {p::hole, 90}, {p::thick, 1.4}, {p::t60, 8}};
+inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::back, 1.12}, {p::buzz, 8}, {p::box, 14}, {p::hole, 100}, {p::thick, 1.7}, {p::damping, 0.4}, {p::fullRange, 1}};
+inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::back, 1.12}, {p::buzz, 5}, {p::box, 6}, {p::hole, 90}, {p::thick, 1.4}, {p::t60, 8}, {p::thumb, 0.6}};
 inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::box, 0.8}, {p::hole, 12}, {p::buzz, 2}, {p::thick, 1}, {p::thumb, 0.2}, {p::back, 0.6}};
 inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::box, 4.5}, {p::buzz, 1}, {p::thick, 1.4}, {p::t60, 10}, {p::thumb, 0.3}, {p::temperament, 9}, {p::cents2, 3.91}, {p::cents4, -13.69}, {p::cents6, -48.68}, {p::cents7, 1.96}, {p::cents8, 40.53}, {p::cents10, -31.17}, {p::cents11, -11.73}};
-inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::box, 25}, {p::hole, 90}, {p::thick, 2.5}, {p::t60, 10}, {p::fullRange, 1}};
-inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::box, 30}, {p::hole, 100}, {p::thick, 2.5}, {p::t60, 3}, {p::thumb, 2}, {p::pluck, 0.95}, {p::fullRange, 1}};
-inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::buzz, 8}, {p::thick, 2.5}, {p::box, 10}, {p::hole, 60}, {p::t60, 4}, {p::fullRange, 1}, {p::thumb, 0.3}};
+inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::back, 1.12}, {p::box, 25}, {p::hole, 90}, {p::thick, 2.5}, {p::t60, 10}, {p::damping, 0.4}, {p::thumb, 0.6}, {p::fullRange, 1}};
+inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::back, 1.12}, {p::box, 30}, {p::hole, 100}, {p::thick, 2.5}, {p::t60, 3}, {p::damping, 0.4}, {p::thumb, 2}, {p::pluck, 0.95}, {p::fullRange, 1}};
+inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::back, 1.12}, {p::buzz, 8}, {p::thick, 2.5}, {p::box, 10}, {p::hole, 60}, {p::t60, 4}, {p::damping, 0.4}, {p::fullRange, 1}, {p::thumb, 0.3}};
 inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::box, 30}, {p::hole, 100}, {p::thick, 0.65}, {p::t60, 5}, {p::buzz, 4}, {p::back, 0.5}, {p::fullRange, 1}};
-inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::back, 0}, {p::thumb, 0.05}, {p::pluck, 0.98}, {p::thick, 0.7}, {p::box, 0.35}, {p::hole, 0}, {p::t60, 5}, {p::damping, 0.5}, {p::fullRange, 1}};
-inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::box, 0.2}, {p::hole, 0}, {p::thumb, 0.15}, {p::t60, 9}};
-inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::box, 0.2}, {p::hole, 15}, {p::thumb, 0.2}};
+inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::back, 0}, {p::thumb, 0.05}, {p::pluck, 0.98}, {p::thick, 0.7}, {p::box, 0.35}, {p::hole, 0}, {p::t60, 5}, {p::damping, 0.25}, {p::fullRange, 1}};
+inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::box, 0.2}, {p::hole, 0}, {p::t60, 9}, {p::damping, 0.4}};
+inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::box, 0.2}, {p::hole, 15}, {p::thumb, 0.05}, {p::damping, 0.4}};
 inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::buzz, 8}, {p::thick, 2.5}, {p::box, 0.5}, {p::hole, 60}};
 inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::back, 0}, {p::thumb, 0.1}, {p::pluck, 0.55}, {p::damping, 0.4}};
 inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::back, 1}, {p::thumb, 0.1}, {p::pluck, 0.736}, {p::damping, 0.3}};
 inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::back, 1.458}, {p::thumb, 0.08}, {p::pluck, 0.76}, {p::damping, 0.4}, {p::t60, 8}};
 inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::back, 1.237}, {p::thumb, 0.08}, {p::pluck, 0.77}, {p::damping, 0.4}, {p::t60, 8}};
-inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::pluck, 0.4}, {p::thumb, 0.15}, {p::damping, 0.4}};
+inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::pluck, 0.4}, {p::thumb, 0.08}, {p::damping, 0.3}};
 inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::damping, 0}, {p::pluck, 0.35}, {p::thumb, 0.1}, {p::back, 0.4}};
 inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::t60, 30}, {p::thumb, 1}, {p::damping, 0.2}, {p::pluck, 0.95}, {p::box, 2}, {p::hole, 50}};
 inline const Preset kPresets[] = {
   {"Box kalimba", kPreset0, 2},
-  {"Thumbnail ping", kPreset1, 3},
+  {"Thumbnail ping", kPreset1, 5},
   {"Soft thumb, hole half covered", kPreset2, 4},
   {"Still water: tines that ring for half a minute", kPreset3, 9},
-  {"Dub bass: round tines on a 30 L box", kPreset4, 10},
-  {"Log-drum bass: thick tines that stop dead", kPreset5, 10},
+  {"Dub bass: round tines on a 30 L box", kPreset4, 12},
+  {"Log-drum bass: thick tines that stop dead", kPreset5, 11},
   {"Stopped short: a dry part for two thumbs", kPreset6, 8},
   {"Pocket kalimba: a glass-sized box", kPreset7, 7},
   {"Wah: a small box with a big hole", kPreset8, 8},
   {"Two bottle caps on a box kalimba", kPreset9, 3},
-  {"Mbira in its gourd: bottle caps buzzing", kPreset10, 8},
-  {"The mbira played softly: the caps lie still", kPreset11, 7},
+  {"Mbira in its gourd: bottle caps buzzing", kPreset10, 9},
+  {"The mbira played softly: the caps lie still", kPreset11, 9},
   {"Likembe: a small carved box, iron rattles", kPreset12, 8},
   {"Ilimba of the Gogo: tuned to the harmonics", kPreset13, 15},
-  {"Marimbula (bass box)", kPreset14, 7},
-  {"Rumba box: thumped with soft fingertips", kPreset15, 9},
-  {"Rattling bass: eight caps on a big box", kPreset16, 9},
+  {"Marimbula (bass box)", kPreset14, 10},
+  {"Rumba box: thumped with soft fingertips", kPreset15, 11},
+  {"Rattling bass: eight caps on a big box", kPreset16, 11},
   {"Saw blades on a crate: a home-made marimbula", kPreset17, 9},
   {"Music box: a steel comb, plucked at the tips", kPreset18, 11},
-  {"No box: tines on a plain board", kPreset19, 6},
-  {"A 0.2-litre box: thin and bright", kPreset20, 5},
+  {"Small sealed box: no hole, no air note", kPreset19, 6},
+  {"A 0.2-litre box: thin and bright", kPreset20, 6},
   {"Eight caps on a small box: every note rattles", kPreset21, 6},
   {"Clamped at the bridge: overtone at 6.27", kPreset22, 6},
   {"Back as long as the front: 9th harmonic", kPreset23, 6},

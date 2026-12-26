@@ -22,13 +22,34 @@ static double tKey(int kind, int k) { const Compass c = COMPASS[kindOf(kind)]; r
 // ---------------------------------------------------------------------------
 // The bars
 
+// A line through the points (key, value), held past its ends.
+struct Knot { double k, v; };
+template <int N> static double line(const Knot (&p)[N], double k) {
+  if (k <= p[0].k) return p[0].v;
+  for (int i = 1; i < N; i++) if (k <= p[i].k) return p[i - 1].v + ((p[i].v - p[i - 1].v) * (k - p[i - 1].k)) / (p[i].k - p[i - 1].k);
+  return p[N - 1].v;
+}
+// How far up the keyboard the overtones are kept in tune: f₂/f₁ of the bars of the University of
+// Iowa's marimba and xylophone, played in an anechoic chamber (lines through what their recordings
+// give, key by key), and the last marimba bar whose third mode is held at 10.
+static constexpr Knot R2_M[] = {{73, 4}, {76, 3.93}, {79, 3.75}, {84, 3.27}, {90, 2.96}, {96, 2.5}};
+static constexpr Knot R2_X[] = {{82, 3}, {84, 2.88}, {88, 2.65}, {96, 2.56}, {108, 2.25}};
+static constexpr int R3_TOP = 61;
+// The cut's length: chosen so that the bars come out about as long as real ones, and the upper ones'
+// third mode, which nothing tunes, about where it was recorded (README, section 2).
+static constexpr Knot A_M[] = {{36, 0.95}, {48, 0.92}, {55, 0.75}, {60, 0.6}, {72, 0.45}, {79, 0.35}, {96, 0.3}};
+static constexpr Knot CF_M[] = {{R3_TOP, 0.31}, {72, 0.2}};
+static constexpr Knot A_X[] = {{72, 0.85}, {84, 0.45}};
+static constexpr Knot CF_X[] = {{65, 0.45}, {72, 0.25}, {84, 0.2}};
+
 Blank barBlank(int kind, int k) {
   const double t = tKey(kind, k);
-  if (kindOf(kind) == XYLOPHONE) // narrower, thick bars with a short, shallow cut
-    return {0.041 * std::pow(0.032 / 0.041, t), 0.024 - 0.004 * t, 0.3, 0.6 - 0.1 * t};
-  // the marimba's: wide in the bass, a wide arch with a short flat; narrower up the compass, the
-  // cut a narrower slot with a flat bottom (its length found by the tuning)
-  return {0.076 * std::pow(0.041 / 0.076, t), 0.024 - 0.005 * t, 0.2 + 0.5 * t, 0};
+  if (kindOf(kind) == XYLOPHONE) // Yamaha's concert xylophone: every bar 40 mm wide and 23 mm thick
+    return {0.040, 0.023, line(CF_X, k), line(A_X, k), line(R2_X, k), 0};
+  // the marimba's: 71 to 41 mm wide, 24 to 21 mm thick; in the bass a cut nearly as long as the
+  // bar, higher up a shorter one
+  return {0.071 * std::pow(0.041 / 0.071, t), 0.024 - 0.003 * t, line(CF_M, k), line(A_M, k),
+          k > COMPASS[MARIMBA].hi ? 0 : line(R2_M, k), k <= R3_TOP ? 10.0 : 0};
 }
 
 static constexpr bool IS_ACC[12] = {0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0};
@@ -56,53 +77,56 @@ std::array<double, 2> barPan(int kind, int k, double width) {
   return {std::cos(a), std::sin(a)};
 }
 
-static Cut cutOf(const Blank &bl, double A, double D, double L) { return {bl.h0, (A * L) / 2, (bl.cf * A * L) / 2, D * bl.h0}; }
-static std::array<double, 3> freqs(const Blank &bl, double A, double D, double L) { return vibraphone::bendingFreqs3(cutOf(bl, A, D, L), L, bl.b, 3, ROSEWOOD); }
+// The cut of a blank: cf (its flat share) and D (its depth/h₀) are the tuning's.
+static Cut cutOf(const Blank &bl, double cf, double D, double L) { return {bl.h0, (bl.A * L) / 2, (cf * bl.A * L) / 2, D * bl.h0}; }
+static std::array<double, 3> freqs(const Blank &bl, double cf, double D, double L) { return vibraphone::bendingFreqs3(cutOf(bl, cf, D, L), L, bl.b, 3, ROSEWOOD); }
 
-// The xylophone's two-mode tuning: the cut's length held (A), its depth D and the bar's length L
-// found by Newton's method with a finite-difference Jacobian, as tuneUndercut finds three.
-static Tuned tuneTwo(const Blank &bl, double f1, double r2, double D, double L) {
-  std::array<double, 2> u = {D, std::log(L)};
-  auto res = [&](const std::array<double, 2> &v) -> std::array<double, 2> {
-    const auto f = freqs(bl, bl.A, v[0], std::exp(v[1]));
-    return {std::log(f[1] / f[0] / r2), std::log(f[0] / f1)};
+// Newton's method with a finite-difference Jacobian for as many unknowns as the bar has modes to
+// tune: the length L (mode 1 on the note), the cut's depth D (mode 2 at r2) and its flat share cf
+// (mode 3 at r3). What is not tuned stays as `start` and the blank have it.
+Tuned tuneBar(int kind, int k, const Tuned &start) {
+  kind = kindOf(kind);
+  const Blank bl = barBlank(kind, k);
+  const double f1 = keyFreq(k);
+  const int n = bl.r3 > 0 ? 3 : bl.r2 > 0 ? 2 : 1;
+  using V = std::array<double, 3>; // ln L, D, cf
+  V u = {std::log(start.L), start.D, bl.r3 > 0 ? start.cf : bl.cf};
+  auto res = [&](const V &v) -> V {
+    const auto f = freqs(bl, v[2], v[1], std::exp(v[0]));
+    return {std::log(f[0] / f1), n > 1 ? std::log(f[1] / f[0] / bl.r2) : 0, n > 2 ? std::log(f[2] / f[0] / bl.r3) : 0};
   };
-  auto norm = [](const std::array<double, 2> &x) { return std::hypot(x[0], x[1]); };
-  std::array<double, 2> r = res(u);
+  auto norm = [](const V &x) { return std::hypot(x[0], x[1], x[2]); };
+  V r = res(u);
   int it = 0;
-  for (; it < 40; it++) {
-    if (std::fabs(r[0]) + std::fabs(r[1]) < 1e-9) break;
-    double J[2][2];
-    const double e = 1e-6;
-    for (int j = 0; j < 2; j++) {
-      std::array<double, 2> v = u;
-      v[j] += e;
-      const auto rj = res(v);
-      J[0][j] = (rj[0] - r[0]) / e; J[1][j] = (rj[1] - r[1]) / e;
+  for (; it < 60 && std::fabs(r[0]) + std::fabs(r[1]) + std::fabs(r[2]) > 1e-9; it++) {
+    double m[3][4] = {};
+    for (int j = 0; j < n; j++) {
+      V v = u;
+      v[j] += 1e-6;
+      const V rj = res(v);
+      for (int i = 0; i < n; i++) m[i][j] = (rj[i] - r[i]) / 1e-6;
     }
-    const double det = J[0][0] * J[1][1] - J[0][1] * J[1][0];
-    const double s0 = (-r[0] * J[1][1] + r[1] * J[0][1]) / det, s1 = (-J[0][0] * r[1] + J[1][0] * r[0]) / det;
-    double s = std::min(1.0, 0.1 / std::max(std::fabs(s0), 1e-12));
+    for (int i = 0; i < n; i++) m[i][3] = -r[i];
+    V step = {0, 0, 0};
+    for (int c = 0; c < n; c++) { // Gauss elimination, the largest pivot first
+      int p = c;
+      for (int i = c + 1; i < n; i++) if (std::fabs(m[i][c]) > std::fabs(m[p][c])) p = i;
+      std::swap(m[c], m[p]);
+      for (int i = c + 1; i < n; i++) { const double q = m[i][c] / m[c][c]; for (int j = c; j < 4; j++) m[i][j] -= q * m[c][j]; }
+    }
+    for (int i = n - 1; i >= 0; i--) { double s = m[i][3]; for (int j = i + 1; j < n; j++) s -= m[i][j] * step[j]; step[i] = s / m[i][i]; }
+    double s = std::min(1.0, 0.08 / std::max({std::fabs(step[1]), std::fabs(step[2]), 1e-12}));
     bool moved = false;
-    for (int bt = 0; bt < 12 && !moved; bt++, s *= 0.5) {
-      const std::array<double, 2> un = {u[0] + s * s0, u[1] + s * s1};
-      if (!(un[0] >= 0 && un[0] < 0.92)) continue;
-      const auto rn = res(un);
+    for (int bt = 0; bt < 14 && !moved; bt++, s *= 0.5) { // backtrack until the residual falls
+      const V un = {u[0] + s * step[0], u[1] + s * step[1], u[2] + s * step[2]};
+      if (!(un[1] >= 0 && un[1] < 0.92 && un[2] >= 0 && un[2] < 0.95)) continue;
+      const V rn = res(un);
       if (norm(rn) < norm(r)) { u = un; r = rn; moved = true; }
     }
     if (!moved) break;
   }
   const double cents = 1200 / std::numbers::ln2;
-  return {std::exp(u[1]), bl.A, u[0], {cents * r[0], 0, cents * r[1]}, it};
-}
-
-Tuned tuneBar(int kind, int k, std::array<double, 3> start) {
-  kind = kindOf(kind);
-  const Blank bl = barBlank(kind, k);
-  const double f1 = keyFreq(k);
-  if (kind == XYLOPHONE) return tuneTwo(bl, f1, R2[kind], start[1], start[2]);
-  const vibraphone::Tuned t = vibraphone::tuneUndercut(f1, bl.b, bl.h0, bl.cf, start, R2[kind], R3[kind], 3, 40, ROSEWOOD);
-  return {t.L, t.A, t.D, {t.residualCents[0], t.residualCents[1], t.residualCents[2]}, t.iterations};
+  return {std::exp(u[0]), u[1], u[2], {cents * r[0], cents * r[1], cents * r[2]}, it};
 }
 
 Geometry barGeometry(int kind, int k, double depth, double ratio) {
@@ -112,26 +136,26 @@ Geometry barGeometry(int kind, int k, double depth, double ratio) {
   // the tuned cut from the table; until the table is made (tools/marimba-bars.mjs), a guess
   // that the loop below brings to pitch
   const bool tabled = BAR_COUNT == KEY_MAX - KEY_MIN + 1;
-  const double A = tabled ? BAR_TABLE[kind][k - KEY_MIN].A : kind == XYLOPHONE ? bl.A : 0.5;
-  // (deepened past the tuned cut, the cut stops with a twentieth of the bar left under it, CUT_MAX: only
-  // the marimba's bars above its real compass, A7 to C8, whose tuned cuts are the deepest, get there)
+  const double cf = tabled ? BAR_TABLE[kind][k - KEY_MIN].cf : bl.cf;
+  // (deepened past the tuned cut, the cut would stop with a twentieth of the bar left under it, CUT_MAX:
+  // a cut through the bar leaves none to solve. No bar gets there, the deepest tuned cut being 0.71.)
   const double D = std::min((tabled ? BAR_TABLE[kind][k - KEY_MIN].D : 0.4) * depth, vibraphone::CUT_MAX);
   double L = tabled ? BAR_TABLE[kind][k - KEY_MIN].L : std::sqrt(0.6 * bl.h0 * std::sqrt(ROSEWOOD.E / ROSEWOOD.rho) / keyFreq(k));
   if (!tabled || depth != 1 || ratio != 1) {
     // at a fixed shape f₁ ∝ 1/L², nearly (shear and rotary inertia add a little)
     L /= std::sqrt(ratio);
     for (int it = 0; it < 12; it++) {
-      const double r = freqs(bl, A, D, L)[0] / (keyFreq(k) * ratio);
+      const double r = freqs(bl, cf, D, L)[0] / (keyFreq(k) * ratio);
       L *= std::sqrt(r);
       if (std::fabs(r - 1) < 1e-9) break;
     }
   }
-  return {kind, k, L, bl.b, bl.h0, bl.cf, A, D, depth, cutOf(bl, A, D, L)};
+  return {kind, k, L, bl.b, bl.h0, cf, bl.A, D, depth, cutOf(bl, cf, D, L)};
 }
 
-// A thin strip moving normal to itself radiates as a line of dipoles (as the vibraphone's bars):
-// J = ∫(1 − μ²)|I(μ)|² dμ, with a density per unit length that is constant along the bar.
-static double radiationJ(const std::vector<double> &xs, const std::vector<double> &shape, double density, double k, double L) {
+// The bar moving normal to itself radiates as a line of dipoles (as the vibraphone's):
+// J = ∫(1 − μ²)|I(μ)|² dμ, with the dipoles' density per unit length at each point of the bar.
+static double radiationJ(const std::vector<double> &xs, const std::vector<double> &shape, const std::vector<double> &density, double k, double L) {
   const int nx = (int)xs.size(), NM = 24;
   double J = 0;
   for (int j = 0; j < NM; j++) {
@@ -139,13 +163,18 @@ static double radiationJ(const std::vector<double> &xs, const std::vector<double
     double re = 0, im = 0;
     for (int i = 0; i < nx; i++) {
       const double wq = (i == 0 || i == nx - 1 ? 0.5 : 1) * (xs[1] - xs[0]);
-      const double ph = k * (xs[i] - L / 2) * mu, v = density * shape[i] * wq;
+      const double ph = k * (xs[i] - L / 2) * mu, v = density[i] * shape[i] * wq;
       re += v * std::cos(ph); im += v * std::sin(ph);
     }
     J += (1 - mu * mu) * (re * re + im * im) * (2.0 / NM);
   }
   return J;
 }
+
+// The dipole a slice of the bar makes, per unit length and velocity, over ρ₀: a body that moves in
+// air stirs up a dipole of (the air it displaces + the air it carries along), here the slice's own
+// b × h and the added mass of a rectangle, a flat strip's πb²/4 times 1 (thin) to 1.51 (square).
+double dipoleArea(double b, double h) { return (pi * b * b / 4) * (1 + 0.513 * std::pow(h / b, 0.53)) + b * h; }
 
 double interp(const std::vector<double> &xs, const std::vector<double> &ys, double x) {
   const int n = (int)xs.size();
@@ -172,20 +201,28 @@ BarModel barModel(int kind, int k, double depth, double ratio) {
     for (double x : nodes) s = s + 0.5 * SUPPORT.r * (std::pow(at(sh, x), 2) + std::pow(SUPPORT.halfWidth * slope(sh, x), 2) / 3);
     return s;
   };
+  // the cords run through holes drilled across the bar, so a bar that twists rubs along them: ½ r
+  // times the mean square, over the width, of the motion ψ·y
+  auto twistSigma = [&](const std::vector<double> &psi) {
+    double s = 0;
+    for (double x : nodes) s += (0.5 * SUPPORT.r * std::pow(at(psi, x) * g.b, 2)) / 12;
+    return s;
+  };
+  std::vector<double> area(xs.size()); // the dipoles' density along the bar
+  for (size_t i = 0; i < xs.size(); i++) area[i] = dipoleArea(g.b, vibraphone::thickness(g.cut, xs[i] - g.L / 2));
   auto dip = [&](double kw) { return 1 / std::sqrt(1 + std::pow((kw * g.b) / 2, 2)); };
   BarModel model{g.kind, g.key, g, xs, {}, nodes, m.mass, g.h0 - g.cut.d};
   for (size_t n = 0; n < m.bend.size(); n++) {
     const BendMode &md = m.bend[n];
-    const double kw = (TAU * md.f) / c, J = radiationJ(xs, md.w, (pi * g.b * g.b) / 4, kw, g.L);
+    const double kw = (TAU * md.f) / c, J = radiationJ(xs, md.w, area, kw, g.L);
     const double sigRad = (rho * c * std::pow(kw, 4) * J * std::pow(dip(kw), 2)) / (32 * pi);
     model.modes.push_back({false, (int)n + 1, md.f, md.f / m.bend[0].f, md.sym, md.w, supportSigma(md.w), sigRad, (kw * std::sqrt(J) * dip(kw)) / 2});
   }
   for (size_t n = 0; n < m.tors.size(); n++) {
     const TorsMode &md = m.tors[n];
-    const double kw = (TAU * md.f) / c, J = radiationJ(xs, md.psi, (pi * std::pow(g.b, 4) * kw) / 128, kw, g.L);
+    const double kw = (TAU * md.f) / c, J = radiationJ(xs, md.psi, std::vector<double>(xs.size(), (pi * std::pow(g.b, 4) * kw) / 128), kw, g.L);
     const double sigRad = (rho * c * std::pow(kw, 4) * J * std::pow(dip(kw), 2)) / (32 * pi);
-    // torsion: the cords sit on the centre line, so they barely touch it
-    model.modes.push_back({true, (int)n + 1, md.f, md.f / m.bend[0].f, md.sym, md.psi, 0, sigRad, (kw * std::sqrt(J) * dip(kw)) / 2});
+    model.modes.push_back({true, (int)n + 1, md.f, md.f / m.bend[0].f, md.sym, md.psi, twistSigma(md.psi), sigRad, (kw * std::sqrt(J) * dip(kw)) / 2});
   }
   return model;
 }
@@ -225,11 +262,12 @@ TubeState tubeState(double a, double b, double f1, double gap, double detune) {
     ts.Ka[m] = ts.ma * om * om;
     ts.ft[m] = std::sqrt(ts.Ka[m] / (ts.ma + ts.mg)) / TAU;
     const double f = ts.ft[m], k = (TAU * f) / C_AIR, sw = 2.95e-5 * std::sqrt(f) / a * C_AIR;
-    // radiation from the mouth (a small monopole), the walls' boundary layers, and the plug at the
-    // closed end (thermal: it sits at a pressure antinode), scaled from the walls' as the vibraphone's
+    // radiation from the mouth (a small monopole); the walls' boundary layers and the plug at the
+    // closed end (thermal: it sits at a pressure antinode), scaled from the walls' as the
+    // vibraphone's, both more than a smooth pipe's (TUBE_LOSS)
     const double Rrad = (RHO_AIR * C_AIR * k * k) / (4 * pi), Rwall = 2 * sw * ts.ma;
     const double Rplug = (0.32 * sw * 2 * ts.ma / (pi * a * le)) * pi * a * a;
-    ts.R[m] = Rrad + Rwall + Rplug;
+    ts.R[m] = Rrad + TUBE_LOSS * (Rwall + Rplug);
   }
   return ts;
 }

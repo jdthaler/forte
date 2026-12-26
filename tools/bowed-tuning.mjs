@@ -71,7 +71,7 @@ if (import.meta.url === `file://${process.argv[1]}` && process.argv.includes('--
   let worst = 0, wk = 0;
   const next = [...TUNE];
   for (let k = RANGE[0]; k <= RANGE[1]; k++) {
-    const L = loopDesign(k, P, FS), { f, kind } = bowedFreq(k, P, keyForce(k, 0.7, 1));
+    const L = loopDesign(k, P, FS), { f, kind } = bowedFreq(k, P, keyForce(k, 0.7, P));
     const err = 1200 * Math.log2(f / L.fKey);
     if (kind !== 'helmholtz') console.log(`  key ${k}: ${kind}`);
     next[k - RANGE[0]] = TUNE[k - RANGE[0]] - err;

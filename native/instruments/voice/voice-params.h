@@ -69,7 +69,7 @@ inline const ParamInfo kParams[p::count] = {
   {"onset", "Breath in (attack)", "Lungs and folds", ParamKind::continuous, 0.005, 0.5, 0.04, 0, true, false, nullptr, 0, kFormat_onset, 1},
   {"release", "Breath off (release)", "Lungs and folds", ParamKind::continuous, 0.01, 1, 0.08, 0, true, false, nullptr, 0, kFormat_release, 2},
   {"length", "Tract length (glottis to lips)", "Vocal tract", ParamKind::continuous, 10, 24, 17.5, 0.1, false, false, nullptr, 0, kFormat_length, 1},
-  {"larynx", "Larynx tube (singer’s formant)", "Vocal tract", ParamKind::continuous, 0.3, 3, 1.5, 0.01, true, false, nullptr, 0, kFormat_larynx, 1},
+  {"larynx", "Larynx tube (singer’s formant)", "Vocal tract", ParamKind::continuous, 0.3, 3, 0.6, 0.01, true, false, nullptr, 0, kFormat_larynx, 1},
   {"tuning", "Formant tuning (open the jaw for high notes)", "Vocal tract", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
   {"losses", "Wall losses", "Vocal tract", ParamKind::continuous, 0.2, 3, 1, 0.01, true, false, nullptr, 0, kFormat_losses, 1},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_room, 1},
@@ -96,46 +96,46 @@ inline const ParamInfo kParams[p::count] = {
   {"liftOn", "Lift: how fast a key comes up", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
 };
 
-inline const PresetValue kPreset1[] = {{p::length, 21}, {p::thick, 1.35}, {p::vowel, 1.1}, {p::vibrato, 12}, {p::pressure, 14}, {p::gap, 0}, {p::onset, 0.1}, {p::fullRange, 1}};
+inline const PresetValue kPreset1[] = {{p::length, 21}, {p::thick, 1.35}, {p::vowel, 1.1}, {p::vibrato, 12}, {p::pressure, 11}, {p::gap, 0}, {p::onset, 0.1}, {p::fullRange, 1}};
 inline const PresetValue kPreset2[] = {{p::length, 19.5}, {p::vowel, 0.7}, {p::vibrato, 25}, {p::pressure, 10}};
-inline const PresetValue kPreset3[] = {{p::length, 17}, {p::larynx, 0.45}, {p::pressure, 12}, {p::vibrato, 40}};
-inline const PresetValue kPreset4[] = {{p::thick, 0.6}, {p::length, 17}, {p::gap, 1}, {p::vowel, 2.2}, {p::vibrato, 20}, {p::larynx, 0.6}, {p::pressure, 9}};
+inline const PresetValue kPreset3[] = {{p::length, 17}, {p::larynx, 0.4}, {p::pressure, 11}, {p::vibrato, 40}};
+inline const PresetValue kPreset4[] = {{p::thick, 0.6}, {p::length, 17}, {p::gap, 1}, {p::vowel, 2.2}, {p::vibrato, 20}, {p::larynx, 0.5}, {p::pressure, 9}};
 inline const PresetValue kPreset5[] = {{p::length, 15.5}, {p::thick, 0.8}, {p::vibrato, 35}};
-inline const PresetValue kPreset6[] = {{p::length, 14.5}, {p::thick, 0.6}, {p::vowel, 2.4}, {p::larynx, 0.6}, {p::pressure, 11}, {p::vibrato, 45}, {p::vibRate, 6}};
+inline const PresetValue kPreset6[] = {{p::length, 14.5}, {p::thick, 0.6}, {p::vowel, 2.4}, {p::larynx, 0.5}, {p::pressure, 11}, {p::vibrato, 45}, {p::vibRate, 6}};
 inline const PresetValue kPreset7[] = {{p::length, 13}, {p::thick, 0.7}, {p::vowel, 0.6}, {p::vibrato, 0}, {p::jitter, 3}, {p::gap, 2}, {p::pressure, 9}, {p::onset, 0.07}, {p::venue, 4}, {p::room, 0.45}};
 inline const PresetValue kPreset8[] = {{p::length, 11.5}, {p::thick, 0.7}, {p::vibrato, 0}, {p::jitter, 6}, {p::vowel, 3}};
-inline const PresetValue kPreset9[] = {{p::length, 17}, {p::thick, 0.55}, {p::larynx, 0.5}, {p::pressure, 13}, {p::vibrato, 25}, {p::vibRate, 6}, {p::onset, 0.15}, {p::gap, 0}};
+inline const PresetValue kPreset9[] = {{p::length, 17}, {p::thick, 0.55}, {p::larynx, 0.4}, {p::pressure, 13}, {p::vibrato, 25}, {p::vibRate, 6}, {p::onset, 0.15}, {p::gap, 0}};
 inline const PresetValue kPreset10[] = {{p::length, 15}, {p::vowel, 2.8}, {p::vibrato, 0}, {p::jitter, 0}, {p::losses, 0.5}, {p::thick, 1.2}, {p::onset, 0.01}, {p::release, 0.02}};
 inline const PresetValue kPreset11[] = {{p::vowel, 0.7}, {p::thick, 0.95}, {p::gap, 2.5}, {p::vibrato, 15}, {p::jitter, 14}, {p::onset, 0.22}, {p::release, 0.6}, {p::pressure, 9.5}, {p::length, 16}};
 inline const PresetValue kPreset12[] = {{p::pressure, 6.5}, {p::gap, 4.5}, {p::thick, 1.2}, {p::length, 18.5}, {p::vowel, 1.4}, {p::vibrato, 28}, {p::vibRate, 5}, {p::onset, 0.07}, {p::release, 0.15}};
-inline const PresetValue kPreset13[] = {{p::thick, 1.3}, {p::vowel, 2.6}, {p::pressure, 11}, {p::length, 15.5}, {p::vibrato, 50}, {p::vibRate, 6.5}, {p::gap, 5}, {p::larynx, 2}, {p::onset, 0.02}, {p::jitter, 10}};
-inline const PresetValue kPreset14[] = {{p::thick, 1.4}, {p::vowel, 0.6}, {p::pressure, 13}, {p::length, 19}, {p::onset, 0.005}, {p::release, 0.04}, {p::vibrato, 0}, {p::jitter, 1}, {p::larynx, 0.8}};
+inline const PresetValue kPreset13[] = {{p::thick, 1.3}, {p::vowel, 2.6}, {p::pressure, 11}, {p::length, 15.5}, {p::vibrato, 50}, {p::vibRate, 6.5}, {p::gap, 5}, {p::larynx, 1}, {p::onset, 0.02}, {p::jitter, 10}};
+inline const PresetValue kPreset14[] = {{p::thick, 1.4}, {p::vowel, 0.6}, {p::pressure, 13}, {p::length, 19}, {p::onset, 0.005}, {p::release, 0.04}, {p::vibrato, 0}, {p::jitter, 1}, {p::larynx, 0.45}};
 inline const PresetValue kPreset15[] = {{p::vibrato, 0}, {p::vowel, 1.2}, {p::jitter, 7}, {p::pressure, 6}, {p::onset, 0.12}, {p::release, 0.25}, {p::venue, 4}, {p::room, 0.55}};
 inline const PresetValue kPreset16[] = {{p::gap, 5}, {p::vibrato, 60}, {p::vibRate, 3.6}, {p::vowel, 0.2}, {p::thick, 0.95}, {p::onset, 0.35}, {p::release, 0.9}, {p::jitter, 18}, {p::pressure, 11}, {p::length, 19}};
 inline const PresetValue kPreset17[] = {{p::jitter, 30}, {p::vibrato, 45}, {p::vowel, 2.3}, {p::pressure, 9}, {p::length, 16}, {p::onset, 0.12}, {p::release, 0.3}};
-inline const PresetValue kPreset18[] = {{p::gap, 26}, {p::pressure, 9}, {p::onset, 0.005}, {p::release, 0.015}, {p::vibrato, 0}, {p::vowel, 3.6}, {p::length, 12}};
+inline const PresetValue kPreset18[] = {{p::gap, 30}, {p::pressure, 10}, {p::onset, 0.005}, {p::release, 0.015}, {p::vibrato, 0}, {p::vowel, 3.6}, {p::length, 12}};
 inline const PresetValue kPreset19[] = {{p::vibrato, 0}, {p::jitter, 0}, {p::vowel, 2}, {p::losses, 0.6}};
-inline const PresetValue kPreset20[] = {{p::gap, 17}, {p::vibrato, 15}, {p::pressure, 10}};
-inline const PresetValue kPreset21[] = {{p::gap, 26}, {p::pressure, 5}, {p::vibrato, 0}, {p::vowel, 3}};
-inline const PresetValue kPreset22[] = {{p::gap, -2}, {p::pressure, 11}, {p::thick, 1.3}};
+inline const PresetValue kPreset20[] = {{p::gap, 11}, {p::vibrato, 15}, {p::pressure, 11}};
+inline const PresetValue kPreset21[] = {{p::gap, 28}, {p::pressure, 7}, {p::vibrato, 0}, {p::vowel, 3}};
+inline const PresetValue kPreset22[] = {{p::gap, -2}, {p::pressure, 9}, {p::thick, 1.3}};
 inline const PresetValue kPreset23[] = {{p::thick, 0.45}, {p::gap, 4}, {p::vowel, 1}, {p::vibrato, 20}};
-inline const PresetValue kPreset24[] = {{p::pressure, 18}, {p::thick, 1.2}, {p::vowel, 3}, {p::larynx, 0.8}};
-inline const PresetValue kPreset25[] = {{p::length, 14.5}, {p::vibrato, 0}, {p::thick, 1.2}, {p::gap, -1.5}, {p::pressure, 14}, {p::onset, 0.012}, {p::jitter, 8}};
-inline const PresetValue kPreset26[] = {{p::length, 14.5}, {p::thick, 0.8}, {p::vowel, 3.7}, {p::larynx, 0.4}, {p::pressure, 15}, {p::vibrato, 0}, {p::gap, -1.5}, {p::jitter, 3}, {p::onset, 0.012}};
+inline const PresetValue kPreset24[] = {{p::pressure, 14}, {p::thick, 1.2}, {p::vowel, 3}, {p::larynx, 0.45}};
+inline const PresetValue kPreset25[] = {{p::length, 14.5}, {p::vibrato, 0}, {p::thick, 1.2}, {p::gap, -1.5}, {p::pressure, 11}, {p::onset, 0.012}, {p::jitter, 8}};
+inline const PresetValue kPreset26[] = {{p::length, 14.5}, {p::thick, 0.8}, {p::vowel, 3.7}, {p::larynx, 0.35}, {p::pressure, 15}, {p::vibrato, 0}, {p::gap, -1.5}, {p::jitter, 3}, {p::onset, 0.012}};
 inline const PresetValue kPreset27[] = {{p::losses, 0.2}, {p::larynx, 0.3}, {p::vowel, 1}, {p::vibrato, 0}, {p::jitter, 0}, {p::gap, -1.5}, {p::thick, 1.3}};
 inline const PresetValue kPreset28[] = {{p::length, 15.5}, {p::larynx, 0.4}, {p::vowel, 1.2}, {p::vibrato, 100}, {p::vibRate, 3.9}, {p::pressure, 13}, {p::thick, 0.75}, {p::onset, 0.1}};
-inline const PresetValue kPreset29[] = {{p::vibrato, 100}, {p::vibRate, 4}, {p::jitter, 20}, {p::gap, 3}, {p::larynx, 0.6}, {p::pressure, 12}, {p::length, 15}, {p::thick, 0.9}};
+inline const PresetValue kPreset29[] = {{p::vibrato, 100}, {p::vibRate, 4}, {p::jitter, 20}, {p::gap, 3}, {p::larynx, 0.45}, {p::pressure, 12}, {p::length, 15}, {p::thick, 0.9}};
 inline const PresetValue kPreset30[] = {{p::fullRange, 1}, {p::thick, 1.4}, {p::pressure, 4}, {p::gap, -1}, {p::vibrato, 0}, {p::jitter, 20}, {p::vowel, 2.3}};
-inline const PresetValue kPreset31[] = {{p::length, 17}, {p::larynx, 3}, {p::pressure, 12}, {p::vibrato, 40}};
+inline const PresetValue kPreset31[] = {{p::length, 17}, {p::larynx, 3}, {p::pressure, 11}, {p::vibrato, 40}};
 inline const PresetValue kPreset32[] = {{p::tuning, 0}, {p::vowel, 4}, {p::length, 14.5}, {p::thick, 0.6}, {p::vibrato, 40}, {p::pressure, 10}};
 inline const PresetValue kPreset33[] = {{p::vowel, 4}, {p::length, 14.5}, {p::thick, 0.6}, {p::vibrato, 40}, {p::pressure, 10}};
 inline const PresetValue kPreset34[] = {{p::vibrato, 100}, {p::vibRate, 5}, {p::losses, 0.3}, {p::jitter, 0}, {p::pressure, 7}};
 inline const PresetValue kPreset35[] = {{p::length, 10}};
 inline const PresetValue kPreset36[] = {{p::length, 24}};
-inline const PresetValue kPreset37[] = {{p::gap, 18}, {p::vibrato, 0}, {p::pressure, 7}};
-inline const PresetValue kPreset38[] = {{p::length, 24}, {p::thick, 1.4}, {p::vowel, 1.6}, {p::pressure, 12}, {p::vibrato, 12}, {p::vibRate, 3.5}, {p::onset, 0.1}, {p::release, 0.3}};
+inline const PresetValue kPreset37[] = {{p::gap, 18}, {p::vibrato, 0}, {p::pressure, 9}};
+inline const PresetValue kPreset38[] = {{p::length, 24}, {p::thick, 1.4}, {p::vowel, 1.6}, {p::pressure, 10}, {p::vibrato, 12}, {p::vibRate, 3.5}, {p::onset, 0.1}, {p::release, 0.3}};
 inline const PresetValue kPreset39[] = {{p::length, 10}, {p::thick, 0.7}, {p::vowel, 3.5}, {p::vibrato, 45}, {p::vibRate, 7.5}, {p::pressure, 10}, {p::jitter, 12}};
-inline const PresetValue kPreset40[] = {{p::length, 24}, {p::losses, 0.2}, {p::thick, 1.4}, {p::larynx, 1}, {p::vowel, 2.6}, {p::vibrato, 8}, {p::vibRate, 3.5}, {p::jitter, 2}, {p::pressure, 6}, {p::release, 0.3}};
+inline const PresetValue kPreset40[] = {{p::length, 24}, {p::losses, 0.2}, {p::thick, 1.4}, {p::larynx, 0.5}, {p::vowel, 2.6}, {p::vibrato, 8}, {p::vibRate, 3.5}, {p::jitter, 2}, {p::pressure, 6}, {p::release, 0.3}};
 inline const Preset kPresets[] = {
   {"Baritone singing ah", nullptr, 0},
   {"Basso profondo", kPreset1, 8},

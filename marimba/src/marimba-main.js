@@ -4,7 +4,7 @@ import { createShell, noteName } from '../../shared/shell.js';
 import { tuningRatio, TUNING_KEEP } from '../../shared/tuning.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { handles } from '../../shared/handles.js';
-import { INSTRUMENT, TARGETS } from './marimba-instrument.js';
+import { INSTRUMENT } from './marimba-instrument.js';
 import { wasmModel } from './marimba-wasm.js';
 
 // The views draw what the engine plays: its model, from the same C++, built as WebAssembly.
@@ -69,7 +69,7 @@ const shell = createShell({
 let B = null, T = null;
 const fmtHz = (f) => (f < 1000 ? f.toFixed(1) : f.toFixed(0));
 function update() {
-  const P = shell.P, targets = TARGETS[P.kind];
+  const P = shell.P, targets = model.blank(P.kind, focus).targets; // what the key's cut tunes, in × f₁
   B = model.barModel(P.kind, focus, P.depth, tuningRatio(P, focus)); // cut for the key's tuning, as the engine cuts it
   T = model.tube(B, { gap: P.gap / 1000, detune: P.detune, offset: P.offset });
   const g = B.geom, name = noteName(focus);
