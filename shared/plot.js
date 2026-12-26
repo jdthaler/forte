@@ -81,9 +81,9 @@ const PADS = [{ x: 8, y: 8, far: 8, top: 8 }, { x: 24, y: 26, far: 10, top: 10 }
  * unit?, words?: [at its low end, at its high end], short?: a name for a
  * small picture, ticks?: [v], format?(v), digits? }; lo may be above hi,
  * to turn it round. y2 is a second quantity, on the right. `lines: false` leaves the ticks outside a
- * picture that fills the box (a map).
+ * picture that fills the box (a map); `fill` colours the box, behind the lines.
  */
-export function frame(ctx, w, h, { x, y, y2, lines = true }) {
+export function frame(ctx, w, h, { x, y, y2, lines = true, fill = null }) {
   const lv = viewLevel(), p = PADS[lv];
   const box = { l: y ? p.y : p.far, t: p.top, r: w - (y2 && lv ? p.y : p.far), b: h - (x ? p.x : p.top) };
   box.r = Math.max(box.l + 1, box.r); box.b = Math.max(box.t + 1, box.b);
@@ -100,7 +100,9 @@ export function frame(ctx, w, h, { x, y, y2, lines = true }) {
     const says = [x, y, y2].filter(Boolean).map(axisName).join(' | ');
     if (ctx.canvas.dataset.axes !== says) ctx.canvas.dataset.axes = says;
   }
-  ctx.save(); ctx.lineWidth = 1; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = muted;
+  ctx.save(); ctx.lineWidth = 1; ctx.textBaseline = 'alphabetic';
+  if (fill) { ctx.fillStyle = fill; ctx.fillRect(box.l, box.t, box.r - box.l, box.b - box.t); }
+  ctx.fillStyle = muted;
   const upright = (at, text, align, along) => { ctx.save(); ctx.translate(at, along); ctx.rotate(-Math.PI / 2); ctx.textAlign = align; ctx.fillText(text, 0, 0); ctx.restore(); };
   const line = (x0, y0, x1, y1) => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); };
   const fitsIn = (text, room) => ctx.measureText(text).width <= room;
