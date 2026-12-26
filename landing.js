@@ -300,7 +300,7 @@ fetch('examples/index.json').then((r) => (r.ok ? r.json() : {})).then((j) => { e
 // --- background: the first few modes of a plucked string, drifting ---------
 const cv = $('#modes');
 const ctx = cv.getContext('2d');
-const colors = INSTRUMENTS.map((i) => i.accent);
+const colors = ['#cf8455', '#dc9f5f', '#e3b75f', '#ecca82', '#f3e3bd']; // copper-wound basses to steel
 function frame(t) {
   const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
   if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
@@ -311,7 +311,7 @@ function frame(t) {
   for (let n = 1; n <= 7; n++) {
     const amp = (h * 0.2) / n ** 0.8;
     const y0 = h * (0.12 + 0.11 * n);
-    ctx.strokeStyle = colors[(n * 3) % colors.length];
+    ctx.strokeStyle = colors[Math.min(n, colors.length) - 1];
     ctx.globalAlpha = 0.16 + 0.05 * Math.sin(s * 0.3 + n);
     ctx.lineWidth = 1.4;
     ctx.beginPath();
