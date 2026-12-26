@@ -18,7 +18,8 @@
 // Sympathetic strings (forte/sympathetic.h): while a key is held, its strings whose jacks have risen
 // (their dampers off them) ring along through the bridge with every other string sounding, plucked
 // or not: a group of each such string's lowest partials, driven by the bridge signals of every
-// voice's strings and group but its own.
+// voice's strings and group but its own. The strings' ends behind the bridge, which no damper touches,
+// are further groups, always free: they ring on after every string has been damped.
 #pragma once
 
 #include <array>
@@ -77,6 +78,8 @@ class HarpsichordEngine : public Engine {
   // the sympathetic strings: a group per key and choir (key·3 + choir; the tests read it)
   static constexpr int SYM_MODES = 16;     // partials per string
   static constexpr double SYM_FMAX = 4000; // Hz: none above
+  static constexpr int END_KEYS = 4;       // the string ends behind the bridge: this many keys' to a group (two choirs, two partials)
+  static constexpr int ENDS = (KEY_HI - KEY_LO + END_KEYS) / END_KEYS; // and their groups, after the strings' 3·128
   Sympathetic sym;
   // Quality (forte/engine.h): Medium and Low sound fewer keys at once, make a string with fewer
   // partials (none above fTop() but its first sixteen, none beyond the nTop()-th), stop its fading
@@ -103,7 +106,7 @@ class HarpsichordEngine : public Engine {
     std::array<std::array<double, NSEG>, 3> w{}; // each string's segment weights
     std::array<int, 3> list{};                 // the strings in the order they were made
     int nList = 0;
-    double lift = 0, V = 0.3, vDown = 0, top = 0;
+    double lift = 0, V = 0.3, vDown = 0, vFall = 0, top = 0; // vFall: its jacks’ speed as they fall
     double bent = 1; // its strings × this (a note's own bend)
     bool keyDown = false, pending = false;
     int knockT = -1, knockN = 2;
@@ -155,6 +158,7 @@ class HarpsichordEngine : public Engine {
   void pluckInfo(Voice &v, PluckedString &st, int p);
   void symSet(int key, const KeyStrings &d, uint64_t ver); // a key's groups, from its strings
   void symRun(int n);
+  void endsSet(); // the string ends behind the bridge: the next group to be made, if any
   static void onRelease(void *ctx, PluckedString &st, int p);
 
   std::array<double, p::count> P{};
@@ -191,7 +195,13 @@ class HarpsichordEngine : public Engine {
   Quality symQuality = Quality::high; // and the Quality
   std::array<std::array<double, BLOCK>, 3 * 128> own{};
   std::array<int, 3 * 128> ownAt{};
+  std::array<std::array<double, BLOCK>, ENDS> endOwn{}; // and what each group of string ends feels of its own strings
+  std::array<int, ENDS> endOwnAt{};
   int symStamp = 0;
+  bool symOn = false;  // the groups ran in the last block
+  uint64_t endsVer = 0; // the string ends' groups: made from this version, at this Quality, up to endsAt
+  Quality endsQuality = Quality::high;
+  int endsAt = ENDS;
   bool symHush = false; // Panic: the groups wait for the voices to fade
   bool boardHush = false; // Panic: the board rings until the voices have faded, then fades out
   std::array<double, BLOCK> tS{};

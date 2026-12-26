@@ -41,7 +41,7 @@ Eight presets, each a different idea, in the order to try them. The Presets menu
 |---|---|
 | Two 8′ stops coupled: the usual sound | the instrument as it is usually heard: two sets of strings plucked together |
 | Full: 8′ 8′ 4′ coupled | a third set joins, an octave up: the full harpsichord |
-| Lute row: plucked 12 mm from the nut | one set plucked 12 mm from its end: thin and nasal |
+| Lute row: plucked 24 mm from the nut | one set plucked 24 mm from its end: thin and nasal |
 | Buff stop: leather on the back 8′ | leather against the strings: short and dull, like a lute stopped by hand |
 | Baroque pitch, ¼-comma meantone | play a C major chord: in this older tuning its major third stands still instead of beating |
 | Muselar with the arpichordium: buzzing bass | play low on the keyboard: metal hooks buzz against the bass strings |
@@ -168,11 +168,14 @@ plectrum is softer and steeper still. When the string would pass the tip, it
 slips off: the plectrum's force is gone within a sample, and the string,
 lifted by u, rings from that shape.
 
-At c¹ on the back 8′ (default voicing, jack at 40 cm/s) the plectrum touches
-the string, carries it up 2.6 mm with a force of 1.9 N, bent 0.94 mm, 23° at
-the string, and lets go 8.9 ms after touching, giving the string 2.6 mJ.
-Friction holds the string for the first 5 ms; it then slides the 0.6 mm out
-to the tip over the last 3.7 ms.
+At c¹ on the back 8′ (default voicing, jack at 30 cm/s) the plectrum touches
+the string, carries it up 1.8 mm with a force of 0.9 N (90 g), bent 1.1 mm,
+26° at the string, and lets go 9.6 ms after touching, giving the string
+0.8 mJ. Friction holds the string for the first 4 ms; it then slides the
+0.6 mm out to the tip. High-speed film of a harpsichord being played shows
+the same at g¹: the string let go 0.7 to 0.9 mm up, 7.9 ms after the jack
+touches it in fast playing (Chadefaux et al. 2013); a string on a test bench,
+1.5 mm (Paté et al. 2017). The model's g¹ goes 1.6 mm up.
 
 If the plectrum moves slowly and without friction, the string is let go from
 its static shape: the shape of a point force at the plucking point x, whose
@@ -198,17 +201,16 @@ The release force grows as √EI. So a stiffer plectrum lets go later, at a
 larger force and lift, and the time from touch to release is (u + w)/V for a
 jack speed V. The tests check all three.
 
-**Tension modulation.** At release the string is lifted 2–4 mm at its
-plucking point, near the nut, and that stretches it: its tension rises by
+**Tension modulation.** At release the string is lifted 1–3 mm at its
+plucking point, and that stretches it: its tension rises by
 ΔT = (EA/2L)·∫u_x² dx (Kirchhoff 1883; Carrier 1945), and every partial
 goes sharp by about ΔT/2T, then settles as the note decays. In modal form
 ∫u_x² = Σ (kₙ²/μ) qₙ², and kₙ²/μ is also how much ωₙ² rises per newton, so
 ΔT moves every partial each sample through its recursion coefficient (to
 first order, held below T/10 so the step stays stable). A short string
 plucked a few centimetres from its nut stretches the most: on the back 8′,
-c¹ starts about 5 ¢ sharp and c³ about 25 ¢, each within a fraction of a
-cent after a second, and FF about 9 ¢, which its long decay carries for
-seconds. The start agrees with the stretch the slow-motion pluck leaves in
+c¹ starts about 2 ¢ sharp and c³ about 8 ¢, each within half a cent after a
+second. The start agrees with the stretch the slow-motion pluck leaves in
 the string to within the test's 50 % (tested). Since the plectrum lets go
 where it lets go, the glide hardly depends on touch. Once ΔT has fallen
 below 10⁻⁵ T (a hundredth of a cent) the string runs linear again until it
@@ -216,9 +218,9 @@ is plucked; while it glides it costs about 30 % more. *Tension modulation*
 under *Strings and soundboard* switches it off.
 
 **The sideways swing.** While the plectrum carries the string up, friction
-drags it out along the plectrum: by release it has moved about 0.44 mm
+drags it out along the plectrum: by release it has moved about 0.4 mm
 sideways at the plucking point, against its lateral stiffness K_z, while it
-was lifted 2–3 mm. So when it lets go it swings sideways as well, from that
+was lifted 1–3 mm (Chadefaux et al. 2013 measured 0.27 mm sideways to 0.71 up). So when it lets go it swings sideways as well, from that
 triangle at rest. Its lowest sixteen partials are a second, uncoupled set of
 modes, started at qₙ = φₙ(x) Δz/C_s (C_s = Σφₙ²/ωₙ², the static compliance
 at x). The bridge gives far less sideways than up and down, only by rocking,
@@ -227,7 +229,7 @@ partials drain into the board at σ_S + κσ_B. By the same lever they push on
 the board √κ times as hard as a vertical swing would. Where the board's
 share of a partial's loss is large (c², whose fundamental loses about as
 much to the board as to the air and wire), the sideways swing outlasts the
-vertical one: some 20 dB down at first, it takes over after three or four
+vertical one: some 20 dB down at first, it takes over after about three
 seconds and decays at about three fifths of the rate, a knee in the decay with
 a slow beat where the two cross (they sit 0.3 ¢ apart). That is the
 harpsichord's two-stage decay. The damper felt and the buff damp it as point
@@ -239,27 +241,30 @@ fundamental decays at σ_S + κσ_B within 15 %).
 
 ### 5. Voicing
 
-The **Voicing** knob sets the plectrum's tip stiffness 1/c(ℓ) (2500 N/m by
-default: for Delrin's E ≈ 3 GPa, a strip about 1.5 mm wide and 0.48 mm
-thick) for a string
-whose lateral stiffness at the plucking point is K_ref = 1000 N/m, about
-c². The slack bass strings (K_z = 225 N/m for FF's 4′) cannot take a treble
-plectrum. Friction holds a string until the plectrum's slope under it reaches
+The **Voicing** knob sets the plectrum's tip stiffness 1/c(ℓ) (1000 N/m by
+default) for a string whose lateral stiffness at the plucking point is
+K_ref = 1000 N/m, about f³'s on the 8′. A Delrin plectrum measured on a
+harpsichord (3.5 mm long, E = 1.5 GPa, I = 0.011 mm⁴: Chadefaux et al. 2013)
+has 3EI/ℓ³ ≈ 1150 N/m. The slack bass strings (K_z about 230 N/m at FF)
+cannot take a treble plectrum. Friction holds a string until the plectrum's slope under it reaches
 the friction angle, which fixes the plectrum's deflection there,
 w ≈ ⅔ s tan φ, whatever its stiffness. The string is then up by (k/K_z)·w,
 and a slack string would ride up to the jack rail (7.5 mm) without being
 plucked. So the voicer leaves weaker plectra on slacker strings:
 
-  k_tip = k_set · (K_z/K_ref)^0.6
+  k_tip = k_set · (K_z/K_ref)^0.3
 
-With k ∝ K_z every string would be lifted alike, but the stiff treble
-strings would get far more energy (E ≈ ½K_z u²); with k ∝ √K_z the energies
-would be even but the slack strings lifted too far. The exponent 0.6 lifts
-the strings 1.8–4.0 mm at the defaults and gives them 1.8–3.2 mJ (the lute
-row, plucking by the nut where the strings are stiff, lifts them
-1.0–1.9 mm and gives them 3.5–4.7 mJ). Voiced too stiff, with too much overlap, a plectrum on a slack
-bass string still carries it to the rail without letting go: no pluck, as on
-a badly voiced instrument.
+With k ∝ K_z every string would be lifted alike, but the treble keys would be
+several times heavier than the bass ones, and the stiff treble strings would
+get far more energy (E ≈ ½K_z u²); with the same plectrum everywhere the slack
+strings would be lifted too far. A voicer aims at an even touch: the exponent
+0.3 plucks the 8′ strings with 0.7 N at FF, 0.9 N at c¹ and 1.2 N at f³, 70 to
+125 g a jack. (J. Sankey weighed 130 and 160 g on his harpsichord for its two
+8′s together.) It lifts them 1.1–3.0 mm and gives them 0.7–1.2 mJ; the lute
+row, plucking by the nut where the strings are stiff, lifts them 0.6–1.3 mm.
+Voiced much too stiff, with too much overlap, a plectrum on a slack bass
+string carries it to the rail without letting go: no pluck, as on a badly
+voiced instrument.
 
 ### 6. The comb: where the string is plucked
 
@@ -270,22 +275,35 @@ then puts on the bridge, partial by partial, is
   Fₙ ∝ bₙ qₙ ∝ sin(nπβ)/n,   β = x/L
 
 (the stiffness cancels: bₙ ∝ T kₙ + EI kₙ³ and ωₙ² ∝ T kₙ² + EI kₙ⁴), a comb
-whose notches fall at multiples of f₁/β. The jack rows run straight across
-the gap while the nut curves away towards the bass, so the plucking point is
-further from the nut in the bass, but not in proportion to the length (here
-x ∝ √L). The plucked fraction β falls from about a quarter at the top to a
-twentieth at FF, which is much of why a harpsichord's treble is round and its
-bass buzzy:
+whose notches fall at multiples of f₁/β. The jack rows run straight and
+parallel across the gap while the nut curves away towards the bass, so the
+plucking point is further from the nut in the bass, though not in proportion
+to the length, and the two 8′ rows stay the same distance apart:
+
+  x = x_c² + D (√(L/L_c²) − 1),   D = 80 mm for the 8′ rows, 32 mm for the 4′
+
+(a row nearer the nut than D, as the lute's, follows it: x = x_c² √(L/L_c²)).
+The plucked fraction β goes from about a tenth of the string at FF to half
+at the top, which is much of why a harpsichord's treble is round and its bass
+buzzy:
 
 | key | front 8′ | back 8′ | 4′ | lute |
 |---|---|---|---|---|
-| FF | 86 mm (β = 0.052) | 134 mm (0.081) | 100 mm (0.115) | 26 mm (0.016) |
-| c | 73 mm (0.062) | 113 mm (0.096) | 83 mm (0.138) | 22 mm (0.019) |
-| c¹ | 56 mm (0.081) | 86 mm (0.126) | 63 mm (0.182) | 17 mm (0.024) |
-| c² | 40 mm (0.113) | 62 mm (0.175) | 45 mm (0.254) | 12 mm (0.034) |
-| f³ | 25 mm (0.183) | 38 mm (0.284) | 28 mm (0.413) | 7 mm (0.055) |
+| FF | 172 mm (β = 0.105) | 197 mm (0.120) | 102 mm (0.117) | 52 mm (0.031) |
+| c | 146 mm (0.124) | 171 mm (0.145) | 90 mm (0.150) | 44 mm (0.037) |
+| c¹ | 111 mm (0.162) | 136 mm (0.199) | 76 mm (0.219) | 33 mm (0.049) |
+| c² | 80 mm (0.225) | 105 mm (0.296) | 63 mm (0.355) | 24 mm (0.068) |
+| f³ | 49 mm (0.367) | 67 mm (0.500) | 51 mm (0.757) | 15 mm (0.110) |
 
-The knobs set each row's distance at c²; the **comb** view draws the
+These are measured harpsichords' places. At c² a 1637 Ruckers plucks 79 mm
+from the nut (of 347 mm); Jacob Kirkman's of 1755 and 1775 75 and 81 mm with
+the front row, and the 1775 one 96 mm with the back, 63 with the 4′ and 24
+with the lute; Goermans's of 1764, rebuilt by Taskin, 105 mm; Taskin's own of
+1769 115 mm. The law above follows the six 8′ tables within 15 % from FF to
+f³. Välimäki et al. (2004) give 12 % of the string in the bass to about 50 %
+in the treble for the harpsichord they recorded.
+
+The knobs set each row's distance at c² (8′ rows go no further than the middle of the string); the **comb** view draws the
 current comb for the last key over the live spectrum.
 
 ### 7. The buff stop and the lute row
@@ -297,9 +315,9 @@ pads barely touch the fundamental and soak up the upper partials. The tone
 is short, dull and pizzicato-like (Grove lists "lute stop" as an erroneous
 English name for it). It comes on and off over 20 ms.
 
-The **lute row** is a row of jacks that plucks the back 8′ strings 12 mm
-from the nut (at c²), played from the upper manual: β = 0.02–0.06, so the
-comb's first notch is beyond the 16th partial. With the fundamental weak
+The **lute row** is a row of jacks that plucks the back 8′ strings 24 mm
+from the nut (at c²), played from the upper manual: β = 0.03–0.11, so the
+comb's first notch is at the 32nd partial at FF, the 15th at c² and the 9th at f³. With the fundamental weak
 relative to everything above it, the sound is thin and nasal. It was an
 English and German addition, not on a Ruckers. With the lute and the back 8′
 row both rising, the lute plucks those strings.
@@ -316,37 +334,54 @@ pluck.
 Then the damper, a felt flag on the jack 4 mm beside the plectrum, lands on
 the string. It is a one-sided contact (it can push the string down but not
 pull it up) with a stiffness of 300 N/m and a dashpot of 3√(Tμ) (the
-**Damper felt** knob scales it). Far more than that would pin the string
-instead of absorbing it. From c¹ up, notes fall 40 dB within a third of a
+**Damper felt** knob scales it). From c¹ up, notes fall 40 dB within a third of a
 second of the key coming up; the bass, damped close to its end, rings on for
 longer.
 
-How fast the key comes up sets how fast the jacks fall: from 3.5 cm/s (a key
-let up slowly) to 35 cm/s (a jack dropping freely from the rail, √(2gh)).
-That sets how hard the felt lands and how hard the jack (6 g) knocks back
-onto its key. MIDI keyboards that send **release velocity** set it per note
-(the note-off carries it to the engine). The computer keyboard and the
-on-screen keys have none, and use a release of 0.6 (14 cm/s).
+The jacks fall under their own weight, no faster than the finger lets the key
+up: from 5 cm/s (a key let up slowly) to 50 cm/s, more than a jack reaches in
+its 9.5 mm. A key simply let go falls freely, and its dampers land 44 ms later,
+√(2h/g). The speed they land at sets how hard the felt lands and how hard the
+jack (6 g) knocks back onto its key. MIDI keyboards that send **release
+velocity** set it per note (the note-off carries it to the engine). The
+computer keyboard and the on-screen keys have none, and let the key go
+(46 ms).
+
+**What rings on.** The string doesn't end at the bridge: 6 to 20 cm of the
+same wire run on from it to the hitch pin, and no damper touches them. They
+take their motion from the bridge and give it back at their own pitches,
+k c/2L′ (c = √(T/μ)), from about 350 Hz up. Välimäki et al. (2004) found the
+bridge of a harpsichord ringing with a T₆₀ of about 4.5 s between 350 and
+1000 Hz for this reason. Here each 8′ string has such an end, 20 cm at FF to
+6 cm at f³, as its two lowest partials below 4 kHz, with the string's own
+losses and drain into the board. Half a second after a key is let go they are
+all that is left, some 45 to 70 dB below the note. They are part of the
+*Sympathetic resonance* (section 10): off, they are off.
 
 ### 9. Touch: what velocity changes
 
 On a harpsichord velocity hardly changes the level: the plectrum lets go
-where it lets go. Measured differences are a few decibels, a slightly
-brighter tone and a louder key knock (Penttinen 2006; see also MacRitchie
-and Nuti 2015 and Paté et al. 2017). Here the key's velocity sets the jack
-speed, 8 cm/s (pp) to 80 cm/s (ff).
+where it lets go. Measured differences are a decibel or two and a louder key
+knock (Penttinen 2006: about 2 dB as heard, pp to ff; Paté et al. 2017: under
+1 dB, and no change in brightness, for jacks at 5 to 30 cm/s). Here the key's
+velocity sets the jack speed, 6 cm/s (pp) to 60 cm/s (ff): 12 cm/s at 0.3 and
+30 cm/s at 0.7. Filmed jacks rise at 10 ± 5 cm/s at a normal tempo and
+25 ± 3 cm/s at a fast one (Chadefaux et al. 2013).
 
 - **The pluck:** a fast jack drives the string before it has settled into
-  its static shape, so it is let go slightly higher and moving: on one choir,
-  pp to ff is about 1–2 dB, and a little brighter. Nothing else in the model
-  depends on velocity.
+  its static shape, so it is let go moving: on one choir velocity 0.3 to 0.9
+  adds 0.7 dB on average over the keyboard, and leaves the brightness as it
+  was.
 - **Timing:** a fast key plucks sooner (the jack covers its 1 mm gap and the
   lift faster).
 - **The stagger:** the rows are set 0.5 mm apart in height (**Stagger**), so
   they speak in turn: back 8′, front 8′, 4′. With a slow key the two 8′s
-  are a few milliseconds apart, so their low partials start out of phase
-  and the first moments of the note are softer; with a fast key they
-  coincide.
+  are a few milliseconds apart, with a fast one about a millisecond, so their
+  partials start in step or against each other depending on the key and its
+  speed: with both 8′s the same change of velocity moves a single note's level
+  by up to 10 dB either way, and by 1 dB on average. MacRitchie and Nuti (2015) measured as much on a
+  1788 Taskin: with its registers coupled, F2's fundamental was 9 dB weaker
+  struck than pressed.
 - **The knock:** the key (25 g) lands on its cloth at the end of its travel,
   and the knock grows with speed.
 
@@ -434,7 +469,8 @@ panned by key: thin, without the board's resonances.
   The buff on adds 7 points (its pads are contacts the whole time). A
   virginal's ten keys (one string each) take about 11 %, and with the
   arpichordium's hooks on the bass (contacts too) 18 %; the
-  lute-harpsichord's 8′ 8′ 4′ costs as the harpsichord's.
+  lute-harpsichord's 8′ 8′ 4′ costs as the harpsichord's. The string ends behind
+  the bridge (section 8) add about 2 points while anything sounds.
 - **Voices.** One voice per key holds that key's strings: pressing a key
   again plucks the same strings. A plectrum still above its string goes
   down past it first. At most 16 keys sound at once; beyond that the
@@ -477,15 +513,14 @@ in from its ends. It radiates the bass more weakly than the bigger board
 Where the jacks stand along the strings is the difference between the two
 kinds the Ruckers built (O'Brien 1990): with the keyboard right of centre,
 the **muselar** plucks its strings "close to the middle"; with it left of
-centre, the **spinett** plucks them near one end, though further from the
-bridge than a harpsichord. Here the muselar plucks at β = 0.33 of the
+centre, the **spinett** plucks them near one end. Here the muselar plucks at β = 0.33 of the
 string in the bass rising to 0.46 at f³, and the spinett at 0.12 to 0.25:
 estimates drawn to those descriptions, not one instrument's measurements.
 *Jack line moved* slides the whole row along the strings. Plucked near the
 middle, a string's comb (section 6) notches near 2f₁, so the muselar's
 upper partials are weak and its fundamental strong: a round, flute-like
-tone (partials 2–6 push on the bridge some 10 dB below the spinett's and
-15–20 dB below the harpsichord's back 8′). The Dutch organist Quirinus van
+tone (against the fundamental, partials 2–6 push on the bridge about 7 dB less than the
+spinett's, and 4–8 dB less than the harpsichord's back 8′ from c to c²). The Dutch organist Quirinus van
 Blankenburg (1739) wrote that muselars "grunt in the bass like young
 pigs": strings plucked near the middle swing widest where the returning
 plectrum meets them, so fast repeated bass notes are hard to play.
@@ -493,7 +528,7 @@ plectrum meets them, so fast repeated bass notes are hard to play.
 The **arpichordium** (or harpichordium) was a muselar's stop: a batten
 that set lead hooks lightly against the ends of the bass strings, to buzz.
 Here each hook is a one-sided stiff contact 10 mm from the near bridge,
-0.02 mm under the string at rest, on the keys up to e (E3):
+0.012 mm under the string at rest, on the keys up to e (E3):
 
   F = −k(u + g) − R u̇ while u < −g (k = 3 × 10⁴ N/m, R = 0.2√(Tμ)), else 0
 
@@ -543,11 +578,11 @@ share of bending energy (Woodhouse and Lynch-Aird 2019):
 That share grows as n², so the upper partials roll off while the low ones
 ring nearly as long as on wire: c¹'s 20th partial dies more than 2.5 times
 as fast on gut, its fundamental within a factor of two. Heard, the tone is darker
-and its brightness goes sooner (between 0.1 and 0.5 s the 8th–30th
-partials fall 4–19 dB more against the fundamental than on wire, at c, c¹
-and c²). Gut's
+and, but for the bass, its brightness goes sooner (between 0.1 and 0.5 s the
+8th–30th partials fall 4 dB more against the fundamental than on wire at c¹,
+and 12 dB more at c²). Gut's
 small Young's modulus also stretches less under a pluck, so the tension
-glide of section 2 is two fifths of the wire's (+10 ¢ at c³ against +26 ¢),
+glide of section 4 is two fifths of the wire's (+3 ¢ at c³ against +8 ¢),
 and its low tension asks less of the plectra (they are voiced to the
 string, section 5). The scale, the tension ratio and the bass's length are
 estimates: the note gives no numbers. The lute-harpsichord shares the
@@ -569,7 +604,7 @@ harpsichord's board, as the note says it was built like one.
    12, 30, 60, 120 and 178 mm from the nut. The comb's notches move down
    the spectrum, until plucked at the middle the even partials are gone.
 5. **05-light-heavy-and-quill-voicing**: the arpeggio with light Delrin
-   plectra (1000 N/m, 0.35 mm overlap), heavy ones (4000 N/m, 0.9 mm) and
+   plectra (400 N/m, 0.35 mm overlap), heavy ones (1600 N/m, 0.9 mm) and
    quill: softer and louder, and a slightly different release.
 6. **06-touch-pp-ff-then-slow-and-quick-release**: G3 at pp, mf and ff,
    almost the same (the pp a little later). Then G2 let up slowly and
@@ -588,7 +623,7 @@ harpsichord's board, as the note says it was built like one.
     bars on the harpsichord's wire, then on the lute-harpsichord's gut.
 
 On the page, the **pluck** view replays the last key's pluck slowed down
-some hundred times. The jack rises; the plectrum, drawn to scale with its
+some two hundred times. The jack rises; the plectrum, drawn to scale with its
 real deflection, catches the string (a circle of its true diameter), bends,
 and the string slides out along it until it slips off. A trace below follows
 the force and the string's height. The **scale** view draws every key's 8′
@@ -604,16 +639,17 @@ harpsichord/src/harpsichord-params.js      parameters and presets (and the model
 harpsichord/src/harpsichord-main.js        page wiring and views
 harpsichord/src/harpsichord-wasm.js        the engine and model as WebAssembly (harpsichord/wasm/harpsichord.wasm), for the page and the tests
 native/instruments/harpsichord/            the physics in C++: model (scale, tuning, losses, registers, voicing, soundboard), plectrum (a cantilever; the quasi-static release), string (modal, with implicit point contacts), engine, generated tables, reference
-test/harpsichord-tests.mjs                 node test/harpsichord-tests.mjs (30 tests, ~60 s)
+test/harpsichord-tests.mjs                 node test/harpsichord-tests.mjs (37 tests, ~60 s)
 tools/render-harpsichord.mjs               node tools/render-harpsichord.mjs → examples/harpsichord/
 ```
 
 ## Simplifications
 
 * **Dimensions are plausible, not measured.** The c² scaling is Ruckers'.
-  The foreshortening, the gauges, the brass–iron break, the plucking
-  points, the plectrum's size and the board's size are reasonable choices,
-  not one instrument's drawings. The ravalement compass is one of several
+  The plucking points follow measured instruments (section 6), the lute row's
+  and the 4′'s only one (Kirkman 1775). The foreshortening, the gauges, the
+  brass–iron break, the plectrum's width and taper and the board's size are
+  reasonable choices, not one instrument's drawings. The ravalement compass is one of several
   used.
 * **The sideways swing is simpler than the vertical.** The string's
   vertical motion (towards the board) is integrated in full. Its sideways
@@ -627,8 +663,8 @@ tools/render-harpsichord.mjs               node tools/render-harpsichord.mjs →
 * **The plectrum is massless and its slopes small.** It is a quasi-static
   Euler–Bernoulli cantilever with first-order foreshortening, under a
   vertical load, with Coulomb friction (one coefficient for sticking and
-  sliding). At release the slope is 22–26°, where the small-slope formulas
-  overstate the deflection by about 10 % against the elastica (Bisshopp
+  sliding). At release the slope is 24–32°, where the small-slope formulas
+  overstate the deflection by 10 % or a little more against the elastica (Bisshopp
   and Drucker 1945); Perng et al. (2010, 2011) model the large deflection
   and the tip's shape. The friction coefficients and tapers are estimates.
 * **No longitudinal modes.** Tension modulation gives the pitch glide, but
@@ -658,7 +694,12 @@ tools/render-harpsichord.mjs               node tools/render-harpsichord.mjs →
 * **The microphones** hear the board's acceleration averaged over a patch,
   not a radiated far field. The knocks reach the board through an estimated
   coupling at the bridge.
-* **The jack** moves at the key's speed, a constant; the real action
+* **The string ends behind the bridge** are the 8′ choirs' alone, of one smooth
+  run of lengths, and ring no louder than the model's bridge drives them: the
+  bridge Välimäki et al. (2004) tapped seems to ring on more strongly.
+* **The two 8′s of a key** drain into the board as if each were alone; on an
+  instrument two strings in step drain faster, and out of step more slowly.
+* **The jack** rises at the key's speed, a constant; the real action
   accelerates. The damper felt, the tongue's spring and the buff's leather
   are linear.
 
@@ -668,9 +709,9 @@ The Quality setting (for phones and older computers) keeps High as described
 here. Medium fades the quietest released key once 12 sound (16 at High) and the quietest of all
 once 16 do (24), makes each string with fewer partials, none above 7 kHz (but always the first
 sixteen) and none past the 64th, stops a fading top partial sooner, and gives each held key's
-sympathetic strings only their three lowest partials and each string's sideways swing its eight
-lowest. Low does so at 8 and 10 keys, stops at 5 kHz and the 40th partial, and turns the
-sympathetic strings and the sideways swing off. A note keeps its pitch and its level
+sympathetic strings only their three lowest partials, each string end behind the bridge one and
+each string's sideways swing its eight lowest. Low does so at 8 and 10 keys, stops at 5 kHz and the 40th partial, and turns the
+sympathetic strings, the string ends and the sideways swing off. A note keeps its pitch and its level
 within about a decibel (where the plectrum lets go depends a little on every partial the string
 has); the lowest bass loses a little of its buzz at Low.
 
@@ -834,6 +875,14 @@ has); the lowest bass loses a little of its buzz at Low.
   including a 1680 Giovanni Giusti harpsichord.
 
 **Further sources used in this model.**
+- String lengths and plucking points: University of Edinburgh, Musical
+  Instruments Collection, [Ioannes Ruckers 1637](https://collections.ed.ac.uk/mimed/record/18062),
+  [Jacob Kirkman 1755](https://collections.ed.ac.uk/stcecilias/record/96082),
+  [Jean Goermans 1764, rebuilt by Pascal Taskin 1783–4](https://collections.ed.ac.uk/stcecilias/record/96081) and
+  [Pascal Taskin 1769](https://collections.ed.ac.uk/stcecilias/record/96075);
+  [Kirkman 1775](https://www.hpschd.nu/cln/kirckman-1775.html) (Carey Beebe Harpsichords).
+- J. Sankey (2000). [The Keyboard of a Harpsichord](https://www.johnsankey.ca/action.html):
+  plucking forces and the weight of jacks.
 - K. E. Bisshopp & D. C. Drucker (1945). "Large deflection of cantilever
   beams." *Quart. Appl. Math.* 3(3), 272–275 (DOI unconfirmed): the
   elastica of an end-loaded cantilever, against which the small-slope beam
