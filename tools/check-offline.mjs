@@ -35,7 +35,7 @@ async function playwright() {
 const { chromium } = await playwright();
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-  '.wasm': 'application/wasm', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.md': 'text/markdown',
+  '.wasm': 'application/wasm', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.md': 'text/markdown',
   '.m4a': 'audio/mp4', '.webmanifest': 'application/manifest+json' };
 
 // The checkout, with what `over` says in place of its files; `down` takes it off the network
