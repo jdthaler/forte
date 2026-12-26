@@ -37,7 +37,7 @@ const threshold = () => cat(...[0.8, 2.5, 10].map((press) => play(P({ press }), 
 // The stroke is the loudness: one held note stroked at 5, 10 and 20 cm/s.
 const strokes = () => play(P(), 13, [...note(0.05, 62, 12), ...changes({}, [[0.05, { stroke: 0.05 }], [4.2, { stroke: 0.1 }], [8.4, { stroke: 0.2 }]])]);
 
-// Pressing far too hard: the default, then 120 times the threshold, the tone rough and crackling.
+// Pressing far too hard: the default, then 120 times the threshold, the note sinking three semitones.
 const hard = () => cat(play(P(), 4.2, note(0.05, 55, 3.4)), play(preset('Pressing too hard'), 4.6, note(0.05, 55, 3.8)));
 
 // Wet fingers, then dry ones: dry skin hardly lets go, and the rod barely sings.

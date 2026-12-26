@@ -63,7 +63,7 @@ inline const ParamInfo kParams[p::count] = {
   {"stroke", "Stroke speed", "Finger", ParamKind::continuous, 0.02, 0.4, 0.1, 0, true, true, nullptr, 0, kFormat_stroke, 1},
   {"strokes", "Strokes", "Finger", ParamKind::choice, 0, 2, 0, 1, false, true, kChoices_strokes, 3, nullptr, 0, kKeys_strokes},
   {"wet", "Finger wetness", "Finger", ParamKind::continuous, 0, 1, 0.85, 0.01, false, false, nullptr, 0, kFormat_wet, 3},
-  {"height", "Rod’s place on the stem", "Rods and stems", ParamKind::continuous, 0.1, 0.5, 0.5, 0.01, false, false, nullptr, 0, kFormat_height, 1},
+  {"height", "Rod’s place on the stem", "Rods and stems", ParamKind::continuous, 0.1, 0.5, 0.47, 0.01, false, false, nullptr, 0, kFormat_height, 1},
   {"loss", "Stem losses", "Rods and stems", ParamKind::continuous, 0.0002, 0.01, 0.0009, 0, true, false, nullptr, 0, kFormat_loss, 1},
   {"fullRange", "Full range (A0–C8)", "Rods and stems", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
   {"radiator", "Radiators", "Radiators", ParamKind::choice, 0, 3, 0, 1, false, false, kChoices_radiator, 4, nullptr, 0, kKeys_radiator},
@@ -121,11 +121,11 @@ inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::radiator, 3}, {p::s
 inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::radiator, 3}, {p::sway, 1}, {p::stroke, 0.25}, {p::press, 12}};
 inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::wet, 0.2}};
 inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::press, 120}};
-inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::press, 50}, {p::strokes, 2}};
-inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::press, 300}, {p::stroke, 0.03}};
-inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::press, 300}, {p::stroke, 0.06}, {p::loss, 0.004}};
-inline const PresetValue kPreset31[] = {{p::glideOn, 0}, {p::height, 0.3}};
-inline const PresetValue kPreset32[] = {{p::glideOn, 0}, {p::height, 0.12}, {p::press, 80}, {p::stroke, 0.06}};
+inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::press, 54}, {p::strokes, 2}};
+inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::press, 240}, {p::stroke, 0.06}, {p::loss, 0.004}};
+inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::press, 290}, {p::stroke, 0.04}, {p::loss, 0.01}, {p::wet, 1}};
+inline const PresetValue kPreset31[] = {{p::glideOn, 0}, {p::height, 0.2}};
+inline const PresetValue kPreset32[] = {{p::glideOn, 0}, {p::height, 0.1}, {p::press, 160}, {p::stroke, 0.04}};
 inline const Preset kPresets[] = {
   {"The Baschets’ cristal", kPreset0, 1},
   {"Glass choir in a cathedral: no finger lifts", kPreset1, 9},
@@ -138,7 +138,7 @@ inline const Preset kPresets[] = {
   {"Whole keyboard, down to A0", kPreset8, 4},
   {"A light touch: the note takes its time", kPreset9, 2},
   {"Slow strokes: soft and pure", kPreset10, 2},
-  {"Fast strokes: loud and bright", kPreset11, 2},
+  {"Fast strokes: loud", kPreset11, 2},
   {"Two centimetres a second: a whisper", kPreset12, 6},
   {"Strokes toward you: each one a new start", kPreset13, 4},
   {"Damp finger: half a second to catch", kPreset14, 4},
@@ -154,10 +154,10 @@ inline const Preset kPresets[] = {
   {"A bright thread: no radiators, all the wires", kPreset24, 6},
   {"The bar and its wires: no cones, no flame", kPreset25, 5},
   {"Dry fingers: no grip", kPreset26, 2},
-  {"Pressing too hard: the tone crackles", kPreset27, 2},
+  {"Pressing too hard: the note sinks three semitones", kPreset27, 2},
   {"At half the limit: rich, and a semitone flat", kPreset28, 3},
-  {"Far past the limit: a growl a fourth flat", kPreset29, 3},
-  {"Pressed to the limit: every note drops a fifth", kPreset30, 4},
+  {"Far past the limit: a growl a fourth flat", kPreset29, 4},
+  {"Twice the limit: every note from C4 up drops a fifth", kPreset30, 5},
   {"Rods low on their stems: slower to speak", kPreset31, 2},
   {"Split voices: rods clamped low, pressed hard", kPreset32, 4},
 };

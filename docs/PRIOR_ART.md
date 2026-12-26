@@ -284,7 +284,7 @@ requests.
   *Acta Acustica* **7**, 49 (2023), [doi:10.1051/aacus/2023041](https://doi.org/10.1051/aacus/2023041),
   and the whiskers theirs too, "Sound enrichment of the cristal Baschet by the whiskers",
   *Acta Acustica* **9**, 49 (2025), [doi:10.1051/aacus/2025024](https://doi.org/10.1051/aacus/2025024);
-  the rough limit and the collector follow F. Gautier et al., "Acoustics of the Cristal Baschet"
+  the upper limit and the collector follow F. Gautier et al., "Acoustics of the Cristal Baschet"
   (ISMA 2010), and the instrument F. Baschet's [US 3,167,994](https://patents.google.com/patent/US3167994A/en).
   Couineaux et al. simulate one resonator; we did not find an earlier playable synthesis of the
   whole instrument from its physics. Its sources are in `cristal/README.md`.
