@@ -343,7 +343,8 @@ const CLEAR = (b) => {
 // on a busy machine comes well after the click or the scroll before this step, and moves what is under it.
 async function settled(tab) {
   let last = null, now = await tab.evaluate(PLACES);
-  for (let n = 0; n < 30 && now !== last; n++) { await tab.waitForTimeout(150); last = now; now = await tab.evaluate(PLACES); }
+  const drawn = () => tab.evaluate(() => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); })); // (however late that frame comes)
+  for (let n = 0; n < 30 && now !== last; n++) { await tab.waitForTimeout(150); await drawn(); last = now; now = await tab.evaluate(PLACES); }
   return now;
 }
 async function infoWindows(tab) {
