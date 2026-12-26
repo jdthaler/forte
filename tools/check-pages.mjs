@@ -10,8 +10,9 @@
 // height, that every view shows in Perform, with the presets and More controls in the keyboard
 // bar instead of the controls' bar, and the screen kept awake there once audio runs, and not in
 // Discover), that a preset picked from the menu plays, that what every instrument has alike (Output,
-// Velocity, Tuning, Expression, Morph) ends the Controls, that the MIDI devices drawer is there only where the browser has Web MIDI,
-// opens from its rail (or a phone's header) with the devices, the MPE switch and the MIDI settings
+// Velocity, Tuning) ends the Controls, that the MIDI devices drawer is there only where the
+// browser has Web MIDI, and out of sight until Enable MIDI; that it then opens from its rail (or a
+// phone's header) with the devices, the MPE switch, Expression, MPE and faders and the MIDI settings
 // in sight and folds away again, and that the header has no MIDI status beside it, and
 // that the keys fold away and come back, at every size, the guided tour (Tour in the header, each step showing its views, and every control
 // as it was once it ends; on the desktop and the phone), Songs (♪ in the header; a song plays its
@@ -24,7 +25,7 @@
 //
 // Usage: node tools/check-pages.mjs [--base <git ref>] [--base-json <files>] [--json <file>]
 //                                    [--shard k/n] [filter]
-//   filter       only the pages whose path contains it (gongs, index, credits, combine, template)
+//   filter       only the pages whose path contains it (gongs, index, credits, template)
 //   --base main  also open the same pages from <ref> (a git worktree, served on a second port)
 //                and list every count that differs: what a change meant to leave alone shouldn't
 //   --base-json a.json,b.json
@@ -63,7 +64,7 @@ async function playwright() {
 }
 const { chromium, devices } = await playwright();
 
-const PAGES = ['', 'credits/', 'combine/', 'docs/template/', ...INSTRUMENTS.filter((i) => i.ready).map((i) => `${i.id}/`)]
+const PAGES = ['', 'credits/', 'docs/template/', ...INSTRUMENTS.filter((i) => i.ready).map((i) => `${i.id}/`)]
   .filter((p) => (p || 'index').includes(filter))
   .filter((_, i) => i % shardN === shardK - 1);
 
@@ -117,7 +118,8 @@ const COUNT = () => {
     viewsOn: n('.forte-view-toggles button[aria-pressed="true"]'),
     mode: [...document.querySelectorAll('.forte-views-bar .forte-mode button')].filter((e) => e.checkVisibility()).length,
     presetsMenu: [...document.querySelectorAll('.forte-controls-bar #preset')].filter((e) => e.checkVisibility()).length,
-    sharedGroups: [...document.querySelectorAll('#groups > .group > summary')].map((e) => e.textContent.trim()).slice(-6).filter((t) => ['Output', 'Velocity', 'Tuning', 'Expression', 'MPE and faders', 'Morph'].includes(t)).length,
+    sharedGroups: [...document.querySelectorAll('#groups > .group > summary')].map((e) => e.textContent.trim()).slice(-3).filter((t) => ['Output', 'Velocity', 'Tuning'].includes(t)).length,
+    controllerGroups: [...document.querySelectorAll('#groups > .group > summary')].filter((e) => ['Expression', 'MPE and faders'].includes(e.textContent.trim())).length,
     midiDrawer: n('#forte-midi'),
     listen: n('button[data-src]'),
     quality: [...document.querySelectorAll('header #quality')].filter((e) => e.checkVisibility()).length,
@@ -289,10 +291,14 @@ const MIDI_DRAWER = () => ({
   devices: document.querySelector('#forte-midi .forte-midi-devices')?.checkVisibility() ? 1 : 0,
   mpe: document.querySelector('#forte-midi .forte-mpe-switch [role="switch"]')?.checkVisibility() ? 1 : 0,
   settings: document.querySelector('#forte-midi #octave')?.checkVisibility() ? 1 : 0,
+  controller: document.querySelectorAll('#forte-midi > .forte-drawer-body > :is([data-drawer="expression"], [data-drawer="moves"])').length,
   status: document.querySelector('body > header #midi')?.checkVisibility() ? 1 : 0,
 });
 async function midiDrawer(tab) {
   const out = [];
+  if (await tab.locator('#forte-midi').isVisible() || await tab.locator('.forte-midi-open').isVisible()) out.push('the MIDI devices drawer shows before MIDI is on');
+  await tab.locator('#midi-btn').click(CLICK).catch(() => {});
+  await tab.waitForTimeout(350);
   const rail = tab.locator('#forte-midi .forte-drawer-fold');
   const opener = (await rail.isVisible().catch(() => false)) ? rail : tab.locator('.forte-midi-open'); // a phone: from the header
   const was = await tab.evaluate(MIDI_DRAWER);
@@ -300,6 +306,7 @@ async function midiDrawer(tab) {
   if (!was.open) { await opener.click(CLICK).catch(() => {}); await tab.waitForTimeout(350); }
   const s = await tab.evaluate(MIDI_DRAWER);
   if (!s.open || s.w < 200 || !s.devices || !s.mpe || !s.settings) out.push(`the MIDI devices drawer doesn't open with the devices, the MPE switch and the settings in sight (${s.w}px wide, the devices ${s.devices ? 'shown' : 'hidden'}, MPE ${s.mpe ? 'shown' : 'hidden'}, the settings ${s.settings ? 'shown' : 'hidden'})`);
+  if (s.controller < 2) out.push('no Expression, or no MPE and faders, in the MIDI devices drawer');
   if (await tab.evaluate(WIDE) > 0) out.push('scrolls sideways with the MIDI devices drawer open');
   await tab.locator('#forte-midi .forte-drawer-fold').click(CLICK).catch(() => {});
   await tab.waitForTimeout(350);
@@ -609,27 +616,27 @@ async function viewPage(browser, url, page, size, at) {
   }
 }
 
-// The checks: what every instrument page must have, whatever else a change does to it, and the
-// Combinations page the same but a tour.
-function failures(r, instrument, combine = false) {
+// The checks: what every instrument page must have, whatever else a change does to it.
+function failures(r, instrument) {
   const f = [...r.errors.map((e) => `error: ${e}`), ...r.wide.map((w) => `scrolls sideways: ${w}`), ...r.broken];
   const c = r.counts;
   if (c && r.page === 'index' && c.listen !== LISTEN) f.push(`${c.listen} Listen buttons, not ${LISTEN} (one for each instrument with a demo, and for each in Start here)`);
-  if (!c || !(instrument || combine)) return f;
+  if (!c || !instrument) return f;
   if (!c.keys) f.push('no keys');
   if (!c.info) f.push('no ⓘ buttons');
   if (!c.defaultSettings) f.push('no "Default settings" among the presets');
   if (!c.performControls) f.push('no perform controls above the keys');
   if (!c.views) f.push('no toggles for the views');
-  if (instrument && !(c.mainControls && c.allControls)) f.push(`the page opens on ${c.mainControls} main controls, ${c.allControls ? 'with' : 'without'} All controls (the descriptor's main)`);
+  if (!(c.mainControls && c.allControls)) f.push(`the page opens on ${c.mainControls} main controls, ${c.allControls ? 'with' : 'without'} All controls (the descriptor's main)`);
   if (!c.mode) f.push('no Discover | Perform in the views\' bar');
   if (!c.presetsMenu) f.push('no Presets menu on the controls\' bar');
-  if (instrument && c.sharedGroups < 5) f.push(`${c.sharedGroups} of the groups every instrument has at the end of the Controls (Output, Velocity, Tuning, Expression, Morph)`);
+  if (c.sharedGroups < 3) f.push(`${c.sharedGroups} of the groups every instrument has at the end of the Controls (Output, Velocity, Tuning)`);
+  if (c.controllerGroups) f.push(`${c.controllerGroups} of Expression and MPE and faders among the Controls, not in the MIDI devices drawer`);
   const midi = !SIZES.find((s) => s.name === r.size)?.ios; // (iOS sizes: no Web MIDI)
   if (midi && !c.midiDrawer) f.push('no MIDI devices drawer, with Web MIDI');
   if (!midi && c.midiDrawer) f.push('a MIDI devices drawer, without Web MIDI');
   if (!c.quality) f.push('no Quality choice in the header');
-  if (!c.tour && !combine) f.push('no Tour in the header (a guided tour: shared/tour.js)');
+  if (!c.tour) f.push('no Tour in the header (a guided tour: shared/tour.js)');
   if (!c.songs) f.push('no ♪ Songs in the header (shared/songs.js)');
   return f;
 }
@@ -669,7 +676,7 @@ const results = await run(ROOT);
 let failed = 0;
 for (const r of results) {
   const instrument = INSTRUMENTS.some((i) => `${i.id}/` === r.page) || r.page === 'docs/template/';
-  const f = failures(r, instrument, r.page === 'combine/');
+  const f = failures(r, instrument);
   if (f.length) { failed++; console.log(`FAIL  ${r.page} ${r.size}`); for (const l of f.slice(0, 8)) console.log(`      ${l}`); }
 }
 console.log(`${results.length - failed}/${results.length} page views passed (${PAGES.length} pages × ${SIZES.length} sizes${shardN > 1 ? `, shard ${shardK}/${shardN}` : ''}) in ${((performance.now() - t0) / 1000).toFixed(0)} s`);

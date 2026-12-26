@@ -16,8 +16,7 @@
 
 export const FORTE_VERSION = '0.63.0';
 
-// Where each instrument's page keeps its settings in the browser (the Combinations page reads an
-// instrument's settings from there, as it was left on its own page).
+// Where each instrument's page keeps its settings in the browser.
 export const paramsStore = (id) => `forte/${id}/params/v1`;
 
 // What only Forte has comes first (Jesse, 2026-12-26), on the front page and in every page's menu.

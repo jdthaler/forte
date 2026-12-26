@@ -49,7 +49,7 @@
 //     after the instrument's): choosePreset; a Seaboard's, from its preset arrows, steps from
 //     the preset playing instead (riseProgram), so it keeps in step with the pedals and the menu;
 //   - it gets a section of the page's MIDI devices drawer (shared/fc300.js), which can drive it over
-//     SysEx, and its EXP 2 moves the page's Morph, once the page knows which device it is: it comes
+//     SysEx, once the page knows which device it is: it comes
 //     through a MIDI interface (a UM-ONE), whose name says nothing of it. One is known by its
 //     switches (CC80–83) once one is pressed, by its answer over SysEx where the browser already
 //     allows that, by the interface it came by before, or because the player says so, in the
@@ -125,8 +125,8 @@ const shiftText = ({ octave: o, transpose: t } = shift) => {
   return parts.join(' and ');
 };
 
-// A note the instrument doesn't play: what the page says when one is struck (shared/shell.js, the
-// Combinations page, and the plugins' window, native/plugin/editor.html). lo…hi: the keys that
+// A note the instrument doesn't play: what the page says when one is struck (shared/shell.js, and
+// the plugins' window, native/plugin/editor.html). lo…hi: the keys that
 // play; name: the instrument's, where there is more than one; open: the label of the checkbox that
 // would play it (a historical compass's Full range); octave and transpose: how far Octave and
 // Transpose moved it, a MIDI key's (shiftOf())
@@ -233,13 +233,6 @@ export function pedalVolume(p, v) {
   return Math.min(p.max, Math.max(p.min, x));
 }
 
-// The page's Morph slider (shared/morph.js gives it: morphControl(fn), fn(v) for v 0..127), which an
-// FC-300's EXP 2 moves, as it comes (its CC1) and driven alike; a keyboard's mod wheel stays the mod wheel
-let morphTo = null;
-export function morphControl(fn) { morphTo = fn; }
-/** An FC-300's EXP 2 at v (0..127) on the page's Morph: false when the page has none. */
-export function footMorph(v) { if (!morphTo) return false; morphTo(v); return true; }
-
 // A Roland FC-300's section of the drawer (shared/fc300.js), loaded the first time one is seen:
 // an input that sends its switches (CC80–83), one with the name the last one came by, one that
 // answers as an FC-300 over SysEx (seekFoot), or one the player says it is on
@@ -345,7 +338,6 @@ export function startMIDI({ onMIDI, status = () => {}, button = null, controller
           // an FC-300's switches, as it comes (unless the player said none is on this one)
           if ((d[0] & 0xf0) === 0xb0 && d[1] >= 80 && d[1] <= 83 && !feet.has(inp.id) && !(inp.name && footPrefs().not === inp.name)) footed(inp);
           if (feet.has(inp.id)) foot((f) => f.midi(inp.id, d));
-          if (feet.has(inp.id) && (d[0] & 0xf0) === 0xb0 && d[1] === 1 && footMorph(d[2])) return; // its EXP 2: Morph
           input(inp.id).take(d);
         };
         // A Seaboard sends MPE (notes on channels 2–16, each bending ±48 semitones, ROLI
@@ -465,12 +457,14 @@ export function pageMIDI(handler) { if (handler) page = handler; return page; }
 // The MIDI devices plugged in, at the top of the page's MIDI devices drawer (shared/layout.js), which
 // is the page's MIDI status: each one's name, what it is here (a Seaboard sends MPE; any other says
 // whether a Roland FC-300 is on it, in a menu the player can set: whatIs), and a lamp that lights as it sends (but for the clock and active sensing, which some send
-// all the time); with none, why: MIDI off (with a button to turn it on), not allowed, or nothing
+// all the time); with none, why: not allowed (with a button to ask again), or nothing
 // plugged in. At its head the MPE switch (mpeSwitch); under the list, in the accent, how far the
 // MIDI keys are moved while they are (Octave and Transpose). midiLamp() is one lamp for them all,
 // for the drawer's rail, its title the status. startMIDI keeps them up to date, and says how many
-// devices there are with a forte-midi-devices event on document.
+// devices there are with a forte-midi-devices event on document; the drawer shows from the first on
+// (midiState: 'off' until MIDI is asked for, then 'on' or 'denied').
 const plugged = { box: null, state: 'off', devices: [], lamps: new Map(), any: new Set(), choose: null };
+export const midiState = () => plugged.state;
 function setDevices(state, devices, choose = null) {
   plugged.state = state; plugged.devices = devices; plugged.choose = choose;
   drawDevices();
@@ -520,7 +514,7 @@ export function midiDevices() {
   return box;
 }
 // What a device is, in its row: a MIDI interface's name says nothing of what is plugged into it,
-// so the player can say a Roland FC-300 is (it then has its panel, and its EXP 2 moves Morph), or
+// so the player can say a Roland FC-300 is (it then has its panel), or
 // that none is; the row shows what the page found by itself (startMIDI)
 const WHAT = [['', 'MIDI device'], ['fc300', 'Roland FC-300']];
 function whatIs(d) {
@@ -528,7 +522,7 @@ function whatIs(d) {
   for (const [v, text] of WHAT) sel.add(new Option(text, v));
   sel.value = d.is ?? '';
   sel.setAttribute('aria-label', `What ${d.name || 'this MIDI device'} is`);
-  sel.title = 'What is plugged in here. A Roland FC-300 comes through a MIDI interface, which can’t say so: it shows by itself once one of its CTL pedals is pressed. If it doesn’t, choose Roland FC-300 on the interface it is plugged into: it gets its panel below, and its EXP 2 pedal moves Morph';
+  sel.title = 'What is plugged in here. A Roland FC-300 comes through a MIDI interface, which can’t say so: it shows by itself once one of its CTL pedals is pressed. If it doesn’t, choose Roland FC-300 on the interface it is plugged into: it gets its panel below';
   sel.addEventListener('change', () => { const { choose } = plugged; unfocus(sel); choose?.(d.id, sel.value); });
   return sel;
 }
@@ -550,8 +544,7 @@ function drawDevices() {
     return li;
   }));
   list.hidden = !devices.length;
-  note.textContent = state === 'off' ? 'MIDI is off. Turn it on to play this page from a keyboard, a Seaboard or a foot controller.'
-    : state === 'denied' ? 'The browser didn’t let this page use MIDI. Allow MIDI for this site in the browser’s settings, then turn it on again.'
+  note.textContent = state === 'denied' ? 'The browser didn’t let this page use MIDI. Allow MIDI for this site in the browser’s settings, then turn it on again.'
     : devices.length ? '' : 'Nothing plugged in. A MIDI device shows here as soon as it is plugged in, and plays at once.';
   note.hidden = !note.textContent;
   on.hidden = state === 'on';

@@ -42,7 +42,7 @@ import { focusedByPointer, unfocus } from './focus.js';
 import { explains } from './info.js';
 import { installDropdowns } from './dropdown.js';
 import { inPlugin } from './in-plugin.js';
-import { midiSettings, midiDevices, midiLamp, touchControl } from './midi.js';
+import { midiSettings, midiDevices, midiLamp, midiState, touchControl } from './midi.js';
 import { latencyOf, LATE_MS } from './latency.js';
 
 const body = document.body;
@@ -674,9 +674,8 @@ const shortLabel = (t) => t.replace(/\s*\([^()]*\)\s*$/, '').replace(/\s+=\s.*$/
 
 // What every instrument has alike goes last in the Controls panel, in one order whatever the
 // instrument: Output (the room and the venue), Velocity (the computer keys', and where the browser
-// has Web MIDI the MIDI keys' curve: shared/midi.js touchControl), Tuning, Expression, then MPE and
-// faders (shared/moves.js) and Morph (shared/morph.js).
-const SHARED = ['output', 'velocity', 'tuning', 'expression', 'mpe and faders', 'morph'];
+// has Web MIDI the MIDI keys' curve: shared/midi.js touchControl), then Tuning.
+const SHARED = ['output', 'velocity', 'tuning'];
 let velocityBox = null; // the Velocity group's place for the computer keys' velocity (placeControls)
 function placeShared() {
   const home = sidebar.querySelector('#groups');
@@ -693,6 +692,19 @@ function placeShared() {
   const last = [...home.children].filter((g) => rank(g) >= 0).sort((a, b) => rank(a) - rank(b));
   // (moved only when they are out of place: the panel is watched for changes)
   if (last.some((g, i) => home.children[home.children.length - last.length + i] !== g)) home.append(...last);
+}
+// What only a controller plays goes in the MIDI devices drawer: the Expression switches and, under
+// them, what MPE and the faders move (shared/moves.js). Where there is no Web MIDI there is nothing
+// to switch but what a finger does on a key (lower is louder, a slide along it presses), so they are
+// left out, and each instrument plays as it is set.
+const CONTROLLER = { expression: 'expression', 'mpe and faders': 'moves' };
+function placeController() {
+  if (inPlugin) return;
+  for (const det of sidebar.querySelectorAll('#groups > details.group')) {
+    const key = CONTROLLER[det.querySelector('summary')?.textContent.trim().toLowerCase()];
+    if (!key) continue;
+    if (midiDrawer) midiDrawer.section(key, det); else det.remove();
+  }
 }
 
 // Once the page has built its parameters: each gets its ⓘ, and the ones marked
@@ -750,6 +762,7 @@ function placeControls() {
       if (info) explains(info, { title: label, text: hint, near: p });
     }
   }
+  placeController();
 }
 
 // The presets menu offers "Default settings", which presses the page's Reset.
@@ -801,11 +814,13 @@ if (presets) {
   }, true);
 }
 // ---------------------------------------------------------------------------
-// the MIDI devices drawer, at the right of every instrument page where the browser has Web MIDI. It
+// the MIDI devices drawer, at the right of every instrument page once MIDI is on (Enable MIDI in the
+// header, and from then on every page by itself), where the browser has Web MIDI. It
 // is the page's MIDI status (the header has none): the devices plugged in, each with a lamp that
 // lights as it plays, under the MPE switch (shared/midi.js midiDevices, mpeSwitch), a Seaboard RISE's
 // panel while one is plugged in (shared/rise.js), a Roland FC-300's once one is seen
-// (shared/fc300.js), and the MIDI settings, One-way slide, Octave and Transpose (midiSettings);
+// (shared/fc300.js), the Expression switches and what MPE and the faders move (placeController), and
+// the MIDI settings, One-way slide, Octave and Transpose (midiSettings);
 // folded, its rail has a lamp for them all. Each section folds, as the browser remembers. On a
 // desktop the drawer is a column beside the views and the controls, or folded a rail; in a narrower
 // window (a tablet upright) the rail stays and the drawer opens over the views; on a phone it is a
@@ -816,7 +831,7 @@ if (presets) {
 const narrowQuery = matchMedia(inPlugin ? 'not all' : '(max-width: 1099px)'); // as shared/layout.css
 const drawerMode = () => (phoneQuery.matches ? 'sheet' : narrowQuery.matches ? 'over' : 'docked');
 // its sections: their place in it, and whether each starts open (a key not here goes last, open)
-const SECTIONS = { devices: [10, true], rise: [30, true], fc300: [35, true], midi: [70, true] };
+const SECTIONS = { devices: [10, true], rise: [30, true], fc300: [35, true], expression: [50, false], moves: [60, false], midi: [70, true] };
 const SIDE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>';
 // a MIDI socket: five pins in a ring, its key at the bottom
 const SOCKET = '<svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.2"/><path d="M7.6 16.1v-1.8h2.8v1.8"/><circle class="pin" cx="4.6" cy="9.4" r="0.9"/><circle class="pin" cx="13.4" cy="9.4" r="0.9"/><circle class="pin" cx="5.9" cy="5.6" r="0.9"/><circle class="pin" cx="12.1" cy="5.6" r="0.9"/><circle class="pin" cx="9" cy="4.4" r="0.9"/></svg>';
@@ -905,14 +920,16 @@ if (mainEl && sidebar && !inPlugin && navigator.requestMIDIAccess) {
     id: 'forte-midi', name: 'MIDI devices', fold: 'Fold the MIDI devices away',
     store: 'forte/midi-drawer/v1', sections: SECTIONS, opens: () => devicesIn, flag: 'midi-open', lamp: midiLamp(),
   });
-  body.classList.add('has-midi-drawer');
   midiDrawer.section('devices', midiDevices());
   const det = details('MIDI settings');
   det.append(midiSettings());
   midiDrawer.section('midi', det);
   document.addEventListener('forte-midi-devices', (e) => {
-    const any = e.detail > 0;
-    if (any !== devicesIn) { devicesIn = any; showDrawer(); }
+    const any = e.detail > 0, first = !body.classList.contains('has-midi-drawer');
+    body.classList.add('has-midi-drawer');
+    if (midiState() === 'denied') midiDrawer.set(true); // it says why
+    else if (any !== devicesIn || first) { devicesIn = any; showDrawer(); }
+    if (first) window.dispatchEvent(new Event('resize'));
   });
   // on a phone, the header's right end opens it
   const status = header?.querySelector('.status');

@@ -39,7 +39,6 @@
       </div>
       <nav class="top-links" aria-label="About the project">
         <button type="button" class="button" data-sheet="about">About Forte</button>
-        <a class="button" href="combine/">Combinations</a>
       </nav>
     </div>
   </header>
@@ -90,6 +89,14 @@
         <p>The letter rows of your keyboard are the keys: <kbd>Z</kbd>–<kbd>/</kbd> the white keys from C, with the black keys on the row above, and <kbd>Q</kbd>–<kbd>]</kbd> the same an octave up; arrow keys shift the octave and adjust each instrument’s main control, and <kbd>Space</kbd> is the pedal. On a phone or tablet, play the on-screen keys with as many fingers as you like. A MIDI keyboard works in Chrome, Edge and Firefox, on a computer or an Android tablet; Safari, and every browser on an iPhone or iPad, has no Web MIDI, so there the pages offer no MIDI button. Headphones help: some instruments are in stereo for physical reasons. Use wired ones: Bluetooth headphones and speakers delay every note by 100–200 ms, enough to make any instrument feel sluggish.</p>
         <h2>Open and tested</h2>
         <p>The pages are plain JavaScript with no build step, the physics C++ built to WebAssembly, all of it MIT-licensed and checked by physics tests: against textbook cantilevers, published black-hole frequencies, Arnold tongues and more. Each instrument’s <em>How it works</em> notes give the equations, the numbers, what is simplified, and the work it builds on. It all rests on decades of musical acoustics and physical-modelling synthesis by others: see the <a href="credits/" data-sheet="credits">prior art and credits</a>.</p>
+        <h2 id="future">Future directions</h2>
+        <p>Forte grew more features than a new player could take in, so some are set aside to keep it about its instruments, one at a time. Nothing is lost: the code is kept, and any of them can come back if people miss it.</p>
+        <ul>
+          <li><strong>Combinations:</strong> up to four instruments played together, layered on the same keys or side by side across the keyboard.</li>
+          <li><strong>Plugins and an app:</strong> every instrument in a music program (as an AU, VST3 or CLAP plugin), and all of them in an app of their own.</li>
+          <li><strong>Morph:</strong> a slider that takes the sound gradually from one preset to another.</li>
+        </ul>
+        <p>Would you like one of these back, or something new? <a href="https://github.com/jdthaler/forte/issues">Say so on GitHub</a>.</p>
         <p class="forte-notes-src">Vibe coded by Jesse Thaler · Forte <span id="about-version"></span> · <a href="https://github.com/jdthaler/forte">source on GitHub</a> · <a href="https://github.com/jdthaler/forte/blob/live/CHANGELOG.md">changelog</a></p>
       </article>
     </div>

@@ -190,7 +190,7 @@ instruments from what `forte_add_plugin()` recorded, so a new port joins it with
 instrument's `<slug>-instrument.cpp` is compiled again with `forte_instrument` renamed
 `forte_instrument_<slug>`, and a generated table lists them.
 
-It plays one instrument, or up to four, as the site's Combinations page does (`combine/`):
+It plays one instrument, or up to four:
 **+** beside the Instrument menu adds one, on every key, and a card under the header for each
 gives the keys it plays (MIDI's numbers, as pressed: the same keys layer instruments, keys apart
 split the keyboard; *Press a key…* takes the next one struck), its octave (±2), its level (−30 to
