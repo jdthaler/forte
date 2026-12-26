@@ -27,7 +27,7 @@ export async function wasmModel() {
   const read = (at, n) => Array.from(new Float64Array(x.memory.buffer, at, n));
   const C = (i) => x.cuore_constant(i);
   return {
-    constants: { R0: C(0), RL: C(1), GAMMA_E: C(2), G_EP: C(3), A_EP: C(4), C_PTFE: C(5), THETA_D: C(6), RHO: C(7), MOLAR: C(8), ADC_FULL: C(9), Q_BB: C(10), MEV: C(11) },
+    constants: { R0: C(0), RL: C(1), GAMMA_E: C(2), G_EP: C(3), A_EP: C(4), C_PTFE: C(5), THETA_D: C(6), RHO: C(7), MOLAR: C(8), ADC_FULL: C(9), Q_BB: C(10), MEV: C(11), B_FIELD: C(12) },
     // the crystal at rest: { V, Te, Tc, Tt, R, joule (W), Cc (J/K), mass (g) }
     rest(P) {
       const p = put(P), at = out(); x.cuore_rest(p, at);
@@ -45,7 +45,7 @@ export async function wasmModel() {
     },
     capacity: (side, T) => x.cuore_capacity(side, T),
     mass: (side) => x.cuore_mass(side),
-    resistance: (t0, T) => x.cuore_resistance(t0, T),
+    resistance: (t0, V, T) => x.cuore_resistance(t0, V, T),
   };
 }
 
