@@ -7,7 +7,7 @@ import { INSTRUMENT } from '../huygens/src/huygens-instrument.js';
 import { wasmModel } from '../huygens/src/huygens-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq, nearestRatio } from '../huygens/src/tuning.js';
-import { DEFAULTS } from '../huygens/src/sync-params.js';
+import { DEFAULTS, PRESETS } from '../huygens/src/sync-params.js';
 import { kickFor, tongue, captureBound } from '../huygens/src/sync-theory.js';
 import { stairPoint, QMAX } from '../huygens/src/staircase.js';
 import { FiringLog, pairLock } from '../huygens/src/lock-analysis.js';
@@ -117,6 +117,41 @@ await test('the map is deterministic and finds the fifth and fourth from 0.28 %,
   assert.ok(QMAX >= 17);
 });
 
+await test('the circuit the README names has the kick\'s sign: capacitors, resistors and lamps integrated by Kirchhoff\'s laws lock C–E and C–E–G onto 4:5:6 when an amplifier puts the common resistor\'s pulse under the capacitors; with the common resistor alone a flash lowers the voltage across the others, and they stay equal-tempered', () => {
+  const [S, vs, ve] = CIRCUIT, C = 10e-9, V0 = 55, ON = 1000; // a lit lamp: 55 V and 1 kΩ, so 35 mA as it strikes
+  // g: the volts across every other lamp for each ampere of flash, (A − 1)·r with the amplifier, −r without
+  const play = (keys, g, A = 11, sec = 1.5, dt = 1e-6) => {
+    const n = keys.length, lift = g > 0 ? (A / (A - 1)) * g : 0, V = keys.map((_, i) => ve + 2 + 9 * i), lit = V.map(() => false), first = V.map(() => 0), last = V.map(() => 0), count = V.map(() => 0);
+    const G = 1 / Math.log((S - ve) / (S - vs)), tauR = keys.map((k) => (1 / keyFreq(k) - 2e-5) * G / C);
+    for (let s = 0; s < sec / dt; s++) {
+      let I = 0;
+      for (let again = true; again;) { // the flashes' whole current, with the lamps that strike in this step
+        let m = 0, sum = 0;
+        for (let i = 0; i < n; i++) if (lit[i]) { m++; sum += V[i] - V0; }
+        I = sum / (ON - m * g);
+        again = false;
+        for (let i = 0; i < n; i++) if (!lit[i] && V[i] + g * I >= vs) {
+          lit[i] = again = true;
+          if (s * dt > 0.5 * sec) { if (!count[i]++) first[i] = s; last[i] = s; }
+        }
+      }
+      for (let i = 0; i < n; i++) {
+        V[i] += (dt / C) * ((S - V[i] - lift * I) / tauR[i] - (lit[i] ? (V[i] + g * I - V0) / ON : 0));
+        if (lit[i] && V[i] + g * I <= ve) lit[i] = false;
+      }
+    }
+    const f = count.map((m, i) => (m - 1) / ((last[i] - first[i]) * dt));
+    return f.map((x) => c(x / f[0]));
+  };
+  const K = DEFAULTS.kick * (vs - ve), g = (K * ON) / (vs - V0 + K); // the pulse's peak: the default kick
+  for (const keys of [[60, 64], [60, 64, 67]]) {
+    const amplified = play(keys, g), alone = play(keys, -g);
+    // (counted over 0.75 s of flashes that a lock spaces unevenly: good to 0.6 ¢)
+    assert.ok(Math.abs(amplified[1] - c(5 / 4)) < 0.8 && (!amplified[2] || Math.abs(amplified[2] - c(3 / 2)) < 0.8), `amplified: ${amplified.map((x) => x.toFixed(1))} ¢`);
+    assert.ok(Math.abs(alone[1] - 400) < 2, `the resistor alone: ${alone.map((x) => x.toFixed(1))} ¢`);
+  }
+});
+
 console.log('oscillators');
 await test('analytic firing times: an uncoupled oscillator plays its design pitch exactly', () => {
   for (const k of [36, 60, 96]) {
@@ -151,10 +186,79 @@ await test('weak coupling captures fifths before thirds (tongue width falls with
   assert.ok(Math.abs(c(a[1] / a[0] / 1.5)) < 0.3);
   assert.ok(Math.abs(c(b[1] / b[0] / 1.25)) > 5);
 });
-await test('mistuned keys are captured anyway', () => {
-  const P = { ...DEFAULTS, mistune: 25 };
-  const { f } = run([60, 64, 67], { kick: 0.08 }, 3, P);
-  assert.ok(Math.abs(c(f[1] / f[0] / 1.25)) < 0.4 && Math.abs(c(f[2] / f[0] / 1.5)) < 0.4, `${c(f[1] / f[0] / 1.25)}, ${c(f[2] / f[0] / 1.5)}`);
+const preset = (start) => ({ ...DEFAULTS, ...PRESETS.find((p) => p.name.startsWith(start)).p });
+// the chord held on engine e, as cents above its first note over the last `win` seconds
+const heldCents = (e, win) => { const f = e.report(win).map((o) => o.f).filter((x) => x > 0); return f.map((x) => c(x / f[0])); };
+const advance = (e, sec) => { const L = new Float32Array(128), R = new Float32Array(128); for (let s = 0; s < sec * FS; s += 128) e.process(L, R, 128); };
+const TRIADS = [[0, 4, 7], [0, 3, 7]], JUST3 = [[0, c(5 / 4), c(3 / 2)], [0, c(6 / 5), c(3 / 2)]];
+await test('mistuned keys: at the "rescued" preset every one of the 48 major and minor triads on C3 to B4 goes just, from three sets of starting phases, and so do the tour\'s chords as it plays them; uncoupled none does; at the default coupling most do with 10 ¢, and with 25 ¢ at 6 % (the preset as it was) 15 or more don\'t', () => {
+  const just = (P, start = 0) => {
+    let n = 0;
+    for (let root = 48; root < 72; root++) TRIADS.forEach((iv, m) => {
+      const e = new HuygensEngine(FS);
+      e.setParams(P);
+      for (let i = 0; i < start; i++) { e.noteOn(30 + i, 1); e.process(new Float32Array(128), new Float32Array(128), 128); e.noteOff(30 + i); } // other phases
+      for (const x of iv) e.noteOn(root + x, 0.75);
+      advance(e, 2.5);
+      const h = heldCents(e, 0.8);
+      if (h.length === 3 && h.every((x, i) => Math.abs(x - JUST3[m][i]) < 0.5)) n++;
+    });
+    return n;
+  };
+  const rescued = preset('Badly tuned, rescued');
+  assert.equal(rescued.mistune, preset('Badly tuned, uncoupled').mistune, 'the same bad tuning before and after');
+  assert.ok(rescued.kick < kickFor(1 - 2 ** (-2 / 12), ...CIRCUIT), 'an equal-tempered whole tone stays two notes');
+  for (const start of [0, 1, 2]) assert.equal(just(rescued, start), 48);
+  assert.equal(just(preset('Badly tuned, uncoupled')), 0);
+  const some = just({ ...DEFAULTS, mistune: 10 }), before = just({ ...DEFAULTS, mistune: 25, kick: 0.06 });
+  assert.ok(some > 36 && some < 48, `10 ¢ at the default: ${some} of 48`);
+  assert.ok(before <= 33, `25 ¢ at 6 %: ${before} of 48`);
+  const e = new HuygensEngine(FS);
+  e.setParams(rescued);
+  for (const keys of [[60, 64, 67], [65, 69, 72], [67, 71, 74]]) { // C, F, G, three seconds each
+    for (const k of keys) e.noteOn(k, 0.75);
+    advance(e, 2.9);
+    heldCents(e, 1).forEach((x, i) => assert.ok(Math.abs(x - JUST3[0][i]) < 0.5, `${keys}: ${x.toFixed(1)} ¢`));
+    for (const k of keys) e.noteOff(k);
+    advance(e, 0.1);
+  }
+  console.log(`        just, of 48: 10 ¢ at the default ${some}; 25 ¢ at 6 % ${before}`);
+});
+await test('a chord let go fades still locked and leaves the next one alone: A–D–F after C–E–G is just from half a second in at any release, and the fading C–E–G stays 4:5:6', () => {
+  for (const release of [0.03, 0.3, 1]) {
+    const e = new HuygensEngine(FS);
+    e.setParams({ ...DEFAULTS, release });
+    const old = [60, 64, 67].map((k) => e.noteOn(k, 0.75));
+    advance(e, 1.5);
+    for (const k of [60, 64, 67]) e.noteOff(k);
+    advance(e, 0.05);
+    for (const k of [57, 62, 65]) e.noteOn(k, 0.75);
+    advance(e, 0.5);
+    for (let i = 0; i < 6; i++) {
+      advance(e, 0.4);
+      heldCents(e, 0.35).forEach((x, j) => assert.ok(Math.abs(x - [0, c(4 / 3), c(8 / 5)][j]) < 0.5, `release ${release} s, ${(0.5 + 0.4 * (i + 1)).toFixed(1)} s in: ${x.toFixed(1)} ¢`));
+      if (i > 0 || release < 0.3) continue;
+      const f = old.map((o) => { const a = o.fires[(o.nf - 1) & 255], b = o.fires[(o.nf - 61) & 255]; return (60 * FS) / (a - b); }); // the last sixty flashes of each
+      f.forEach((x, j) => assert.ok(Math.abs(c(x / f[0]) - JUST3[0][j]) < 1, `release ${release} s, the old chord: ${c(x / f[0]).toFixed(1)} ¢`));
+    }
+  }
+});
+await test('drifting resistors: at the "held together" preset a five-note C major chord is just more than nine tenths of the time (twelve runs of drift, 9 s each), uncoupled never, and at 5 % with 12 ¢ (the preset as it was) under two thirds', () => {
+  const J = [1, 3 / 2, 2, 5 / 2, 3].map(c), share = (P) => {
+    let good = 0, n = 0;
+    for (let run = 0; run < 12; run++) {
+      const e = new HuygensEngine(FS);
+      e.setParams(P);
+      e.noteOn(30, 1); advance(e, 0.01 * (run + 1)); e.noteOff(30); advance(e, 0.5); // each run its own drift
+      for (const k of [48, 55, 60, 64, 67]) e.noteOn(k, 1);
+      advance(e, 1);
+      for (let i = 0; i < 30; i++) { advance(e, 0.3); n++; if (heldCents(e, 0.25).every((x, j) => Math.abs(x - J[j]) < 4)) good++; }
+    }
+    return good / n;
+  };
+  const held = share(preset('Drifting resistors, held')), apart = share(preset('Drifting resistors, uncoupled')), before = share({ ...DEFAULTS, drift: 12, driftRate: 0.4, kick: 0.05 });
+  console.log(`        just ${(100 * held).toFixed(0)} % of the time held together, ${(100 * apart).toFixed(0)} % uncoupled; ${(100 * before).toFixed(0)} % at 5 % and 12 ¢`);
+  assert.ok(held > 0.9 && apart < 0.05 && before < 0.67);
 });
 await test('pitch-hold servo keeps a locked chord at pitch; intervals stay locked', () => {
   const free = run([60, 64, 67, 70], { kick: 0.09, pitchHold: 0 }, 3);
