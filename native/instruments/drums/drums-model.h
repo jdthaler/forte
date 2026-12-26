@@ -47,7 +47,8 @@ struct Drum {
 constexpr int NDRUMS = 3;
 extern const std::array<Drum, NDRUMS> DRUMS;
 
-// Heads: areal density (kg/m²), in-plane stiffness E·h/(1 − ν) (N/m), loss factor η.
+// Heads: areal density (kg/m²), in-plane stiffness E·h/(1 − ν) (N/m: N_rr + N_θθ for a unit of strain
+// in area, so twice the rise in tension), loss factor η.
 struct Head { const char *name; double sigma, Eh, eta; };
 extern const std::array<Head, 4> HEADS; // 0 is never used (the drum's own); 1 Mylar, 2 calfskin, 3 goatskin
 
@@ -57,8 +58,8 @@ extern const std::array<Beater, 5> BEATERS; // 0: the drum's own
 
 // One mode of a key's drum: its order m and index n, frequency (Hz) and decay rate (1/s, the air's
 // and the head's), its coefficients on the basis (mass-normalised: Σ q̇² / 2 is its kinetic energy
-// in joules), its ∫|∇Φ|² dA (for the tension the head's stretch adds), and the far-field pressure
-// it sends toward the listener per unit modal acceleration.
+// in joules), its ∫|∇Φ|² dA (dω²/dT, and for the tension the head's stretch adds), and the far-field
+// pressure it sends toward the listener per unit modal acceleration.
 struct Mode {
   int m = 0, n = 0;
   double f = 0, sigma = 0, sigmaAir = 0;
