@@ -159,16 +159,16 @@ TubeGeometry tubeGeometry(int k, const BarModel &bar) {
     const double x = -a + (2 * a * (i + 0.5)) / N, chord = std::min(b, 2 * std::sqrt(std::max(0.0, a * a - x * x)));
     Sb += chord * interp(bar.xs, w1, L / 2 + x) * ((2 * a) / N);
   }
-  return {a, pi * a * a, std::fabs(Sb), std::min(b / 2, a), 0.61 * a, 0.25 * a};
+  return {a, pi * a * a, std::fabs(Sb), b, L, 0.61 * a, 0.25 * a};
 }
 
 TubeState tubeState(const TubeGeometry &tg, double f1, double gap, double detune, double temp, double cd) {
   const double g = std::max(1e-3, gap);
   const Air a0 = air(T_TUNE), A = air(temp);
   // cut the tube at the tuning temperature, with the disc open
-  const double wT = TAU * f1 * std::pow(2.0, detune / 1200), lx = (std::log(1 + tg.Rb / g) * tg.S) / (TAU * g);
+  const double wT = TAU * f1 * std::pow(2.0, detune / 1200), lx = gapInertance(1, g, tg.a, tg.b, tg.L) * tg.S;
   const double le = -lx + std::sqrt(lx * lx + std::pow((pi * a0.c) / (2 * wT), 2));
-  const double ma = (A.rho * le) / (2 * tg.S), Ka = ma * std::pow((pi * A.c) / (2 * le), 2), mg = gapInertance(A.rho, g, tg.Rb);
+  const double ma = (A.rho * le) / (2 * tg.S), Ka = ma * std::pow((pi * A.c) / (2 * le), 2), mg = gapInertance(A.rho, g, tg.a, tg.b, tg.L);
   const double k = (TAU * f1) / A.c, Rrad = (A.rho * A.c * k * k) / (4 * pi), sw = 2.95e-5 * std::sqrt(f1) / tg.a * A.c;
   TubeState ts;
   ts.length = le - tg.delta0; ts.le = le; ts.ma = ma; ts.Ka = Ka; ts.mg = mg; ts.Sb = tg.Sb; ts.Rrad = Rrad;
@@ -254,25 +254,25 @@ VoiceData voiceData(int k, double depth, double ratio) {
   return d;
 }
 
-// key, depth, L, b, nx, N, nb, accidental, shaftIndex, pan (2), tube (6), ratio, then N × (f,
+// key, depth, L, b, nx, N, nb, accidental, shaftIndex, pan (2), tube (7), ratio, then N × (f,
 // tors, sigFixed, out, dampW), then w (N × nx)
 int packVoiceData(const VoiceData &d, double *out) {
   int n = 0;
   for (double v : {(double)d.key, d.depth, d.L, d.b, (double)d.nx, (double)d.N, (double)d.nb, d.accidental ? 1.0 : 0.0, (double)d.shaftIndex,
-                   d.pan[0], d.pan[1], d.tube.a, d.tube.S, d.tube.Sb, d.tube.Rb, d.tube.delta0, d.tube.lv, d.ratio}) out[n++] = v;
+                   d.pan[0], d.pan[1], d.tube.a, d.tube.S, d.tube.Sb, d.tube.b, d.tube.L, d.tube.delta0, d.tube.lv, d.ratio}) out[n++] = v;
   for (int i = 0; i < d.N; i++) for (double v : {d.f[i], (double)d.tors[i], d.sigFixed[i], d.out[i], d.dampW[i]}) out[n++] = v;
   for (double v : d.w) out[n++] = v;
   return n;
 }
 bool unpackVoiceData(const double *in, int n, VoiceData &d) {
-  if (n < 18) return false;
+  if (n < PACK_HEAD) return false;
   const int nx = (int)in[4], N = (int)in[5];
-  if (!(nx >= 2 && nx <= 128 && N >= 1 && N <= 8 && n == 18 + 5 * N + N * nx)) return false;
+  if (!(nx >= 2 && nx <= 128 && N >= 1 && N <= 8 && n == PACK_HEAD + 5 * N + N * nx)) return false;
   d.key = (int)in[0]; d.depth = in[1]; d.L = in[2]; d.b = in[3]; d.nx = nx; d.N = N; d.nb = (int)in[6];
   d.accidental = in[7] != 0; d.shaftIndex = (int)in[8]; d.pan = {in[9], in[10]};
-  d.tube = {in[11], in[12], in[13], in[14], in[15], in[16]};
-  d.ratio = in[17];
-  const double *m = in + 18;
+  d.tube = {in[11], in[12], in[13], in[14], in[15], in[16], in[17]};
+  d.ratio = in[18];
+  const double *m = in + PACK_HEAD;
   d.f.resize(N); d.tors.resize(N); d.sigFixed.resize(N); d.out.resize(N); d.dampW.resize(N);
   for (int i = 0; i < N; i++, m += 5) { d.f[i] = m[0]; d.tors[i] = m[1] != 0; d.sigFixed[i] = m[2]; d.out[i] = m[3]; d.dampW[i] = m[4]; }
   d.w.assign(m, m + N * nx);

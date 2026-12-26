@@ -84,7 +84,7 @@ void MarimbaEngine::Voice::coefs(const MarimbaEngine &eng) {
 // The resonator's state for the knobs as they stand: its two resonances, each with its bar mode.
 void MarimbaEngine::Voice::tube(const MarimbaEngine &eng) {
   const auto &S = eng.S;
-  const TubeState ts = tubeState(d->a, d->b, d->f[0], S[gGap], S[gDetune]);
+  const TubeState ts = tubeState(d->a, d->b, d->L, d->f[0], S[gGap], S[gDetune]);
   const double u = S[gTubes];
   tubeGain = u;
   for (int m = 0; m < PAIRS; m++) {

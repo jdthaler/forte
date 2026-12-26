@@ -34,9 +34,9 @@ The bar drives the air at the tube’s mouth and the tube radiates it: the funda
     views: ['Tube and disc', 'Spectrum'],
     preset: 'Tubes pressed close: bar and tube trade energy',
     play: [note('F3', { dur: 6, vel: 0.7 })],
-    text: `With the tube pushed up to 7 mm under the bar, the two oscillators are strongly coupled through the thin layer of air between them. Like two pendulums on a string, the pair **splits into two modes** a few hertz apart, and the note throbs as the energy passes back and forth (watch the energy trace in the tube view).
+    text: `With the tube pushed up to 5 mm under the bar, the two oscillators are coupled through the thin layer of air between them as strongly as they can be. Like two pendulums on a string, the pair **splits into two modes**, 1.6 Hz apart at F3: the energy passes over to the tube and back, and the note dies away and returns, fainter (watch the energy trace in the tube view).
 
-At the normal 27 mm gap the coupling is weak and the pair rings as one.`,
+At the normal 36 mm gap the coupling is weaker and the pair rings as one.`,
   },
   {
     title: 'The motor: vibrato that is really tremolo',
