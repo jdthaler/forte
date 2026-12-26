@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './clavicylinder-instrument.js';
 import { wasmModel, TRACE } from './clavicylinder-wasm.js';
@@ -79,7 +80,7 @@ animate((t) => {
 
 // The bar from the side, with the glass cylinder over its rubbed point: its bending in slow
 // motion from the engine's modal state (each mode's q cos s + (q̇/ω) sin s), hugely exaggerated.
-const barHands = handles(shell, $('#bar'));
+const barHands = handles(shell, $('#bar')), barTools = viewTools($('#bar'), { swing: { label: 'Swing', options: { fit: 'As large as fits', x30: '× 30', x100: '× 100' } } });
 function drawBar() {
   const { ctx, w, h } = fit($('#bar'));
   ctx.clearRect(0, 0, w, h);
@@ -105,7 +106,8 @@ function drawBar() {
     wave = (u) => amp.reduce((sum, a, j) => sum + a * phys.modeShape(j, u), 0);
     slope = (u) => amp.reduce((sum, a, j) => sum + a * phys.modeSlope(j, u), 0); // per unit of the length
   }
-  const scale = peak > 1e-12 ? (0.045 * h) / peak : 0;
+  const fixed = viewLevel() === 2 && barTools.swing !== 'fit' ? +barTools.swing.slice(1) * s : null; // px per metre of swing
+  const scale = peak > 1e-12 ? Math.min(fixed ?? Infinity, ((fixed ? 0.12 : 0.045) * h) / peak) : 0;
   $('#bar-scale').textContent = peak > 1e-12 ? `the ends swing ±${(peak * 1e6).toFixed(1)} µm (shown ×${Math.round(scale / s).toLocaleString()})` : `${(b.L * 100).toFixed(1)} cm long`;
   // the key under the bar, and the soundboard's bridge it is pinned to
   const touch = st && st.touch;
@@ -113,8 +115,9 @@ function drawBar() {
   ctx.fillRect(x0, yBar + 18, x1 - x0, 5);
   ctx.fillStyle = touch ? css('--accent-2') : css('--muted');
   ctx.globalAlpha = 0.5; ctx.fillRect(bx0 + 0.1 * len, yBar + 8, 0.8 * len, 8); ctx.globalAlpha = 1;
-  ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText('key, on the soundboard’s bridge', x0, yBar + 34);
+  const quiet = { color: css('--muted') };
+  say(ctx, { basic: 'key', advanced: 'key, on the soundboard’s bridge' }, x0, yBar + 36, quiet);
+  scaleBar(ctx, x1 - 80, yBar + 40, 100 / s, 'cm', { want: 70 });
   // cords on cork at the nodes
   for (const u of [b.xs, 1 - b.xs]) {
     const x = X(u);
@@ -142,39 +145,41 @@ function drawBar() {
   ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ccx, cy, R, 0, TAU); ctx.fill(); ctx.stroke(); ctx.lineWidth = 1;
   ctx.strokeStyle = css('--muted');
   for (let i = 0; i < 12; i++) { const a = -th + (i * TAU) / 12; ctx.beginPath(); ctx.moveTo(ccx + 0.78 * R * Math.cos(a), cy + 0.78 * R * Math.sin(a)); ctx.lineTo(ccx + 0.9 * R * Math.cos(a), cy + 0.9 * R * Math.sin(a)); ctx.stroke(); }
-  ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
-  ctx.fillText(`${(st ? st.rev : shell.P.speed).toFixed(2)} rev/s`, ccx, cy + 3);
-  ctx.textAlign = ccx > w / 2 ? 'right' : 'left';
-  ctx.fillText('wet glass', ccx + (ccx > w / 2 ? -R - 6 : R + 6), cy - R * 0.5);
-  ctx.textAlign = 'left'; ctx.fillText('front', x0, yBar - 8); ctx.textAlign = 'right'; ctx.fillText('back', x1, yBar - 8);
+  say(ctx, { basic: 'turns', advanced: `${(st ? st.rev : shell.P.speed).toFixed(2)} rev/s` }, ccx, cy + 3, { align: 'center', ...quiet });
+  say(ctx, { basic: 'wet glass', advanced: 'wet glass' }, ccx + (ccx > w / 2 ? -R - 6 : R + 6), cy - R * 0.5, { align: ccx > w / 2 ? 'right' : 'left', ...quiet });
+  say(ctx, { basic: 'metal bar' }, bx0 - 8, yBar + 3, { align: 'right', ...quiet }); say(ctx, { advanced: 'front' }, x0, yBar - 9, quiet); say(ctx, { advanced: 'back' }, x1, yBar - 9, { align: 'right', ...quiet });
   // the cord nearer the front, and the glass over the post (the bent-up end of a high key's bar stays under it)
   barHands.handle({ x: X(b.xs), y: yBar + 9, params: ['cords'], cursor: 'ew-resize', set: (x) => ({ cords: (x - bx0) / len - phys.NODE }) });
   if (b.post) barHands.handle({ x: xr, y: yBar - lift, params: ['contact'], cursor: 'ew-resize', set: (x) => ({ contact: (x - bx0) / len - phys.POST_AT }) });
 }
 
 // Slip speed under the cloth (glass minus cloth), last TRACE samples.
-const slipHands = handles(shell, $('#contact'));
+const slipHands = handles(shell, $('#contact')), slipTools = viewTools($('#contact'), { span: { label: 'Time', options: { x1: 'All', x2: '½', x4: '¼' } } });
 function drawContact() {
   const { ctx, w, h } = fit($('#contact'));
   ctx.clearRect(0, 0, w, h);
   slipHands.begin(ctx);
   const st = state && state.key === focus ? state : null;
-  const padL = 34, padB = 16, y0 = h - padB - 4, top = 8, fs = shell.audio ? shell.audio.ctx.sampleRate : 48000;
+  const fs = shell.audio ? shell.audio.ctx.sampleRate : 48000;
   const V = st && st.V > 0 ? st.V : glassSpeed(shell.P);
   let vmax = 1.6 * V, vmin = -0.2 * V;
   if (st) for (let i = 0; i < TRACE; i++) { vmax = Math.max(vmax, st.trS[i] * 1.05); vmin = Math.min(vmin, st.trS[i] * 1.05); }
   [vmin, vmax] = slipHands.steady('speed', [vmin, vmax]);
-  const X = (i) => padL + ((w - padL - 6) * i) / (TRACE - 1), Y = (v) => y0 - ((y0 - top) * (v - vmin)) / (vmax - vmin);
-  ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'right';
-  for (const v of [0, V]) { ctx.beginPath(); ctx.moveTo(padL, Y(v)); ctx.lineTo(w - 6, Y(v)); ctx.stroke(); ctx.fillText(v ? 'V' : '0', padL - 4, Y(v) + 3); }
-  ctx.textAlign = 'center'; ctx.fillText(`${((1000 * TRACE) / fs).toFixed(0)} ms`, w / 2, h - 3);
-  const speedRing = () => slipHands.handle({ x: w - 14, y: Y(glassSpeed(shell.P)), params: ['speed'], cursor: 'ns-resize', set: (_, y) => ({ speed: (shell.P.speed * (vmin + ((y0 - y) * (vmax - vmin)) / (y0 - top))) / glassSpeed(shell.P) }) });
+  const n = viewLevel() === 2 ? TRACE / +slipTools.span.slice(1) : TRACE, from = TRACE - n;
+  const F = frame(ctx, w, h, { x: { lo: 0, hi: (1000 * n) / fs, name: 'time', unit: 'ms', words: ['a moment', 'later'] }, y: { lo: 100 * vmin, hi: 100 * vmax, name: 'slip speed', unit: 'cm/s', words: ['stuck', 'slipping'] } });
+  const { l, r, t: top, b: y0 } = F.box, X = (i) => l + ((r - l) * (i - from)) / (n - 1), Y = (v) => F.Y(100 * v);
+  ctx.strokeStyle = css('--muted'); ctx.setLineDash([4, 3]);
+  for (const v of [0, V]) { ctx.beginPath(); ctx.moveTo(l, Y(v)); ctx.lineTo(r, Y(v)); ctx.stroke(); }
+  ctx.setLineDash([]);
+  say(ctx, { basic: 'the glass’s speed', advanced: `V, the glass: ${(100 * V).toFixed(1)} cm/s` }, l + 5, Y(V) - 5, { color: css('--muted') });
+  F.read();
+  const speedRing = () => slipHands.handle({ x: r - 8, y: Y(glassSpeed(shell.P)), params: ['speed'], cursor: 'ns-resize', set: (_, y) => ({ speed: (shell.P.speed * F.unY(y)) / 100 / glassSpeed(shell.P) }) });
   if (!st || !st.touch) { $('#contact-read').textContent = 'key up: the bar is off the glass'; speedRing(); return; }
   let sticks = 0;
   ctx.fillStyle = 'rgba(125,220,154,0.18)';
-  for (let i = 0; i < TRACE; i++) if (Math.abs(st.trS[i]) < 1e-6 * V) { sticks++; ctx.fillRect(X(i) - 0.5, top, (w - padL) / TRACE + 1, y0 - top); }
+  for (let i = 0; i < TRACE; i++) if (Math.abs(st.trS[i]) < 1e-6 * V) { sticks++; if (i >= from) ctx.fillRect(X(i) - 0.5, top, (r - l) / n + 1, y0 - top); }
   ctx.strokeStyle = css('--accent'); ctx.lineWidth = 1.5; ctx.beginPath();
-  for (let i = 0; i < TRACE; i++) { const x = X(i), y = Y(st.trS[i]); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+  for (let i = from; i < TRACE; i++) { const x = X(i), y = Y(st.trS[i]); if (i > from) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
   ctx.stroke(); ctx.lineWidth = 1;
   speedRing();
   $('#contact-read').textContent = `${st.N.toFixed(2)} N on the glass · stuck ${((100 * sticks) / TRACE).toFixed(0)} % of the time`;

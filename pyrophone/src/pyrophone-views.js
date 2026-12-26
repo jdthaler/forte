@@ -180,7 +180,7 @@ export function drawPhase(cv, s) {
     for (let seg = 0; seg < 8; seg++) {
       ctx.globalAlpha = 0.1 + 0.11 * seg;
       ctx.beginPath();
-      for (let i = 0; i <= n / 8; i++) {
+      for (let i = 0; i <= n / 8 && seg * (n / 8) + i < n; i++) { // (not on from the newest to the oldest)
         const idx = ((s.ti / 2 + seg * (n / 8) + i) % n) * 2, X = cx + k * t[idx], Y = cy - k * t[idx + 1];
         if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y);
       }
