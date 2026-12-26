@@ -58,19 +58,19 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="The receiver">
-          <div class="card-head"><h2>The receiver</h2><span class="muted" id="rx-read">frequency against time, as Project 8 plots it</span></div>
+          <div class="card-head"><h2>The receiver</h2><span class="plain-line">each line is one electron’s radio note</span><span class="muted" id="rx-read">frequency against time, as Project 8 plots it</span></div>
           <canvas id="waterfall"></canvas>
           <div class="caption">Each electron as Project 8’s receiver sees it: its frequency in the real trap, in MHz above the reference (the krypton line, or tritium’s endpoint), against time. A track climbs as the electron radiates and cools, about 300 MHz a second; a collision with the gas makes it jump (a small circle: a step too small to hear) or ends it (a cross), and a track that reaches the trap’s edge as its pitch angle closes ends too.</div>
         </div>
         <div class="card" data-perform data-view="The trap">
-          <div class="card-head"><h2>The trap of <b id="focus-name">C4</b></h2><span class="muted" id="trap-read"></span></div>
+          <div class="card-head"><h2>The trap of <b id="focus-name">C4</b></h2><span class="plain-line">a magnetic bowl the electron rolls in</span><span class="muted" id="trap-read"></span></div>
           <canvas id="trap"></canvas>
           <div class="caption">The magnetic bottle: the field along the axis, B₀ (1 + z²/L²), rising to the walls. Each electron bounces between the points where the field turns it back, here slowed to the note’s scale (the real bounce is tens of millions of times a second); one that bounces further sees more field, so it sounds a little sharp, and its Doppler vibrato is deeper. As an electron cools its bounce slows and widens, until it reaches the walls and leaves. Drag the ring on the wall’s top: out for a longer trap, up for a deeper one.</div>
         </div>
       </div>
       <div class="row">
         <div class="card" data-view="Energies">
-          <div class="card-head"><h2>Electron energies</h2><span class="muted">the electrons played, and tritium’s β spectrum</span></div>
+          <div class="card-head"><h2>Electron energies</h2><span class="plain-line">how fast each one you played was born</span><span class="muted">the electrons played, and tritium’s β spectrum</span></div>
           <canvas id="energies"></canvas>
           <div class="caption">How many electrons of each energy you have played, over tritium’s β spectrum (the curve) with its endpoint, 18.57 keV, and the krypton line, 17.82 keV. Project 8 measures this spectrum by frequency: a neutrino’s mass would pull the endpoint in and bend the last few eV of the curve. Tap krypton’s line or the endpoint to take the electrons from there; with an energy of your own, drag its ring.</div>
         </div>

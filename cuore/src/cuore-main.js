@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame as axes, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './cuore-instrument.js';
@@ -99,6 +100,7 @@ function update() {
 
 // The pulses: the thermistor's voltage off its rest (µV, as the bolometer gives it), in the
 // crystal's time, with the proportional answer dashed.
+const pulseTools = viewTools($('#pulse'), { span: { label: 'Time', options: { all: 'All', rise: 'The first rise' } }, unit: { label: 'Height', options: { uv: 'µV', kev: 'keV' }, title: 'In keV: the energy a pulse in proportion would have' } });
 const pulseHands = handles(shell, $('#pulse'));
 animate(() => {
   const { ctx, w, h } = fit($('#pulse'));
@@ -106,21 +108,24 @@ animate(() => {
   pulseHands.begin(ctx);
   if (!view) return;
   const { x, lin, span } = view;
-  const x0 = 46, x1 = w - 10, y0 = 12, y1 = h - 22;
   const [lo, hi] = pulseHands.steady('volts', [Math.min(0, ...x) * 1.1, Math.max(1e-12, ...x, ...lin) * 1.1]);
-  const X = (i) => x0 + (i / (x.length - 1)) * (x1 - x0), Y = (v) => y1 - ((v - lo) / (hi - lo)) * (y1 - y0);
-  ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(x0, Y(0)); ctx.lineTo(x1, Y(0)); ctx.moveTo(x0, y0); ctx.lineTo(x0, y1); ctx.stroke();
+  const peak = lin.reduce((m, v, i) => (v > lin[m] ? i : m), 0), adv = viewLevel() === 2, kev = adv && pulseTools.unit === 'kev' && lin[peak] > 0;
+  const times = kev ? (view.E * 1000) / lin[peak] : 1e6, until = adv && pulseTools.span === 'rise' ? Math.min(span, 0.6) : span;
+  const F = axes(ctx, w, h, {
+    x: { lo: 0, hi: until, name: 'the crystal’s own time', short: 'time', unit: 's', words: ['a hit', 'later'] },
+    y: { lo: lo * times, hi: hi * times, name: kev ? 'height, as energy' : 'height', short: 'height', unit: kev ? 'keV' : 'µV', words: ['cold', 'warm'] },
+  });
+  const X = (i) => F.X((i / (x.length - 1)) * span), Y = (v) => F.Y(v * times);
+  ctx.save(); ctx.beginPath(); ctx.rect(F.box.l, 0, F.box.r - F.box.l, h); ctx.clip();
   ctx.strokeStyle = css('--muted'); ctx.setLineDash([4, 4]); ctx.beginPath();
   lin.forEach((v, i) => (i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v)))); ctx.stroke(); ctx.setLineDash([]);
   ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2; ctx.beginPath();
   x.forEach((v, i) => (i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v)))); ctx.stroke(); ctx.lineWidth = 1;
-  ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif';
-  ctx.fillText(`${sig(hi / 1.1 * 1e6, 2)} µV`, 2, Y(hi / 1.1) + 3);
-  ctx.fillText('0', x0 - 12, Y(0) + 3);
-  ctx.fillText(`seconds in the crystal’s time: 0 – ${sig(span, 2)}`, x0, h - 6);
+  ctx.restore();
+  say(ctx, { basic: 'dashed: if it answered in proportion', advanced: 'dashed: in proportion to the energy' }, F.box.r - 4, F.box.t + 12, { align: 'right', color: css('--muted') });
+  F.read();
   // the pulse in proportion, whose height is the energy's
-  const peak = lin.reduce((m, v, i) => (v > lin[m] ? i : m), 0);
-  if (lin[peak] > 0) pulseHands.handle({ x: X(peak), y: Y(lin[peak]), params: ['energy'], cursor: 'ns-resize', set: (_, y) => ({ energy: (shell.P.energy * (lo + ((y1 - y) * (hi - lo)) / (y1 - y0))) / lin[peak] }) });
+  if (lin[peak] > 0) pulseHands.handle({ x: X(peak), y: Y(lin[peak]), params: ['energy'], cursor: 'ns-resize', set: (_, y) => ({ energy: (shell.P.energy * F.unY(y)) / times / lin[peak] }) });
 }, $('#pulse'));
 
 // The bolometer: the crystal, its thermistor and heater, its clips and frame, and the bias
@@ -143,12 +148,13 @@ animate(() => {
     ['Teflon clips', now.Tt, [200, 200, 205]],
   ];
   // the legend: each part's temperature now, and the thermistor's resistance and voltage
-  const rows = [...parts.map(([name, T, base]) => [name, `${(T * 1e3).toFixed(3)} mK`, tint(glow(T), base)]),
+  const lv = viewLevel(), plain = ['the thermometer', 'the crystal', 'its holders', 'copper, colder than space'];
+  const rows = lv === 0 ? [] : [...parts.map(([name, T, base]) => [name, `${(T * 1e3).toFixed(3)} mK`, tint(glow(T), base)]),
     ['copper (sink)', `${P.tbase.toFixed(3)} mK`, '#6b3d22'],
     ['thermistor', `${sig(model.resistance(P.t0, now.V, now.Te) / 1e6)} MΩ`, null],
-    ['its voltage', `${(now.V * 1e3).toFixed(3)} mV`, null]];
-  ctx.font = '11px system-ui, sans-serif';
-  const legendW = 16 + Math.max(...rows.map(([name, value]) => ctx.measureText(`${name}: ${value}`).width)), step = 15;
+    ['its voltage', `${(now.V * 1e3).toFixed(3)} mV`, null]].filter((r, i) => lv === 2 || i < plain.length).map(([name, value, colour], i) => [lv === 2 ? `${name}: ${value}` : plain[i], colour]);
+  ctx.font = lv === 1 ? '12px system-ui, sans-serif' : '11px system-ui, sans-serif';
+  const legendW = 16 + Math.max(0, ...rows.map(([text]) => ctx.measureText(text).width)), step = lv === 1 ? 18 : 15;
   // the schematic beside the legend when both fit, else above it
   const beside = (w - legendW - 12) / 1.75 >= h * 0.3;
   const s = beside ? Math.min(h * 0.6, (w - legendW - 12) / 1.75) : Math.min(w * 0.55, (h - rows.length * step - 16) / 1.6);
@@ -171,11 +177,12 @@ animate(() => {
   // the bias wires out to the load resistors and the amplifier
   ctx.strokeStyle = css('--muted'); ctx.beginPath(); ctx.moveTo(cx + chip / 2, cy); ctx.lineTo(cx + s * 0.85, cy); ctx.stroke();
   const lx = beside ? cx + s * 0.95 : Math.max(4, (w - legendW) / 2), ly = beside ? cy - (rows.length * step) / 2 : cy + s * 0.85 + 8;
-  rows.forEach(([name, value, colour], i) => {
+  rows.forEach(([text, colour], i) => {
     const y = ly + i * step + 8;
     if (colour) { ctx.fillStyle = colour; ctx.fillRect(lx, y - 8, 10, 10); }
-    ctx.fillStyle = css('--muted'); ctx.fillText(`${name}: ${value}`, lx + 16, y + 1);
+    ctx.fillStyle = css('--muted'); ctx.fillText(text, lx + 16, y + 1);
   });
+  scaleBar(ctx, cx - s / 2 + 6, cy + s / 2 - 8, 5 / s, 'cm', { want: s * 0.45 }); // a crystal is a 5 cm cube
 }, $('#bolometer'));
 
 update();

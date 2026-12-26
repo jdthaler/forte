@@ -58,12 +58,12 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="The transits">
-          <div class="card-head"><h2>The transits</h2><span class="muted" id="star-read"></span></div>
+          <div class="card-head"><h2>The transits</h2><span class="plain-line">every key is a planet crossing its star</span><span class="muted" id="star-read"></span></div>
           <canvas id="transit"></canvas>
           <div class="caption">The star, darker toward its rim (limb darkening), and the planet of every key you hold crossing it on the same chord, slowed down: the A4 planet goes round in four seconds here, in a day (or what Orbit at A4 says) in the real system, and in 1/440 of a second in the sound. Each crossing is one dip in the light, one cycle of the note. Drag the ring at the left to move the planet’s path across the star, and the one at the planet’s edge to size it.</div>
         </div>
         <div class="card" data-perform data-view="The light curve">
-          <div class="card-head"><h2>The light curve of <b id="focus-name">A4</b></h2><span class="muted" id="lc-read"></span></div>
+          <div class="card-head"><h2>The light curve of <b id="focus-name">A4</b></h2><span class="plain-line">the star dims a little, once a year</span><span class="muted" id="lc-read"></span></div>
           <canvas id="lightcurve"></canvas>
           <div class="caption">The star’s light around one transit, as TESS would record it in one 27-day sector: the model (the line) and two-minute points with the star’s photon noise, every transit of the sector folded on top of one another. The dip is one cycle of the note’s waveform: below it, one whole year to scale, where a low key’s dip is a narrow pulse (a buzz) and a high key’s takes up much of the year (a round tone). <span id="lc-snr"></span></div>
         </div>
