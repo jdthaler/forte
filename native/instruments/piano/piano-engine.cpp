@@ -30,6 +30,7 @@ void PianoEngine::Voice::start(PianoEngine &eng, int key_, const VoiceData &d, i
   *this = Voice{};
   inUse = true;
   k = eng.k; key = key_; version = d.version; N = eng.kept(d); at = at_;
+  side = d.side;
   const int nu = d.unisons > 0 ? d.unisons : 1;
   const double una = nu > 1 ? (double)nu / (nu - 1) : 1;
   double *base = eng.arena.data() + (size_t)at * ARRAYS;
@@ -119,12 +120,13 @@ void PianoEngine::Voice::aim(const VoiceData &d, double beta, double beta0) {
 
 // The longitudinal modes this voice runs, from its kept partials (after start's arrays).
 void PianoEngine::Voice::startLong(const PianoEngine &eng, const VoiceData &d) {
-  // each bending family's partial n in every unison string
+  // each bending family's partial n in every unison string (a round string's sideways motion, a
+  // quarter of the other's, stretches it by a sixteenth: left out)
   std::array<std::array<int16_t, 3>, Longitudinal::SLOTS> at;
   for (auto &a : at) a.fill(-1);
   for (int i = 0; i < N; i++) {
     const int j = (int)perm[i], f = d.famId[j], n = d.idx[j];
-    if (f < 2 && n < Longitudinal::PARTIALS) at[f * Longitudinal::PARTIALS + n][d.uni[j]] = (int16_t)i;
+    if (f < (d.side ? 1 : 2) && n < Longitudinal::PARTIALS) at[f * Longitudinal::PARTIALS + n][d.uni[j]] = (int16_t)i;
   }
   lon.build(d.kc > 0 ? eng.longPartials() : 0, eng.longModes(), d.fL, 1 / k, nu, LONG_FMAX, LONG_BELOW, LONG_Q,
             [&](int f, int n, int u) { return (int)at[f * Longitudinal::PARTIALS + n][u]; },
@@ -153,14 +155,14 @@ void PianoEngine::Voice::tuneSustainer(const double *qn, const double *q0) {
   double top = 0;
   for (int i = 0; i < N; i++) top = std::max(top, std::fabs(w[i]));
   int f = -1;
-  for (int i = 0; i < N; i++) if (std::fabs(w[i]) >= 0.1 * top && (f < 0 || om[i] < om[f])) f = i;
+  for (int i = 0; i < N; i++) if (std::fabs(w[i]) >= 0.1 * top && !sideways(i) && (f < 0 || om[i] < om[f])) f = i;
   nd = 0;
   if (f < 0) return;
-  for (int i = 0; i < N && nd < DRIVEN; i++) if (w[i] != 0 && om[i] < DRIVE_TOP * om[f]) drv[nd++] = i;
+  for (int i = 0; i < N && nd < DRIVEN; i++) if (w[i] != 0 && !sideways(i) && om[i] < DRIVE_TOP * om[f]) drv[nd++] = i;
   // the unison's fundamentals, which it pushes alike: their in-phase motion is what it feeds, which
   // the bridge damps nu times as hard as one string's (c²/2 each: see start)
   int nu = 0;
-  for (int i = 0; i < N; i++) nu += w[i] != 0 && std::fabs(om[i] - om[f]) < 0.01 * om[f];
+  for (int i = 0; i < N; i++) nu += w[i] != 0 && !sideways(i) && std::fabs(om[i] - om[f]) < 0.01 * om[f];
   nu = std::max(nu, 1);
   const double c2 = std::pow(cvk[f] * k, 2) + std::pow(chk[f] * k, 2), sigma = sig[f] + 0.5 * c2 * (nu - 1);
   const double o = om[f] * bent, B = twoPoleAmplitude(qn[f], q0[f], a1[f], a2[f]);
@@ -221,7 +223,7 @@ void PianoEngine::Voice::strike(double v, bool unaCorda) {
     double top = 0;
     for (int i = 0; i < N; i++) top = std::max(top, std::fabs(w[i]));
     int f = -1;
-    for (int i = 0; i < N; i++) if (std::fabs(w[i]) >= 0.1 * top && (f < 0 || om[i] < om[f])) f = i;
+    for (int i = 0; i < N; i++) if (std::fabs(w[i]) >= 0.1 * top && !sideways(i) && (f < 0 || om[i] < om[f])) f = i;
     blow.start(f < 0 ? 0 : om[f] * bent / TWO_PI, 1 / k, v, HAMMER_TOP);
   }
   bw = una ? bwU : bwN;
@@ -724,13 +726,14 @@ void PianoEngine::symFetch() {
 #endif
 }
 
-// Key's group: its first string's lowest partials that meet the bridge (bending), below SYM_FMAX,
+// Key's group: its first string's lowest partials that meet the bridge (bending; a round string's
+// sideways motion, which the bridge hardly stirs, left out), below SYM_FMAX,
 // as the unison's in-phase mode (c√ν, draining at ν c²/2; the voice's bridge loss is c²/2 a string).
 void PianoEngine::symSet(int key, const VoiceData &d, uint64_t ver) {
   std::array<int, MAX_N> pick;
   int m = 0;
   const double fmax = std::min(SYM_FMAX, 0.45 * fs);
-  for (int j = 0; j < d.n && m < MAX_N; j++) if (d.uni[j] == 0 && (d.cv[j] != 0 || d.ch[j] != 0) && d.freq[j] < fmax) pick[m++] = j;
+  for (int j = 0; j < d.n && m < MAX_N; j++) if (d.uni[j] == 0 && (d.cv[j] != 0 || d.ch[j] != 0) && !(d.side && d.famId[j] == 1) && d.freq[j] < fmax) pick[m++] = j;
   const int n = std::min(m, symModes()); // (Quality: fewer at Medium)
   std::partial_sort(pick.begin(), pick.begin() + n, pick.begin() + m, [&](int a, int b) { return d.freq[a] < d.freq[b]; });
   const double sq = std::sqrt((double)std::max(1, d.unisons)), oV = d.outV * OUT_SCALE, oH = d.outH * OUT_SCALE;

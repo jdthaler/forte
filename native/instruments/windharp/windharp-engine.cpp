@@ -10,7 +10,7 @@
 namespace forte::windharp {
 
 namespace {
-constexpr double OUT = 6.2;            // output units per pascal at 1 m
+constexpr double OUT = 7.5;            // output units per pascal at 1 m
 constexpr double FADE = 0.03;          // s: a stolen key fades out over this
 constexpr double YOUNG = 0.05;         // s: a key this young is never stolen
 constexpr double GLIDE = 0.06;         // s: the wind slider glides
@@ -21,12 +21,20 @@ constexpr double LINE_LO = 0.002, LINE_HI = 0.015; // the free wake's relative l
 constexpr double WH_MAX = 0.4;         // a string steps at 1/2 or 1/4 of the sample rate while ω h stays under this, and 2, 4 or 8 times a sample where its wake's Ω h would pass it
 constexpr double WH_BENT = 0.45;       // and, bent up, while its top mode's ω h stays under this (the wheel's two semitones keep within it)
 constexpr double F_TOP = 0.48;         // × fs: a mode bent up past this stays there, rather than fold back under Nyquist (the wheel lifts none past 0.472)
+// A string's wake is worked out while its shedding is within WAKE_BANDS of the lock-in band's half-width
+// of one of its harmonics, or, while it still swings on that harmonic by LOCKED of its diameter, WAKE_HOLD
+// (the hysteresis reaches to about 2.5). Farther off, the wind would leave it shaking 40 dB under a locked string.
+constexpr double WAKE_BANDS = 1.5, WAKE_HOLD = 4, LOCKED = 0.01;
+// The modes it moves are those from W_LO to W_HI of its shedding: it shakes the others 50 dB down.
+constexpr double W_LO = 0.5, W_HI = 1.6;
+constexpr double STILL = 3e-8;         // × its diameter: a mode that swings less is still
 constexpr double PI = std::numbers::pi;
 // The Quality: keys sounding at once past which a released (shut) key is let go, a held or
 // pedalled one only past MAX_VOICES as at High; and how quiet a shut string must be to retire,
 // its peak bridge force over (T/L)·D (about 130, 90 and 70 dB under a sounding string)
 constexpr int SHUT_VOICES[3] = {WindHarpEngine::MAX_VOICES, 8, 6};
 constexpr double QUIET[3] = {1e-7, 1e-5, 1e-4};
+constexpr int STRINGS[3] = {COURSE_MAX, 4, 3}; // and the most strings to a key
 using fdlibm::exp;
 using fdlibm::pow;
 
@@ -60,6 +68,19 @@ void foh(double w, double z, double h, double *out) {
 
 WindHarpEngine::WindHarpEngine(double fs, double seed, Options o) : Engine(fs), opts(o), seed(seed), h(1 / fs) {
   randState = rngSeed(seed * 31337 + 7);
+  shapes.resize(N_MAX + 1);
+  for (int J = 1; J <= N_MAX; J++) {
+    Shapes &s = shapes[J];
+    const int Jh = J >> 1, No = (J + 1) >> 1, Ne = J >> 1;
+    for (int n = 0; n < J; n++) {
+      for (int j = 0; j < Jh; j++) {
+        const double ph = fdlibm::sin(((n + 1) * PI * (j + 0.5)) / J);
+        s.phi[n * Jh + j] = ph;
+        if (n & 1) s.phiE[j * Ne + (n >> 1)] = ph; else s.phiO[j * No + (n >> 1)] = ph;
+      }
+      s.phiMid[n] = J & 1 ? fdlibm::sin(((n + 1) * PI) / 2) : 0;
+    }
+  }
   for (int k = 0; k < 5; k++) bp[k].set(Biquad::bp, BOX.modes[k].f, BOX.modes[k].Q, fs);
   // the top's radiation efficiency, (1 + s/ω₁)/(1 + s/ω₂), by the bilinear transform with both corners prewarped
   auto pw = [&](double f) { return 2 * fs * std::tan((PI * f) / fs); };
@@ -101,22 +122,16 @@ void WindHarpEngine::initString(Str &s, int key, const StringDesign &S, double r
   for (int n = 0; n < N; n++) { s.w[n] = TAU * S.f[n]; s.w2[n] = pow(s.w[n], 2); s.kb[n] = (S.T * (n + 1) * PI) / S.L; }
   const int No = (N + 1) >> 1, Ne = N >> 1;
   s.No = No; s.Ne = Ne;
-  for (int n = 0; n < N; n++) {
-    for (int j = 0; j < Jh; j++) {
-      const double ph = fdlibm::sin(((n + 1) * PI * (j + 0.5)) / J);
-      s.phi[n * Jh + j] = ph;
-      if (n & 1) s.phiE[j * Ne + (n >> 1)] = ph; else s.phiO[j * No + (n >> 1)] = ph;
-    }
-    s.phiMid[n] = odd ? fdlibm::sin(((n + 1) * PI) / 2) : 0;
-  }
+  s.shapes = &shapes[J];
+  if (S.idx > 0) { s.wake = Wake::none; s.heard0 = s.heard1 = 0; } // until the wind is near one of its harmonics
   uint32_t rs = rngSeed(seed * 7919 + key * 104729 + S.idx * 31);
   s.rs = (toUint32(seed * 2654435761) ^ toUint32(key * 40503.0) ^ toUint32(S.idx * 977.0) ^ 0x9e3779b9u) | 1u;
   for (int j = 0; j < J; j++) s.q[j] = 1e-3 * rngNext(rs); // the stagnant air's leftover swirl
   s.Ad = opts.rigid ? 0 : WAKE.A / S.D; // a rigid string (tests): the wake of a fixed cylinder
-  s.home = homeHarmonic(S);
+  s.home = S.n0;
   // its own step: the sample period × D (1, 2 or 4), as long as ω h stays under WH_MAX for its top mode
-  // and its shedding at 1.5 × the top wind
-  s.wShed = TAU * shedding(1.5 * U_MAX, S.D).fs;
+  // and its shedding in the strongest wind
+  s.wShed = TAU * shedding(U_TOP, S.D).fs;
   const double wTop = std::max(s.w[N - 1], s.wShed);
   s.Dmax = 1;
   while (s.Dmax < 4 && wTop * h * s.Dmax * 2 <= WH_MAX) s.Dmax *= 2;
@@ -144,6 +159,24 @@ void WindHarpEngine::tension(Str &s, double r) {
   s.bent = r; s.zetaAt = -1; // the modes' coefficients again at the next block
 }
 
+// Whether a string's wake is worked out in this wind: always for a key's first string, and for the
+// others while the shedding is near a harmonic (the nearest mode, near). It is taken up from rest, as
+// when a shutter opens, and let go over a block, its lift on the string and in the air fading.
+void WindHarpEngine::letGoOrTakeUp(Str &s, int near, double Om, double U) {
+  const StringDesign &S = s.S;
+  if (S.idx == 0) return;
+  const double StO = (Om * S.D) / (TAU * U), band = std::sqrt((WAKE.A * WAKE.CL0) / (16 * PI * PI * StO * StO * S.mu)); // √(AM): harmonicParams
+  const double off = std::fabs(s.w[near] / Om - 1), y2 = s.a[near] * s.a[near] + (s.v[near] * s.v[near]) / s.w2[near];
+  if (off < WAKE_BANDS * band || (off < WAKE_HOLD * band && y2 > pow(LOCKED * S.D, 2))) {
+    if (s.wake == Wake::none) {
+      for (int j = 0; j < s.J; j++) s.q[j] = 1e-3 * rngNext(s.rs);
+      s.started = false; // its ramps start from this block's numbers
+    }
+    s.wake = Wake::up;
+  } else if (s.wake == Wake::up) s.wake = Wake::letGo;
+  else { s.wake = Wake::none; for (int j = 0; j < s.J; j++) s.q[j] = s.qv[j] = 0; }
+}
+
 // the wind-dependent numbers at wind U (end of this block), the shutter moving from x0 to x1, and the modes' coefficients
 void WindHarpEngine::prepare(Str &s, double U, int n, double x0, double x1, double target) {
   const StringDesign &S = s.S;
@@ -151,6 +184,9 @@ void WindHarpEngine::prepare(Str &s, double U, int n, double x0, double x1, doub
   // the shedding at this wind (as shedding() in the model)
   const double Uu = std::max(U, 0.05), Re = (Uu * S.D) / AIR.nu, rOn = onset(Re);
   const double Om = (TAU * strouhal(Re) * Uu) / S.D / vdpKappa(WAKE.eps * jmax(rOn, 0));
+  int near = 0; // the mode nearest the shedding
+  for (int m = 1; m < s.N; m++) if (std::fabs(s.w[m] - Om) < std::fabs(s.w[near] - Om)) near = m;
+  letGoOrTakeUp(s, near, Om, Uu);
   // the step: D samples (a block that D does not divide is stepped sample by sample); at the full
   // rate, 1/M of a sample, as few as keep the wake's Ω h (at either end of the block) under WH_MAX.
   // The leapfrog's linear part is prewarped, but its limit cycle runs 0.021 (Ω h)² fast (0.34 % at
@@ -160,7 +196,7 @@ void WindHarpEngine::prepare(Str &s, double U, int n, double x0, double x1, doub
   // (A decimated string's shedding stays under 0.3 by its choice of Dmax, even with full aftertouch.)
   const int D = n % s.Dmax == 0 ? s.Dmax : 1;
   int M = 1;
-  if (D == 1) { const double wh = std::max(Om, s.Om) * h; while (M < SUB_MAX && wh > WH_MAX * M) M *= 2; }
+  if (D == 1 && s.wake != Wake::none) { const double wh = std::max(Om, s.Om) * h; while (M < SUB_MAX && wh > WH_MAX * M) M *= 2; }
   if (D != s.D || M != s.M) {
     const double h1 = (h * D) / M;
     if (s.started) { // the ramps start from the last block's ends, taken at the new step
@@ -177,7 +213,7 @@ void WindHarpEngine::prepare(Str &s, double U, int n, double x0, double x1, doub
   k1[0] = (4 / (hh * hh)) * sw * sw;
   k1[1] = opts.eps * Om;
   k1[2] = rOn;
-  k1[3] = opts.rigid ? 0 : (0.25 * AIR.rho * U * U * S.D * WAKE.CL0 * 2) / (S.m * J);
+  k1[3] = opts.rigid || s.wake != Wake::up ? 0 : (0.25 * AIR.rho * U * U * S.D * WAKE.CL0 * 2) / (S.m * J);
   k1[4] = opts.noise * std::max(0.0, std::min(1.0, rOn)) * std::sqrt(24 * 4 * line * pow(Om, 3) * hh); // none in a steady (laminar) wake
   if (!s.started) { for (int i = 0; i < 5; i++) s.k0[i] = k1[i]; s.started = true; }
   const double inv = 1.0 / n;
@@ -186,7 +222,22 @@ void WindHarpEngine::prepare(Str &s, double U, int n, double x0, double x1, doub
   // the shutter moves; each station's exposure ramps across the block
   const double x = x1;
   for (int j = 0; j < J; j++) { const double e1 = std::min(1.0, std::max(0.0, x * J - j)); s.de[j] = (e1 - s.e[j]) * inv; }
+  settleAll(s.q, J); settleAll(s.qv, J); // (a station the shutter leaves covered dies away: no denormals)
   s.x = x; s.target = target;
+  s.heard0 = s.heard1; s.heard1 = s.wake == Wake::up;
+  // the modes the wake moves, and of the others those that still ring
+  s.m0 = s.m1 = 0;
+  if (s.wake != Wake::none && !quiet(s)) {
+    s.m1 = s.N;
+    while (s.m0 < near && s.w[s.m0] < W_LO * Om) s.m0++;
+    while (s.m1 > near + 1 && s.w[s.m1 - 1] > W_HI * Om) s.m1--;
+  }
+  s.nr = 0;
+  for (int m = 0; m < s.N; m++) {
+    if (m >= s.m0 && m < s.m1) continue;
+    s.gOld[m] = 0;
+    if (s.a[m] * s.a[m] + (s.v[m] * s.v[m]) / s.w2[m] > pow(STILL * S.D, 2)) s.ringing[s.nr++] = m; else s.a[m] = s.v[m] = 0;
+  }
   // the flow's damping r_f = γΩρD² over the uncovered span joins the string's own (recomputed when either moves)
   const double zeta = 1 / (2 * P[p::q]), mean = 0.5 * (open + x);
   if (std::fabs(zeta - s.zetaAt) > 1e-9 || std::fabs(Om * mean - s.OmAt) > 1e-6 * Om + 1e-9) {
@@ -203,15 +254,14 @@ bool WindHarpEngine::quiet(const Str &s) {
   for (int j = 0; j < s.J; j++) m = jmax(jmax(m, std::fabs(s.q[j])), std::fabs(s.qv[j]) / (s.Om + 1));
   return m < 1e-7;
 }
+// the modes the wake doesn't move ring freely: added to the bridge force
 void WindHarpEngine::ring(Str &s, int n) {
-  const int N = s.N;
-  double *a = s.a, *v = s.v;
-  const double *co = s.co, *kb = s.kb;
-  for (int m = 0; m < N; m++) s.gOld[m] = 0;
-  for (int i = 0; i < n; i++) {
-    double F = 0;
-    for (int m = 0; m < N; m++) { const int o = 8 * m; const double am = a[m], vm = v[m], an = co[o] * am + co[o + 1] * vm; v[m] = co[o + 2] * am + co[o + 3] * vm; a[m] = an; F += kb[m] * an; }
-    fbs[i] = F; dips[i] = 0;
+  for (int r = 0; r < s.nr; r++) {
+    const int m = s.ringing[r];
+    const double *co = s.co + 8 * m, p11 = co[0], p12 = co[1], p21 = co[2], p22 = co[3], kb = s.kb[m];
+    double a = s.a[m], v = s.v[m];
+    for (int i = 0; i < n; i++) { const double an = p11 * a + p12 * v; v = p21 * a + p22 * v; a = an; fbs[i] += kb * a; }
+    s.a[m] = a; s.v[m] = v;
   }
 }
 
@@ -219,7 +269,8 @@ void WindHarpEngine::ring(Str &s, int n) {
 // interpolation, or each sample's last step)
 void WindHarpEngine::run(Str &s, int n) {
   const int D = s.D, M = s.M, ns = (n / D) * M;
-  if (quiet(s)) ring(s, ns); else step(s, ns);
+  if (s.m1 > s.m0) step(s, ns); else { std::fill(fbs, fbs + ns, 0.0); std::fill(dips, dips + ns, 0.0); }
+  ring(s, ns);
   if (D == 1 && M == 1) { for (int i = 0; i < n; i++) { fb[i] = fbs[i]; dip[i] = dips[i]; } }
   else if (M > 1) { for (int i = 0, k = M - 1; i < n; i++, k += M) { fb[i] = fbs[k]; dip[i] = dips[k]; } }
   else {
@@ -235,12 +286,13 @@ void WindHarpEngine::run(Str &s, int n) {
   s.fbLast = fbs[ns - 1]; s.dipLast = dips[ns - 1];
 }
 
-// n steps of the string and its wake; writes the bridge force and lift into fbs, dips
+// n steps of the wake and the modes it moves; writes the bridge force and lift into fbs, dips
 void WindHarpEngine::step(Str &s, int n) {
-  const int N = s.N, J = s.J, Jh = s.Jh, odd = s.odd, No = s.No, Ne = s.Ne;
+  const int J = s.J, Jh = s.Jh, odd = s.odd, No = s.No, Ne = s.Ne, m0 = s.m0, m1 = s.m1;
+  const int o0 = (m0 + 1) >> 1, o1 = (m1 + 1) >> 1, e0 = m0 >> 1, e1 = m1 >> 1; // among the odd harmonics (m = 2k) and the even (m = 2k + 1)
   const double hs = s.hs;
   double *a = s.a, *v = s.v, *gOld = s.gOld, *accO = s.accO, *accE = s.accE;
-  const double *co = s.co, *cv = s.cv, *w2 = s.w2, *kb = s.kb, *phi = s.phi, *phiO = s.phiO, *phiE = s.phiE, *phiMid = s.phiMid;
+  const double *co = s.co, *cv = s.cv, *w2 = s.w2, *kb = s.kb, *phi = s.shapes->phi, *phiO = s.shapes->phiO, *phiE = s.shapes->phiE, *phiMid = s.shapes->phiMid;
   double *q = s.q, *qv = s.qv, *ya = s.ya, *e = s.e, *sp = s.sp, *sm = s.sm;
   const double *de = s.de, *dk = s.dk;
   double *k0 = s.k0;
@@ -248,21 +300,23 @@ void WindHarpEngine::step(Str &s, int n) {
   double Ow2 = k0[0], eO = k0[1], r = k0[2], kl = k0[3], nz = k0[4];
   uint32_t rs = s.rs;
   const double dOw2 = dk[0], deO = dk[1], dr = dk[2], dkl = dk[3], dnz = dk[4];
+  double heard = s.heard0;
+  const double dheard = (s.heard1 - s.heard0) / n;
   const double hh = 0.5 * hs, U32 = 2.3283064365386963e-10;
   for (int i = 0; i < n; i++) {
     Ow2 += dOw2; eO += deO; r += dr; kl += dkl; nz += dnz;
     // 1. modal accelerations now (the lift is gOld), split into odd and even harmonics
-    for (int k = 0, m = 0; k < No; k++, m += 2) accO[k] = gOld[m] - cv[m] * v[m] - w2[m] * a[m];
-    for (int k = 0, m = 1; k < Ne; k++, m += 2) accE[k] = gOld[m] - cv[m] * v[m] - w2[m] * a[m];
+    for (int k = o0, m = 2 * o0; k < o1; k++, m += 2) accO[k] = gOld[m] - cv[m] * v[m] - w2[m] * a[m];
+    for (int k = e0, m = 2 * e0 + 1; k < e1; k++, m += 2) accE[k] = gOld[m] - cv[m] * v[m] - w2[m] * a[m];
     // 2. the stations' accelerations Σ_n φ_nj ä_n: odd harmonics symmetric about the middle, even antisymmetric
     for (int j = 0; j < Jh; j++) {
       double so = 0, se = 0;
       const int oo = j * No, oe = j * Ne;
-      for (int k = 0; k < No; k++) so += phiO[oo + k] * accO[k];
-      for (int k = 0; k < Ne; k++) se += phiE[oe + k] * accE[k];
+      for (int k = o0; k < o1; k++) so += phiO[oo + k] * accO[k];
+      for (int k = e0; k < e1; k++) se += phiE[oe + k] * accE[k];
       ya[j] = so + se; ya[J - 1 - j] = so - se;
     }
-    if (odd) { double so = 0; for (int k = 0; k < No; k++) so += phiMid[2 * k] * accO[k]; ya[Jh] = so; }
+    if (odd) { double so = 0; for (int k = o0; k < o1; k++) so += phiMid[2 * k] * accO[k]; ya[Jh] = so; }
     // 3. the wake at each station (leapfrog; damping by the mean of old and new velocity, which
     // where it would reverse the velocity within the step (c > 1) stops it instead; turbulence)
     double lift = 0;
@@ -279,12 +333,13 @@ void WindHarpEngine::step(Str &s, int n) {
     // 4. the lift on each mode (the same transform back, odd and even harmonics apart), and 5. each mode's exact step
     double F = 0;
     const double fm = odd ? ya[Jh] : 0;
-    for (int m = 0; m < N; m++) {
+    for (int m = m0; m < m1; m++) {
       double g = 0;
-      const int o0 = m * Jh;
+      const int at = m * Jh;
       const double *src = m & 1 ? sm : sp;
-      for (int j = 0; j < Jh; j++) g += phi[o0 + j] * src[j];
-      g = (g + phiMid[m] * fm) * kl;
+      for (int j = 0; j < Jh; j++) g += phi[at + j] * src[j];
+      g = (g + phiMid[m] * fm) * kl; // (kl has 2/J: the shapes' squares add up to J/2 …)
+      if (m == J - 1) g *= 0.5;      // (… but the top mode is ±1 at every station, and its adds up to J)
       const int o = 8 * m;
       const double am = a[m], vm = v[m], g0 = gOld[m];
       const double an = co[o] * am + co[o + 1] * vm + co[o + 4] * g0 + co[o + 5] * g;
@@ -292,13 +347,14 @@ void WindHarpEngine::step(Str &s, int n) {
       a[m] = an; gOld[m] = g;
       F += kb[m] * an;
     }
-    fbs[i] = F; dips[i] = lift;
+    heard += dheard;
+    fbs[i] = F; dips[i] = lift * heard;
   }
   k0[0] = Ow2; k0[1] = eO; k0[2] = r; k0[3] = kl; k0[4] = nz; s.rs = rs;
 }
 
 // ---- keys ----------------------------------------------------------------------------------------
-void WindHarpEngine::Voice::open(double velocity) { target = 1; rate = 1 / shutterOpen(velocity); held = true; }
+void WindHarpEngine::Voice::open(double velocity) { target = shutterReach(velocity); rate = target / shutterOpen(velocity); held = true; }
 void WindHarpEngine::Voice::close(double velocity) { target = 0; rate = 1 / shutterClose(velocity); held = false; }
 
 // A free voice from the pool; failing that (only under a flood of stolen keys), the most faded one.
@@ -328,7 +384,8 @@ void WindHarpEngine::noteOn(int key, double velocity) {
     dp.n0 = P[p::n0]; dp.tuning = (int)P[p::tuning]; dp.unison = P[p::unison]; dp.mass = P[p::mass]; dp.q = P[p::q];
     dp.keyboard = designKeyboard;
     CourseOffset o[COURSE_MAX];
-    v->ns = courseOffsets(key, o);
+    v->ns = courseOffsets(key, homeHarmonic(key, dp), o, std::min(opts.strings, STRINGS[(int)quality]));
+    v->lead = 0;
     v->nb = expr.bendOf(key); // a bend sent before the key starts it there
     for (int i = 0; i < v->ns; i++) initString(v->strings[i], key, stringDesign(key, dp, o[i]), bendNow * v->nb);
     v->x = 0; v->target = 0; v->rate = 0; v->held = false; v->pedal = false;
@@ -508,11 +565,21 @@ WindHarpEngine::Dominant WindHarpEngine::dominant(const Str &s) {
   return {best + 1, std::sqrt(std::max(0.0, be)) / s.w[best]};
 }
 
+// the string of a course that pulls hardest on the bridge; the one that led keeps its place until another pulls half as hard again
+int WindHarpEngine::leading(const Voice &v) {
+  auto pull = [&](int i) { const Str &s = v.strings[i]; const Dominant d = dominant(s); return s.kb[d.n - 1] * d.amp; };
+  int best = v.lead;
+  double most = 1.5 * pull(best);
+  for (int i = 0; i < v.ns; i++) if (const double p = pull(i); p > most) { best = i; most = p; }
+  return best;
+}
+
 void WindHarpEngine::postState() {
   Message m;
+  for (int i = 0; i < nv; i++) if (!voices[i]->dead) voices[i]->lead = leading(*voices[i]);
   const Voice *f = focus;
   if (f) {
-    const Str &s0 = f->strings[0];
+    const Str &s0 = f->strings[f->lead];
     const double *arrays[6] = {s0.a, s0.v, s0.w, s0.q, s0.qv, s0.e};
     for (int k = 0; k < 6; k++) {
       m = Message{};
@@ -527,19 +594,26 @@ void WindHarpEngine::postState() {
   for (int i = 0; i < nv; i++) {
     const Voice *v = voices[i];
     if (v->dead || nk >= MAX_VOICES + 2) continue;
-    const Dominant d = dominant(v->strings[0]);
+    const Str &s = v->strings[v->lead];
+    const Dominant d = dominant(s);
     if (m.count == 0) { m.values[0] = (float)nk; m.count = 1; }
-    m.values[m.count++] = (float)v->key; m.values[m.count++] = (float)d.n; m.values[m.count++] = (float)(d.amp / v->strings[0].S.D);
+    m.values[m.count++] = (float)v->key; m.values[m.count++] = (float)d.n; m.values[m.count++] = (float)(d.amp / s.S.D);
     nk++;
     if (m.count >= 28) { post(m); m = Message{}; m.type = msg::keys; }
   }
   if (m.count) post(m);
+  if (f) {
+    m = Message{};
+    m.type = msg::strings; m.key = (int16_t)f->key;
+    for (int i = 0; i < f->ns; i++) { const Dominant d = dominant(f->strings[i]); m.values[m.count++] = (float)d.n; m.values[m.count++] = (float)(d.amp / f->strings[i].S.D); }
+    post(m);
+  }
   m = Message{};
   m.type = msg::harp;
   float *o = m.values;
   o[0] = (float)U; o[1] = (float)Uw; o[2] = (float)voiceCount();
   if (f) {
-    const Str &s0 = f->strings[0];
+    const Str &s0 = f->strings[f->lead];
     const Dominant d = dominant(s0);
     m.key = (int16_t)f->key;
     o[3] = (float)s0.N; o[4] = (float)s0.J; o[5] = (float)s0.Om; o[6] = (float)s0.S.D; o[7] = (float)s0.S.L;
@@ -547,7 +621,8 @@ void WindHarpEngine::postState() {
     o[13] = (float)s0.Re; o[14] = (float)f->ns;
   } else m.key = -1;
   o[15] = (float)nk;
-  m.count = 16;
+  if (f) o[16] = (float)f->lead;
+  m.count = 17;
   post(m);
 }
 

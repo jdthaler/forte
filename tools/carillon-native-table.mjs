@@ -24,8 +24,9 @@ export function nativeTable() {
 //   node tools/carillon-native-table.mjs
 // Per rib: profile, register and its keys, stations [r, z, t] (crown → lip, units of D), height H,
 // volume (D³), λ of the prime, and its modes: family m, order k, ratio r to the prime, doublet factor
-// kap, inner-surface motion w at STRIKE_GRID × H, ∫w² dS over the outer surface I and its radius a,
-// sensitivities s (d ln f / d ln t per station group) and the named partial, if any.
+// kap, inner-surface motion w at STRIKE_GRID × H, ∫w² dS over the outer surface I and the radiation
+// efficiency e against it, sensitivities s (d ln f / d ln t per station group) and the named partial,
+// if any.
 #pragma once
 
 namespace forte::carillon {
@@ -36,7 +37,7 @@ enum Profile : int { minorThird, majorThird }; // the Bell profile parameter's c
 constexpr int STRIKE_N = ${STRIKE_GRID.length}, SENS_N = ${SENS_GROUPS.length}, STATION_N = ${BELL_TABLE.ribs[0].stations.length};
 inline constexpr double STRIKE_GRID[STRIKE_N] = ${list(STRIKE_GRID)};
 
-struct TableMode { int m, k; double r, kap, w[STRIKE_N], I, a, s[SENS_N]; Partial name; };
+struct TableMode { int m, k; double r, kap, w[STRIKE_N], I, e, s[SENS_N]; Partial name; };
 struct Rib {
   Profile profile;
   const char *registerName;
@@ -55,7 +56,7 @@ struct Rib {
     out.push(`inline const TableMode ${id}[] = {`);
     for (const m of r.modes) {
       if (m.w.length !== STRIKE_GRID.length || m.s.length !== SENS_GROUPS.length) throw new Error(`${id}: a mode's table has the wrong length`);
-      out.push(`  {${m.m}, ${m.k}, ${num(m.r)}, ${num(m.kap)}, ${list(m.w)}, ${num(m.I)}, ${num(m.a)}, ${list(m.s)}, ${m.n ? m.n : 'none'}},`);
+      out.push(`  {${m.m}, ${m.k}, ${num(m.r)}, ${num(m.kap)}, ${list(m.w)}, ${num(m.I)}, ${num(m.e)}, ${list(m.s)}, ${m.n ? m.n : 'none'}},`);
     }
     out.push('};');
   }

@@ -2,11 +2,11 @@
 // slot it chokes, the voicer's design of each reed, the steady state and the linear analysis (its
 // threshold), the wind and the cassotto.
 //
-//   bellows ─▶ reservoir P ─▶ pallet ─▶ throat (air mass M_a) ─▶ cell (volume, pressure p_c)
+//   bellows ─▶ reservoir P ─▶ reed (brass cantilever) over its slot: jet U_g = c_d A(y) x, and S ẏ
 //                                                                  │
-//                         reed (brass cantilever) over its slot ◀──┘  jet U_g = c_d A(y) x
-//                                                                  │
-//                                       sound ∝ d/dt (U_g + S ẏ) ◀─┘  (optionally through a cassotto)
+//                    pallet ◀─ throat (air mass M_a) ◀─ cell (volume, pressure p_c)
+//                       │
+//                       └─▶ sound ∝ dU_out/dt  (optionally through a cassotto)
 #pragma once
 
 #include <array>
@@ -39,7 +39,7 @@ void engaged(const double *P, bool on[NRANKS]);
 
 // The knobs a reed's design depends on (and the musette's detune and the keyboard's tuning,
 // forte/tuning.h, which set its frequency).
-struct Voicing { double set = 0.9, clearance = 40, q = 500, throat = 1, cell = 1, detune = 12; Tuning tuning; };
+struct Voicing { double set = 0.9, clearance = 40, q = 170, throat = 1, cell = 1, detune = 12; Tuning tuning; };
 Voicing voicingOf(const double *P);
 double rankFreq(int m, int r, const Voicing &v);
 

@@ -5,8 +5,9 @@
 // finds the strike note.
 //
 // The ribs and their modes come from the axisymmetric FEM (carillon/src/bell-fem.js, run once by
-// tools/carillon-profile.mjs), as a generated table (bell-table.h): nothing here solves an
-// eigenproblem. Nothing here allocates: the engine calls it when a bell is struck.
+// tools/carillon-profile.mjs), as a generated table (bell-table.h), with how well each mode radiates,
+// from boundary elements (tools/carillon-radiation.mjs): nothing here solves an eigenproblem.
+// Nothing here allocates: the engine calls it when a bell is struck.
 #pragma once
 
 #include <cmath>
@@ -19,8 +20,8 @@ namespace forte::carillon {
 
 constexpr double TAU = 2 * std::numbers::pi;
 constexpr int KEY_LO = 48, KEY_HI = 96; // C3–C7 at sounding pitch: a four-octave concert carillon, the compass
-// with the full range open: F2–C8. Below F2 the (minor-third) bell would outweigh the largest
-// carillon bourdons ever cast, about 20 t (18.7 t at F2, 45 t at C2, 600 t at A0).
+// with the full range open: F2–C8. C3's bell is already as large as the largest carillon bourdon ever
+// cast (Riverside Church's, 3.1 m and 19 t); F2's would be three times as heavy.
 constexpr int KEY_MIN = 41, KEY_MAX = 108;
 inline double keyFreq(double k) { return 440 * std::pow(2.0, (k - 69) / 12); }
 
@@ -71,22 +72,24 @@ void bellOf(int key, int profile, double historicAmount, Bell &out, double ratio
 // the diameter and mass alone (bellOf without its modes), as bellOf computes them
 void bellSize(int key, int profile, double &D, double &mass, double ratio = 1);
 
-// losses and radiation
-double radiationEfficiency(int l, double ka);
+// radiation: the gain of a sphere's sin^m Θ cos mθ pattern toward its horizon; the air's absorption
 double horizonGain(int m);
 double airAbsorption(double f, double T = 15, double hr = 70, double pa = 101.325);
 constexpr double WEATHER_T = 15, WEATHER_HR = 70; // a mild day
 constexpr double REF_DISTANCE = 30;              // m: the output level is set for a listener this far away
 double distanceGain(double f, double r);
 
-// Every mode of one bell, ready to play (the m ≤ 1, k = 0 mounting modes left out): its frequency
-// and decay σ, the strike's reach and its radiation. P is indexed as in carillon-params.h.
+// Every mode of one bell, ready to play: its frequency and decay σ, the strike's reach and its
+// radiation. P is indexed as in carillon-params.h. Left out are the mounting's modes: a free bell moves
+// as a rigid body once in m = 0 (up and down) and twice in each member of m = 1 (sideways, and
+// rocking), and holding its crown turns those three into its lowest modes of m = 0 and lowest two of
+// m = 1, at pitches set by the headstock it hangs from and not by the bell.
 struct BellMode {
   int j, m, k;
   Partial name;
   double f, sigma, sigRad, sigInt, eff, reach, rad, kappa;
 };
-inline bool isMounting(const TableMode &m) { return m.m <= 1 && m.k == 0; }
+inline bool isMounting(const TableMode &m) { return m.m <= 1 && m.k <= m.m; }
 int bellModes(const Bell &b, const double *P, BellMode *out, double strikeAt = NAN); // returns how many (strikeAt: a height other than P's)
 
 // Doublets: the asymmetry of harmonic 2m (the knob's ε at ψ = 0 plus a historic bell's own), and
@@ -95,8 +98,9 @@ struct Asymmetry { double e, psi; };
 Asymmetry asymmetryOf(int m, double eps, const Historic *hist);
 inline void doubletSplit(double kappa, double e, double out[2]) { out[0] = 1 - (e * kappa) / 4; out[1] = 1 + (e * kappa) / 4; }
 
-// The clapper: a ball of P.clapMass % of the bell's mass, radius 5 % of D, Hertz contact.
-constexpr double CLAPPER_NU = 0.28, CLAPPER_BALL = 0.05;
+// The clapper: a ball of P.clapMass % of the bell's mass, radius 10 % of D, Hertz contact. Fletcher,
+// McGee & Tarnopolsky (2002, Table I) measured 8, 11 and 14 % on bells of 120, 43 and 20 cm.
+constexpr double CLAPPER_NU = 0.28, CLAPPER_BALL = 0.10;
 struct Clapper { double m, R, K, Es; };
 Clapper clapperOf(const Bell &b, const double *P);
 inline double hertzTime(double m, double K, double v) { return 3.2145 * std::pow(m / K, 0.4) * std::pow(v, -0.2); }

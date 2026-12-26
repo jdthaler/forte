@@ -68,7 +68,6 @@ FORTE_EXPORT void carillon_strike_note(const double *in, int n, double *out) {
   out[0] = s.f; out[1] = s.strength; out[2] = s.curveN;
 }
 FORTE_EXPORT double carillon_air_absorption(double f, double T, double hr) { return airAbsorption(f, T, hr); }
-FORTE_EXPORT double carillon_radiation_efficiency(int l, double ka) { return radiationEfficiency(l, ka); }
 
 // The tests' hooks, on the engine of a handle (forte_engine): the voices in the order they were
 // struck, and which one hangs at a key.

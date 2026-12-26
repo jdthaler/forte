@@ -80,14 +80,14 @@
         <div class="card" data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
           <canvas id="spectrogram"></canvas>
-          <div class="caption">A struck note thins from the top down. A driven note does the opposite: it grows from nothing, and holds its partials as long as the key is down. The partials sit a little sharp of the harmonics (the wire’s stiffness), which is why a rich drive never quite locks its upper harmonics.</div>
+          <div class="caption">A struck note thins from the top down. A driven note does the opposite: it grows from nothing, and holds its partials as long as the key is down. The partials sit a little sharp of the harmonics (the wire’s stiffness), and a locked drive follows them; with Feedback on Open loop it stays on the exact harmonics and misses the upper ones.</div>
         </div>
       </div>
       <div class="row">
         <div class="card" data-view="Coil">
           <div class="card-head"><h2>What the coil can reach on <b id="focus-name-2">C4</b></h2></div>
           <canvas id="coil"></canvas>
-          <div class="caption">For each partial: how strongly the coil pulls it (the string’s shape under the coil, averaged over its 21 mm), and what the drive sends (outlined). The partial the loop drives is filled. A bar near zero is a partial with its node under the coil.</div>
+          <div class="caption">For each partial: how strongly the coil pulls it (the string’s shape under the coil, averaged over its 21 mm), and what the drive asks for (outlined; the coil gives less of a strong, high one). The partial the loop drives is filled. A bar near zero is a partial with its node under the coil.</div>
         </div>
       </div>
     </section>

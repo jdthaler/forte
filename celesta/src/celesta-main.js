@@ -16,6 +16,8 @@ const DAMPER_X = 0.07, DAMPER_W = 0.08; // the felt damper: its centre (× L) fr
 const EB = model.BETA_L.map((b) => (b / model.BETA_L[0]) ** 2); // Euler–Bernoulli's ratios, for comparison
 const spectrum = new SpectrumView($('#spectrum'), { fLo: 100, fHi: 20000 });
 new SpectrogramView($('#spectrogram'), { spectrum });
+const SPAN = 8; // s: what Bar and box shows
+const BOX_COL = '#5fd0c8'; // the box and its air, in every view
 let focus = 72, live = null, history = [];
 
 const shell = createShell({
@@ -30,7 +32,7 @@ const shell = createShell({
     live = { ...m, amp: Float64Array.from(m.amp), t: performance.now() / 1000 };
     if (m.key === focus) {
       history.push({ t: live.t, Eb: m.Eb, Et: m.Et });
-      while (history.length && history[0].t < live.t - 3) history.shift();
+      while (history.length && history[0].t < live.t - SPAN) history.shift();
     }
   },
 });
@@ -56,12 +58,12 @@ function update() {
     return `<tr class="${m.kind}"><td>${label}</td><td>${fmtHz(m.f)}</td><td>${m.ratio.toFixed(3)}</td><td>${thin}</td><td>${T60 < 10 ? T60.toFixed(2) : T60.toFixed(1)}</td><td>${db > -60 ? db.toFixed(0) : '—'}</td></tr>`;
   });
   const kappa = -BS.M12 / Math.sqrt(BS.M11 * BS.M22), ft = Math.sqrt(BS.Ka / BS.M22) / TAU, H = model.hammer(focus, P);
-  const pair = model.twoOscillator(f1 / Math.sqrt(BS.M11), ft, kappa);
+  const T60 = 6.91 / model.noteDecay(focus, P);
   $('#modes').innerHTML = '<tr><th>mode</th><th>f (Hz)</th><th>× f₁</th><th>thin bar</th><th>T₆₀ alone (s)</th><th>at strike (dB)</th></tr>' + rows.join('')
     + `<tr><td colspan="6" class="note">A plain steel bar: shear and rotary inertia (Timoshenko) put its overtones a little below a thin bar’s. Blocks at ${B.nodes.map((x) => `${(100 * x / B.L).toFixed(1)} %`).join(' and ')}. T₆₀ alone: the bar without its box (internal friction, the blocks, heat flow, radiation).<br>`
-    + `Box: mouth ${(1000 * B.box.w).toFixed(0)} × ${(1000 * B.box.l).toFixed(0)} mm, ${(1000 * BS.depth).toFixed(0)} mm deep; coupling κ = ${kappa.toFixed(4)}; with its bar it rings at ${fmtHz(pair[0])} and ${fmtHz(pair[1])} Hz. `
+    + `Box: mouth ${(1000 * B.box.w).toFixed(0)} × ${(1000 * B.box.l).toFixed(0)} mm, ${(1000 * BS.depth).toFixed(0)} mm deep; coupling κ = ${kappa.toFixed(4)}, quality Q = ${((TAU * ft * BS.M22) / BS.R).toFixed(0)}; over it the note’s T₆₀ is ${T60.toFixed(1)} s. `
     + `Hammer ${(1000 * H.m).toFixed(1)} g, ${(H.K * 1e-3 ** H.p).toFixed(0)} N at 1 mm.</td></tr>`;
-  spectrum.set(f1, B.modes.map((m) => ({ f: m.f, color: m.kind === 'tors' ? css('--accent-2') : '#e6c15a', alpha: 0.85 })).concat(P.boxes ? [{ f: ft, color: css('--accent'), alpha: 0.6 }] : []));
+  spectrum.set(f1, B.modes.map((m) => ({ f: m.f, color: m.kind === 'tors' ? css('--accent-2') : '#e6c15a', alpha: 0.85 })).concat(P.boxes ? [{ f: ft, color: BOX_COL, alpha: 0.6 }] : []));
 }
 
 // ---- the bar on its box, and its modes ----------------------------------------------------------
@@ -90,7 +92,7 @@ animate(() => {
     ctx.lineWidth = 1;
     // the air in the box, by its share of the energy
     const share = fresh && live.Eb + live.Et > 0 ? live.Et / (live.Eb + live.Et) : 0;
-    ctx.fillStyle = `rgba(95,208,200,${(0.08 + 0.8 * Math.sqrt(share)).toFixed(3)})`;
+    ctx.fillStyle = `rgba(95,208,200,${(0.08 + 0.8 * share ** 0.25).toFixed(3)})`;
     ctx.fillRect(X(B.nodes[0]) + 1, mouthY, (B.nodes[1] - B.nodes[0]) * sx - 2, rowTop - 7 - mouthY);
   }
   // hammer and damper
@@ -135,10 +137,10 @@ animate(() => {
   if (history.length > 1) {
     const t1 = history[history.length - 1].t, Emax = Math.max(...history.map((p) => Math.max(p.Eb, p.Et)), 1e-30);
     const Y = (E) => py + Math.min(ph, (-10 * Math.log10(Math.max(E, 1e-40) / Emax) / 60) * ph);
-    for (const [key, col] of [['Eb', '#e6c15a'], ['Et', css('--accent')]]) {
+    for (const [key, col] of [['Eb', '#e6c15a'], ['Et', BOX_COL]]) {
       if (key === 'Et' && !shell.P.boxes) continue;
       ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath();
-      history.forEach((p, i) => { const Xp = px + pw * (1 - (t1 - p.t) / 3); if (i) ctx.lineTo(Xp, Y(p[key])); else ctx.moveTo(Xp, Y(p[key])); });
+      history.forEach((p, i) => { const Xp = px + pw * (1 - (t1 - p.t) / SPAN); if (i) ctx.lineTo(Xp, Y(p[key])); else ctx.moveTo(Xp, Y(p[key])); });
       ctx.stroke(); ctx.lineWidth = 1;
     }
   }
