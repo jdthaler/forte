@@ -19,6 +19,7 @@ const path = []; // the newest note's recent (tension, α): its gesture
 
 const shell = createShell({
   ...INSTRUMENT,
+  base: 72, // Z = C5, Q = C6: songbirds whistle from about C6 up
   arrows: { param: 'rate', step: 0.5 },
   holdHint: { ms: 400, text: 'Hold the key down: the bird sings while its breath lasts.' },
   onAudio: (a) => spectrum.setAnalyser(a.analyser),
@@ -48,16 +49,16 @@ function predict(P) {
     const c = model.cycle(alpha, beta);
     cyc = { ...c, pts: c.ok ? model.cyclePoints(alpha, beta, 240) : [], fixed: model.fixedPoints(alpha, beta) };
   }
-  const f = tunedFreq(P, focus), fo = P.track ? f : P.oec;
+  const f = tunedFreq(P, focus), fo = P.track ? model.tunedMouth(f) : P.oec;
   return { alpha, beta, d, f, fo, c: cyc };
 }
 
 function update() {
-  const P = shell.P, { f } = predict(P);
+  const P = shell.P, { f, fo } = predict(P);
   $('#focus-name').textContent = noteName(focus);
   const markers = [];
   for (let k = 1; k <= 12; k++) markers.push({ f: k * f, alpha: k === 1 ? 0.9 : 0.5 / Math.sqrt(k) });
-  if (!P.track) markers.push({ f: P.oec, alpha: 0.4, color: css('--accent-2') });
+  if (fo !== f) markers.push({ f: fo, alpha: 0.4, color: css('--accent-2') }); // the mouth, off the note
   spectrum.set(f, markers);
 }
 
@@ -188,7 +189,7 @@ animate(() => {
     }
   }
   ctx.fillStyle = ink; ctx.textAlign = 'left';
-  ctx.fillText(`trachea ${P.trachea.toFixed(1)} cm (▾ c/4L = ${fmtHz(model.C_AIR / (4 * L))}) · mouth ${fmtHz(foNow)}${P.track ? ' (on the note)' : ''}`, padL + 4, h - padB - 4);
+  ctx.fillText(`trachea ${P.trachea.toFixed(1)} cm (▾ c/4L = ${fmtHz(model.C_AIR / (4 * L))}) · mouth ${fmtHz(foNow)}${!P.track ? '' : fo < f ? ' (as small as it goes)' : fo > f ? ' (as wide as it goes)' : ' (on the note)'}`, padL + 4, h - padB - 4);
 }, $('#tract'));
 
 update();
