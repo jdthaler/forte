@@ -61,7 +61,7 @@ test('menus choose, sliders move: in every configuration of the menus, no slider
   const reads = ['readL', 'readR', 'earL', 'earR'], rest = Object.fromEntries(reads.map((id) => [id, [DEFAULTS[id]]]));
   let moves = 0, n = 0;
   const all = function* () {
-    yield* configurations({}, { ...LOCKS, ...rest, below: ['A3', 'D5', 'E11'], above: ['Z5', 'N5', 'TT'] });
+    yield* configurations({}, { ...LOCKS, ...rest });
     yield* configurations({}, { lock: ['off'], mode: ['rings'], theory: ['circle', 'orbifold', 'minimal', 'fermions', 'generic'], shape: ['ring'], channel: ['direct'], slideTo: ['spin'], probe: ['energy', 'lightest'], series: ['A'], readL: ['o', 'd'], readR: ['o'] });
   };
   for (const P of all()) {
@@ -112,8 +112,8 @@ test('the engine reads the settings as the page does, whatever the hidden ones a
 console.log('its sound');
 const L = new Float32Array(BL), R = new Float32Array(BL);
 // a few configurations of every kind, for what plays the sound: the menus that only pick another of the same kind at one
-const KINDS = { lock: ['off'], pickupLink: ['independent'], slideTo: ['spin'], below: ['A3', 'D5'], one: ['circle', 'orbifold', 'tetrahedral'], above: ['Z5'], isolated: ['octahedral'], series: ['A'], readL: ['o'], readR: ['o'], earL: ['same'], earR: ['same'],
-  theory: ['circle', 'orbifold', 'minimal', 'allOne', 'isolated', 'gauged', 'fermions', 'parafermions', 'generic'] };
+const KINDS = { lock: ['off'], pickupLink: ['independent'], slideTo: ['spin'], isolated: ['octahedral'], series: ['A'], readL: ['o'], readR: ['o'], earL: ['same'], earR: ['same'],
+  theory: ['circle', 'orbifold', 'minimal', 'isolated', 'gauged', 'fermions', 'parafermions', 'generic'] };
 test('a hidden setting does nothing: every setting that does not show, moved anywhere, leaves a chord’s sound the same, bit for bit', () => {
   const sound = (P) => {
     const e = new Engine(FS), out = [];
@@ -165,7 +165,7 @@ test('no slider makes the sound jump: in every kind of configuration, each slide
   let i = 0;
   // (Ring sizes: on Primaries' keyboard a strike of a key is another primary's wherever two change places as the radius
   // moves, and a held key keeps its own, 2dcft-tests.mjs)
-  const kinds = { ...KINDS, mode: ['rings'], below: ['A3'], one: ['tetrahedral'] };
+  const kinds = { ...KINDS, mode: ['rings'] };
   const all = function* () {
     for (const P of configurations({}, kinds)) if (P.probe !== 'primary') yield { ...P, ...FROM[i++ % FROM.length] };
     for (const P of configurations({}, { ...kinds, shape: ['ring'], probe: ['primary'] })) for (const from of FROM) yield { ...P, ...from };

@@ -13,7 +13,7 @@
 import assert from 'node:assert/strict';
 import { INSTRUMENT, DEFAULTS, PRESETS } from '../2dcft/src/2dcft-instrument.js';
 import { wasmModel } from '../2dcft/src/2dcft-wasm.js';
-import { GROUPS, lockedRational, theoryId, controlsOf, member, radiusOf, SERIES, NAMED_THEORIES, namedOf, namedControls, ISOLATED, MINIMALS, C1 as C1_LIST, KNOWN, vertexField, primaryList, minimalFlow, seriesFlow, cOfCoset, slideTargets, slideTarget, primaryAt, familyHead, mOf, lOf, cardyOf, earLines, pickupsOf, boundaryStates, keptQuench, endName, stripEnds, keyName, strikeOf, warmth } from '../2dcft/src/2dcft-params.js';
+import { GROUPS, lockedRational, theoryId, controlsOf, member, radiusOf, SERIES, NAMED_THEORIES, namedOf, namedControls, ISOLATED, vertexField, primaryList, minimalFlow, seriesFlow, cOfCoset, slideTargets, slideTarget, primaryAt, familyHead, mOf, lOf, cardyOf, earLines, pickupsOf, boundaryStates, keptQuench, endName, stripEnds, keyName, strikeOf, warmth } from '../2dcft/src/2dcft-params.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { Player } from '../tools/headless.mjs';
 import { keyFreq } from '../shared/dsp.js';
@@ -2682,9 +2682,6 @@ test('the theory controls name the same theory on the page as in the engine, at 
   for (let k = 2; k <= 9; k++) combos.push({ theory: 'parafermions', k });
   for (let p = 4; p <= 6; p++) combos.push({ theory: 'w3', p });
   for (let ck = 1; ck <= 4; ck++) for (let cl = 1; cl <= 28; cl++) combos.push({ theory: 'coset', ck, cl });
-  for (const [below] of MINIMALS) combos.push({ theory: 'allBelow', below });
-  for (const [one] of C1_LIST) combos.push({ theory: 'allOne', one });
-  for (const [above] of KNOWN) combos.push({ theory: 'allAbove', above });
   const bL = new Float32Array(BL), bR = new Float32Array(BL), seen = new Set();
   for (const c of combos) {
     const e = new Engine(FS);
@@ -2719,34 +2716,6 @@ test('the theory controls name the same theory on the page as in the engine, at 
   for (const [o, want] of [[{ ck: 4, cl: 10 }, 'l = 3'], [{ ck: 3, cl: 28 }, 'l = 4'], [{ ck: 2, cl: 28 }, 'l = 28'], [{ ck: 1, cl: 1 }, 'l = 1']]) assert.equal(l.fmt(o.cl, P({ theory: 'coset', ...o })), want, JSON.stringify(o));
   assert.equal(m.fmt(7), 'm = 7', 'without the other settings: the knob\'s');
 });
-test('the All entries list every theory of their range once, in order of c: All 0 < c < 1 the sixty minimal models, All c = 1 the circle, the orbifold, T, O and I, All 1 < c < 3/2 every known one past c = 1, each a member of the families that run across it, with its c the engine\'s', () => {
-  const c = (id) => M.centralCharge(id), all = M.THEORIES, gcdOf = (a, b) => (b ? gcdOf(b, a % b) : a);
-  const range = (list, lo, hi) => {
-    const ids = list.map(([id]) => id);
-    assert.equal(new Set(ids).size, ids.length, 'once each');
-    assert.deepEqual([...ids].sort(), all.filter((t) => c(t) > lo + 1e-12 && c(t) < hi - 1e-12).sort(), `every theory with ${lo} < c < ${hi}`);
-    for (let i = 1; i < ids.length; i++) assert.ok(c(ids[i]) >= c(ids[i - 1]) - 1e-12, `${ids[i - 1]}, then ${ids[i]}: in order of c`);
-  };
-  range(MINIMALS, 0, 1);
-  range(KNOWN, 1, 1.5);
-  assert.deepEqual(C1_LIST.map(([id]) => id), all.filter((t) => Math.abs(c(t) - 1) < 1e-12 && t !== 'IA3'), 'c = 1: the two lines and T, O, I (Ising² is the orbifold at √2)');
-  const members = new Set(Object.entries(SERIES).flatMap(([family, list]) => list.map(({ controls }) => member(P({ theory: family, ...controls })).id)));
-  for (const [id, name, [n, d]] of KNOWN) {
-    near(c(id), n / d, 1e-12, `${name}: c`);
-    assert.ok(members.has(id), `${name}: a member of a family`);
-    const g = gcdOf(n, d);
-    assert.ok(name.endsWith(`c = ${d / g === 1 ? n / g : `${n / g}/${d / g}`}`), `${name}: its c in its name`);
-  }
-  // a named theory chosen with an All entry on show stays in it where its c is in range, else goes to its first family
-  for (const [key, shown, want] of [['ising', 'allBelow', { theory: 'allBelow', below: 'A3' }], ['potts', 'allBelow', { theory: 'allBelow', below: 'D5' }],
-    ['dirac', 'allOne', { theory: 'allOne', one: 'circle', radius: Math.SQRT2 }], ['potts4', 'allOne', { theory: 'allOne', one: 'orbifold', radius: 2 }], ['icosahedral', 'allOne', { theory: 'allOne', one: 'icosahedral' }],
-    ['z4', 'allOne', { theory: 'allOne', one: 'orbifold', radius: Math.sqrt(3) }], ['ising2', 'allOne', { theory: 'allOne', one: 'orbifold', radius: Math.SQRT2 }],
-    ['z5', 'allAbove', { theory: 'allAbove', above: 'Z5' }], ['tt', 'allAbove', { theory: 'allAbove', above: 'TT' }], ['ising', 'allAbove', { theory: 'minimal', series: 'A', m: 3 }]]) {
-    const got = namedControls(key, P({ theory: shown }));
-    assert.deepEqual(got, want, `${key} with ${shown} on show`);
-    assert.equal(namedOf(P(got)), key, `${key}: named back`);
-  }
-});
 test('the Named theory list: each name\'s controls, in every family it is in, play one theory in the engine, and the list names it back; choosing one stays in the family on show where it can, and turns the lock off only where it would move the radius', () => {
   const bL = new Float32Array(BL), bR = new Float32Array(BL);
   const played = (o) => {
@@ -2775,13 +2744,12 @@ test('the Named theory list: each name\'s controls, in every family it is in, pl
   assert.deepEqual(list.sets('none', P({})), {});
   // it lists the names in the family on show, and choosing one stays there
   const offered = (theory) => NAMED_THEORIES.map(([key]) => key).filter((key) => list.offers(key, P({ theory })));
-  for (const [theory, want] of [['circle', 'su2 n2 dirac kt'], ['orbifold', 'kt ising2 z4 potts4'], ['parafermions', 'ising potts z4 z5'], ['coset', 'ising tricritical tetracritical'],
-    ['allBelow', 'ising tricritical potts tetracritical tricriticalPotts'], ['allOne', 'su2 n2 dirac kt ising2 z4 potts4 tetrahedral octahedral icosahedral'], ['allAbove', 'z5 tt']]) {
+  for (const [theory, want] of [['circle', 'su2 n2 dirac kt'], ['orbifold', 'kt ising2 z4 potts4'], ['parafermions', 'ising potts z4 z5'], ['coset', 'ising tricritical tetracritical'],]) {
     assert.equal(offered(theory).join(' '), want, `${theory}: the names it lists`);
   }
   // each listed with where it is in the family on show
   for (const [key, theory, want] of [['ising', 'parafermions', 'Ising model (k = 2): c = ½'], ['ising', 'coset', 'Ising model (k = 1, l = 1): c = ½'], ['potts', 'minimal', 'Three-state Potts model (m = 5, D): c = 4/5'],
-    ['n2', 'circle', 'N = 2 superconformal point (R = √(3/2)): c = 1'], ['kt', 'orbifold', 'Kosterlitz–Thouless point (R = 1): c = 1'], ['z4', 'allOne', 'ℤ₄ parafermions (orbifold, R = √3): c = 1'], ['tt', 'allAbove', 'Tricritical Ising²: c = 7/5']]) {
+    ['n2', 'circle', 'N = 2 superconformal point (R = √(3/2)): c = 1'], ['kt', 'orbifold', 'Kosterlitz–Thouless point (R = 1): c = 1'], ['z4', 'parafermions', 'ℤ₄ parafermions (k = 4): c = 1'], ['tt', 'tt', 'Tricritical Ising²: c = 7/5']]) {
     assert.equal(list.optionName(key, P({ theory })), want, `${key} with ${theory} on show`);
   }
   assert.equal(list.optionName('none', P({})), null, '—: as it is');

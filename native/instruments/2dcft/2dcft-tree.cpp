@@ -24,19 +24,6 @@ int minimalIndex(int series, int m) { // in the catalog's order: m = 3 … 30, a
   for (int q = 3; q < m; q++) i += 1 + (q >= 5) + hasE(q);
   return i + (series == series_::D ? 1 : series == series_::E ? 1 + (m >= 5) : 0);
 }
-// a theory past c = 1 by its id (All 1 < c < 3/2's keys, 2dcft-params.js KNOWN): Z5 … Z9, N5 … N30, Ising × a minimal
-// model (IA4 …), W5, W6, C33, C43, TT
-Theory knownTheory(const char *id) {
-  const int n = std::atoi(id + (id[0] == 'I' ? 2 : 1));
-  switch (id[0]) {
-    case 'Z': return static_cast<Theory>(BEYOND0 + n - 5);
-    case 'N': return static_cast<Theory>(BEYOND0 + 5 + n - 5);
-    case 'I': return static_cast<Theory>(ISING0 + minimalIndex(id[1] == 'D' ? series_::D : id[1] == 'E' ? series_::E : series_::A, n));
-    case 'W': return static_cast<Theory>(BEYOND0 + 31 + (n == 6));
-    case 'C': return static_cast<Theory>(BEYOND0 + 33 + (id[1] == '4'));
-    default: return static_cast<Theory>(BEYOND0 + 35); // TT
-  }
-}
 } // namespace
 
 Member memberOf(const double *P) {
@@ -72,9 +59,6 @@ Member memberOf(const double *P) {
     }
     case theory_::ising: return {static_cast<Theory>(ISING0 + minimalIndex(series, m))};
     case theory_::tt: return {beyond(35)};
-    case theory_::allBelow: return {static_cast<Theory>(MINIMAL0 + whole(P, p::below, 0, (int)std::size(kKeys_below) - 1))};
-    case theory_::allOne: return {static_cast<Theory>(CIRCLE + whole(P, p::one, 0, (int)std::size(kKeys_one) - 1))};
-    case theory_::allAbove: return {knownTheory(kKeys_above[whole(P, p::above, 0, (int)std::size(kKeys_above) - 1)])};
     case theory_::generic: return {GENERIC};
     default: return {CIRCLE}; // the circle, and gauged
   }
@@ -83,10 +67,9 @@ Member memberOf(const double *P) {
 namespace {
 Branch branchOf(const double *P) {
   switch (whole(P, p::theory, 0, theory_::generic)) {
-    case theory_::minimal: case theory_::allBelow: return Branch::minimal;
+    case theory_::minimal: return Branch::minimal;
     case theory_::circle: return Branch::circle;
     case theory_::orbifold: return Branch::orbifold;
-    case theory_::allOne: return at(P, p::one) == one_::circle ? Branch::circle : at(P, p::one) == one_::orbifold ? Branch::orbifold : Branch::isolated;
     case theory_::isolated: return Branch::isolated;
     case theory_::gauged: return Branch::gauged;
     case theory_::fermions: return at(P, p::fermion) == fermion_::dirac ? Branch::dirac : Branch::ising;

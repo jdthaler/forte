@@ -267,7 +267,7 @@ too, against its states summed level by level, Z against Z(τ) summed so, modula
 sixty to 1e-12, whole degeneracies, one vacuum, whole spins, a scalar lightest state, the Ising
 model against the free Majorana fermion's (|θ₂| + |θ₃| + |θ₄|)/2|η|, and at high temperature
 Cardy's ⟨Δ⟩ = c(π²/6β²)(…) + c/12. A minimal model has no radius: Radius, Rational lock and the mod wheel do nothing there. With
-the Family at Minimal models or All 0 < c < 1 the Theory space view draws the sixty, m across and A, D and E down, and
+the Family at Minimal models the Theory space view draws the sixty, m across and A, D and E down, and
 beside them the Kac table of the one chosen, each (r, s) with its h: a cell is mint where the theory
 pairs that representation with itself (a scalar field), orange where it pairs it with another (a
 spinning field), half and half where it does both, and dim where the series leaves it out; the
@@ -311,17 +311,10 @@ a radius. With the Family at one of them the Theory space view draws them along 
 chosen family's row lit and its members marked by their k, m or p, a line at c = 1, where a member
 is a point of the orbifold line, and the stretch from 1 to 8/7, where none is known, shaded; a
 dashed line through the chosen theory's c meets the other rows there (three at 7/5: the ℤ₈
-parafermions, the N = 1 model at m = 10 and tricritical Ising²). With the Family at All 1 < c < 3/2
-it draws the same rows from c = 1 to 3/2, every one lit, and each theory past c = 1 in every family
-that has it (an N = 1 model is also a coset with a level 2).
+parafermions, the N = 1 model at m = 10 and tricritical Ising²).
 
 **Choosing a theory.** A Family list picks a family, and sliders (or a short list) under it one
-theory in it. Its first three entries take a whole range of c at once: All 0 < c < 1, a slider
-through the sixty minimal models in order of c, from the Ising model up; All c = 1, a list of the
-circle, the orbifold (each with the Radius and Rational lock sliders) and T, O, I; All 1 < c < 3/2,
-a slider through the 95 theories known there in order of c, from the ℤ₅ parafermions at 8/7 to the
-Ising model times the m = 30 minimal models just under 3/2, those of one c in the order ℤ_k, N = 1,
-Ising ×, W₃, the cosets, tricritical Ising² (the readout names each). Then the families. Minimal models: a Series list (A, D or E) and an m slider from 3 to 30; where a series
+theory in it. Minimal models: a Series list (A, D or E) and an m slider from 3 to 30; where a series
 has no model at the m set (D below 5, E but at 11, 12, 17, 18, 29 and 30), the nearest m it has
 plays, and the m readout names it. Circle and Orbifold: the Radius and Rational lock sliders. T, O, I:
 a list of the three. Circle, gauged toward its orbifold: the Radius, the Rational lock and Gauge (§15).
@@ -338,7 +331,7 @@ c = 1 plays the orbifold at its radius, whatever the Radius slider says, struck 
 Primary counts from the lightest as on the family's other members. A Named theory list sets
 the controls for a theory with a name of its own (the Ising model, the Dirac fermion, the
 Kosterlitz–Thouless point, Ising², T, O, I, the ℤ₅ parafermions …), and nothing else. It lists the
-named theories in the family on show (an All entry's: those with c in its range), each with where it
+named theories in the family on show, each with where it
 is there ("Ising model (k = 2)" among the ℤ_k parafermions, "(m = 3, A)" among the minimal models),
 and shows the name of the theory the controls name, if it has one. The Theory space view draws the family chosen.
 
@@ -421,7 +414,7 @@ state. The Radius slider, labelled Radius = 1/Radius, goes from 1 to 8: R and 1/
 to 8, as Δ/Δ_gap: the momentum ladder flat, the oscillations and windings rising away from the
 self-dual point. On the orbifold the twisted states are the lightest up to R = 2, and every momentum,
 winding and oscillation line moves against them. With the Family at the circle, the orbifold, T,
-O, I or All c = 1 the Theory space view draws the catalog, its moduli space: the circle line, the orbifold line rising from it at the
+O or I the Theory space view draws the catalog, its moduli space: the circle line, the orbifold line rising from it at the
 Kosterlitz–Thouless point, the three isolated theories, the special points named, and each ringing
 key as a glow.
 

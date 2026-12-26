@@ -3,7 +3,7 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { INSTRUMENT } from './2dcft-instrument.js';
-import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, earLines, asFraction, massOn, massive, fluxOn, gauged, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName, chargeOf, keptQuench, boundaryStates, quenchEnd, pickupsOf, keyed, keyName, branchOf, lockOf, massNow, gaugeOn, dualOn, strikeOf, warmth } from './2dcft-params.js';
+import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, earLines, asFraction, massOn, massive, fluxOn, gauged, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName, chargeOf, keptQuench, boundaryStates, quenchEnd, pickupsOf, keyed, keyName, branchOf, lockOf, massNow, gaugeOn, dualOn, strikeOf, warmth } from './2dcft-params.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { wasmModel } from './2dcft-wasm.js';
 import { handles } from '../../shared/handles.js';
@@ -225,15 +225,12 @@ function playing() {
 const targets = { space: [] };
 const spaceHands = handles(shell, $('#space')), ringHands = handles(shell, $('#ring')), stateHands = handles(shell, $('#states'));
 // the controls that play theory id (at radius R; exactly there, so the Rational lock lets go where it would move it),
-// in the family on show where that has it (an All family: its own list)
+// in the family on show where that has it
 const go = (id, R = null, exact = false) => {
   const P = shell.P;
   let c = id === 'circle' || id === 'orbifold' ? { theory: id } : controlsOf(id);
   if (P.theory === 'gauged' && id === 'circle') c = { theory: 'gauged' };
   if (P.theory === 'fermions' && id === 'A3') c = { theory: 'fermions', fermion: 'ising' };
-  if (P.theory === 'allBelow' && MINIMAL.has(id)) c = { below: id };
-  else if (P.theory === 'allOne' && C1_IDS.includes(id)) c = { one: id };
-  else if (P.theory === 'allAbove' && KNOWN.some(([x]) => x === id)) c = { above: id };
   if (R) { c.radius = R; if (exact && lockOf(P) > 0 && Math.abs(radiusOf({ ...P, ...c }) - R) > 1e-9) c.lock = 'off'; }
   return c;
 };
@@ -515,8 +512,7 @@ function drawMinimal(ctx, w, h, P) {
 // The families that run across c = 1 (ℤ_k, N = 1, W₃, the cosets, Ising ×, tricritical²): an axis of c from ½ to
 // 3/2, a row for each family, the Family's row lit and its members marked; the line c = 1, where a member is a point
 // of the orbifold line, and the stretch past it to 8/7, where none is known, shaded. A line through the chosen
-// theory's c meets the other rows there. All 1 < c < 3/2: the same rows from c = 1 to 3/2, every one lit, each
-// theory past c = 1 where its families have it (an N = 1 model also among the cosets).
+// theory's c meets the other rows there.
 const SERIES_ROWS = [['ℤ_k', 'parafermions'], ['N = 1', 'superconformal'], ['W₃', 'w3'], ['cosets', 'coset'], ['Ising ×', 'ising'], ['tricritical²', 'tt']];
 const SUB = (n) => String(n).replace(/\d/g, (x) => '₀₁₂₃₄₅₆₇₈₉'[x]);
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
@@ -558,12 +554,8 @@ const metElsewhere = (P) => {
   return '';
 };
 const TICKS = [[0.5, '½'], [0.7, '7/10'], [0.8, '4/5'], [1, '1'], [8 / 7, '8/7'], [1.25, '5/4'], [4 / 3, '4/3'], [1.5, '3/2']];
-const TICKS_ABOVE = [[1, '1'], [8 / 7, '8/7'], [6 / 5, '6/5'], [5 / 4, '5/4'], [4 / 3, '4/3'], [7 / 5, '7/5'], [1.5, '3/2']];
-function drawSeries(ctx, w, h, shown) {
-  // All 1 < c < 3/2: the chosen theory's controls in its first family, every row lit
-  const all = shown.theory === 'allAbove', P = all ? { ...shown, ...controlsOf(shown.above) } : shown;
-  const lo = all ? 1 : 0.5, past = (s) => !all || s.c[0] > s.c[1];
-  const pad = 14, x0 = pad + 62, x1 = w - pad - 6, yTop = pad + 22, yBot = h - pad - 18;
+function drawSeries(ctx, w, h, P) {
+  const lo = 0.5, pad = 14, x0 = pad + 62, x1 = w - pad - 6, yTop = pad + 22, yBot = h - pad - 18;
   const X = (c) => x0 + ((x1 - x0) * (c - lo)) / (1.5 - lo), rowY = (i) => yTop + ((yBot - yTop) * i) / (SERIES_ROWS.length - 1);
   const at = (family, { controls, c }) => [X(c[0] / c[1]), rowY(SERIES_ROWS.findIndex(([, f]) => f === family)) + offset(family, controls)];
   ctx.font = '10px system-ui, sans-serif';
@@ -574,11 +566,11 @@ function drawSeries(ctx, w, h, shown) {
   ctx.strokeStyle = css('--muted'); ctx.globalAlpha = 0.6;
   ctx.beginPath(); ctx.moveTo(X(1), yTop - 10); ctx.lineTo(X(1), yBot + 10); ctx.stroke(); ctx.globalAlpha = 1;
   ctx.textAlign = 'right';
-  SERIES_ROWS.forEach(([name, family], i) => { ctx.fillStyle = css(all || family === P.theory ? '--text' : '--muted'); ctx.fillText(name, x0 - 10, rowY(i) + 3); });
+  SERIES_ROWS.forEach(([name, family], i) => { ctx.fillStyle = css(family === P.theory ? '--text' : '--muted'); ctx.fillText(name, x0 - 10, rowY(i) + 3); });
   ctx.strokeStyle = css('--grid'); ctx.lineWidth = 1;
   SERIES_ROWS.forEach((_, i) => { ctx.beginPath(); ctx.moveTo(X(lo), rowY(i)); ctx.lineTo(X(1.5), rowY(i)); ctx.stroke(); });
   ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
-  for (const [c, text] of all ? TICKS_ABOVE : TICKS) {
+  for (const [c, text] of TICKS) {
     ctx.fillText(text, X(c), yBot + 18);
     ctx.beginPath(); ctx.moveTo(X(c), yBot + 6); ctx.lineTo(X(c), yBot + 9); ctx.stroke();
   }
@@ -586,33 +578,32 @@ function drawSeries(ctx, w, h, shown) {
   const chosen = chosenOf(P), [cx, cy] = at(P.theory, chosen);
   ctx.strokeStyle = css('--accent'); ctx.globalAlpha = 0.5; ctx.setLineDash([3, 3]);
   ctx.beginPath(); ctx.moveTo(cx, yTop - 8); ctx.lineTo(cx, yBot + 4); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
-  // every family's members, the Family's lit (every one, for All) and labelled by its slider where there is room
+  // every family's members, the Family's lit and labelled by its slider where there is room
   for (const [, family] of SERIES_ROWS) {
-    const lit = all || family === P.theory;
+    const lit = family === P.theory;
     let last = -Infinity;
-    for (const s of SERIES[family].filter(past)) {
+    for (const s of SERIES[family]) {
       const [x, y] = at(family, s);
-      targets.space.push({ x, y, pick: () => (all ? go(member({ ...P, theory: family, ...s.controls }).id) : family === P.theory ? { ...s.controls } : { theory: family, ...s.controls }) });
+      targets.space.push({ x, y, pick: () => (lit ? { ...s.controls } : { theory: family, ...s.controls }) });
       ctx.fillStyle = css(lit ? '--text' : '--muted'); ctx.globalAlpha = lit ? 0.9 : 0.55;
       ctx.beginPath(); ctx.arc(x, y, lit ? 2.2 : 2, 0, 2 * Math.PI); ctx.fill();
       const label = family === 'parafermions' ? s.controls.k : family === 'w3' ? s.controls.p : family === 'superconformal' ? s.controls.m : null;
-      if (family === P.theory && label != null && x - last >= 16) { ctx.globalAlpha = 0.8; ctx.fillText(String(label), x, y + 14); last = x; }
+      if (lit && label != null && x - last >= 16) { ctx.globalAlpha = 0.8; ctx.fillText(String(label), x, y + 14); last = x; }
     }
   }
   ctx.globalAlpha = 1;
   // the chosen theory's RG flow (2dcft-params.js seriesFlow), to its member on these rows or off them at its c
-  const flow = all ? undefined : seriesFlow(P.theory, chosen.controls);
+  const flow = seriesFlow(P.theory, chosen.controls);
   if (flow) {
     const [xb, yb] = flow.family ? at(flow.family, { controls: flow.controls, c: flow.c }) : [X(flow.c[0] / flow.c[1]), cy];
     ctx.strokeStyle = css('--accent-2'); ctx.lineWidth = 1.5;
     flowArrow(ctx, cx - 7, cy + (yb > cy ? 4 : yb < cy ? -4 : 3), xb + 4, yb + (yb > cy ? -5 : yb < cy ? 5 : 3), yb === cy ? -10 : -8, 5);
     ctx.lineWidth = 1;
   }
-  // each ringing key of the Family's theories (of every family, for All): a glow where its member is
-  const places = (all ? SERIES_ROWS.map(([, f]) => f) : [P.theory]).flatMap((family) => SERIES[family].filter(past)
-    .map((s) => ({ family, s, m: member({ ...P, theory: family, ...s.controls }) })));
+  // each ringing key of the Family's theories: a glow where its member is
+  const places = SERIES[P.theory].map((s) => ({ s, m: member({ ...P, ...s.controls }) }));
   for (const r of live()) for (const hit of places.filter(({ m }) => m.id === r.theory && (!m.R || Math.abs(m.R - r.R) < 1e-6))) {
-    const [x, y] = at(hit.family, hit.s), glow = Math.min(1, Math.log1p(r.eps) / Math.log1p(16));
+    const [x, y] = at(P.theory, hit.s), glow = Math.min(1, Math.log1p(r.eps) / Math.log1p(16));
     const g = ctx.createRadialGradient(x, y, 0, x, y, 5 + 12 * glow);
     g.addColorStop(0, css('--accent-2')); g.addColorStop(1, 'transparent');
     ctx.globalAlpha = 0.35 + 0.65 * glow; ctx.fillStyle = g;
@@ -621,7 +612,6 @@ function drawSeries(ctx, w, h, shown) {
   ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2;
   ctx.beginPath(); ctx.arc(cx, cy, 7, 0, 2 * Math.PI); ctx.stroke(); ctx.lineWidth = 1;
   ctx.textAlign = 'left';
-  if (all) { const i = KNOWN.findIndex(([id]) => id === shown.above); return `${KNOWN[i][1]} · ${i + 1} of the ${KNOWN.length} known`; }
   const to = flow === null ? ' · flows to a gapped theory' : flow ? ` · flows to ${flowName(flow)}, c = ${frac(flow.c)}` : '';
   return `${seriesName(P.theory, chosen.controls, P)} · c = ${frac(chosen.c)}${metElsewhere(P)}${to}`;
 }

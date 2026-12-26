@@ -25,8 +25,7 @@ const periods = (v) => `${v.toFixed(3)} periods`;
 // (none of what the orbifold or a minimal model it meets on the way has of its own).
 export const branchOf = (P) => {
   switch (P.theory) {
-    case 'minimal': case 'allBelow': return 'minimal';
-    case 'allOne': return P.one === 'circle' || P.one === 'orbifold' ? P.one : 'isolated';
+    case 'minimal': return 'minimal';
     case 'fermions': return P.fermion === 'dirac' ? 'dirac' : 'ising';
     case 'circle': case 'orbifold': case 'isolated': case 'gauged': case 'generic': return P.theory;
     default: return 'series';
@@ -102,9 +101,6 @@ BEYONDS.push(['TT', 'Tricritical Ising²: c = 7/5']);
 export const ISOLATED = [['tetrahedral', 'Tetrahedral (SU(2)₁ / T)'], ['octahedral', 'Octahedral (SU(2)₁ / O)'], ['icosahedral', 'Icosahedral (SU(2)₁ / I)']];
 export const C1 = [['circle', 'Circle (a compact boson)'], ['orbifold', 'Orbifold (the boson on a segment)'], ...ISOLATED];
 export const FAMILIES = [
-  ['allBelow', 'All 0 < c < 1, in order of c'],
-  ['allOne', 'All c = 1'],
-  ['allAbove', 'All 1 < c < 3/2 known, in order of c'],
   ['minimal', 'Minimal models: 0 < c < 1'],
   ['circle', 'Circle (a compact boson): c = 1'],
   ['orbifold', 'Orbifold (the boson on a segment): c = 1'],
@@ -120,28 +116,6 @@ export const FAMILIES = [
   ['generic', 'Generic: any c ≥ 1, struck by T + T̄ or Λ'],
 ];
 export const C1_IDS = C1.map(([id]) => id);
-// The known theories with 1 < c < 3/2 in order of c, those of one c in the order ℤ_k, N = 1, Ising × a minimal
-// model, W₃, the cosets, tricritical Ising² (All 1 < c < 3/2): [id, name, c as [numerator, denominator]]. Ising ×
-// Ising has c = 1: it is the orbifold at R = √2, and plays there.
-const SHORT = { A4: 'tricritical Ising', A5: 'tetracritical Ising', D5: 'three-state Potts', A6: 'pentacritical Ising', D6: 'tricritical Potts' };
-const cFrac = (id) => {
-  const n = +id.replace(/^\D+/, '');
-  if (id[0] === 'Z') return [2 * (n - 1), n + 2];
-  if (id[0] === 'N') return [3 * n * (n + 2) - 24, 2 * n * (n + 2)];
-  if (id[0] === 'I') return [3 * n * (n + 1) - 12, 2 * n * (n + 1)];
-  return { W5: [6, 5], W6: [10, 7], C33: [27, 20], C43: [22, 15], TT: [7, 5] }[id];
-};
-const shortName = (id) => {
-  const n = +id.replace(/^\D+/, '');
-  if (id[0] === 'Z') return `ℤ${SUB(n)} parafermions`;
-  if (id[0] === 'N') return `N = 1, m = ${n}`;
-  if (id[0] === 'I') return `Ising × ${SHORT[id.slice(1)] ?? `${id[1] === 'E' ? E[n] : id[1]}, m = ${n}`}`;
-  return { W5: 'W₃(5, 6)', W6: 'W₃(6, 7)', C33: 'SU(2)₃ × SU(2)₃ / SU(2)₆', C43: 'SU(2)₄ × SU(2)₃ / SU(2)₇', TT: 'tricritical Ising²' }[id];
-};
-const byFamily = [...BEYONDS.filter(([id]) => /^[ZN]/.test(id)), ...ISINGS.filter(([id]) => id !== 'IA3'), ...BEYONDS.filter(([id]) => !/^[ZN]/.test(id))].map(([id]) => id);
-export const KNOWN = byFamily.map((id, i) => ({ id, i, c: cFrac(id) }))
-  .sort((a, b) => a.c[0] * b.c[1] - b.c[0] * a.c[1] || a.i - b.i)
-  .map(({ id, c }) => [id, `${shortName(id)} · c = ${frac(c[0], c[1])}`, c]);
 const SQRT3 = Math.sqrt(3), SQRT6 = Math.sqrt(6);
 const E_AT = [11, 12, 17, 18, 29, 30];
 const whole = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(v)));
@@ -180,9 +154,6 @@ export const member = (P) => {
     }
     case 'ising': return { id: `I${P.series}${mOf(P)}` };
     case 'tt': return { id: 'TT' };
-    case 'allBelow': return { id: P.below };
-    case 'allOne': return { id: P.one };
-    case 'allAbove': return { id: P.above };
     default: return { id: P.theory }; // the circle, the orbifold, the generic theory
   }
 };
@@ -307,9 +278,7 @@ const surd = (R) => {
 const settingOf = (c) => {
   switch (c.theory) {
     case 'minimal': case 'ising': return `m = ${c.m}, ${c.series}`;
-    case 'allBelow': return `m = ${c.below.slice(1)}, ${c.below[0]}`;
     case 'circle': case 'orbifold': return `R = ${surd(c.radius)}`;
-    case 'allOne': return c.one === 'circle' || c.one === 'orbifold' ? `${c.one}, R = ${surd(c.radius)}` : '';
     case 'parafermions': return `k = ${c.k}`;
     case 'superconformal': return `m = ${c.m}`;
     case 'w3': return `p = ${c.p}`;
@@ -328,11 +297,6 @@ const namedName = (key, P) => {
 export const namedControls = (key, P) => {
   const [, , ...at] = NAMED_THEORIES.find(([k]) => k === key);
   let c = { ...(at.find((x) => x.theory === P.theory) ?? at[0]) };
-  // with an All entry on show, there where the theory is in its range
-  const { id, R } = playing({ ...P, lock: 'off', ...c });
-  if (P.theory === 'allBelow' && MINIMALS.some(([x]) => x === id)) c = { theory: 'allBelow', below: id };
-  if (P.theory === 'allOne' && C1_IDS.includes(id)) c = { theory: 'allOne', one: id, ...(R ? { radius: R } : {}) };
-  if (P.theory === 'allAbove' && KNOWN.some(([x]) => x === id)) c = { theory: 'allAbove', above: id };
   if (c.radius && lockOf(P) > 0 && Math.abs(radiusOf({ ...P, ...c }) - c.radius) > 1e-9) c.lock = 'off';
   return c;
 };
@@ -775,13 +739,7 @@ export const GROUPS = [
         // (a shortcut, shared/shell.js: it lists the names in the family on show)
         sets: (key, P) => (isNamed(key) ? namedControls(key, P) : {}), shows: namedOf, offers: (key, P) => !isNamed(key) || namedControls(key, P).theory === P.theory,
         optionName: (key, P) => (isNamed(key) ? namedName(key, P) : null),
-        hint: 'A shortcut to the theories with names of their own in the family on show, each with where it is in it: choosing one sets the controls below to it (in the ℤ_k parafermions the Ising model is k = 2, among the cosets k = l = 1; All c = 1 lists every named theory with c = 1). It sets nothing else (not the probe, as a preset does). It shows the name of the theory the controls name, or — where it has none here. In the plugins it is in the window only: no parameter of the plugin’s, so a host neither saves nor automates it, only the controls it sets.' },
-      { id: 'below', label: 'c < 1 theory', type: 'select', slider: true, def: 'A3', options: MINIMALS, showIf: (P) => P.theory === 'allBelow',
-        hint: 'Every unitary theory with 0 < c < 1, in order of c: the minimal models (Friedan, Qiu and Shenker), from the Ising model at c = ½ up, crowding under c = 1; at each m its A series, then D, then E where they are (Cappelli, Itzykson and Zuber), which share its c. The slider steps through all sixty, and the readout names each with its m, series and c. The Theory space view draws them, m across and series down, with the Kac table of the one chosen. No radius: the Radius and the mod wheel do nothing here.' },
-      { id: 'one', label: 'c = 1 theory', type: 'select', def: 'circle', options: C1, showIf: (P) => P.theory === 'allOne',
-        hint: 'Every unitary theory with c = 1 (Eberhardt and Levine): the free boson on a circle or on its orbifold, each at the radius the Radius slider sets, and the three isolated theories T, O and I. The Theory space view draws their moduli space.' },
-      { id: 'above', label: 'c > 1 theory', type: 'select', slider: true, def: 'Z5', options: KNOWN.map(([id, name]) => [id, name]), showIf: (P) => P.theory === 'allAbove',
-        hint: 'Every theory known with 1 < c < 3/2, in order of c: the slider walks up from the ℤ₅ parafermions at 8/7, the lowest known, to the Ising model times the m = 30 minimal models just under 3/2, and the readout names each with its c (those of one c in the order ℤ_k, N = 1, Ising ×, W₃, the cosets, tricritical Ising²). They are the members past c = 1 of the families below: the ℤ_k parafermions, the N = 1 minimal models, the Ising model times a minimal model, W₃(5, 6) and W₃(6, 7), the cosets SU(2)₃ × SU(2)₃ / SU(2)₆ and SU(2)₄ × SU(2)₃ / SU(2)₇, and tricritical Ising². Nothing there is classified, and it is conjectured that no theory at all has c just above 1, so these are the known ones, not all. The Theory space view draws them on an axis of c. No radius: the Radius and the mod wheel do nothing here.' },
+        hint: 'A shortcut to the theories with names of their own in the family on show, each with where it is in it: choosing one sets the controls below to it (in the ℤ_k parafermions the Ising model is k = 2, among the cosets k = l = 1). It sets nothing else (not the probe, as a preset does). It shows the name of the theory the controls name, or — where it has none here. In the plugins it is in the window only: no parameter of the plugin’s, so a host neither saves nor automates it, only the controls it sets.' },
       { id: 'isolated', label: 'Isolated theory', type: 'select', def: 'tetrahedral', options: ISOLATED, showIf: (P) => P.theory === 'isolated',
         hint: 'Which of the three isolated c = 1 theories: the self-dual circle’s SU(2) symmetry divided by the rotations of a regular solid, the tetrahedron, the octahedron or the icosahedron. They have no radius to move, and their lightest states are rotor ladders of that solid’s rotation axes.' },
       { id: 'fermion', label: 'Which fermion', type: 'select', def: 'ising', options: [['ising', 'The Ising model, a Majorana fermion: c = ½'], ['dirac', 'The Dirac fermion, the circle at R = √2: c = 1']], showIf: (P) => P.theory === 'fermions',
