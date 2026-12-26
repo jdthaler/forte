@@ -62,7 +62,7 @@ inline const ParamInfo kParams[p::count] = {
   {"bellSize", "Bell size", "Horn", ParamKind::continuous, 0.6, 1.5, 1, 0.01, false, false, nullptr, 0, kFormat_bellSize, 2},
   {"breath", "Breath (blowing pressure)", "Player", ParamKind::continuous, 0.3, 2, 1, 0.01, false, true, nullptr, 0, kFormat_breath, 2},
   {"lipTension", "Lip tension", "Player", ParamKind::continuous, -300, 300, 0, 1, false, false, nullptr, 0, kFormat_lipTension, 3},
-  {"lipQ", "Lip damping (Q)", "Player", ParamKind::continuous, 3, 20, 10, 0.1, true, false, nullptr, 0, kFormat_lipQ, 1},
+  {"lipQ", "Lip damping (Q)", "Player", ParamKind::continuous, 5, 20, 10, 0.1, true, false, nullptr, 0, kFormat_lipQ, 1},
   {"tongue", "Tonguing (attack)", "Player", ParamKind::continuous, 2, 80, 12, 0, true, false, nullptr, 0, kFormat_tongue, 1},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
@@ -92,14 +92,14 @@ inline const PresetValue kPreset1[] = {{p::breath, 0.75}, {p::tongue, 35}, {p::l
 inline const PresetValue kPreset2[] = {{p::tongue, 2}, {p::lipQ, 20}, {p::breath, 1.2}};
 inline const PresetValue kPreset3[] = {{p::breath, 0.7}, {p::plunger, 0.3}, {p::tongue, 45}, {p::lipQ, 14}, {p::bellSize, 0.85}, {p::venue, 4}, {p::room, 0.7}};
 inline const PresetValue kPreset4[] = {{p::breath, 1.2}, {p::tongue, 2}, {p::lipQ, 18}, {p::lipTension, 70}};
-inline const PresetValue kPreset5[] = {{p::tongue, 60}, {p::breath, 0.6}};
+inline const PresetValue kPreset5[] = {{p::tongue, 60}, {p::breath, 0.7}};
 inline const PresetValue kPreset6[] = {{p::bellSize, 0.6}, {p::breath, 0.8}, {p::tongue, 25}, {p::shock, 0.5}};
 inline const PresetValue kPreset7[] = {{p::bellSize, 1.5}, {p::lipQ, 15}, {p::tongue, 5}, {p::breath, 1.25}};
 inline const PresetValue kPreset8[] = {{p::horn, 1}};
-inline const PresetValue kPreset9[] = {{p::horn, 1}, {p::breath, 1.3}, {p::tongue, 4}, {p::lipQ, 12}, {p::bellSize, 1.3}, {p::shock, 1.5}, {p::lipTension, 100}};
-inline const PresetValue kPreset10[] = {{p::horn, 1}, {p::breath, 1.45}, {p::tongue, 3}, {p::bellSize, 0.85}, {p::lipQ, 13}, {p::venue, 4}, {p::room, 0.45}};
+inline const PresetValue kPreset9[] = {{p::horn, 1}, {p::breath, 1.1}, {p::tongue, 4}, {p::lipQ, 12}, {p::bellSize, 1.3}, {p::shock, 1.2}, {p::lipTension, 60}};
+inline const PresetValue kPreset10[] = {{p::horn, 1}, {p::breath, 1.15}, {p::tongue, 3}, {p::bellSize, 0.85}, {p::lipQ, 13}, {p::venue, 4}, {p::room, 0.45}};
 inline const PresetValue kPreset11[] = {{p::horn, 1}, {p::breath, 0.75}, {p::venue, 3}, {p::room, 0.85}};
-inline const PresetValue kPreset12[] = {{p::horn, 1}, {p::breath, 0.6}, {p::tongue, 40}, {p::lipTension, -60}, {p::bellSize, 1.4}};
+inline const PresetValue kPreset12[] = {{p::horn, 1}, {p::breath, 0.7}, {p::tongue, 40}, {p::lipTension, -30}, {p::bellSize, 1.4}};
 inline const PresetValue kPreset13[] = {{p::horn, 2}, {p::breath, 0.9}, {p::tongue, 45}, {p::lipQ, 7}};
 inline const PresetValue kPreset14[] = {{p::horn, 2}, {p::breath, 0.75}, {p::tongue, 40}, {p::lipQ, 12}, {p::bellSize, 1.1}};
 inline const PresetValue kPreset15[] = {{p::horn, 2}, {p::breath, 1.3}, {p::tongue, 6}, {p::lipQ, 20}, {p::lipTension, 40}, {p::bellSize, 1.3}};
@@ -107,23 +107,23 @@ inline const PresetValue kPreset16[] = {{p::plunger, 0.6}};
 inline const PresetValue kPreset17[] = {{p::plunger, 0.88}, {p::breath, 1.5}, {p::lipQ, 14}, {p::tongue, 6}};
 inline const PresetValue kPreset18[] = {{p::plunger, 0.95}, {p::breath, 1.5}, {p::lipQ, 14}, {p::tongue, 5}};
 inline const PresetValue kPreset19[] = {{p::plunger, 1}};
-inline const PresetValue kPreset20[] = {{p::horn, 1}, {p::plunger, 0.7}, {p::breath, 1.4}, {p::tongue, 6}};
-inline const PresetValue kPreset21[] = {{p::horn, 1}, {p::plunger, 0.9}, {p::breath, 1.4}};
+inline const PresetValue kPreset20[] = {{p::horn, 1}, {p::plunger, 0.7}, {p::breath, 1.15}, {p::tongue, 6}};
+inline const PresetValue kPreset21[] = {{p::horn, 1}, {p::plunger, 0.9}, {p::breath, 1.15}};
 inline const PresetValue kPreset22[] = {{p::horn, 2}, {p::plunger, 0.7}, {p::breath, 1.2}, {p::tongue, 25}};
-inline const PresetValue kPreset23[] = {{p::breath, 1.8}};
-inline const PresetValue kPreset24[] = {{p::breath, 1.8}, {p::shock, 0}};
-inline const PresetValue kPreset25[] = {{p::horn, 1}, {p::breath, 1.8}};
-inline const PresetValue kPreset26[] = {{p::horn, 1}, {p::breath, 1.8}, {p::shock, 0}};
-inline const PresetValue kPreset27[] = {{p::horn, 2}, {p::breath, 1.8}};
-inline const PresetValue kPreset28[] = {{p::horn, 2}, {p::breath, 1.8}, {p::shock, 2}};
-inline const PresetValue kPreset29[] = {{p::breath, 0.9}, {p::shock, 2}};
-inline const PresetValue kPreset30[] = {{p::lipTension, 200}, {p::breath, 1.2}};
+inline const PresetValue kPreset23[] = {{p::breath, 1.6}};
+inline const PresetValue kPreset24[] = {{p::breath, 1.6}, {p::shock, 0}};
+inline const PresetValue kPreset25[] = {{p::horn, 1}, {p::breath, 1.4}};
+inline const PresetValue kPreset26[] = {{p::horn, 1}, {p::breath, 1.4}, {p::shock, 0}};
+inline const PresetValue kPreset27[] = {{p::horn, 2}, {p::breath, 1.4}};
+inline const PresetValue kPreset28[] = {{p::horn, 2}, {p::breath, 1.4}, {p::shock, 2}};
+inline const PresetValue kPreset29[] = {{p::breath, 0.8}, {p::shock, 2}};
+inline const PresetValue kPreset30[] = {{p::lipTension, 120}};
 inline const PresetValue kPreset31[] = {{p::lipTension, 280}, {p::breath, 0.9}};
-inline const PresetValue kPreset32[] = {{p::breath, 1.3}, {p::tongue, 20}, {p::lipTension, -150}};
-inline const PresetValue kPreset33[] = {{p::shock, 2}, {p::breath, 1.4}};
-inline const PresetValue kPreset34[] = {{p::bellSize, 0.6}, {p::breath, 1.9}, {p::shock, 2}, {p::lipTension, 80}, {p::lipQ, 14}};
-inline const PresetValue kPreset35[] = {{p::horn, 2}, {p::breath, 1.45}, {p::shock, 2}, {p::lipQ, 16}, {p::tongue, 6}};
-inline const PresetValue kPreset36[] = {{p::breath, 1.3}, {p::shock, 2}, {p::bellSize, 1.5}, {p::tongue, 30}, {p::lipQ, 18}, {p::lipTension, 100}, {p::venue, 3}, {p::room, 0.5}};
+inline const PresetValue kPreset32[] = {{p::breath, 1.2}, {p::tongue, 20}, {p::lipTension, -90}};
+inline const PresetValue kPreset33[] = {{p::shock, 2}, {p::breath, 1.1}};
+inline const PresetValue kPreset34[] = {{p::bellSize, 1.5}, {p::breath, 1.3}, {p::shock, 2}, {p::lipQ, 14}};
+inline const PresetValue kPreset35[] = {{p::horn, 2}, {p::breath, 1.2}, {p::shock, 2}, {p::lipQ, 16}, {p::tongue, 6}};
+inline const PresetValue kPreset36[] = {{p::breath, 1.1}, {p::shock, 1.5}, {p::bellSize, 1.5}, {p::tongue, 30}, {p::lipQ, 18}, {p::venue, 3}, {p::room, 0.5}};
 inline const Preset kPresets[] = {
   {"Tenor trombone", nullptr, 0},
   {"Ballad trombone: soft breath, open bell", kPreset1, 4},
@@ -153,15 +153,15 @@ inline const Preset kPresets[] = {
   {"Trumpet fortissimo: mostly cylinder, it blazes", kPreset25, 2},
   {"Trumpet fortissimo in linear air: only louder", kPreset26, 3},
   {"Flugelhorn fortissimo: mostly cone, mellow", kPreset27, 2},
-  {"Flugelhorn, air twice as nonlinear: still mellow", kPreset28, 3},
+  {"Flugelhorn, air twice as nonlinear: mellow until loud", kPreset28, 3},
   {"Half the breath, air twice as nonlinear: brassy", kPreset29, 2},
-  {"Tight lips: bright and edgy", kPreset30, 2},
+  {"Tight lips: quick to speak, a little duller", kPreset30, 1},
   {"Lips too tight: some notes crack and split", kPreset31, 2},
-  {"Loose lips: dark and slow to speak", kPreset32, 3},
+  {"Loose lips: slower to speak, a little brighter", kPreset32, 3},
   {"Twice as nonlinear as air", kPreset33, 2},
-  {"As brassy as it gets: narrow bell, double shocks", kPreset34, 5},
+  {"As brassy as it gets: wide bell, double shocks", kPreset34, 4},
   {"Flugelhorn in denser shocks: the cone buzzes too", kPreset35, 5},
-  {"Film-score brass: a wall of shock waves", kPreset36, 8},
+  {"Film-score brass: a wall of shock waves", kPreset36, 7},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::shock}, {109, p::lipTension}, {111, p::tongue}, {113, p::breath}, {114, p::plunger}};

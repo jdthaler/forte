@@ -697,7 +697,7 @@ inline const Case kC340[] = {{0.3, "× 0.30"}, {0.58, "× 0.58"}, {0.87, "× 0.8
 inline const forte::FormatSegment kF341[] = {{-0.5, "", " ¢ from the usual", 1, 0, 0, false, false, true, false}, {0, "", " ¢ from the usual", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " ¢ from the usual", 1, 0, 0, false, false, true, false}};
 inline const Case kC341[] = {{-300, "-300 ¢ from the usual"}, {-200, "-200 ¢ from the usual"}, {-100, "-100 ¢ from the usual"}, {0, "0 ¢ from the usual"}, {100, "+100 ¢ from the usual"}, {200, "+200 ¢ from the usual"}, {300, "+300 ¢ from the usual"}};
 inline const forte::FormatSegment kF342[] = {{kNoLimit, "Q ", "", 1, 0, 1, false, false, false, false}};
-inline const Case kC342[] = {{3, "Q 3.0"}, {4.1000000000000005, "Q 4.1"}, {5.6000000000000005, "Q 5.6"}, {7.7, "Q 7.7"}, {10.600000000000001, "Q 10.6"}, {14.600000000000001, "Q 14.6"}, {20, "Q 20.0"}, {10, "Q 10.0"}};
+inline const Case kC342[] = {{5, "Q 5.0"}, {6.300000000000001, "Q 6.3"}, {7.9, "Q 7.9"}, {10, "Q 10.0"}, {12.600000000000001, "Q 12.6"}, {15.9, "Q 15.9"}, {20, "Q 20.0"}};
 inline const forte::FormatSegment kF343[] = {{kNoLimit, "", " ms", 1, 0, 0, false, false, false, false}};
 inline const Case kC343[] = {{2, "2 ms"}, {3.6986223885946474, "4 ms"}, {6.839903786706787, "7 ms"}, {12.649110640673518, "13 ms"}, {23.392141905702925, "23 ms"}, {43.25934988480796, "43 ms"}, {80, "80 ms"}, {12, "12 ms"}};
 inline const forte::FormatSegment kF344[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
@@ -3998,7 +3998,7 @@ inline const Vector kAll[] = {
   {"brass.bellSize", {"bellSize", "", "", forte::ParamKind::continuous, 0.6, 1.5, 1, 0.01, false, false, nullptr, 0, kF339, 2}, kC339, 8},
   {"brass.breath", {"breath", "", "", forte::ParamKind::continuous, 0.3, 2, 1, 0.01, false, false, nullptr, 0, kF340, 2}, kC340, 8},
   {"brass.lipTension", {"lipTension", "", "", forte::ParamKind::continuous, -300, 300, 0, 1, false, false, nullptr, 0, kF341, 3}, kC341, 7},
-  {"brass.lipQ", {"lipQ", "", "", forte::ParamKind::continuous, 3, 20, 10, 0.1, true, false, nullptr, 0, kF342, 1}, kC342, 8},
+  {"brass.lipQ", {"lipQ", "", "", forte::ParamKind::continuous, 5, 20, 10, 0.1, true, false, nullptr, 0, kF342, 1}, kC342, 7},
   {"brass.tongue", {"tongue", "", "", forte::ParamKind::continuous, 2, 80, 12, 0, true, false, nullptr, 0, kF343, 1}, kC343, 8},
   {"brass.velocity", {"velocity", "", "", forte::ParamKind::continuous, 0.05, 1, 0.6, 0.01, false, false, nullptr, 0, kF344, 1}, kC344, 8},
   {"brass.room", {"room", "", "", forte::ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kF345, 1}, kC345, 8},
