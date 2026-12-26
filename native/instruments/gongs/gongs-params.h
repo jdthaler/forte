@@ -109,13 +109,13 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset0[] = {{p::glideOn, 0}};
-inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::thick, 0.004}, {p::mass, 0.15}, {p::hardness, 1}, {p::strike, 0.3}, {p::speed, 4}};
-inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::thick, 0.003}, {p::rise, 0.2}, {p::strike, 0.03}, {p::mass, 0.25}, {p::hardness, 0.4}, {p::speed, 3}};
+inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::thick, 0.004}, {p::mass, 0.15}, {p::hardness, 1}, {p::strike, 0.3}, {p::speed, 4}, {p::thermal, 0.1}};
+inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::thick, 0.003}, {p::rise, 0.2}, {p::strike, 0.03}, {p::mass, 0.25}, {p::hardness, 0.4}, {p::speed, 3}, {p::thermal, 0.05}};
 inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::thick, 0.0067}, {p::rise, 2.5}, {p::strike, 0.05}, {p::mass, 0.2}, {p::hardness, 0.4}, {p::speed, 7}};
 inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::thick, 0.004}, {p::rise, 0}, {p::strike, 0.8}, {p::hardness, 2}, {p::speed, 4}};
 inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::thick, 0.015}, {p::hardness, 2}, {p::mass, 0.3}, {p::strike, 0.2}, {p::speed, 12}, {p::asym, 1.2}};
 inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::asym, 0.4}, {p::strike, 0.6}, {p::strikeAngle, 22}, {p::hardness, 0.5}, {p::mass, 0.3}, {p::speed, 8}, {p::eta, 0.00003}, {p::thick, 0.02}, {p::listen, 0.2}, {p::release, 15}};
-inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::thick, 0.003}, {p::rise, 0.2}, {p::listen, 0}, {p::strike, 0.6}, {p::hardness, 30}, {p::mass, 0.02}, {p::speed, 6}};
+inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::thick, 0.003}, {p::rise, 0.2}, {p::listen, 0}, {p::strike, 0.6}, {p::hardness, 30}, {p::mass, 0.02}, {p::speed, 6}, {p::thermal, 0.05}};
 inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::thick, 0.014}, {p::rise, 1.4}, {p::strike, 0}, {p::speed, 10}, {p::mass, 0.1}, {p::hardness, 3}, {p::asym, 0.2}};
 inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::thick, 0.013}, {p::rise, 0}, {p::strike, 0.03}, {p::speed, 10}, {p::mass, 0.15}};
 inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::rise, 0.95}, {p::strike, 0}, {p::speed, 5.5}};
@@ -125,8 +125,8 @@ inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::thick, 0.02}, {p::r
 inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::thick, 0.02}, {p::rise, 0}, {p::hardness, 0.1}, {p::strike, 0.4}, {p::mass, 0.3}, {p::speed, 12}, {p::release, 0.15}, {p::asym, 1.5}};
 inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::thick, 0.0046}, {p::rise, 0}, {p::material, 1}, {p::bc, 1}, {p::strike, 0.3}, {p::hardness, 5}, {p::mass, 0.08}, {p::speed, 5}};
 inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::material, 1}, {p::thick, 0.03}, {p::bc, 1}, {p::hardness, 3000}, {p::mass, 0.04}, {p::strike, 0.4}, {p::release, 0.3}, {p::listen, 0.2}, {p::speed, 12}};
-inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::thick, 0.03}, {p::hardness, 3000}, {p::mass, 0.02}, {p::strike, 0.9}, {p::thermal, 0}, {p::rise, 0}, {p::asym, 0.2}};
-inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::material, 2}, {p::thick, 0.025}, {p::hardness, 3}, {p::mass, 0.05}, {p::strike, 0}, {p::speed, 12}, {p::eta, 0.00002}, {p::thermal, 0.1}, {p::asym, 0}, {p::radiation, 0.5}, {p::release, 0.5}};
+inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::thick, 0.03}, {p::hardness, 3000}, {p::mass, 0.02}, {p::strike, 0.9}, {p::speed, 5}, {p::thermal, 0}, {p::rise, 0}, {p::asym, 0.2}};
+inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::material, 2}, {p::thick, 0.025}, {p::hardness, 3}, {p::mass, 0.05}, {p::strike, 0}, {p::speed, 12}, {p::asym, 0}, {p::release, 0.5}};
 inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::rise, 4}, {p::strike, 0}, {p::speed, 12}, {p::thick, 0.008}, {p::mass, 0.15}, {p::release, 0.3}};
 inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::rise, 0}, {p::eta, 0.006}, {p::hardness, 3}, {p::strike, 0}, {p::speed, 12}, {p::thick, 0.006}, {p::listen, 0}, {p::release, 0.5}, {p::mass, 0.1}};
 inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::release, 0.1}, {p::hardness, 30}, {p::speed, 10}, {p::thick, 0.007}, {p::strike, 0.4}};
@@ -138,7 +138,7 @@ inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::bc, 1}, {p::strike,
 inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::material, 2}};
 inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::bc, 1}, {p::thick, 0.004}, {p::rise, 0}, {p::speed, 5}, {p::hardness, 3}, {p::mass, 0.15}, {p::strike, 0.4}};
 inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::release, 0.12}};
-inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::thick, 0.004}, {p::hardness, 3000}, {p::mass, 0.01}, {p::strike, 0.95}, {p::listen, 0.3}, {p::speed, 7}};
+inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::thick, 0.004}, {p::hardness, 3000}, {p::mass, 0.01}, {p::strike, 0.95}, {p::listen, 0.3}, {p::speed, 7}, {p::thermal, 0.1}};
 inline const PresetValue kPreset31[] = {{p::glideOn, 0}, {p::strike, 0.95}, {p::hardness, 0.3}, {p::speed, 6}, {p::listen, 0}, {p::rise, 2}};
 inline const PresetValue kPreset32[] = {{p::glideOn, 0}, {p::rise, 3}, {p::thick, 0.006}, {p::speed, 8}, {p::strike, 0.05}};
 inline const PresetValue kPreset33[] = {{p::glideOn, 0}, {p::strike, 0}};
@@ -152,13 +152,13 @@ inline const PresetValue kPreset40[] = {{p::glideOn, 0}, {p::eta, 0.00001}, {p::
 inline const PresetValue kPreset41[] = {{p::glideOn, 0}, {p::radiation, 0}, {p::thermal, 0}, {p::eta, 0.00001}, {p::listen, 0}, {p::speed, 7}};
 inline const Preset kPresets[] = {
   {"Bronze gong: bell when soft, crash when hard", kPreset0, 1},
-  {"Tam-tam: thin, a big soft beater, off centre", kPreset1, 6},
-  {"A metre-wide tam-tam, struck on its centre", kPreset2, 7},
+  {"Tam-tam: thin, a big soft beater, off centre", kPreset1, 7},
+  {"A very thin tam-tam, struck on its centre", kPreset2, 8},
   {"A 60 cm gong, dished 5 mm: a deep hum", kPreset3, 7},
   {"Wind gong: thin and flat, struck near the rim", kPreset4, 6},
   {"Dinner gong: a round, mellow note", kPreset5, 7},
   {"A low gong that sways: two tones, one slow beat", kPreset6, 11},
-  {"Ear close to a tam-tam: the hum under the crash", kPreset7, 8},
+  {"Ear close to a tam-tam: the hum under the crash", kPreset7, 9},
   {"Small opera gong: the pitch slides up", kPreset8, 8},
   {"Large opera gong: the pitch slides down", kPreset9, 6},
   {"Dome of 0.95 h: struck hard, the pitch stays", kPreset10, 4},
@@ -168,8 +168,8 @@ inline const Preset kPresets[] = {
   {"Gangsa with the palms: a soft drum", kPreset14, 9},
   {"Gold pan: a flat steel bottom, held at its rim", kPreset15, 9},
   {"Anvil: thick steel held in a frame", kPreset16, 10},
-  {"Thick plate, hard tip: a ringing chime", kPreset17, 8},
-  {"Soft gong vibraphone: pure and in tune", kPreset18, 12},
+  {"Thick plate, hard tip: a ringing chime", kPreset17, 9},
+  {"Soft gong vibraphone: pure and in tune", kPreset18, 9},
   {"Talking gong: a slow climb of an octave", kPreset19, 7},
   {"Falling tom: a thin plate that dives an octave", kPreset20, 10},
   {"Choked stabs: hit, crash, silence", kPreset21, 6},
@@ -181,7 +181,7 @@ inline const Preset kPresets[] = {
   {"Aluminium gong: light, and quick to die", kPreset27, 2},
   {"A bronze drumhead, its rim clamped", kPreset28, 8},
   {"A hand on the gong: choked on release", kPreset29, 2},
-  {"A knitting needle on the edge of a tam-tam", kPreset30, 7},
+  {"A knitting needle on the edge of a tam-tam", kPreset30, 8},
   {"Only the hum: a soft beater on the rim", kPreset31, 6},
   {"A deep dome: rings clear, then shatters", kPreset32, 5},
   {"Struck dead centre: one clear tone", kPreset33, 2},
