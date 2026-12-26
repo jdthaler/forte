@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 
 #include "forte/dsp.h"
 #include "forte/fdlibm.h"
@@ -16,8 +17,8 @@ using fdlibm::log2;
 using fdlibm::pow;
 using fdlibm::sin;
 
-// The screens' recipes: the amplitude of each harmonic (sine phases), the patent's "harmonic
-// screens", each drawn on its window at full contrast (opaque at the wave's lowest, clear at its highest).
+// The screens' recipes: the amplitude of each harmonic (sine phases), ours: the patent says how a
+// tone is drawn, not which. Each is drawn on its window at full contrast (opaque at the wave's lowest, clear at its highest).
 const double RECIPES[SCREENS][SCREEN_HARMONICS] = {
   {1},                                                                            // sine: a pure tone
   {1, 0.3, 0.12, 0.06, 0.03},                                                     // flûte
@@ -131,6 +132,15 @@ double light(int screen, double p, double a, double x) {
 }
 
 double flicker(int mainsHz) { return mainsHz <= 0 ? 0 : 0.05 * 50.0 / mainsHz; }
+
+double arcWidth(double turn) {
+  static constexpr double AT[][2] = {{0, 1}, {0.0125, 0.87}, {0.025, 0.77}, {0.05, 0.66}, {0.075, 0.65}, {0.375, 0.65},
+                                     {0.5, 0.57}, {0.625, 0.44}, {0.75, 0.3}, {0.8333, 0.22}, {0.9167, 0.13}, {1, 0}};
+  if (turn <= 0) return 1;
+  for (size_t i = 1; i < std::size(AT); i++)
+    if (turn < AT[i][0]) return AT[i - 1][1] + (turn - AT[i - 1][0]) / (AT[i][0] - AT[i - 1][0]) * (AT[i][1] - AT[i - 1][1]);
+  return 0;
+}
 
 static uint64_t mix(uint64_t z) {
   z += 0x9e3779b97f4a7c15ull;

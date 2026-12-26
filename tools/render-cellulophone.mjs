@@ -61,7 +61,7 @@ function push() {
 // The hunting horn's call with its tremolo screen.
 const horn = () => play(preset('Trompe de chasse'), 6.6, [[60, 0.5], [65, 0.5], [69, 0.5], [72, 1.5], [69, 0.5], [72, 0.5], [77, 2]].reduce((acc, [k, d]) => { acc.ev.push(...note(acc.t, k, d - 0.05, 0.9)); acc.t += d; return acc; }, { t: 0.05, ev: [] }).ev);
 
-// A piano phrase with the damping arcs: each note's light narrows away in a straight line.
+// A piano phrase with the damping arcs: each note's light has an accent, holds, then narrows away.
 const piano = () => play(preset('Piano'), 7, [60, 64, 67, 72, 71, 67, 62, 65, 69, 72].flatMap((k, i) => note(0.05 + 0.45 * i, k, 2.4, 0.85)));
 
 // Chords on batteries, then on the Paris mains (a 100 Hz hum with every note), then through a
@@ -72,7 +72,7 @@ function light() {
 }
 
 // A screen for each octave: an arpeggio up the keyboard changes timbre at every disc.
-const octaves = () => play(preset('Eight timbres'), 7.5, [33, 40, 45, 52, 57, 64, 69, 76, 81, 88, 93, 100].flatMap((k, i) => note(0.05 + 0.4 * i, k, 2.4, 0.8)));
+const octaves = () => play(preset('Seven timbres'), 7.5, [33, 40, 45, 52, 57, 64, 69, 76, 81, 88, 93, 100].flatMap((k, i) => note(0.05 + 0.4 * i, k, 2.4, 0.8)));
 
 const demos = [
   ['01-a-hymn-on-the-flute-screens', () => hymn(P())],
