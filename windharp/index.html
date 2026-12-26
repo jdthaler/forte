@@ -58,9 +58,10 @@
     <section id="views">
       <div class="row">
         <div class="card" data-perform data-view="Lock-in map">
-          <div class="card-head"><h2>Lock-in map of <b id="map-key">C4</b></h2><span class="muted" id="map-read">play a key</span></div>
+          <div class="card-head"><h2>Lock-in map of <b id="map-key">C4</b></h2><span class="plain-line">where the wind makes the string sing</span><span class="muted" id="map-read">play a key</span></div>
           <canvas id="map"></canvas>
           <div class="legend"><span><i class="l-band"></i>unstable band (linear)</span><span><i class="l-hyst"></i>locked branch reaches (balance)</span><span><i class="l-st"></i>Strouhal frequency</span><span><i class="l-op"></i>the wind now</span></div>
+          <div class="legend plain"><span><i class="l-band"></i>the string sings here</span><span><i class="l-hyst"></i>once started, it keeps singing</span><span><i class="l-st"></i>the pitch the wind makes by itself</span><span><i class="l-op"></i>the wind now</span></div>
           <div class="caption">Frequency against wind speed for one key’s strings. The curves are their Strouhal frequencies St·U/D, a thicker string’s lower, the brightest the string cut for 4 m/s; the horizontal lines are the harmonics they share, with the nearest note. Where a curve crosses a harmonic, the dark band is where the linear analysis finds that string and its wake unstable together (lock-in); the pale extension is how far a string already locked holds on (hysteresis). Side by side, the strings’ bands carry the note as the wind changes. The dots are the wind now, one for each string, with its gusts trailing. Drag the ring along the axis to change the wind.</div>
           <div class="details">
             <h3>The strings of <b id="tab-key">C4</b> <span class="muted" id="tab-read"></span></h3>
@@ -69,7 +70,7 @@
           </div>
         </div>
         <div class="card" data-perform data-view="Vortex street">
-          <div class="card-head"><h2>The string and its wake</h2><span class="muted" id="street-read"></span></div>
+          <div class="card-head"><h2>The string and its wake</h2><span class="plain-line">much slowed down</span><span class="muted" id="street-read"></span></div>
           <canvas id="street"></canvas>
           <div class="caption">The one of the key’s strings that sounds the loudest. Above: the string from the side, its swing magnified, with the wake at each station (dots: bright when shedding in step with the string). Below: across the string at its liveliest point, the wind blowing left to right, vortices peeling off alternately into a von Kármán street while the string swings across the wind.</div>
         </div>

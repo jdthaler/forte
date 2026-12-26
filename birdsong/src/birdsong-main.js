@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, number, say, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './birdsong-instrument.js';
 import { wasmModel } from './birdsong-wasm.js';
@@ -74,11 +75,12 @@ animate(() => {
   ctx.clearRect(0, 0, w, h);
   planeHands.begin(ctx);
   const P = shell.P, { alpha, d } = predict(P), st = live();
-  const padL = 34, padR = 10, padT = 10, padB = 30;
-  const X = (t) => padL + ((w - padL - padR) * (t - T_LO)) / (T_HI - T_LO);
-  const Y = (a) => padT + ((h - padT - padB) * (a - A_TOP)) / (A_BOT - A_TOP);
-  const ink = css('--text'), muted = css('--muted'), grid = css('--grid'), acc = css('--accent'), acc2 = css('--accent-2');
-  ctx.font = '10px system-ui, sans-serif';
+  const F = frame(ctx, w, h, {
+    x: { lo: T_LO, hi: T_HI, name: 'labial tension −β', words: ['slack', 'tight: higher'] },
+    y: { lo: A_BOT, hi: A_TOP, format: (v) => number(-v), name: 'pressure −α', words: ['breathing', 'blowing hard'] },
+  });
+  const { X, Y } = F, { l: padL, t: padT, r: right, b: foot } = F.box;
+  const muted = css('--muted'), grid = css('--grid'), acc = css('--accent'), acc2 = css('--accent-2');
   // the labia swing above the onset line
   ctx.fillStyle = acc; ctx.globalAlpha = 0.08; ctx.beginPath(); ctx.moveTo(X(T_LO), Y(A_TOP));
   for (let i = 0; i <= 120; i++) { const t = T_LO + ((T_HI - T_LO) * i) / 120; ctx.lineTo(X(t), Y(model.onset(-t))); }
@@ -93,16 +95,12 @@ animate(() => {
   for (let i = 0; i <= 80; i++) { const t = T_LO + ((0.25 - T_LO) * i) / 80; const y = Y(model.onset(-t)); if (i) ctx.lineTo(X(t), y); else ctx.moveTo(X(t), y); }
   ctx.stroke(); ctx.setLineDash([]);
   ctx.beginPath(); ctx.moveTo(X(0.25), Y(0)); ctx.lineTo(X(T_HI), Y(0)); ctx.stroke(); ctx.lineWidth = 1;
-  ctx.fillStyle = acc2; ctx.textAlign = 'right'; ctx.fillText('Hopf', X(T_HI) - 2, Y(0) + 12);
-  ctx.textAlign = 'right'; ctx.fillText('saddle-node', X(0.08) - 4, Y(model.onset(-0.08)) + 14);
-  ctx.fillStyle = muted; ctx.textAlign = 'left';
-  ctx.fillText('at rest', X(T_LO) + 4, Y(ALPHA_REST) - 3);
-  ctx.textAlign = 'center'; ctx.fillText('labial tension (−β) →', (X(T_LO) + X(T_HI)) / 2, h - 4);
-  ctx.save(); ctx.translate(11, (Y(A_TOP) + Y(A_BOT)) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('pressure (−α) →', 0, 0); ctx.restore();
-  for (const t of [0, 0.25, 0.5, 0.75, 1]) ctx.fillText(t.toFixed(2), X(t), h - padB + 12);
+  say(ctx, { basic: 'the bird sings above this line', advanced: 'Hopf bifurcation, α = 0' }, X(T_HI) - 2, Y(0) + 14, { align: 'right', color: acc2 });
+  say(ctx, { advanced: 'saddle-node' }, X(0.08) - 4, Y(model.onset(-0.08)) + 14, { align: 'right', color: acc2 });
+  say(ctx, { basic: 'silent', advanced: 'at rest' }, X(T_LO) + 4, Y(ALPHA_REST) - 4, { color: muted });
   // where the note's breath is headed, and the gesture so far
-  planeHands.handle({ x: X(P.tension), y: Y(alpha), params: ['tension', 'drive'], area: [padL, padT, w - padR, h - padB], set: (x, y) => {
-    const tension = Math.max(-0.2, Math.min(1, T_LO + ((x - padL) * (T_HI - T_LO)) / (w - padL - padR))), a = A_TOP + ((y - padT) * (A_BOT - A_TOP)) / (h - padT - padB);
+  planeHands.handle({ x: X(P.tension), y: Y(alpha), params: ['tension', 'drive'], area: [padL, padT, right, foot], set: (x, y) => {
+    const tension = Math.max(-0.2, Math.min(1, F.unX(x))), a = F.unY(y);
     return { tension, drive: ((model.onset(-tension) - a) * P.drive) / d };
   } });
   if (st && path.length) {
@@ -111,6 +109,7 @@ animate(() => {
     ctx.stroke(); ctx.globalAlpha = 1;
     ctx.fillStyle = acc; ctx.beginPath(); ctx.arc(X(st.tension), Y(st.alpha), 4.5, 0, 2 * Math.PI); ctx.fill();
   }
+  F.read();
   const kind = P.tension > 0.25 ? 'Hopf onset: a pure tone grows' : 'saddle-node onset: born at full swing';
   $('#plane-read').textContent = st ? `α ${st.alpha.toFixed(3)} · tension ${st.tension.toFixed(2)} · ${kind}` : `${kind} · drive ${d.toFixed(3)} past it`;
 }, $('#plane'));
@@ -122,15 +121,15 @@ animate(() => {
   const { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
   const P = shell.P, { c, f } = predict(P), st = live();
-  const ink = css('--text'), muted = css('--muted'), grid = css('--grid'), acc = css('--accent'), acc2 = css('--accent-2');
-  ctx.font = '10px system-ui, sans-serif';
-  if (!c.ok) { ctx.fillStyle = muted; ctx.fillText('the labia rest here', 10, 20); return; }
+  const muted = css('--muted'), acc = css('--accent'), acc2 = css('--accent-2');
+  if (!c.ok) { say(ctx, { basic: 'they are still here: no sound', advanced: 'no limit cycle: the labia rest' }, 10, 20, { color: muted }); return; }
   const xs = [c.xmin, c.xmax, ...c.fixed.filter((x) => Math.abs(x) < 2)];
   const x0 = Math.min(...xs), x1 = Math.max(...xs), mx = 0.12 * (x1 - x0 || 1), vy = 1.15 * Math.max(Math.abs(c.vmin), Math.abs(c.vmax), 1e-3);
-  const pad = 14;
-  const X = (x) => pad + ((w - 2 * pad) * (x - x0 + mx)) / (x1 - x0 + 2 * mx);
-  const Y = (v) => h / 2 - ((h / 2 - pad) * v) / vy;
-  ctx.strokeStyle = grid; ctx.beginPath(); ctx.moveTo(pad, Y(0)); ctx.lineTo(w - pad, Y(0)); ctx.stroke();
+  const F = frame(ctx, w, h, {
+    x: { lo: x0 - mx, hi: x1 + mx, name: 'opening x, scaled', short: 'opening x', words: ['closed', 'open'] },
+    y: { lo: -vy, hi: vy, name: 'speed dx/dτ', words: ['closing', 'opening'] },
+  });
+  const { X, Y } = F;
   ctx.strokeStyle = acc2; ctx.lineWidth = 2; ctx.beginPath();
   c.pts.forEach(([x, v], i) => (i ? ctx.lineTo(X(x), Y(v)) : ctx.moveTo(X(x), Y(v))));
   ctx.closePath(); ctx.stroke(); ctx.lineWidth = 1;
@@ -142,14 +141,14 @@ animate(() => {
     st.trail.forEach(([x, v], i) => { ctx.globalAlpha = 1 - i / (st.trail.length + 2); ctx.beginPath(); ctx.arc(X(x), Y(v), i ? 3 : 5, 0, 2 * Math.PI); ctx.fill(); });
     ctx.globalAlpha = 1;
   }
-  ctx.fillStyle = muted; ctx.textAlign = 'right'; ctx.fillText('opening x →', w - pad, h - 4); ctx.textAlign = 'left';
-  ctx.fillText('speed ↑', pad + 2, pad + 2);
-  ctx.fillStyle = ink;
+  if (c.fixed.length) say(ctx, { advanced: '× fixed points' }, F.box.r - 4, F.box.t + 12, { align: 'right', color: muted });
+  F.read();
   $('#labia-read').textContent = `Ω ${c.omega.toFixed(3)} in τ · γ = ${(2 * Math.PI * f / c.omega).toFixed(0)}/s for ${fmtHz(f)}${st ? ` · singing ${fmtHz(st.fSung)}` : ''}`;
 }, $('#labia'));
 
 // ---- the vocal tract -------------------------------------------------------------------
 const F_LO = 100, F_HI = 20000, DB = 48;
+const tractTools = viewTools($('#tract'), { scale: { label: 'Frequency', options: { log: 'Log', linear: 'Linear' } } });
 animate(() => {
   const cv = $('#tract');
   if (!visible(cv)) return;
@@ -158,15 +157,13 @@ animate(() => {
   const P = shell.P, { c, f, fo } = predict(P), st = live();
   const L = P.trachea / 100, r = P.reflect, Q = P.q, foNow = P.track && st ? st.fo : fo;
   const H = (x) => model.tracheaGain(x, L, r) * model.oecGain(x, foNow, Q);
-  const padL = 30, padR = 8, padT = 8, padB = 18;
-  const X = (x) => padL + ((w - padL - padR) * Math.log(x / F_LO)) / Math.log(F_HI / F_LO);
-  const Y = (db) => padT + ((h - padT - padB) * -db) / DB;
-  const ink = css('--text'), muted = css('--muted'), grid = css('--grid'), acc = css('--accent'), acc2 = css('--accent-2');
-  ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = muted; ctx.textAlign = 'center';
-  ctx.strokeStyle = grid;
-  for (const g of [200, 500, 1000, 2000, 5000, 10000]) { ctx.beginPath(); ctx.moveTo(X(g), padT); ctx.lineTo(X(g), h - padB); ctx.stroke(); ctx.fillText(g >= 1000 ? `${g / 1000}k` : `${g}`, X(g), h - 5); }
-  ctx.textAlign = 'right';
-  for (const db of [0, -12, -24, -36]) { ctx.beginPath(); ctx.moveTo(padL, Y(db)); ctx.lineTo(w - padR, Y(db)); ctx.stroke(); ctx.fillText(`${db}`, padL - 3, Y(db) + 3); }
+  const linear = viewLevel() === 2 && tractTools.scale === 'linear';
+  const F = frame(ctx, w, h, {
+    x: { lo: linear ? 0 : F_LO, hi: F_HI, scale: linear ? 'linear' : 'log', name: 'frequency', unit: 'Hz', words: ['low', 'high'] },
+    y: { lo: -DB, hi: 0, ticks: [0, -12, -24, -36, -48], name: 'level under the peak', short: 'level', unit: 'dB', words: ['quiet', 'loud'] },
+  });
+  const { X, Y } = F, { t: padT, b: foot } = F.box;
+  const muted = css('--muted'), acc = css('--accent'), acc2 = css('--accent-2');
   // the response, normalised to its peak
   const N = 300, resp = [];
   let top = 1e-12;
@@ -175,8 +172,8 @@ animate(() => {
   resp.forEach(([x, g], i) => { const y = Y(Math.max(-DB, 20 * Math.log10(g / top))); if (i) ctx.lineTo(X(x), y); else ctx.moveTo(X(x), y); });
   ctx.stroke(); ctx.lineWidth = 1;
   // the trachea's resonances
-  ctx.fillStyle = muted; ctx.textAlign = 'center';
-  for (let n = 1; n <= 9; n += 2) { const fr = (n * model.C_AIR) / (4 * L); if (fr > F_HI) break; ctx.fillText('▾', X(fr), padT + 8); }
+  ctx.fillStyle = muted; ctx.textAlign = 'center'; ctx.font = '10px system-ui, sans-serif';
+  if (viewLevel() === 2) for (let n = 1; n <= 9; n += 2) { const fr = (n * model.C_AIR) / (4 * L); if (fr > F_HI) break; ctx.fillText('▾', X(fr), padT + 8); }
   // the harmonics: the labia's (faint) and out of the beak (bright), each relative to its loudest
   if (c.ok) {
     let c0 = 1e-12, o0 = 1e-12;
@@ -184,12 +181,15 @@ animate(() => {
     for (const [fk, a, o] of hs) {
       if (fk < F_LO || fk > F_HI) continue;
       const px = X(fk);
-      ctx.strokeStyle = muted; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(px - 1, h - padB); ctx.lineTo(px - 1, Y(Math.max(-DB, 20 * Math.log10(a / c0)))); ctx.stroke();
-      ctx.globalAlpha = 1; ctx.strokeStyle = acc; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px + 1, h - padB); ctx.lineTo(px + 1, Y(Math.max(-DB, 20 * Math.log10(o / o0)))); ctx.stroke(); ctx.lineWidth = 1;
+      ctx.strokeStyle = muted; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(px - 1, foot); ctx.lineTo(px - 1, Y(Math.max(-DB, 20 * Math.log10(a / c0)))); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.strokeStyle = acc; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px + 1, foot); ctx.lineTo(px + 1, Y(Math.max(-DB, 20 * Math.log10(o / o0)))); ctx.stroke(); ctx.lineWidth = 1;
     }
   }
-  ctx.fillStyle = ink; ctx.textAlign = 'left';
-  ctx.fillText(`trachea ${P.trachea.toFixed(1)} cm (▾ c/4L = ${fmtHz(model.C_AIR / (4 * L))}) · mouth ${fmtHz(foNow)}${!P.track ? '' : fo < f ? ' (as small as it goes)' : fo > f ? ' (as wide as it goes)' : ' (on the note)'}`, padL + 4, h - padB - 4);
+  say(ctx, {
+    basic: P.track && Math.abs(fo / f - 1) < 1e-6 ? 'the mouth is opened to suit the note' : null,
+    advanced: `▾ trachea ${P.trachea.toFixed(1)} cm, c/4L = ${fmtHz(model.C_AIR / (4 * L))}\nmouth ${fmtHz(foNow)}${!P.track ? '' : fo < f ? ' (as small as it goes)' : fo > f ? ' (as wide as it goes)' : ' (on the note)'}`,
+  }, F.box.l + 6, padT + 24);
+  F.read();
 }, $('#tract'));
 
 update();

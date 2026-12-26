@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './windharp-instrument.js';
 import { TAU, U_REF, U_MAX, AIR, RE_C } from './windharp-model.js';
@@ -78,17 +79,20 @@ animate(() => {
   const { ctx, w, h } = fit(mapCv);
   ctx.clearRect(0, 0, w, h);
   mapHands.begin(ctx);
-  const S = F.S, padL = 40, padR = 42, padT = 8, padB = 20, W = Math.max(10, w - padL - padR), H = Math.max(10, h - padT - padB);
+  const S = F.S, lv = viewLevel();
   const u0 = 1, u1 = U_MAX, fLo = 0.75 * S.f0, fHi = Math.min(S.f[S.N - 1] * 1.08, shedding(u1, S.D).fs * 1.2);
-  const X = (U) => padL + (W * (U - u0)) / (u1 - u0), Y = (f) => padT + H * (1 - Math.log(f / fLo) / Math.log(fHi / fLo));
+  const harmonic = (n) => `${n} ${noteName(Math.round(69 + 12 * Math.log2(S.f[n - 1] / 440)))}`, inView = [...S.f].slice(0, S.N).filter((f) => f >= fLo && f <= fHi);
+  const F2 = frame(ctx, w, h, {
+    x: { lo: u0, hi: u1, name: 'wind', unit: 'm/s', words: ['a breath', 'a strong wind'] },
+    y: { lo: fLo, hi: fHi, scale: 'log', name: 'frequency', unit: 'Hz', words: ['low', 'high'] },
+    y2: lv === 2 ? { lo: fLo, hi: fHi, scale: 'log', ticks: inView, format: (f) => harmonic(S.f.indexOf(f) + 1), name: 'harmonic of the string' } : null,
+  });
+  const { X, Y } = F2, { l: padL, t: padT } = F2.box, W = F2.box.r - padL, H = F2.box.b - padT;
   ctx.font = '10px system-ui, sans-serif'; ctx.lineWidth = 1;
   // no shedding below Re = 47
   const Uc = (RE_C * AIR.nu) / S.D;
-  if (Uc > u0) { ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fillRect(padL, padT, Math.min(W, X(Uc) - padL), H); ctx.fillStyle = css('--muted'); ctx.textAlign = 'left'; ctx.fillText('Re < 47', padL + 4, padT + 12); }
-  // axes
-  ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
-  for (let U = 1; U <= u1; U++) { ctx.beginPath(); ctx.moveTo(X(U), padT); ctx.lineTo(X(U), padT + H); ctx.stroke(); if (Math.abs(U - shell.P.wind) * W > 11 * (u1 - u0)) ctx.fillText(`${U}`, X(U), h - 6); } // (the wind's ring takes its number's place)
-  ctx.textAlign = 'right'; ctx.fillText('m/s', w - 2, h - 6);
+  if (Uc > u0) { ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fillRect(padL, padT, Math.min(W, X(Uc) - padL), H); say(ctx, { basic: 'too slow', advanced: 'Re < 47' }, padL + 4, padT + 13, { color: css('--muted') }); }
+  // the wind the keys are tuned for
   ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.moveTo(X(U_REF), padT); ctx.lineTo(X(U_REF), padT + H); ctx.stroke(); ctx.setLineDash([]);
   // harmonics, their bands and locked ranges
   const live = harp && harp.key === focus ? harp : null, lockN = live && live.amp > 0.004 ? live.lock : 0;
@@ -98,8 +102,7 @@ animate(() => {
     const f = S.f[n - 1]; if (f < fLo || f > fHi) continue;
     ctx.strokeStyle = n === lockN ? css('--accent') : 'rgba(255,255,255,0.16)'; ctx.lineWidth = n === lockN ? 2 : 1;
     ctx.beginPath(); ctx.moveTo(padL, Y(f)); ctx.lineTo(padL + W, Y(f)); ctx.stroke();
-    ctx.fillStyle = n === lockN ? css('--accent') : css('--muted'); ctx.textAlign = 'left'; ctx.fillText(`${n} ${noteName(Math.round(69 + 12 * Math.log2(f / 440)))}`, padL + W + 5, Y(f) + 3);
-    if (f > 0) { ctx.textAlign = 'right'; if (n === 1 || n === F.home) ctx.fillText(fmtHz(f), padL - 4, Y(f) + 3); }
+    if (n === lockN) say(ctx, { basic: 'singing now', advanced: `locked on ${n}, ${fmtHz(f)}` }, padL + 6, Y(f) - 5, { color: css('--accent') });
   }
   ctx.lineWidth = 1;
   for (const b of F.bands) {
@@ -137,13 +140,19 @@ animate(() => {
     }
     $('#map-read').textContent = `${U.toFixed(2)} m/s · f_s ${fmtHz(shedding(U, live.D).fs)} · ${lockN ? `locked on ${lockN}: ${fmtHz(S.f[lockN - 1])}` : 'not locked'}`;
   } else $('#map-read').textContent = `wind ${shell.P.wind.toFixed(2)} m/s · play a key`;
+  say(ctx, { advanced: `tuned for ${U_REF} m/s` }, X(U_REF) + 4, padT + H - 5, { color: css('--muted') });
+  F2.read(({ x, y }) => `${x.toFixed(2)} m/s · ${fmtHz(y)}`);
 }, mapCv);
 
 // ---- the string and its wake, slowed down --------------------------------------------------------
 const stCv = $('#street'), vortices = [], cr = new Float64Array(30), ci = new Float64Array(30), dph = new Float64Array(30);
 let psi = 0, lastT = 0;
-const SLOW = 0.7; // Hz: the locked harmonic, as shown
+const streetTools = viewTools(stCv, {
+  pace: { label: 'Shown at', options: { '0.35': '0.35 Hz', '0.70': '0.7 Hz', '1.40': '1.4 Hz' }, value: '0.70', title: 'How fast the locked harmonic turns here' },
+  swing: { label: 'Swing', options: { '×1': '× 1', '×20': '× 20', '×50': '× 50' }, value: '×20', title: 'How much the string’s motion across the wind is magnified, below' },
+});
 animate((t) => {
+  const adv = viewLevel() === 2, SLOW = adv ? Number(streetTools.pace) : 0.7, times = adv ? Number(streetTools.swing.slice(1)) : 20; // Hz: the locked harmonic, as shown
   const dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 0; lastT = t;
   const { ctx, w, h } = fit(stCv);
   ctx.fillStyle = css('--air'); ctx.fillRect(0, 0, w, h);
@@ -178,8 +187,8 @@ animate((t) => {
   let ju = 0.5;
   if (m && N) { const n = m.lock || 1; ju = 0.5 / n; }
   const yb = topH + (h - topH) * 0.5, R = Math.max(5, Math.min(16, (h - topH) * 0.09)), cx = Math.max(R * 3, w * 0.16);
-  // the swing across the wind, magnified 20 times (a locked string moves a few per cent of its diameter)
-  const cyl = yb - 2 * R * 20 * Math.max(-0.12, Math.min(0.12, Yat(ju)));
+  // the swing across the wind, magnified (a locked string moves a few per cent of its diameter)
+  const cyl = yb - 2 * R * times * Math.max(-0.12, Math.min(0.12, Yat(ju)));
   const blowing = m && m.x > 0.02 && m.Re > RE_C;
   // the wind arriving: streamlines of potential flow round the cylinder, y = d(1 + R²/(x² + d²)) upstream
   ctx.strokeStyle = 'rgba(143,196,255,0.22)'; ctx.globalAlpha = blowing ? 1 : 0.3;
@@ -216,6 +225,10 @@ animate((t) => {
   if (m) {
     $('#street-read').textContent = `${noteName(m.key)} · ${locked ? `locked on harmonic ${m.lock}, swing ${(m.amp * 100).toFixed(1)} % of D` : m.Re < RE_C ? `Re ${m.Re.toFixed(0)}: no shedding` : 'shedding, not locked'} · D ${(m.D * 1e3).toFixed(2)} mm`;
   } else $('#street-read').textContent = 'play a key';
+  const muted = css('--muted');
+  say(ctx, { basic: 'the string, from the side', advanced: m ? `from the side: ${(F?.S.L ?? 0).toFixed(2)} m long, its swing in diameters D, ±0.12 D to the band` : 'from the side' }, x0, 13, { color: muted });
+  say(ctx, { basic: 'cut across: the wind sheds whirls, left and right in turn', advanced: `across it, shown ${m ? Math.round((locked ? m.w[m.lock - 1] : wd) / (TAU * SLOW)) : 1} times slower, the swing × ${times}` }, x0, h - 8, { color: muted });
+  if (m) scaleBar(ctx, w - 70, h - 10, (m.D * 1e3) / (2 * R), 'mm', { want: 50 });
 }, stCv);
 
 // ---- spectrogram: the shared one, over the strings' range, with the spectrum's markers as ticks ----
