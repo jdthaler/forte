@@ -23,7 +23,7 @@
 // `plugin.ready` marks an instrument whose native port is built and released as plugins (it has
 // a native/instruments/<id>/ folder). The plugins are stashed (docs/ROADMAP.md): no page offers them.
 
-export const FORTE_VERSION = '0.63.0';
+export const FORTE_VERSION = '0.64.0';
 
 // Where each instrument's page keeps its settings in the browser.
 export const paramsStore = (id) => `forte/${id}/params/v1`;
@@ -70,84 +70,84 @@ export const isNew = ({ added }, now = Date.now()) => !!added && now - Date.pars
 
 export const INSTRUMENTS = [
   {
-    id: 'blackhole', name: 'Black-Hole Keyboard', section: 'phenomena', theme: 'sky', ready: true, version: '0.14.0', trim: 14,
+    id: 'blackhole', name: 'Black-Hole Keyboard', section: 'phenomena', theme: 'sky', ready: true, version: '0.15.0', trim: 14,
     plugin: { code: 'BHol', ready: true },
     tagline: 'Every key a Kerr black hole, ringing in quasinormal modes computed from the Teukolsky equation.',
     physics: 'General relativity · quasinormal modes',
     accent: '#b18cff',
   },
   {
-    id: '2dcft', name: '2d CFTs', section: 'phenomena', theme: 'sky', ready: true, version: '0.14.0', added: '2026-12-12', trim: -2,
+    id: '2dcft', name: '2d CFTs', section: 'phenomena', theme: 'sky', ready: true, version: '0.15.0', added: '2026-12-12', trim: -2,
     plugin: { code: 'Ckey', ready: true, ns: 'cft' },
     tagline: 'Every key a ring of a two-dimensional conformal field theory, from the Ising model through the whole catalog with central charge 1 to the known theories past it, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.',
     physics: 'Conformal field theory · minimal models · the c = 1 catalog · thermal equilibrium on a ring · T-duality · spin and rotation',
     accent: '#8ef0d2',
   },
   {
-    id: 'quantum', name: 'Quantum Keyboard', section: 'phenomena', theme: 'sky', ready: true, version: '0.13.0', trim: 9.5,
+    id: 'quantum', name: 'Quantum Keyboard', section: 'phenomena', theme: 'sky', ready: true, version: '0.14.0', trim: 9.5,
     plugin: { code: 'Qntm', ready: true },
     tagline: 'Each key a wavepacket in a potential well: notes that collapse, return an octave up as the packet splits, and revive on the beat.',
     physics: 'Schrödinger equation · quantum revivals',
     accent: '#73e2b8',
   },
   {
-    id: 'gongs', name: 'Gong Keyboard', section: 'phenomena', theme: 'foundry', ready: true, version: '0.15.0', trim: 7,
+    id: 'gongs', name: 'Gong Keyboard', section: 'phenomena', theme: 'foundry', ready: true, version: '0.16.0', trim: 7,
     plugin: { code: 'Gong', ready: true },
     tagline: 'Thin plates whose stiffness grows with amplitude: strike softly for a bell, hard for a crash.',
     physics: 'Von Kármán plates · wave turbulence',
     accent: '#e6c15a',
   },
   {
-    id: 'huygens', name: 'Huygens Keyboard', section: 'phenomena', theme: 'electric', ready: true, version: '0.13.0', trim: 9.5,
+    id: 'huygens', name: 'Huygens Keyboard', section: 'phenomena', theme: 'electric', ready: true, version: '0.14.0', trim: 9.5,
     plugin: { code: 'Huyg', ready: true },
     tagline: 'Relaxation oscillators that pull each other into just intonation — Arnold tongues you can play.',
     physics: 'Pulse-coupled oscillators · mode locking',
     accent: '#ff8a3d',
   },
   {
-    id: 'universe', name: 'Early Universe', section: 'phenomena', theme: 'sky', ready: true, version: '0.8.0', trim: 2,
+    id: 'universe', name: 'Early Universe', section: 'phenomena', theme: 'sky', ready: true, version: '0.9.0', trim: 2,
     plugin: { code: 'Univ', ready: true },
     tagline: 'Every key a young universe, its plasma ringing with the sound waves the microwave background shows: baryons make the odd harmonics louder, diffusion fades the high ones.',
     physics: 'Cosmology · acoustic oscillations of the photon–baryon fluid · recombination and Silk damping',
     accent: '#ff9a62',
   },
   {
-    id: 'hydrogen', name: 'Hydrogen Lamp', section: 'phenomena', theme: 'sky', ready: true, version: '0.7.0', trim: 1,
+    id: 'hydrogen', name: 'Hydrogen Lamp', section: 'phenomena', theme: 'sky', ready: true, version: '0.8.0', trim: 1,
     plugin: { code: 'Hydr', ready: true },
     tagline: 'Every key a tube of glowing hydrogen, its spectral lines played at their exact ratios with the red Hα line on the note: the atoms cascade down the levels in slow motion, so the lines light one after another, each as wide as its levels’ lifetimes, the atoms’ heat and the ions’ fields make it.',
     physics: 'Atomic physics · Einstein coefficients and the radiative cascade · recombination · Stark and Doppler broadening · fine structure',
     accent: '#ff5a6e',
   },
   {
-    id: 'dunes', name: 'Singing Dunes', section: 'phenomena', theme: 'paper', ready: true, version: '0.4.0', trim: -7,
+    id: 'dunes', name: 'Singing Dunes', section: 'phenomena', theme: 'paper', ready: true, version: '0.5.0', trim: -7,
     plugin: { code: 'Dune', ready: true },
     tagline: 'Every key an avalanche down a desert dune’s slip face, booming as the dunes of Morocco, Chile and Nevada do: the sheared grains fall into step, their note set by their size, or a buried layer rings as a waveguide. How dunes sing is still argued over, so it plays both.',
     physics: 'Granular flow · synchronisation (Kuramoto) · seismic waveguides',
     accent: '#e8a65c',
   },
   {
-    id: 'chladni', name: 'Chladni Plate', section: 'phenomena', theme: 'paper', ready: true, version: '0.5.0', trim: -3.5,
+    id: 'chladni', name: 'Chladni Plate', section: 'phenomena', theme: 'paper', ready: true, version: '0.6.0', trim: -3.5,
     plugin: { code: 'Chla', ready: true },
     tagline: 'Every key a square brass plate clamped at its centre and bowed at its edge, as Chladni bowed his: a finger on a nodal line picks the figure, and sand on the plate runs to the lines that stay still.',
     physics: 'Kirchhoff plates · Rayleigh–Ritz modes · stick–slip bowing · Chladni figures',
     accent: '#e0b65a',
   },
   {
-    id: 'stars', name: 'Star Keyboard', section: 'phenomena', theme: 'sky', ready: true, version: '0.10.0', trim: 7,
+    id: 'stars', name: 'Star Keyboard', section: 'phenomena', theme: 'sky', ready: true, version: '0.11.0', trim: 7,
     plugin: { code: 'Star', ready: true },
     tagline: 'Every key a star whose oscillations are rung continuously by convection, from dwarfs like the Sun to red giants: combs of modes that breathe rather than strike.',
     physics: 'Asteroseismology · stochastically driven modes',
     accent: '#ff6f91',
   },
   {
-    id: 'pulsars', name: 'Pulsars', section: 'phenomena', theme: 'sky', ready: true, version: '0.5.0', trim: -0.5,
+    id: 'pulsars', name: 'Pulsars', section: 'phenomena', theme: 'sky', ready: true, version: '0.6.0', trim: -0.5,
     plugin: { code: 'Puls', ready: true },
     tagline: 'Every key a spinning neutron star whose radio beam sweeps past the Earth at the note, as fast as the millisecond pulsars spin: the shape of the beam and where our sightline cuts it set the tone, and the Galaxy’s plasma smears and sweeps each pulse on its way.',
     physics: 'Neutron stars · the rotating vector model · interstellar dispersion and scattering · dedispersion',
     accent: '#7fc7ff',
   },
   {
-    id: 'planets', name: 'Ringing Planets', section: 'phenomena', theme: 'sky', ready: true, version: '0.5.0', trim: 12.5,
+    id: 'planets', name: 'Ringing Planets', section: 'phenomena', theme: 'sky', ready: true, version: '0.6.0', trim: 12.5,
     plugin: { code: 'Plnt', ready: true },
     after: 'the free oscillations of the Earth',
     tagline: 'Every key the whole Earth, Mars or Moon ringing after a great quake, sped up until its gravest tone, the hour-long football mode, is the note: hundreds of standing waves of the planet, each split by its spin into tones that beat.',
@@ -155,112 +155,112 @@ export const INSTRUMENTS = [
     accent: '#5fb3a1',
   },
   {
-    id: 'birdsong', name: 'Birdsong', section: 'phenomena', theme: 'paper', ready: true, version: '0.4.0', trim: -2,
+    id: 'birdsong', name: 'Birdsong', section: 'phenomena', theme: 'paper', ready: true, version: '0.5.0', trim: -2,
     plugin: { code: 'Bird', ready: true },
     tagline: 'Every key a songbird: air from its air sacs sets the labia of its syrinx swinging, one nonlinear oscillator whose pure Hopf whistles and buzzy saddle-node calls are a canary’s and a zebra finch’s, sung through its trachea and a mouth it tunes to the note.',
     physics: 'Nonlinear dynamics · the normal form of the syrinx · Hopf and saddle-node bifurcations · the vocal tract',
     accent: '#f4d438',
   },
   {
-    id: 'windharp', name: 'Wind Harp', section: 'phenomena', theme: 'paper', ready: true, version: '0.10.0', trim: -4,
+    id: 'windharp', name: 'Wind Harp', section: 'phenomena', theme: 'paper', ready: true, version: '0.11.0', trim: -4,
     plugin: { code: 'WHrp', ready: true },
     tagline: 'Strings sung by the wind: the vortices they shed lock onto one of their harmonics, and hop up the series as the wind rises.',
     physics: 'Vortex shedding · lock-in · wake oscillators',
     accent: '#a8e6a1',
   },
   {
-    id: 'bubbles', name: 'Bubble Organ', section: 'phenomena', theme: 'paper', ready: true, version: '0.11.0', trim: 1.5,
+    id: 'bubbles', name: 'Bubble Organ', section: 'phenomena', theme: 'paper', ready: true, version: '0.12.0', trim: 1.5,
     plugin: { code: 'Bubl', ready: true },
     tagline: 'Every note a bubble ringing at its Minnaert frequency; depth, gas and pressure retune it.',
     physics: 'Bubble acoustics · Minnaert resonance',
     accent: '#6fb8ff',
   },
   {
-    id: 'whistlers', name: 'Whistlers', section: 'phenomena', theme: 'sky', ready: true, version: '0.7.0', trim: 4.5,
+    id: 'whistlers', name: 'Whistlers', section: 'phenomena', theme: 'sky', ready: true, version: '0.8.0', trim: 4.5,
     plugin: { code: 'Whis', ready: true },
     tagline: 'Lightning’s radio crack, drawn out along the Earth’s magnetic field into falling tones: every key a field line, its whistler’s nose the note.',
     physics: 'Magnetospheric physics · whistler-mode dispersion · the plasmasphere',
     accent: '#7dffb0',
   },
   {
-    id: 'breitwigner', name: 'Breit-Wigner Keyboard', section: 'phenomena', theme: 'sky', ready: true, version: '0.4.0', trim: -2,
+    id: 'breitwigner', name: 'Breit-Wigner Keyboard', section: 'phenomena', theme: 'sky', ready: true, version: '0.5.0', trim: -2,
     plugin: { code: 'Brei', ready: true },
     tagline: 'Every key an unstable particle, the plainest resonance there is: one mass, the note, and one width. Struck, it rings at its mass and dies in its lifetime, so its spectrum is the Breit–Wigner line: a ρ meson’s thud, a Z boson’s knock, a J/ψ’s needle that rings for minutes.',
     physics: 'Unstable states · the Breit–Wigner line · exponential decay · Γτ = ħ · time dilation',
     accent: '#ff6ad5',
   },
   {
-    id: 'springs', name: 'Spring Keyboard', section: 'phenomena', theme: 'paper', ready: true, version: '0.11.0', trim: 11.5,
+    id: 'springs', name: 'Spring Keyboard', section: 'phenomena', theme: 'paper', ready: true, version: '0.12.0', trim: 11.5,
     plugin: { code: 'Sprg', ready: true },
     tagline: 'Struck steel coils, each cut to sound its note; their waves travel at different speeds by pitch, so every echo arrives as a chirp.',
     physics: 'Helical rods (Wittrick) · dispersion · chirped echoes',
     accent: '#c0c0d8',
   },
   {
-    id: 'cavity', name: 'RF Cavity Bells', section: 'devices', theme: 'lab', ready: true, version: '0.7.0', trim: 4,
+    id: 'cavity', name: 'RF Cavity Bells', section: 'devices', theme: 'lab', ready: true, version: '0.8.0', trim: 4,
     plugin: { code: 'Rfca', ready: true },
     tagline: 'Every key a superconducting accelerator cavity, rung by the bunch that crosses it: nine coupled cells that beat, higher-order modes for a bell’s partials.',
     physics: 'RF cavities · coupled-cell passbands · beam loading',
     accent: '#9fb4ff',
   },
   {
-    id: 'ring', name: 'Storage Ring', section: 'devices', theme: 'lab', ready: true, version: '0.8.0', trim: -0.5,
+    id: 'ring', name: 'Storage Ring', section: 'devices', theme: 'lab', ready: true, version: '0.9.0', trim: -0.5,
     plugin: { code: 'Stor', ready: true },
     tagline: 'Every key a particle accelerator’s storage ring, heard through a beam pickup: kicked bunches whose oscillation fades and recoheres.',
     physics: 'Accelerator physics · betatron decoherence · synchrotron motion',
     accent: '#6ec6ff',
   },
   {
-    id: 'ionchain', name: 'Ion Chain', section: 'devices', theme: 'lab', ready: true, version: '0.4.0', trim: 1.5,
+    id: 'ionchain', name: 'Ion Chain', section: 'devices', theme: 'lab', ready: true, version: '0.5.0', trim: 1.5,
     plugin: { code: 'Ionc', ready: true },
     tagline: 'Every key a radio-frequency trap holding a string of ions, the crystal of a trapped-ion quantum computer: a laser pulse kicks them, they ring together in their normal modes (1, √3, √(29/5) … of the trap’s frequency, more with every ion), and the trap’s electrodes hear the current they drive.',
     physics: 'Paul traps · Coulomb crystals and their normal modes · the linear–zigzag transition · image-current detection',
     accent: '#a98bff',
   },
   {
-    id: 'nmr', name: 'NMR Spin Echo', section: 'devices', theme: 'lab', ready: true, version: '0.6.0', trim: 6.5,
+    id: 'nmr', name: 'NMR Spin Echo', section: 'devices', theme: 'lab', ready: true, version: '0.7.0', trim: 6.5,
     plugin: { code: 'Nmrs', ready: true },
     tagline: 'Every key a tube of liquid in an NMR magnet, its field set so the sample’s lowest line is the note: a pulse tips the protons’ spins, each chemical group rings at its own shift, so ethanol is a chord whose J couplings beat, the note fades as the spins drift out of step, and the pedal’s π pulse calls them back as Hahn’s echo.',
     physics: 'Nuclear magnetic resonance · chemical shifts and J couplings, solved exactly · Hahn echoes and CPMG trains · T₁ and T₂',
     accent: '#6fc3ff',
   },
   {
-    id: 'showers', name: 'Collider Showers', section: 'devices', theme: 'lab', ready: true, version: '0.7.0', trim: 4,
+    id: 'showers', name: 'Collider Showers', section: 'devices', theme: 'lab', ready: true, version: '0.8.0', trim: 4,
     plugin: { code: 'Shwr', ready: true },
     tagline: 'Every key a crystal of a collider’s calorimeter, rung by the heat of the particle shower inside it: deeper showers for higher energies, a darker note.',
     physics: 'Calorimetry · electromagnetic and hadronic showers · the thermo-acoustic effect',
     accent: '#8fd4ff',
   },
   {
-    id: 'abracadabra', name: 'ABRACADABRA', section: 'devices', theme: 'lab', ready: true, version: '0.9.0', trim: 3,
+    id: 'abracadabra', name: 'ABRACADABRA', section: 'devices', theme: 'lab', ready: true, version: '0.10.0', trim: 3,
     plugin: { code: 'Abra', ready: true },
     tagline: 'Every key a universe whose dark matter is an axion of that key’s mass, heard as the ABRACADABRA experiment would hear it: a toroidal magnet turns the axion into a faint flux through a pickup loop, a tone that swells and fades as the halo’s waves drift in and out of step, over the hiss of the SQUID.',
     physics: 'Axion electrodynamics · the Standard Halo Model · SQUID readout',
     accent: '#7fd8c4',
   },
   {
-    id: 'project8', name: 'Project 8', section: 'devices', theme: 'lab', ready: true, version: '0.7.0', trim: -2,
+    id: 'project8', name: 'Project 8', section: 'devices', theme: 'lab', ready: true, version: '0.8.0', trim: -2,
     plugin: { code: 'Proj', ready: true },
     tagline: 'Every key a magnetic trap holding one electron, heard by its cyclotron radiation as the Project 8 neutrino-mass experiment hears it: a tone that chirps up as the electron cools, wavers as it bounces, and stops when it escapes.',
     physics: 'Cyclotron radiation emission spectroscopy · relativistic radiation reaction · magnetic bottles',
     accent: '#c99bff',
   },
   {
-    id: 'cuore', name: 'CUORE', section: 'devices', theme: 'lab', ready: true, version: '0.7.0', trim: 15,
+    id: 'cuore', name: 'CUORE', section: 'devices', theme: 'lab', ready: true, version: '0.8.0', trim: 15,
     plugin: { code: 'Cuor', ready: true },
     tagline: 'Every key one of CUORE’s tellurium dioxide crystals, ten thousandths of a degree above absolute zero under the Gran Sasso: its heater fires pulses of heat at the note’s rate, sped up, and a germanium thermistor turns each into a voltage, rising as the electrons warm and fading as the crystal cools through its Teflon holders.',
     physics: 'Cryogenic calorimetry · Debye’s T³ heat capacity · hopping conduction in NTD germanium · electrothermal feedback',
     accent: '#7ab8ff',
   },
   {
-    id: 'tess', name: 'TESS', section: 'devices', theme: 'lab', ready: true, version: '0.6.0', trim: 7,
+    id: 'tess', name: 'TESS', section: 'devices', theme: 'lab', ready: true, version: '0.7.0', trim: 7,
     plugin: { code: 'Tess', ready: true },
     tagline: 'Every key a planet crossing its star, its light played as NASA’s Transiting Exoplanet Survey Satellite records it, sped up until each year is a note: the dips are the waveform, the star’s limb darkening rounds them, and the photon noise hisses under faint stars.',
     physics: 'Exoplanet transits · Kepler’s third law · limb darkening · photon-counting noise',
     accent: '#ff7b6b',
   },
   {
-    id: 'bowed', name: 'Viola Organista', section: 'experimental', theme: 'wood', ready: true, version: '0.14.0', trim: 3,
+    id: 'bowed', name: 'Viola Organista', section: 'experimental', theme: 'wood', ready: true, version: '0.15.0', trim: 3,
     plugin: { code: 'Viol', ready: true },
     after: "Leonardo da Vinci’s design (1488)",
     tagline: 'Rosined wheels bow the strings while you hold the keys: stick–slip friction, from scratch.',
@@ -268,7 +268,7 @@ export const INSTRUMENTS = [
     accent: '#d79a62',
   },
   {
-    id: 'glass', name: 'Glass Armonica', section: 'experimental', theme: 'wood', ready: true, version: '0.13.0', trim: 0.5,
+    id: 'glass', name: 'Glass Armonica', section: 'experimental', theme: 'wood', ready: true, version: '0.14.0', trim: 0.5,
     plugin: { code: 'Glas', ready: true },
     after: "Benjamin Franklin’s armonica (1761)",
     tagline: 'Wet fingers on spinning glass bowls: stick–slip friction drives the shell modes, and rotation makes the doublets warble.',
@@ -276,7 +276,7 @@ export const INSTRUMENTS = [
     accent: '#9fe7ff',
   },
   {
-    id: 'pyrophone', name: 'Pyrophone', section: 'experimental', theme: 'foundry', ready: true, version: '0.13.0', trim: -3.5,
+    id: 'pyrophone', name: 'Pyrophone', section: 'experimental', theme: 'foundry', ready: true, version: '0.14.0', trim: -3.5,
     plugin: { code: 'Pyro', ready: true },
     after: "Frédéric Kastner’s flame organ (1873)",
     tagline: 'Flames in glass tubes sing by themselves once they cross a threshold — and remember having sung.',
@@ -284,7 +284,7 @@ export const INSTRUMENTS = [
     accent: '#ff7a45',
   },
   {
-    id: 'arc', name: 'Singing Arc', section: 'experimental', theme: 'electric', ready: true, version: '0.11.0', trim: 20.5,
+    id: 'arc', name: 'Singing Arc', section: 'experimental', theme: 'electric', ready: true, version: '0.12.0', trim: 20.5,
     plugin: { code: 'SArc', ready: true },
     after: "William Duddell’s singing arc (1900)",
     tagline: 'An electric arc lamp that sings: its negative resistance drives an LC circuit, and the arc itself is the loudspeaker.',
@@ -292,7 +292,7 @@ export const INSTRUMENTS = [
     accent: '#ffe36b',
   },
   {
-    id: 'voice', name: 'Singing Voice', section: 'experimental', theme: 'wood', ready: true, version: '0.5.0', trim: -1.5,
+    id: 'voice', name: 'Singing Voice', section: 'experimental', theme: 'wood', ready: true, version: '0.6.0', trim: -1.5,
     plugin: { code: 'Sing', ready: true },
     after: 'the human voice, and Bell Labs’ Voder (1939), the keyboard that spoke',
     tagline: 'Breath sets two vocal folds flapping and a tube from the throat to the lips shapes their buzz into a vowel: the mod wheel moves the tongue and jaw from oo to ee, and every key is sung by its own singer, listening to their own pitch.',
@@ -300,7 +300,7 @@ export const INSTRUMENTS = [
     accent: '#f08a8a',
   },
   {
-    id: 'clavecin', name: 'Clavecin électrique', section: 'experimental', theme: 'foundry', ready: true, version: '0.2.0', added: '2026-12-19', trim: 0,
+    id: 'clavecin', name: 'Clavecin électrique', section: 'experimental', theme: 'foundry', ready: true, version: '0.3.0', added: '2026-12-19', trim: 0,
     plugin: { code: 'ClEl', ready: true },
     after: 'Jean-Baptiste Delaborde’s electric harpsichord (1759)',
     tagline: 'An electric keyboard of 1759: each key sets a clapper shuttling charge between two bells, so they ring in a tremolo for as long as it is held, sparks flying at every stroke.',
@@ -308,7 +308,7 @@ export const INSTRUMENTS = [
     accent: '#9fb8ff',
   },
   {
-    id: 'calliope', name: 'Steam Calliope', section: 'experimental', theme: 'foundry', ready: true, version: '0.2.0', added: '2026-12-19', trim: -3,
+    id: 'calliope', name: 'Steam Calliope', section: 'experimental', theme: 'foundry', ready: true, version: '0.3.0', added: '2026-12-19', trim: -3,
     plugin: { code: 'Call', ready: true },
     after: 'Joshua Stoddard’s steam calliope (1855) and the Delta Queen’s (1923)',
     tagline: 'Whistles blown by a boiler’s steam: cold bells sound flat until the steam warms them, chords sag the pressure, and far across the water the air takes the top off.',
@@ -316,7 +316,7 @@ export const INSTRUMENTS = [
     accent: '#e3c06b',
   },
   {
-    id: 'hurdygurdy', name: 'Hurdy-Gurdy', section: 'experimental', theme: 'wood', ready: true, version: '0.5.0', trim: -4,
+    id: 'hurdygurdy', name: 'Hurdy-Gurdy', section: 'experimental', theme: 'wood', ready: true, version: '0.6.0', trim: -4,
     plugin: { code: 'Hrdy', ready: true },
     after: 'the French vielle à roue (18th century), in G/C',
     tagline: 'A cranked, rosined wheel bows the melody strings and the drones; turn it faster and the trompette lifts its loose bridge, the chien, which buzzes on the soundboard in time with the hand.',
@@ -324,7 +324,7 @@ export const INSTRUMENTS = [
     accent: '#e08a5f',
   },
   {
-    id: 'cristal', name: 'Cristal Baschet', section: 'experimental', theme: 'wood', ready: true, version: '0.5.0', trim: 0,
+    id: 'cristal', name: 'Cristal Baschet', section: 'experimental', theme: 'wood', ready: true, version: '0.6.0', trim: 0,
     plugin: { code: 'Cris', ready: true },
     after: 'Bernard and François Baschet’s cristal (Paris, 1952)',
     tagline: 'Wet fingers stroke glass rods, and stick–slip friction bends the steel stem each rod is clamped on at its note; the stems’ collector carries it to fibreglass cones, a cut-steel flame and long steel whiskers that ring in sympathy.',
@@ -332,7 +332,7 @@ export const INSTRUMENTS = [
     accent: '#a8e6cf',
   },
   {
-    id: 'clavicylinder', name: 'Clavicylinder', section: 'experimental', theme: 'wood', ready: true, version: '0.7.0', trim: 2,
+    id: 'clavicylinder', name: 'Clavicylinder', section: 'experimental', theme: 'wood', ready: true, version: '0.8.0', trim: 2,
     plugin: { code: 'Clcy', ready: true },
     after: "Ernst Chladni’s clavicylinder (1800)",
     tagline: 'Iron bars pressed by their keys against a turning wet glass cylinder: cloth sticks and slips on the glass and keeps each bar singing as long as the key is down.',
@@ -340,7 +340,7 @@ export const INSTRUMENTS = [
     accent: '#9fd8c4',
   },
   {
-    id: 'tines', name: 'Tine Piano', section: 'electric', theme: 'electric', ready: true, version: '0.17.0', trim: -3,
+    id: 'tines', name: 'Tine Piano', section: 'electric', theme: 'electric', ready: true, version: '0.18.0', trim: -3,
     plugin: { code: 'Tine', ready: true },
     after: 'the Fender Rhodes',
     tagline: 'Each key an asymmetric tuning fork of steel tine and tone bar, heard through a nonlinear magnetic pickup.',
@@ -348,7 +348,7 @@ export const INSTRUMENTS = [
     accent: '#ef5a4a',
   },
   {
-    id: 'organ', name: 'Tonewheel Organ', section: 'electric', theme: 'electric', ready: true, version: '0.15.0', trim: 2,
+    id: 'organ', name: 'Tonewheel Organ', section: 'electric', theme: 'electric', ready: true, version: '0.16.0', trim: 2,
     plugin: { code: 'Tonw', ready: true },
     after: 'the Hammond B-3 and Leslie',
     tagline: '91 spinning gear-driven wheels, bouncing key contacts, a scanner on an LC delay line and a rotating Doppler horn.',
@@ -356,7 +356,7 @@ export const INSTRUMENTS = [
     accent: '#f0b35a',
   },
   {
-    id: 'reeds', name: 'Reed Piano', section: 'electric', theme: 'electric', ready: true, version: '0.16.0', trim: 0,
+    id: 'reeds', name: 'Reed Piano', section: 'electric', theme: 'electric', ready: true, version: '0.17.0', trim: 0,
     plugin: { code: 'Reed', ready: true },
     after: 'the Wurlitzer 200A',
     tagline: 'Struck steel reeds tuned with solder, sensed as one plate of a charged capacitor.',
@@ -364,7 +364,7 @@ export const INSTRUMENTS = [
     accent: '#e8a0c8',
   },
   {
-    id: 'clavier', name: 'Tangent Clavier', section: 'electric', theme: 'electric', ready: true, version: '0.12.0', trim: 4.5,
+    id: 'clavier', name: 'Tangent Clavier', section: 'electric', theme: 'electric', ready: true, version: '0.13.0', trim: 4.5,
     plugin: { code: 'Clav', ready: true },
     after: 'the Hohner Clavinet',
     tagline: 'A rubber tangent pins the string to an anvil; two magnetic pickups comb-filter the twang.',
@@ -372,7 +372,7 @@ export const INSTRUMENTS = [
     accent: '#c6e36a',
   },
   {
-    id: 'ondes', name: 'Ondes Martenot', section: 'electric', theme: 'electric', ready: true, version: '0.4.0', trim: -4.5,
+    id: 'ondes', name: 'Ondes Martenot', section: 'electric', theme: 'electric', ready: true, version: '0.5.0', trim: -4.5,
     plugin: { code: 'Onde', ready: true },
     after: 'Maurice Martenot’s ondes musicales (1928), with its keyboard, ribbon and diffuseurs',
     tagline: 'Two radio-frequency oscillators beating together, pulling on each other as they near: a keyboard and a ribbon for the pitch, a powder-filled key for the loudness, timbre switches, and loudspeakers with springs, a tam-tam and sympathetic strings.',
@@ -380,7 +380,7 @@ export const INSTRUMENTS = [
     accent: '#ffc46b',
   },
   {
-    id: 'telharmonium', name: 'Telharmonium', section: 'electric', theme: 'electric', ready: true, version: '0.5.0', trim: -4.5,
+    id: 'telharmonium', name: 'Telharmonium', section: 'electric', theme: 'electric', ready: true, version: '0.6.0', trim: -4.5,
     plugin: { code: 'Telh', ready: true },
     after: 'Thaddeus Cahill’s Telharmonium (1906), the electric music plant on Broadway',
     tagline: 'Alternators on twelve geared shafts make every note and its harmonics, stops mix them on shared buses that rob one another, and telephone lines carry the music to receivers with paper horns.',
@@ -388,7 +388,7 @@ export const INSTRUMENTS = [
     accent: '#e9b860',
   },
   {
-    id: 'trautonium', name: 'Trautonium', section: 'electric', theme: 'electric', ready: true, version: '0.7.0', trim: -4,
+    id: 'trautonium', name: 'Trautonium', section: 'electric', theme: 'electric', ready: true, version: '0.8.0', trim: -4,
     plugin: { code: 'Trau', ready: true },
     after: 'Friedrich Trautwein’s Trautonium (1930) and Oskar Sala’s Mixtur-Trautonium',
     tagline: 'A neon lamp flashing as its capacitor charges through a wire pressed onto a rail: the finger slides the pitch, lamps that fire on every n-th flash add the subharmonics, and every flash rings fixed resonant circuits like a voice’s formants.',
@@ -396,7 +396,7 @@ export const INSTRUMENTS = [
     accent: '#7ee0ff',
   },
   {
-    id: 'resonator', name: 'Magnetic Resonator Piano', section: 'electric', theme: 'electric', ready: true, version: '0.4.0', trim: 6.5,
+    id: 'resonator', name: 'Magnetic Resonator Piano', section: 'electric', theme: 'electric', ready: true, version: '0.5.0', trim: 6.5,
     plugin: { code: 'Magn', ready: true },
     after: 'Andrew McPherson’s Magnetic Resonator Piano (2009)',
     tagline: 'An electromagnet over every string of a grand piano, fed from a pickup on the soundboard through a phase-locked loop: notes swell out of silence, sustain while the key is held, and sing a single harmonic.',
@@ -404,7 +404,7 @@ export const INSTRUMENTS = [
     accent: '#e8b25c',
   },
   {
-    id: 'grand', name: 'Electric Grand', section: 'electric', theme: 'electric', ready: true, version: '0.16.0', trim: 3.5,
+    id: 'grand', name: 'Electric Grand', section: 'electric', theme: 'electric', ready: true, version: '0.17.0', trim: 3.5,
     plugin: { code: 'EGrd', ready: true },
     after: 'the Yamaha CP-70',
     tagline: 'A real piano action with no soundboard: piezo pickups under the bridge hear the strings directly.',
@@ -412,7 +412,7 @@ export const INSTRUMENTS = [
     accent: '#7fb2ff',
   },
   {
-    id: 'pianet', name: 'Sticky-Pad Piano', section: 'electric', theme: 'electric', ready: true, version: '0.15.0', trim: -4.5,
+    id: 'pianet', name: 'Sticky-Pad Piano', section: 'electric', theme: 'electric', ready: true, version: '0.16.0', trim: -4.5,
     plugin: { code: 'Pnet', ready: true },
     after: 'the Hohner Pianet',
     tagline: 'No hammers at all: tacky pads grab each reed and let it go.',
@@ -420,7 +420,7 @@ export const INSTRUMENTS = [
     accent: '#ffcf70',
   },
   {
-    id: 'cellulophone', name: 'Cellulophone', section: 'electric', theme: 'electric', ready: true, version: '0.5.0', trim: -7,
+    id: 'cellulophone', name: 'Cellulophone', section: 'electric', theme: 'electric', ready: true, version: '0.6.0', trim: -7,
     plugin: { code: 'Cell', ready: true },
     after: 'Pierre Toulon’s Cellulophone (Paris, 1927), the photoelectric organ',
     tagline: 'A lamp shines through discs of slots turning on one motor, one disc an octave and one ring of slots a note; drawn screens in the windows shape the light into a flute, a clarinet or a horn, and a photocell turns it into sound.',
@@ -428,7 +428,7 @@ export const INSTRUMENTS = [
     accent: '#f0c46a',
   },
   {
-    id: 'piano', name: 'Ribbon Piano', section: 'traditional', theme: 'wood', ready: true, version: '0.18.0', trim: 3,
+    id: 'piano', name: 'Ribbon Piano', section: 'traditional', theme: 'wood', ready: true, version: '0.19.0', trim: 3,
     plugin: { code: 'Ribn', ready: true },
     after: 'the concert grand',
     tagline: 'Stiff strings, felt hammers and a shared bridge — then swap the strings for square bars, triangular bars or twisting ribbons.',
@@ -436,7 +436,7 @@ export const INSTRUMENTS = [
     accent: '#5aa9ff',
   },
   {
-    id: 'harpsichord', name: 'Harpsichord', section: 'traditional', theme: 'wood', ready: true, version: '0.14.0', trim: 1,
+    id: 'harpsichord', name: 'Harpsichord', section: 'traditional', theme: 'wood', ready: true, version: '0.15.0', trim: 1,
     plugin: { code: 'Hrps', ready: true },
     after: 'the Flemish double-manual harpsichord and virginals (Ruckers, 1600s), and Bach’s gut-strung lute-harpsichord',
     tagline: 'A quill bends, slips off the string and plucks it; stops change where and how it plucks.',
@@ -444,7 +444,7 @@ export const INSTRUMENTS = [
     accent: '#f4d39b',
   },
   {
-    id: 'pipes', name: 'Pipe Organ', section: 'traditional', theme: 'wood', ready: true, version: '0.12.0', trim: 2,
+    id: 'pipes', name: 'Pipe Organ', section: 'traditional', theme: 'wood', ready: true, version: '0.13.0', trim: 2,
     plugin: { code: 'Pipe', ready: true },
     after: 'the Baroque pipe organ',
     tagline: 'Air jets flutter against the pipe mouths: each note starts with a chiff, overblows when pushed, and sags when the wind runs short.',
@@ -452,7 +452,7 @@ export const INSTRUMENTS = [
     accent: '#9fb4ff',
   },
   {
-    id: 'fortepiano', name: 'Fortepiano', section: 'traditional', theme: 'wood', ready: true, version: '0.2.0', added: '2026-12-19', trim: -0.5,
+    id: 'fortepiano', name: 'Fortepiano', section: 'traditional', theme: 'wood', ready: true, version: '0.3.0', added: '2026-12-19', trim: -0.5,
     plugin: { code: 'Fort', ready: true },
     after: 'the Viennese fortepiano of Anton Walter, Mozart’s piano (about 1790)',
     tagline: 'Light hammers covered in leather strike thin brass and iron strings on a thin soundboard: a quick, clear, speaking tone. A knee lever slides a strip of cloth between hammers and strings.',
@@ -460,7 +460,7 @@ export const INSTRUMENTS = [
     accent: '#d9a35b',
   },
   {
-    id: 'clavichord', name: 'Clavichord', section: 'traditional', theme: 'wood', ready: true, version: '0.4.0', trim: 3.5,
+    id: 'clavichord', name: 'Clavichord', section: 'traditional', theme: 'wood', ready: true, version: '0.5.0', trim: 3.5,
     plugin: { code: 'Clvd', ready: true },
     after: 'the German clavichord of C. P. E. Bach’s day (18th century)',
     tagline: 'A brass tangent strikes the strings and stays on them, holding the note for as long as the finger does: press harder and it goes sharp, rock the finger and it sings with a vibrato.',
@@ -468,7 +468,7 @@ export const INSTRUMENTS = [
     accent: '#d9b77e',
   },
   {
-    id: 'carillon', name: 'Carillon', section: 'traditional', theme: 'foundry', ready: true, version: '0.11.0', trim: 3.5,
+    id: 'carillon', name: 'Carillon', section: 'traditional', theme: 'foundry', ready: true, version: '0.12.0', trim: 3.5,
     plugin: { code: 'Carl', ready: true },
     after: 'the Flemish carillon (Hemony bells, 1650s)',
     tagline: 'Bronze bells tuned partial by partial; the note you hear, the strike note, is a virtual pitch made by partials an octave and more above it.',
@@ -476,7 +476,7 @@ export const INSTRUMENTS = [
     accent: '#d9b45f',
   },
   {
-    id: 'gamelan', name: 'Gamelan', section: 'traditional', theme: 'foundry', ready: true, version: '0.5.0', trim: 1.5,
+    id: 'gamelan', name: 'Gamelan', section: 'traditional', theme: 'foundry', ready: true, version: '0.6.0', trim: 1.5,
     plugin: { code: 'Gmln', ready: true },
     after: 'the gamelan of Java and Bali',
     tagline: 'Bronze bars over bamboo tubes and bossed gongs, in pélog and sléndro; in Bali every bar has a partner tuned a few hertz away, so each note shimmers as the pair beats.',
@@ -484,7 +484,7 @@ export const INSTRUMENTS = [
     accent: '#e0a43c',
   },
   {
-    id: 'steelpan', name: 'Steel Pan', section: 'traditional', theme: 'foundry', ready: true, version: '0.9.0', trim: 2.5,
+    id: 'steelpan', name: 'Steel Pan', section: 'traditional', theme: 'foundry', ready: true, version: '0.10.0', trim: 2.5,
     plugin: { code: 'Stee', ready: true },
     after: 'the Trinidad steelpan (1940s)',
     tagline: 'Domed note areas sunk into an oil drum, hammered until octave and twelfth ring true; struck hard, the dome pumps the octave out of the fundamental.',
@@ -492,7 +492,7 @@ export const INSTRUMENTS = [
     accent: '#ffb347',
   },
   {
-    id: 'vibraphone', name: 'Vibraphone', section: 'traditional', theme: 'foundry', ready: true, version: '0.15.0', trim: 6.5,
+    id: 'vibraphone', name: 'Vibraphone', section: 'traditional', theme: 'foundry', ready: true, version: '0.16.0', trim: 6.5,
     plugin: { code: 'Vibe', ready: true },
     after: 'the Deagan vibraharp (1927)',
     tagline: 'Undercut aluminium bars over tuned tubes, with motor-driven discs that open and close the resonators.',
@@ -500,7 +500,7 @@ export const INSTRUMENTS = [
     accent: '#5fd0c8',
   },
   {
-    id: 'marimba', name: 'Marimba and Xylophone', section: 'traditional', theme: 'wood', ready: true, version: '0.5.0', trim: 4.5,
+    id: 'marimba', name: 'Marimba and Xylophone', section: 'traditional', theme: 'wood', ready: true, version: '0.6.0', trim: 4.5,
     plugin: { code: 'Mrmb', ready: true },
     after: 'the concert marimba and the orchestral xylophone',
     tagline: 'Rosewood bars, undercut so their partials land on a chord (1 : 4 : 10 for the marimba, a twelfth for the xylophone), over stopped tubes that drink the sound out of them. Roll a held note to sustain it.',
@@ -508,14 +508,14 @@ export const INSTRUMENTS = [
     accent: '#c8784a',
   },
   {
-    id: 'drums', name: 'Timpani and Tabla', section: 'traditional', theme: 'wood', ready: true, version: '0.4.0', trim: 8,
+    id: 'drums', name: 'Timpani and Tabla', section: 'traditional', theme: 'wood', ready: true, version: '0.5.0', trim: 8,
     plugin: { code: 'Drum', ready: true },
     tagline: 'Every key a drumhead: a timpani whose kettle and air pull its Bessel modes into a near-harmonic series, or a tabla whose black syahi patch does the same, as Raman found. Press into the bayan to make it swoop.',
     physics: 'Circular membranes · air loading and radiation · kettle air · loaded membranes (Raman) · felt and finger contact',
     accent: '#d9874a',
   },
   {
-    id: 'brass', name: 'Brass', section: 'traditional', theme: 'foundry', ready: true, version: '0.4.0', trim: 2.5,
+    id: 'brass', name: 'Brass', section: 'traditional', theme: 'foundry', ready: true, version: '0.5.0', trim: 2.5,
     plugin: { code: 'Bras', ready: true },
     after: 'the tenor trombone, the trumpet and the flugelhorn',
     tagline: 'A player’s lips buzz into a mouthpiece and a bore of travelling waves: play loud and the wave steepens into a shock on its way down the tubing, which is where brass gets its blare.',
@@ -523,7 +523,7 @@ export const INSTRUMENTS = [
     accent: '#e8b23a',
   },
   {
-    id: 'celesta', name: 'Celesta', section: 'traditional', theme: 'wood', ready: true, version: '0.10.0', trim: 0.5,
+    id: 'celesta', name: 'Celesta', section: 'traditional', theme: 'wood', ready: true, version: '0.11.0', trim: 0.5,
     plugin: { code: 'Cele', ready: true },
     after: 'the Mustel celesta (Paris, 1886)',
     tagline: 'Felt hammers strike thin steel bars, each over a wooden box tuned to it: the bell-like sugar-plum sound.',
@@ -531,7 +531,7 @@ export const INSTRUMENTS = [
     accent: '#b9a4ff',
   },
   {
-    id: 'tubular', name: 'Tubular Bells', section: 'traditional', theme: 'foundry', ready: true, version: '0.5.0', trim: 7.5,
+    id: 'tubular', name: 'Tubular Bells', section: 'traditional', theme: 'foundry', ready: true, version: '0.6.0', trim: 7.5,
     plugin: { code: 'Tubu', ready: true },
     after: 'orchestral chimes',
     tagline: 'Brass tubes hung from a frame and struck on their caps. The pitch you hear is played by no mode of the tube: it is the note whose harmonics modes 4, 5 and 6 nearly are, an octave below the fourth.',
@@ -539,7 +539,7 @@ export const INSTRUMENTS = [
     accent: '#e8cf7a',
   },
   {
-    id: 'cimbalom', name: 'Cimbalom', section: 'traditional', theme: 'wood', ready: true, version: '0.4.0', trim: 7,
+    id: 'cimbalom', name: 'Cimbalom', section: 'traditional', theme: 'wood', ready: true, version: '0.5.0', trim: 7,
     plugin: { code: 'Cimb', ready: true },
     after: 'Schunda’s concert cimbalom (Budapest, 1874) and the hammered dulcimer',
     tagline: 'Courses of four strings struck by hammers thrown from the player’s hands: their slight mistuning makes each note bloom and fade in two stages, and on the dulcimer the bridge splits each string into two notes a fifth apart.',
@@ -547,7 +547,7 @@ export const INSTRUMENTS = [
     accent: '#e0955a',
   },
   {
-    id: 'harmonium', name: 'Free-Reed Organ', section: 'traditional', theme: 'wood', ready: true, version: '0.12.0', trim: -1.5,
+    id: 'harmonium', name: 'Free-Reed Organ', section: 'traditional', theme: 'wood', ready: true, version: '0.13.0', trim: -1.5,
     plugin: { code: 'Harm', ready: true },
     after: 'the harmonium and the accordion',
     tagline: 'Brass reeds driven by the airflow they choke; paired reeds tuned a little apart give the musette shimmer.',
@@ -555,7 +555,7 @@ export const INSTRUMENTS = [
     accent: '#ff9fb0',
   },
   {
-    id: 'hydraulis', name: 'Hydraulis', section: 'traditional', theme: 'wood', ready: true, version: '0.4.0', trim: 11.5,
+    id: 'hydraulis', name: 'Hydraulis', section: 'traditional', theme: 'wood', ready: true, version: '0.5.0', trim: 11.5,
     plugin: { code: 'Hdls', ready: true },
     after: "Ctesibius’s water organ (3rd century BC), and the organs of Dion and Aquincum",
     tagline: 'The first keyboard: hand pumps fill a bowl standing in water, whose weight holds the wind steady, while the pump strokes and the water’s bounce still make it breathe.',
@@ -563,7 +563,7 @@ export const INSTRUMENTS = [
     accent: '#c9a46a',
   },
   {
-    id: 'kalimba', name: 'Kalimba', section: 'traditional', theme: 'wood', ready: true, version: '0.9.0', trim: -4.5,
+    id: 'kalimba', name: 'Kalimba', section: 'traditional', theme: 'wood', ready: true, version: '0.10.0', trim: -4.5,
     plugin: { code: 'Kali', ready: true },
     after: 'the African mbira and Hugh Tracey’s kalimba (1950s)',
     tagline: 'Steel tines clamped behind a bridge and plucked by the thumbs, over a wooden box whose sound hole a finger can cover.',
@@ -571,7 +571,7 @@ export const INSTRUMENTS = [
     accent: '#d9a066',
   },
   {
-    id: 'saw', name: 'Musical Saw', section: 'traditional', theme: 'foundry', ready: true, version: '0.4.0', trim: 0,
+    id: 'saw', name: 'Musical Saw', section: 'traditional', theme: 'foundry', ready: true, version: '0.5.0', trim: 0,
     plugin: { code: 'Musi', ready: true },
     after: 'the singing saw of vaudeville and folk players',
     tagline: 'A steel blade bent into an S and bowed on its edge: the note is a wave trapped where the bend turns over, so it rings on untouched by the hands, and bending the blade slides it.',
@@ -579,7 +579,7 @@ export const INSTRUMENTS = [
     accent: '#9cc8e8',
   },
   {
-    id: 'regal', name: 'Regal', section: 'traditional', theme: 'wood', ready: true, version: '0.3.0', trim: 2,
+    id: 'regal', name: 'Regal', section: 'traditional', theme: 'wood', ready: true, version: '0.4.0', trim: 2,
     plugin: { code: 'Rega', ready: true },
     after: 'the Renaissance reed organ of Praetorius and of Charon in Monteverdi’s Orfeo',
     tagline: 'Brass tongues beat on their shallots under short resonators, blown from two hand-worked wedge bellows: the tongue sets the pitch, so the wind gives, sinks and shakes in every chord.',
