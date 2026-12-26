@@ -8,26 +8,28 @@
 //             main views, cards marked data-perform, are on and the rest off), then a
 //             button that folds the views away;
 //   controls  a bar, with the presets (and "Default settings", which stands in for the page's
-//             Reset button) at its left and the volume in its middle, then the Controls panel (#controls),
-//             which opens on the instrument's main controls: any control surface a page marks data-control, such as the organ's
-//             drawbars, then those its descriptor lists (main), a real instrument's own and the
-//             few that most change its physics. More controls, at the bar's end, opens the panel
-//             on every control, the groups side by side, and back. The main controls take the
-//             height they need and the views the rest. The bar's top edge is a handle: dragged up
-//             from the main controls it brings every control, and then shares the height between
-//             the views and the controls, down to nothing for either (the bars stay);
+//             Reset button) at its left and at its right how many controls to show, Minimal | Basic |
+//             Advanced, and the button that hides them; then the Controls panel (#controls). Minimal,
+//             which it opens on, is about a row: the volume, any control surface a page marks
+//             data-control, such as the organ's drawbars, then those its descriptor lists (main), a
+//             real instrument's own and the few that most change its physics. Basic adds about
+//             another row, the next few (basic), and Advanced is every control, the groups side by
+//             side. The first two take the height they need and the views the rest. The bar's top
+//             edge is a handle: dragged up it goes from none to Minimal, Basic and Advanced, and then
+//             shares the height between the views and the controls, down to nothing for either (the
+//             bars stay);
 //   footer    the keyboard bar (⌨ for the page's computer-keyboard and MIDI hints, key size, ◀ an
 //             overview of the whole range ▶, the few small controls you reach for mid-phrase,
 //             marked `strip: true` (which the page gives data-perform): a pedal, a mute;
 //             then the pedal button) and the
 //             keys: as many as fit the width at the chosen key size.
 // A phone has no room to share: there the page scrolls, the views above the controls, and
-// the controls' bar sticks above the keys; its chevron scrolls the controls up into view and
-// back, and More controls is at the end of the main ones.
+// the controls' bar sticks above the keys, and its chevron scrolls the controls up into view and
+// back. Held upright, it has no room for Minimal | Basic | Advanced, which heads the controls instead.
 // Explanations wait behind ⓘ buttons: a parameter's hint, a view's caption. Each opens in a
 // small window over the page (shared/info.js), one at a time, and nothing moves for it.
-// More controls and how the height is shared are the same on every page; everything else, what's
-// turned on among it, is remembered per instrument. Also handles iOS audio quirks. Imported by
+// How many controls show and how the height is shared are the same on every page; everything else,
+// what's turned on among it, is remembered per instrument. Also handles iOS audio quirks. Imported by
 // shared/nav.js, so it runs before the page's own scripts. Other code can add its own
 // tools to either bar: barTools('views') or barTools('controls').
 
@@ -73,12 +75,12 @@ const split = (() => {
   const share = (v, d, ends) => (Number.isFinite(v) && v >= 0 && v <= 1 && (ends || (v > 0 && v < 1)) ? v : d);
   return { views: share(s.views, SHARE, true), open: share(s.open, SHARE, false) };
 })();
-// The Controls panel's main controls, or every control: the same on every page.
-const CONTROLS = 'forte/controls/v1';
-let every = (() => { try { return localStorage.getItem(CONTROLS) === 'all'; } catch { return false; } })();
-function setEvery(on) {
-  every = on;
-  try { localStorage.setItem(CONTROLS, on ? 'all' : 'main'); } catch { /* storage unavailable */ }
+// How many controls the Controls panel shows: the same on every page.
+const CONTROLS = 'forte/controls/v2', LEVELS = ['minimal', 'basic', 'advanced'];
+let level = (() => { try { const s = localStorage.getItem(CONTROLS); return LEVELS.includes(s) ? s : 'minimal'; } catch { return 'minimal'; } })();
+function setLevel(to) {
+  level = to;
+  try { localStorage.setItem(CONTROLS, to); } catch { /* storage unavailable */ }
 }
 const saveSplit = () => { try { localStorage.setItem(SPLIT, JSON.stringify(split)); } catch { /* storage unavailable */ } };
 
@@ -235,25 +237,31 @@ function arrange() {
 // The controls: the Controls panel, and the groups the page builds in it (maybe after this runs).
 // A group whose parameters have all moved above the keys has none.
 const groups = [];
-let mainBox = null, moreBelow = null, hasMain = false;
+let mainBox = null, hasMain = false;
+// Minimal | Basic | Advanced, in the controls' bar (on a phone held upright, over the controls)
+const LEVEL_SAYS = { minimal: ['Minimal', 'The few controls that matter most'], basic: ['Basic', 'The main controls'], advanced: ['Advanced', 'Every control of the instrument'] };
+const levels = el('div', 'forte-swap forte-levels');
+levels.setAttribute('role', 'group');
+levels.setAttribute('aria-label', 'How many controls to show');
+for (const id of LEVELS) {
+  const b = button(...LEVEL_SAYS[id]);
+  b.dataset.level = id;
+  b.addEventListener('click', () => {
+    setLevel(id);
+    if (share() === 1) setShare(split.open); else apply(); // hidden: back, as many as this
+    unfocus(b);
+    if (controlsBelow()) toControls();
+  });
+  levels.append(b);
+}
 if (sidebar && mainEl) {
   bars.controls = makeBar('controls', '', '', sidebar);
-  bars.controls.fold.classList.add('forte-more');
-  bars.controls.fold.prepend(el('span'));
   // the views first in the page's order too, as on screen: Tab and screen readers reach them before the controls
   if (bars.views && viewsEl.parentElement === bars.controls.bar.parentElement) bars.controls.bar.before(bars.views.bar, viewsEl);
   mainBox = el('div', 'forte-main');
   mainBox.setAttribute('role', 'group');
   mainBox.setAttribute('aria-label', 'Main controls');
   sidebar.prepend(mainBox);
-  // on a phone, where the bar's button brings the controls into sight, More controls ends them
-  moreBelow = button('More controls');
-  moreBelow.className = 'forte-more-below';
-  moreBelow.addEventListener('click', () => {
-    setEvery(!every); apply(); unfocus(moreBelow);
-    if (!every) toControls(); // the page is shorter: back to the main ones
-  });
-  sidebar.append(moreBelow);
 }
 // A control surface (the organ's drawbars) comes first among the groups, two columns wide.
 if (bars.controls && surfaces.length) {
@@ -279,43 +287,44 @@ function addGroups() {
   }
   for (const det of groups) if (det.tagName === 'DETAILS') det.open = true;
 }
-// The main controls: the surfaces, then what the page marks data-main (the descriptor's main,
-// shared/shell.js; the organ's switches), in that order. While they alone are on show they stand in
-// a box of their own, each leaving a mark where it came from, to go back to with More controls: the
-// ones drawn as the instrument has them (stops, tabs, knobs: shared/faces.js) by their groups, and
-// so is a long run of sliders (the Telharmonium's stops); the rest side by side.
-const homes = new Map(); // a main control → the mark where it came from
+// Minimal's controls: the volume, the surfaces, then what the page marks data-main (the descriptor's
+// main, shared/shell.js; the organ's switches), in that order. Basic's: those, then what it marks
+// data-basic (the descriptor's basic). While they alone are on show they stand in a box of their
+// own, each leaving a mark where it came from, to go back to with Advanced: the ones drawn as the
+// instrument has them (stops, tabs, knobs: shared/faces.js) by their groups, and so is a bank of
+// sliders (data-bank: a manual of the Telharmonium's stops); the rest side by side.
+const homes = new Map(); // one of these controls → the mark where it came from
 let marked = new Set(); // what a tour's step is about (tourLayout.mark)
-let laid = []; // the main controls on show, in order
-const LONG = 6; // sliders of one group, or more, stand together
+let laid = []; // the controls on show in the box, in order
 function placeMain() {
   if (!mainBox) return;
-  const own = [...sidebar.querySelectorAll('[data-main]')].sort((a, b) => a.dataset.main - b.dataset.main);
+  const listed = (which) => [...sidebar.querySelectorAll(`[data-${which}]`)].sort((a, b) => a.dataset[which] - b.dataset[which]);
+  const own = [...listed('main'), ...(level === 'basic' ? listed('basic') : [])];
   hasMain = own.length > 0 || homes.size > 0;
-  const showing = hasMain && !every;
+  const showing = hasMain && level !== 'advanced';
   body.classList.toggle('main-controls', showing);
-  if (moreBelow.parentNode.lastElementChild !== moreBelow) moreBelow.parentNode.append(moreBelow);
-  moreBelow.hidden = !hasMain;
-  moreBelow.textContent = every ? 'Fewer controls' : 'More controls';
-  const also = [...marked].filter((p) => !p.hasAttribute('data-main') && !p.hasAttribute('data-twin') && (homes.has(p) || p.closest('#groups')));
-  const want = showing ? [...surfaces, ...own, ...also] : [];
+  levels.hidden = !hasMain;
+  for (const b of levels.children) b.setAttribute('aria-pressed', String(b.dataset.level === level));
+  if (uprightQuery.matches) { if (sidebar.firstElementChild !== levels) sidebar.prepend(levels); } // its place
+  else if (levels.nextElementSibling !== bars.controls.fold) bars.controls.fold.before(levels);
+  const also = [...marked].filter((p) => !own.includes(p) && !p.hasAttribute('data-twin') && (homes.has(p) || p.closest('#groups')));
+  const want = showing ? [own[0], ...surfaces, ...own.slice(1), ...also] : []; // (the volume, then the surfaces)
   if (want.length === laid.length && want.every((p, i) => p === laid[i])) return;
   for (const [p, home] of homes) home.replaceWith(p);
   homes.clear();
   laid = want;
   const from = new Map(want.map((p) => [p, p.closest('details.group')])), faced = (p) => p.hasAttribute('data-face');
-  const sliders = new Map(), sets = new Map(), boxes = [], rest = el('div', 'forte-main-row');
-  for (const [p, g] of from) if (g && p.querySelector('input[type=range]') && !faced(p)) sliders.set(g, (sliders.get(g) ?? 0) + 1);
+  const sets = new Map(), boxes = [], rest = el('div', 'forte-main-row');
   for (const p of want) {
-    const g = from.get(p), long = !faced(p) && sliders.get(g) >= LONG;
+    const g = from.get(p), bank = !!g?.hasAttribute('data-bank');
     homes.set(p, document.createComment(''));
     p.replaceWith(homes.get(p));
     if (!p.classList.contains('param')) boxes.push(p);
-    else if (also.includes(p) || !(faced(p) || long)) rest.append(p);
+    else if (also.includes(p) || !(faced(p) || bank)) rest.append(p);
     else {
       let set = sets.get(g);
       if (!set) {
-        set = el('div', `forte-main-set${long ? ' sliders' : ''}`);
+        set = el('div', `forte-main-set${bank ? ' bank' : ''}`);
         set.setAttribute('role', 'group');
         sets.set(g, set); boxes.push(set);
       }
@@ -327,7 +336,12 @@ function placeMain() {
     set.setAttribute('aria-label', name);
     if (set.childElementCount > 1) set.prepend(el('h3', '', name));
   }
-  mainBox.replaceChildren(...boxes, ...(rest.childElementCount ? [rest] : []));
+  // the sliders first, so that the volume is always in the same place; beside them the boxes, which are
+  // about three sliders high, where they fit. A surface and a bank are wide: beside one goes a single
+  // column (a bank is one slider high), and more have a line of their own above it
+  const n = rest.childElementCount, most = surfaces.length ? 3 : boxes.some((b) => b.classList.contains('bank')) ? 1 : Infinity;
+  rest.style.setProperty('--columns', n > most ? 6 : Math.ceil(n / 3));
+  mainBox.replaceChildren(...[rest, ...boxes].filter((b) => b.childElementCount));
 }
 // a view's caption and its numbers (.details: a mode table, a string's length and tension) wait
 // behind ⓘ in its title; its window opens beside the view, not over it, and stays while you play
@@ -367,8 +381,8 @@ let handle = null;
 if (bars.views && bars.controls) {
   // the handle on the controls' bar's top edge: drag it, or the bar itself where it has
   // nothing to tap; arrows, Home and End move it from the keyboard; a double click goes back
-  // to the usual share. The main controls have the height they need, so from them it goes up to
-  // every control, or down to none.
+  // to the usual share. Minimal and Basic have the height they need, so it goes from one to the
+  // other, up to every control and down to none.
   handle = el('div', 'forte-split');
   handle.tabIndex = 0;
   handle.setAttribute('role', 'separator');
@@ -380,15 +394,27 @@ if (bars.views && bars.controls) {
   handle.title = 'Drag to share the height between the views and the controls (double-click: as it was)';
   bars.controls.bar.prepend(handle);
   const SNAP = 56; // px: a panel smaller than this folds away
-  let drag = null, tapped = 0, mainHigh = 180; // px: the main controls' height, as last seen
+  let drag = null, tapped = 0;
+  // the heights Minimal and Basic take in this window, laying each out for a moment
+  const heights = () => {
+    const was = level, open = split.views;
+    const [minimal, basic] = LEVELS.map((id) => {
+      if (id === 'advanced') return 0;
+      level = id; if (split.views === 1) split.views = split.open;
+      apply();
+      return sidebar.getBoundingClientRect().height;
+    });
+    level = was; split.views = open;
+    apply();
+    return { minimal, basic };
+  };
   const grab = (e) => {
     if (phoneQuery.matches || e.button > 0) return;
     if (e.target !== handle && e.target.closest('button, select, input, a, label')) return;
     e.preventDefault();
     try { bars.controls.bar.setPointerCapture(e.pointerId); } catch { /* gone */ }
     const v = viewsEl.getBoundingClientRect().height, c = sidebar.getBoundingClientRect().height;
-    if (c && !every) mainHigh = c;
-    drag = { id: e.pointerId, y: e.clientY, v, total: v + c, main: hasMain && !every ? mainHigh : 0, moved: false, onHandle: e.target === handle };
+    drag = { id: e.pointerId, y: e.clientY, v, total: v + c, few: null, moved: false, onHandle: e.target === handle };
     body.classList.add('sharing');
   };
   bars.controls.bar.addEventListener('pointerdown', grab);
@@ -397,10 +423,11 @@ if (bars.views && bars.controls) {
     if (Math.abs(e.clientY - drag.y) > 3) drag.moved = true;
     if (!drag.moved) return;
     let v = clamp(drag.v + e.clientY - drag.y, 0, drag.total);
-    if (drag.main) {
-      const high = drag.total - v; // what the controls are given
-      setEvery(high > drag.main + SNAP);
-      if (!every) { setShare(high < drag.main / 2 ? 1 : split.open, false); return; }
+    if (hasMain && level !== 'advanced') drag.few ??= heights();
+    if (drag.few) {
+      const high = drag.total - v, { minimal, basic } = drag.few; // what the controls are given, and need
+      setLevel(high > basic + SNAP ? 'advanced' : high > (minimal + basic) / 2 ? 'basic' : 'minimal');
+      if (level !== 'advanced') { setShare(high < minimal / 2 ? 1 : split.open, false); return; }
     }
     if (v < SNAP) v = 0; else if (drag.total - v < SNAP) v = drag.total;
     setShare(v / drag.total, false);
@@ -419,19 +446,22 @@ if (bars.views && bars.controls) {
     const to = { ArrowUp: split.views - 0.05, ArrowDown: split.views + 0.05, Home: 0, End: 1 }[e.key];
     if (to === undefined) return;
     e.preventDefault();
-    if (hasMain && !every) { // from the main controls, or from none
-      if (to > split.views || e.key === 'End') { setShare(1); return; }
-      if (split.views === 1) { setShare(split.open); return; }
-      setEvery(true);
-      setShare(e.key === 'Home' ? 0 : split.views);
+    if (hasMain && level !== 'advanced') { // from one level to the next, or to and from none
+      const at = LEVELS.indexOf(level);
+      if (to > split.views || e.key === 'End') {
+        if (e.key === 'End' || at === 0 || split.views === 1) setShare(1); else { setLevel(LEVELS[at - 1]); apply(); }
+      } else if (split.views === 1) setShare(split.open);
+      else {
+        setLevel(e.key === 'Home' ? 'advanced' : LEVELS[at + 1]);
+        setShare(e.key === 'Home' ? 0 : split.views);
+      }
       return;
     }
     setShare(Math.round(to * 20) / 20);
   });
 }
-// The views' button folds them away, and brings them back at the share they had. The controls' opens
-// their panel like a drawer: from none to the main controls, from those to every control, and back to
-// the main ones. A phone scrolls instead: up to the controls, and back to the views.
+// The views' button folds them away, and brings them back at the share they had, and so does the
+// controls'. A phone scrolls instead: up to the controls, and back to the views.
 function fold(kind) {
   if (kind === 'views') { setShare(split.views === 0 ? split.open : 0); return; }
   if (phoneQuery.matches) {
@@ -440,10 +470,7 @@ function fold(kind) {
     scrollTo({ top: 0, behavior: smoothly() });
     return;
   }
-  if (split.views === 1) { setShare(split.open); return; }
-  if (!hasMain) { setShare(1); return; }
-  setEvery(!every);
-  apply();
+  setShare(split.views === 1 ? split.open : 1);
 }
 const smoothly = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 for (const kind of ['views', 'controls']) {
@@ -469,9 +496,7 @@ function labelFolds() {
   if (!bars.controls) return;
   const b = bars.controls.fold;
   if (phoneQuery.matches) { const below = controlsBelow(); say(b, !below, below ? 'Show the controls' : 'Back to the views'); return; }
-  const open = v < 1 && (every || !hasMain);
-  b.firstElementChild.textContent = v === 1 ? 'Show controls' : open ? 'Fewer controls' : 'More controls';
-  say(b, open, v === 1 ? 'Show the controls' : !hasMain ? 'Hide the controls' : open ? 'Fewer controls: only the main ones' : 'More controls: every control of the instrument');
+  say(b, v !== 1, v === 1 ? 'Show the controls' : 'Hide the controls: the views take their room');
 }
 if (bars.controls) {
   let queued = false;
@@ -674,10 +699,11 @@ function speak(p) {
 // "Dome rise". The whole name stays the control's name, its tooltip and its ⓘ's title.
 const shortLabel = (t) => t.replace(/\s*\([^()]*\)\s*$/, '').replace(/\s+=\s.*$/, '').trim() || t;
 
-// What every instrument has alike goes last in the Controls panel, in one order whatever the
-// instrument: Output (the room and the venue), Velocity (the computer keys', and where the browser
-// has Web MIDI the MIDI keys' curve: shared/midi.js touchControl), then Tuning.
-const SHARED = ['output', 'velocity', 'tuning'];
+// What every instrument has alike is in one place whatever the instrument. Output (the volume, the
+// room and the venue) comes first, so that the volume is where Minimal and Basic have it; last go
+// Velocity (the computer keys', and where the browser has Web MIDI the MIDI keys' curve:
+// shared/midi.js touchControl), then Tuning.
+const SHARED = ['velocity', 'tuning'];
 let velocityBox = null; // the Velocity group's place for the computer keys' velocity (placeControls)
 function placeShared() {
   const home = sidebar.querySelector('#groups');
@@ -690,7 +716,11 @@ function placeShared() {
     if (navigator.requestMIDIAccess) det.append(touchControl());
     home.append(det);
   }
-  const rank = (g) => SHARED.indexOf(g.querySelector('summary')?.textContent.trim().toLowerCase() ?? '');
+  const title = (g) => g.querySelector('summary')?.textContent.trim().toLowerCase() ?? '', rank = (g) => SHARED.indexOf(title(g));
+  const output = [...home.children].find((g) => title(g) === 'output');
+  const volume = output?.querySelector('#p-volume')?.closest('.param');
+  if (output && home.firstElementChild !== output) home.prepend(output);
+  if (volume && volume.previousElementSibling?.tagName !== 'SUMMARY') output.querySelector('summary').after(volume);
   const last = [...home.children].filter((g) => rank(g) >= 0).sort((a, b) => rank(a) - rank(b));
   // (moved only when they are out of place: the panel is watched for changes)
   if (last.some((g, i) => home.children[home.children.length - last.length + i] !== g)) home.append(...last);
@@ -730,9 +760,7 @@ function placeControls() {
     const group = p.closest('details.group'), keysVelocity = velocityBox && p.querySelector('#p-velocity');
     if (keysVelocity) { group?.setAttribute('data-velocity', ''); p.removeAttribute('data-perform'); }
     if (p.hasAttribute('data-perform')) {
-      const volume = bars.controls && p.querySelector('#p-volume');
-      // its twin stays in the panel, in its group; the volume (the Output group's) has none
-      const t = group?.querySelector('summary')?.textContent.trim() === 'Output' ? null : twin(p);
+      const t = twin(p); // it stays in the panel, in its group
       if (t) {
         p.before(t);
         const ti = t.querySelector('.forte-info');
@@ -754,7 +782,7 @@ function placeControls() {
       }
       titled(p, label);
       if (p.hasAttribute('data-pedal') && lab) lab.prepend(pedalGlyph());
-      (volume ? volumeBox : strip).appendChild(p);
+      strip.appendChild(p);
     } else {
       if (keysVelocity) velocityBox.append(p);
       if (info) explains(info, { title: label, text: hint, near: p });
@@ -762,9 +790,6 @@ function placeControls() {
   }
   dropController();
 }
-
-// The volume, in the middle of the controls' bar, whatever the panel shows
-const volumeBox = el('div', 'forte-perform forte-volume');
 
 // The presets menu offers "Default settings", which presses the page's Reset.
 function addDefaults() {
@@ -775,7 +800,7 @@ function addDefaults() {
 }
 
 // ---------------------------------------------------------------------------
-// the controls' bar's tools: the presets at its left, named as the views are on theirs, and the volume in its middle
+// the controls' bar's tools: the presets at its left, named as the views are on theirs
 
 const presets = sidebar?.querySelector('.preset-row');
 if (presets) {
@@ -791,7 +816,6 @@ if (presets) {
     unfocus(e.target);
   }, true);
 }
-bars.controls?.tools.after(volumeBox);
 // ---------------------------------------------------------------------------
 // the MIDI panel (shared/midi-panel.js), in place of the keys while the player has it on show, once MIDI
 // is on (Enable MIDI in the header, and from then on every page by itself), where the browser has Web
@@ -848,7 +872,7 @@ function apply() {
   const v = share(), mains = body.classList.contains('main-controls') && v > 0 && v < 1;
   body.classList.toggle('views-folded', !!bars.views && v === 0);
   body.classList.toggle('controls-folded', !!bars.controls && v === 1);
-  body.style.setProperty('--split-rows', mains ? 'auto minmax(0, 1fr) auto fit-content(50%)' : `auto minmax(0, ${v}fr) auto minmax(0, ${1 - v}fr)`);
+  body.style.setProperty('--split-rows', mains ? 'auto minmax(0, 1fr) auto fit-content(56%)' : `auto minmax(0, ${v}fr) auto minmax(0, ${1 - v}fr)`);
   if (handle) {
     handle.setAttribute('aria-valuenow', String(Math.round(100 * split.views)));
     handle.setAttribute('aria-valuetext', `views ${Math.round(100 * split.views)} %, controls ${Math.round(100 * (1 - split.views))} %`);
@@ -869,6 +893,7 @@ const unplaced = () => sidebar?.querySelector('.param:not([data-placed])')
 const lateControls = new MutationObserver(() => { if (unplaced()) apply(); });
 for (const t of [sidebar, document.querySelector('#preset')]) if (t) lateControls.observe(t, { childList: true, subtree: true });
 phoneQuery.addEventListener('change', apply);
+uprightQuery.addEventListener('change', apply);
 sidewaysQuery.addEventListener('change', () => restack());
 tall.addEventListener('change', arrange);
 apply();

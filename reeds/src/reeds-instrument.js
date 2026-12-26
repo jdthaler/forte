@@ -36,7 +36,8 @@ export const INSTRUMENT = {
   aftertouch: 'a firm press: a sustainer on the reed holds the note as loud as the press', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   lift: 'how fast the damper falls: a slow lift leaves a longer tail, a fast one stops the reed sooner', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
   modWheel: 'tremDepth',                // MIDI CC1, the mod wheel (an FC-300's EXP 2): the tremolo, off at rest, full depth fully up
-  main: ['drive', 'tremDepth', 'tremRate', 'output', 'offset', 'gap'], // the controls its page opens on (shared/layout.js)
+  main: ['drive', 'tremDepth', 'tremRate', 'output', 'offset', 'gap'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['solder', 'strike', 'hardness', 'bias', 'rbias'], // those Basic adds
   faders: ['drive', 'hardness', 'strike', 'tremRate', 'tremDepth'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/reeds), built as WebAssembly
   wasm: { name: 'ReedWasmEngine', module: new URL('./reeds-wasm.js', import.meta.url).href, binary: new URL('../wasm/reeds.wasm', import.meta.url).href },

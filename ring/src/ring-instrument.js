@@ -31,7 +31,8 @@ export const INSTRUMENT = {
   aftertouch: 'more RF voltage', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { glide: (s, P) => ({ tune: P.tune * 2 ** (s / 12) }) }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how the beam is dumped: a slow lift scrapes it away gently, a fast one fires the abort kicker', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
-  main: ['tune', 'synch', 'pickup', 'kick', 'chroma'], // the controls its page opens on (shared/layout.js)
+  main: ['tune', 'synch', 'pickup', 'kick', 'chroma'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['bunch', 'spread', 'lifetime', 'scrape', 'cutoff'], // those Basic adds
   faders: ['tune', 'octupole', 'spread', 'kick', 'chroma'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/ring), built as WebAssembly
   wasm: { name: 'StorageRingWasmEngine', module: new URL('./ring-wasm.js', import.meta.url).href, binary: new URL('../wasm/ring.wasm', import.meta.url).href },

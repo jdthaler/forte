@@ -44,8 +44,8 @@ body[data-theme] > header button { font-size: 14px; font-weight: 600; border-rad
 body[data-theme] .forte-about { font: 600 14px/1 var(--engraved); color: var(--btn-ink); border-radius: 3px; }
 @media (min-width: 1250px) { body[data-theme] .forte-about { padding: 5px 10px 5px 6px; } } /* (narrower, just its icon) */
 body[data-theme] .forte-load { border: 1px solid #56656b; border-radius: 3px; background: rgb(0 0 0 / 0.16); font-size: 14px; font-weight: 500; }
-body[data-theme] :is(.forte-kbbar button:not(.forte-info), .forte-fold) { border-radius: 3px; color: var(--btn-ink); font-weight: 600; }
-body[data-theme] :is(.forte-more, .forte-more-below) { font-size: 14px; font-weight: 600; }
+body[data-theme] :is(.forte-kbbar button:not(.forte-info), .forte-levels button, .forte-fold) { border-radius: 3px; color: var(--btn-ink); font-weight: 600; }
+body[data-theme] .forte-levels button { font-size: 14px; font-weight: 600; }
 body[data-theme] .forte-info { color: #afbdc0; }
 /* a view on show: a key latched down, the window in it lit */
 body[data-theme] .forte-toggles button { font-size: 14px; font-weight: 600; border-radius: 3px; padding: 3px 11px 3px 8px; color: var(--btn-ink); }

@@ -32,7 +32,8 @@ export const INSTRUMENT = {
   aftertouch: 'more wind, up to double', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { press: { of: 'hardest', at: (x, P) => ({ pressure: P.pressure * (1 + x) }) } }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how fast its pallet closes, and so how sharply the note ends', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
-  main: ['principal', 'bourdon', 'piccolo', 'percussion', 'expression', 'musette', 'pressure'], // the controls its page opens on (shared/layout.js)
+  main: ['principal', 'bourdon', 'piccolo', 'percussion', 'expression', 'musette', 'pressure'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['detune', 'pump', 'set', 'clearance', 'throat', 'cassotto', 'cassF'], // those Basic adds
   faders: ['bourdon', 'principal', 'piccolo', 'pump', 'pressure'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/harmonium), built as WebAssembly
   wasm: { name: 'HarmoniumWasmEngine', module: new URL('./harmonium-wasm.js', import.meta.url).href, binary: new URL('../wasm/harmonium.wasm', import.meta.url).href },

@@ -35,7 +35,8 @@ export const INSTRUMENT = {
   space: 'sustain',                                // Space and CC64: a damper pedal, sent to the engine
   partPedal: true,                                 // a continuous pedal rests its felts part way (forte/damper.h)
   modWheel: 'tremDepth',                // MIDI CC1, the mod wheel (an FC-300's EXP 2): the tremolo, off at rest, full depth fully up
-  main: ['bass', 'mid', 'treble', 'tremDepth', 'tremRate', 'hardness', 'strike', 'mount'], // the controls its page opens on (shared/layout.js)
+  main: ['bass', 'mid', 'treble', 'tremDepth', 'tremRate', 'hardness', 'strike', 'mount'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['damper', 'sympathy', 'stringing', 'detune', 'boardH', 'listen'], // those Basic adds
   faders: ['bass', 'mid', 'treble', 'tremRate', 'tremDepth'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/grand), built as WebAssembly
   wasm: { name: 'GrandWasmEngine', module: new URL('./grand-wasm.js', import.meta.url).href, binary: new URL('../wasm/grand.wasm', import.meta.url).href },

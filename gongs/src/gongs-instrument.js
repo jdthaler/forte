@@ -34,7 +34,8 @@ export const INSTRUMENT = {
   strike: 'how loud the note starts; a press then sets the level it holds at', // what velocity does, where it isn't how loud (shared/rise.js)
   aftertouch: 'a firm press: a bow on the gong holds its note as loud as the press', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   lift: 'the hand damping the plate on release: a slow lift lands gently (a longer tail), a fast one firmly', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
-  main: ['material', 'thick', 'rise', 'hardness', 'strike'], // the controls its page opens on (shared/layout.js)
+  main: ['material', 'thick', 'rise', 'hardness', 'strike'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['bc', 'eta', 'thermal', 'mass', 'release', 'listen'], // those Basic adds
   faders: ['mass', 'release', 'listen', 'hardness', 'strike'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/gongs), built as WebAssembly (it builds its
   // own coupling tables)

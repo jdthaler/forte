@@ -33,7 +33,8 @@ export const INSTRUMENT = {
   aftertouch: 'its trap deepened, up to four times: the electron stays in it longer', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { press: (x, P) => ({ depth: P.depth * (1 + 3 * x) }) }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how the trap opens: a slow lift lets the electron drift out, its signal fading; a fast one loses it at once', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
-  main: ['field', 'receiver', 'source', 'depth', 'gas'], // the controls its page opens on (shared/layout.js)
+  main: ['field', 'receiver', 'source', 'depth', 'gas'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['energy', 'length', 'noise'], // those Basic adds
   faders: ['field', 'energy', 'noise', 'depth', 'gas'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/project8), built as WebAssembly
   wasm: { name: 'Project8WasmEngine', module: new URL('./project8-wasm.js', import.meta.url).href, binary: new URL('../wasm/project8.wasm', import.meta.url).href },

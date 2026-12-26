@@ -101,7 +101,8 @@ const COUNT = () => {
   const n = (s) => document.querySelectorAll(s).length;
   const opts = [...document.querySelectorAll('.forte-presets option, select.forte-presets option')].map((o) => o.textContent);
   return {
-    performControls: n('.forte-perform .param'),
+    performControls: n('.forte-perform .param:not(:has(#p-volume))'), // above the keys
+    volume: [...document.querySelectorAll('#p-volume')].filter((e) => e.checkVisibility()).length,
     controls: n('#controls .param'),
     info: n('.forte-info'),
     presets: opts.length,
@@ -109,13 +110,13 @@ const COUNT = () => {
     keys: n('.wk'),
     views: n('.forte-view-toggles button'),
     mainControls: [...document.querySelectorAll('.forte-main .param, .forte-main [data-main], .forte-main .forte-surface')].filter((e) => e.checkVisibility()).length, // what the page opens on (a phone: below the views)
-    allControls: [...document.querySelectorAll('.forte-more')].filter((e) => e.checkVisibility()).length,
+    controlLevels: [...document.querySelectorAll('.forte-levels button')].filter((e) => e.checkVisibility()).length, // Minimal, Basic, Advanced
     controlGroups: n('#controls [data-key]'),
     hands: [...document.querySelectorAll('canvas')].filter((c) => c.handles).length, // views that can be changed
     viewsOn: n('.forte-view-toggles button[aria-pressed="true"]'),
     presetsMenu: [...document.querySelectorAll('.forte-controls-bar #preset')].filter((e) => e.checkVisibility()).length,
     presetKinds: document.querySelector('#preset-kind')?.checkVisibility() ? document.querySelector('#preset-kind').options.length : 0,
-    sharedGroups: [...document.querySelectorAll('#groups > .group > summary')].map((e) => e.textContent.trim()).slice(-3).filter((t) => ['Output', 'Velocity', 'Tuning'].includes(t)).length,
+    sharedGroups: [...document.querySelectorAll('#groups > .group > summary')].map((e) => e.textContent.trim()).filter((t, i, all) => t === ({ 0: 'Output', [all.length - 2]: 'Velocity', [all.length - 1]: 'Tuning' })[i]).length,
     controllerGroups: [...document.querySelectorAll('#groups > .group > summary')].filter((e) => ['Expression', 'MPE and faders'].includes(e.textContent.trim())).length,
     midiPanel: n('.forte-midi'),
     listen: n('button[data-src]'),
@@ -155,7 +156,7 @@ async function listen(tab) {
 }
 
 // Each toggle turns its view off and on again, the button and what it shows both following; every
-// view is on at the end, and every control (allControls). Returns how many toggles there are.
+// view is on at the end, and every control (controlLevels). Returns how many toggles there are.
 const ROWS = [
   ['.forte-view-toggles button', '.forte-stage > .card', 'view'],
 ];
@@ -178,27 +179,34 @@ async function toggles(tab, broken) {
   }
   return n;
 }
-// The page opens on its main controls (the descriptor's main); More controls (on a phone, the button
-// that ends them) shows every group, the main ones back where they belong, and pressed again the main
-// ones alone. Every control is on at the end.
-const MAIN = () => ({
-  main: [...document.querySelectorAll('.forte-main .param')].map((p) => p.querySelector('[id^="p-"]')?.id),
-  marked: document.querySelectorAll('#controls [data-main]').length,
+// Minimal | Basic | Advanced (shared/layout.js): the page opens on Minimal, the volume and the
+// descriptor's main; Basic adds its basic to them; Advanced shows every group, those back where they
+// belong; and Minimal again the same as at first. Every control is on at the end.
+const LEVEL = () => ({
+  few: [...document.querySelectorAll('.forte-main .param')].map((p) => p.querySelector('[id^="p-"]')?.id),
+  listed: document.querySelectorAll('#controls :is([data-main], [data-basic])').length,
   groups: [...document.querySelectorAll('#groups > [data-key]')].filter((g) => g.offsetParent !== null).length,
-  home: [...document.querySelectorAll('#groups .param[data-main]')].filter((p) => p.closest('details.group')).length,
+  home: [...document.querySelectorAll('#groups :is([data-main], [data-basic])')].filter((p) => p.closest('details.group')).length,
+  on: [...document.querySelectorAll('.forte-levels button')].filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent).join(),
 });
-async function allControls(tab) {
-  const out = [], below = tab.locator('.forte-more-below'), all = (await below.isVisible().catch(() => false)) ? below : tab.locator('.forte-controls-bar .forte-more');
-  if (!(await all.isVisible().catch(() => false))) return ['no More controls button'];
-  const first = await tab.evaluate(MAIN);
-  if (!first.marked || !first.main.length || first.groups) out.push(`the page opens on ${first.main.length} main controls and ${first.groups} groups`);
-  await all.click(CLICK); await tab.waitForTimeout(150);
-  const every = await tab.evaluate(MAIN);
-  if (every.main.length || !every.groups || every.home < first.main.length) out.push(`More controls shows ${every.groups} groups, with ${every.home} of the ${first.main.length} main controls back in them`);
-  await all.click(CLICK); await tab.waitForTimeout(150);
-  const again = await tab.evaluate(MAIN);
-  if (again.main.join() !== first.main.join() || again.groups) out.push('the button, pressed again, does not bring the main controls back');
-  await all.click(CLICK); await tab.waitForTimeout(150);
+async function controlLevels(tab) {
+  const out = [];
+  const show = async (level) => {
+    await tab.locator('.forte-levels button', { hasText: level }).click(CLICK); await tab.waitForTimeout(150);
+    const s = await tab.evaluate(LEVEL);
+    if (s.on !== level) out.push(`${level} pressed, ${s.on || 'nothing'} is on`);
+    if (await tab.evaluate(WIDE) > 0) out.push(`scrolls sideways on ${level}`);
+    return s;
+  };
+  const first = await tab.evaluate(LEVEL);
+  if (first.on !== 'Minimal' || first.few[0] !== 'p-volume' || first.groups) out.push(`the page opens on ${first.on}, with ${first.few.length} controls, ${first.few[0]} the first, and ${first.groups} groups`);
+  const basic = await show('Basic');
+  if (!(basic.few.length > first.few.length) || basic.few[0] !== 'p-volume' || basic.groups || !first.few.every((id) => basic.few.includes(id))) out.push(`Basic shows ${basic.few.length} controls, ${basic.few[0]} the first, and ${basic.groups} groups, to Minimal's ${first.few.length}`);
+  const every = await show('Advanced');
+  if (every.few.length || !every.groups || every.home !== every.listed) out.push(`Advanced shows ${every.groups} groups, with ${every.home} of the ${every.listed} controls of Minimal and Basic back in them`);
+  const again = await show('Minimal');
+  if (again.few.join() !== first.few.join() || again.groups) out.push('Minimal, pressed again, does not bring its controls back');
+  await show('Advanced');
   return out;
 }
 // With everything on: still on after a reload, each panel folded away and back by its bar, the
@@ -212,14 +220,14 @@ async function remembered(tab) {
   }
   // the views' button folds them away, the controls taking the room, and brings them back
   const HEIGHTS = () => [document.querySelector('#views'), document.querySelector('#controls')].map((e) => e.offsetHeight);
-  const every = (await tab.evaluate(MAIN)).groups;
-  if (!every) out.push('More controls is not on after a reload');
+  const every = (await tab.evaluate(LEVEL)).groups;
+  if (!every) out.push('Advanced is not on after a reload');
   const fold = tab.locator('.forte-views-bar .forte-fold');
   await fold.click(CLICK).catch(() => {});
   await tab.waitForTimeout(150);
   const folded = await tab.evaluate(HEIGHTS);
   if (folded[0] !== 0 || !(folded[1] > 0)) out.push(`folding the views leaves them ${folded[0]}px and the controls ${folded[1]}px`);
-  if ((await tab.evaluate(MAIN)).groups !== every) out.push('the controls are not all shown with the views folded away');
+  if ((await tab.evaluate(LEVEL)).groups !== every) out.push('the controls are not all shown with the views folded away');
   if (await tab.evaluate(WIDE) > 0) out.push('scrolls sideways with the views folded away');
   await fold.click(CLICK).catch(() => {});
   await tab.waitForTimeout(150);
@@ -236,12 +244,24 @@ async function remembered(tab) {
     // all the way down it hides the controls, leaving their bar, whose button brings them back
     await tab.mouse.move(x, y + 60); await tab.mouse.down(); await tab.mouse.move(x, y + 900, { steps: 8 }); await tab.mouse.up();
     await tab.waitForTimeout(150);
-    const gone = await tab.evaluate(HEIGHTS), more = tab.locator('.forte-controls-bar .forte-more');
+    const gone = await tab.evaluate(HEIGHTS), show = tab.locator('.forte-controls-bar .forte-fold');
     if (gone[1] !== 0) out.push(`the handle dragged all the way down leaves the controls ${gone[1]}px`);
     if (await tab.evaluate(WIDE) > 0) out.push('scrolls sideways with the controls hidden');
-    await more.click(CLICK).catch(() => {});
+    await show.click(CLICK).catch(() => {});
     await tab.waitForTimeout(150);
-    if (!((await tab.evaluate(HEIGHTS))[1] > 0)) out.push('Show controls doesn\'t bring the controls back');
+    if (!((await tab.evaluate(HEIGHTS))[1] > 0)) out.push('the controls\' button doesn\'t bring them back');
+    // from Minimal, dragged up it goes on to Basic and to Advanced
+    await tab.locator('.forte-levels button', { hasText: 'Minimal' }).click(CLICK).catch(() => {});
+    await tab.waitForTimeout(150);
+    const at = await tab.locator('.forte-split').boundingBox(), seen = [];
+    await tab.mouse.move(x, at.y + at.height / 2); await tab.mouse.down();
+    for (let up = 8; up < at.y && !seen.includes('Advanced'); up += 16) {
+      await tab.mouse.move(x, at.y - up);
+      const on = (await tab.evaluate(LEVEL)).on;
+      if (seen.at(-1) !== on) seen.push(on);
+    }
+    await tab.mouse.up();
+    if (seen.join() !== 'Minimal,Basic,Advanced') out.push(`dragging the handle up from Minimal goes through ${seen.join(', ')}`);
   }
   return out;
 }
@@ -315,7 +335,7 @@ async function presetsAndKeys(tab) {
 const MIDI_PANEL = () => {
   const seen = (s) => !!document.querySelector(s)?.checkVisibility();
   return {
-    swap: seen('.forte-swap'), shown: seen('.forte-midi'), keys: seen('#keyboard'), status: seen('body > header #midi'),
+    swap: seen('.forte-kbbar .forte-swap'), shown: seen('.forte-midi'), keys: seen('#keyboard'), status: seen('body > header #midi'),
     missing: Object.entries({ 'the devices': '.forte-midi .forte-midi-devices', 'the MPE switch': '.forte-midi .forte-mpe-switch [role="switch"]', 'the settings': '.forte-midi #octave', 'what each finger does': '.forte-midi .forte-midi-finger' })
       .filter(([, s]) => !seen(s)).map(([name]) => name),
   };
@@ -331,7 +351,7 @@ async function midiPanel(tab) {
   if (!s.swap) { out.push('no MIDI | Keys over the keys once MIDI is on'); return out; }
   if (s.status) out.push('a MIDI status in the header, beside the MIDI panel');
   const was = s.shown;
-  if (!was) { await wide('MIDI | Keys over the keys'); await press('.forte-swap button:first-child'); s = await look(); }
+  if (!was) { await wide('MIDI | Keys over the keys'); await press('.forte-kbbar .forte-swap button:first-child'); s = await look(); }
   if (!s.shown || s.keys) out.push(`MIDI doesn't take the keys' place (the panel ${s.shown ? 'shown' : 'hidden'}, the keys ${s.keys ? 'shown' : 'hidden'})`);
   else if (s.missing.length) out.push(`the MIDI panel is without ${s.missing.join(', ')}`);
   await wide('the MIDI panel in the keys\' place');
@@ -341,7 +361,7 @@ async function midiPanel(tab) {
   await press('.forte-keys-fold');
   s = await look();
   if (!s.shown || s.keys) out.push('the MIDI panel doesn\'t come back');
-  await press('.forte-swap button:last-child');
+  await press('.forte-kbbar .forte-swap button:last-child');
   s = await look();
   if (s.shown || !s.keys) out.push('Keys doesn\'t bring the keys back');
   return out;
@@ -600,12 +620,12 @@ async function viewPage(browser, url, page, size, at) {
     // for less motion. A smooth scroll starts when the browser is ready, on a busy machine well after
     // the click, and then moved the page under the next step)
     await tab.emulateMedia({ reducedMotion: 'reduce' });
-    if (await click('.forte-more')) { await sideways('Controls open'); await tab.keyboard.press('Escape'); await click('.forte-more'); }
+    if (await click('.forte-controls-bar .forte-fold')) { await sideways('Controls folded, or on a phone in sight'); await tab.keyboard.press('Escape'); await click('.forte-controls-bar .forte-fold'); }
     await tab.emulateMedia({ reducedMotion: null });
     step('opening explanations');
     if (counts.info) broken.push(...await infoWindows(tab));
     step('showing every control');
-    if (counts.allControls) broken.push(...await allControls(tab));
+    if (counts.controlLevels) broken.push(...await controlLevels(tab));
     step('turning the views off and on');
     if (await toggles(tab, broken)) { await tab.waitForTimeout(250); await sideways('every view on'); }
     step('reloading and folding');
@@ -663,11 +683,11 @@ function failures(r, instrument) {
   if (!c.keys) f.push('no keys');
   if (!c.info) f.push('no ⓘ buttons');
   if (!c.defaultSettings) f.push('no "Default settings" among the presets');
-  if (!c.performControls) f.push('no perform controls above the keys');
+  if (c.volume !== 1) f.push(`${c.volume} Volume controls in sight, not one`);
   if (!c.views) f.push('no toggles for the views');
-  if (!(c.mainControls && c.allControls)) f.push(`the page opens on ${c.mainControls} main controls, ${c.allControls ? 'with' : 'without'} More controls (the descriptor's main)`);
+  if (!(c.mainControls > 1 && c.controlLevels === 3)) f.push(`the page opens on ${c.mainControls} controls (the volume and the descriptor's main), with ${c.controlLevels} of Minimal, Basic and Advanced`);
   if (!c.presetsMenu) f.push('no Presets menu on the controls\' bar');
-  if (c.sharedGroups < 3) f.push(`${c.sharedGroups} of the groups every instrument has at the end of the Controls (Output, Velocity, Tuning)`);
+  if (c.sharedGroups < 3) f.push(`${c.sharedGroups} of the groups every instrument has in their places among the Controls (Output first, Velocity and Tuning last)`);
   if (c.controllerGroups) f.push(`${c.controllerGroups} of Expression and MPE and faders among the Controls, not in the MIDI panel`);
   const midi = !SIZES.find((s) => s.name === r.size)?.ios; // (iOS sizes: no Web MIDI)
   if (midi && !c.midiPanel) f.push('no MIDI panel, with Web MIDI');

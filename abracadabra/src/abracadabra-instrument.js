@@ -34,7 +34,8 @@ export const INSTRUMENT = {
   aftertouch: 'its magnet’s field, up to twice: a stronger signal above the noise', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   glide: 'the Earth’s speed through the halo: a tiny Doppler shift', // what a note's own bend does
   lift: 'how fast the magnet ramps down: a slow lift over up to four times the ramp, a fast one in a quarter of it', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
-  main: ['field', 'coupling', 'halo', 'stream', 'noise'], // the controls its page opens on (shared/layout.js)
+  main: ['field', 'coupling', 'halo', 'stream', 'noise'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['size', 'ramp', 'streamSpeed'], // those Basic adds
   faders: ['streamSpeed', 'stream', 'noise', 'coupling', 'halo'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/abracadabra), built as WebAssembly
   wasm: { name: 'AbracadabraWasmEngine', module: new URL('./abracadabra-wasm.js', import.meta.url).href, binary: new URL('../wasm/abracadabra.wasm', import.meta.url).href },

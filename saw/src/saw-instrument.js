@@ -33,7 +33,8 @@ export const INSTRUMENT = {
   aftertouch: 'the bow presses harder', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { press: (x, P) => ({ force: P.force * (1 + x) }) }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how the bow leaves the blade: a fast lift springs it clear and the trapped note rings on, a slow one drags it off, damping the blade', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
-  main: ['mode', 'excite', 'shape', 'bend', 'place', 'force'], // the controls its page opens on (shared/layout.js)
+  main: ['excite', 'shape', 'bend', 'place', 'force'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['mode', 'glide', 'vibRate', 'speed', 'contact', 'ring'], // those Basic adds
   faders: ['bend', 'force', 'place', 'speed', 'vibrato'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/saw), built as WebAssembly
   wasm: { name: 'SawWasmEngine', module: new URL('./saw-wasm.js', import.meta.url).href, binary: new URL('../wasm/saw.wasm', import.meta.url).href },

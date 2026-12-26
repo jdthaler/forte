@@ -36,7 +36,8 @@ export const INSTRUMENT = {
   aftertouch: 'the wind blows harder', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { press: (x, P) => ({ wind: P.wind * (1 + 0.5 * x) }) }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how fast the shutter closes on the wind', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
-  main: ['tuning', 'n0', 'wind', 'gust', 'q'], // the controls its page opens on (shared/layout.js)
+  main: ['tuning', 'n0', 'wind', 'gust', 'q'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['gustTime', 'unison', 'mass'], // those Basic adds
   faders: ['gustTime', 'q', 'mass', 'gust', 'wind'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/windharp), built as WebAssembly
   wasm: { name: 'WindHarpWasmEngine', module: new URL('./windharp-wasm.js', import.meta.url).href, binary: new URL('../wasm/windharp.wasm', import.meta.url).href },
