@@ -40,7 +40,7 @@ Eight presets, each a different idea, in the order to try them. The Presets menu
 | A hot Jupiter round a Sun-like star | a planet crossing its star, tens of millions of times faster than life: every crossing is one dip in the note |
 | π Mensae c: TESS's first planet (on A4) | the first planet TESS found; its real pitch is on A4 |
 | HD 110067: play A4 D4 G3 C3 G2 D2, its six planets | play A4, D4, G3, C3, G2 and D2: six planets of one star, whose years keep time with each other |
-| WD 1856+534 b: a giant hides a white dwarf | a planet far bigger than its star: the light almost goes out |
+| WD 1856+534 b: a giant half hides a white dwarf | a planet far bigger than its star, off-centre: more than half the light goes out |
 | Total eclipse: a synth's pulse wave | a star hidden completely: the pulse wave of a synthesizer |
 | Flute: a giant skims a red dwarf | a big planet close to a small star: round and soft |
 | Grazing: short V-shaped dips | a planet that only clips the edge: short, thin dips |
@@ -82,8 +82,12 @@ it, and the small-planet limit k² I(z) / (1 − u₁/3 − u₂/6)).
 The coefficients u₁ and u₂ for TESS's band (600–1000 nm) come from Claret
 (2017)'s PHOENIX models, as Patel & Espinoza (2022) tabulate them for four
 host stars from 3216 K to 6230 K; the Temperature control interpolates
-between them. A cool red dwarf (u₁ = 0.12, u₂ = 0.53) is much darker at its
-rim than the Sun (0.34, 0.24), so its dips are rounder.
+between them. A cool red dwarf's disc (u₁ = 0.12, u₂ = 0.53) is flatter than
+the Sun's (0.34, 0.24) almost to its edge, then drops steeply: 0.92 of the
+centre's intensity at r = 0.7 against 0.88, 0.76 against 0.73 at r = 0.9, and
+the darker of the two only past r = 0.97. The 4910 K dwarf's darkens most
+over nearly all of its disc. None of this is much to hear: over the whole
+range of the Temperature control a note's level changes by 0.1 dB.
 
 ### 2. The orbit
 
@@ -131,10 +135,14 @@ series:
 over the half of the transit after its middle. The engine computes cₙ up
 to 20 kHz (727 harmonics on A0, 4 on C8), builds one year of the
 band-limited light curve from them with an inverse FFT, and reads it at the
-note's frequency. A short dip in a long year has harmonics of nearly equal
-strength up to about 1/T₁₄ (a buzz); a long dip in a short year, only the
-first few (a round tone). The darker rim and a grazing path round off the
-corners, which takes the highest harmonics away.
+note's frequency (from a table of 8192 points, read linearly: what that adds
+between the harmonics stays 45 dB or more under them). A short dip in a long year has harmonics of nearly
+equal strength up to about 1/2T₁₄, 3 dB down there and 15 dB down at 1/T₁₄ (a
+buzz); a long dip in a short year, only the first few (a round tone). The
+darker rim rounds off the corners, which slightly weakens the highest
+harmonics. A grazing path shortens the dip, so the note is weaker but
+buzzier: the part of C4's sound above 8 kHz is 16 dB below the whole at an
+impact parameter of 0.3 and 4 dB below it at 0.97.
 
 At full level a dip as deep as the Full scale control plays 0.2; the control
 is the light curve's vertical zoom, so a small planet can be brought up to be
@@ -153,17 +161,24 @@ Poisson process, so over a time t the light's relative noise is
 with Γ the star's photon rate. B is the background in the star's aperture
 (taken as 3 × 3 pixels): the read noise, 10 e⁻ a pixel in each 2 s
 frame, and the zodiacal light, 180 e⁻ a pixel a frame (95–270 by ecliptic
-latitude). σ_floor is the 60 ppm in an hour TESS was designed to reach on the
-brightest stars, everything else together. A sample of sound covers S / 48000
-seconds of the star's light (790 s at the default speed-up), so each voice
-adds white noise of that σ to its light curve. For the Sun-like default
-(T = 9) that is about 260 ppm a sample at full velocity.
+latitude). σ_floor is everything else together, 23 ppm in an hour: what the
+quietest tenth of TESS's first 230,000 two-minute light curves come down to
+on the brightest stars (Kunimoto et al. 2022; the limit it was designed to was
+60). With it the model gives 157 ppm a two-minute point for π Mensae
+(T = 5.1), where Huang et al. (2018) measured 142, and 34 ppm in an hour for HR
+858 (T = 5.9), where Vanderburg et al. (2019) measured 35. A sample of sound
+covers S / 48000 seconds of the star's light (790 s at the default speed-up),
+so each voice adds white noise of that σ to its light curve. For the Sun-like
+default (T = 9) that is about 230 ppm a sample at full velocity.
 
 Velocity is the star's brightness: a harder key is a star with more light
 (Γ ∝ velocity, the magnitude 2.5 log₁₀ of it brighter), its dips louder in
 proportion and its photon noise only as the square root, so a hard note
-stands clearer of the hiss. Where the background or the floor dominates,
-the hiss stays and the dips grow out of it.
+stands clearer of the hiss. Where the sky and the read noise dominate (faint
+stars), the hiss stays and the dips grow out of it: from velocity 0.3 to 0.9
+they gain 8.5 dB on it at T = 13, 5 at T = 9. Where the floor does (stars
+brighter than about T = 6), both grow together: they gain 2.5 dB at π
+Mensae's T = 5.1.
 
 The light-curve view shows what TESS would record of the focus key's planet
 in one 27.4-day sector: two-minute points with this noise, folded on the
@@ -192,9 +207,11 @@ place in the stereo field, low keys to the left.
 - **Earth, Neptune, Jupiter**: change the planet's radius; the note grows
   as its area.
 - **A red dwarf**: the same planet round a small cool star is far louder
-  (the star is small) and rounder (its rim is dark).
-- **Velocity and the hiss**: soft notes are faint stars, their dips buried
-  in photon noise; hard ones stand out of it. Turn the TESS magnitude up
+  (the star is small) and buzzier (it is dense, so the crossing takes a
+  smaller share of the year). Round a star of 0.2 R☉ and 0.17 M☉, C4's planet
+  is in front for 2.8 % of its year instead of 5.7 %, and 22 dB louder.
+- **Velocity and the hiss**: soft notes are faint stars, their dips closer to
+  the photon noise; hard ones stand out of it. Turn the TESS magnitude up
   past 13 and only a big planet is left audible.
 - **Fifths**: keys a fifth apart are years in the ratio 3 : 2, the
   resonance that holds planets in chains like TOI-178's (Leleu et al. 2021).
@@ -208,14 +225,17 @@ tess/src/tess-instrument.js               the descriptor: everything but the pag
 tess/src/tess-main.js                     page wiring and views
 tess/src/tess-wasm.js                     the engine and model, the C++ as WebAssembly (tess/wasm/tess.wasm)
 native/instruments/tess/                  the physics in C++: model, engine, reference (plugins and WebAssembly)
-test/tess-tests.mjs                       node test/tess-tests.mjs (20 tests, about 10 s)
+test/tess-tests.mjs                       node test/tess-tests.mjs (26 tests, about 10 s)
 tools/render-tess.mjs                     node tools/render-tess.mjs → examples/tess/
 ```
 
 ## Simplifications
 
 * **Circular orbits**, with the planet's mass left out of Kepler's law, and
-  no transit-timing variations: every key's planet keeps exact time.
+  no transit-timing variations: every key's planet keeps exact time. Of
+  the presets' planets TOI-2180 b is the furthest from it (e = 0.37): it
+  crosses its star on the far, slow part of its orbit, so its transit lasts
+  24.1 hours (Dalba et al. 2022) where the preset's lasts 19.4.
 * **The planet is dark.** Its own light (the reflected and thermal phase
   curve, and the secondary eclipse when it goes behind the star) and the
   star's own variability (spots, flares, oscillations) are left out; for a
@@ -225,8 +245,10 @@ tools/render-tess.mjs                     node tools/render-tess.mjs → example
   is not a main-sequence star's, so WD 1856's dips use a 4710 K dwarf's
   coefficients.
 * **The noise** is white, with a fixed 3 × 3-pixel aperture, a mid-sky
-  zodiacal light and the 60 ppm floor as white noise too; real light curves
-  have red noise from the spacecraft's pointing and the star itself, and
+  zodiacal light and the 23 ppm floor as white noise too. A typical light
+  curve is noisier (Kunimoto et al.'s median floor is 50 ppm, with the star's
+  own flicker in it): real ones have red noise from the spacecraft's pointing
+  and the star itself, and
   very bright stars (T < 6.8) saturate TESS's pixels. The cadence (20 s,
   2 min, 10 or 30 min) and its smoothing of the dips are not modelled: at
   the default speed-up a two-minute cadence is 3 μs of sound.
@@ -252,8 +274,15 @@ keyboard sound the same at every setting.
   Simulations of Planet Detections and Astrophysical False Positives",
   *ApJ* 809, 77 (2015),
   [doi:10.1088/0004-637X/809/1/77](https://doi.org/10.1088/0004-637X/809/1/77):
-  the photon flux, collecting area, read noise, zodiacal light and noise
-  floor used here.
+  the photon flux, collecting area, read noise and zodiacal light used here.
+* M. Kunimoto, J. Winn, G. R. Ricker & R. K. Vanderspek, "Predicting the
+  Exoplanet Yield of the TESS Prime and Extended Missions through Years 1–7"
+  (2022), [arXiv:2202.03656](https://arxiv.org/abs/2202.03656): the noise
+  measured in orbit against magnitude, and the floor used here.
+* A. Vanderburg et al., "TESS Spots a Compact System of Super-Earths around
+  the Naked-eye Star HR 858", *ApJL* 881, L19 (2019),
+  [doi:10.3847/2041-8213/ab322d](https://doi.org/10.3847/2041-8213/ab322d):
+  a second bright star's measured noise.
 
 **The physics of a transit.**
 * D. Charbonneau, T. M. Brown, D. W. Latham & M. Mayor, *ApJ* 529, L45
@@ -290,6 +319,10 @@ solutions for each paper).
   *Nature* 585, 363 (2020), [arXiv:2009.07282](https://arxiv.org/abs/2009.07282).
 * A. Leleu et al., "Six transiting planets and a chain of Laplace
   resonances in TOI-178", *A&A* 649, A26 (2021).
+* P. A. Dalba et al., "The TESS-Keck Survey. VIII. Confirmation of a
+  Transiting Giant Planet on an Eccentric 261 day Orbit with the Automated
+  Planet Finder Telescope" (2022),
+  [arXiv:2201.04146](https://arxiv.org/abs/2201.04146): TOI-2180 b.
 
 **Planets as music.**
 * [SYSTEM Sounds](https://gizmodo.com/make-your-own-space-jams-with-the-sounds-of-the-trappis-1797717176)
