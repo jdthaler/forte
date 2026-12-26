@@ -13,7 +13,6 @@
 #include "forte/engine.h"
 #include "forte/expression.h"
 #include "forte/press.h"
-#include "2dcft-fusion.h"
 #include "2dcft-gauge.h"
 #include "2dcft-generic.h"
 #include "2dcft-keys.h"
@@ -305,12 +304,7 @@ int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, dou
 // primaryCode, and the flux through it, in flux quanta, and a strip's end b, strip::endCode, or 0: a ring (its end a in the boundary's
 // place)), FRAME_RINGS to a message; a message's key is how many more rings the
 // frame's later messages hold (0: this one ends it). One empty frame says the last has gone.
-// And in the dialogue modes, what is said: kSaid, at a strike and at its answer (SAID_VALUES numbers: which, Said; then the
-// primary the ring holds, the one struck and the one it answers with, each its key (−1: past the keyboard), its probe and
-// its primaryCode; and the answer's odds), and when the ring is emptied (kEmptied: every one of them the identity).
-enum MessageType : uint16_t { kFrame = 0, kSaid = 1 };
-enum Said : int { kAsked = 0, kAnswered = 1, kEmptied = 2 };
-constexpr int SAID_VALUES = 11;
+enum MessageType : uint16_t { kFrame = 0 };
 constexpr int FRAME_RINGS = 2;
 constexpr int FRAME_VALUES = 11;
 // A quench's boundary state as a ring of theory t keeps it: only what the theory reads of it (the brane on the
@@ -325,7 +319,6 @@ double primaryCode(const Operator &q);
 // a boundary state as one number a float holds exactly: strip::endCode
 double boundaryCode(const Boundary &b);
 constexpr double FRAME_T = 1.0 / 30;
-constexpr double ANSWER_TOP = 4000; // Hz: an answer that would sound higher comes down by octaves
 
 class CftEngine : public Engine {
  public:
@@ -364,7 +357,6 @@ class CftEngine : public Engine {
     // how long until its damper falls (Step length)
     int rung = -1, octave = 0;
     double fNote = 0, gate = 0;
-    bool reply = false;  // the ring's answer (Mode: Fusion), its own primary's, on no key: down until its Answer length is up
     bool closed() const { return keyed || rung >= 0; } // struck by a primary of its own: a closed conformal ring, no flux, mass or gauge
     double cooled = 0;   // a probe ring: e-folds its note's line has lost since the strike (2dcft-model.h)
     double tau = 0;      // and the pulse that struck it, in periods of its note (Probe time, followed as it rings)
@@ -432,8 +424,7 @@ class CftEngine : public Engine {
   // Mode: Primaries (2dcft-keys.h): whether it is on; the keys of theory t at radius R, made again only when they change;
   // and the pulse a ring struck by p takes, Probe time in periods of its note (on the Primaries keyboard, Probe time is
   // in periods of the Ring note: every key hears one pulse)
-  // (Mode: Fusion has the same keyboard, and the ring answers: converse)
-  bool keyed() const { return std::lround(P[p::mode]) == mode_::primaries || fuses(); }
+  bool keyed() const { return std::lround(P[p::mode]) == mode_::primaries; }
   const KeyField *keyOf(Theory t, double R, int key) const;
   double pulseOf(Probe pr, Theory t, double R, const Primary &q) const;
   mutable KeyField keyMap[KEY_PRIMARIES + 1];
@@ -448,7 +439,7 @@ class CftEngine : public Engine {
   bool arpeggio() const { return std::lround(P[p::mode]) == mode_::arpeggio; }
   bool byPrimary() const { return keyed() || arpeggio(); } // (the mode picks the operator: one closed conformal ring, no strip, mass, gauge or flux)
   int rungs() const;             // how many primaries it climbs now
-  void strike(int key, double velocity, int rung = -1, const KeyField *said = nullptr);
+  void strike(int key, double velocity, int rung = -1);
   void step();                   // the next step: a strike
   void arpeggiate(double dt);    // the steps' clock, once a chunk; and a change of the Mode under held keys
   bool holding() const;          // whether any key is held (or was, under the pedal)
@@ -458,26 +449,6 @@ class CftEngine : public Engine {
   double toStep = 0;             // s until the next
   bool stepping = false;         // the steps run
   int wasMode = -1;              // the Mode at the last chunk
-  // Mode: Fusion (2dcft-fusion.h). The ring holds a primary, 𝟙 to begin with. A strike sounds its key's primary and, Answer
-  // after later, the ring answers: with one of the primaries the two fuse into, picked by its odds, which it then holds. So
-  // a phrase is answered in its own rhythm, each note by what it made of the one before. The answer rings for Answer
-  // length, on a ring of the one size, brought down by whole octaves to be Within so many of the lightest primary, and
-  // under ANSWER_TOP in any case. A new theory, or Panic, empties the ring to 𝟙.
-  bool fuses() const { return std::lround(P[p::mode]) == mode_::fusion; }
-  void converse(double dt);      // the answers' clocks, once a chunk
-  void empty();                  // the ring back to 𝟙
-  double ringRadius() const;     // the radius the controls name
-  struct Ask { int key; KeyField field; double velocity, in; };
-  static constexpr int ASKS = 32;
-  Ask asks[ASKS];                // the strikes still to be answered, in order
-  int asked = 0;
-  Theory heldTheory = CIRCLE;    // the theory it is held in, the primary the ring holds and its key's place (−1: past the keyboard)
-  bool holdsOne = false;         // (none yet: 𝟙)
-  fusion::Op heldOp;
-  KeyField heldField;
-  int heldKey = 0;
-  std::vector<fusion::Channel> channels;
-  void say(Said what, const KeyField &b, int bKey, const KeyField &c, int cKey, double odds);
   uint64_t dice = 0x6172706567670000ull; // Random's and By heat's
   // A ringing ring follows the controls (held notes change as the settings do): a brane's place glides, over dt s, and
   // anything else named makes it over into the ring a strike would make now, holding the energy it holds.
@@ -485,10 +456,9 @@ class CftEngine : public Engine {
   const ProbeSpectrum &spectrumOf(Probe p, Theory t, double R, double beta, double omega, const Ear *ears, const Operator &q = {}, double tau = 0, double flux = 0, double fKey = 0, double c = 0);
   // where a ring's rim speed, flux and mass go: the controls', as the tree has them, with the note's own slide (MPE) on
   // the one it moves (Tree::slides), signed (up the key or down): up to 0.6 of v, half a flux quantum, or 2 of μ
-  // (reply: an answer's own ring, in Mode: Fusion, which no finger is on, and no slide moves)
-  double spinOf(int key, bool reply = false) const;
-  double fluxOn(int key, bool reply = false) const;
-  double massOn(int key, bool reply = false) const;
+  double spinOf(int key) const;
+  double fluxOn(int key) const;
+  double massOn(int key) const;
   std::array<double, p::count> P{};
   Tree tree; // what P's menus have chosen (setParams)
   bool hasParams = false, sustain = false, told = true;

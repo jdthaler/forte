@@ -37,15 +37,7 @@ const operatorOf = (m, n, code, index) => ({ m, n, sector: code === PAIR ? 0 : c
 export const primaryOfCode = (code) => operatorOf((code % 256) - 128, (Math.floor(code / 256) % 256) - 128, Math.floor(code / 65536) % 4, Math.floor(code / 262144));
 // A boundary state from the engine's one number (2dcft-engine.h boundaryCode): neumann + 2r + 64s + 2048 × 1024 at.
 export const boundaryOf = (code) => ({ neumann: code % 2 === 1, r: Math.floor(code / 2) % 32, s: Math.floor(code / 64) % 32, at: Math.floor(code / 2048) / 1024 });
-// 'said', in the dialogue modes (2dcft-engine.h kSaid): what: 'asked' (a strike), 'answered' or 'emptied'; the primary the
-// ring held (a), the one struck (b) and the one it answers with (c), each { key: its place on the Primaries keyboard, or −1,
-// probe, primary }; and that answer's odds.
-export const SAID = ['asked', 'answered', 'emptied'];
 function views(m, at) {
-  if (m.type === 1) {
-    const v = m.values, one = (i) => ({ key: v[i], probe: PROBES[v[i + 1]], primary: primaryOfCode(v[i + 2]) });
-    return { type: 'said', what: SAID[v[0]], a: one(1), b: one(4), c: one(7), p: v[10] };
-  }
   if (m.type !== 0) return null;
   const v = m.values, rings = (at.frame ??= []);
   for (let i = 0; i + 10 < v.length; i += 11) {
@@ -155,15 +147,6 @@ export async function wasmModel() {
       const primary = { ...operatorOf(m, n, code, index), pair: false };
       return { h, hb, probe: PROBES[p], primary, name: PROBES[p] === 'modulus' ? '∂X∂̄X' : ['', 'σ, a twist field', 'τ, an excited twist field'][primary.sector] };
     }),
-    fuses: (t) => !!x.cft_fuses(T(t)), // whether theory t's fusion is built here (fuse)
-    // what the primaries of two keys (as keys gives them) fuse into (2dcft-fusion.h), struck tau periods of the Ring note
-    // long: [{ key: its place in the list, or −1, probe, primary, h, hb, p: its odds }], likeliest first; none where the
-    // theory's fusion is not known here
-    fuse: (t, R, a, b, tau = 0.06, max = 1200) => call(9, max, (at) => {
-      new Float64Array(x.memory.buffer, at, 14).set([a, b].flatMap((k) => [Pr(k.probe), ...Q(k.primary), k.h, k.hb]));
-      return x.cft_fuse(T(t), R, tau, at, max);
-    }).map(([key, p, m, n, code, index, h, hb, odds]) => ({ key, probe: PROBES[p], primary: operatorOf(m, n, code, index), h, hb, p: odds })).sort((a, b) => b.p - a.p),
-    fused: () => x.cft_fused(), // the odds the last fuse's outcomes had together before it shared them out: 1 where the keys list them all
     circleClasses: (p, q, max = 256) => call(2, max, (at) => x.cft_circle_classes(p, q, at, max)).map(([h, hb]) => ({ h, hb })),
     rationalSquare(R) { return x.cft_rational_square(R, s.at) ? (([p, q]) => ({ p, q }))(s.f64(2)) : null; },
     // what a probe's ring plays, as the engine does (pulse in periods of the note, as the Probe time
