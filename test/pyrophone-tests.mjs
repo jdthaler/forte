@@ -9,7 +9,7 @@
 
 import assert from 'node:assert/strict';
 import { weakRoot, betaOn, T_HOT, GAIN } from '../pyrophone/src/pyrophone-model.js';
-import { INSTRUMENT } from '../pyrophone/src/pyrophone-instrument.js';
+import { INSTRUMENT, PRESETS } from '../pyrophone/src/pyrophone-instrument.js';
 import { wasmModel } from '../pyrophone/src/pyrophone-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { DEFAULTS, GROUPS } from '../pyrophone/src/pyrophone-params.js';
@@ -104,14 +104,28 @@ test('weak coupling: the exact eigenvalue matches the one-mode Rayleigh formula 
     assert.ok(err < 2 * sys.zeta[0], `β = ${b}: relative error ${err.toFixed(3)}`);
   }
 });
-test("Rayleigh's criterion: modes 1 and 2 are driven exactly where sin(2jπx_f)·sin(jπτ) > 0", () => {
+test("Rayleigh's criterion: modes 1 to 3 are driven exactly where sin(2jπx_f)·sin(jπτ) > 0 (the twelfth up to ⅚ of the way up)", () => {
   for (const lag of [0.25, 0.7]) for (let xf = 0.03; xf < 1; xf += 0.04) {
     const sys = tube(P({ xf, lag }));
-    for (const j of [1, 2]) {
+    for (const j of [1, 2, 3]) {
       const s = root(sys, j - 1, 0.01), drive = s[0] + sys.zeta[j - 1] / 2, r = Math.sin(2 * j * Math.PI * xf) * Math.sin(j * Math.PI * lag);
       if (Math.abs(r) > 0.05) assert.equal(Math.sign(drive), Math.sign(r), `mode ${j}, x_f ${xf.toFixed(2)}, τ ${lag}`);
     }
   }
+});
+test('the flame power’s unit is the threshold with the flames at ⅓, wherever they are: the one-mode formula ζ₁/((√3/2) sin(2π/3) |sin πτ|), to 6 %', () => {
+  // (a flame slower than half a period drives mode 1 in the upper half: there the unit is at ⅔, where |sin 2πx_f| is the same)
+  for (const o of [{}, { bore: 0.06 }, { bore: 0.02, damp: 2 }, { lag: 0.15 }, { lag: 0.6 }, { lag: 1.3 }]) for (const xf of [0.12, 0.25, 1 / 3, 0.44, 0.68, 0.9]) {
+    const Pm = P({ ...o, xf }), one = tube(Pm).zeta[0] / (GAIN * Math.sin((2 * Math.PI) / 3) * Math.abs(Math.sin(Math.PI * Pm.lag))), t = tuning(Pm);
+    assert.ok(Math.abs(t.betaRef / one - 1) < 0.06, `${JSON.stringify(o)}, x_f ${xf}: ${t.betaRef.toFixed(4)}, one mode ${one.toFixed(4)}`);
+  }
+  assert.equal(tuning(P()).betaRef, BH);
+});
+test('Kastner’s own tube (1873: 55 cm long, 41 mm outside, walls of 2½ mm) sounded F natural: the model cuts that F (A = 435 Hz) within 5 % of its length', () => {
+  const a = (0.041 - 0.005) / 2, L = 0.55, f = 435 * 2 ** (-4 / 12), Pm = P({ bore: a / L }), t = tuning(Pm), b = betaOn(Pm, 0.7, t.betaRef);
+  const i = Math.floor(b / t.db), W = t.Ws[i] + (b / t.db - i) * (t.Ws[i + 1] - t.Ws[i]);
+  const cut = (W * Math.sqrt(1.4 * 287 * T_HOT)) / (2 * Math.PI * f) - 1.22 * a; // less the open ends' 0.61 a each
+  assert.ok(Math.abs(cut / L - 1) < 0.05, `${(100 * cut).toFixed(1)} cm`);
 });
 test("King's law makes the Hopf bifurcation subcritical: D(U) = 1 + (27/32)U² + …, D(1/3) = 8√2/(3π)", () => {
   for (const U of [0.02, 0.05]) assert.ok(Math.abs(describing(U) - (1 + (27 / 32) * U * U)) < 3 * U ** 4, `${U}`);
@@ -208,14 +222,37 @@ test('noise-induced triggering: in the bistable band, strong turbulence kicks a 
   assert.ok(calm < 0.01 && rough > 0.3, `turbulence 0.4 %: ${calm.toFixed(4)}, 10 %: ${rough.toFixed(3)}`);
 });
 test("flame position (Rayleigh): ⅓ sings the note, ⅔ the octave, ⅞ nothing (one flame, β = 0.3, moved along the tube)", () => {
-  const f0 = keyFreq(60), dom = (xf) => { // the flame power is in units of each position's own threshold: hold β fixed instead
-    const bH = tuning(P({ xf })).betaH, r = run(P({ xf, flame: 0.3 / bH }), 2, [note(0, 60, 1)]);
+  const f0 = keyFreq(60), dom = (xf) => { // (one flame power is one flame, wherever it is)
+    const r = run(P({ xf, flame: 0.3 / BH }), 2, [note(0, 60, 1)]);
     return [peakFreq(r.out, FS, 2 * FS, 200, 600) / f0, peak(r)];
   };
   const [a, pa] = dom(1 / 3), [b] = dom(2 / 3), [, c] = dom(0.875);
   assert.ok(Math.abs(a - 1) < 0.003, `x_f = 1/3: ${a.toFixed(4)} × f`);
   assert.ok(Math.abs(b - 2) < 0.1, `x_f = 2/3: ${b.toFixed(4)} × f`);
   assert.ok(c < 0.1 * pa, `x_f = 7/8: only the flames' breath (peak ${c.toFixed(3)} vs ${pa.toFixed(3)} singing)`);
+});
+test('Kastner’s account (1875): raised above a third the sound diminishes, and it has ceased by the middle; lowered to a quarter it does not', () => {
+  const at = [0.25, 1 / 3, 0.36, 0.38, 0.4, 0.42, 0.44, 0.46, 0.5].map((xf) => {
+    const { out } = run(P({ xf }), 2.4, [note(0, 60, 0.7)]);
+    let s = 0; for (let i = 1.9 * FS; i < 2.4 * FS; i++) s += out[i] ** 2;
+    return 10 * Math.log10(s / (0.5 * FS) + 1e-20);
+  });
+  for (let i = 2; i < 7; i++) assert.ok(at[i] < at[i - 1] + 0.3, `rises going up: ${at.map((x) => x.toFixed(1))}`);
+  assert.ok(at[4] < at[1] - 1 && at[6] < at[1] - 8 && at[7] < at[1] - 35 && at[8] < at[1] - 35, `${at.map((x) => x.toFixed(1))}`);
+  assert.ok(at[0] > at[1] - 1, `a quarter ${at[0].toFixed(1)} dB, a third ${at[1].toFixed(1)} dB`);
+});
+test('Kastner’s account (1875): flames joined at a third fall silent; the same flames joined at a quarter go on singing', () => {
+  for (const [k, keyup] of [[60, 0.78], [60, 0.85], [72, 0.8]]) {
+    const amp = (xf) => { const { e } = run(P({ xf, keyup }), 6, [note(0, k, 0.7), off(1.5, k)]); return e.voices[0]?.amp ?? 0; };
+    const third = amp(1 / 3), quarter = amp(0.25);
+    assert.ok(third < 0.02 && quarter > 0.2, `key ${k}, joined at ${keyup}: ${third.toFixed(3)} at a third, ${quarter.toFixed(3)} at a quarter`);
+  }
+});
+test('the presets whose tubes outlive the key do: still singing 6 s after the key is let go', () => {
+  for (const name of ['Rijke’s glass tube, 1859: it outlives the key', 'Tubes that remember (key-up in the bistable band)', 'Tubes that will not go out: reedy and slender']) for (const k of [36, 60, 84]) {
+    const { e } = run({ ...DEFAULTS, ...PRESETS.find((p) => p.name === name).p }, 9, [note(0, k, 0.7), off(3, k)]);
+    assert.ok(e.voices[0]?.amp > 0.2, `${name}, key ${k}: ${e.voices[0]?.amp}`);
+  }
 });
 test('the flame at ⅓ sits on the pressure node of mode 3: no 3rd harmonic; moved to 0.4, a strong one', () => {
   const f0 = keyFreq(60), h = (xf) => { const { out } = run(P({ xf }), 1.5, [note(0, 60, 0.8)]); return 20 * Math.log10(level(out, 3 * f0, FS, 1.5 * FS) / level(out, f0, FS, 1.5 * FS)); };
