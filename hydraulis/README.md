@@ -247,6 +247,18 @@ wind** the last eight seconds of pressure, pumping and draw; **The pipes on
 their slides** the four ranks to scale, lighting as each slide opens; and
 the **Spectrum** marks the last key's pipe's modes.
 
+**Ancient tunings.** The organ is as old as the Greek theorists' tunings, and four presets put one
+on the white keys. Each divides the fourths E–A and B–E alike, a whole tone (9/8) apart, by the
+ratios Ptolemy reports or proposes (*Harmonics* I.13, I.16, II.14). Play the four notes up slowly over a
+held E. The black keys they leave over are fillings of ours.
+
+| Preset | Keys | Steps up | F against today's |
+|---|---|---|---|
+| Archytas's enharmonic | E F F♯ A | 28/27, 36/35, 5/4 | 37 ¢ lower |
+| Archytas's diatonic | E F G A | 28/27, 8/7, 9/8 | 37 ¢ lower |
+| Didymus's diatonic | E F G A | 16/15, 10/9, 9/8 | 12 ¢ higher |
+| Ptolemy's even diatonic | E F G A | 12/11, 11/10, 10/9 | 51 ¢ higher |
+
 ## Files
 
 ```
@@ -326,6 +338,9 @@ bubbles are the same at every level.
   Roman organ of Aquincum rebuilt as a water organ], pp. 153–155.
   [doi:10.23716/TTO.05.1998.33](https://doi.org/10.23716/TTO.05.1998.33).
   The pump and bowl sizes that kept all four ranks sounding; the 3 cm neck.
+- Ptolemy, *Harmonics*, in A. Barker (1989), *Greek Musical Writings*, vol. II:
+  *Harmonic and Acoustic Theory*. Cambridge University Press. The divisions of
+  the fourth by Archytas, Didymus and Ptolemy himself.
 - J. Perrot (1971). *The Organ from its Invention in the Hellenistic Period
   to the End of the Thirteenth Century*, trans. N. Deane. Oxford University
   Press, London.

@@ -1223,8 +1223,137 @@
    }
   },
   {
-   "name": "preset: Pythagorean tuning: pure fifths over a drone",
+   "name": "preset: Archytas’s diatonic: a low F and C, 28/27 above E and B",
    "preset": 17,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -23.39,
+    "rms": -35.45,
+    "env": [
+     -59.47,
+     -47.42,
+     -35.85,
+     -32.36,
+     -32.81,
+     -32.52,
+     -32.36,
+     -32.44,
+     -32.36,
+     -32.42,
+     -35.87,
+     -44.1,
+     -49.91,
+     -54.85,
+     -59.38,
+     -63.92
+    ],
+    "partial": 645.105,
+    "centroid": 6847,
+    "decay": 14.61
+   }
+  },
+  {
+   "name": "preset: Didymus’s diatonic: E F G A as 16/15, 10/9, 9/8",
+   "preset": 18,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -23.69,
+    "rms": -35.65,
+    "env": [
+     -60.75,
+     -49.18,
+     -37.14,
+     -33.2,
+     -32.94,
+     -32.57,
+     -32.42,
+     -32.29,
+     -32.31,
+     -32.41,
+     -36.22,
+     -44.59,
+     -50.53,
+     -55.71,
+     -60.44,
+     -65.14
+    ],
+    "partial": 663.532,
+    "centroid": 7202,
+    "decay": 17.27
+   }
+  },
+  {
+   "name": "preset: Ptolemy’s even diatonic: E F G A as 12/11, 11/10, 10/9",
+   "preset": 19,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -23.59,
+    "rms": -35.67,
+    "env": [
+     -60.81,
+     -49.29,
+     -37.4,
+     -33.5,
+     -32.87,
+     -32.38,
+     -32.4,
+     -32.26,
+     -32.44,
+     -32.31,
+     -36.31,
+     -44.93,
+     -51.14,
+     -56.41,
+     -61.3,
+     -66.08
+    ],
+    "partial": 678.55,
+    "centroid": 7176,
+    "decay": 17.55
+   }
+  },
+  {
+   "name": "preset: Pythagorean tuning: pure fifths over a drone",
+   "preset": 20,
    "seconds": 1.6,
    "events": [
     [
@@ -1267,7 +1396,7 @@
   },
   {
    "name": "preset: Small cistern: the wind wobbles",
-   "preset": 18,
+   "preset": 21,
    "seconds": 1.6,
    "events": [
     [
@@ -1310,7 +1439,7 @@
   },
   {
    "name": "preset: Wide cistern: a steady wind",
-   "preset": 19,
+   "preset": 22,
    "seconds": 1.6,
    "events": [
     [
@@ -1353,7 +1482,7 @@
   },
   {
    "name": "preset: One pump (Hero): a stroke at a time",
-   "preset": 20,
+   "preset": 23,
    "seconds": 1.6,
    "events": [
     [
@@ -1396,7 +1525,7 @@
   },
   {
    "name": "preset: Tired pumpers: chords sag, single notes hold",
-   "preset": 21,
+   "preset": 24,
    "seconds": 1.6,
    "events": [
     [
@@ -1439,7 +1568,7 @@
   },
   {
    "name": "preset: Pumpers nearly asleep: a chord runs out of wind",
-   "preset": 22,
+   "preset": 25,
    "seconds": 1.6,
    "events": [
     [
@@ -1482,7 +1611,7 @@
   },
   {
    "name": "preset: Eager pumpers: a full bowl, gurgling",
-   "preset": 23,
+   "preset": 26,
    "seconds": 1.6,
    "events": [
     [
@@ -1525,7 +1654,7 @@
   },
   {
    "name": "preset: Shallow water: a gentle wind",
-   "preset": 24,
+   "preset": 27,
    "seconds": 1.6,
    "events": [
     [
@@ -1568,7 +1697,7 @@
   },
   {
    "name": "preset: Deep water, mouths cut higher: loud and sure",
-   "preset": 25,
+   "preset": 28,
    "seconds": 1.6,
    "events": [
     [
@@ -1611,7 +1740,7 @@
   },
   {
    "name": "preset: Lullaby: stopped pipes, one pump, uneasy wind",
-   "preset": 26,
+   "preset": 29,
    "seconds": 1.6,
    "events": [
     [
@@ -1654,7 +1783,7 @@
   },
   {
    "name": "preset: Quick slides and a stiff iron spring",
-   "preset": 27,
+   "preset": 30,
    "seconds": 1.6,
    "events": [
     [
@@ -1697,7 +1826,7 @@
   },
   {
    "name": "preset: Slow slides and a soft horn spring",
-   "preset": 28,
+   "preset": 31,
    "seconds": 1.6,
    "events": [
     [
@@ -1740,7 +1869,7 @@
   },
   {
    "name": "preset: Keys half pushed: a soft, flat sigh",
-   "preset": 29,
+   "preset": 32,
    "seconds": 1.6,
    "events": [
     [
@@ -1783,7 +1912,7 @@
   },
   {
    "name": "preset: Turbulent jets: breathy",
-   "preset": 30,
+   "preset": 33,
    "seconds": 1.6,
    "events": [
     [
@@ -1826,7 +1955,7 @@
   },
   {
    "name": "preset: Modern bore: narrowing as Töpfer’s scale",
-   "preset": 31,
+   "preset": 34,
    "seconds": 1.6,
    "events": [
     [
@@ -1869,7 +1998,7 @@
   },
   {
    "name": "preset: Lips off centre: a buzzing, nasal rank",
-   "preset": 32,
+   "preset": 35,
    "seconds": 1.6,
    "events": [
     [
@@ -1912,7 +2041,7 @@
   },
   {
    "name": "preset: Lips on centre: bronze pipes lose their octaves",
-   "preset": 33,
+   "preset": 36,
    "seconds": 1.6,
    "events": [
     [
@@ -1955,7 +2084,7 @@
   },
   {
    "name": "preset: Half the jet’s gain: pipes slow to wake",
-   "preset": 34,
+   "preset": 37,
    "seconds": 1.6,
    "events": [
     [
@@ -1998,7 +2127,7 @@
   },
   {
    "name": "preset: Open pipes overblown: the octave",
-   "preset": 35,
+   "preset": 38,
    "seconds": 1.6,
    "events": [
     [
@@ -2041,7 +2170,7 @@
   },
   {
    "name": "preset: Stopped pipes overblown: a flat twelfth",
-   "preset": 36,
+   "preset": 39,
    "seconds": 1.6,
    "events": [
     [
