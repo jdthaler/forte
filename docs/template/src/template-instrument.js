@@ -16,7 +16,8 @@ export const INSTRUMENT = {
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: a damper pedal, sent to the engine
-  main: ['mallet', 'strike', 't60', 'damping', 'stretch'], // the controls its page opens on: the real instrument's own, then what most changes its physics (shared/layout.js)
+  main: ['mallet', 'strike', 't60', 'damping', 'stretch'], // the controls its page opens on: the real instrument's own, then what most changes its physics: Minimal, about one row, after the volume (shared/layout.js)
+  basic: ['room', 'venue'], // what Basic adds to them: the next few a player would reach for; Advanced shows every control
   faders: ['t60', 'damping', 'stretch', 'mallet', 'strike'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/template), built as WebAssembly
   wasm: { name: 'TemplateWasmEngine', module: new URL('./template-wasm.js', import.meta.url).href, binary: new URL('../wasm/template.wasm', import.meta.url).href },

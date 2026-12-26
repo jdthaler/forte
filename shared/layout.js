@@ -406,7 +406,7 @@ if (bars.views && bars.controls) {
     });
     level = was; split.views = open;
     apply();
-    return { minimal, basic };
+    return { minimal, basic: Math.max(basic, minimal + SNAP) }; // apart, where both take the same rows
   };
   const grab = (e) => {
     if (phoneQuery.matches || e.button > 0) return;
@@ -423,9 +423,9 @@ if (bars.views && bars.controls) {
     if (Math.abs(e.clientY - drag.y) > 3) drag.moved = true;
     if (!drag.moved) return;
     let v = clamp(drag.v + e.clientY - drag.y, 0, drag.total);
-    if (hasMain && level !== 'advanced') drag.few ??= heights();
+    if (hasMain && level !== 'advanced' && !drag.few) { drag.few = heights(); drag.from = split.views === 1 ? 0 : drag.few[level]; }
     if (drag.few) {
-      const high = drag.total - v, { minimal, basic } = drag.few; // what the controls are given, and need
+      const { minimal, basic } = drag.few, high = drag.from + drag.y - e.clientY; // what the controls need, and are given
       setLevel(high > basic + SNAP ? 'advanced' : high > (minimal + basic) / 2 ? 'basic' : 'minimal');
       if (level !== 'advanced') { setShare(high < minimal / 2 ? 1 : split.open, false); return; }
     }
