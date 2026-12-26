@@ -25,6 +25,17 @@ static constexpr double XFMR_CUT = 10;   // Hz: the output transformer, which pa
 static constexpr double SILENT = 1e-5;   // the transformer's tail, let go once nothing plays
 static constexpr double TOP = 0.25;      // a master plays at most fs/4: the polyBLEP corrects one reset at a time
 
+// The finger's pace along the wire from u to `to` in `sec` seconds, in e-foldings of 1/f a second:
+// the notes lie evenly along the wire, so a finger at a steady speed takes as long over each semitone.
+static double pace(double u, double to, double sec) { return std::fabs(log(to / u)) / sec; }
+
+// A bend's glide toward `to`, in pitch as the finger moves: an octave up and one down take alike.
+static double glideBend(double now, double to, double dt) {
+  if (now == to) return to;
+  const double d = glideTo(log(now / to), 0, dt, BEND_T);
+  return d == 0 ? to : to * exp(d);
+}
+
 TrautoniumEngine::TrautoniumEngine(double fs) : Engine(fs), transformer(XFMR_CUT, fs) {
   dcRho = exp(-TAU * DC_CUT / fs);
   stateEvery = 128 * (int)std::ceil(fs / 128 / 30); // at most 30 times a second, in whole blocks
@@ -129,7 +140,7 @@ void TrautoniumEngine::noteOn(int key, double velocity) {
     for (Voice &v : voices) if (v.alive && !v.stolen) { w = &v; break; }
     if (w && w->held) { // the finger slides along the wire to the new place
       w->key = key; w->uTo = 1 / baseFreq(key);
-      w->uRate = std::fabs(w->uTo - w->u) / P[p::glide];
+      w->uRate = pace(w->u, w->uTo, P[p::glide]);
       newest = w;
       return;
     }
@@ -166,14 +177,14 @@ void TrautoniumEngine::noteOn(int key, double velocity) {
 }
 
 // Lift: how fast the finger lets go of the wire: a slow lift lets the pressure ease off over up to
-// twice the finger's lift time, and as the wire leaves the rail its contact resistance adds up to
-// 6 % to the wire's, so the pitch (∝ 1/R) slides down by up to a semitone; a fast one lets go in
-// half the time, on its pitch. Pressed again before it dies, the wire lands back on its place.
+// twice the finger's lift time, and as the wire leaves the rail its contact resistance counts as up
+// to a semitone's length more of wire (1/f up 6 %), so the pitch slides down by as much; a fast one
+// lets go in half the time, on its pitch. Pressed again before it dies, the wire lands back on its place.
 void TrautoniumEngine::lift(Voice &v, double velocity) {
   v.held = false;
   const double s = liftScale(velocity);
   if (s != v.liftK) { v.liftK = s; v.aLift = 1 - exp(-1 / (fs * (v.stolen ? STEAL_T : P[p::lift] * v.liftK))); }
-  if (v.liftK > 1) { v.uTo = v.u * (1 + 0.06 * (v.liftK - 1)); v.uRate = std::fabs(v.uTo - v.u) / (3 * P[p::lift] * v.liftK); }
+  if (v.liftK > 1) { v.uTo = v.u * (1 + 0.06 * (v.liftK - 1)); v.uRate = pace(v.u, v.uTo, 3 * P[p::lift] * v.liftK); }
 }
 
 void TrautoniumEngine::noteOff(int key, double velocity) {
@@ -185,7 +196,7 @@ void TrautoniumEngine::noteOff(int key, double velocity) {
     for (Voice &v : voices) if (v.alive && v.held && v.key == key) {
       if (held > 0) { // back to the key still down
         v.key = stack[held - 1]; v.uTo = 1 / baseFreq(v.key);
-        v.uRate = std::fabs(v.uTo - v.u) / P[p::glide];
+        v.uRate = pace(v.u, v.uTo, P[p::glide]);
       } else lift(v, velocity);
     }
     return;
@@ -216,10 +227,10 @@ int TrautoniumEngine::voiceCount() const {
 // the first circuit's tuning.
 void TrautoniumEngine::update(Voice &v, double dt) {
   if (v.u != v.uTo) {
-    const double step = v.uRate * dt;
-    v.u = std::fabs(v.uTo - v.u) <= step ? v.uTo : v.u + (v.uTo > v.u ? step : -step);
+    const double step = v.uRate * dt, left = log(v.uTo / v.u);
+    v.u = std::fabs(left) <= step ? v.uTo : v.u * exp(left > 0 ? step : -step);
   }
-  v.bend = glideTo(v.bend, expr.bendOf(v.key), dt, BEND_T);
+  v.bend = glideBend(v.bend, expr.bendOf(v.key), dt);
   v.hold.step(dt);
   v.vh = v.hold.vel(v.vel, v.after);
   const double f = std::clamp((bendNow * v.bend) / v.u, 1.0, TOP * fs);
@@ -315,7 +326,7 @@ void TrautoniumEngine::process(float *L, float *R, int n) {
   for (int at = 0; at < n; at += CHUNK) {
     const int m = std::min(CHUNK, n - at);
     const double dt = m / fs;
-    bendNow = glideTo(bendNow, bendTo, dt, BEND_T);
+    bendNow = glideBend(bendNow, bendTo, dt);
     swellNow = glideTo(swellNow, swell, dt, BEND_T);
     for (Voice &v : voices) if (v.alive) update(v, dt);
     run(L + at, R + at, m);
