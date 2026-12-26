@@ -22,11 +22,11 @@ body[data-theme] .forte-controls-bar::before, body[data-theme] > footer::before 
 /* thin lettering */
 body[data-theme] .brand h1 { font-weight: 300; font-size: 20px; letter-spacing: 0.6px; }
 body[data-theme] .card-head h2 { font-weight: 400; letter-spacing: 0.3px; font-size: 13.5px; }
-body[data-theme] :where(#controls, .forte-drawer, .forte-perform) .param label { font-weight: 300; font-size: 14px; letter-spacing: 0.3px; }
+body[data-theme] :where(#controls, .forte-perform) .param label { font-weight: 300; font-size: 14px; letter-spacing: 0.3px; }
 body[data-theme] .forte-main-set > h3 { font-weight: 400; letter-spacing: 0.3px; }
 body[data-theme] details.group > summary { font-weight: 400; font-size: 14px; letter-spacing: 0.3px; }
 body[data-theme] .forte-toggles-label { font-weight: 300; font-size: 13px; text-transform: none; letter-spacing: 0.4px; }
-body[data-theme] :where(#controls, .forte-drawer, .forte-perform) .param .val { color: var(--light); font-weight: 300; font-size: 14px; letter-spacing: 0.3px; }
+body[data-theme] :where(#controls, .forte-perform) .param .val { color: var(--light); font-weight: 300; font-size: 14px; letter-spacing: 0.3px; }
 body[data-theme] .forte-perform .param .val { font-size: 13px; }
 
 /* the name and the buttons: words, a small light beside those that are on */
@@ -54,7 +54,6 @@ body[data-theme] :is(select, .forte-presets select, select.forte-display) {
 body[data-theme] select:is(:hover, .forte-open) { --under: linear-gradient(var(--light), var(--light)) no-repeat 0 100% / 100% 1px; box-shadow: none; }
 body[data-theme] :is(.forte-presets select, select.forte-display):is(:active, :hover, .forte-open) { box-shadow: none; }
 body[data-theme] :is(.forte-presets select, select.forte-display) { font-size: 16.5px; }
-body[data-theme] .forte-quality select { --under: linear-gradient(transparent, transparent); font-size: 13px; }
 
 /* a slider: a line of light, and a star on it */
 body[data-theme] input[type=range] {
@@ -66,10 +65,10 @@ body[data-theme] input[type=range] {
 body[data-theme] .forte-perform .param { border-color: transparent; background: none; padding: 0 6px; }
 body[data-theme] .forte-perform .param.check:has(input:checked) { border-color: var(--hair); border-radius: 999px; background: none; }
 /* a switch: a star that lights */
-body[data-theme] :is(#controls, .forte-drawer) .param:not([data-face]) > input[type=checkbox] { width: 18px; height: 18px; margin: 2px 4px 2px 2px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); background: none; box-shadow: none; }
-body[data-theme] :is(#controls, .forte-drawer) .param:not([data-face]) > input[type=checkbox]::after { width: 4px; height: 4px; margin: -2px; background: rgb(170 180 225 / 0.4); }
-body[data-theme] :is(#controls, .forte-drawer) .param:not([data-face]) > input[type=checkbox]:checked { transform: none; box-shadow: none; }
-body[data-theme] :is(#controls, .forte-drawer) .param:not([data-face]) > input[type=checkbox]:checked::after { width: 6px; height: 6px; margin: -3px; background: #fff; box-shadow: 0 0 5px 2px var(--light), 0 0 16px 6px var(--accent); }
+body[data-theme] #controls .param:not([data-face]) > input[type=checkbox] { width: 18px; height: 18px; margin: 2px 4px 2px 2px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); background: none; box-shadow: none; }
+body[data-theme] #controls .param:not([data-face]) > input[type=checkbox]::after { width: 4px; height: 4px; margin: -2px; background: rgb(170 180 225 / 0.4); }
+body[data-theme] #controls .param:not([data-face]) > input[type=checkbox]:checked { transform: none; box-shadow: none; }
+body[data-theme] #controls .param:not([data-face]) > input[type=checkbox]:checked::after { width: 6px; height: 6px; margin: -3px; background: #fff; box-shadow: 0 0 5px 2px var(--light), 0 0 16px 6px var(--accent); }
 
 /* a knob or a dial: an arc of light with a star at its value; a selector: a star at the place chosen */
 body[data-theme] .param[data-face]:not([data-face=lever]) .forte-info { background: none; }

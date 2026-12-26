@@ -144,7 +144,7 @@ async function mount(t) {
     const want = complete(pageState.params, { ...pr?.p, ...step.set, ...kept(saved) });
     apply(want);
     const sel = $('#preset'), i = pr ? pageState.instrument.presets.indexOf(pr) : -1;
-    if (sel) sel.value = i >= 0 && !step.set ? String(i) : '';
+    if (sel) { sel.value = i >= 0 && !step.set ? String(i) : ''; sel.dispatchEvent(new Event('forte-named')); }
   }
   function apply(want) {
     const now = pageState.get();
@@ -247,7 +247,7 @@ async function mount(t) {
     if (pageState.set && Object.keys(was).length) apply(complete(pageState.params, was));
     restore(__stored);
     const sel = $('#preset');
-    if (sel) sel.value = __preset;
+    if (sel) { sel.value = __preset; sel.dispatchEvent(new Event('forte-named')); }
     tourLayout.show(null);
     card.hidden = true;
     document.body.classList.remove('touring-card');

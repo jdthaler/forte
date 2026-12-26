@@ -113,6 +113,7 @@ export function attachPresets({ instrument: I, get, set, values = (P) => P, defa
     sel.value = [...sel.options].some((o) => o.value === v) ? v : '';
     before = sel.value;
     if (blank) blank.hidden = sel.value !== '';
+    sel.dispatchEvent(new Event('forte-named')); // (shared/preset-menus.js)
   }
   const changed = () => rename(); // the values changed some other way than by a preset
   // the name of the preset playing now, if the sound is a preset's
