@@ -2,7 +2,8 @@
 //
 // The tine model against beam theory: the clamped–free limit, Chapman's analytic special case,
 // an independent finite-element beam (written here), the cantilever's static deflection and its
-// effective masses. The box against the two-oscillator model's closed forms, and the engine's
+// effective masses. The default tine against recordings of real kalimbas: its overtones' ratios,
+// how fast they die and how loud they start. The box against the two-oscillator model's closed forms, and the engine's
 // box in time against the box's frequency response. Then the engine: pitch, overtones, decay,
 // the pluck point, the thumb, the hole, the caps, the fingers, level and CPU. Model and engine
 // are the C++ (native/instruments/kalimba), built as WebAssembly.
@@ -56,8 +57,9 @@ const rms = (x, a = 0, b = x.length) => { let s = 0; for (let i = a; i < b; i++)
 const db = (x) => 20 * Math.log10(x);
 
 // An independent model: the tine as Hermite-cubic Euler–Bernoulli beam elements over ξ in [−r, 1]
-// (EI = μ = 1, front length 1), clamped at −r, pinned at 0, free at 1. Returns its βL (λ = β⁴)
-// and a static solver for a unit point load at a node.
+// (EI = μ = 1, front length 1), clamped at −r, pinned at 0, free at 1. Returns its βL (λ = β⁴),
+// where the first overtone has its node in front of the bridge, and a static solver for a unit
+// point load at a node.
 function femBeam(r, nFront = 60) {
   const nBack = r > 0 ? Math.max(4, Math.round(nFront * r)) : 0;
   const xs = [];
@@ -76,6 +78,10 @@ function femBeam(r, nFront = 60) {
   const Kr = new Float64Array(n * n), Mr = new Float64Array(n * n);
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { Kr[i * n + j] = K[free[i] * N + free[j]]; Mr[i * n + j] = M[free[i] * N + free[j]]; }
   const beta = () => Array.from(genEig(Kr, Mr, n, 0).lambda.slice(0, 6), (l) => l ** 0.25);
+  const node2 = () => { // between elements, by the straight line (they are a sixtieth of the front)
+    const { X } = genEig(Kr, Mr, n, 2), w = (i) => (fixed.has(2 * i) ? 0 : X[2 * free.indexOf(2 * i) + 1]);
+    for (let i = bridge + 2; i < xs.length; i++) if (w(i - 1) * w(i) < 0) return xs[i - 1] + ((xs[i] - xs[i - 1]) * w(i - 1)) / (w(i - 1) - w(i));
+  };
   // K u = f by Gaussian elimination; returns w at every node
   const deflect = (xp) => {
     const node = xs.findIndex((x) => Math.abs(x - xp) < 1e-9), A = Array.from({ length: n }, (_, i) => [...Kr.subarray(i * n, i * n + n), free[i] === 2 * node ? 1 : 0]);
@@ -88,8 +94,16 @@ function femBeam(r, nFront = 60) {
     for (let i = n - 1; i >= 0; i--) { let s = A[i][n]; for (let j = i + 1; j < n; j++) s -= A[i][j] * u[j]; u[i] = s / A[i][i]; }
     return xs.map((x, i) => [x, fixed.has(2 * i) ? 0 : u[free.indexOf(2 * i)]]);
   };
-  return { beta, deflect };
+  return { beta, node2, deflect };
 }
+
+// Two sets of recordings of 17-tine kalimbas in C, measured from their previews: each partial's level in
+// a band around it, fitted by a straight line in dB, which gives its T60 and, carried back to the pluck,
+// its level there. A: hollandm (freesound 691780–691805, microphone and pickup), by MIDI key: the first
+// overtone's ratio, T60 (s) and level at the pluck against the fundamental's (dB), then the second's
+// ratio. B: iainmccurdy (freesound 681783–681792, a Stagg), the ratios.
+const REC_A = { 60: [6.53, 0.245, 1.5, 18.46], 62: [6.47, 0.655, 5.5, 18.19], 64: [6.51, 0.17, 14, 18.16], 65: [6.46, 0.215, 13.5, 17.85], 67: [6.61, 0.285, 3.5, 18.78], 72: [6.51, 0.13, 6.5], 74: [6.63, 0.21, 10], 76: [6.61, 0.06, 16.5], 84: [6.49, 0.05, -4] };
+const REC_B = { 60: [6.37, 17.43], 62: [6.32, 17.47], 65: [6.38, 17.59], 67: [6.31], 69: [6.36], 74: [6.24] };
 
 console.log('the tine');
 test('clamped at the bridge (no back length): βL solves cos βL cosh βL = −1', () => {
@@ -103,16 +117,26 @@ test('back as long as the front: βL = π/2, 3π/2, 5π/2… are modes (Chapman�
   for (const k of [1, 3, 5, 7]) assert.ok(beta.some((b) => Math.abs(b - (k * Math.PI) / 2) < 1e-7), `${k}π/2 in ${beta.map((b) => b.toFixed(5))}`);
   near((beta[2] / beta[0]) ** 2, 9, 1e-6, 'f3/f1: the 9th harmonic');
 });
-test('modes agree with an independent finite-element beam (back 0, 0.5, 1.12, 1.5)', () => {
-  for (const r of [0, 0.5, 1.12, 1.5]) {
+test('modes agree with an independent finite-element beam (back 0, 0.35, 0.5, 1.12, 1.5)', () => {
+  for (const r of [0, 0.35, 0.5, 1.12, 1.5]) {
     const fem = femBeam(r).beta(), { beta } = model.beam(r);
     for (let n = 0; n < 5; n++) near(beta[n] / fem[n], 1, 2e-4, `r = ${r}, mode ${n + 1}`);
   }
 });
-test('the default tine’s first overtone is 5.3–5.9 × its fundamental, as Chapman measured', () => {
-  const m = model.keyModes(60, P());
-  const ratio = m[1].f / m[0].f;
-  assert.ok(ratio > 5.3 && ratio < 5.9, `${ratio}`);
+test('the default tine’s overtones are where recorded kalimbas’ are, and in the 5.9–6.8 Chapman measured on a Hugh Tracey (2008)', () => {
+  const m = model.keyModes(60, P()), r2 = m[1].f / m[0].f, r3 = m[2].f / m[0].f;
+  const second = [...Object.values(REC_A), ...Object.values(REC_B)].map((x) => x[0]), third = [...Object.values(REC_A).map((x) => x[3]), ...Object.values(REC_B).map((x) => x[1])].filter(Boolean);
+  for (const [what, r, rec] of [['f2/f1', r2, second], ['f3/f1', r3, third]]) assert.ok(r > Math.min(...rec) && r < Math.max(...rec), `${what} ${r.toFixed(2)}, recorded ${Math.min(...rec)}–${Math.max(...rec)}`);
+  assert.ok(r2 > 5.9 && r2 < 6.8, `${r2}`);
+  // the mbira presets' long back: forged keys measured at 4.2–5.8 (McNeil and Mitran 2008)
+  const mbira = model.keyModes(60, P({ back: 1.12 })), r = mbira[1].f / mbira[0].f;
+  assert.ok(r > 4.2 && r < 5.8, `mbira ${r}`);
+});
+test('Damping vs frequency: from tine to tine as f^d, at 0 every mode rings as long, and at most critically damped', () => {
+  const t60 = (k, o) => model.keyModes(k, P({ fullRange: true, ...o })).map((m) => Math.log(1000) / m.sigma);
+  near(t60(84, { damping: 1.3 })[0] / t60(60, { damping: 1.3 })[0], 4 ** -1.3, 1e-9, 'C6 / C4');
+  for (const k of [36, 60, 84]) for (const t of t60(k, { damping: 0 })) near(t, P().t60, 1e-9, `key ${k}`);
+  for (const m of model.keyModes(21, P({ fullRange: true, damping: 2, t60: 0.5 }))) assert.ok(m.sigma <= 2 * Math.PI * m.f * (1 + 1e-12), `${m.f} Hz: σ ${m.sigma}`);
 });
 test('mode shapes are orthonormal over the whole tine, clamp to tip', () => {
   for (const r of [0, 1.12]) {
@@ -223,13 +247,29 @@ test('the first overtone sounds at the model’s ratio, and fades much sooner th
   const d1 = db(tone(x, m[0].f, FS, FS + W) / tone(x, m[0].f, 0, W)), d2 = db(tone(x, m[1].f, FS, FS + W) / tone(x, m[1].f, 0, W));
   assert.ok(d2 < d1 - 15, `fundamental ${d1.toFixed(1)} dB, overtone ${d2.toFixed(1)} dB over 1 s`);
 });
+test('the first overtone dies as fast as recorded, and starts no louder: a short bright start', () => {
+  let e = 0;
+  for (const [key, [, T, start]] of Object.entries(REC_A)) {
+    const x = note(+key, P(), 0.7, 0.5), m = model.keyModes(+key, P()), W = 1024, a = 96, b = a + 1440; // 21 ms windows 30 ms apart
+    const level = (i) => { // T60, and the level at the pluck
+      const at = (s) => db(tone(x, m[i].f, s, s + W)), rate = (at(a) - at(b)) / ((b - a) / FS);
+      return { T: 60 / rate, start: at(a) + rate * ((a + W / 2) / FS) };
+    };
+    const f = level(0), o = level(1), re = o.start - f.start;
+    e += Math.log2(o.T / T) ** 2;
+    assert.ok(o.T < 0.3, `key ${key}: rings ${o.T.toFixed(2)} s`);
+    assert.ok(re < start && re > -25, `key ${key}: starts ${re.toFixed(1)} dB from the fundamental, recorded ${start}`);
+  }
+  const off = 2 ** Math.sqrt(e / Object.keys(REC_A).length);
+  assert.ok(off < 2, `T60s off by a factor of ${off.toFixed(2)} (rms)`);
+});
 test('decay: C4’s fundamental falls as its Ring time says', () => {
   const x = note(60, P({ t60: 2 }), 0.7, 2.2), f = keyFreq(60), W = 8192;
   near(db(tone(x, f, 4800 + FS, 4800 + FS + W) / tone(x, f, 4800, 4800 + W)), -30, 1, 'dB in 1 s (T60 2 s: −30)');
 });
-test('plucked on the first overtone’s node, the overtone is silent', () => {
+test('plucked on the first overtone’s node (the finite-element beam’s), the overtone is silent', () => {
   const m = model.keyModes(64, P());
-  const on = note(64, P({ pluck: 0.7113 }), 0.7, 0.4), off = note(64, P({ pluck: 0.9 }), 0.7, 0.4);
+  const on = note(64, P({ pluck: femBeam(P().back).node2() }), 0.7, 0.4), off = note(64, P({ pluck: 0.9 }), 0.7, 0.4);
   assert.ok(tone(on, m[1].f, 0, 8192) < 0.02 * tone(off, m[1].f, 0, 8192));
 });
 test('a soft thumb (slow release) takes the overtones away, as its pulse spectrum says', () => {
@@ -238,12 +278,23 @@ test('a soft thumb (slow release) takes the overtones away, as its pulse spectru
   assert.ok(r(flesh) < 0.01 * r(nail), `${r(flesh)} vs ${r(nail)}`);
 });
 test('covering the hole takes the air’s boost away from the low tines (the wah)', () => {
-  const open = rms(note(60, P(), 0.7, 0.5)), shut = rms(note(60, P({ cover: 1 }), 0.7, 0.5));
-  assert.ok(db(open / shut) > 6, `${db(open / shut).toFixed(1)} dB`);
+  const lost = (k) => db(rms(note(k, P(), 0.7, 0.5)) / rms(note(k, P({ cover: 1 }), 0.7, 0.5)));
+  assert.ok(lost(60) > 15, `C4 ${lost(60).toFixed(1)} dB`); // as the hint says: C4 most, F4 still, above C5 hardly
+  assert.ok(lost(65) > 4, `F4 ${lost(65).toFixed(1)} dB`);
+  for (const k of [73, 79, 84]) assert.ok(lost(k) < 2.5, `key ${k} ${lost(k).toFixed(1)} dB`);
+});
+test('Tine thickness: under 1.2 mm C4 is quieter; over it only the tines below C4 are louder', () => {
+  const than = (k, thick) => { const f = (t) => model.keyModes(k, P({ thick: t, fullRange: true }))[0].amp; return db(f(thick) / f(1.2)); };
+  assert.ok(than(60, 0.8) < -3, `C4 at 0.8 mm: ${than(60, 0.8).toFixed(1)} dB`);
+  assert.ok(than(48, 2.5) > 6, `C3 at 2.5 mm: ${than(48, 2.5).toFixed(1)} dB`);
+  for (const k of [60, 72, 84]) assert.ok(than(k, 2.5) < 1, `key ${k} at 2.5 mm: ${than(k, 2.5).toFixed(1)} dB`);
 });
 test('the caps sit still under soft notes and rattle under loud ones', () => {
-  const soft = note(60, P({ buzz: 6 }), 0.05, 0.5), softBare = note(60, P(), 0.05, 0.5);
-  assert.ok(soft.every((v, i) => v === softBare[i]), 'soft: not a sample different');
+  // (a nail's quick release stirs them sooner than flesh)
+  for (const [vel, o] of [[0.03, {}], [0.05, { thumb: 0.6 }]]) {
+    const soft = note(60, P({ ...o, buzz: 6 }), vel, 0.5), bare = note(60, P(o), vel, 0.5);
+    assert.ok(soft.every((v, i) => v === bare[i]), `soft (${vel}): not a sample different`);
+  }
   const loud = note(60, P({ buzz: 6 }), 1, 0.5), bare = note(60, P(), 1, 0.5);
   const high = (x) => tone(x, 4100, 0, 12000) + tone(x, 3700, 0, 12000) + tone(x, 4500, 0, 12000);
   assert.ok(high(loud) > 3 * high(bare), `rattle above 3 kHz: ${high(loud)} vs ${high(bare)}`);
@@ -260,6 +311,7 @@ test('output level is sane, finite everywhere, and Panic leaves silence', () => 
   let pk = 0;
   for (let k = 21; k <= 108; k += 3) for (const v of note(k, P({ fullRange: true, buzz: 8 }), 1, 0.25)) { assert.ok(Number.isFinite(v), `key ${k}`); pk = Math.max(pk, Math.abs(v)); }
   assert.ok(pk > 0.1 && pk < 1.5, `peak ${pk}`);
+  for (const k of [21, 60, 108]) for (const v of note(k, P({ fullRange: true, damping: 2, t60: 0.5 }), 1, 0.1)) assert.ok(Number.isFinite(v), `key ${k}, damped hardest`);
   const e = new KalimbaEngine(FS); e.setParams(P({ buzz: 4 }));
   for (const k of [60, 64, 67, 72]) e.noteOn(k, 1);
   const L = new Float32Array(128), R = new Float32Array(128);
@@ -298,6 +350,19 @@ test('CPU: 10 tines with 8 caps render 10× faster than real time', () => {
   for (let i = 0; i < n; i++) e.process(L, R, 128);
   const ms = performance.now() - t0;
   assert.ok(ms < 200, `${ms.toFixed(0)} ms for 2 s`);
+});
+test('CPU: a tine’s overtones cost no more once they have died away (no subnormal numbers)', () => {
+  const L = new Float32Array(128), R = new Float32Array(128);
+  const halves = (n) => { // the time each half second takes, eight tines ringing
+    const e = new KalimbaEngine(FS); e.setParams(P());
+    for (let k = 52; k < 60; k++) e.noteOn(k, 0.7);
+    const ms = Array.from({ length: n }, () => { const t0 = performance.now(); for (let i = 0; i < FS / 256; i++) e.process(L, R, 128); return performance.now() - t0; });
+    assert.equal(e.voiceCount(), 8, 'still ringing');
+    return ms;
+  };
+  halves(2); // warming up
+  const ms = halves(11), early = Math.min(...ms.slice(0, 2)), late = Math.min(...ms.slice(8));
+  assert.ok(late < 2 * early, `${late.toFixed(1)} ms a half second after 4 s, ${early.toFixed(1)} at the start`);
 });
 
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');
