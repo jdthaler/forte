@@ -49,7 +49,7 @@ function runSim() {
   const rel = r.rel, i0 = r.trace.F.findIndex((f) => f > 0);
   const tTouch = i0 >= 0 ? r.trace.t[i0] : 0;
   $('#pluck-key').textContent = noteName(focus);
-  $('#pluck-read').textContent = `${rowName(row)} · jack ${(100 * sim.V).toFixed(0)} cm/s`;
+  $('#pluck-read').textContent = `${rowName(row)} · jack ${(100 * sim.V).toFixed(0)} cm/s${rel ? ` · string let go ${(rel.u * 1e3).toFixed(2)} mm up` : ''}`;
   $('#pluck-info').innerHTML = rel
     ? [`<span>lets go after ${((r.released - tTouch) * 1000).toFixed(1)} ms</span>`, `<span>F = ${rel.F.toFixed(2)} N</span>`, `<span>string up ${(rel.u * 1e3).toFixed(2)} mm</span>`,
       `<span>plectrum bent ${(rel.w * 1e3).toFixed(2)} mm, ${(rel.theta * 180 / Math.PI).toFixed(0)}° at the string</span>`, `<span>slid ${((rel.s - r.pl.s0) * 1e3).toFixed(2)} mm to the tip</span>`,
@@ -57,16 +57,32 @@ function runSim() {
     : 'the plectrum did not let go';
 }
 
+// A hand on the jack lifts it, HAND_SLOW times slower than a key does, and its speed becomes the key's: ten times
+// the speed lets the string go only 4 % (C6) to 23 % (C2) higher.
+const HAND_SLOW = 25;
 const pcv = $('#pluck');
+const jackHands = handles(shell, pcv);
+let lift = null; // { y: the jack's height under the hand (m), at: when it last moved (s), v: how fast (m/s, as the jack) }
+function liftTo(y) {
+  const t = performance.now() / 1000, dt = lift ? t - lift.at : 0;
+  const was = lift && dt < 0.5 ? lift : null, v = was && dt > 0 ? (HAND_SLOW * (y - was.y)) / dt : 0;
+  lift = { y, at: t, v: was ? was.v + (v - was.v) * (1 - Math.exp(-dt / 0.06)) : 0 };
+  if (!(lift.v > 0.01)) return null; // still, or on its way down
+  vel = Math.min(1, Math.max(0.05, Math.log10(lift.v / jackSpeed(0))));
+  return { velocity: vel };
+}
 animate(() => {
   const { ctx, w, h } = fit(pcv);
   ctx.clearRect(0, 0, w, h);
+  jackHands.begin(ctx);
   ctx.font = '10px system-ui, sans-serif';
   if (!sim) { ctx.fillStyle = css('--muted'); ctx.fillText('play a key', 12, 18); return; }
   const tr = sim.trace, n = tr.t.length, T = tr.t[n - 1] - tr.t[0];
   // play the pluck over ~3 s, hold 1 s, loop
   const play = 3, hold = 1, ph = ((performance.now() / 1000 - simT0) % (play + hold)) / play;
-  const k = Math.min(n - 1, Math.max(0, Math.floor(Math.min(1, ph) * (n - 1))));
+  let k = Math.min(n - 1, Math.max(0, Math.floor(Math.min(1, ph) * (n - 1))));
+  if (lift && performance.now() / 1000 - lift.at > 1.5) { lift = null; simT0 = performance.now() / 1000; }
+  if (lift) { k = tr.y.findIndex((y) => y >= lift.y); if (k < 0) k = n - 1; }
   const pl = sim.pl, len = pl.len, d = sim.S.d;
   // layout: the scene on the left and the time plot on the right (wide), or stacked
   const wide = w > 1.5 * h, sceneW = wide ? Math.min(w * 0.5, h * 1.25) : w, sceneH = wide ? h : Math.max(40, h * 0.6);
@@ -87,6 +103,11 @@ animate(() => {
   ctx.fillRect(X(zMin), Y(yj + 3e-3), X(0) - X(zMin), Y(yj - 6e-3) - Y(yj + 3e-3));
   ctx.strokeRect(X(zMin) + 0.5, Y(yj + 3e-3) + 0.5, X(0) - X(zMin) - 1, Y(yj - 6e-3) - Y(yj + 3e-3) - 1);
   ctx.fillStyle = css('--muted'); ctx.save(); ctx.translate(X(zMin) + 11, Y(yj - 1e-3)); ctx.rotate(-Math.PI / 2); ctx.fillText('jack', 0, 0); ctx.restore();
+  const grip = 1.6e-3; // the ring, this far over the plectrum's root
+  jackHands.handle({
+    x: (X(zMin) + X(0)) / 2, y: Y(yj + grip), params: ['velocity'], name: 'Jack', cursor: 'ns-resize', area: [X(zMin) - 6, 0, X(0) + 2, sceneH],
+    set: (x, y) => liftTo(Math.min(tr.y[n - 1], Math.max(tr.y[0], yMax - (y - 6) / s - grip))),
+  });
   // the plectrum, bent by F at s: a cubic up to s (deflection F c(s), slope F g(s)), straight beyond
   const ws = F * model.beamC(pl, sC), th = F * model.beamG(pl, sC), th2 = THICK;
   const defl = (z) => {

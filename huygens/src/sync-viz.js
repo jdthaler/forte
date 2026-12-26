@@ -118,9 +118,10 @@ export class StairView extends Lazy {
   }
 }
 
-// Firing raster, triggered on the lowest note so a locked chord stands still.
+// Firing raster, triggered on the lowest note so a locked chord stands still. pairs: the locks found
+// (lock-analysis.js), each row's with the lowest note written at its end.
 export class RasterView extends Lazy {
-  constructor(canvas) { super(canvas); this.state = null; }
+  constructor(canvas) { super(canvas); this.state = null; this.pairs = []; }
   set(st) { this.state = st; this.touch(); }
   draw() {
     const { ctx, w, h } = fit(this.cv);
@@ -150,7 +151,7 @@ export class RasterView extends Lazy {
       for (const s of others) if (s.has(t)) shared++;
       if (shared > best) { best = shared; trig = t; }
     }
-    const padL = 46, padR = 8, rh = Math.min(26, (h - 10) / rows.length);
+    const padL = 46, padR = rows.length > 1 ? 44 : 8, rh = Math.min(26, (h - 10) / rows.length);
     const X = (t) => padL + ((w - padL - padR) * (t - trig)) / span;
     rows.forEach((r, i) => {
       const y = 6 + i * rh;
@@ -161,6 +162,10 @@ export class RasterView extends Lazy {
         if (t < trig - 1 || t > trig + span) continue;
         ctx.fillRect(X(t) - 1, y + 2, 2, rh - 7);
       }
+      const pr = i > 0 && this.pairs.find((p) => p.a.key === root.key && p.b.key === r.key);
+      if (!pr) return;
+      ctx.textAlign = 'left'; ctx.fillStyle = pr.lock ? css('--text') : muted;
+      ctx.fillText(pr.lock ? `${pr.lock.p}:${pr.lock.q}` : 'drifts', w - padR + 6, y + rh / 2 + 3);
     });
     ctx.strokeStyle = 'rgba(255,255,255,0.15)';
     for (let k = 0; k <= 4; k++) { ctx.beginPath(); ctx.moveTo(X(trig + k * per), 2); ctx.lineTo(X(trig + k * per), h - 2); ctx.stroke(); }

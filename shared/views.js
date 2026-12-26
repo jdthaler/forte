@@ -47,7 +47,9 @@ export class SpectrumView {
     animate(() => this.draw(), canvas);
   }
   setAnalyser(a) { this.analyser = a; this.fft = new Float32Array(a.frequencyBinCount); }
-  set(f0, markers = []) { this.f0 = f0; this.markers = markers; }
+  // behind: a response drawn faintly behind the live spectrum, [{ f, db }] up the scale, its top at 0 dB (drawn a
+  // little under the plot's top: its shape is what it shows, not its height)
+  set(f0, markers = [], behind = null) { this.f0 = f0; this.markers = markers; this.behind = behind; }
   draw() {
     const { ctx, w, h } = fit(this.cv);
     ctx.clearRect(0, 0, w, h);
@@ -66,6 +68,13 @@ export class SpectrumView {
     if (this.f0) {
       ctx.strokeStyle = 'rgba(255,255,255,0.07)';
       for (let n = 2; n * this.f0 < fHi && n < 48; n++) { ctx.beginPath(); ctx.moveTo(X(n * this.f0), padT); ctx.lineTo(X(n * this.f0), h - padB); ctx.stroke(); }
+    }
+    if (this.behind?.length) {
+      const pts = this.behind.filter((q) => q.f >= fLo && q.f <= fHi), yb = h - padB, y = (d) => Math.min(yb, Y(dbTop - 8 + d));
+      ctx.beginPath(); pts.forEach((q, i) => (i ? ctx.lineTo(X(q.f), y(q.db)) : ctx.moveTo(X(q.f), y(q.db))));
+      ctx.strokeStyle = css('--accent-2'); ctx.lineWidth = 1.5; ctx.globalAlpha = 0.7; ctx.stroke();
+      if (pts.length) { ctx.lineTo(X(pts[pts.length - 1].f), yb); ctx.lineTo(X(pts[0].f), yb); ctx.fillStyle = css('--accent-2'); ctx.globalAlpha = 0.12; ctx.fill(); }
+      ctx.globalAlpha = 1;
     }
     ctx.lineWidth = 2;
     for (const m of this.markers) {

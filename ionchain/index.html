@@ -60,7 +60,7 @@
         <div class="card" data-perform data-view="Crystal">
           <div class="card-head"><h2>The crystal of <b id="focus-name">C4</b></h2></div>
           <canvas id="crystal"></canvas>
-          <div class="caption">The ions as a camera on the trap sees them, glowing in the cooling light, each smeared over its own motion (exaggerated), less and less as the note dies away: a kicked ion shakes its neighbours, since the chain rings only as a whole. The gold bars are the electrodes, when they are close enough to show; the violet line is the laser pulse. Weaken the radial pull (the mod wheel) and the line buckles into a zigzag. Drag the ring on the axis to aim the laser along the chain, and the one on its beam to turn it.</div>
+          <div class="caption">The ions as a camera on the trap sees them, glowing in the cooling light, their motion slowed until you can follow it and made larger. The laser kicks the ions it hits, the push travels down the chain from one to the next, and it comes back from the far end: the chain rings only as a whole. The faint tracks show how far each ion swings, less and less as the note dies away. The gold bars are the electrodes, when they are close enough to show; the violet line is the laser pulse. Weaken the radial pull (the mod wheel) and the line buckles into a zigzag. Drag the ring on the axis to aim the laser along the chain, and the one on its beam to turn it.</div>
           <div class="details">
             <h3>The trap</h3>
             <dl id="info"></dl>
@@ -76,6 +76,7 @@
         <div class="card" data-perform>
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the crystal’s modes, by how loud</span></div>
           <canvas id="spectrum"></canvas>
+          <div class="caption">One marker for each way the crystal can swing. Whatever the number of ions, the first is the whole chain moving together, at the note, and the second its breathing, at √3 times it; the rest climb with the number of ions.</div>
         </div>
         <div class="card" data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>

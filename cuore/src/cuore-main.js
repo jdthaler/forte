@@ -48,6 +48,22 @@ function times(x, dt) {
   return { peak, rise: (r90 - r10) * dt, decay: (d30 - d90) * dt };
 }
 
+// One pulse's spectrum at the pitches the page plays it at: the crystal's and thermistor's response, the same
+// whichever key plays (dB under its highest). x: the pulse, dt apart in the crystal's time.
+function response(x, dt, speedup, points = 90) {
+  const out = [];
+  for (let i = 0; i <= points; i++) {
+    const f = 25 * (18000 / 25) ** (i / points), a = (2 * Math.PI * f * dt) / speedup;
+    if (a > Math.PI) break; // finer than the pulse was worked out
+    const cr = Math.cos(a), ci = Math.sin(a);
+    let re = 0, im = 0, pr = 1, pi = 0; // the phasor turns a step at a time
+    for (const v of x) { re += v * pr; im += v * pi; const t = pr * cr - pi * ci; pi = pr * ci + pi * cr; pr = t; }
+    out.push({ f, v: Math.hypot(re, im) });
+  }
+  const top = Math.max(1e-30, ...out.map((q) => q.v));
+  return out.map(({ f, v }) => ({ f, db: 20 * Math.log10(Math.max(1e-9, v / top)) }));
+}
+
 let view = null; // the focus key's pulses: { t, x, lin, rest, … }
 
 function update() {
@@ -74,7 +90,7 @@ function update() {
     amps.push(Math.hypot(re, im));
   }
   const most = Math.max(1e-30, ...amps);
-  spectrum.set(f, amps.map((a, i) => ({ f: (i + 1) * f, alpha: 0.2 + 0.7 * Math.sqrt(a / most) })).filter((m) => m.alpha > 0.22));
+  spectrum.set(f, amps.map((a, i) => ({ f: (i + 1) * f, alpha: 0.2 + 0.7 * Math.sqrt(a / most) })).filter((m) => m.alpha > 0.22), response(single, 0.004, speedup));
   $('#focus-name').textContent = noteName(focus);
   $('#pulse-read').textContent = `${sig(E, 3)} MeV every ${fmtTime(period)} · peak ${sig(t1.peak * 1e6)} µV · rise ${fmtTime(t1.rise)} · fall ${fmtTime(t1.decay)}`;
   $('#pulse-more').textContent = `Speed-up ${sig(speedup)}×: the heater on ${noteName(focus)} fires every ${fmtTime(period)} here and ${f.toFixed(1)} times a second in the sound.`;

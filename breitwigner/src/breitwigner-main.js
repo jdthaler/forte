@@ -86,6 +86,7 @@ function update() {
 // On the keyboard's scale all but the widest lines are needles, so the last key's line is drawn
 // again at the right under a glass, ±4 Γ across.
 const F_LO = 24, F_HI = 9000;
+let lineTop = 1; // the most |ψ|² the Lines show
 const lineHands = handles(shell, $('#lines'));
 animate(() => {
   const { ctx, w, h } = fit($('#lines'));
@@ -109,6 +110,11 @@ animate(() => {
     else { ctx.globalAlpha = 0.22; ctx.fill(); ctx.globalAlpha = 0.95; ctx.stroke(); }
     ctx.globalAlpha = 1; ctx.lineWidth = 1;
   };
+  // the scale: |ψ|² to 1, one strike's worth, or as high as the fullest state goes: strikes in step and a press fill
+  // one past it. The top follows at once and comes back slowly
+  const fullest = Math.max(1, ...live().map((s) => s.amp * s.amp));
+  lineTop = Math.max(fullest, 1 + (lineTop - 1) * 0.985);
+  const TOP = lineTop > 1.001 ? 1.06 * lineTop : 1;
   // one line on the keyboard's scale: its height |ψ|² (how much of the state is left), its width Γ
   const draw = (f0, G, height, color, ghost) => {
     if (!(f0 > F_LO && f0 < F_HI) || !(height > 0)) return;
@@ -116,10 +122,10 @@ animate(() => {
     ctx.beginPath();
     ctx.moveTo(xa, y0);
     for (let x = xa; x <= xb; x++) {
-      if (x > xp && x - 1 < xp) ctx.lineTo(xp, y0 - H * height); // the peak itself, between two pixels
-      ctx.lineTo(x, y0 - H * height * model.line(F(x), f0, G));
+      if (x > xp && x - 1 < xp) ctx.lineTo(xp, y0 - (H * height) / TOP); // the peak itself, between two pixels
+      ctx.lineTo(x, y0 - ((H * height) / TOP) * model.line(F(x), f0, G));
     }
-    if (xb <= xp) ctx.lineTo(xp, y0 - H * height);
+    if (xb <= xp) ctx.lineTo(xp, y0 - (H * height) / TOP);
     ctx.lineTo(Math.max(xb, xp), y0);
     style(color, ghost);
   };
@@ -128,7 +134,7 @@ animate(() => {
   const glass = (height, ghost) => {
     if (!(height > 0)) return;
     ctx.beginPath(); ctx.moveTo(gx0, y0);
-    for (let x = gx0; x <= gx0 + gw; x++) { const u = (((x - gx0 - gw / 2) * 8) / gw) * (seen / G); ctx.lineTo(x, y0 - (H * height) / (1 + 4 * u * u)); }
+    for (let x = gx0; x <= gx0 + gw; x++) { const u = (((x - gx0 - gw / 2) * 8) / gw) * (seen / G); ctx.lineTo(x, y0 - (H * height) / TOP / (1 + 4 * u * u)); }
     ctx.lineTo(gx0 + gw, y0);
     style(css('--accent'), ghost);
   };
@@ -147,9 +153,13 @@ animate(() => {
     ctx.strokeStyle = css('--muted'); ctx.globalAlpha = 0.5; ctx.setLineDash([2, 3]);
     ctx.beginPath(); ctx.moveTo(X(f0), padT); ctx.lineTo(gx0, padT + 10); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
   }
+  if (TOP > 1) { // where 1 is, once something is fuller
+    ctx.strokeStyle = css('--muted'); ctx.globalAlpha = 0.5; ctx.setLineDash([1, 4]); ctx.beginPath(); ctx.moveTo(padL, y0 - H / TOP); ctx.lineTo(w - padR, y0 - H / TOP); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    ctx.fillStyle = css('--muted'); ctx.textAlign = 'left'; ctx.fillText('1', padL, y0 - H / TOP - 3); ctx.fillText(fullest > 1.005 ? `|ψ|² ${fullest.toFixed(fullest < 9.95 ? 1 : 0)}` : '', padL, padT + 8); ctx.textAlign = 'center';
+  }
   glass(1, true);
   glass(left, false);
-  const y = y0 - H / 2;
+  const y = y0 - H / TOP / 2;
   ctx.strokeStyle = css('--text'); ctx.fillStyle = css('--text'); ctx.globalAlpha = 0.8;
   const side = (0.5 * G) / seen;
   ctx.beginPath(); ctx.moveTo(U(-side), y); ctx.lineTo(U(side), y); ctx.moveTo(U(-side), y - 3); ctx.lineTo(U(-side), y + 3); ctx.moveTo(U(side), y - 3); ctx.lineTo(U(side), y + 3); ctx.stroke();
@@ -162,14 +172,17 @@ animate(() => {
 
 // ---- Decay law: |ψ|² of every ringing key against time, on a logarithmic scale ---------------------
 const DB_LO = -60;
+let dbTop = 0; // … and the most the Decay law shows, dB over one strike's
 animate(() => {
   const { ctx, w, h } = fit($('#decay'));
   ctx.clearRect(0, 0, w, h);
   const padL = 34, padR = 8, padT = 8, padB = 18, t1 = now(), t0 = t1 - SPAN;
-  const X = (t) => padL + ((w - padL - padR) * (t - t0)) / SPAN, Y = (d) => padT + ((h - padT - padB) * -d) / -DB_LO;
+  const X = (t) => padL + ((w - padL - padR) * (t - t0)) / SPAN, top = Math.max(0, ...[...traces.values()].flatMap((tr) => tr.map((q) => q.db)));
+  dbTop = Math.max(top, dbTop * 0.985);
+  const DB_HI = dbTop > 0.05 ? dbTop + 1 : 0, Y = (d) => padT + ((h - padT - padB) * (DB_HI - d)) / (DB_HI - DB_LO);
   ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted');
   ctx.textAlign = 'right';
-  for (const [d, text] of [[0, '1'], [-20, '10⁻²'], [-40, '10⁻⁴'], [-60, '10⁻⁶']]) { ctx.beginPath(); ctx.moveTo(padL, Y(d)); ctx.lineTo(w - padR, Y(d)); ctx.stroke(); ctx.fillText(text, padL - 4, Y(d) + 3); }
+  for (const [d, text] of [...(DB_HI >= 9 ? [[10, '10']] : []), [0, '1'], [-20, '10⁻²'], [-40, '10⁻⁴'], [-60, '10⁻⁶']]) { ctx.beginPath(); ctx.moveTo(padL, Y(d)); ctx.lineTo(w - padR, Y(d)); ctx.stroke(); ctx.fillText(text, padL - 4, Y(d) + 3); }
   ctx.textAlign = 'center';
   for (let s = 0; s <= SPAN; s++) { const x = X(t1 - s); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, h - padB); ctx.stroke(); ctx.fillText(s ? `−${s} s` : 'now', Math.min(x, w - padR - 10), h - 5); }
   ctx.save();
