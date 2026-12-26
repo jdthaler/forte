@@ -18,7 +18,7 @@ extern "C" {
 // A key's star (keyStar) for the kind, mass, speed-up and the keyboard's tuning (tuning: its 14
 // parameters' values, pitch, temperament, root and the custom cents, as the engine takes them), returning how many numbers it wrote to stars_key_star_data(): key, K,
 // δ Scuti?, N, the number of multiplets, norm, pitch, target; the star (M, R, T, L, s, stage,
-// track); its seismic parameters (dnu, numax, eps, d02, alpha, fwhm, gamma, dPi, q); the modes' f,
+// track); its seismic parameters (dnu, numax, eps, d02, d01, alpha, fwhm, gamma, dPi, q); the modes' f,
 // l, m, zeta, p, gamma, wEnv, wCore, asat, mult (N each); then every multiplet the model has: l, n,
 // nu, zeta, power, gamma and whether it is played. Its own buffer, not the scratch area: the giant on
 // A0 has nearly 800 multiplets (7 numbers each), more than the scratch area holds.
@@ -29,12 +29,12 @@ FORTE_EXPORT int stars_key_star(int family, double mass, double speedup, int key
   for (int i = 0; i < forte::kCustomCents; i++) custom[i] = tuning[3 + i];
   const Star d = keyStar(key, {family, mass, speedup, forte::makeTuning(tuning[0], tuning[1], tuning[2], custom)});
   const int nAll = (int)d.all.size();
-  starOut.resize(8 + 7 + 9 + 10 * d.N + 7 * nAll);
+  starOut.resize(8 + 7 + 10 + 10 * d.N + 7 * nAll);
   double *out = starOut.data();
   int n = 0;
   for (double v : {(double)d.key, d.K, d.dscuti ? 1.0 : 0.0, (double)d.N, (double)nAll, d.norm, d.pitch, d.target}) out[n++] = v;
   n += putStar(d.star, out + n);
-  for (double v : {d.sz.dnu, d.sz.numax, d.sz.eps, d.sz.d02, d.sz.alpha, d.sz.fwhm, d.sz.gamma, d.sz.dPi, d.sz.q}) out[n++] = v;
+  for (double v : {d.sz.dnu, d.sz.numax, d.sz.eps, d.sz.d02, d.sz.d01, d.sz.alpha, d.sz.fwhm, d.sz.gamma, d.sz.dPi, d.sz.q}) out[n++] = v;
   for (int i = 0; i < d.N; i++) out[n++] = d.f[i];
   for (int i = 0; i < d.N; i++) out[n++] = d.l[i];
   for (int i = 0; i < d.N; i++) out[n++] = d.m[i];
