@@ -17,13 +17,17 @@
 namespace forte::nmr {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { sample, shim, profile, t2, t1, flip, train, spacing, acquire, channels, noise, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { sample, tunes, magnet, shim, profile, t2, t1, flip, train, spacing, acquire, channels, noise, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
 inline const char *const kChoices_sample[] = {"Ethanol in DMSO (its OH coupled)", "Ethanol in chloroform (its OH exchanging)", "Water (HDO in D₂O)", "Ethyl acetate in chloroform", "2-Propanol in chloroform"};
 inline const char *const kKeys_sample[] = {"ethanol", "ethanolFast", "water", "ethylAcetate", "propanol"};
 namespace sample_ { enum : int { ethanol, ethanolFast, water, ethylAcetate, propanol }; }
+inline const char *const kChoices_tunes[] = {"The magnet (each key its own)", "The receiver (one magnet for all)"};
+inline const char *const kKeys_tunes[] = {"magnet", "receiver"};
+namespace tunes_ { enum : int { magnet, receiver }; }
+inline const FormatSegment kFormat_magnet[] = {{99.99999999999999, "", " MHz", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " MHz", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_shim[] = {{9.999999999999998, "", " ppb", 1, 0, 1, false, false, false, false}, {999.9999999999999, "", " ppb", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " ppm", 0.001, 0, 2, false, false, false, false}};
 inline const char *const kChoices_profile[] = {"Lorentzian (a shimmed magnet)", "Gaussian", "A linear gradient along the tube"};
 inline const char *const kKeys_profile[] = {"lorentz", "gauss", "gradient"};
@@ -65,6 +69,8 @@ inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 
 inline const ParamInfo kParams[p::count] = {
   {"sample", "Sample", "The sample", ParamKind::choice, 0, 4, 0, 1, false, true, kChoices_sample, 5, nullptr, 0, kKeys_sample},
+  {"tunes", "The key sets", "The magnet", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_tunes, 2, nullptr, 0, kKeys_tunes},
+  {"magnet", "Magnet", "The magnet", ParamKind::continuous, 20, 1000, 60, 0, true, false, nullptr, 0, kFormat_magnet, 2},
   {"shim", "Field inhomogeneity (shim)", "The magnet", ParamKind::continuous, 0.2, 2000, 5, 0, true, true, nullptr, 0, kFormat_shim, 3},
   {"profile", "Field profile", "The magnet", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_profile, 3, nullptr, 0, kKeys_profile},
   {"t2", "T₂ (spin–spin)", "Relaxation", ParamKind::continuous, 0.05, 20, 1, 0, true, false, nullptr, 0, kFormat_t2, 3},
@@ -122,14 +128,16 @@ inline const PresetValue kPreset19[] = {{p::liftOn, 0}, {p::shim, 60}, {p::profi
 inline const PresetValue kPreset20[] = {{p::liftOn, 0}, {p::sample, 2}, {p::train, 1}, {p::shim, 100}, {p::profile, 2}, {p::t2, 2}, {p::t1, 2.3}};
 inline const PresetValue kPreset21[] = {{p::liftOn, 0}, {p::sample, 2}, {p::t2, 0.275}, {p::t1, 1.932}};
 inline const PresetValue kPreset22[] = {{p::liftOn, 0}, {p::sample, 2}, {p::t2, 0.069}, {p::t1, 1.084}};
-inline const PresetValue kPreset23[] = {{p::liftOn, 0}, {p::shim, 0.3}, {p::t2, 4}, {p::t1, 5}, {p::acquire, 1}};
-inline const PresetValue kPreset24[] = {{p::liftOn, 0}, {p::sample, 4}, {p::shim, 0.2}, {p::t2, 12}, {p::t1, 12}, {p::flip, 60}};
-inline const PresetValue kPreset25[] = {{p::liftOn, 0}, {p::sample, 2}, {p::profile, 2}, {p::shim, 40}, {p::t2, 8}, {p::t1, 8}, {p::flip, 45}};
-inline const PresetValue kPreset26[] = {{p::liftOn, 0}, {p::t2, 0.08}, {p::t1, 0.3}};
-inline const PresetValue kPreset27[] = {{p::liftOn, 0}, {p::noise, -32}, {p::shim, 20}, {p::t2, 3}};
-inline const PresetValue kPreset28[] = {{p::liftOn, 0}, {p::sample, 1}, {p::flip, 180}, {p::shim, 3}, {p::t2, 3}, {p::t1, 0.4}};
-inline const PresetValue kPreset29[] = {{p::liftOn, 0}, {p::flip, 30}, {p::t1, 3}, {p::t2, 0.5}, {p::shim, 2}, {p::sample, 1}, {p::acquire, 1}, {p::noise, -90}};
-inline const PresetValue kPreset30[] = {{p::liftOn, 0}, {p::flip, 90}, {p::t1, 10}, {p::t2, 2}};
+inline const PresetValue kPreset23[] = {{p::liftOn, 0}, {p::tunes, 1}, {p::magnet, 60}};
+inline const PresetValue kPreset24[] = {{p::liftOn, 0}, {p::tunes, 1}, {p::magnet, 400}, {p::shim, 2}};
+inline const PresetValue kPreset25[] = {{p::liftOn, 0}, {p::shim, 0.3}, {p::t2, 4}, {p::t1, 5}, {p::acquire, 1}};
+inline const PresetValue kPreset26[] = {{p::liftOn, 0}, {p::sample, 4}, {p::shim, 0.2}, {p::t2, 12}, {p::t1, 12}, {p::flip, 60}};
+inline const PresetValue kPreset27[] = {{p::liftOn, 0}, {p::sample, 2}, {p::profile, 2}, {p::shim, 40}, {p::t2, 8}, {p::t1, 8}, {p::flip, 45}};
+inline const PresetValue kPreset28[] = {{p::liftOn, 0}, {p::t2, 0.08}, {p::t1, 0.3}};
+inline const PresetValue kPreset29[] = {{p::liftOn, 0}, {p::noise, -32}, {p::shim, 20}, {p::t2, 3}};
+inline const PresetValue kPreset30[] = {{p::liftOn, 0}, {p::sample, 1}, {p::flip, 180}, {p::shim, 3}, {p::t2, 3}, {p::t1, 0.4}};
+inline const PresetValue kPreset31[] = {{p::liftOn, 0}, {p::flip, 30}, {p::t1, 3}, {p::t2, 0.5}, {p::shim, 2}, {p::sample, 1}, {p::acquire, 1}, {p::noise, -90}};
+inline const PresetValue kPreset32[] = {{p::liftOn, 0}, {p::flip, 90}, {p::t1, 10}, {p::t2, 2}};
 inline const Preset kPresets[] = {
   {"Ethanol: a chord of three groups", kPreset0, 1},
   {"Water: one line", kPreset1, 2},
@@ -154,14 +162,16 @@ inline const Preset kPresets[] = {
   {"Carr and Purcell’s water, 1954: hold the pedal", kPreset20, 7},
   {"Blood at 3 tesla: one line, a slow fade", kPreset21, 4},
   {"White matter at 3 tesla: a short, dry note", kPreset22, 4},
-  {"Perfect shim: the couplings beat", kPreset23, 5},
-  {"2-Propanol in a perfect magnet: it beats", kPreset24, 6},
-  {"A gradient: the note dies and comes back", kPreset25, 7},
-  {"Viscous: short T₂", kPreset26, 3},
-  {"Noisy probe: dilute sample", kPreset27, 4},
-  {"Upside down: play hard and it vanishes", kPreset28, 6},
-  {"Small tip angles: repeat notes freely", kPreset29, 8},
-  {"Saturated: repeated notes fade away", kPreset30, 4},
+  {"One 60 MHz magnet: the keys tune the receiver", kPreset23, 3},
+  {"One 400 MHz magnet: ethanol spread wide", kPreset24, 4},
+  {"Perfect shim: the couplings beat", kPreset25, 5},
+  {"2-Propanol in a perfect magnet: it beats", kPreset26, 6},
+  {"A gradient: the note dies and comes back", kPreset27, 7},
+  {"Viscous: short T₂", kPreset28, 3},
+  {"Noisy probe: dilute sample", kPreset29, 4},
+  {"Upside down: play hard and it vanishes", kPreset30, 6},
+  {"Small tip angles: repeat notes freely", kPreset31, 8},
+  {"Saturated: repeated notes fade away", kPreset32, 4},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::flip}, {109, p::t2}, {111, p::noise}, {113, p::spacing}, {114, p::shim}};
@@ -180,7 +190,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key a tube of liquid in an NMR magnet, its field set so the sample’s lowest line is the note: a pulse tips the protons’ spins, each chemical group rings at its own shift, so ethanol is a chord whose J couplings beat, the note fades as the spins drift out of step, and the pedal’s π pulse calls them back as Hahn’s echo.", .auSubtype = "Nmrs",
     .vst3Id = {0x8e, 0x4a, 0x4c, 0x7c, 0x64, 0xa3, 0x93, 0x7d, 0x8a, 0x58, 0xff, 0x52, 0xbb, 0x1d, 0xf5, 0x10},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 31,
+    .presets = kPresets, .presetCount = 33,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::shim, .modWheelMax = 500,

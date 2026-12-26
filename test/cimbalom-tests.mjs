@@ -5,6 +5,7 @@
 
 import assert from 'node:assert/strict';
 import { INSTRUMENT, DEFAULTS, PRESETS } from '../cimbalom/src/cimbalom-instrument.js';
+import { courses } from '../cimbalom/src/cimbalom-map.js';
 import { wasmModel } from '../cimbalom/src/cimbalom-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 
@@ -23,8 +24,9 @@ const et = (key) => 440 * 2 ** ((key - 69) / 12);
 
 // Play a script ([t, 'on', key, vel] | [t, 'off', key] | [t, 'pedal', on] | [t, 'slide', value, key] |
 // [t, 'pressure', value, key]) for sec seconds in 128-sample blocks; hook(e, sample) after each block.
-function run(params, script, sec, { quality, hook } = {}) {
+function run(params, script, sec, { quality, hook, post } = {}) {
   const e = new CimbalomEngine(FS);
+  if (post) e.post = post;
   if (quality) e.setQuality(quality);
   e.setParams(params);
   const n = Math.round(sec * FS), L = new Float32Array(n), R = new Float32Array(n), bl = 128, bL = new Float32Array(bl), bR = new Float32Array(bl);
@@ -251,6 +253,36 @@ test('dampers: a released key stops, unless the pedal is down; "Pedal" damps hel
   assert.ok(keysUp < -60 && keysHeld > -40, `keys: up ${keysUp.toFixed(0)}, held ${keysHeld.toFixed(0)} dB`);
   assert.ok(pedalHeld < -60 && pedalDown > -40, `pedal: held ${pedalHeld.toFixed(0)}, with the pedal ${pedalDown.toFixed(0)} dB`);
   assert.ok(none > -40, `none: ${none.toFixed(0)} dB`);
+});
+test('the strings from the player\'s seat: the cimbalom\'s 42 courses give its 61 notes once each, C4 and G4 parts of one string, as long as their notes\' periods; the dulcimer\'s are the model\'s, 2 : 3', () => {
+  const played = (map) => map.flatMap((c) => c.parts.filter((p) => !p.rest).map((p) => p.key)).sort((a, b) => a - b), all = (lo, hi) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+  const cim = courses('cimbalom'), dul = courses('dulcimer');
+  assert.equal(cim.length, 42);
+  assert.deepEqual(played(cim), all(M.CIMBALOM_LO, M.CIMBALOM_HI));
+  assert.deepEqual(played(dul), all(M.DULCIMER_LO, M.DULCIMER_HI));
+  // (the source's own count: 22 bass strings, then 7 of two notes with 7 whole ones between, then 6 of three)
+  assert.deepEqual([1, 2, 3].map((n) => cim.filter((c) => c.parts.length === n).length), [29, 7, 6]);
+  assert.deepEqual(cim.find((c) => c.parts.some((p) => p.key === 60)).parts.map((p) => p.key), [67, 60]);
+  const wide = (p) => p.x1 - p.x0;
+  for (const c of [...cim, ...dul]) {
+    c.parts.forEach((p, i) => assert.ok(wide(p) > 0.03 && p.x0 >= c.ends[0] && p.x1 <= c.ends[1] && p.at > p.x0 && p.at < p.x1 && (!i || Math.abs(p.x0 - c.parts[i - 1].x1) < 1e-12), `${p.key}`));
+    for (const p of c.parts) assert.ok(Math.abs(wide(p) * et(p.key) / (wide(c.parts[0]) * et(c.parts[0].key)) - 1) < 1e-9, `${p.key}: one tension`);
+  }
+  for (const c of dul.filter((q) => q.parts.length === 2)) {
+    const [l, r] = c.parts, struck = l.rest ? r : l, k = M.course(struck.key, P({ build: 'dulcimer' }));
+    assert.equal(k.side, l.rest ? 'right' : 'left', `${struck.key}`);
+    assert.ok(Math.abs(k.Lfar / k.L - wide(l.rest ? l : r) / wide(struck)) < 0.002, `${struck.key}: ${k.Lfar / k.L}`);
+  }
+  for (const c of dul.filter((q) => q.parts.length === 1)) assert.equal(M.course(c.parts[0].key, P({ build: 'dulcimer' })).side, 'whole');
+});
+test('the view\'s courses: each struck one at the level its voice has, the ones ringing along fainter, and none when all is still', () => {
+  const ringing = (o, script, sec) => { let last = null; run(P(o), script, sec, { post: (m) => { if (m.type === 'state') last = { ringing: m.ringing.map((r) => ({ ...r })), key: m.key, level: m.level }; } }); return last; };
+  const one = ringing({ dampers: 'none', sympathy: 1 }, [[0, 'on', 60, 0.8]], 0.6), at = new Map(one.ringing.map((r) => [r.key, r.level]));
+  assert.ok(Math.abs(at.get(60) - one.level) < 1.5, `C4 ${at.get(60)} against ${one.level} dB`);
+  for (const [k, l] of at) if (k !== 60) assert.ok(l < at.get(60) - 6, `${k}: ${l}`);
+  assert.ok(at.has(67) && at.has(72), 'its fifth and its octave ring along');
+  assert.deepEqual(ringing({ dampers: 'none', sympathy: 0 }, [[0, 'on', 60, 0.8]], 0.3).ringing.map((r) => r.key), [60]);
+  assert.deepEqual(ringing({ dampers: 'keys' }, [[0, 'on', 60, 0.5], [0.1, 'off', 60]], 4).ringing, []);
 });
 test('sympathetic strings: undamped courses ring along, the more with Sympathetic strings up', () => {
   const energy = (o) => { let E = 0; run(P({ dampers: 'none', ...o }), [[0, 'on', 60, 0.8]], 1, { hook: (e, s) => { if (s >= 0.9 * FS && !E) E = e.symEnergy(67) + e.symEnergy(72); } }); return E; };

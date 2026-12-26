@@ -14,7 +14,7 @@ import { wasmModel } from '../hydraulis/src/hydraulis-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { freqAt } from '../tools/pipes-tuning.mjs';
 import { keyFreq } from '../shared/dsp.js';
-import { TUNING_KEEP, TUNING_PARAMS } from '../shared/tuning.js';
+import { TUNING_KEEP, TUNING_PARAMS, tunedFreq } from '../shared/tuning.js';
 
 const HydraulisEngine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
@@ -319,6 +319,15 @@ test('stability: seeded random combinations of extreme settings at 44.1 and 48 k
     assert.ok(tail < 1e-4 || (tail < 0.7 * t1 && tail < 0.5 * note) || bubbled, `${fs}: still sounding (${tail.toFixed(5)} after ${t1.toFixed(5)}, note ${note.toFixed(4)}) with ${JSON.stringify(p2)}`);
   }
   console.log(`        loudest of 8: ${worst.toFixed(2)}`);
+});
+test('the ancient tunings\' presets: the fourths E–A and B–E each divided by their ratios (to 0.01 ¢), a 9/8 apart', () => {
+  const steps = { 'Archytas’s enharmonic': [[0, 1, 2, 5], [28 / 27, 36 / 35, 5 / 4]], 'Archytas’s diatonic': [[0, 1, 3, 5], [28 / 27, 8 / 7, 9 / 8]],
+    'Didymus’s diatonic': [[0, 1, 3, 5], [16 / 15, 10 / 9, 9 / 8]], 'Ptolemy’s even diatonic': [[0, 1, 3, 5], [12 / 11, 11 / 10, 10 / 9]] };
+  for (const [name, [keys, ratios]] of Object.entries(steps)) {
+    const pr = PRESETS.find((q) => q.name.startsWith(name)), p = P(pr.p), hz = (m) => tunedFreq(p, m);
+    for (const root of [52, 59]) ratios.forEach((r, i) => assert.ok(Math.abs(cents(hz(root + keys[i + 1]) / hz(root + keys[i]), r)) < 0.01, `${name}, step ${i + 1} from ${root}`));
+    assert.ok(Math.abs(cents(hz(59) / hz(57), 9 / 8)) < 0.01, `${name}: A–B`);
+  }
 });
 test('presets use their own parameters, and each speaks without NaN', () => {
   const ids = new Set(Object.keys(DEFAULTS));

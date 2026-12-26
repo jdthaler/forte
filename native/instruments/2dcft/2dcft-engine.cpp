@@ -953,7 +953,7 @@ int pairLines(Theory t, double R, double beta, double omega, double theta, doubl
     if (l.pa + l.pe > 0) sum[k++] = l;
   }
   if (k > max) { // the strongest the pulse reaches, in increasing w
-    const auto reached = [&](const ProbeLine &l) { return l.w * (l.pa + l.pe) * fd::exp(-reach * l.w * l.w); };
+    const auto reached = [&](const ProbeLine &l) { return l.w * std::abs(l.pa - l.pe) * fd::exp(-reach * l.w * l.w); };
     std::nth_element(sum, sum + max, sum + k, [&](const ProbeLine &a, const ProbeLine &b) { return reached(a) > reached(b); });
     k = max;
     std::sort(sum, sum + k, byW);
@@ -986,7 +986,7 @@ void pickupWeights(ProbeSpectrum &S, double note, ProbeWork &work, EarWork &ew) 
   // X(φ) of every line into dst: at the strike its weight; at the angle the lines were made at, theirs; else made again
   // there (the same lines, in the same order: their keys matched), the left's way round as the conjugate
   const auto at = [&](double phi, cx *dst) {
-    if (phi == 0) { for (int i = 0; i < n; i++) dst[i] = S.lines[i].pa + S.lines[i].pe; return; }
+    if (phi == 0) { for (int i = 0; i < n; i++) dst[i] = S.lines[i].pa - S.lines[i].pe; return; }
     const ProbeLine *src = S.lines.data();
     int nX = n;
     if (std::abs(phi) != S.theta) {
@@ -997,13 +997,12 @@ void pickupWeights(ProbeSpectrum &S, double note, ProbeWork &work, EarWork &ew) 
       const ProbeLine *q = nullptr;
       if (j < nX && src[j].key == S.lines[i].key) q = &src[j++];
       else for (int m = 0; m < nX; m++) if (src[m].key == S.lines[i].key) { q = &src[m]; j = m + 1; break; }
-      const cx c = q ? cx(q->xar + q->xer, q->xai + q->xei) : cx(0);
+      const cx c = q ? cx(q->xar - q->xer, q->xai - q->xei) : cx(0);
       dst[i] = phi < 0 ? std::conj(c) : c;
     }
   };
   // With T + T̄ at the strike, a line of T at level k carries ⟨[L_k, L_−k]⟩ = 2k⟨h⟩ + c(k³ − k)/12 = W, and of T̄ the
-  // same with ⟨h̄⟩, W̄ (each also by its movers' coth(β_{L,R}k/2) in xa + xe: the same for every operator that shares
-  // the line's half, so the halves' ratios below are the commutator's). An operator of its own hears each half by what
+  // same with ⟨h̄⟩, W̄: what xa − xe holds. An operator of its own hears each half by what
   // it shares with it, normalised by its own two-point function as T + T̄ is (T's c/2 a side: T or T̄ alone √2 times):
   // T − T̄ by ±1; T or T̄ by √2; on the circle (L_−k = Σ a_−k+j a_j/2, a_0 = p_L) the modulus ∂X∂̄X through its a_k ā_0
   // by ⟨[a_k p_R, L_−k]⟩ = k⟨p_L p_R⟩, ∂X through a_k by k⟨p_L⟩ (T̄'s half: ā_k, p_L and p_R exchanged), each against
@@ -1028,8 +1027,8 @@ void pickupWeights(ProbeSpectrum &S, double note, ProbeWork &work, EarWork &ew) 
     if (turned) { at(e.phi + EAR_STEP, Xp); at(e.phi - EAR_STEP, Xm); }
     for (int i = 0; i < n; i++) {
       const ProbeLine &l = S.lines[i];
-      const double P = l.pa + l.pe, w = l.w;
-      if (!(P > 0)) { S.g[side][i] = S.ref[side][i] = 0; continue; }
+      const double P = l.pa - l.pe, w = l.w; // (< 0 where a turning ring gives up more than it takes)
+      if (!(std::abs(P) > 0)) { S.g[side][i] = S.ref[side][i] = 0; continue; }
       const cx x = X[i], dx = turned ? (Xp[i] - Xm[i]) / (2 * EAR_STEP) : cx(0), iw(0, w * u);
       cx r;
       switch (e.read) {
@@ -1086,7 +1085,8 @@ int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, dou
     s.power[i] = w;
     if (f >= F_LOW && f < fmax) flo = std::min(flo, f);
   }
-  // each line's share of the strike: the energy it carries, w (pa + pe), as the pulse reaches it
+  // each line's share of the strike: the energy the kick leaves in it, w |pa − pe|, what the ring takes less what it
+  // gives back (to second order in the kick, Σ_ab p_a |f̃(w)|² |⟨b|O|a⟩|² (E_b − E_a)), as the pulse reaches it
   // (against the lowest line heard, so that nothing underflows: the shares are normalised)
   double ws[PROBE_LINES];
   for (int i = 0; i < S.n; i++) {
@@ -1097,7 +1097,7 @@ int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, dou
     // (a heavy operator's lines grow with w up to the last that is made, D_MAX, so they go out over the EDGE before it: a
     // line the radius takes there does not end at its loudest)
     const double edge = w > D_MAX - EDGE ? std::max(0.0, (D_MAX - w) / EDGE) : 1;
-    const double pw = w * (l.pa + l.pe) * fd::exp(-c * (f * f - flo * flo)) * edge * edge;
+    const double pw = w * std::abs(l.pa - l.pe) * fd::exp(-c * (f * f - flo * flo)) * edge * edge;
     s.power[i] = pw; W += pw;
   }
   if (!(W > 0)) return 0;

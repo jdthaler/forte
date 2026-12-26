@@ -104,6 +104,9 @@ export const PRESETS = [
     { name: 'Arena: open pipes and whistles on a strong wind', p: { high: true, rim: 1300, effort: 1, push: 4, spring: 6 } },
     { name: 'Indoors: stopped ranks on shallow, wide water', p: { open: false, stopped: true, low: true, rim: 500, cistern: 2, push: 25, spring: 35, gurgle: 0.3, effort: 0.4 } },
     { name: 'Archytas’s enharmonic: quarter tones on E and B', p: { low: true, effort: 0.6, temperament: 'custom', tuningRoot: 4, cents1: -37.04, cents2: -88.27, cents3: -5.87, cents5: -1.96, cents7: 1.96, cents8: -35.08, cents9: -86.31, cents10: -3.91 } },
+    { name: 'Archytas’s diatonic: a low F and C, 28/27 above E and B', p: { low: true, effort: 0.6, temperament: 'custom', tuningRoot: 4, cents1: -37.04, cents2: 3.91, cents3: -5.87, cents4: 7.82, cents5: -1.96, cents6: -38.99, cents7: 1.96, cents8: -35.08, cents9: 5.87, cents10: -3.91, cents11: 9.78 } },
+    { name: 'Didymus’s diatonic: E F G A as 16/15, 10/9, 9/8', p: { low: true, effort: 0.6, temperament: 'custom', tuningRoot: 4, cents1: 11.73, cents2: -17.6, cents3: -5.87, cents4: 7.82, cents5: -1.96, cents6: 9.78, cents7: 1.96, cents8: 13.69, cents9: -15.64, cents10: -3.91, cents11: 9.78 } },
+    { name: 'Ptolemy’s even diatonic: E F G A as 12/11, 11/10, 10/9', p: { low: true, effort: 0.6, temperament: 'custom', tuningRoot: 4, cents1: 50.64, cents2: 31.17, cents3: 15.64, cents4: 7.82, cents5: -1.96, cents6: 48.68, cents7: 1.96, cents8: 52.59, cents9: 33.13, cents10: 17.6, cents11: 9.78 } },
     { name: 'Pythagorean tuning: pure fifths over a drone', p: { temperament: 'pythagorean', tuningRoot: 7, stopped: true, low: true, effort: 0.8 } },
   ]),
   ...under('Pumps, water and wind', [

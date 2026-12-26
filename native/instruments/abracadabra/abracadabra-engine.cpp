@@ -18,6 +18,7 @@ constexpr double STEAL_T = 0.005;    // s: a stolen voice fades with this time c
 constexpr double BEND_T = 0.02;      // s: a note's own bend glides this fast
 constexpr double GAIN_T = 0.02;      // s: the readout's gain follows the knobs with this time constant
 constexpr double SILENT = 1e-4;      // a voice faded to this (−80 dB) is over
+constexpr double RUNG = 1e-3 * OUT;  // a circuit that has rung down to this (−40 dB of the level it plays at) is over
 constexpr double FRAME_T = 1.0 / 30; // s: how often the page hears every voice's state
 constexpr int CB = 32;               // samples per control step, at most
 
@@ -130,9 +131,9 @@ void AbracadabraEngine::noteOn(int key, double velocity) {
   // else the oldest) fades out
   int live = 0;
   Voice *victim = nullptr;
-  const auto before = [](const Voice &a, const Voice &b) { // a goes first
+  const auto before = [this](const Voice &a, const Voice &b) { // a goes first
     if (a.held != b.held) return !a.held;
-    return a.held ? a.order < b.order : a.frac < b.frac;
+    return a.held ? a.order < b.order : left(a) < left(b);
   };
   for (Voice &x : voices) {
     if (!x.active || x.closing) continue;
@@ -182,6 +183,16 @@ void AbracadabraEngine::noteOff(int key, double velocity) {
 
 void AbracadabraEngine::setSustain(bool on) { sustain = on; }
 
+double AbracadabraEngine::responseOf(Voice &v, const FieldShape &s) {
+  const double Q = P[p::q];
+  // (a halo that glides under the wheel is followed in steps of a hundredth)
+  if (Q != v.respQ || std::fabs(s.v0 - v.respV) > 0.01 * v.respV || s.share != v.respS || s.vs != v.respVs) {
+    v.resp = circuitResponse(Q, s.v0, s.vlab, s.share, s.vs);
+    v.respQ = Q; v.respV = s.v0; v.respS = s.share; v.respVs = s.vs;
+  }
+  return v.resp;
+}
+
 void AbracadabraEngine::play(Voice &v, float *L, float *R, int n) {
   KeyField &k = fields[v.key - FIRST];
   const FieldShape s = shapeOf(v);
@@ -190,8 +201,18 @@ void AbracadabraEngine::play(Voice &v, float *L, float *R, int n) {
   // gain puts the louder of them at OUT
   const double sig = squidFlux(P[p::coupling], RHO_DM, P[p::field], P[p::size] / 100);
   const double noise = P[p::noise], nch = channelNoise(noise, f);
-  const double want = OUT / std::max({sig, nch, 1e-30});
-  v.gain = v.gain == 0 ? want : glideTo(v.gain, want, n / fs, GAIN_T);
+  // the resonant readout: the axion's flux Q times over, as far as its line lies within the circuit's
+  // curve, beside the circuit's own hum
+  const bool tuned = (int)P[p::readout] == readout_::resonant;
+  const double peak = tuned ? P[p::q] * sig : sig, rung = tuned ? peak * responseOf(v, s) : sig, hum = tuned ? thermalFlux() : 0;
+  const double want = OUT / std::max({rung, hum, nch, 1e-30});
+  if (tuned != v.tuned) { // another readout: a fresh channel, faded in
+    v.tuned = tuned; v.gain = want; v.rel = 0;
+    v.nx1 = v.nx2 = v.ny1 = v.ny2 = 0;
+    // (the circuit has hummed all along)
+    v.qr = tuned ? want * hum * rng.gauss() : 0; v.qi = tuned ? want * hum * rng.gauss() : 0;
+  }
+  v.gain = v.gain == 0 || tuned ? want : glideTo(v.gain, want, n / fs, GAIN_T);
   // Press: the key's own magnet charged further, up to twice the field: the axion's flux with it
   // (the readout's gain stays the knob's, so the signal stands further above the SQUID's noise)
   v.boost = glideTo(v.boost, 1 + press.of(v.key), n / fs, PRESS_GLIDE);
@@ -203,13 +224,18 @@ void AbracadabraEngine::play(Voice &v, float *L, float *R, int n) {
   // the channel: a band-pass around the note, Q 8 (RBJ, 0 dB at its centre), fed white noise of
   // one-sided density noise² per Hz
   const double w0 = TAU * std::min(f, 0.45 * fs) / fs, al = fdlibm::sin(w0) / (2 * CHANNEL_Q), a0 = 1 + al;
-  const double b0 = al / a0, na1 = -2 * fdlibm::cos(w0) / a0, na2 = (1 - al) / a0, sigma = noise * std::sqrt(fs / 2);
+  // (after the resonant circuit it is in output units, as the circuit's ringing is)
+  const double b0 = al / a0, na1 = -2 * fdlibm::cos(w0) / a0, na2 = (1 - al) / a0, sigma = noise * std::sqrt(fs / 2) * (tuned ? want : 1);
   // the carrier, Doppler-shifted by the Earth's speed through the halo (a note's own bend)
   v.bent = glideTo(v.bent, expr.bendOf(v.key), n / fs, BEND_T);
   const double w = TAU * f * v.bent / fs, cw = fdlibm::cos(w), sw = fdlibm::sin(w);
   const double relK = 1 - fdlibm::exp(-1 / (v.relT * fs));
   const double amp = std::sqrt(2.0) * sig * v.boost;
   const bool focused = v.key == focus;
+  // the circuit: its ringing falls by `fall` a sample and takes up the rest of what drives it; its
+  // thermal kicks keep each of its two parts at the hum's rms
+  const double fall = tuned ? fdlibm::exp(-1 / (circuitTime(P[p::q], fa) * fs)) : 0, take = (1 - fall) * amp * P[p::q] * want;
+  const double kick = tuned ? want * hum * std::sqrt(1 - fall * fall) : 0, unit = tuned ? 1 / want : 1;
   for (int i = 0; i < n; i++) {
     if (v.pos >= v.b) { step(v, k, s, fa); v.pos = 0; }
     const double u = (double)v.pos / v.b;
@@ -219,7 +245,14 @@ void AbracadabraEngine::play(Voice &v, float *L, float *R, int n) {
     if (v.frac < target) v.frac = std::min(target, v.frac + rate);
     else if (v.frac > target) v.frac = std::max(target, v.frac - rate);
     // the flux: Re(z e^{iωt}) of the field, √2 so its rms is sig at full charge
-    double y = amp * v.frac * (zr * v.cr - zi * v.ci);
+    double y;
+    if (tuned) {
+      // once its magnet is empty nothing more is put in, and the circuit rings down
+      const double on = v.frac > 0 || target > 0 ? 1 : 0, d = take * v.frac;
+      v.qr = fall * v.qr + d * zr + (on ? kick * rng.quick() : 0);
+      v.qi = fall * v.qi + d * zi + (on ? kick * rng.quick() : 0);
+      y = v.qr * v.cr - v.qi * v.ci;
+    } else y = amp * v.frac * (zr * v.cr - zi * v.ci);
     if (noise > 0) {
       const double x = sigma * rng.quick();
       const double yn = b0 * x - b0 * v.nx2 - na1 * v.ny1 - na2 * v.ny2;
@@ -227,7 +260,7 @@ void AbracadabraEngine::play(Voice &v, float *L, float *R, int n) {
       y += yn;
     }
     if (focused) {
-      baseR += y * v.cr; baseI -= y * v.ci;
+      baseR += y * unit * v.cr; baseI -= y * unit * v.ci;
       if (++baseK == baseD) {
         base[2 * baseN] = (float)(2 * baseR / baseD); base[2 * baseN + 1] = (float)(2 * baseI / baseD);
         baseR = baseI = 0; baseK = 0;
@@ -241,12 +274,12 @@ void AbracadabraEngine::play(Voice &v, float *L, float *R, int n) {
         }
       }
     }
-    const double out = y * v.gain * v.rel;
+    const double out = (tuned ? y : y * v.gain) * v.rel;
     L[i] = (float)(L[i] + v.gl * out);
     R[i] = (float)(R[i] + v.gr * out);
     const double t = v.cr * cw - v.ci * sw; v.ci = v.cr * sw + v.ci * cw; v.cr = t;
-    // the channel closes once the magnet is empty, or when the voice is stolen
-    if (v.frac <= 0 && target <= 0 && !v.closing) { v.closing = true; v.relT = REL_T; }
+    // the channel closes once the magnet is empty (and the circuit has rung down), or when the voice is stolen
+    if (v.frac <= 0 && target <= 0 && !v.closing && (!tuned || v.qr * v.qr + v.qi * v.qi < 2 * RUNG * RUNG)) { v.closing = true; v.relT = REL_T; }
     v.rel += relK * ((v.closing ? 0 : 1) - v.rel);
   }
   const double m = 1 / std::sqrt(v.cr * v.cr + v.ci * v.ci);
@@ -267,7 +300,8 @@ void AbracadabraEngine::frame() {
   const double sig = squidFlux(P[p::coupling], RHO_DM, P[p::field], P[p::size] / 100);
   for (const Voice &v : voices) {
     if (!v.active || v.closing) continue;
-    const double vals[5] = {(double)v.key, v.frac, std::sqrt(v.z1r * v.z1r + v.z1i * v.z1i), sig * v.frac, channelNoise(P[p::noise], faOf(v.key) / SCALE)};
+    const double up = v.tuned ? P[p::q] * v.resp : 1, squid = channelNoise(P[p::noise], faOf(v.key) / SCALE);
+    const double vals[5] = {(double)v.key, v.frac, std::sqrt(v.z1r * v.z1r + v.z1i * v.z1i), sig * up * v.frac, v.tuned ? std::hypot(squid, thermalFlux()) : squid};
     for (int i = 0; i < 5; i++) m.values[5 * c + i] = (float)vals[i];
     if (++c == FRAME_VOICES) { m.count = 5 * c; post(m); c = 0; }
   }

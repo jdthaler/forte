@@ -17,7 +17,7 @@
 namespace forte::cristal {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { press, stroke, strokes, wet, height, loss, fullRange, radiator, whiskers, sway, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { press, stroke, strokes, letgo, wet, height, loss, fullRange, radiator, whiskers, sway, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -26,6 +26,9 @@ inline const FormatSegment kFormat_stroke[] = {{kNoLimit, "", " cm/s", 100, 0, 1
 inline const char *const kChoices_strokes[] = {"Back and forth along the rod", "Toward you, lifting between strokes", "One endless stroke"};
 inline const char *const kKeys_strokes[] = {"back", "down", "endless"};
 namespace strokes_ { enum : int { back, down, endless }; }
+inline const char *const kChoices_letgo[] = {"Lift the finger: the rod rings on", "Stop it on the glass: the note ends"};
+inline const char *const kKeys_letgo[] = {"lift", "stop"};
+namespace letgo_ { enum : int { lift, stop }; }
 inline const FormatSegment kFormat_wet[] = {{0.24999999999999997, "dry · ", " %", 100, 0, 0, false, false, false, false}, {0.5999999999999999, "damp · ", " %", 100, 0, 0, false, false, false, false}, {kNoLimit, "wet · ", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_height[] = {{kNoLimit, "", " % of the way up", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_loss[] = {{kNoLimit, "ζ = ", " %", 100, 0, 2, false, false, false, false}};
@@ -62,6 +65,7 @@ inline const ParamInfo kParams[p::count] = {
   {"press", "Finger pressure", "Finger", ParamKind::continuous, 0.3, 300, 10, 0, true, true, nullptr, 0, kFormat_press, 2},
   {"stroke", "Stroke speed", "Finger", ParamKind::continuous, 0.02, 0.4, 0.1, 0, true, true, nullptr, 0, kFormat_stroke, 1},
   {"strokes", "Strokes", "Finger", ParamKind::choice, 0, 2, 0, 1, false, true, kChoices_strokes, 3, nullptr, 0, kKeys_strokes},
+  {"letgo", "Letting go", "Finger", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_letgo, 2, nullptr, 0, kKeys_letgo},
   {"wet", "Finger wetness", "Finger", ParamKind::continuous, 0, 1, 0.85, 0.01, false, false, nullptr, 0, kFormat_wet, 3},
   {"height", "Rod’s place on the stem", "Rods and stems", ParamKind::continuous, 0.1, 0.5, 0.47, 0.01, false, false, nullptr, 0, kFormat_height, 1},
   {"loss", "Stem losses", "Rods and stems", ParamKind::continuous, 0.0002, 0.01, 0.0009, 0, true, false, nullptr, 0, kFormat_loss, 1},
@@ -98,7 +102,7 @@ inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::strokes, 2}, {p::str
 inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::strokes, 2}, {p::press, 5}, {p::loss, 0.0002}, {p::sway, 0.8}, {p::stroke, 0.07}, {p::room, 0.55}, {p::venue, 4}};
 inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::fullRange, 1}, {p::radiator, 1}, {p::stroke, 0.18}, {p::press, 9}, {p::whiskers, 0}, {p::loss, 0.002}};
 inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::strokes, 1}, {p::stroke, 0.27}, {p::press, 5}, {p::loss, 0.004}};
-inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::loss, 0.008}, {p::press, 16}, {p::stroke, 0.12}, {p::whiskers, 0}};
+inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::letgo, 1}, {p::press, 16}, {p::stroke, 0.12}, {p::whiskers, 0}};
 inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::press, 25}, {p::stroke, 0.16}, {p::radiator, 1}, {p::whiskers, 0}};
 inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::radiator, 2}, {p::sway, 1}, {p::press, 4}, {p::loss, 0.0002}, {p::stroke, 0.16}};
 inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::fullRange, 1}, {p::press, 12}, {p::stroke, 0.16}};

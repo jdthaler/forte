@@ -214,6 +214,15 @@ it lifts at the end, comes back through the air in 0.15 s and lands again
 at the far end, as many players stroke: a small new start every stroke.
 *One endless stroke* is what no finger can do.
 
+**Letting go.** *Lift*, the default, takes the finger off and leaves the rod to
+ring: 20 dB down in 3 s at C3 and 1.4 s at C4. *Stop it on the glass* brings the
+finger to rest in 0.05 s and holds the rod for 0.3 s, as players do to keep a
+tune clear. The rod then shakes the fingertip's flesh, a spring of 2 N/mm and a
+dashpot of 3 N·s/m (after Wiertlewski & Hayward 2012), in place of the friction
+law as long as the force stays within μs·N. The dashpot takes the note at
+Rφ²/2, about 30 a second at C4, so it is 20 dB down in 0.1–0.2 s from C2 to C5.
+The whiskers ring on by themselves: from C6 up they are most of what is left.
+
 ## The collector and the radiators
 
 **The collector.** Each stem's foot pulls on the collector with the
@@ -336,8 +345,9 @@ tools/render-cristal.mjs                 node tools/render-cristal.mjs → examp
   rigid masses on a spring: no bar modes, no coupling between keys through
   it. The whiskers do push back on it.
 - **The finger is rigid**, as in Couineaux's model: its force and speed are
-  prescribed, with no skin pad between bone and glass. Its flesh only adds to
-  the losses of the modes that rock the rod (*Losses*).
+  prescribed, with no skin pad between bone and glass while it strokes. Its
+  flesh only adds to the losses of the modes that rock the rod (*Losses*), and
+  damps the rod when the finger stops on it (*Letting go*).
 - **The radiators are estimates.** The small cone's size, the breakups, the
   flame's losses and the whiskers' curvature shift are our choices, not
   measurements; the flame's modes are statistical, not a real flame's.
@@ -390,7 +400,11 @@ Symposium on Music Acoustics* (ISMA 2010, Sydney and Katoomba),
 [PDF](https://www.lam.jussieu.fr/Publications/Conferences/ISMA2010_Gautier.pdf).
 The finger friction Couineaux et al. fitted is S. Derler and G.-M. Rotaru,
 "Stick-slip phenomena in the friction of human skin", *Wear* **301**,
-324–329 (2013), [doi:10.1016/j.wear.2012.11.030](https://doi.org/10.1016/j.wear.2012.11.030).
+324–329 (2013), [doi:10.1016/j.wear.2012.11.030](https://doi.org/10.1016/j.wear.2012.11.030). The flesh of a finger that
+stops: M. Wiertlewski and V. Hayward, "Mechanical behavior of the fingertip in
+the range of frequencies and displacements relevant to touch", *J. Biomech.*
+**45**, 1869–1874 (2012),
+[doi:10.1016/j.jbiomech.2012.05.045](https://doi.org/10.1016/j.jbiomech.2012.05.045).
 The stability of steady sliding is the bowed-string analysis (F. G.
 Friedlander 1953; J. Woodhouse, "The acoustics of the violin: a review",
 *Rep. Prog. Phys.* **77**, 115901 (2014),

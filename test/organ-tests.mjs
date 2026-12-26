@@ -146,7 +146,10 @@ test('the keyboard\'s tuning retunes the wheels: at A = 415 Hz every key a semit
   const g = keyAnalysis(64, P({ temperament: 'meantone' }))[2].actual;
   assert.ok(Math.abs(1200 * Math.log2(g / gearFreq(keyWheel(64, 2))) + 3.42) < 0.01, `gears in meantone: ${g}`);
 });
-test('motor off: pitch and level fall together as the generator coasts', () => {
+// The preamp's own tone, from its circuit's corners (high-pass 108 Hz, pole 133, zero 542, pole 1487), 1 at C4.
+const preampRaw = (f) => (f / 108 / Math.hypot(1, f / 108)) * Math.hypot(1, f / 542) / Math.hypot(1, f / 133) / Math.hypot(1, f / 1487);
+const preamp = (f) => preampRaw(f) / preampRaw(261.6);
+test('motor off: pitch and level fall together as the generator coasts (the level with the preamp\'s tone at the pitch it has come to)', () => {
   const params = P({ ...DRY, drawbars: [0, 0, 8, 0, 0, 0, 0, 0, 0], inertia: 4 });
   const e = engine(params);
   e.noteOn(69);
@@ -155,7 +158,8 @@ test('motor off: pitch and level fall together as the generator coasts', () => {
   const a0 = rms(L, 4800, 19200), a1 = rms(L, 3.0 * FS, 3.3 * FS);
   const ratio = f1 / f0;
   assert.ok(ratio < 0.65 && ratio > 0.4, `speed ratio ${ratio}`);
-  assert.ok(Math.abs(a1 / a0 - ratio) < 0.06, `level ${a1 / a0} vs pitch ${ratio}`);
+  const want = ratio * (preamp(f1) / preamp(f0));
+  assert.ok(Math.abs(a1 / a0 - want) < 0.06, `level ${a1 / a0} vs pitch ${ratio}, through the preamp ${want}`);
   console.log(`        after 2.6 s coasting: pitch ×${ratio.toFixed(3)} (${(1200 * Math.log2(ratio)).toFixed(0)} ¢), level ×${(a1 / a0).toFixed(3)}`);
 });
 // The vibrato's line as the service manual's figure 9 draws it (Hammond, section 7), worked out by
@@ -371,6 +375,22 @@ test('key click: contact bounce makes a broadband transient, soft contacts remov
   const hard = hf(0), soft = hf(1500);
   assert.ok(hard > 4 * soft, `hard ${hard.toFixed(4)}, soft ${soft.toFixed(4)}`);
 });
+test('the preamp\'s tone: a held key keeps the level measured after it, wheel by wheel (to 0.6 dB, a wheel\'s own scatter), and the click goes through it: C4\'s, against the same contacts with Levels flat, loses at 1 to 6 kHz what the preamp\'s response says (to 1.5 dB), about 8 to 18 dB', () => {
+  const E8 = { ...DRY, drawbars: [0, 0, 8, 0, 0, 0, 0, 0, 0], expression: 1, loading: 0 };
+  const held = (key) => { const e = engine(P(E8)); e.noteOn(key); return 20 * Math.log10(rms(run(e, 0.6).L, 9600, 28800)); };
+  const c4 = held(60);
+  for (const key of [36, 48, 72, 84, 96]) {
+    const at = (k) => keyAnalysis(k, P({ levels: 'b3' }))[2].db;
+    assert.ok(Math.abs(held(key) - c4 - (at(key) - at(60))) < 0.6, `key ${key}: ${(held(key) - c4).toFixed(2)} dB against C4, measured ${(at(key) - at(60)).toFixed(2)}`);
+  }
+  const click = (levels) => { const e = engine(P({ ...E8, levels })); e.noteOn(60); const { L } = run(e, 0.1); return L; };
+  const [real, flat] = [click('b3'), click('flat')];
+  const band = (x, lo, hi) => { let s = 0; for (let f = lo; f <= hi; f += 25) { let re = 0, im = 0; for (let i = 0; i < 1200; i++) { const w = 0.5 + 0.5 * Math.cos((Math.PI * i) / 1200); re += w * x[i] * Math.cos((2 * Math.PI * f * i) / FS); im += w * x[i] * Math.sin((2 * Math.PI * f * i) / FS); } s += re * re + im * im; } return 10 * Math.log10(s); };
+  for (const [lo, hi] of [[1000, 1500], [2000, 3000], [4000, 6000]]) {
+    const got = band(real, lo, hi) - band(flat, lo, hi), want = 20 * Math.log10(preamp(Math.sqrt(lo * hi)));
+    assert.ok(Math.abs(got - want) < 1.5, `${lo} to ${hi} Hz: ${got.toFixed(1)} dB, the preamp ${want.toFixed(1)}`);
+  }
+});
 test('tube drive: even harmonics grow with drive, a full chord stays bounded', () => {
   const peak = (x, a = 0) => { let m = 0; for (let i = a; i < x.length; i++) m = Math.max(m, Math.abs(x[i])); return m; };
   const h2 = (drive) => {
@@ -426,7 +446,7 @@ test('swell pedal: shut, the bass stays about 14 dB louder than the treble (the 
   console.log(`        shut re open: C2 ${bass.toFixed(1)} dB, C7 ${treble.toFixed(1)} dB`);
   assert.ok(bass - treble > 11 && bass - treble < 17 && treble < -35, `C2 ${bass.toFixed(1)}, C7 ${treble.toFixed(1)} dB`);
 });
-test('the pickup’s waveform: the second harmonic is 2β of the fundamental', () => {
+test('the pickup’s waveform: the second harmonic is 2β of the fundamental, through the preamp', () => {
   const h2 = (relief) => {
     const e = engine(P({ ...DRY, drawbars: [0, 0, 8, 0, 0, 0, 0, 0, 0], relief, expression: 1 }));
     e.noteOn(48); // C3 at 8′: wheel 25, a shunt-fed wheel with no filter
@@ -435,7 +455,7 @@ test('the pickup’s waveform: the second harmonic is 2β of the fundamental', (
     const g = (fr) => { let re = 0, im = 0; for (let i = 9600; i < 28800; i++) { const w = 0.5 - 0.5 * Math.cos((2 * Math.PI * (i - 9600)) / 19199); re += w * L[i] * Math.cos((2 * Math.PI * fr * i) / FS); im += w * L[i] * Math.sin((2 * Math.PI * fr * i) / FS); } return Math.hypot(re, im); };
     return g(2 * f) / g(f);
   };
-  const want = M.pickupHarmonics(25, 0.2).h2, got = h2(0.2);
+  const want = (M.pickupHarmonics(25, 0.2).h2 * preamp(261.6)) / preamp(130.8), got = h2(0.2);
   assert.ok(Math.abs(20 * Math.log10(got / want)) < 1, `H2 ${(20 * Math.log10(got)).toFixed(1)} dB, 2β ${(20 * Math.log10(want)).toFixed(1)} dB`);
   assert.ok(h2(0) < want / 30, 'no relief, a sine');
 });

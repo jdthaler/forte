@@ -74,7 +74,7 @@ inline const ParamInfo kParams[p::count] = {
   {"rupture", "Rupture time (× usual)", "Quake", ParamKind::continuous, 0.25, 4, 1, 0, true, false, nullptr, 0, kFormat_rupture, 1},
   {"distance", "Distance from the quake", "Station", ParamKind::continuous, 0, 180, 60, 0.5, false, true, nullptr, 0, kFormat_distance, 1},
   {"azimuth", "Direction from the quake", "Station", ParamKind::continuous, 0, 360, 45, 1, false, false, nullptr, 0, kFormat_azimuth, 1},
-  {"lat", "Quake latitude", "Station", ParamKind::continuous, -89, 89, 3, 0.5, false, false, nullptr, 0, kFormat_lat, 2},
+  {"lat", "Quake latitude", "Station", ParamKind::continuous, -89, 89, -61, 0.5, false, false, nullptr, 0, kFormat_lat, 2},
   {"sensor", "Listening to", "Station", ParamKind::choice, 0, 3, 0, 1, false, false, kChoices_sensor, 4, nullptr, 0, kKeys_sensor},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.2, 0.01, false, true, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},

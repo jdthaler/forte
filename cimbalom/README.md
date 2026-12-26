@@ -146,6 +146,16 @@ and hear only a faint push; but the struck side's 3rd partial and the far side's
 right) are the same note, a few hundredths of a cent apart from the strings' stiffness, and that
 pair swaps energy freely: strike one side and the other rings along an octave and a fifth up.
 
+**Where the strings lie.** The view *From the player's seat* shows every course where the player finds
+it. The cimbalom's is the arrangement Matěj Číp has mapped on his own concert instrument: 61 notes on 42
+courses. The wound bass strings sound from the left bridge and the right one in turn, so each hand has a
+whole-tone row. Beyond them seven courses cross the middle bridge and give two notes each (five a fifth
+apart, C4 and G4 among them, and two a tritone), with an undivided string between each pair, and the last
+six give three notes each. Every string has one tension, so the picture puts its bridges where the
+periods of its notes do. Its lengths are for the eye: the model's cimbalom courses are single strings
+(*Simplifications*), and only the dulcimer's two sides ring together. Each course lights by its own
+force on the bridge, struck or ringing along.
+
 ### 5. Dampers, the pedal and sympathetic strings
 
 A damped course's partials decay at σ + 28 s⁻¹ (T₆₀ ≈ 0.25 s) under the felt. **Dampers**:
@@ -241,6 +251,7 @@ cimbalom/src/cimbalom-params.js           parameters and presets
 cimbalom/src/cimbalom-instrument.js       the descriptor
 cimbalom/src/cimbalom-wasm.js             the engine and model, as WebAssembly
 cimbalom/src/cimbalom-main.js             the views
+cimbalom/src/cimbalom-map.js              where every string lies, for the view from the player's seat
 cimbalom/src/cimbalom-tour.js             the guided tour
 native/instruments/cimbalom/              the physics in C++: model, engine, web exports
 test/cimbalom-tests.mjs                   the tests
@@ -287,6 +298,10 @@ tools/render-cimbalom.mjs                 the demos
 * Cord-On Studio. Plain strings for the cimbalom.
   [cordonstudio.hu](https://www.cordonstudio.hu/tcslista/cmbalom-alkatresz-cimbalom-hur/cimbalomhurok/cimbalomhoz-hurok):
   the wire gauge of each course in Schunda's layout.
+* Číp, M. (2026). "Cimbalom String Layout."
+  [cimbalomguy.com](https://www.cimbalomguy.com/cimbalom-string-layout/): the complete string map of his
+  third-generation Holak concert cimbalom, whose order of courses the view from the player's seat follows
+  (redrawn here).
 * Pap, J. (2000). "The Acoustical Characteristics of the Concert Cimbalom." *American Lutherie*
   61. [Guild of American Luthiers](https://luth.org/2000_0189500-pap-cymb/): the strings divided
   by the bridges and raised for playing, and what that does to the damping and the decay,

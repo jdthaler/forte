@@ -5,7 +5,7 @@ import { tunedFreq } from '../../shared/tuning.js';
 import { SpectrumView, SpectrogramView, animate } from '../../shared/views.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './pyrophone-instrument.js';
-import { betaOn, N_MODES, C_HOT } from './pyrophone-model.js';
+import { betaOn, N_MODES, flowShape, pressureShape } from './pyrophone-model.js';
 import { drawBif, drawTube, drawPhase } from './pyrophone-views.js';
 import { wasmModel } from './pyrophone-wasm.js';
 
@@ -66,7 +66,7 @@ function update() {
   if (!bif) return;
   const P = shell.P, f0 = tunedFreq(P, focus), b = betaOn(P, P.velocity, tune.betaRef, tune.betaMax), W = Wof(b), f1 = bif.fam[0];
   // the tube that plays this key: acoustic length from the tuning, less the open-end corrections 0.61 a
-  const Leff = (C_HOT * W) / (2 * Math.PI * f0), Lg = Leff / (1 + 1.22 * P.bore);
+  const Leff = (bif.sys.c * W) / (2 * Math.PI * f0), Lg = Leff / (1 + 1.22 * P.bore);
   $('#focus-name').textContent = noteName(focus);
   $('#tube-info').textContent = `${(Lg * 100).toFixed(1)} cm long · ${(2 * P.bore * Lg * 100).toFixed(1)} cm bore`;
   $('#bif-info').innerHTML = tune.mode === 0
@@ -75,7 +75,7 @@ function update() {
   // spectrum markers: the hot tube's modes, and the predicted harmonics of the steady note
   pred = f1 ? model.orbitAt(bif.sys, f1, b) : null;
   const markers = [];
-  for (let j = 1; j <= N_MODES; j++) markers.push({ f: (j * Math.PI * f0) / W, color: '#7cb8ff', alpha: 0.45 });
+  for (let j = 0; j < N_MODES; j++) markers.push({ f: (bif.sys.w[j] * f0) / W, color: '#7cb8ff', alpha: 0.45 });
   if (pred) {
     const lv = model.orbitSpectrum(bif.sys, pred, P.listen), top = Math.max(...lv);
     lv.forEach((a, k) => { const db = 20 * Math.log10(a / top + 1e-9); if (db > -60) markers.push({ f: (k + 1) * f0, alpha: 0.2 + 0.7 * (1 + db / 60) }); });
@@ -112,7 +112,7 @@ function tubeScale() {
     for (let i = 0; i <= 40; i++) {
       const x = i / 40;
       let uu = 0, pp = 0, dd = 0;
-      for (let j = 0; j < N_MODES; j++) { const kj = (j + 1) * Math.PI; uu += eta[j] * Math.cos(kj * x); pp -= (vel[j] / kj) * Math.sin(kj * x); dd -= (vel[j] / (kj * kj)) * Math.cos(kj * x); }
+      for (let j = 0; j < N_MODES; j++) { const f = flowShape(bif.sys, j, x); uu += eta[j] * f; pp -= vel[j] * pressureShape(bif.sys, j, x); dd -= (vel[j] / bif.sys.w[j] ** 2) * f; }
       s.p = Math.max(s.p, Math.abs(pp)); s.u = Math.max(s.u, Math.abs(uu)); s.xi = Math.max(s.xi, Math.abs(dd));
     }
   }
@@ -153,7 +153,7 @@ animate(() => {
   let uf = 0;
   for (let j = 0; j < N_MODES; j++) uf += bif.sys.cf[j] * eta[j];
   const q = (bNow / betaOn(P, 1, tune.betaRef, tune.betaMax)) * (0.4 + model.heat(uf) + 0.58);
-  drawTube(cvTube, { eta, vel, xf: P.xf, q, scale, label, hands: tubeHands });
+  drawTube(cvTube, { sys: bif.sys, eta, vel, xf: P.xf, q, scale, label, hands: tubeHands });
 }, cvTube);
 
 // phase portrait with the predicted stable and unstable cycles at this gain

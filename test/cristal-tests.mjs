@@ -262,6 +262,22 @@ test('a rod rings on after the finger lifts, its T60 the stem\'s 6.91/ζω (with
   const got = (60 / 20) * (2 / Math.log10(at(2) / at(4)));
   assert.ok(Math.abs(got / t60 - 1) < 0.1, `T60 ${got.toFixed(2)} s against ${t60.toFixed(2)}`);
 });
+test('Letting go, stopped on the glass: the finger\'s flesh, a dashpot of 3 N s/m across the rod, takes the note at Rφ²/2 and the stem\'s own ζω (within 15 %), 20 dB down in under a quarter of a second at C3, C4 and C5 where a lifted rod takes over half a second; the finger lifts 0.3 s on without sounding it again', () => {
+  for (const k of [48, 60, 72]) {
+    const s = M.stem(k, DEFAULTS), m = s.modes[s.main], rate = (3 * m.tip ** 2) / 2 + m.zeta * 2 * Math.PI * m.f, fell = {};
+    for (const letgo of ['lift', 'stop']) {
+      const pk = [];
+      play(k, P({ radiator: 'bare', whiskers: 0, letgo }), { sec: 2.6, off: 1.5, each: (e, t) => { if (e.voices[0]) pk.push([t - 1.5, e.voices[0].peak, e.voices[0].Nn]); } });
+      const over = (a, b) => Math.max(...pk.filter(([t]) => t >= a && t < b).map(([, p]) => p)), held = over(-0.3, 0);
+      fell[letgo] = pk.find(([t, p]) => t > 0 && p < held / 10)?.[0] ?? 9;
+      if (letgo === 'lift') continue;
+      const got = Math.log(over(0.06, 0.075) / over(0.11, 0.125)) / 0.05;
+      assert.ok(Math.abs(got / rate - 1) < 0.15, `key ${k}: falls at ${got.toFixed(1)} /s against ${rate.toFixed(1)}`);
+      assert.ok(over(0.3, 1) < held / 10, `key ${k}: ${(over(0.3, 1) / held).toFixed(3)} of the held note as the finger lifts`);
+    }
+    assert.ok(fell.stop < 0.25 && fell.lift > 0.5, `key ${k}: 20 dB down in ${fell.stop.toFixed(2)} s stopped, ${fell.lift.toFixed(2)} s lifted`);
+  }
+});
 test('aftertouch presses harder; a key\'s own (MPE) strokes as fast as a strike as hard would, in place of the strike; an MPE slide strokes one finger faster', () => {
   const e = new CristalEngine(FS);
   e.setParams(P()); e.noteOn(60, 0.6); e.noteOn(64, 0.6); e.noteOn(67, 0.6);

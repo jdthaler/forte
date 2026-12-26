@@ -12,6 +12,13 @@ constexpr int REF_KEY = 69;            // A4: the key whose Γ/M the Width contr
 constexpr double SHARE_MAX = 2;        // Γ/M at most: the pole as far below the real axis as its mass is along it
 constexpr double BOOST_SEMITONES = 24; // a note's own bend: a boost of up to γ = 4 (0.968 c)
 
+// The Heavier state: charmonium's ψ(2S) over its J/ψ (Particle Data Group, 2026: 3686.097 and
+// 3096.900 MeV; full widths 293 and 92.6 keV; widths to e⁺e⁻ 2.33 and 5.53 keV): its mass, its Γ/M,
+// and the amplitude a collision of electron and positron makes it with, √Γee/M.
+constexpr double HEAVY_MASS = 3686.097 / 3096.900;                   // 301.5 cents up
+constexpr double HEAVY_SHARE = (293.0 / 92.6) / HEAVY_MASS;          // 2.66 times the note's Γ/M
+constexpr double HEAVY_AMP = 0.6491056582 / HEAVY_MASS;              // √(2.33/5.53) over the masses: −5.3 dB
+
 // A key's mass, as the frequency its state turns at: its note in the keyboard's tuning (Hz).
 double keyMass(int key, const double *P);
 // A key's own width over its mass: `width` at A4, and Γ ∝ M^power from key to key, counted along
@@ -33,6 +40,11 @@ double line(double f, double f0, double fwhm);
 // makes from nothing in a time t the amplitude s·formed(t, fwhm), formed = (1 − e^(−π·fwhm·t)) /
 // (π·fwhm): t for a short time, 1/(π·fwhm) for a long one, where formation balances decay.
 double formed(double t, double fwhm);
+// The same for a state the source is not tuned to, off (Hz) above it: ψ over the source as it is at
+// the time t, (1 − e^((−π·fwhm + 2πi·off)·t)) / (π·fwhm − 2πi·off). A source much longer than 1/off
+// makes it hardly at all.
+struct Off { double re, im; };
+Off formedOff(double t, double fwhm, double off);
 // The power spectrum of the part that is heard, in the line's units (so 1 at a narrow line's
 // peak). Made at once (formation 0): e^(−π·fwhm·t) sin(2π·f0·t) from t = 0, the line and its
 // mirror image at −f0, which interfere far from the peak. Formed by a source that runs for a time

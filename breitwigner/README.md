@@ -1,7 +1,7 @@
 # Breit-Wigner Keyboard
 
 Every key is one unstable particle, the plainest resonance there is. It has a **mass**, which is
-the note, and a **width** Γ, and nothing else. Struck, its amplitude turns at its mass and dies at
+the note, and a **width** Γ, and, as the page opens, nothing else. Struck, its amplitude turns at its mass and dies at
 half its width, so the note is a single decaying sine, and the spectrum of that sound is the
 **Breit–Wigner line**: a peak at the mass, Γ wide at half its height.
 
@@ -11,7 +11,8 @@ width over their mass. A ρ meson, 19 % wide, lives for less than one turn and i
 twelve: a thud with hardly a pitch. A Z boson, 2.7 %, is a knock on wood. A φ, 0.42 %, is a soft
 mallet. A J/ψ, 30 parts per million wide, is a needle that rings for minutes.
 
-Nothing else is added, and nothing is sampled. There is no hammer, no body, no second partial:
+Nothing else is added, and nothing is sampled. There is no hammer, no body, and no second partial
+unless you turn on the note's **heavier state** (section 3):
 one complex number for each key, turned and shrunk once a sample. What shapes the notes is what
 shapes a particle's decay. Letting a key go opens a second **decay channel** (partial widths
 add), pitch bend is a **boost** (the state's energy rises and time dilation stretches its life),
@@ -123,6 +124,26 @@ The Higgs boson's width is the measured one, 3.0 +1.5 −0.7 MeV, far narrower t
 can resolve and found from how often the boson is made off its mass. The ρ and the Δ are so
 wide that their "mass" and "width" depend on how the line is parametrised; the table has the
 Particle Data Group's Breit–Wigner values, and the ρ's pole lies near 763 − 73i MeV.
+
+**Heavier state ψ(2S)** (off at first) gives each key a second resonance. A charm quark and its
+antiquark bind into a ladder of states, as an electron and a proton do in hydrogen. The J/ψ is the
+lowest that a collision of an electron and a positron makes, and the ψ(2S) is the next:
+
+| | M | Γ | width to e⁺e⁻ | over the J/ψ |
+|---|---|---|---|---|
+| J/ψ | 3096.90 MeV | 92.6 keV | 5.53 keV | |
+| ψ(2S) | 3686.10 MeV | 293 keV | 2.33 keV | 1.190 in mass (301.5 cents), 2.66 in Γ/M |
+
+The key's note stands for the J/ψ, at whatever width is set, and its heavier state keeps those
+ratios to it. A strike makes both at once, each as strongly as a collision does: the area under a
+state's line in e⁺e⁻ collisions goes as Γee/M², so its amplitude goes as √Γee/M, 5.3 dB less for
+the ψ(2S). Two tones a minor third apart, the upper dying about three times as fast (their widths
+in hertz are 3.16 to 1), are what makes a bell's sound: its hum notes include a minor third too.
+
+There is only one source, and it is tuned to the note. A short one carries all energies and makes
+both states; one that lasts T carries energies only about 1/T wide, so a long Formation time makes
+the heavier state hardly at all, and neither does a press. On A4 the two are 84 Hz apart, and a
+source 100 ms long makes the ψ(2S) some 30 dB weaker than a strike does (tested).
 
 ### 4. From key to key
 
@@ -306,7 +327,9 @@ tools/render-breitwigner.mjs                       the demos
   ρ's grows with the pions' momentum, cubed), so its line is skewed and its mass depends on
   the form chosen. The ρ and Δ presets take one number, Γ/M, and make a plain line of it.
 * **One state at a time.** There is no interference between a resonance and a background or
-  a neighbour (the ρ–ω mixing that notches the real ρ line). A key makes its state at once
+  a neighbour (the ρ–ω mixing that notches the real ρ line). The heavier state only adds to the
+  note, and the four charmonium states above it that e⁺e⁻ also makes, 10 to 15 dB weaker and far
+  wider, are left out. A key makes its state at once
   or with a source of its own (section 6), and a press keeps making it in step with itself.
   Two keys never interfere, being different states; only a key struck again does.
 * **A source exactly at the mass, switched on and off.** A Formation time's source and a

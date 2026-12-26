@@ -34,9 +34,11 @@ double anchorPpm(const Sample &s) {
   return lo;
 }
 
+double keyNote(int key, const double *P) { return keyFreq(key) * tuningOf(P).ratio(key); }
+
 double keyLarmor(int key, const double *P) {
-  const Sample &s = sample((int)P[p::sample]);
-  return keyFreq(key) * tuningOf(P).ratio(key) / (anchorPpm(s) * 1e-6);
+  if ((int)P[p::tunes] == tunes_::receiver) return P[p::magnet] * 1e6;
+  return keyNote(key, P) / (anchorPpm(sample((int)P[p::sample])) * 1e-6);
 }
 
 // How many ways n spins ½ add up to a total spin S (2S = s2): C(n, n/2 − S) − C(n, n/2 − S − 1).
@@ -48,11 +50,12 @@ static double binom(int n, int k) {
 }
 static double multiplicity(int n, int s2) { const int k = (n - s2) / 2; return binom(n, k) - binom(n, k - 1); }
 
-void buildSystem(const Sample &s, double f0, KeySystem &k) {
+void buildSystem(const Sample &s, double f0, KeySystem &k, double offset) {
   k.f0 = f0;
   k.B0 = f0 * 1e-6 / GAMMA_MHZ_T;
   k.anchor = anchorPpm(s);
-  k.fAnchor = k.anchor * 1e-6 * f0;
+  k.offset = offset;
+  k.fAnchor = k.anchor * 1e-6 * f0 + offset;
   k.combos = k.elems = k.lines = 0;
   k.ok = true;
   k.combo.clear();
@@ -113,7 +116,7 @@ void buildSystem(const Sample &s, double f0, KeySystem &k) {
           for (int i = 0; i < dim; i++) {
             double d = 0;
             for (int a = 0; a < nm; a++) {
-              d += TAU * s.g[mem[a]].ppm * 1e-6 * f0 * m2[i][a] / 2;
+              d += TAU * (s.g[mem[a]].ppm * 1e-6 * f0 + offset) * m2[i][a] / 2;
               for (int b = a + 1; b < nm; b++) d += TAU * J[a][b] * (m2[i][a] / 2.0) * (m2[i][b] / 2.0);
             }
             H(i, i) = d;
@@ -202,7 +205,11 @@ void buildSystem(const Sample &s, double f0, KeySystem &k) {
   }
 }
 
-void keySystem(int key, const double *P, KeySystem &k) { buildSystem(sample((int)P[p::sample]), keyLarmor(key, P), k); }
+void keySystem(int key, const double *P, KeySystem &k) {
+  const Sample &s = sample((int)P[p::sample]);
+  const double f0 = keyLarmor(key, P);
+  buildSystem(s, f0, k, (int)P[p::tunes] == tunes_::receiver ? keyNote(key, P) - anchorPpm(s) * 1e-6 * f0 : 0);
+}
 
 void piPulse(const KeySystem &k, const std::complex<double> *before, std::complex<double> *after) {
   for (int ci = 0; ci < k.combos; ci++) {

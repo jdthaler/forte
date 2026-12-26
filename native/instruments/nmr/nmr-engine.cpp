@@ -54,9 +54,9 @@ int NmrEngine::linesOf(int key) const {
 
 const KeySystem &NmrEngine::system(int key) {
   const int s = (int)P[p::sample];
-  const double f0 = keyLarmor(key, P.data());
+  const double f0 = keyLarmor(key, P.data()), note = keyNote(key, P.data());
   if (!sys[key]) sys[key] = std::make_unique<KeySystem>();
-  if (sysSample[key] != s || sysF0[key] != f0) { keySystem(key, P.data(), *sys[key]); sysSample[key] = s; sysF0[key] = f0; }
+  if (sysSample[key] != s || sysF0[key] != f0 || sysNote[key] != note) { keySystem(key, P.data(), *sys[key]); sysSample[key] = s; sysF0[key] = f0; sysNote[key] = note; }
   return *sys[key];
 }
 
@@ -139,7 +139,7 @@ void NmrEngine::noteOn(int key, double velocity) {
   for (int l = 0; l < k.lines; l++) v->slot[l] = group[l] >= 0 ? gslot[group[l]] : (int16_t)-1;
   // the tone each line belongs to: its nearest chemical group, or the groups too close to tell apart
   const Sample &smp = sample(sysSample[key]);
-  auto hz = [&](int g) { return smp.g[g].ppm * 1e-6 * k.f0; };
+  auto hz = [&](int g) { return smp.g[g].ppm * 1e-6 * k.f0 + k.offset; };
   std::array<int, MAX_GROUPS> tone{};
   for (int g = 0; g < smp.groups; g++) {
     tone[g] = g;

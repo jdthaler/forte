@@ -32,7 +32,7 @@ constexpr int MAX_PAIRS = 300;   // per packet (makePacket's default limit)
 constexpr int MAX_STATES = 64;   // a packet spans at most 12σ + 1 = 49 states (σ ≤ 4)
 
 enum Well : int { box, morse, hydrogen, bouncer, harmonic }; // the potential's choice index
-enum Detector : int { electrode, coil, antenna };            // x, v, a: the detector's choice index
+enum Detector : int { electrode, coil, antenna, wall };      // x, v, a, w: the detector's choice index
 
 double jsRound(double x); // Math.round
 double keyFreq(double m); // shared/dsp.js keyFreq, with V8's pow

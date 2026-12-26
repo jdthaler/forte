@@ -13,8 +13,9 @@ namespace forte::pyrophone {
 namespace fd = forte::fdlibm;
 constexpr double PI = std::numbers::pi;
 
-const double C_HOT = 331.3 * std::sqrt(T_HOT / 273.15);
+const double C_HOT = 331.3 * std::sqrt(T_HOT / 273.15); // soundSpeed(T_HOT)
 const double GAIN = std::sqrt(3.0) / 2;
+static const double C_MEAN = 331.3 * std::sqrt(400 / 273.15); // m/s, the speed of sound at 400 K
 static const double NU = 2.6e-5;                          // m²/s, kinematic viscosity of air at 400 K
 static const double KAPPA = 1 + 0.4 / std::sqrt(0.7);     // 1 + (γ−1)/√Pr: viscous + thermal wall loss
 static const double L_REF = 0.6;                          // m, tube length at which c₂ is evaluated
@@ -41,24 +42,66 @@ double hypot2(double a, double b) {
 static inline double orElse(double x, double y) { return x == 0 || std::isnan(x) ? y : x; }
 
 Damping damping(double bore, double damp) {
-  return {damp * fd::pow(PI * bore, 2), (damp * KAPPA * std::sqrt((2 * PI * NU) / (C_HOT * L_REF))) / bore};
+  return {damp * fd::pow(PI * bore, 2), (damp * KAPPA * std::sqrt((2 * PI * NU) / (C_MEAN * L_REF))) / bore};
 }
 
-Tube tubeC(double c1, double c2, double xf, double lag) {
+// Mode j (from 1) of a tube of length 1 whose gas is at one temperature up to x_f and at another
+// above it: its angular frequency with the speed of sound above the flame as the unit, r that below.
+// The pressure is sin(kx) below and B sin(kh(1 − x)) above, the same on both sides of the flame,
+// and so is the flow, p′/ρω, with ρ ∝ 1/T at the one mean pressure: sin A cos C + r cos A sin C = 0
+// for the two parts' phases A and C. They add up to nearly jπ (to jπ with one temperature), and
+// Newton's steps from there settle in four or five.
+static double modeOf(int j, double xf, double r) {
+  const double ta = xf / r, tb = 1 - xf;
+  double o = j * PI / (ta + tb);
+  for (int it = 0; it < 8; it++) {
+    const double sa = fd::sin(o * ta), ca = fd::cos(o * ta), sb = fd::sin(o * tb), cb = fd::cos(o * tb);
+    const double step = (sa * cb + r * ca * sb) / (ca * cb * (ta + r * tb) - sa * sb * (tb + r * ta));
+    o -= step;
+    if (std::fabs(step) < 1e-13) break;
+  }
+  return o;
+}
+static double soundSpeed(double T) { return 331.3 * std::sqrt(T / 273.15); }
+double tubeSpeed(double xf, double below, double above) {
+  return soundSpeed(above) * modeOf(1, xf, std::sqrt(below / above)) / PI;
+}
+
+Tube tubeC(double c1, double c2, double xf, double lag, double below) {
   Tube t;
+  const double r = std::sqrt(below / T_HOT), a = xf, b = 1 - xf;
+  double o1 = 0;
   for (int j = 1; j <= N_MODES; j++) {
-    const double wj = j * PI;
-    t.w[j - 1] = wj;
-    t.zeta[j - 1] = c1 * j * j + c2 * std::sqrt((double)j);
-    t.cf[j - 1] = fd::cos(wj * xf);
-    t.g[j - 1] = -2 * wj * fd::sin(wj * xf);
+    const double o = below == T_HOT ? j * PI : modeOf(j, xf, r), k = o / r, kh = o;
+    const double sa = fd::sin(k * a), ca = fd::cos(k * a), sb = fd::sin(kh * b), cb = fd::cos(kh * b);
+    // B from the pressure, or from the flow where the flame sits at a pressure node
+    const double top = std::fabs(sb) > std::fabs(cb) ? -sa / (sb * r) : ca / cb, B = -top * r;
+    const double pp = a / 2 - fd::sin(2 * k * a) / (4 * k) + B * B * (b / 2 - fd::sin(2 * kh * b) / (4 * kh)); // ∫p²
+    if (j == 1) { o1 = o; t.c = C_HOT * o / PI; }
+    const double n = o / o1, w = n * PI;
+    t.w[j - 1] = w; t.k[j - 1] = k; t.kh[j - 1] = kh; t.top[j - 1] = top;
+    t.zeta[j - 1] = c1 * n * n + c2 * std::sqrt(n);
+    t.cf[j - 1] = ca;
+    t.g[j - 1] = -w * sa * (PI * r) / (o1 * pp);
   }
   t.tau = lag; t.xf = xf; t.c1 = c1; t.c2 = c2;
   return t;
 }
 Tube tube(const TubeParams &P) {
   const Damping d = damping(P.bore, P.damp);
-  return tubeC(d.c1, d.c2, P.xf, P.lag);
+  return tubeC(d.c1, d.c2, P.xf, P.lag, P.below);
+}
+
+Step stepOf(double w, double z, double h) {
+  // c = cos(ω_d h), sn = sin(ω_d h)/ω_d with ω_d² = ω² − (ζ/2)²; for an overdamped mode the
+  // same with cosh and sinh, and at the boundary their common limit (series in ω_d²h²)
+  const double s = z / 2, d2 = w * w - s * s, x2 = d2 * h * h;
+  double c, sn;
+  if (x2 > 1e-4) { const double wd = std::sqrt(d2); c = fd::cos(wd * h); sn = fd::sin(wd * h) / wd; }
+  else if (x2 < -1e-4) { const double wd = std::sqrt(-d2); c = std::cosh(wd * h); sn = std::sinh(wd * h) / wd; }
+  else { c = 1 - (x2 / 2) * (1 - x2 / 12); sn = h * (1 - (x2 / 6) * (1 - x2 / 20)); }
+  const double e = fd::exp(-s * h), m11 = e * (c + s * sn);
+  return {m11, e * sn, -e * w * w * sn, e * (c - s * sn), (1 - m11) / (w * w)};
 }
 
 // ---- complex helpers -----------------------------------------------------------------------
@@ -305,14 +348,14 @@ Orbit orbitAt(const Tube &sys, const Family &fam, double beta) {
   return o;
 }
 
-double listenWeight(int j, double listen) { return ((j % 2 ? 1 : -1) - listen) / (1 + listen); }
+double listenWeight(const Tube &sys, int j, double listen) { return (sys.top[j] - listen) / (1 + listen); }
 std::array<double, HB_H> orbitSpectrum(const Tube &sys, const OrbitPt &pt, double listen) {
   std::array<double, HB_H> out{};
   for (int h = 1; h <= HB_H; h++) {
     double re = 0, im = 0;
     for (int j = 0; j < sys.N; j++) {
       const Cx e = modeAmp(sys, j, h, pt.W, pt.beta, pt.Hq[h]);
-      const double wo = listenWeight(j, listen) * h * pt.W;
+      const double wo = listenWeight(sys, j, listen) * h * pt.W;
       re -= wo * e.im; im += wo * e.re;
     }
     out[h - 1] = 2 * hypot2(re, im);
@@ -346,7 +389,7 @@ Limit silenceLimit(const Tube &sys) {
   Limit best = {B_MAX, 0};
   for (int m = 0; m < sys.N; m++) {
     const int j = m + 1;
-    const double drive = (GAIN / 2) * B_MAX * fd::sin(2 * j * PI * sys.xf) * fd::sin(j * PI * sys.tau);
+    const double drive = -(GAIN / 2) * B_MAX * (sys.cf[m] * sys.g[m] / sys.w[m]) * fd::sin(sys.w[m] * sys.tau);
     if (drive < 0.7 * (sys.zeta[m] / 2)) continue;
     const Hopf h = hopf(sys, m, best.beta);
     if (h.found && h.beta < best.beta) best = {h.beta, j};
@@ -359,9 +402,55 @@ double gainUnit(const TubeParams &P) {
   r.xf = P.lag > 1 ? 1 - XF_REF : XF_REF;
   return silenceLimit(tube(r)).beta;
 }
-double middleLevel(double xf) {
-  const double c = 2 * fd::cos(PI * xf);
+double middleLevel(const Tube &sys) {
+  static const double third = tubeC(0, 0, XF_REF, 0, T_COLD).cf[0];
+  const double c = sys.cf[0] / third;
   return std::min(1.0, c * c);
+}
+
+double settled(const Tube &sys, double beta) {
+  constexpr int PER = 64, RUN = 400 * PER, READ = 48 * PER, WIN = 16 * PER, HIST = 128; // steps a period of the note at rest
+  constexpr double h = 2.0 / PER;
+  std::array<Step, N_MODES> st;
+  std::array<double, N_MODES> eta, vel{}, wo;
+  for (int j = 0; j < N_MODES; j++) { st[j] = stepOf(sys.w[j], sys.zeta[j], h); wo[j] = listenWeight(sys, j, 0.5); eta[j] = j % 2 ? -0.01 : 0.01; }
+  std::array<double, HIST> hist{};
+  std::vector<double> y(READ);
+  const double d = std::max(0.0, sys.tau / h - 0.5), fr = d - std::floor(d); // (held force: read half a step early, as the engine does)
+  const int di = (int)d;
+  double loud = 0;
+  for (int i = 0; i < RUN; i++) {
+    double uf = 0;
+    for (int j = 0; j < N_MODES; j++) uf += sys.cf[j] * eta[j];
+    hist[i % HIST] = uf;
+    const double a = hist[(i + HIST - di) % HIST], b = hist[(i + 2 * HIST - 1 - di) % HIST], q = beta * heat(a + fr * (b - a));
+    double out = 0;
+    for (int j = 0; j < N_MODES; j++) {
+      const double F = sys.g[j] * q, e = eta[j], v = vel[j];
+      eta[j] = st[j].m11 * e + st[j].m12 * v + st[j].b1 * F;
+      vel[j] = st[j].m21 * e + st[j].m22 * v + st[j].m12 * F;
+      out += wo[j] * vel[j];
+    }
+    if (i >= RUN - READ) { y[i - (RUN - READ)] = out; loud = std::max(loud, std::fabs(uf)); }
+  }
+  if (!(loud > 0.1)) return 0;
+  // the partial near mode j: its amplitude and phase over a window from `at`, against the angular frequency w
+  const auto part = [&](double w, int at) {
+    Cx c;
+    for (int i = 0; i < WIN; i++) {
+      const double v = (0.5 - 0.5 * fd::cos(2 * PI * i / WIN)) * y[at + i], p = w * h * (at + i);
+      c.re += v * fd::cos(p); c.im -= v * fd::sin(p);
+    }
+    return c;
+  };
+  const auto turn = [](Cx a, Cx b) { return fd::atan2(b.im * a.re - b.re * a.im, a.re * b.re + a.im * b.im); };
+  int best = 0;
+  double top = 0;
+  for (int j = 0; j < 5; j++) { const Cx c = part(sys.w[j], READ - WIN); const double a = hypot2(c.re, c.im); if (a > top) { top = a; best = j; } }
+  // its frequency from the phase's advance: over a period, then over the whole reading
+  double w = sys.w[best];
+  for (const int hop : {PER, 8 * PER, READ - WIN}) w += turn(part(w, READ - WIN - hop), part(w, READ - WIN)) / (hop * h);
+  return w / (best + 1);
 }
 
 double Tuning::W(double beta) const {
@@ -377,14 +466,12 @@ Tuning tuning(const TubeParams &P, const Bifurcation *bif) {
   const Tube sys = bif ? bif->sys : tube(P);
   const Limit first = silenceLimit(sys);
   const int j = first.mode ? first.mode : 1;
-  // the family of the mode that speaks first (modes 1 and 2 have one)
+  // the family of the mode that speaks first (the views' analysis has those of modes 1 and 2)
   Family own;
-  const Family *fam = nullptr;
-  if (j <= 2) {
-    if (bif) fam = &bif->fam[j - 1];
-    else { own = branch(sys, j - 1); fam = &own; }
-  }
-  const auto st = fam ? stablePts(*fam) : std::vector<const OrbitPt *>{};
+  const Family *fam = &own;
+  if (bif && j <= 2) fam = &bif->fam[j - 1];
+  else if (first.mode) own = branch(sys, j - 1);
+  const auto st = stablePts(*fam);
   t.b0 = 0; t.db = B_MAX / (TUNE_N - 1);
   Cx s = root(sys, j - 1, 0);
   for (int i = 0; i < TUNE_N; i++) {
@@ -396,7 +483,21 @@ Tuning tuning(const TubeParams &P, const Bifurcation *bif) {
   t.betaRef = P.xf == XF_REF && P.lag <= 1 ? first.beta : gainUnit(P);
   t.betaMax = screamLimit(sys, first.mode);
   t.mode = first.mode;
-  t.fold = fam && fam->found && fam->fold.found && first.mode ? fam->fold.beta : NAN;
+  // where the tube settles on another cycle than that family's, the table follows it
+  // (every other gain is run; one between two that agree is taken from them)
+  if (first.mode) {
+    const double top = std::min(t.betaMax, 7.5 * t.betaRef) + t.db;
+    std::array<double, TUNE_N> own = t.Ws, W{}; // W: where it settles, 0 below the threshold or if it stays silent
+    const auto run = [&](int i) { const double beta = i * t.db; W[i] = beta < t.betaH || beta >= top ? 0 : settled(sys, beta); };
+    for (int i = 0; i < TUNE_N; i += 2) run(i);
+    for (int i = 1; i < TUNE_N; i += 2) {
+      const double below = W[i - 1], above = i + 1 < TUNE_N ? W[i + 1] : 0;
+      if (below && above && std::fabs(above / below - 1) < 2e-3) W[i] = own[i] * (below / own[i - 1] + above / own[i + 1]) / 2;
+      else run(i);
+    }
+    for (int i = 0; i < TUNE_N; i++) if (W[i] && std::fabs(W[i] / own[i] - 1) > 1e-3) t.Ws[i] = W[i];
+  }
+  t.fold = fam->found && fam->fold.found && first.mode ? fam->fold.beta : NAN;
   return t;
 }
 

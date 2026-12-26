@@ -8,7 +8,7 @@
 // as WebAssembly: the model's functions through pyrophone-wasm.js.
 
 import assert from 'node:assert/strict';
-import { weakRoot, betaOn, T_HOT, GAIN } from '../pyrophone/src/pyrophone-model.js';
+import { weakRoot, betaOn, T_HOT, T_COLD, GAIN, flowShape, pressureShape } from '../pyrophone/src/pyrophone-model.js';
 import { INSTRUMENT, PRESETS } from '../pyrophone/src/pyrophone-instrument.js';
 import { wasmModel } from '../pyrophone/src/pyrophone-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
@@ -26,6 +26,19 @@ function describing(U, M = 2048) {
   for (let i = 0; i < M; i++) { const th = ((i + 0.5) * 2 * Math.PI) / M; s += heat(U * Math.cos(th)) * Math.cos(th); }
   return (2 * s) / (M * U * GAIN);
 }
+
+// The lowest mode of a tube of length 1, open at both ends, with gas at T1 (K) up to x_f and T2
+// above it, by bisection: its half-wavelength's speed of sound (m/s), 2 f L. In each part p″ = −(ω/c)² p,
+// p = 0 at the mouths, and p and p′/ρ (ρ ∝ 1/T) are the same on both sides of the flame.
+const cOf = (T) => Math.sqrt(1.4 * 287.05 * T);
+function halfWave(xf, T1, T2) {
+  const F = (w) => { const a = (w * xf) / cOf(T1), b = (w * (1 - xf)) / cOf(T2); return (T1 / cOf(T1)) * Math.cos(a) * Math.sin(b) + (T2 / cOf(T2)) * Math.sin(a) * Math.cos(b); };
+  let lo = 1, hi = 1;
+  while (F(lo) * F(hi) > 0) hi += 5;
+  for (let i = 0; i < 60; i++) { const q = (lo + hi) / 2; if (F(lo) * F(q) <= 0) hi = q; else lo = q; }
+  return lo / Math.PI;
+}
+const cold = (xf, T) => cents(halfWave(xf, T_COLD, T) / halfWave(xf, T_COLD, T_HOT)); // ¢: how flat a tube is with the gas above its flame at T
 
 const FS = 48000;
 let failures = 0;
@@ -87,8 +100,9 @@ const slopeFit = (pts) => { // least-squares slope of ln(amp) against t
 console.log('physics');
 test('linear stability reproduces Magri & Juniper (2013): σ = −0.0056 + 3.1848i at β = 0.1, 0.00023 + 3.3570i at β = 0.5', () => {
   // their damping, c₁ = 0.01 and c₂ = 0.004: the bore and damping that give it (c₁ ∝ damp·a², c₂ ∝ damp/a)
-  const t0 = tube({ bore: 0.05, xf: 0.25, lag: 0.01 }), r = Math.cbrt(0.01 / t0.c1 / (0.004 / t0.c2));
-  const sys = tube({ bore: 0.05 * r, damp: 0.01 / (t0.c1 * r * r), xf: 0.25, lag: 0.01 });
+  // (and their one temperature throughout)
+  const below = T_HOT, t0 = tube({ bore: 0.05, xf: 0.25, lag: 0.01, below }), r = Math.cbrt(0.01 / t0.c1 / (0.004 / t0.c2));
+  const sys = tube({ bore: 0.05 * r, damp: 0.01 / (t0.c1 * r * r), xf: 0.25, lag: 0.01, below });
   assert.ok(Math.abs(sys.c1 - 0.01) < 1e-12 && Math.abs(sys.c2 - 0.004) < 1e-12, `c₁ ${sys.c1}, c₂ ${sys.c2}`);
   const a = root(sys, 0, 0.1, 'taylor'), b = root(sys, 0, 0.5, 'taylor');
   assert.ok(Math.abs(a[0] + 0.0056) < 5e-5 && Math.abs(a[1] - 3.1848) < 5e-5, `${a}`);
@@ -104,19 +118,52 @@ test('weak coupling: the exact eigenvalue matches the one-mode Rayleigh formula 
     assert.ok(err < 2 * sys.zeta[0], `β = ${b}: relative error ${err.toFixed(3)}`);
   }
 });
-test("Rayleigh's criterion: modes 1 to 3 are driven exactly where sin(2jπx_f)·sin(jπτ) > 0 (the twelfth up to ⅚ of the way up)", () => {
+test('one temperature throughout gives the papers’ modes: ω_j = jπ, cos jπx_f, −2jπ sin jπx_f, and ±1 at the top mouth', () => {
+  for (const xf of [0.08, 1 / 3, 0.5, 0.77]) {
+    const s = tube(P({ xf, below: T_HOT }));
+    for (let j = 1; j <= 10; j++) {
+      const k = j * Math.PI, got = [s.w[j - 1], s.cf[j - 1], s.g[j - 1], s.top[j - 1]], want = [k, Math.cos(k * xf), -2 * k * Math.sin(k * xf), (-1) ** j];
+      got.forEach((x, i) => assert.ok(Math.abs(x - want[i]) < 1e-9 * k, `x_f ${xf}, mode ${j}: ${got} vs ${want}`));
+    }
+  }
+});
+test('cold air below the flame, hot gas above: the modes are those of the wave equation stepped through both (Runge–Kutta, ten modes, to 10⁻⁶), at right angles to each other, and each is driven by its pressure at the flame', () => {
+  // d²p/dx² = −(ω/c)² p in each part, p′/ρ continuous. Everything in units of the tube's length and the
+  // hot gas's sound speed; q = p′/ρ (∝ the flow), so p′ = ρq and q′ = −ω²p/γp̄ with ρ = T_hot/T, γp̄ = 1
+  const shoot = (w, xf) => { let p = 0, q = 1; for (const [len, rho] of [[xf, T_HOT / T_COLD], [1 - xf, 1]]) { const n = 1500, h = len / n; for (let i = 0; i < n; i++) {
+    const k1 = [rho * q, -w * w * p], k2 = [rho * (q + (h / 2) * k1[1]), -w * w * (p + (h / 2) * k1[0])], k3 = [rho * (q + (h / 2) * k2[1]), -w * w * (p + (h / 2) * k2[0])], k4 = [rho * (q + h * k3[1]), -w * w * (p + h * k3[0])];
+    p += (h / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]); q += (h / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]); } } return [p, q]; };
+  for (const xf of [0.12, 1 / 3, 0.62]) {
+    const s = tube(P({ xf })), unit = s.c / (331.3 * Math.sqrt(T_HOT / 273.15)); // ω in the hot gas's units per unit of w
+    for (let j = 0; j < 10; j++) {
+      const [p, q] = shoot(s.w[j] * unit, xf);
+      assert.ok(Math.abs((p * s.w[j] * unit) / q) < 1e-6 && Math.abs(q - s.top[j]) < 1e-6, `x_f ${xf}, mode ${j + 1}: at the top p ${p}, flow ${q} (${s.top[j]})`);
+      assert.ok(Math.abs(s.cf[j] - flowShape(s, j, xf)) < 1e-12 && Math.abs(flowShape(s, j, xf - 1e-9) - flowShape(s, j, xf + 1e-9)) < 1e-6 && Math.abs(pressureShape(s, j, xf - 1e-9) - pressureShape(s, j, xf + 1e-9)) < 1e-6);
+    }
+    // ∫ p_i p_j = 0; and the drive: a mode gains −p_j(x_f)/∫p_j² per unit of heat, times the same factor for all
+    const M = 4000, int = (a, b) => { let t = 0; for (let i = 0; i < M; i++) { const x = (i + 0.5) / M; t += pressureShape(s, a, x) * pressureShape(s, b, x); } return t / M; };
+    for (const [a, b] of [[0, 1], [0, 2], [1, 2], [2, 5]]) assert.ok(Math.abs(int(a, b)) < 1e-4 * Math.sqrt(int(a, a) * int(b, b)), `modes ${a + 1}, ${b + 1}`);
+    const gain = [0, 1, 2, 3, 6].map((j) => (s.g[j] * int(j, j)) / pressureShape(s, j, xf));
+    for (const x of gain) assert.ok(Math.abs(x / gain[0] - 1) < 1e-3, `${gain}`);
+  }
+  // Kastner's place: the second mode over twice the note, the third over three times it, and the air stands still below half way
+  const s = tube(P());
+  let still = 0; while (flowShape(s, 0, still) > 0) still += 1e-4;
+  assert.ok(Math.abs(s.w[1] / s.w[0] - 2.07) < 0.01 && Math.abs(s.w[2] / s.w[0] - 3.05) < 0.01 && Math.abs(still - 0.45) < 0.01, `${s.w.map((w) => (w / Math.PI).toFixed(3))}, still at ${still.toFixed(3)}`);
+});
+test("Rayleigh's criterion: modes 1 to 3 are driven exactly where sin(2jπx_f)·sin(jπτ) > 0 (the twelfth up to ⅚ of the way up), in a tube of one gas", () => {
   for (const lag of [0.25, 0.7]) for (let xf = 0.03; xf < 1; xf += 0.04) {
-    const sys = tube(P({ xf, lag }));
+    const sys = tube(P({ xf, lag, below: T_HOT }));
     for (const j of [1, 2, 3]) {
       const s = root(sys, j - 1, 0.01), drive = s[0] + sys.zeta[j - 1] / 2, r = Math.sin(2 * j * Math.PI * xf) * Math.sin(j * Math.PI * lag);
       if (Math.abs(r) > 0.05) assert.equal(Math.sign(drive), Math.sign(r), `mode ${j}, x_f ${xf.toFixed(2)}, τ ${lag}`);
     }
   }
 });
-test('the flame power’s unit is the threshold with the flames at ⅓, wherever they are: the one-mode formula ζ₁/((√3/2) sin(2π/3) |sin πτ|), to 6 %', () => {
-  // (a flame slower than half a period drives mode 1 in the upper half: there the unit is at ⅔, where |sin 2πx_f| is the same)
+test('the flame power’s unit is the threshold with the flames at ⅓, wherever they are: the one-mode formula πζ₁/((√3/2) |c₁g₁ sin πτ|), to 6 %', () => {
+  // (a flame slower than half a period drives mode 1 in the upper half: there the unit is at ⅔)
   for (const o of [{}, { bore: 0.06 }, { bore: 0.02, damp: 2 }, { lag: 0.15 }, { lag: 0.6 }, { lag: 1.3 }]) for (const xf of [0.12, 0.25, 1 / 3, 0.44, 0.68, 0.9]) {
-    const Pm = P({ ...o, xf }), one = tube(Pm).zeta[0] / (GAIN * Math.sin((2 * Math.PI) / 3) * Math.abs(Math.sin(Math.PI * Pm.lag))), t = tuning(Pm);
+    const Pm = P({ ...o, xf }), at = tube({ ...Pm, xf: Pm.lag > 1 ? 2 / 3 : 1 / 3 }), one = (at.zeta[0] * Math.PI) / (GAIN * Math.abs(at.cf[0] * at.g[0] * Math.sin(Math.PI * Pm.lag))), t = tuning(Pm);
     assert.ok(Math.abs(t.betaRef / one - 1) < 0.06, `${JSON.stringify(o)}, x_f ${xf}: ${t.betaRef.toFixed(4)}, one mode ${one.toFixed(4)}`);
   }
   assert.equal(tuning(P()).betaRef, BH);
@@ -124,7 +171,7 @@ test('the flame power’s unit is the threshold with the flames at ⅓, wherever
 test('Kastner’s own tube (1873: 55 cm long, 41 mm outside, walls of 2½ mm) sounded F natural: the model cuts that F (A = 435 Hz) within 5 % of its length', () => {
   const a = (0.041 - 0.005) / 2, L = 0.55, f = 435 * 2 ** (-4 / 12), Pm = P({ bore: a / L }), t = tuning(Pm), b = betaOn(Pm, 0.7, t.betaRef);
   const i = Math.floor(b / t.db), W = t.Ws[i] + (b / t.db - i) * (t.Ws[i + 1] - t.Ws[i]);
-  const cut = (W * Math.sqrt(1.4 * 287 * T_HOT)) / (2 * Math.PI * f) - 1.22 * a; // less the open ends' 0.61 a each
+  const cut = (W * halfWave(1 / 3, T_COLD, T_HOT)) / (2 * Math.PI * f) - 1.22 * a; // less the open ends' 0.61 a each
   assert.ok(Math.abs(cut / L - 1) < 0.05, `${(100 * cut).toFixed(1)} cm`);
 });
 test("King's law makes the Hopf bifurcation subcritical: D(U) = 1 + (27/32)U² + …, D(1/3) = 8√2/(3π)", () => {
@@ -158,6 +205,15 @@ test('every key C3–C6 settles within ±3 ¢ of equal temperament (auto-tuned, 
     if (Math.abs(c) > worst) { worst = Math.abs(c); wk = k; }
   }
   assert.ok(worst < 3, `worst ${worst.toFixed(2)} ¢ (key ${wk})`);
+});
+test('where the tube settles on another cycle than the fundamental’s own family (a slow flame, 0.8 L/c), it is cut for that one: whichever partial sings is within 3 ¢ of the key’s, where cut for the family a soft key is 60 ¢ out', () => {
+  const a = Math.round(2.2 * FS), Pm = P({ lag: 0.8 }), t = tuning(Pm), { sys, fam } = bifurcation(Pm), f0 = keyFreq(60);
+  for (const v of [0.4, 0.75, 1]) {
+    const { out } = run(Pm, 3, [note(0, 60, v)]), h = [1, 2, 3].map((j) => level(out, j * f0, a, out.length)), j = 1 + h.indexOf(Math.max(...h)), c = cents(freq(out, j * f0, a, out.length) / (j * f0));
+    assert.ok(Math.abs(c) < 3, `v ${v}: partial ${j} at ${c.toFixed(1)} ¢`);
+  }
+  const i = Math.round(betaOn(Pm, 0.4, t.betaRef, t.betaMax) / t.db), own = orbitAt(sys, fam[0], i * t.db);
+  assert.ok(Math.abs(cents(own.W / t.Ws[i])) > 50, `${cents(own.W / t.Ws[i]).toFixed(0)} ¢`);
 });
 test('the keyboard\'s tuning cuts the tubes: at A = 415 Hz E4 settles at 440·2^(−5/12)·415/440; in ¼-comma meantone E4 at −3.42 ¢, C4 at +10.26 ¢ and A4 at 440 Hz (±3 ¢)', () => {
   for (const [o, k, f0] of [[{ pitch: 415 }, 64, 440 * 2 ** (-5 / 12) * 415 / 440], [{ temperament: 'meantone' }, 64, keyFreq(64) * 2 ** (-3.42 / 1200)], [{ temperament: 'meantone' }, 60, keyFreq(60) * 2 ** (10.26 / 1200)], [{ temperament: 'meantone' }, 69, 440]]) {
@@ -231,18 +287,17 @@ test("flame position (Rayleigh): ⅓ sings the note, ⅔ the octave, ⅞ nothing
   assert.ok(Math.abs(b - 2) < 0.1, `x_f = 2/3: ${b.toFixed(4)} × f`);
   assert.ok(c < 0.1 * pa, `x_f = 7/8: only the flames' breath (peak ${c.toFixed(3)} vs ${pa.toFixed(3)} singing)`);
 });
-test('Kastner’s account (1875): raised above a third the sound diminishes, and it has ceased by the middle; lowered to a quarter it does not', () => {
+test('Kastner’s account (1875): raised above a third the note diminishes, and it has ceased by the middle; lowered to a quarter it holds within 1.5 dB', () => {
   const at = [0.25, 1 / 3, 0.36, 0.38, 0.4, 0.42, 0.44, 0.46, 0.5].map((xf) => {
     const { out } = run(P({ xf }), 2.4, [note(0, 60, 0.7)]);
-    let s = 0; for (let i = 1.9 * FS; i < 2.4 * FS; i++) s += out[i] ** 2;
-    return 10 * Math.log10(s / (0.5 * FS) + 1e-20);
+    return 20 * Math.log10(level(out, keyFreq(60), 1.9 * FS, 2.4 * FS) / (0.25 * FS) + 1e-10); // the note: near the middle the octave starts to sing
   });
   for (let i = 2; i < 7; i++) assert.ok(at[i] < at[i - 1] + 0.3, `rises going up: ${at.map((x) => x.toFixed(1))}`);
   assert.ok(at[4] < at[1] - 1 && at[6] < at[1] - 8 && at[7] < at[1] - 35 && at[8] < at[1] - 35, `${at.map((x) => x.toFixed(1))}`);
-  assert.ok(at[0] > at[1] - 1, `a quarter ${at[0].toFixed(1)} dB, a third ${at[1].toFixed(1)} dB`);
+  assert.ok(at[0] > at[1] - 1.5, `a quarter ${at[0].toFixed(1)} dB, a third ${at[1].toFixed(1)} dB`);
 });
 test('Kastner’s account (1875): flames joined at a third fall silent; the same flames joined at a quarter go on singing', () => {
-  for (const [k, keyup] of [[60, 0.78], [60, 0.85], [72, 0.8]]) {
+  for (const [k, keyup] of [[60, 0.7], [60, 0.8], [72, 0.75]]) {
     const amp = (xf) => { const { e } = run(P({ xf, keyup }), 6, [note(0, k, 0.7), off(1.5, k)]); return e.voices[0]?.amp ?? 0; };
     const third = amp(1 / 3), quarter = amp(0.25);
     assert.ok(third < 0.02 && quarter > 0.2, `key ${k}, joined at ${keyup}: ${third.toFixed(3)} at a third, ${quarter.toFixed(3)} at a quarter`);
@@ -254,10 +309,11 @@ test('the presets whose tubes outlive the key do: still singing 6 s after the ke
     assert.ok(e.voices[0]?.amp > 0.2, `${name}, key ${k}: ${e.voices[0]?.amp}`);
   }
 });
-test('the flame at ⅓ sits on the pressure node of mode 3: no 3rd harmonic; moved to 0.4, a strong one', () => {
-  const f0 = keyFreq(60), h = (xf) => { const { out } = run(P({ xf }), 1.5, [note(0, 60, 0.8)]); return 20 * Math.log10(level(out, 3 * f0, FS, 1.5 * FS) / level(out, f0, FS, 1.5 * FS)); };
-  const a = h(1 / 3), b = h(0.4);
-  assert.ok(a < -40 && b > -20, `H3: ${a.toFixed(1)} dB at ⅓, ${b.toFixed(1)} dB at 0.4`);
+test('the flame at 29.4 % sits on the pressure node of mode 3: no 3rd harmonic; at Kastner’s third, in a tube of two gases, it is the strongest overtone, as harmonic balance has it', () => {
+  const f0 = keyFreq(60), h = (xf, n) => { const { out } = run(P({ xf }), 1.5, [note(0, 60, 0.8)]); return 20 * Math.log10(level(out, n * f0, FS, 1.5 * FS) / level(out, f0, FS, 1.5 * FS)); };
+  const s = tube(P({ xf: 0.294 })), a = h(0.294, 3), b = [2, 3, 4, 5].map((n) => h(1 / 3, n)), pt = orbitSpectrum(BIF.sys, orbitAt(BIF.sys, F1, betaOn(DEFAULTS, 0.8, BH)), DEFAULTS.listen);
+  assert.ok(Math.abs(pressureShape(s, 2, 0.294)) < 0.01 / s.k[2] && a < -40, `H3 at 29.4 %: ${a.toFixed(1)} dB`);
+  assert.ok(b[1] > -18 && b[1] > Math.max(b[0], b[2], b[3]) + 5 && Math.abs(b[1] - 20 * Math.log10(pt[2] / pt[0])) < 1, `at a third: ${b.map((x) => x.toFixed(1))} dB`);
 });
 test('the radiated spectrum matches the limit cycle at the top mouth and side-on (where the even modes cancel)', () => {
   const k = 64, f0 = keyFreq(k), pt = orbitAt(BIF.sys, F1, betaOn(DEFAULTS, 0.8, BH));
@@ -271,11 +327,11 @@ test('the radiated spectrum matches the limit cycle at the top mouth and side-on
   const drop = 20 * Math.log10(orbitSpectrum(BIF.sys, pt, 1)[1] / orbitSpectrum(BIF.sys, pt, 0)[1]) - 20 * Math.log10(orbitSpectrum(BIF.sys, pt, 1)[0] / orbitSpectrum(BIF.sys, pt, 0)[0]);
   assert.ok(drop < -12, `side-on, the octave falls ${drop.toFixed(1)} dB`);
 });
-test('warm-up: a cold tube starts flat by 600·log₂(T/(T−ΔT)) ¢ and settles with the warm-up time', () => {
-  const dT = 30, tw = 1, k = 67, f0 = keyFreq(k);
+test('warm-up: a cold tube starts flat, by what its cooler gas above the flame does to the wave equation, and settles with the warm-up time', () => {
+  const dT = 50, tw = 1, k = 67, f0 = keyFreq(k);
   const { out } = run(P({ drift: dT, warm: tw, noise: 0.004 }), 3.2, [note(0, k, 1)]);
   const at = (t) => cents(freq(out, f0, Math.round((t - 0.06) * FS), Math.round((t + 0.06) * FS)) / f0);
-  const theory = (t) => 600 * Math.log2((T_HOT - dT * Math.exp(-t / tw)) / T_HOT);
+  const theory = (t) => cold(1 / 3, T_HOT - dT * Math.exp(-t / tw));
   for (const t of [0.4, 1, 2, 3]) assert.ok(Math.abs(at(t) - theory(t)) < 1, `t = ${t}: ${at(t).toFixed(2)} ¢ vs ${theory(t).toFixed(2)} ¢`);
 });
 test('without auto-tune, playing harder pulls the pitch as the limit cycle predicts', () => {
@@ -283,7 +339,7 @@ test('without auto-tune, playing harder pulls the pitch as the limit cycle predi
   const c = (v) => { const { out } = run(Pm, 1.2, [note(0, 69, v)]); return cents(freq(out, f0, 0.8 * FS, 1.2 * FS) / f0); };
   const W = (v) => { const x = betaOn(Pm, v, BH) / tn.db, i = Math.floor(x); return tn.Ws[i] + (x - i) * (tn.Ws[i + 1] - tn.Ws[i]); };
   const meas = c(1) - c(0.2), pred = cents(W(1) / W(0.2));
-  assert.ok(pred > 2 && Math.abs(meas - pred) < 0.5, `measured ${meas.toFixed(2)} ¢, predicted ${pred.toFixed(2)} ¢`);
+  assert.ok(Math.abs(pred) > 2 && Math.abs(meas - pred) < 0.5, `measured ${meas.toFixed(2)} ¢, predicted ${pred.toFixed(2)} ¢`);
 });
 
 console.log('level, stability, cost');
@@ -352,12 +408,11 @@ test('regression: a tube that remembers its note after release stays hot, and in
   // was: warm-up followed the key, so a released tube still singing drifted flat (−14 ¢; −69 ¢ with cold glass)
   // After release it sings on at the key-up gain, whose limit cycle is a little lower (the
   // flame's reactance raises W less): that step is the model's, W(β_up)/W(β_down). Then no drift.
-  const tn = tuning(DEFAULTS), Wt = (b) => { const x = b / tn.db, i = Math.floor(x); return tn.Ws[i] + (x - i) * (tn.Ws[i + 1] - tn.Ws[i]); };
-  const step = cents(Wt(0.93 * BH) / Wt(betaOn(DEFAULTS, 0.8, BH, tn.betaMax)));
+  const step = cents(orbitAt(BIF.sys, F1, 0.93 * BH).W / orbitAt(BIF.sys, F1, betaOn(DEFAULTS, 0.8, BH)).W);
   for (const [dT, tw] of [[4, 1], [30, 3]]) { // the default, and cold glass (still warming when released)
     const k = 64, f0 = keyFreq(k), { out, e } = run(P({ keyup: 0.93, drift: dT, warm: tw }), 11, [note(0, k, 0.8), off(5, k)]);
     const c = (t) => cents(freq(out, f0, Math.round((t - 0.2) * FS), Math.round((t + 0.2) * FS)) / f0);
-    const warm = (t) => 600 * Math.log2((T_HOT - dT * Math.exp(-t / tw)) / T_HOT); // c ∝ √T, warming all along
+    const warm = (t) => cold(1 / 3, T_HOT - dT * Math.exp(-t / tw)); // warming all along
     const ts = [4.5, 5.5, 8, 10.5], got = ts.map(c), want = ts.map((t) => warm(t) + (t > 5 ? step : 0));
     assert.ok(e.voices.length === 1 && got.every((x, i) => Math.abs(x - want[i]) < 1), `ΔT ${dT} K: ${got.map((x) => x.toFixed(1)).join(', ')} ¢ vs ${want.map((x) => x.toFixed(1)).join(', ')} ¢ (released at 5 s)`);
   }

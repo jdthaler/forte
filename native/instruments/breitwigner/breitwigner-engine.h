@@ -16,11 +16,13 @@
 namespace forte::breitwigner {
 
 // Messages to the page: every state ringing now, about thirty times a second (kFrame), four
-// numbers each (its key, |ψ|, and its frequency and full width in the lab, Hz), FRAME_STATES to a
+// numbers each (its key, or its key + HEAVIER for the key's heavier state, |ψ|, and its frequency
+// and full width in the lab, Hz), FRAME_STATES to a
 // message; a message's key is how many more states the frame's later messages hold (0: this one
 // ends it). One empty frame says that the last state has gone.
 enum MessageType : uint16_t { kFrame = 0 };
 constexpr int FRAME_STATES = 7;
+constexpr int HEAVIER = 128;
 constexpr double FRAME_T = 1.0 / 30;
 
 class BreitWignerEngine : public Engine {
@@ -39,6 +41,15 @@ class BreitWignerEngine : public Engine {
   int voiceCount() const override;
   void process(float *L, float *R, int n) override;
 
+  struct Heavier {            // the key's heavier state, made by the same strike and the same source
+    bool made = false;        // the key was struck with the control on
+    double zr = 0, zi = 0;    // its ψ
+    double f = 0, fwhm = 0;   // in the lab, this block (Hz)
+    double rr = 1, ri = 0;    // its turn per sample, decay included
+    double kr = 0, ki = 0;    // what a second of the note's source adds to it in a sample
+    double fc = -1, wc = -1;  // what those were made for
+    bool rings() const { return zr != 0 || zi != 0; }
+  };
   struct State {              // a key's state, and what it turns and dies by
     bool on = false;          // it rings
     bool down = false;        // its key is held (it may have decayed away since: a press makes it again)
@@ -56,6 +67,7 @@ class BreitWignerEngine : public Engine {
     double ur = 1, ui = 0;    // the same turn without the decay: its source's
     double k = 0;             // what a second of source adds in a sample, (1 − e^(−πΓ/fs))/(πΓ)
     double fc = -1, wc = -1;  // what those were made for
+    Heavier heavy;
   };
   // read by the tests (through the WebAssembly's hooks)
   std::array<State, KEYS> states{};

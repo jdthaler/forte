@@ -69,6 +69,14 @@ for its note with the key down (below, 4), from the stiff string's
 which gives 33 N at FF (100 MPa in the brass), 47 N at c¹ (540 MPa in the
 iron) and 36 N at f³ (590 MPa).
 
+**Wire** strings the treble in brass too, at the same lengths and gauges. Brass
+is 8 % heavier than iron, so it is pulled that much tighter, 585 MPa at c¹ and
+637 at f³. That is as hard as the brass of the Hubert copy would be pulled at
+A = 440 (594 MPa at c¹, from its length and gauge), and near where such wire
+breaks. It is half as stiff, so the same press raises the pitch less than half as
+far (4 N at c¹: 4.6 cents, where iron gives 11.3; tested), and it loses half as
+much in itself (below), so a note from c up rings about a tenth longer.
+
 A string loses energy to the air and in the wire, σ = R_air/2μ + πfη, with
 η = 1.2·10⁻⁴ in the brass and 2.5·10⁻⁴ in the iron. Jiolat et al. measured a
 brass clavichord string 0.33 mm thick: a Q of 5000 to 6000 from 2 to 8 kHz with
@@ -352,8 +360,8 @@ tools/render-clavichord.mjs               node tools/render-clavichord.mjs → e
   bass, the brass–iron break, the afterlengths and the board are
   reasonable choices for a German instrument of the 1760s, not one
   instrument's drawings; the gauges follow two measured ones. Both of those
-  are strung in brass throughout, and iron, twice as stiff, goes about twice as
-  sharp for the same stretch.
+  are strung in brass throughout, which *Wire* gives; the iron the page opens
+  with, twice as stiff, goes about twice as sharp for the same stretch.
 * **The tangent never leaves the strings while the key is down.** It is a
   bilateral constraint: Jiolat et al. (2021) let it bounce, which a very
   hard stroke would do. The finger is a force with a damper (the force

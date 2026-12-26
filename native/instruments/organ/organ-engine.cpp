@@ -96,7 +96,7 @@ Params paramsOf(const double *P) {
   return q;
 }
 
-OrganEngine::OrganEngine(double fs) : Engine(fs), dt(1 / fs), swK(1 - fd::exp(-TAU * SWELL_CORNER / fs)), loK(1 - fd::exp(-TAU * DRUM_LOW / fs)), aSm(1 - fd::exp(-dt / SMOOTH_T)) {
+OrganEngine::OrganEngine(double fs) : Engine(fs), dt(1 / fs), tone(fs), swK(1 - fd::exp(-TAU * SWELL_CORNER / fs)), loK(1 - fd::exp(-TAU * DRUM_LOW / fs)), aSm(1 - fd::exp(-dt / SMOOTH_T)) {
   hornHz = p.hornSlow; drumHz = p.drumSlow;
   for (int w = 1; w < NW; w++) { const double ph = TAU * rand(); cr[w] = fd::cos(ph); ci[w] = fd::sin(ph); }
   for (int k = 0; k < NUM_KEYS; k++) { keys[k].key = KEY_MIN + k; keys[k].idx = k; }
@@ -386,7 +386,7 @@ template <class T> void OrganEngine::render(T *L, T *R, int n) {
   const int16_t *percMap = p.percThird ? g.perc3 : g.perc2;
   const double *percT = p.percThird ? g.perc3t : g.perc2t;
   const int percD = p.percThird ? 4 : 3;
-  const bool harmonic = g.harmonic;
+  const bool harmonic = g.harmonic, toned = p.levels == Levels::b3;
   const bool vibOn = p.vib > 0, chorus = p.vib >= 4;
   const double scanInc = p.scanRate * shaft * dt;
   // the line's input, end and foot (CHORUS_R between it and earth, in the chorus settings), and its coils
@@ -502,6 +502,7 @@ template <class T> void OrganEngine::render(T *L, T *R, int n) {
     // --- the percussion joins after the vibrato, and the swell pedal turns down the two together
     if (den[9] > 0) x += percGain * percEnv * num[9] * (1 + lam) / (1 + lam * den[9]);
     percEnv *= percDecay;
+    if (toned) x = tone.run(x);
     swLp += swK * (x - swLp);
     x = pre * x + preLo * swLp;
 
@@ -585,6 +586,7 @@ template <class T> void OrganEngine::render(T *L, T *R, int n) {
     m.type = msg::error;
     post(m);
   }
+  tone.settle();
   peak = pk;
   tick(n);
 }

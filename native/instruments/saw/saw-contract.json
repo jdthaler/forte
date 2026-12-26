@@ -10,6 +10,7 @@
     {"id":"bend","kind":"continuous","min":1.5,"max":20,"def":6,"step":0,"log":true},
     {"id":"thickness","kind":"continuous","min":0.5,"max":1.2,"def":0.75,"step":0.01,"log":false},
     {"id":"ring","kind":"continuous","min":0.5,"max":12,"def":2.5,"step":0,"log":true},
+    {"id":"hand","kind":"continuous","min":0.3,"max":6,"def":0.3,"step":0,"log":true},
     {"id":"place","kind":"continuous","min":-8,"max":8,"def":0,"step":0.1,"log":false},
     {"id":"force","kind":"continuous","min":0.3,"max":12,"def":2.5,"step":0,"log":true},
     {"id":"speed","kind":"continuous","min":0.05,"max":0.6,"def":0.2,"step":0,"log":true},

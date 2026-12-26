@@ -2040,8 +2040,51 @@
    }
   },
   {
-   "name": "preset: Coherent restrike in phase: the strikes add up",
+   "name": "preset: One wall: an octave up at the quarter revival",
    "preset": 36,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -16.06,
+    "rms": -41.54,
+    "env": [
+     -34.12,
+     -43.93,
+     -45.17,
+     -43.03,
+     -41.96,
+     -42.56,
+     -39.06,
+     -43.98,
+     -43.85,
+     -38.8,
+     -39.23,
+     -48.66,
+     -50.84,
+     -48.92,
+     -56.33,
+     -57.73
+    ],
+    "partial": 261.633,
+    "centroid": 1934,
+    "decay": 2.12
+   }
+  },
+  {
+   "name": "preset: Coherent restrike in phase: the strikes add up",
+   "preset": 37,
    "seconds": 1.6,
    "events": [
     [
@@ -2084,7 +2127,7 @@
   },
   {
    "name": "preset: Restrike at φ = 180°: the second strike erases",
-   "preset": 37,
+   "preset": 38,
    "seconds": 1.6,
    "events": [
     [
@@ -2127,7 +2170,7 @@
   },
   {
    "name": "preset: Box at n̄ = 1000: nearly classical",
-   "preset": 38,
+   "preset": 39,
    "seconds": 1.6,
    "events": [
     [
@@ -2170,7 +2213,7 @@
   },
   {
    "name": "preset: Rydberg atom at n̄ = 12: a stretched chord",
-   "preset": 39,
+   "preset": 40,
    "seconds": 1.6,
    "events": [
     [

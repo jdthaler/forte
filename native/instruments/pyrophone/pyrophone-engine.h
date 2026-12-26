@@ -78,6 +78,7 @@ class PyrophoneEngine : public Engine {
     double beta = 0, betaT = 0, press = 0, vel0 = 0;
     Held hold; // its own pressure, once it comes, parts its flames in place of the strike (forte/press.h)
     double xf = -1, h = 0, dBore = NAN, dDamp = NAN, d = 0, W = 1, hHot = 0;
+    double gas = 0, warmth = 1; // K, the gas above the flame, and the tube's pitch with it against the hot tube's
     double nb = 1; // the key's own bend (MPE), gliding as the wheel's
     double gain = 1, level = 1; // level: middleLevel, gliding as the flame moves
     int fade = 0;
@@ -116,7 +117,7 @@ class PyrophoneEngine : public Engine {
   double betaDown(int key, double vel, double press);
   double betaUp() { return P[p::keyup] * unit(); }
   // (unless a higher mode speaks first: the octave and the twelfth have their velocity nodes elsewhere)
-  double level() const { return tune && tune->mode <= 1 ? middleLevel(P[p::xf]) : 1; }
+  double level() const { return tune && tune->mode <= 1 ? middleLevel(sys) : 1; }
   double coolTheta(int key) const;
   void start(int key, double velocity);
   void steal();

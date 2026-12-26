@@ -273,6 +273,14 @@ test('a key let go lays a hand on the blade (silent within half a second); with 
   assert.ok(rms(off, a, b) < 1e-3 * ref, `damped ${rms(off, a, b)}`);
   assert.ok(rms(ped, a, b) > 0.05 * ref, `ringing ${rms(ped, a, b)}`);
 });
+test('Hand damping: once the key is up the note dies at the steel\'s rate plus the hand\'s, 1/T60 = 1/ring + 1/hand, whatever the hand', () => {
+  const T60 = (o, up) => { const x = note(69, P({ excite: 'mallet', vibrato: 0, ring: 4, ...o }), 2, { off: up }).x, a = rms(x, sec(up + 0.05), sec(up + 0.1)), b = rms(x, sec(up + 0.25), sec(up + 0.3)); return (60 * 0.2) / (20 * Math.log10(a / b)); };
+  const free = T60({}, 1.4) && (() => { const x = note(69, P({ excite: 'mallet', vibrato: 0, ring: 4 }), 2).x; return (60 * 0.8) / (20 * Math.log10(rms(x, sec(0.6), sec(0.65)) / rms(x, sec(1.4), sec(1.45)))); })();
+  for (const hand of [0.3, 1, 2.5, 6]) {
+    const t = T60({ hand }, 0.6), want = 1 / (1 / free + 1 / hand);
+    assert.ok(Math.abs(t / want - 1) < 0.03, `hand ${hand} s: gone in ${t.toFixed(2)} s, not ${want.toFixed(2)}`);
+  }
+});
 test('output level is sane (peak 0.02 – 1 at the defaults, under 2 at the ends of every parameter, where the limiter takes it) and finite', () => {
   const ends = [{}, { excite: 'mallet', contact: 0.2 }, { force: 12, speed: 0.6 }, { force: 12, speed: 0.05 }, { bend: 20, thickness: 1.2 }, { bend: 1.5, thickness: 0.5 }, { place: 8 }, { place: -8 }, { ring: 12, vibrato: 60, vibRate: 9 }];
   for (const o of ends) {

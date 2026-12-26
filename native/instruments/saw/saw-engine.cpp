@@ -61,8 +61,8 @@ int SawEngine::voiceCount() const {
 static double drawOf(double vel) { return 0.4 + (0.6 / 0.7) * vel; }
 
 // The modes' steps for their ω and σ now (and the hand's loss), and the edge's response to the bow.
-static void coefficients(Voice &v, double T) {
-  const double hand = v.stolen ? 1 / STEAL_T : v.hand ? std::log(1000.0) / (HAND_T60 * v.ringK) : 0;
+void SawEngine::coefficients(Voice &v) {
+  const double T = 1 / fs, hand = v.stolen ? 1 / STEAL_T : v.hand ? std::log(1000.0) / (P[p::hand] * v.ringK) : 0;
   v.Y = 0; v.Yd = 0;
   for (int j = 0; j < v.M; j++) {
     const double s = v.pl.sigma[j] + hand, w = v.w[j], e = exp(-s * T);
@@ -97,7 +97,7 @@ void SawEngine::bendFor(Voice &v, double f, bool fresh) {
   }
   v.f = f;
   place(v);
-  coefficients(v, 1 / fs);
+  coefficients(v);
 }
 
 // The note moved by a little (the knee, the wheel): every mode turns with it, its action kept.
@@ -108,7 +108,7 @@ void SawEngine::retune(Voice &v, double f) {
     v.zr[j] *= k; v.zi[j] *= k; v.w[j] = w;
   }
   v.f = f;
-  coefficients(v, 1 / fs);
+  coefficients(v);
 }
 
 void SawEngine::excite(Voice &v, double velocity) {
@@ -122,7 +122,7 @@ void SawEngine::excite(Voice &v, double velocity) {
     for (int j = 0; j < v.M; j++) w += v.b[j] * v.zi[j];
     v.mallet = true; v.xm = w; v.vm = 0.05 + 0.5 * v.vel; // the felt arrives touching, at the mallet's speed
   }
-  coefficients(v, 1 / fs);
+  coefficients(v);
 }
 
 void SawEngine::start(Voice &v, int key, double velocity) {
@@ -146,7 +146,7 @@ void SawEngine::steal(const Voice *keep) {
       if (v.alive && !v.stolen && &v != keep && (pass == 1 || !v.held) && (!victim || v.born < victim->born)) victim = &v;
   if (!victim) return;
   victim->stolen = true; victim->held = false; victim->hand = true;
-  coefficients(*victim, 1 / fs);
+  coefficients(*victim);
 }
 
 void SawEngine::noteOn(int key, double velocity) {
@@ -189,7 +189,7 @@ void SawEngine::noteOn(int key, double velocity) {
 void SawEngine::noteOff(int key, double velocity) {
   if (key < 0 || key > 127) return;
   const double s = liftScale(velocity);
-  auto letGo = [&](Voice &v) { v.held = false; if (!sustain) { v.hand = true; v.ringK = 1 / (s * s); coefficients(v, 1 / fs); } };
+  auto letGo = [&](Voice &v) { v.held = false; if (!sustain) { v.hand = true; v.ringK = 1 / (s * s); coefficients(v); } };
   if (mono) {
     int j = 0;
     for (int i = 0; i < held; i++) if (stack[i] != key) stack[j++] = stack[i];
@@ -207,7 +207,7 @@ void SawEngine::noteOff(int key, double velocity) {
 
 void SawEngine::setSustain(bool on) {
   sustain = on;
-  if (!on) for (Voice &v : voices) if (v.alive && !v.held && !v.hand) { v.hand = true; v.ringK = 1; coefficients(v, 1 / fs); }
+  if (!on) for (Voice &v : voices) if (v.alive && !v.held && !v.hand) { v.hand = true; v.ringK = 1; coefficients(v); }
 }
 
 void SawEngine::allNotesOff() {

@@ -17,7 +17,7 @@
 namespace forte::saw {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { mode, glide, excite, vibrato, vibRate, shape, bend, thickness, ring, place, force, speed, contact, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { mode, glide, excite, vibrato, vibRate, shape, bend, thickness, ring, hand, place, force, speed, contact, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -36,6 +36,7 @@ namespace shape_ { enum : int { S, J }; }
 inline const FormatSegment kFormat_bend[] = {{kNoLimit, "", " /m²", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_thickness[] = {{kNoLimit, "", " mm", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_ring[] = {{9.999999999999998, "", " s", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_hand[] = {{kNoLimit, "", " s", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_place[] = {{-0.05, "", " cm", 1, 0, 1, false, false, true, false}, {0, "", " cm", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " cm", 1, 0, 1, false, false, true, false}};
 inline const FormatSegment kFormat_force[] = {{kNoLimit, "", "×", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_speed[] = {{kNoLimit, "", " cm/s", 100, 0, 0, false, false, false, false}};
@@ -74,6 +75,7 @@ inline const ParamInfo kParams[p::count] = {
   {"bend", "How tight the S (curvature gradient)", "The bend", ParamKind::continuous, 1.5, 20, 6, 0, true, true, nullptr, 0, kFormat_bend, 1},
   {"thickness", "Blade thickness", "The bend", ParamKind::continuous, 0.5, 1.2, 0.75, 0.01, false, false, nullptr, 0, kFormat_thickness, 1},
   {"ring", "Ring time (at A4)", "The bend", ParamKind::continuous, 0.5, 12, 2.5, 0, true, false, nullptr, 0, kFormat_ring, 2},
+  {"hand", "Hand damping", "The bend", ParamKind::continuous, 0.3, 6, 0.3, 0, true, false, nullptr, 0, kFormat_hand, 1},
   {"place", "Where it is played (from the sweet spot)", "Bow and mallet", ParamKind::continuous, -8, 8, 0, 0.1, false, true, nullptr, 0, kFormat_place, 3},
   {"force", "Bow pressure (× threshold)", "Bow and mallet", ParamKind::continuous, 0.3, 12, 2.5, 0, true, true, nullptr, 0, kFormat_force, 1},
   {"speed", "Bow speed", "Bow and mallet", ParamKind::continuous, 0.05, 0.6, 0.2, 0, true, false, nullptr, 0, kFormat_speed, 1},

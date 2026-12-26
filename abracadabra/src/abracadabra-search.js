@@ -30,13 +30,21 @@ const SPREAD = Float64Array.from({ length: REACH }, (_, i) => { const u = (i + 0
  * What an axion of unit power at fa Hz puts in each of `bins` (Hz above fa, df apart), per Hz, on average:
  * the halo's line, and a stream's `share` of the power at vs km/s, sigma km/s across each way, under the
  * segments' window. `below(d, v0, vlab)` is the share of a line's power below d Hz (the model's
- * lineBelow), so none of a line narrower than a cell is missed.
+ * lineBelow), so none of a line narrower than a cell is missed. `circuit`, { Q, fa }: the resonant
+ * readout's, tuned to fa, which passes a wave d Hz off with Q² / (1 + (2Qd/fa)²) of its power.
  */
-export function curve(below, bins, df, { v0, vlab, share = 0, vs, sigma }) {
+export function curve(below, bins, df, { v0, vlab, share = 0, vs, sigma, circuit = null }) {
+  return spread((d) => (1 - share) * below(d, v0, vlab) + (share > 0 ? share * below(d, sigma * Math.SQRT2, vs) : 0), bins, df,
+    circuit ? (d) => circuit.Q ** 2 / (1 + ((2 * circuit.Q * d) / circuit.fa) ** 2) : null);
+}
+/** The same for that circuit's own hum, of unit power: spread over its resonance, f/Q wide at half its height. */
+export const hum = (bins, df, { Q, fa }) => spread((d) => 0.5 + Math.atan((2 * Q * d) / fa) / Math.PI, bins, df);
+
+// A line whose power below d Hz is under(d), each stretch of it times pass(d), in the bins of the segments' spectra.
+function spread(under, bins, df, pass = null) {
   const cell = df / CELLS, x0 = bins[0] - REACH * cell;
-  const under = (d) => (1 - share) * below(d, v0, vlab) + (share > 0 ? share * below(d, sigma * Math.SQRT2, vs) : 0);
   const line = new Float64Array(bins.length * CELLS + 2 * REACH);
-  for (let i = 0, was = under(x0); i < line.length; i++) { const now = under(x0 + (i + 1) * cell); line[i] = now - was; was = now; }
+  for (let i = 0, was = under(x0); i < line.length; i++) { const now = under(x0 + (i + 1) * cell); line[i] = (now - was) * (pass ? pass(x0 + (i + 0.5) * cell) : 1); was = now; }
   return bins.map((_, b) => {
     const at = REACH + b * CELLS; let s = 0;
     for (let i = 0; i < REACH; i++) s += SPREAD[i] * (line[at + i] + line[at - 1 - i]);

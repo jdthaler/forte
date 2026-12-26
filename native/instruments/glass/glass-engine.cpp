@@ -320,7 +320,7 @@ void ArmonicaEngine::run(float *L, float *R, int n) {
 }
 
 // Throttled state for the page's views: the focused bowl's modes, its contact trace (oldest
-// first), then the state itself.
+// first), every bowl sounding, then the state itself.
 void ArmonicaEngine::report() {
   const Voice *v = nullptr;
   for (int i = 0; i < count && !v; i++) if (voices[i]->key == focus) v = voices[i];
@@ -346,6 +346,11 @@ void ArmonicaEngine::report() {
       post(m);
       i += c;
     }
+  }
+  m.type = msg::bowls; m.count = 0;
+  for (int i = 0; i < count; i++) {
+    m.values[m.count++] = (float)voices[i]->key; m.values[m.count++] = (float)voices[i]->peak; m.values[m.count++] = voices[i]->touch ? 1 : 0;
+    if (m.count == 30 || i == count - 1) { post(m); m.count = 0; }
   }
   m.type = msg::state; m.count = 6;
   const double s[6] = {theta, Wbar / TAU, v ? v->Nn : 0, lastV, v && v->touch ? 1.0 : 0.0, (double)nm};

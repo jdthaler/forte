@@ -22,6 +22,11 @@ constexpr double C = 350;            // m/s
 constexpr double NU = 1.6e-5;        // m²/s, its kinematic viscosity
 constexpr double CMH2O = 98.0665;    // Pa per cm of water
 
+// Singer: by key (as voice-params.js has them): the last key each of the four sings, the middle of the keys a voice
+// shares with the next (bass E2–E4, tenor C3–C5, alto F3–F5, soprano C4–C6), and the tract, m.
+constexpr struct { int last; double tract; } SINGERS[4] = {{56, 0.185}, {62, 0.17}, {68, 0.155}, {127, 0.145}};
+constexpr double singerTract(int key) { int i = 0; while (i < 3 && key > SINGERS[i].last) i++; return SINGERS[i].tract; }
+
 // Ishizaka and Flanagan (1972), their table I, in SI units: the folds at tension Q = 1.
 constexpr double M1 = 0.125e-3, M2 = 0.025e-3;   // kg
 constexpr double K1 = 80, K2 = 8, KC = 25;       // N/m (80 000, 8 000 and 25 000 dyn/cm)

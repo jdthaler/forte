@@ -168,6 +168,8 @@ class OrganEngine : public Engine {
   double alphaC = 1, percDecay = 0, dbg[9] = {}, percGain = 0, expGain = 1;
   double lcTau = 0, lcK = 0;
 
+  Preamp tone; // the preamp's own, which the key click goes through with the notes
+
   // the swell pedal's shut side: a low-passed copy of the signal (swLp, one pole at SWELL_CORNER)
   double swK = 0, swLp = 0;
 

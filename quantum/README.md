@@ -58,13 +58,13 @@ the packet starts at the inner wall: the box wall at x = 0, a molecule's
 compressed bond, the electron at the nucleus. The bouncer is dropped from
 rest at its top. The sum is exact: no time stepping, no PDE.
 
-**What you hear: a detector on the dipole.** For each pair of levels the
+**What you hear: a detector on the packet.** For each pair of levels the
 dipole has a Bohr line:
 
   ⟨x⟩(t) − x̄ = Σ_{m<n} 2 c_m cₙ x_mn cos(ω_mn t),  ω_mn = (Eₙ − E_m)/ħ.
 
 The *Detector* knob picks what you listen to, and each choice is a real way
-of picking up an oscillating dipole:
+of picking up an oscillating dipole, or of feeling the packet arrive:
 
 * **Electrode** (near field): ⟨x⟩ itself, AC-coupled. It measures the dipole
   relative to where the pump found the atom, so it starts from zero.
@@ -74,7 +74,19 @@ of picking up an oscillating dipole:
   (Larmor). Weighted by frequency², this is literally what the packet would
   sound like if you could hear its radiation.
 
-Each derivative tilts the spectrum by +6 dB/octave. In the box the dipole is a
+* **One wall** of the box: the packet's push on it, as a pressure gauge set in
+  the wall would read. The force on a hard wall is (ħ²/2m)|∂ψ/∂x|² there, and
+  the box's φₙ has a slope ∝ n at its wall, so every pair counts, with
+
+    F_mn ∝ m n
+
+  The push of the two walls together is what turns the packet round, m⟨ẍ⟩: the
+  antenna's signal. One wall alone is hit once a bounce, not twice in opposite
+  directions, so it has the even harmonics that the antenna's symmetry cancels.
+  The other wells have one hard wall (the bouncer's mirror, whose push less the
+  atom's weight is again m⟨ẍ⟩) or none, so there it reads as the antenna does.
+
+The first three are the dipole and its derivatives. Each derivative tilts the spectrum by +6 dB/octave. In the box the dipole is a
 triangle wave (harmonics ∝ 1/k²), so the antenna hears an impulse train with
 flat odd harmonics. The pump bandwidth band-limits that train: the k-th
 harmonic needs pairs n, n+k that are both populated, and their overlap is

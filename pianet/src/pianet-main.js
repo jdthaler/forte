@@ -60,6 +60,7 @@ function update() {
     ['bond', `F₀ = ${(P.tack * 1e3).toFixed(0)} mN → G₀ = ${model.workOfAdhesion(P.tack).toFixed(2)} J/m² over a ${(model.PAD.a0 * 1e3).toFixed(2)} mm disc`],
     ['pickup here', es ? `plate ${(P.plateGap * v).toFixed(2)} mm from the tip, edge ${(P.offset * v).toFixed(2)} mm up` : `pole ${(P.gap * vT).toFixed(2)} mm under the tip`],
   ];
+  if (sim) rows.push(['slowed down', `${(SHOW / sim.tEnd).toFixed(0)} times`]);
   $('#info').innerHTML = rows.map(([k, x]) => `<dt>${k}</dt><dd>${x}</dd>`).join('');
 }
 
@@ -120,11 +121,11 @@ function drawReed() {
   ctx.fillStyle = css('--muted'); ctx.fillText('pad (foam + tacky face)', xc + pw / 2 + 6, Math.max(12, hold + 10));
 
   // phase readout
-  const t = sim.t[i], slow = sim.tEnd / SHOW; // real seconds per shown second
+  const t = sim.t[i];
   let ph;
-  if (!rel || i < iRel) ph = a > 0.98 ? 'stuck: the pad drags the reed' : `peeling: bond ${(a * 100).toFixed(0)} % of its radius`;
-  else ph = 'free: the reed rings';
-  $('#phase').textContent = `${ph} · t = ${(t * 1e3).toFixed(1)} ms · slowed ×${(1 / slow).toFixed(0)}`;
+  if (!rel || i < iRel) ph = a > 0.98 ? 'stuck to the pad' : `peeling, ${(a * 100).toFixed(0)} % left`;
+  else ph = 'ringing free';
+  $('#phase').textContent = `${ph} · ${(t * 1e3).toFixed(1)} ms`; // (as wide whatever it says: #phase in the page's style)
 
   // traces: pad force and tip height, with the release marked
   const ty = 0.74 * h, th = h - ty - 4, rowH = th / 2;

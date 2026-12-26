@@ -145,7 +145,7 @@ complex variance v (both start real: Z and 1). A turn through the octupoles take
 to m·u and v·u, and multiplies the beam's weight by u·exp(2πiμ m² u); then radiation shrinks m by e^(−1/Nx) and pulls v
 towards 1, Nx being τx in turns. The centroid is the weight times m.
 
-The **Phase space** view tracks 360 such particles, in a frame that turns with the tune, so a
+The **Phase space** view tracks 800 such particles, in a frame that turns with the tune, so a
 beam that kept in step would stand still there: chromaticity smears them round the circle and gathers
 them up again; the octupoles wind them into a spiral.
 
