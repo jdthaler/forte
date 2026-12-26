@@ -288,6 +288,7 @@ async function presetsAndKeys(tab) {
   };
   const two = await tab.locator(first).isVisible().catch(() => false);
   if (!tab.url().includes('/docs/template/') && await press(second)) { // (the template's few presets have no picks)
+    await tab.locator('.forte-dropdown-option').first().waitFor({ state: 'visible', timeout: 5000 }).catch(() => {}); // (a busy machine takes longer to open it)
     const shut = await tab.evaluate(MENU);
     if (shut.picks !== 8) out.push(`the Presets menu opens on ${shut.picks} picks, not eight`);
     if (shut.under) out.push('the Presets menu opens with a heading unfolded');
