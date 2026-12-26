@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { colourKey, frame, number, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './showers-instrument.js';
 import { wasmModel } from './showers-wasm.js';
@@ -76,12 +77,15 @@ function cascade(m) {
 }
 
 // The row of crystals: the heat each shower left, and the crystal ringing in slow motion.
+const X0_CM = 23 / 25.8; // cm: a radiation length of lead tungstate, from CMS’s crystals
+const eventTools = viewTools($('#event'), { shade: { label: 'Energy', options: { root: '√', linear: 'Linear', log: 'Log' }, title: 'How the energy left is turned into brightness' } });
+const SHADE = { root: Math.sqrt, linear: (v) => v, log: (v) => Math.max(0, 1 + Math.log10(Math.max(v, 1e-9)) / 3) };
 const eventHands = handles(shell, $('#event'));
 animate(() => {
   const { ctx, w, h } = fit($('#event'));
   ctx.clearRect(0, 0, w, h);
   eventHands.begin(ctx);
-  const P = shell.P, now = performance.now(), t = now / 1000;
+  const P = shell.P, now = performance.now(), t = now / 1000, shade = SHADE[viewLevel() === 2 ? eventTools.shade : 'root'];
   const rowsN = 7, ip = Math.max(34, w * 0.07), x0 = ip + 6, x1 = w - 10, L = x1 - x0;
   const pitch = h / rowsN, hh = Math.max(4, Math.min(pitch * 0.62, (L / model.slenderness(P.depth, P.width)) * 1.1));
   const yOf = (j) => h / 2 + (j * pitch); // j = −3 … 3, the next key up below
@@ -98,8 +102,8 @@ animate(() => {
       const n = dep.profile.length;
       for (let b = 0; b < n; b++) {
         const v = dep.profile[b] / peak;
-        if (v < 0.01) continue;
-        ctx.globalAlpha = Math.min(0.95, Math.sqrt(v) * fade);
+        if (shade(v) < 0.02) continue;
+        ctx.globalAlpha = Math.min(0.95, shade(v) * fade);
         ctx.fillStyle = css('--accent-2');
         ctx.fillRect(x0 + (L * b) / n, yc - hh / 2, L / n + 0.5, hh);
       }
@@ -128,8 +132,7 @@ animate(() => {
       ctx.beginPath(); ctx.moveTo(X, Y - hh / 2 + 2); ctx.lineTo(X, Y + hh / 2 - 2); ctx.stroke();
     }
     ctx.globalAlpha = 1;
-    ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif';
-    if (key >= 21 && key <= 108) ctx.fillText(noteName(key), 2, yc - 3);
+    if (key >= 21 && key <= 108) say(ctx, { basic: noteName(key), advanced: noteName(key) }, 2, yc - 3, { color: css('--muted') });
   }
   // the particle coming in, and its cascade in the struck crystal
   const age = (now - struck) / 1000, yIn = h / 2 + P.offset * pitch;
@@ -162,21 +165,35 @@ animate(() => {
   }
   ctx.globalAlpha = 1;
   const d = deposits.get(focus);
-  ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif';
-  if (d) ctx.fillText(`${d.particle}, ${d.gev >= 1000 ? `${(d.gev / 1000).toFixed(2)} TeV` : `${d.gev.toFixed(d.gev < 10 ? 1 : 0)} GeV`}`, x0, h - 3);
+  const muted = { color: css('--muted') }, NAMES = { photon: 'a flash of light', electron: 'an electron' };
+  if (d) say(ctx, { basic: `${NAMES[d.particle] ?? 'a particle'} hit the crystal: brighter is hotter`, advanced: `${d.particle}, ${d.gev >= 1000 ? `${(d.gev / 1000).toFixed(2)} TeV` : `${d.gev.toFixed(d.gev < 10 ? 1 : 0)} GeV`} · the ringing drawn far larger than it is` }, x0, h - 3, muted);
+  else say(ctx, { basic: 'each key is a crystal; play one to send a particle into it', advanced: 'one crystal a key, seen from the side' }, x0, h - 3, muted);
+  scaleBar(ctx, x1 - 90, 14, (P.depth * X0_CM) / L, 'cm', { want: 80 });
+  if (viewLevel() === 2) { const [r8, g8, b8] = (css('--accent-2').match(/[0-9a-f]{2}/gi) ?? ['ff', 'c0', '40']).map((q) => parseInt(q, 16)); colourKey(ctx, x1 - 90, h - 34, { at: (u) => `rgba(${r8},${g8},${b8},${shade(Math.max(u, 1e-6))})`, lo: '0', hi: '1', name: 'energy, of the most', width: 80 }); }
 }, $('#event'));
 
 // The shower's profile along the crystal, the first stretching modes' strain, the piezo that reads it, and the
 // modes' levels.
+const profileTools = viewTools($('#profile'), { depth: { label: 'Depth', options: { x0: 'X₀', cm: 'cm' } }, energy: { label: 'Energy', options: { gev: 'GeV', share: '% of all' } } });
 const profileHands = handles(shell, $('#profile'));
 animate(() => {
   const { ctx, w, h } = fit($('#profile'));
   ctx.clearRect(0, 0, w, h);
   profileHands.begin(ctx);
   const P = shell.P, d = deposits.get(focus), T = P.depth;
-  const barsW = Math.min(150, w * 0.32), padL = 30, padR = barsW + 16, padT = 14, padB = 22, W = Math.max(10, w - padL - padR), H = Math.max(10, h - padT - padB);
-  const span = T * 1.25, X = (t) => padL + (W * t) / span, Y = (v) => padT + H * (1 - v);
-  ctx.strokeStyle = css('--grid'); ctx.strokeRect(padL, padT, W, H);
+  const adv = viewLevel() === 2, side = Math.min(190, w * 0.36), span = T * 1.25;
+  // the mean electromagnetic profile at this energy, and the last shower's: what share each radiation length takes
+  const E = P.velocity * P.energy, tm = model.emTmax(E, P.particle === 'photon');
+  const prof = d?.profile ?? null, n = prof?.length ?? 24;
+  let peak = 0;
+  for (let i = 0; i <= 80; i++) peak = Math.max(peak, model.emProfile((span * i) / 80, tm));
+  if (prof) peak = Math.max(peak, ...prof);
+  const cm = adv && profileTools.depth === 'cm' ? X0_CM : 1, gev = d?.gev ?? E, share = adv && profileTools.energy === 'share';
+  const F = frame(ctx, w - side, h, {
+    x: { lo: 0, hi: span * cm, name: 'depth', unit: cm === 1 ? 'X₀' : 'cm', words: ['front', 'back'] },
+    y: { lo: 0, hi: ((peak / 0.95) * (share ? 100 : gev)) / cm, name: 'energy left per length', short: 'dE/dt', unit: `${share ? '%' : 'GeV'} per ${cm === 1 ? 'X₀' : 'cm'}`, words: ['little heat', 'much'] },
+  });
+  const padL = F.box.l, padT = F.box.t, H = F.box.b - padT, X = (t) => F.X(t * cm), Y = (v) => padT + H * (1 - v);
   // the crystal's back face, and the leaked part beyond it
   ctx.fillStyle = css('--grid'); ctx.globalAlpha = 0.35; ctx.fillRect(X(T), padT, X(span) - X(T), H); ctx.globalAlpha = 1;
   // the stretching modes' strain along the crystal, sin(nπz/L)
@@ -188,12 +205,7 @@ animate(() => {
     ctx.stroke();
   }
   ctx.setLineDash([]); ctx.globalAlpha = 1;
-  // the mean electromagnetic profile at this energy beyond the face, for the leak, and the last shower
-  const E = P.velocity * P.energy, tm = model.emTmax(E, P.particle === 'photon');
-  const prof = d?.profile ?? null, n = prof?.length ?? 24;
-  let peak = 0;
-  for (let i = 0; i <= 80; i++) peak = Math.max(peak, model.emProfile((span * i) / 80, tm));
-  if (prof) peak = Math.max(peak, ...prof);
+  // that mean, dashed, on past the back face, for the leak, and the last shower
   ctx.strokeStyle = css('--accent-2'); ctx.setLineDash([4, 3]); ctx.beginPath();
   for (let i = 0; i <= 80; i++) { const tt = (span * i) / 80, v = model.emProfile(tt, tm) / peak; if (i) ctx.lineTo(X(tt), Y(0.95 * v)); else ctx.moveTo(X(tt), Y(0.95 * v)); }
   ctx.stroke(); ctx.setLineDash([]);
@@ -201,21 +213,20 @@ animate(() => {
     ctx.fillStyle = css('--accent-2'); ctx.globalAlpha = 0.8;
     for (let b = 0; b < n; b++) { const v = prof[b] / peak; ctx.fillRect(X((b * T) / n), Y(0.95 * v), X(T / n) - X(0) + 0.5, Y(0) - Y(0.95 * v)); }
     ctx.globalAlpha = 1;
-    ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif';
-    ctx.fillText(`left ${(100 * prof.reduce((s, v) => s + v, 0) * (T / n)).toFixed(0)} % in this crystal`, padL + 4, padT + 11);
+    say(ctx, { basic: 'the last hit', advanced: `${(100 * prof.reduce((s, v) => s + v, 0) * (T / n)).toFixed(0)} % left in this crystal; dashed: the mean shower` }, padL + 5, padT + 12);
   }
-  ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif';
-  ctx.fillText('front', padL, h - 6); ctx.fillText('back', X(T) - 22, h - 6); ctx.fillText(`${T.toFixed(1)} X₀`, X(T) + 3, h - 6);
+  say(ctx, { basic: 'leaks out', advanced: 'past the back' }, X(T) + 4, padT + H - 6, { color: css('--muted') });
   // the piezo, and the strain of each of those modes where it sits
   if (P.sensor === 'piezo') {
     const xp = X(P.piezo * T);
     ctx.strokeStyle = css('--text'); ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.moveTo(xp, padT); ctx.lineTo(xp, padT + H); ctx.stroke(); ctx.globalAlpha = 1;
     for (let n = 1; n <= 3; n++) { ctx.fillStyle = cols[n - 1]; ctx.beginPath(); ctx.arc(xp, Y(0.5 + 0.42 * Math.sin(n * Math.PI * P.piezo)), 3, 0, 2 * Math.PI); ctx.fill(); }
-    ctx.fillStyle = css('--text'); ctx.textAlign = 'center'; ctx.fillText('piezo', Math.max(padL + 14, xp), padT - 4); ctx.textAlign = 'left';
+    say(ctx, { basic: 'the microphone', advanced: 'piezo; the curves are the strain of the first three modes' }, xp + 5, padT + (adv ? 28 : 30));
     profileHands.handle({ x: xp, y: padT + H, params: ['piezo'], cursor: 'ew-resize', area: [padL, padT, X(T), padT + H], set: (x) => ({ piezo: (x - padL) / (X(T) - padL) }) });
   }
   // the modes' levels now, in dB under the loudest
-  const r = rings.get(focus), bx = w - barsW - 6;
+  const B = frame(ctx, side, h, { left: w - side, x: { lo: 0, hi: 1, ticks: [], name: 'its modes now', words: [null, 'its tones'] }, y: { lo: -60, hi: 0, ticks: [0, -20, -40, -60], name: 'level', unit: 'dB' }, lines: false });
+  const r = rings.get(focus), bx = B.box.l, barsW = B.box.r - bx;
   if (r) {
     const ms = model.modes(focus, P), hear = (flex, k) => Math.abs(ms.find((m) => m.flex === flex && m.n === k)?.hear ?? 0);
     const lv = [...r.long.map((a, i) => ({ v: a * hear(false, i + 1), flex: false })), ...r.flex.map((b, i) => ({ v: b * hear(true, i + 1), flex: true }))];
@@ -226,8 +237,7 @@ animate(() => {
       ctx.fillRect(bx + i * bw, Y(v), Math.max(1, bw - 1), Y(0) - Y(v));
     });
   }
-  ctx.fillStyle = css('--muted');
-  ctx.fillText('modes now (60 dB)', bx, h - 6);
+  F.read();
 }, $('#profile'));
 
 update();
