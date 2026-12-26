@@ -212,7 +212,7 @@ instrument), `room` or `velocity` (`test/site-tests.mjs` checks). Each moves its
 the slider's whole range, in log(value) for a log one; a checkbox is on from halfway up. The
 pages (`shared/shell.js`), the plugins (as more `controllers`) and `tools/headless.mjs` all
 take them from `controllersOf` in `shared/midi.js`; README.md lists them, so update its table.
-They are where the player starts: the *MPE and faders* group, on a page or in a plugin's window,
+They are where the player starts: *MPE and faders*, in a page's MIDI devices drawer or a plugin's window,
 gives each any other control (`shared/moves.js`). There too a slide's dropdown of its own (`mpe.slide.choice`, the 2d CFTs'
 `slideTo`) shows as Slide's choices rather than as a control.
 
@@ -507,18 +507,19 @@ and say which in the footer help.
   "Custom configuration"). `placeShared` keeps the groups every instrument has last
   in the panel, in one order: Output, Velocity (which it builds: the `velocity`
   parameter, the computer keys', moved from its group, and with Web MIDI the MIDI
-  keys' velocity curve, `midi.js` `touchControl`), Tuning, Expression, *MPE and
-  faders* (`moves.js`) and Morph (`morph.js`).
+  keys' velocity curve, `midi.js` `touchControl`), Tuning and Morph (`morph.js`).
 - **The MIDI devices drawer** (`#forte-midi`), at the right, only where the
-  browser has Web MIDI, is the page's MIDI status
+  browser has Web MIDI and once MIDI is on (`midiState()`, the body's
+  `has-midi-drawer`), is the page's MIDI status
   (the header's `#midi` is hidden; its *Enable MIDI* stays until MIDI is
   on): the devices plugged in, each with a lamp that lights as it sends and what
   it is (a Seaboard's MPE; any other a menu, *MIDI device* or *Roland
   FC-300*, which the player can set), under
-  the MPE switch (`midi.js` `midiDevices`, `mpeSwitch`; with none, why, and
-  MIDI off its *Enable MIDI*; while Octave or Transpose moves the keys, how
+  the MPE switch (`midi.js` `midiDevices`, `mpeSwitch`; with none, why; while Octave or Transpose moves the keys, how
   far), a Seaboard RISE's panel while one is plugged in (`rise.js`), a
-  Roland FC-300's once one is known (`fc300.js`), and the MIDI settings,
+  Roland FC-300's once one is known (`fc300.js`), the Expression group and *MPE
+  and faders* (`moves.js`), which `placeController` brings from the panel (without
+  Web MIDI a page has neither), and the MIDI settings,
   Octave and Transpose (`midiSettings`); folded, its rail has one lamp for
   every device (`midiLamp`). Wider than
   1100px it is a column beside the views and the controls, its chevron

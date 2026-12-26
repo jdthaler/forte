@@ -465,12 +465,14 @@ export function pageMIDI(handler) { if (handler) page = handler; return page; }
 // The MIDI devices plugged in, at the top of the page's MIDI devices drawer (shared/layout.js), which
 // is the page's MIDI status: each one's name, what it is here (a Seaboard sends MPE; any other says
 // whether a Roland FC-300 is on it, in a menu the player can set: whatIs), and a lamp that lights as it sends (but for the clock and active sensing, which some send
-// all the time); with none, why: MIDI off (with a button to turn it on), not allowed, or nothing
+// all the time); with none, why: not allowed (with a button to ask again), or nothing
 // plugged in. At its head the MPE switch (mpeSwitch); under the list, in the accent, how far the
 // MIDI keys are moved while they are (Octave and Transpose). midiLamp() is one lamp for them all,
 // for the drawer's rail, its title the status. startMIDI keeps them up to date, and says how many
-// devices there are with a forte-midi-devices event on document.
+// devices there are with a forte-midi-devices event on document; the drawer shows from the first on
+// (midiState: 'off' until MIDI is asked for, then 'on' or 'denied').
 const plugged = { box: null, state: 'off', devices: [], lamps: new Map(), any: new Set(), choose: null };
+export const midiState = () => plugged.state;
 function setDevices(state, devices, choose = null) {
   plugged.state = state; plugged.devices = devices; plugged.choose = choose;
   drawDevices();
@@ -550,8 +552,7 @@ function drawDevices() {
     return li;
   }));
   list.hidden = !devices.length;
-  note.textContent = state === 'off' ? 'MIDI is off. Turn it on to play this page from a keyboard, a Seaboard or a foot controller.'
-    : state === 'denied' ? 'The browser didn’t let this page use MIDI. Allow MIDI for this site in the browser’s settings, then turn it on again.'
+  note.textContent = state === 'denied' ? 'The browser didn’t let this page use MIDI. Allow MIDI for this site in the browser’s settings, then turn it on again.'
     : devices.length ? '' : 'Nothing plugged in. A MIDI device shows here as soon as it is plugged in, and plays at once.';
   note.hidden = !note.textContent;
   on.hidden = state === 'on';

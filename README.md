@@ -136,14 +136,15 @@ be half pressed on the pianos, electric pianos, bars, tubes and cimbalom: the
 felts then rest lightly, and notes die away slowly under them. Once MIDI is
 on, every other instrument page turns it on by itself.
 
-**The MIDI devices drawer**, at the right of every page where the browser
-has Web MIDI (Chrome, Edge, Firefox; not Safari, iPhone or iPad), is the
-page's MIDI status: it lists the devices plugged in, each with a lamp that
+**The MIDI devices drawer** is at the right of every page once MIDI is on,
+where the browser has Web MIDI (Chrome, Edge, Firefox; not Safari, iPhone
+or iPad). It is the page's MIDI status: it lists the devices plugged in, each with a lamp that
 lights as it plays, under the **MPE switch** (below), then a Seaboard
-RISE's panel and an FC-300's (below), then **the MIDI settings**, One-way
-slide (below), Octave and Transpose. Folded to a rail, it keeps one lamp that lights as any
-device plays. Before MIDI is on, *Enable MIDI* in the header and in the
-drawer turns it on; after, the header has nothing of MIDI's. On a phone it
+RISE's panel and an FC-300's (below), then the Expression switches, *MPE
+and faders* (below) and **the MIDI settings**, One-way slide (below), Octave
+and Transpose. Folded to a rail, it keeps one lamp that lights as any
+device plays. *Enable MIDI* in the header turns MIDI on, and with it the
+drawer; after, the header has nothing of MIDI's. On a phone it
 opens as a sheet from the MIDI button at the right of the header. On a
 desktop it stays as you leave it, open at first once a device is plugged
 in, and folds to a rail. Octave and
@@ -170,8 +171,8 @@ controller announces it (its MPE Configuration Message), and any other
 keyboard plays as it was. Off, a controller that sends MPE plays notes
 alone, each as hard as it was struck: its glide, slide and press move
 nothing, neither its own note nor all of them. (The instrument's Expression
-switches, under All controls, turn each of those off for one instrument and
-its presets.) A Seaboard plays as MPE from the moment MIDI connects it,
+switches, further down the drawer, turn each of those off for one instrument
+and its presets.) A Seaboard plays as MPE from the moment MIDI connects it,
 since it may not announce itself.
 
 **Faders and an XY pad:** a ROLI Seaboard RISE's three touch faders and its
@@ -184,10 +185,10 @@ fader on a stop pulls it at halfway up. The first touch of each shows which
 control it moves. Pad Y is the mod wheel's control wherever the instrument
 has one.
 
-**Choosing what each moves:** the *MPE and faders* group of the Controls (its
-toggle is off until you press it), and the RISE's panel beside its drawing,
-have a dropdown for each of the faders (1, 2, 3), the pad's X and Y, and
-Strike, Glide, Slide, Press and Lift. A fader takes any control of the
+**Choosing what each moves:** *MPE and faders* in the MIDI devices drawer
+(press its name to unfold it), and the RISE's panel beside its drawing, have a
+dropdown for each of the faders (1, 2, 3), the pad's X and Y, and Strike,
+Glide, Slide, Press and Lift. A fader takes any control of the
 instrument, slider, dropdown or stop, or nothing. A dimension does what the
 instrument gives it, for its own note (on the 2d CFTs' Slide, its ring's
 Rotation, Flux or Mass), or takes any slider for every note at once: from
@@ -207,15 +208,17 @@ stays where you set it. It marks a dimension's chosen control, a note's own
 slide, and a press or a glide that comes to moving a control (more wind, a
 heavier bow).
 
-**Expression:** every instrument's Expression group has a switch for each
+**Expression:** in the MIDI devices drawer, every instrument has a switch for each
 of the five ways a key is played beyond which key it is, as a Seaboard names
 them: Strike (how hard it goes down), Glide (a note's own pitch bend), Slide
 (its own CC74), Press (aftertouch and MPE pressure) and Lift (how fast it
 comes up). Each is on until you or a preset turns it off: Strike off plays
 every note as hard as the computer keys, Lift off lets every note go at the
 instrument's own speed, and Glide, Slide and Press off are ignored (the pitch
-and mod wheels stay). A page shows the switches its instrument answers to.
-Presets turn off what makes little sense on their
+and mod wheels stay). Without MIDI (on an iPhone or iPad, say) there are no
+switches: a finger lower on a key plays louder, and one sliding along a held
+key presses it where the instrument has Press on. A page shows the switches
+its instrument answers to. Presets turn off what makes little sense on their
 instrument: a struck string's or bar's Glide, a palm on a piano's strings,
 the Lift of a phenomenon whose release only stops the recording. Every
 instrument answers to Lift: a slow lift lets a
@@ -494,7 +497,7 @@ keys still play), and brings them back.
 Last among the groups under **All controls** comes what every instrument has:
 Output (the room and the venue), **Velocity** (the computer keys' velocity, and
 with Web MIDI the MIDI keys' velocity curve, Soft, Normal or Hard, which every
-instrument shares), Tuning, Expression, with Web MIDI *MPE and faders*, and Morph.
+instrument shares), Tuning and Morph.
 
 The presets come under headings: the instrument's own first (its stops, its
 makers, its real machines), then voices to play, other ways to play and to
@@ -552,7 +555,7 @@ in them: for playing,
 or for a projector (**Full screen** fills it). The controls in the
 keyboard's bar stay where they are, the presets menu joins them, and the
 chevron beside it (**More controls**) brings back the rest; the MIDI devices
-drawer starts folded to its rail.
+drawer, once MIDI is on, starts folded to its rail.
 Once the audio is on, Perform keeps the screen from dimming and locking
 (where the browser can: Chrome, Edge, and Safari from iOS 16.4).
 

@@ -10,8 +10,9 @@
 // height, that every view shows in Perform, with the presets and More controls in the keyboard
 // bar instead of the controls' bar, and the screen kept awake there once audio runs, and not in
 // Discover), that a preset picked from the menu plays, that what every instrument has alike (Output,
-// Velocity, Tuning, Expression, Morph) ends the Controls, that the MIDI devices drawer is there only where the browser has Web MIDI,
-// opens from its rail (or a phone's header) with the devices, the MPE switch and the MIDI settings
+// Velocity, Tuning, Morph) ends the Controls, that the MIDI devices drawer is there only where the
+// browser has Web MIDI, and out of sight until Enable MIDI; that it then opens from its rail (or a
+// phone's header) with the devices, the MPE switch, Expression, MPE and faders and the MIDI settings
 // in sight and folds away again, and that the header has no MIDI status beside it, and
 // that the keys fold away and come back, at every size, the guided tour (Tour in the header, each step showing its views, and every control
 // as it was once it ends; on the desktop and the phone), Songs (♪ in the header; a song plays its
@@ -117,7 +118,8 @@ const COUNT = () => {
     viewsOn: n('.forte-view-toggles button[aria-pressed="true"]'),
     mode: [...document.querySelectorAll('.forte-views-bar .forte-mode button')].filter((e) => e.checkVisibility()).length,
     presetsMenu: [...document.querySelectorAll('.forte-controls-bar #preset')].filter((e) => e.checkVisibility()).length,
-    sharedGroups: [...document.querySelectorAll('#groups > .group > summary')].map((e) => e.textContent.trim()).slice(-6).filter((t) => ['Output', 'Velocity', 'Tuning', 'Expression', 'MPE and faders', 'Morph'].includes(t)).length,
+    sharedGroups: [...document.querySelectorAll('#groups > .group > summary')].map((e) => e.textContent.trim()).slice(-4).filter((t) => ['Output', 'Velocity', 'Tuning', 'Morph'].includes(t)).length,
+    controllerGroups: [...document.querySelectorAll('#groups > .group > summary')].filter((e) => ['Expression', 'MPE and faders'].includes(e.textContent.trim())).length,
     midiDrawer: n('#forte-midi'),
     listen: n('button[data-src]'),
     quality: [...document.querySelectorAll('header #quality')].filter((e) => e.checkVisibility()).length,
@@ -289,10 +291,14 @@ const MIDI_DRAWER = () => ({
   devices: document.querySelector('#forte-midi .forte-midi-devices')?.checkVisibility() ? 1 : 0,
   mpe: document.querySelector('#forte-midi .forte-mpe-switch [role="switch"]')?.checkVisibility() ? 1 : 0,
   settings: document.querySelector('#forte-midi #octave')?.checkVisibility() ? 1 : 0,
+  controller: document.querySelectorAll('#forte-midi > .forte-drawer-body > :is([data-drawer="expression"], [data-drawer="moves"])').length,
   status: document.querySelector('body > header #midi')?.checkVisibility() ? 1 : 0,
 });
 async function midiDrawer(tab) {
   const out = [];
+  if (await tab.locator('#forte-midi').isVisible() || await tab.locator('.forte-midi-open').isVisible()) out.push('the MIDI devices drawer shows before MIDI is on');
+  await tab.locator('#midi-btn').click(CLICK).catch(() => {});
+  await tab.waitForTimeout(350);
   const rail = tab.locator('#forte-midi .forte-drawer-fold');
   const opener = (await rail.isVisible().catch(() => false)) ? rail : tab.locator('.forte-midi-open'); // a phone: from the header
   const was = await tab.evaluate(MIDI_DRAWER);
@@ -300,6 +306,7 @@ async function midiDrawer(tab) {
   if (!was.open) { await opener.click(CLICK).catch(() => {}); await tab.waitForTimeout(350); }
   const s = await tab.evaluate(MIDI_DRAWER);
   if (!s.open || s.w < 200 || !s.devices || !s.mpe || !s.settings) out.push(`the MIDI devices drawer doesn't open with the devices, the MPE switch and the settings in sight (${s.w}px wide, the devices ${s.devices ? 'shown' : 'hidden'}, MPE ${s.mpe ? 'shown' : 'hidden'}, the settings ${s.settings ? 'shown' : 'hidden'})`);
+  if (s.controller < 2) out.push('no Expression, or no MPE and faders, in the MIDI devices drawer');
   if (await tab.evaluate(WIDE) > 0) out.push('scrolls sideways with the MIDI devices drawer open');
   await tab.locator('#forte-midi .forte-drawer-fold').click(CLICK).catch(() => {});
   await tab.waitForTimeout(350);
@@ -623,7 +630,8 @@ function failures(r, instrument) {
   if (!(c.mainControls && c.allControls)) f.push(`the page opens on ${c.mainControls} main controls, ${c.allControls ? 'with' : 'without'} All controls (the descriptor's main)`);
   if (!c.mode) f.push('no Discover | Perform in the views\' bar');
   if (!c.presetsMenu) f.push('no Presets menu on the controls\' bar');
-  if (c.sharedGroups < 5) f.push(`${c.sharedGroups} of the groups every instrument has at the end of the Controls (Output, Velocity, Tuning, Expression, Morph)`);
+  if (c.sharedGroups < 4) f.push(`${c.sharedGroups} of the groups every instrument has at the end of the Controls (Output, Velocity, Tuning, Morph)`);
+  if (c.controllerGroups) f.push(`${c.controllerGroups} of Expression and MPE and faders among the Controls, not in the MIDI devices drawer`);
   const midi = !SIZES.find((s) => s.name === r.size)?.ios; // (iOS sizes: no Web MIDI)
   if (midi && !c.midiDrawer) f.push('no MIDI devices drawer, with Web MIDI');
   if (!midi && c.midiDrawer) f.push('a MIDI devices drawer, without Web MIDI');
