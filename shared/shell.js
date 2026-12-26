@@ -90,7 +90,7 @@ import { connectQuality, qualityControl, cpuReadout } from './quality.js';
 import { showLatency } from './latency.js';
 import { dress, faceOf } from './faces.js';
 import { EXPRESSION_IDS, responds, slideOf } from './expression.js'; // the Expression switches
-import { createMoves, markSlider, movesGroup, pageMoves, sliderAt, sliderValue } from './moves.js'; // what the faders and MPE move, and its marks
+import { createMoves, markSlider, pageMoves, sliderAt, sliderValue } from './moves.js'; // what the faders and MPE move, and its marks
 import { host, pluginAudio, pageValue, keysFrom } from './in-plugin.js';
 
 const $ = (s) => document.querySelector(s);
@@ -544,7 +544,7 @@ export function createShell(cfg) {
     return true;
   };
   const groupNotes = [];
-  const slides = cfg.mpe?.slide?.choice; // the dropdown for what a slide moves: in MPE and faders (shared/moves.js)
+  const slides = cfg.mpe?.slide?.choice; // the dropdown for what a slide moves: in the MIDI panel, as Slide's (shared/moves.js)
   for (const g of cfg.groups) {
     if (g.params.every((p) => p.id === slides)) continue;
     const det = document.createElement('details');
@@ -608,9 +608,7 @@ export function createShell(cfg) {
   }
   // the controls the page opens on (shared/layout.js shows them, in this order, until More controls)
   cfg.main?.forEach((id, i) => { const c = controls.get(id); if (c) c.wrap.dataset.main = i; });
-  // what the faders and MPE move, where a MIDI keyboard can play the page (no iPhone or iPad browser has Web MIDI)
-  if (!host && navigator.requestMIDIAccess) $('#groups').appendChild(movesGroup(moves));
-  pageMoves(moves); // … and on a Seaboard's panel (shared/rise.js)
+  pageMoves(moves); // what the faders and MPE move, for the MIDI panel (shared/midi-panel.js, shared/rise.js)
   // one just chosen (or let go): the notes held let go of what the engine had of it
   document.addEventListener('forte-moves', (e) => { if (e.detail && moves.takes(e.detail)) notes.settle(e.detail); });
   qualityControl(); // the device's Quality, after the instrument's groups
@@ -793,7 +791,7 @@ export function createShell(cfg) {
     pluginKeys(u);
   };
 
-  // ---- the Expression switches on a Seaboard's panel (shared/rise.js) ---------------------------
+  // ---- the Expression switches in the MIDI panel (shared/midi-panel.js) -------------------------
   // The panel asks for them ('forte-switches?') once it is up, and the shell answers with
   // 'forte-switches' ({ id: on } for each switch this instrument answers to), and again whenever
   // one changes, whatever changed it; the panel turns one with 'forte-switch' ({ id, on }), as its

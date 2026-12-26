@@ -7,7 +7,7 @@
 // and fires its input and change events, as the system's list would, so no page changes.
 // The presets' menu (presetOptions, below) opens on the instrument's eight picks, under Start here, with
 // its other headings folded, each a press away; a finger gets this panel there too, since the system's
-// picker can't fold.
+// picker can't fold. Beside a menu of its headings (shared/preset-menus.js) it lists one alone.
 // Imported by shared/layout.js on every page, and by the plugins' window (native/plugin/editor.html).
 
 const CSS = `
@@ -122,10 +122,16 @@ export function presetOptions(presets, option, picks = []) {
   return out;
 }
 
+/** Open a <select>'s panel, as a press on it would (touch: with rows a finger can hit). */
+export function openDropdown(sel, touch = false) { close(); if (!touch) sel.focus({ preventScroll: true }); show(sel, touch); }
+
 function show(sel, touch = false) {
   sel.dispatchEvent(new Event('forte-open')); // (shared/user-presets.js notes what was chosen)
-  const options = [...sel.options].filter((o) => !o.hidden);
-  const picks = options.filter((o) => o.dataset.pick).sort((a, b) => a.dataset.pick - b.dataset.pick);
+  let options = [...sel.options].filter((o) => !o.hidden && !('off' in o.dataset));
+  let picks = options.filter((o) => o.dataset.pick).sort((a, b) => a.dataset.pick - b.dataset.pick);
+  const one = sel.dataset.kind; // one kind of preset alone (shared/preset-menus.js): the menu beside it names it, so no headings, but between your own and what saves them
+  if (one === 'start') options = [...options.filter((o) => !o.dataset.pick), ...picks];
+  if (one) picks = [];
   const panel = el('forte-dropdown');
   panel.classList.toggle('long', options.length > 30);
   panel.classList.toggle('folds', picks.length > 0);
@@ -144,7 +150,7 @@ function show(sel, touch = false) {
     r.setAttribute('aria-selected', String(o.selected));
     const entry = { r, o, under, disabled: o.disabled || (o.parentElement?.tagName === 'OPTGROUP' && o.parentElement.disabled) };
     if (entry.disabled) r.setAttribute('aria-disabled', 'true');
-    if (into === panel && o.dataset.pick) r.dataset.pick = o.dataset.pick;
+    if (into === panel && o.dataset.pick && (!one || one === 'start')) r.dataset.pick = o.dataset.pick;
     r.addEventListener('click', () => { if (!entry.disabled) choose(o); });
     pointed(entry);
     rows.push(entry);
@@ -165,7 +171,7 @@ function show(sel, touch = false) {
   const start = () => { panel.appendChild(el('forte-dropdown-group', 'Start here')); for (const o of picks) row(o, panel); };
   let group = null, into = panel, under = null, started = !picks.length;
   for (const o of options) {
-    const g = o.parentElement?.tagName === 'OPTGROUP' ? o.parentElement : null;
+    const g = o.parentElement?.tagName === 'OPTGROUP' && (!one || one === 'yours') ? o.parentElement : null;
     if (g && !started) { started = true; start(); } // after what stands above the headings (Default settings)
     if (g !== group) {
       into = panel; under = null;
@@ -259,15 +265,19 @@ function choose(o) {
   const { sel, touch } = open;
   close();
   if (!touch) sel.focus({ preventScroll: true });
-  if (o.selected) return; // as the system's list: picking what is shown changes nothing
-  o.selected = true;
-  sel.dispatchEvent(new Event('input', { bubbles: true }));
-  sel.dispatchEvent(new Event('change', { bubbles: true }));
+  if (!o.selected) { // as the system's list: picking what is shown changes nothing
+    o.selected = true;
+    sel.dispatchEvent(new Event('input', { bubbles: true }));
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  sel.dispatchEvent(new CustomEvent('forte-chosen', { detail: { touch } })); // (shared/preset-menus.js)
 }
 
 function close() {
   if (!open) return;
-  open.panel.remove();
-  open.sel.classList.remove('forte-open');
+  const { sel, panel } = open;
+  panel.remove();
+  sel.classList.remove('forte-open');
   open = null;
+  sel.dispatchEvent(new Event('forte-shut')); // (shared/preset-menus.js)
 }

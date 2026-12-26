@@ -228,7 +228,7 @@ tools/render-pulsars.mjs                 node tools/render-pulsars.mjs → examp
 
 ## Quality
 
-The Quality setting (in the top bar, beside the CPU readout) trims what each
+The Quality setting (behind CPU and Latency in the top bar) trims what each
 pulsar's table holds and how many play: 16 pulsars at Medium and 8 at Low,
 against 32 at High (the oldest let-go one fading first); a turn's table of
 2048 samples at Medium and 1024 at Low, against 4096, so the lowest keys keep

@@ -287,7 +287,7 @@ tools/render-whistlers.mjs                 node tools/render-whistlers.mjs → e
 
 ## Quality
 
-The Quality setting (in the top bar, beside the CPU readout) trims what plays at
+The Quality setting (behind CPU and Latency in the top bar) trims what plays at
 once: 16 strokes at Medium and 10 at Low, against 24 at High (the quietest
 let-go one fading first); at most 3 ducts at Medium and 2 at Low, against 5;
 echoes cut once they are 40 dB down at Medium and 30 dB at Low, against
