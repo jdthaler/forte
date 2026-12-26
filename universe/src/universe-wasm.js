@@ -10,10 +10,11 @@ const BUILD = { id: 'universe', name: 'EarlyUniverseWasmEngine', groups: GROUPS,
 
 // The C++ engine's messages (universe-engine.h) into the page's: 'state', where the struck key's
 // universe is in its history (u: conformal time over recombination's; x1: the fundamental's
-// free-streaming phase once the light is free; baryons: its own slide's ω_b, NaN for none).
+// free-streaming phase once the light is free, xr the part of it since the key came up; baryons: its
+// own slide's ω_b, NaN for none).
 function views(m) {
   const v = m.values;
-  if (m.type === 0) return { type: 'state', key: m.key, u: v[0], x1: v[1], streaming: v[2] > 0, released: v[3] > 0, held: v[4] > 0, velocity: v[5], baryons: v[6] };
+  if (m.type === 0) return { type: 'state', key: m.key, u: v[0], x1: v[1], streaming: v[2] > 0, released: v[3] > 0, held: v[4] > 0, velocity: v[5], baryons: v[6], xr: v[7] };
   return null;
 }
 
