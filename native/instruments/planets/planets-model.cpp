@@ -111,7 +111,10 @@ Harm harm(const double *P, const double *dP, int l, int m, double th, double ph)
   return h;
 }
 
-// the reference quake's rms, per planet and sensor (computed once)
+// the reference quake's rms over the first LEVEL_T seconds of a middle C, per planet and sensor
+// (computed once): the Moon hardly damps, so levelled at the first instant it would be 15 dB
+// louder than the Earth
+constexpr double LEVEL_T = 1, LEVEL_F = 261.63; // s, Hz
 double refRms[3][4] = {};
 
 void rawRespond(const double *P, Response &out) {
@@ -216,7 +219,9 @@ void respond(const double *P, Response &out) {
       cd sl = 0, sr = 0;
       for (int i = 0; i < 2 * mu.l + 1; i++) { sl += cd(out.cL[mu.off + 2 * i], out.cL[mu.off + 2 * i + 1]); sr += cd(out.cR[mu.off + 2 * i], out.cR[mu.off + 2 * i + 1]); }
       const double F = sourceSpectrum(mu.w, h);
-      e += 0.25 * F * F * (std::norm(sl) + std::norm(sr));
+      // (e^{−2δt}'s mean over the time, δ the mode's decay as heard)
+      const double x = 2 * mu.decay * LEVEL_F / planetOf(P).f0S2 * LEVEL_T;
+      e += 0.25 * F * F * (std::norm(sl) + std::norm(sr)) * (1 - fd::exp(-x)) / x;
     }
     refRms[pi][sensor] = std::sqrt(e);
   }
