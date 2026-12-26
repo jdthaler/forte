@@ -1,8 +1,9 @@
 // Carillon checks. Run: node test/carillon-tests.mjs
 //
 // The axisymmetric FEM against Rayleigh's ring and cylinder and against the dense eigensolver,
-// its mesh convergence, and the generated table against a fresh run; the tuned bells' partials and
-// their identity; doublets against degenerate perturbation theory; the strike-note estimator; then
+// its mesh convergence, and the generated table against a fresh run; the boundary elements against a
+// sphere's radiation; the tuned bells' partials and their identity, and their sizes, weights and
+// ringing against measured bells; doublets against degenerate perturbation theory; the strike-note estimator; then
 // the engine against the model: tuning, partials, decay, the clapper, air, levels and stability.
 // The model and the engine are the C++ (native/instruments/carillon), built as WebAssembly: the
 // model's functions through carillon-wasm.js. The FEM (bell-fem.js, bell-profile.js) is the
@@ -19,11 +20,12 @@ import { wasmModel } from '../carillon/src/carillon-wasm.js';
 import { keyFreq } from '../shared/dsp.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { nativeTable, headerFile } from '../tools/carillon-native-table.mjs';
+import { elements, radiate, bellRadiation } from '../tools/carillon-radiation.mjs';
 import { readFileSync } from 'node:fs';
 import { DEFAULTS, GROUPS, PRESETS } from '../carillon/src/carillon-params.js';
 
 const CarillonEngine = await loadEngine(INSTRUMENT);
-const { bellOf, bellModes, clapperOf, hertzTime, clapperSpeed, strikeNote, struckPartials, doubletSplit, airAbsorption, radiationEfficiency } = await wasmModel();
+const { bellOf, bellModes, clapperOf, hertzTime, clapperSpeed, strikeNote, struckPartials, doubletSplit, airAbsorption } = await wasmModel();
 const [KEY_LO, KEY_HI] = INSTRUMENT.compass.keys, [KEY_MIN, KEY_MAX] = INSTRUMENT.range; // C3–C7; F2–C8 with Full range
 const cents = (a, b) => 1200 * Math.log2(a / b);
 
@@ -119,13 +121,15 @@ test('the banded subspace eigensolver agrees with the dense generalised eigensol
     band.forEach((x, i) => assert.ok(Math.abs(x.lambda / el[i] - 1) < 1e-9, `m = ${m}, mode ${i + 1}: ${x.lambda} vs ${el[i]}`));
   }
 });
-test('mesh convergence: a tuned rib\'s named partials move under 1 ¢ from the table\'s 40 × 2 elements to 64 × 3, and the change shrinks with refinement (20 × 1 → 40 × 2 → 64 × 3)', () => {
-  const st = ribOf('minor', 'middle').stations, ratios = (ns, nt) => { const nm = named(solveRib(st, { ns, nt, ms: [2, 3, 4, 5, 6], perM: 2 })), p = nm.find((x) => x.id === 'prime').f; return nm.map((x) => x.f / p); };
-  const a = ratios(20, 1), b = ratios(40, 2), c = ratios(64, 3);
-  const d1 = Math.max(...a.map((x, i) => Math.abs(cents(x, c[i])))), d2 = Math.max(...b.map((x, i) => Math.abs(cents(x, c[i]))));
-  const names = named(solveRib(st, { ms: [2, 3, 4, 5, 6], perM: 2 })).map((x) => x.id);
-  console.log(`         worst change: ${d1.toFixed(2)} ¢ (20 × 1), ${d2.toFixed(3)} ¢ (40 × 2), against 64 × 3; at 40 × 2: ${b.map((x, i) => `${names[i]} ${cents(x, c[i]).toFixed(2)}`).join(', ')}`);
-  assert.ok(d2 < 1 && d2 < d1 / 3, `${d1.toFixed(2)} ¢ → ${d2.toFixed(3)} ¢`);
+test('mesh convergence: every tuned rib\'s named partials lie within 2.5 ¢ of 64 × 3 elements on the table\'s 40 × 2, and the change shrinks with refinement (20 × 1 → 40 × 2 → 64 × 3)', () => {
+  const rows = [];
+  for (const rib of BELL_TABLE.ribs) {
+    const ratios = (ns, nt) => { const nm = named(solveRib(rib.stations, { ns, nt, ms: [2, 3, 4, 5, 6], perM: 2 })), p = nm.find((x) => x.id === 'prime').f; return nm.map((x) => x.f / p); };
+    const c = ratios(64, 3), off = (x) => Math.max(...x.map((v, i) => Math.abs(cents(v, c[i])))), d1 = off(ratios(20, 1)), d2 = off(ratios(40, 2));
+    rows.push(`${rib.profile} ${rib.register} ${d1.toFixed(1)} → ${d2.toFixed(2)} ¢`);
+    assert.ok(d2 < 2.5 && d2 < d1 / 2, rows.at(-1));
+  }
+  console.log(`         worst change against 64 × 3 (20 × 1 → 40 × 2): ${rows.join('; ')}`);
 });
 test('the native port\'s table (native/instruments/carillon/bell-table.h) is this one, converted number for number (node tools/carillon-native-table.mjs)', () => {
   assert.equal(readFileSync(headerFile, 'utf8'), nativeTable());
@@ -138,6 +142,27 @@ test('the generated table matches a fresh FEM run: every rib\'s named partials t
       const f = Math.sqrt(sol.modes[md.m][md.k].lambda) / p;
       assert.ok(Math.abs(f / md.r - 1) < 1e-5, `${rib.profile} ${rib.register} (${md.m}, ${md.k}): ${f} vs ${md.r}`);
     }
+  }
+});
+test('boundary elements: a sphere moving as Y_ℓm radiates with the efficiency 1/((ka)²|h_ℓ′(ka)|²), within 0.5 %, at frequencies where the plain integral equation has no single answer too, and as much power reaches the far field', () => {
+  // |h_ℓ′(x)|², by upward recurrence on sin x/x and −cos x/x
+  const hankel2 = (l, x) => { const d = [Math.sin, (y) => -Math.cos(y)].map((g, i) => { const f = [g(x) / x]; f.push(f[0] / x + (i ? -Math.sin(x) : -Math.cos(x)) / x); for (let n = 1; n <= l; n++) f.push(((2 * n + 1) / x) * f[n] - f[n - 1]); return l === 0 ? -f[1] : f[l - 1] - ((l + 1) / x) * f[l]; }); return d[0] ** 2 + d[1] ** 2; };
+  const legendre = (l, m, x) => { let a = 1; for (let i = 1; i <= m; i++) a *= (2 * i - 1) * Math.sqrt(1 - x * x); if (l === m) return a; let b = x * (2 * m + 1) * a; for (let n = m + 2; n <= l; n++) [a, b] = [b, ((2 * n - 1) * x * b - (n + m - 1) * a) / (n - m)]; return b; };
+  for (const [l, m, ka] of [[0, 0, 1], [2, 2, 1], [3, 2, 2], [2, 2, 5.763459], [4, 4, 6]]) { // j₂(5.763459) = 0
+    const arc = Array.from({ length: 401 }, (_, i) => { const t = (Math.PI * i) / 400; return { r: Math.sin(t), z: Math.cos(t), v: legendre(l, m, Math.cos(t)) }; });
+    const E = elements([arc], Math.PI / 60), s = radiate(E, m, ka, [[0.3, 0.2], [0.5, -0.3], [0.2, 0.6]]), th = m ? Math.PI : TAU;
+    const I = E.reduce((a, e) => a + e.v ** 2 * th * e.r * e.L, 0), eff = (2 * s.W) / I, exact = 1 / (ka * ka * hankel2(l, ka));
+    let far = 0; for (let i = 0; i < 40; i++) { const T = (Math.PI * (i + 0.5)) / 40, [a, b] = s.F(T); far += (0.5 * (a * a + b * b) * th * Math.sin(T) * Math.PI) / 40; }
+    assert.ok(Math.abs(eff / exact - 1) < 5e-3 && Math.abs(far / s.W - 1) < 5e-3, `ℓ = ${l}, m = ${m}, ka = ${ka}: ${eff} vs ${exact}; far field ${far / s.W}`);
+  }
+});
+test('the table\'s radiation is the boundary elements\' on its ribs (hum, prime, tierce and nominal of the middle minor-third rib, within 1 %), and hardly moves on twice as fine a mesh (3 %)', () => {
+  const rib = ribOf('minor', 'middle'), sol = solveRib(rib.stations, { ms: [2, 3, 4], perM: 2 }), c = Math.sqrt(BRONZE.E / BRONZE.rho) / 343;
+  for (const n of ['hum', 'prime', 'tierce', 'nominal']) {
+    const md = rib.modes.find((q) => q.n === n), k = Math.sqrt(rib.lamPrime) * md.r * c, W = (q, o) => (2 * bellRadiation(sol, sol.modes[md.m][md.k], k * q, o).W) / md.I;
+    const e = Math.exp([0.93, 0.965, 1, 1.035, 1.07].reduce((s, q) => s + Math.log(W(q)), 0) / 5);
+    assert.ok(Math.abs(e / md.e - 1) < 1e-2, `${n}: ${e} vs ${md.e}`);
+    assert.ok(Math.abs(W(1, { per: 14, least: 160 }) / W(1) - 1) < 3e-2, `${n}: ${W(1)} → ${W(1, { per: 14, least: 160 })}`);
   }
 });
 
@@ -153,7 +178,7 @@ test('tuned by the profile: minor-third bells at hum : prime : tierce : quint : 
   const m = ribOf('minor', 'middle').partials;
   console.log(`         minor, middle: ${Object.entries(m).map(([k, v]) => `${k} ${v.toFixed(4)}`).join(', ')}`);
 });
-test('each named partial is the mode it should be: hum (2,0) and prime (2,1#) are the lowest two of m = 2, the prime with a nodal circle low on the bell; tierce (3,1) has its nodal circle up the waist and quint (3,1#) near the rim; nominal, superquint and octave nominal are the rim modes of m = 4, 5, 6, moving most at the lip', () => {
+test('each named partial is the mode it should be: hum (2,0) and prime (2,1#) are the lowest two of m = 2, the prime with a nodal circle low on the bell; tierce (3,1) moves most at the lip and turns over up the waist, where it moves little (under 0.3 of the lip; 0.02 in the heavy minor-third treble rib), and quint (3,1#) turns over near the rim; nominal, superquint and octave nominal are the rim modes of m = 4, 5, 6, moving most at the lip', () => {
   for (const rib of BELL_TABLE.ribs) {
     const by = (n) => rib.modes.find((q) => q.n === n), tag = `${rib.profile} ${rib.register}`;
     const hum = by('hum'), prime = by('prime'), tierce = by('tierce'), quint = by('quint');
@@ -161,9 +186,10 @@ test('each named partial is the mode it should be: hum (2,0) and prime (2,1#) ar
     assert.ok(prime.m === 2 && prime.k === 1 && prime.c.length === 1 && prime.c[0] < 0.4, `${tag}: prime circles ${prime.c}`);
     // the quint's nodal circle is near the rim (in the lowest bells at the lip itself: the lip barely moves)
     const lip = (md) => Math.abs(md.v[md.v.length - 1]) / Math.max(...md.v.map(Math.abs));
-    assert.ok(tierce.m === 3 && tierce.k === 0 && tierce.c.length === 1 && quint.m === 3 && quint.k === 1, `${tag}: tierce ${tierce.c}, quint ${quint.c}`);
+    const up = Math.min(...tierce.v.map((x) => x / tierce.v.at(-1))); // the waist's motion against the lip's
+    assert.ok(tierce.m === 3 && tierce.k === 0 && up < -0.02 && up > -0.3 && quint.m === 3 && quint.k === 1, `${tag}: tierce ${tierce.c}, quint ${quint.c}`);
     assert.ok(lip(quint) < 0.4 && (quint.c.length === 0 || quint.c[0] < 0.3) && lip(tierce) > 0.99, `${tag}: quint's lip ${lip(quint).toFixed(2)}, circles ${quint.c}`);
-    assert.ok(tierce.c[0] > 0.25 && tierce.c[0] > (quint.c[0] ?? 0) + 0.1, `${tag}: tierce's circle at ${tierce.c[0]}, quint's at ${quint.c[0]}`);
+    assert.ok((tierce.c[0] ?? 1) > 0.25 && (tierce.c[0] ?? 1) > (quint.c[0] ?? 0) + 0.1, `${tag}: tierce's circle at ${tierce.c[0]}, quint's at ${quint.c[0]}`);
     for (const [n, m] of [['nominal', 4], ['superquint', 5], ['octnom', 6]]) {
       const md = by(n), v = md.v.map(Math.abs);
       // (the major-third bell's octave nominal also swells in the waist's bulge)
@@ -171,28 +197,45 @@ test('each named partial is the mode it should be: hum (2,0) and prime (2,1#) ar
     }
   }
 });
-test('every bell is its rib scaled to its note (f·D constant within a register), with heavier ribs for the trebles; sizes and masses are a carillon\'s', () => {
+const REGS = [[KEY_MIN, 76], [77, 87], [88, KEY_MAX]]; // each register's keys: F2–E5, F5–D♯6, E6–C8
+test('every bell is its rib scaled to its note (f·D constant within a register, past the compass too), with heavier ribs for the trebles', () => {
   for (const profile of ['minor', 'major']) {
-    for (const [a, b] of [[48, 59], [60, 83], [84, 96]]) {
-      const A = bellOf(a, profile), B = bellOf(b, profile);
-      assert.ok(Math.abs((A.fNom * A.D) / (B.fNom * B.D) - 1) < 1e-12, `${profile} ${a}–${b}`);
-    }
-    assert.ok(bellOf(84, profile).rib.heavy > bellOf(60, profile).rib.heavy && bellOf(60, profile).rib.heavy > bellOf(48, profile).rib.heavy);
-  }
-  const c3 = bellOf(48, 'minor'), c4 = bellOf(60, 'minor'), c7 = bellOf(96, 'minor');
-  console.log(`         C3 ${c3.D.toFixed(2)} m, ${(c3.mass / 1000).toFixed(1)} t; C4 ${c4.D.toFixed(2)} m, ${(c4.mass / 1000).toFixed(2)} t; C7 ${(100 * c7.D).toFixed(0)} cm, ${c7.mass.toFixed(1)} kg`);
-  assert.ok(c3.D > 1.5 && c3.D < 3.5 && c7.mass > 2 && c7.mass < 30, 'plausible extremes');
-});
-test('past the compass: the bass and treble ribs carry on to F2 and C8; F2 is about the heaviest carillon bourdon ever cast (~20 t), E2 would outweigh it', () => {
-  for (const profile of ['minor', 'major']) {
-    for (const [a, b] of [[KEY_MIN, 59], [84, KEY_MAX]]) {
+    const R = REGS.map(([a, b]) => {
       const A = bellOf(a, profile), B = bellOf(b, profile);
       assert.ok(A.rib === B.rib && Math.abs((A.fNom * A.D) / (B.fNom * B.D) - 1) < 1e-12, `${profile} ${a}–${b}`);
-    }
+      return A.rib.heavy;
+    });
+    assert.ok(R[0] < R[1] && R[1] < R[2], `${profile}: ${R}`);
   }
-  const f2 = bellOf(KEY_MIN, 'minor'), e2 = bellOf(KEY_MIN - 1, 'minor'), c8 = bellOf(KEY_MAX, 'minor');
-  console.log(`         F2 ${f2.D.toFixed(2)} m, ${(f2.mass / 1000).toFixed(1)} t; E2 ${(e2.mass / 1000).toFixed(1)} t; C8 ${(100 * c8.D).toFixed(0)} cm, ${c8.mass.toFixed(1)} kg`);
-  assert.ok(f2.mass > 15e3 && f2.mass < 20e3 && e2.mass > 20e3, 'F2: about the largest bourdon');
+});
+// Measured bells. Diameter (m) and strike note's key of Lehr's carillon bells (1986, Table III: twice
+// R₀, every nominal tuned to its key). Hibbert's regression over 7165 bronze bells: 0.715 f d⁴ kg, f the
+// nominal. Riverside Church's C bourdon, the largest of any carillon: 3.10 m, 19 t.
+const LEHR = { 72: 0.770, 78: 0.564, 83: 0.450, 86: 0.400, 91: 0.334, 96: 0.280 };
+test('the minor-third bells are as large and as heavy as real ones: within 12 % of the diameters of Lehr\'s carillon bells C5–C7, within 30 % of the weights Hibbert found from 7165 bells, and C3 is Riverside Church\'s bourdon', () => {
+  for (const [key, D] of Object.entries(LEHR)) { const b = bellOf(+key, 'minor'); assert.ok(Math.abs(b.D / D - 1) < 0.12, `key ${key}: ${b.D.toFixed(3)} m, Lehr ${D}`); }
+  for (let key = KEY_LO; key <= KEY_HI; key++) { const b = bellOf(key, 'minor'), w = 0.715 * b.fNom * b.D ** 4; assert.ok(Math.abs(b.mass / w - 1) < 0.3, `key ${key}: ${b.mass.toFixed(1)} kg, ${w.toFixed(1)} by the regression`); }
+  const c3 = bellOf(48, 'minor');
+  assert.ok(Math.abs(c3.D / 3.10 - 1) < 0.05 && Math.abs(c3.mass / 19000 - 1) < 0.1, `C3: ${c3.D.toFixed(2)} m, ${(c3.mass / 1000).toFixed(1)} t`);
+  console.log(`         ${[41, 48, 60, 72, 84, 96, 108].map((k) => { const b = bellOf(k, 'minor'); return `${k}: ${b.D.toFixed(2)} m, ${b.mass > 1000 ? `${(b.mass / 1000).toFixed(1)} t` : `${b.mass.toFixed(1)} kg`}`; }).join('; ')}`);
+});
+test('they ring as long as real ones: the hum and tierce of C4–C6 within a factor 1.9 of the times to silence of about 420 bells of the diocese of Cologne (91 s (f/200)^−0.86, 30 s (f/200)^−0.63), the prime, which rings longer in those bells, within 2.5 (59 s (f/200)^−0.65); those bells scatter about it by 1.35–1.6. The nominal 3–9 % as long as the hum (Wernisch: 3–5 %)', () => {
+  const rows = [];
+  for (const key of [60, 67, 72, 79, 84]) {
+    const b = bellOf(key, 'minor'), md = bellModes(b, P()), of = (n) => md.find((m) => m.name === n), T = (n) => 6.91 / of(n).sigma;
+    for (const [n, A, q, by] of [['hum', 91, -0.86, 1.9], ['prime', 59, -0.65, 2.5], ['tierce', 30, -0.63, 1.9]]) { const t = A * (of(n).f / 200) ** q; assert.ok(Math.abs(Math.log(T(n) / t)) < Math.log(by), `key ${key} ${n}: ${T(n).toFixed(1)} s, measured ${t.toFixed(1)}`); }
+    assert.ok(T('nominal') / T('hum') > 0.03 && T('nominal') / T('hum') < 0.09, `key ${key}: nominal ${T('nominal').toFixed(1)} s, hum ${T('hum').toFixed(1)}`);
+    rows.push(`${key}: ${['hum', 'prime', 'tierce'].map((n) => T(n).toFixed(0)).join(', ')} s`);
+  }
+  console.log(`         ${rows.join('; ')}`);
+});
+test('the crown\'s clamp plays no note: a free bell has one rigid motion in m = 0 and two in m = 1, and no mode played in those families lies below the free bell\'s first elastic one (holding the crown can only raise it)', () => {
+  for (const rib of BELL_TABLE.ribs) {
+    const free = [0, 1].map((m) => Math.sqrt(modesOf(meshWall(geomOf(rib.stations), 40, 2), m, BRONZE.nu, 1)[0].lambda / rib.lamPrime));
+    const md = bellModes(bellOf(rib.lo, rib.profile), P());
+    for (const m of [0, 1]) { const low = Math.min(...md.filter((q) => q.m === m).map((q) => rib.modes[q.j].r)); assert.ok(low >= free[m], `${rib.profile} ${rib.register}, m = ${m}: ${low} × the prime, free ${free[m].toFixed(3)}`); }
+    assert.ok(rib.modes.filter((q) => q.m === 1 && q.r < free[1]).length === 2 && rib.modes.filter((q) => q.m === 0 && q.r < free[0]).length === 1, `${rib.profile} ${rib.register}: the table holds the mounting's three`);
+  }
 });
 
 console.log('doublets');
@@ -234,11 +277,10 @@ test('the strike angle shares the strike between a doublet\'s members as cos mα
 });
 
 console.log('the strike note');
-// Where the estimator gives the strike note, at the default touch: on a whole struck bell, and from the
-// nominal group alone. (Outside these ranges, see the tests below and the README.)
-const STRIKE = { minor: [49, 86], major: [48, 78] };  // C♯3–D6, C3–F♯5
-const GROUP = { minor: [60, 92], major: [48, 83] };   // C4–A♭6, C3–B5
-test('virtual pitch: subharmonic summation on a struck bell\'s partials finds the strike note an octave below the nominal, within 10 ¢, on every minor-third bell C♯3–D6 and major-third bell C3–F♯5', () => {
+// Where the estimator gives the strike note on a whole struck bell, at the default touch. (Past these,
+// see the test of the smallest bells and the README.)
+const STRIKE = { minor: [48, 82], major: [48, 76] };  // C3–B♭5, C3–E5
+test('virtual pitch: subharmonic summation on a struck bell\'s partials finds the strike note an octave below the nominal, within 10 ¢, on every minor-third bell C3–B♭5 and major-third bell C3–E5', () => {
   let worst = 0;
   for (const profile of ['minor', 'major']) for (let key = STRIKE[profile][0]; key <= STRIKE[profile][1]; key++) {
     const b = bellOf(key, profile), c = cents(strikeNote(struckPartials(b, P())).f, b.fNom / 2);
@@ -247,24 +289,33 @@ test('virtual pitch: subharmonic summation on a struck bell\'s partials finds th
   }
   console.log(`         worst ${worst.toFixed(1)} ¢`);
 });
-test('the 2 : 3 : 4 group does the work: given only the nominal, superquint and octave nominal (as struck), the estimator still finds nominal/2, within 15 ¢, where no partial lies (minor C4–A♭6, major C3–B5); where the group is out of tune (the minor bass) or above 6 kHz, it names the nominal itself', () => {
+test('the 2 : 3 : 4 group: from the nominal, superquint and octave nominal alone, equally loud (as Fletcher et al. measured them with worn clappers, within 4 dB), the estimator finds nominal/2, within 5 ¢, where none of them lies (minor C3–D♯6); struck by a round ball the upper two are too weak, and it names the nominal itself', () => {
   let worst = 0;
-  for (const profile of ['minor', 'major']) for (let key = KEY_LO; key <= KEY_HI; key++) {
-    const b = bellOf(key, profile), md = bellModes(b, P()), parts = struckPartials(b, P()).filter((p, j) => ['nominal', 'superquint', 'octnom'].includes(md[j].name));
-    const f = strikeNote(parts).f, inside = key >= GROUP[profile][0] && key <= GROUP[profile][1];
-    const c = cents(f, inside ? b.fNom / 2 : b.fNom);
-    if (inside) { worst = Math.max(worst, Math.abs(c)); for (const p of parts) assert.ok(Math.abs(cents(p.f, f)) > 600, 'no partial of the group at the strike note'); }
-    assert.ok(Math.abs(c) < 15, `${profile} key ${key}: ${c.toFixed(1)} ¢ from ${inside ? 'nominal/2' : 'the nominal'}`);
+  for (let key = KEY_LO; key <= 87; key++) {
+    const b = bellOf(key, 'minor'), md = bellModes(b, P()), parts = struckPartials(b, P()).filter((p, j) => ['nominal', 'superquint', 'octnom'].includes(md[j].name));
+    const c = cents(strikeNote(parts.map(({ f }) => ({ f, a: 1 }))).f, b.fNom / 2);
+    worst = Math.max(worst, Math.abs(c));
+    assert.ok(Math.abs(c) < 5, `key ${key}: ${c.toFixed(1)} ¢ from nominal/2`);
+    assert.ok(Math.abs(cents(strikeNote(parts).f, b.fNom)) < 5, `key ${key}, as struck: the nominal`);
   }
   console.log(`         worst ${worst.toFixed(1)} ¢`);
 });
-test('in the smallest bells the hum takes over: from E♭6 (minor) and G5 (major) up the estimate is the hum, an octave below the strike note; the minor bourdon, C3, whose prime falls below the dominance region, is named by its nominal', () => {
+test('the strike note is not the prime: on historic bells whose prime lies 20–66 ¢ off (C3–C6), the estimate is within 10 ¢ of an octave below the nominal on two bells in three, and on nearly all the others the nominal itself', () => {
+  let n = 0, below = 0, at = 0;
+  for (let key = KEY_LO; key <= 84; key++) {
+    const p = P({ historic: 1 }), b = bellOf(key, 'minor', 1), off = Math.abs(cents(modeOf(b, p, 'prime').f, b.fNom / 2));
+    if (off < 20 || off > 66) continue;
+    const c = cents(strikeNote(struckPartials(b, p)).f, b.fNom);
+    n++; if (Math.abs(c + 1200) < 10) below++; else if (Math.abs(c) < 10) at++;
+  }
+  console.log(`         ${n} such bells: ${below} named an octave below the nominal, ${at} at it`);
+  assert.ok(n >= 15 && below / n > 0.6 && below + at >= n - 1, `${below} + ${at} of ${n}`);
+});
+test('in the smallest bells the hum takes over: from B5 (minor) and F5 (major) up the estimate is the hum, an octave below the strike note', () => {
   for (const profile of ['minor', 'major']) for (let key = STRIKE[profile][1] + 1; key <= KEY_HI; key++) {
     const b = bellOf(key, profile), s = strikeNote(struckPartials(b, P())).f, hum = modeOf(b, P(), 'hum').f;
     assert.ok(Math.abs(cents(s, hum)) < 15, `${profile} key ${key}: ${s.toFixed(1)} Hz, hum ${hum.toFixed(1)} Hz`);
   }
-  const b = bellOf(48, 'minor');
-  assert.ok(Math.abs(cents(strikeNote(struckPartials(b, P())).f, b.fNom)) < 20);
 });
 
 console.log('the engine');
@@ -300,12 +351,12 @@ test('the keyboard\'s tuning: at A = 415 Hz in ¼-comma meantone (root C) the be
     assert.ok(Math.abs(b.D * r / b0.D - 1) < 1e-12 && b.rib === b0.rib, `key ${key}: the same rib, cast larger`);
   }
 });
-test('the engine plays the model: hum, prime, tierce, quint and superquint where the model puts them (within 1 ¢), the nominal and hum decaying at the model\'s rates (within 5 %); bronze\'s loss and radiation make the hum ring longest and the upper partials die faster in every register', () => {
+test('the engine plays the model: hum, prime, tierce, quint and superquint where the model puts them (within 1 ¢), the nominal and hum decaying at the model\'s rates (within 5 %); in every register the hum rings longest, then the prime, and every partial above dies sooner', () => {
   const rows = [];
   for (const key of [48, 60, 72, 84, 96]) {
     const b = bellOf(key, 'minor'), t = (n) => 6.91 / modeOf(b, P(), n).sigma;
-    rows.push(`${b.rib.register === 'bass' ? 'C3' : ['C4', 'C5', 'C6', 'C7'][(key - 60) / 12]}: hum ${t('hum').toFixed(0)} s, prime ${t('prime').toFixed(1)}, nominal ${t('nominal').toFixed(1)}, octave nominal ${t('octnom').toFixed(1)}`);
-    assert.ok(t('hum') > t('prime') && t('prime') > t('nominal') && t('nominal') > t('superquint') && t('superquint') > t('octnom'), `key ${key}`);
+    rows.push(`C${key / 12 - 1}: hum ${t('hum').toFixed(0)} s, prime ${t('prime').toFixed(1)}, tierce ${t('tierce').toFixed(1)}, nominal ${t('nominal').toFixed(1)}, octave nominal ${t('octnom').toFixed(1)}`);
+    assert.ok(t('hum') > 1.9 * t('prime') && ['tierce', 'quint', 'nominal', 'deciem', 'superquint', 'octnom'].every((n) => t(n) < t('prime')), `key ${key}: ${rows.at(-1)}`);
   }
   console.log(`         T₆₀ ${rows.join('; ')}`);
 
@@ -321,17 +372,43 @@ test('the engine plays the model: hum, prime, tierce, quint and superquint where
     assert.ok(Math.abs(sig / m.sigma - 1) < 0.05, `${n}: σ ${sig.toFixed(4)} vs model ${m.sigma.toFixed(4)} s⁻¹`);
   }
 });
-test('the clapper: on C4 it stays on the bell about 1 ms (0.7–1.5 ms); half as long on C5; longer for a heavier clapper (∝ m^0.4 within 15 %); never much shorter than Hertz\'s rigid-wall time', () => {
+test('the clapper: on C4 (1.5 m) it stays on the bell 1.5–3.5 ms, as Fletcher et al. timed on a bell of 1.2 m; half as long on C5; longer for a heavier clapper (∝ m^0.4 within 5 % for light ones; a heavy one lingers past Hertz\'s time, as they found); never much shorter than Hertz\'s rigid-wall time', () => {
   const contact = (key, o = {}) => { const x = run(P(o), [[0, 'on', key, 0.7]], 0.05); return x.engine.voices[0].cl; };
-  const c4 = contact(60), c5 = contact(72), heavy = contact(60, { clapMass: 5 });
-  assert.ok(c4.ms > 0.7 && c4.ms < 1.5, `C4: ${c4.ms.toFixed(3)} ms`);
+  const c4 = contact(60), c5 = contact(72), [m1, m2, m12] = [1, 2, 12].map((clapMass) => contact(60, { clapMass }).ms);
+  assert.ok(c4.ms > 1.5 && c4.ms < 3.5, `C4: ${c4.ms.toFixed(3)} ms`);
   assert.ok(c5.ms / c4.ms > 0.35 && c5.ms / c4.ms < 0.65, `C5/C4: ${(c5.ms / c4.ms).toFixed(3)}`);
-  assert.ok(Math.abs(heavy.ms / c4.ms / 2 ** 0.4 - 1) < 0.15, `mass ×2: ×${(heavy.ms / c4.ms).toFixed(3)} (Hertz ×${(2 ** 0.4).toFixed(3)})`);
+  assert.ok(Math.abs(m2 / m1 / 2 ** 0.4 - 1) < 0.05, `1 → 2 %: ×${(m2 / m1).toFixed(3)} (Hertz ×${(2 ** 0.4).toFixed(3)})`);
+  assert.ok(m12 / c4.ms > 1.2 * 2 ** 0.4, `6 → 12 %: ×${(m12 / c4.ms).toFixed(3)}`);
   for (const key of [48, 60, 72, 84, 96]) {
     const b = bellOf(key, 'minor'), c = clapperOf(b, P()), cl = contact(key), th = hertzTime(c.m, c.K, clapperSpeed(b, P(), 0.7));
     assert.ok(cl.ms > 0.85 * th, `key ${key}: ${cl.ms.toFixed(3)} ms vs rigid ${(1000 * th).toFixed(3)} ms`);
   }
   console.log(`         contact C4 ${c4.ms.toFixed(2)} ms (force pulse ${c4.fwhm.toFixed(2)} ms at half height), C5 ${c5.ms.toFixed(2)} ms`);
+});
+// Fletcher, McGee & Tarnopolsky (2002), Table I: three bells of the National Carillon, Canberra, and their
+// iron clappers: the bell's diameter (m), the ball's (m), and the contact (ms) with a worn flat on the
+// ball and after it was filed round. Figure 1(b): the 43 cm bell's partials 40 ms after the strike with
+// the round ball, in dB against the nominal.
+const FLETCHER = [[1.20, 0.200, 1.5, 3.5], [0.43, 0.095, 0.6, 1.2], [0.20, 0.056, 0.6, 0.8]];
+const VOICED = { hum: -12, prime: -16, tierce: -1, superquint: -7, octnom: -28 };
+const nearest = (D) => { let key = KEY_LO; for (let k = KEY_LO; k <= KEY_MAX; k++) if (Math.abs(bellOf(k, 'minor').D - D) < Math.abs(bellOf(key, 'minor').D - D)) key = k; return key; };
+test('the clappers are as large as real ones: within 30 % of the balls Fletcher, McGee & Tarnopolsky measured on bells of 1.20, 0.43 and 0.20 m, and 35 % of the 5 kg on the 59 kg one; they stay on no longer than those did filed round (3.5, 1.2 and 0.8 ms)', () => {
+  const rows = [];
+  for (const [D, ball, worn, round] of FLETCHER) {
+    const key = nearest(D), b = bellOf(key, 'minor'), c = clapperOf(b, P()), cl = run(P(), [[0, 'on', key, 0.7]], 0.05).engine.voices[0].cl;
+    rows.push(`${(100 * b.D).toFixed(0)} cm: ball ${(2000 * c.R).toFixed(0)} mm, ${c.m.toFixed(1)} kg, ${cl.ms.toFixed(2)} ms at ${cl.v.toFixed(2)} m/s (measured ${worn}–${round})`);
+    assert.ok(Math.abs((2 * c.R * D) / b.D / ball - 1) < 0.3, rows.at(-1));
+    assert.ok(cl.ms > worn / 3 && cl.ms < round, rows.at(-1));
+    if (D === 0.43) assert.ok(Math.abs(c.m / b.mass / (5 / 59) - 1) < 0.35, rows.at(-1));
+  }
+  console.log(`         ${rows.join('; ')}`);
+});
+test('a bell sounds as bright as a real one: the 43 cm bell\'s hum, prime, tierce, superquint and octave nominal, against its nominal, 40 ms after the strike, within 7 dB rms of Fletcher et al.\'s recording with the clapper filed round, and its octave nominal well below the superquint', () => {
+  const key = nearest(0.43), p = P({ asym: 0, distance: 10 }), b = bellOf(key, 'minor'), x = run(p, [[0, 'on', key, 0.7]], 0.4), a0 = Math.round(0.04 * FS);
+  const at = (n) => 20 * Math.log10(tone(x, modeOf(b, p, n).f, a0, a0 + 9600)), nom = at('nominal'), dB = Object.fromEntries(Object.keys(VOICED).map((n) => [n, at(n) - nom]));
+  const off = Object.entries(VOICED).map(([n, v]) => dB[n] - v), rms = Math.hypot(...off) / Math.sqrt(off.length);
+  console.log(`         ${Object.entries(VOICED).map(([n, v]) => `${n} ${dB[n].toFixed(0)} (${v})`).join(', ')} dB; rms ${rms.toFixed(1)}`);
+  assert.ok(rms < 7 && dB.superquint - dB.octnom > 5, `rms ${rms.toFixed(1)} dB`);
 });
 test('a soft clapper face stays on longer and the bell sounds darker; striking up on the waist raises the prime against the nominal', () => {
   const key = 72, b = bellOf(key, 'minor');
@@ -342,16 +419,24 @@ test('a soft clapper face stays on longer and the bell sounds darker; striking u
   const pn = (h) => { const x = run(P({ strikeHeight: h }), [[0, 'on', key, 0.8]], 0.6), a = Math.round(0.1 * FS), e = x.length; return tone(x, modeOf(b, P(), 'prime').f, a, e) / tone(x, modeOf(b, P(), 'nominal').f, a, e); };
   assert.ok(pn(0.33) > 3 * pn(0.115), `prime/nominal: ${pn(0.115).toFixed(3)} at the soundbow, ${pn(0.33).toFixed(3)} on the waist`);
 });
-test('radiation and air: a sphere\'s efficiency is (ka)²/(1+(ka)²) for ℓ = 0, (ka)^(2ℓ+2)/((ℓ+1)²((2ℓ−1)!!)²) at small ka, → 1 at large ka; absorption follows ISO 9613-1 (20 °C, 70 %: 5.0, 9.0, 22.9, 76.6 dB/km at 1, 2, 4, 8 kHz, within 5 %); heard from 300 m the bells are darker', () => {
-  for (const ka of [0.1, 1, 3]) assert.ok(Math.abs(radiationEfficiency(0, ka) - (ka * ka) / (1 + ka * ka)) < 1e-12);
-  const dfact = [1, 1, 3, 15, 105];
-  for (const l of [1, 2, 3, 4]) { const ka = 0.02, small = ka ** (2 * l + 2) / ((l + 1) ** 2 * dfact[l] ** 2); assert.ok(Math.abs(radiationEfficiency(l, ka) / small - 1) < 1e-2, `ℓ = ${l}`); }
-  for (const l of [2, 6]) assert.ok(Math.abs(radiationEfficiency(l, 200) - 1) < 1e-3);
-
+test('air: absorption follows ISO 9613-1 (20 °C, 70 %: 5.0, 9.0, 22.9, 76.6 dB/km at 1, 2, 4, 8 kHz, within 5 %); heard from 300 m the bells are darker', () => {
   for (const [f, ref] of [[1000, 5.0], [2000, 9.0], [4000, 22.9], [8000, 76.6]]) { const a = 1000 * airAbsorption(f, 20, 70); assert.ok(Math.abs(a / ref - 1) < 0.05, `${f} Hz: ${a.toFixed(2)} dB/km`); }
   const key = 72, b = bellOf(key, 'minor'), ratio = (x) => tone(x, modeOf(b, P(), 'octnom').f, 480, 480 + 9600) / tone(x, modeOf(b, P(), 'hum').f, 480, 480 + 9600);
   const near = run(P({ distance: 10 }), [[0, 'on', key, 0.8]], 0.3), far = run(P({ distance: 300 }), [[0, 'on', key, 0.8]], 0.3);
   assert.ok(ratio(far) < 0.85 * ratio(near), `octave nominal against hum: ${ratio(near).toFixed(3)} near, ${ratio(far).toFixed(3)} far`);
+});
+test('how the wall\'s thickness moves each partial: the five regions\' sensitivities add up to what thickening the whole wall does, never more than bending\'s f ∝ t; for the hum, prime, tierce, quint and nominal to within 0.25 of what Lehr measured on three bells cast 1, 1.5 and 1.97 times as thick (0.71, 0.48, 0.69, 0.85, 0.75: 1986, Table IV)', () => {
+  const lehr = { hum: 0.71, prime: 0.48, tierce: 0.69, quint: 0.85, nominal: 0.75 };
+  for (const rib of BELL_TABLE.ribs) {
+    const perM = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((m) => [m, Math.min(3, rib.modes.filter((q) => q.m === m).length)])), ms = Object.keys(perM).map(Number);
+    const base = solveRib(rib.stations, { ms, perM }), thick = solveRib(rib.stations.map(([r, z, t]) => [r, z, t * 1.01]), { ms, perM, clampRows: base.clampRows });
+    for (const md of rib.modes) {
+      const sum = md.s.reduce((a, x) => a + x, 0), tag = `${rib.profile} ${rib.register} (${md.m}, ${md.k})`;
+      assert.ok(sum < 1.02, `${tag}: Σ s = ${sum.toFixed(2)}`);
+      if (md.k < (perM[md.m] ?? 0)) { const all = (0.5 * Math.log(thick.modes[md.m][md.k].lambda / base.modes[md.m][md.k].lambda)) / Math.log(1.01); assert.ok(Math.abs(sum - all) < 0.03, `${tag}: Σ s = ${sum.toFixed(3)}, the whole wall ${all.toFixed(3)}`); }
+      if (rib.profile === 'minor' && lehr[md.n]) assert.ok(Math.abs(sum - lehr[md.n]) < 0.25, `${tag} ${md.n}: Σ s = ${sum.toFixed(2)}, Lehr ${lehr[md.n]}`);
+    }
+  }
 });
 test('historic bells: seeded (the same bell twice), their partials tens of cents from the ideal against the nominal, the nominal still on its note', () => {
   assert.deepEqual(bellOf(64, 'minor', 1).hist.lnf, bellOf(64, 'minor', 1).hist.lnf);

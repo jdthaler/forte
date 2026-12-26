@@ -102,24 +102,6 @@ void bellOf(int key, int profile, double historicAmount, Bell &b, double ratio) 
 }
 
 // ---- losses ---------------------------------------------------------------------------------------------
-// |h_ℓ′(x)|², the spherical Hankel function's derivative, by upward recurrence.
-static double hankelPrime2(int l, double x) {
-  const double j0 = std::sin(x) / x, y0 = -std::cos(x) / x;
-  if (l == 0) {
-    const double dj = -(std::sin(x) / x - std::cos(x)) / x, dy = (std::cos(x) / x + std::sin(x)) / x;
-    return dj * dj + dy * dy;
-  }
-  const double j1 = j0 / x - std::cos(x) / x, y1 = y0 / x - std::sin(x) / x;
-  double jm = j0, ym = y0, jn = j1, yn = y1;
-  for (int k = 1; k < l; k++) {
-    const double jp = ((2 * k + 1) / x) * jn - jm, yp = ((2 * k + 1) / x) * yn - ym;
-    jm = jn; ym = yn; jn = jp; yn = yp;
-  }
-  const double dj = jm - ((l + 1) / x) * jn, dy = ym - ((l + 1) / x) * yn;
-  return dj * dj + dy * dy;
-}
-double radiationEfficiency(int l, double ka) { return 1 / (ka * ka * hankelPrime2(l, ka)); }
-
 double horizonGain(int m) {
   double a = 1;
   for (int k = 1; k <= m; k++) a *= (2.0 * k) / (2 * k + 1);
@@ -148,9 +130,8 @@ int bellModes(const Bell &b, const double *P, BellMode *out, double strikeAt) {
   for (int j = 0; j < rib.modeCount; j++) {
     const TableMode &m = rib.modes[j];
     if (isMounting(m)) continue;
-    const double f = b.f[j], k = (TAU * f) / AIR.c, ka = k * m.a * D;
-    const int l = std::max(1, m.m);
-    const double eff = radiationEfficiency(l, ka), Iphys = m.I / (rhoB * D);
+    // f D is a rib's own, whatever the bell's size, so each mode's radiation efficiency is too: the table's
+    const double f = b.f[j], eff = m.e, Iphys = m.I / (rhoB * D);
     const double sigRad = (AIR.rho * AIR.c * eff * Iphys) / 2, sigInt = PI * f * P[p::eta];
     BellMode &o = out[n++];
     o.j = j; o.m = m.m; o.k = m.k; o.name = m.name; o.f = f;
@@ -179,12 +160,15 @@ Clapper clapperOf(const Bell &b, const double *P) {
   return {m, R, (4.0 / 3) * Es * std::sqrt(R), Es};
 }
 
-// The console's even touch: every clapper gets C4's kinetic energy at P.speedMax × velocity.
+// The console: a stroke's energy goes as the bell's diameter. Every baton turns through the same angle,
+// and the force it asks for falls from 20–30 N at a carillon's six-tonne bell to 1–3 N at its
+// seven-kilogram one (Havryliv et al. 2009): about as the diameter does. C4's clapper flies at
+// P.speedMax × velocity.
 double clapperSpeed(const Bell &b, const double *P, double velocity) {
   double D60, mass60;
   bellSize(60, b.profile, D60, mass60);
   const double ref = (P[p::clapMass] / 100) * mass60;
-  const double v = P[p::speedMax] * std::max(0.0, std::min(1.0, velocity)) * std::sqrt(ref / clapperOf(b, P).m);
+  const double v = P[p::speedMax] * std::max(0.0, std::min(1.0, velocity)) * std::sqrt((ref / clapperOf(b, P).m) * (b.D / D60));
   return std::min(SPEED_CAP, v);
 }
 

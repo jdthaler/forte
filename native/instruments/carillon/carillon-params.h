@@ -26,7 +26,7 @@ inline const char *const kKeys_profile[] = {"minor", "major"};
 namespace profile_ { enum : int { minor, major }; }
 inline const FormatSegment kFormat_historic[] = {{0, "tuned (Simpson)", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " % of a typical casting error", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_asym[] = {{kNoLimit, "", " % of the wall’s mass", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_eta[] = {{0.00009447443335708823, "", "×10⁻⁵", 100208.70532996638, -0.017160653496000277, 1, false, false, false, false}, {0.00009449999999999999, "", "×10⁻⁵", 0, 9.4, 1, false, false, false, false}, {0.00009999999999999988, "", "×10⁻⁵", 100208.70532996638, -0.017160653496000277, 1, false, false, false, false}, {0.0005348098784279058, "", "×10⁻⁴", 10004.160867788534, -0.0003240574751998793, 1, false, false, false, false}, {0.0005349999999999999, "", "×10⁻⁴", 0, 5.3, 1, false, false, false, false}, {0.0005448057192906793, "", "×10⁻⁴", 10004.160867788534, -0.0003240574751998793, 1, false, false, false, false}, {0.0005449999999999999, "", "×10⁻⁴", 0, 5.4, 1, false, false, false, false}, {0.0009046559903505245, "", "×10⁻⁴", 10004.160867788534, -0.0003240574751998793, 1, false, false, false, false}, {0.0009049999999999999, "", "×10⁻⁴", 0, 9, 1, false, false, false, false}, {0.0009999999999999994, "", "×10⁻⁴", 10004.160867788534, -0.0003240574751998793, 1, false, false, false, false}, {kNoLimit, "", "×10⁻³", 1000, 0, 1, false, false, false, false}};
+inline const FormatSegment kFormat_eta[] = {{0.00009447443335708823, "", "×10⁻⁵", 100208.70532996638, -0.017160653496000277, 1, false, false, false, false}, {0.00009449999999999999, "", "×10⁻⁵", 0, 9.4, 1, false, false, false, false}, {0.00009999999999999988, "", "×10⁻⁵", 100208.70532996638, -0.017160653496000277, 1, false, false, false, false}, {0.0005348096976857729, "", "×10⁻⁴", 10004.156138163633, -0.000319719852561775, 1, false, false, false, false}, {0.0005349999999999999, "", "×10⁻⁴", 0, 5.3, 1, false, false, false, false}, {0.00054480554327424, "", "×10⁻⁴", 10004.156138163633, -0.000319719852561775, 1, false, false, false, false}, {0.0005449999999999999, "", "×10⁻⁴", 0, 5.4, 1, false, false, false, false}, {0.0009046559844590593, "", "×10⁻⁴", 10004.156138163633, -0.000319719852561775, 1, false, false, false, false}, {0.0009049999999999999, "", "×10⁻⁴", 0, 9, 1, false, false, false, false}, {0.0009999999999999994, "", "×10⁻⁴", 10004.156138163633, -0.000319719852561775, 1, false, false, false, false}, {kNoLimit, "", "×10⁻³", 1000, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_hardness[] = {{3.9999999999999996, "", " GPa (soft insert)", 1, 0, 1, false, false, false, false}, {9.999999999999998, "", " GPa (hardwood or nylon insert)", 1, 0, 1, false, false, false, false}, {14.999999999999998, "", " GPa (hardwood or nylon insert)", 1, 0, 0, false, false, false, false}, {69.99999999999999, "", " GPa (hard insert)", 1, 0, 0, false, false, false, false}, {149.99999999999997, "", " GPa (bronze or brass)", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " GPa (iron)", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_clapMass[] = {{kNoLimit, "", " % of the bell’s", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_strikeHeight[] = {{kNoLimit, "", " % of the height above the lip", 100, 0, 1, false, false, false, false}};
@@ -62,13 +62,13 @@ inline const ParamInfo kParams[p::count] = {
   {"profile", "Bell profile", "Bells", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_profile, 2, nullptr, 0, kKeys_profile},
   {"historic", "Historic, untuned bells", "Bells", ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kFormat_historic, 2},
   {"asym", "Asymmetry ε", "Bells", ParamKind::continuous, 0, 3, 0.2, 0.01, false, false, nullptr, 0, kFormat_asym, 1},
-  {"eta", "Bronze loss factor η", "Bells", ParamKind::continuous, 0.00005, 0.002, 0.00025, 0, true, false, nullptr, 0, kFormat_eta, 11},
+  {"eta", "Bronze loss factor η", "Bells", ParamKind::continuous, 0.00005, 0.002, 0.0001, 0, true, false, nullptr, 0, kFormat_eta, 11},
   {"fullRange", "Full range (F2–C8)", "Bells", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
   {"hardness", "Clapper face", "Clapper", ParamKind::continuous, 1, 210, 200, 0, true, false, nullptr, 0, kFormat_hardness, 6},
-  {"clapMass", "Clapper mass", "Clapper", ParamKind::continuous, 0.5, 8, 2.5, 0.1, false, false, nullptr, 0, kFormat_clapMass, 1},
+  {"clapMass", "Clapper mass", "Clapper", ParamKind::continuous, 0.5, 12, 6, 0.1, false, false, nullptr, 0, kFormat_clapMass, 1},
   {"strikeHeight", "Strike height", "Clapper", ParamKind::continuous, 0.04, 0.45, 0.115, 0.005, false, false, nullptr, 0, kFormat_strikeHeight, 1},
   {"strikeAngle", "Strike angle", "Clapper", ParamKind::continuous, 0, 90, 20, 0.5, false, false, nullptr, 0, kFormat_strikeAngle, 1},
-  {"speedMax", "Clapper speed at full velocity", "Clapper", ParamKind::continuous, 0.3, 4, 2, 0.05, false, false, nullptr, 0, kFormat_speedMax, 1},
+  {"speedMax", "Clapper speed at full velocity", "Clapper", ParamKind::continuous, 0.2, 4, 1, 0.05, false, false, nullptr, 0, kFormat_speedMax, 1},
   {"distance", "Distance from the tower", "Listening", ParamKind::continuous, 10, 600, 30, 0, true, true, nullptr, 0, kFormat_distance, 1},
   {"around", "Listener round the bell", "Listening", ParamKind::continuous, 0, 90, 0, 0.5, false, false, nullptr, 0, kFormat_around, 1},
   {"room", "Belfry and square", "Output", ParamKind::continuous, 0, 1, 0.15, 0.01, false, false, nullptr, 0, kFormat_room, 1},
@@ -96,27 +96,27 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset0[] = {{p::glideOn, 0}, {p::liftOn, 0}};
-inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::hardness, 1.5}, {p::clapMass, 8}, {p::asym, 0}, {p::eta, 0.00005}, {p::speedMax, 4}, {p::strikeHeight, 0.12}, {p::distance, 15}};
-inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::profile, 1}, {p::hardness, 3}, {p::asym, 0}, {p::strikeHeight, 0.09}, {p::eta, 0.00015}, {p::speedMax, 3}};
-inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::fullRange, 1}, {p::clapMass, 8}, {p::hardness, 3}, {p::strikeHeight, 0.13}, {p::eta, 0.0001}, {p::asym, 0.35}, {p::strikeAngle, 22.5}, {p::speedMax, 3.5}};
+inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::hardness, 1.5}, {p::clapMass, 12}, {p::asym, 0}, {p::eta, 0.00005}, {p::speedMax, 3}, {p::strikeHeight, 0.12}, {p::distance, 15}};
+inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::profile, 1}, {p::hardness, 3}, {p::asym, 0}, {p::strikeHeight, 0.09}, {p::eta, 0.00006}, {p::speedMax, 2.5}};
+inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::fullRange, 1}, {p::clapMass, 10}, {p::hardness, 3}, {p::strikeHeight, 0.13}, {p::eta, 0.00006}, {p::asym, 0.35}, {p::strikeAngle, 22.5}, {p::speedMax, 3}};
 inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::strikeHeight, 0.04}, {p::clapMass, 0.5}, {p::speedMax, 3}, {p::hardness, 210}};
 inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::eta, 0.002}};
-inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::venue, 4}, {p::room, 0.8}, {p::distance, 100}, {p::hardness, 25}, {p::speedMax, 4}, {p::clapMass, 5}};
+inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::venue, 4}, {p::room, 0.8}, {p::distance, 100}, {p::hardness, 25}, {p::speedMax, 3}, {p::clapMass, 9}};
 inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::temperament, 1}, {p::pitch, 1}, {p::distance, 100}, {p::room, 0.2}};
 inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::historic, 0.35}, {p::asym, 0.8}, {p::strikeAngle, 11.25}, {p::temperament, 1}, {p::pitch, 1}, {p::distance, 60}};
 inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::historic, 1}};
-inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::clapMass, 1.5}, {p::distance, 60}, {p::speedMax, 2.5}, {p::historic, 0.6}, {p::asym, 1.5}, {p::strikeAngle, 22.5}};
-inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::historic, 1}, {p::asym, 1.5}, {p::clapMass, 4}, {p::distance, 25}, {p::speedMax, 3}};
+inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::clapMass, 4}, {p::distance, 60}, {p::speedMax, 1.5}, {p::historic, 0.6}, {p::asym, 1.5}, {p::strikeAngle, 22.5}};
+inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::historic, 1}, {p::asym, 1.5}, {p::clapMass, 8}, {p::distance, 25}, {p::speedMax, 1.5}};
 inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::profile, 1}};
 inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::profile, 1}, {p::asym, 0.6}, {p::strikeAngle, 11.25}};
 inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::asym, 0.6}, {p::strikeAngle, 11.25}};
 inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::asym, 0.6}, {p::strikeAngle, 0}};
-inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::fullRange, 1}, {p::clapMass, 6}, {p::hardness, 30}, {p::speedMax, 2.5}, {p::distance, 40}, {p::room, 0.3}};
-inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::hardness, 4}};
-inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::clapMass, 6}};
+inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::fullRange, 1}, {p::clapMass, 9}, {p::hardness, 30}, {p::speedMax, 2}, {p::distance, 40}, {p::room, 0.3}};
+inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::hardness, 4}, {p::speedMax, 2}};
+inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::clapMass, 12}};
 inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::clapMass, 1}};
-inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::hardness, 1.5}, {p::clapMass, 5}, {p::speedMax, 3}, {p::distance, 25}};
-inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::hardness, 1}, {p::clapMass, 8}, {p::speedMax, 3}};
+inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::hardness, 1.5}, {p::clapMass, 10}, {p::speedMax, 2}, {p::distance, 25}};
+inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::hardness, 1}, {p::clapMass, 12}, {p::speedMax, 2.5}};
 inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::distance, 300}, {p::room, 0.3}};
 inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::asym, 0}, {p::around, 90}};
 inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::asym, 0}, {p::around, 45}};
@@ -142,8 +142,8 @@ inline const Preset kPresets[] = {
   {"Major-third bells, warbling", kPreset13, 5},
   {"Warbling bells: struck between the nominal’s axes", kPreset14, 4},
   {"The same bells struck on an axis: no warble", kPreset15, 4},
-  {"Bass bells down to a 19-tonne F2", kPreset16, 8},
-  {"Soft clapper inserts", kPreset17, 3},
+  {"Bass bells down to a 66-tonne F2", kPreset16, 8},
+  {"Soft clapper inserts", kPreset17, 4},
   {"Heavy clappers", kPreset18, 3},
   {"Light clappers (1 % of the bell): thin, bright", kPreset19, 3},
   {"Muffled for mourning: leather on the clappers", kPreset20, 6},
