@@ -297,7 +297,7 @@ inline const Case kC140[] = {{0.00001, "1.0×10⁻⁵"}, {0.00002154434690031884
 inline const forte::FormatSegment kF141[] = {{kNoLimit, "", " °C", 1, 0, 1, false, false, false, false}};
 inline const Case kC141[] = {{0, "0.0 °C"}, {6.5, "6.5 °C"}, {13.5, "13.5 °C"}, {20, "20.0 °C"}, {26.5, "26.5 °C"}, {33.5, "33.5 °C"}, {40, "40.0 °C"}};
 inline const forte::FormatSegment kF142[] = {{kNoLimit, "", " mm", 1, 0, 1, false, false, false, false}};
-inline const Case kC142[] = {{5, "5.0 mm"}, {7.937005259840997, "7.9 mm"}, {12.599210498948732, "12.6 mm"}, {20, "20.0 mm"}, {31.748021039363987, "31.7 mm"}, {50.39684199579494, "50.4 mm"}, {80, "80.0 mm"}, {30, "30.0 mm"}};
+inline const Case kC142[] = {{5, "5.0 mm"}, {7.937005259840997, "7.9 mm"}, {12.599210498948732, "12.6 mm"}, {20, "20.0 mm"}, {31.748021039363987, "31.7 mm"}, {50.39684199579494, "50.4 mm"}, {80, "80.0 mm"}, {27, "27.0 mm"}};
 inline const forte::FormatSegment kF143[] = {{-0.5, "", " ¢", 1, 0, 0, false, false, true, false}, {0, "", " ¢", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " ¢", 1, 0, 0, false, false, true, false}};
 inline const Case kC143[] = {{-200, "-200 ¢"}, {-133, "-133 ¢"}, {-67, "-67 ¢"}, {0, "0 ¢"}, {67, "+67 ¢"}, {133, "+133 ¢"}, {200, "+200 ¢"}};
 inline const forte::FormatSegment kF144[] = {{kNoLimit, "", " rev/s", 1, 0, 2, false, false, false, false}};
@@ -3798,7 +3798,7 @@ inline const Vector kAll[] = {
   {"vibraphone.depth", {"depth", "", "", forte::ParamKind::continuous, 0, 1.2, 1, 0.01, false, false, nullptr, 0, kF139, 4}, kC139, 7},
   {"vibraphone.eta", {"eta", "", "", forte::ParamKind::continuous, 0.00001, 0.001, 0.0001, 0, true, false, nullptr, 0, kF140, 1}, kC140, 7},
   {"vibraphone.temp", {"temp", "", "", forte::ParamKind::continuous, 0, 40, 20, 0.5, false, false, nullptr, 0, kF141, 1}, kC141, 7},
-  {"vibraphone.gap", {"gap", "", "", forte::ParamKind::continuous, 5, 80, 30, 0, true, false, nullptr, 0, kF142, 1}, kC142, 8},
+  {"vibraphone.gap", {"gap", "", "", forte::ParamKind::continuous, 5, 80, 27, 0, true, false, nullptr, 0, kF142, 1}, kC142, 8},
   {"vibraphone.detune", {"detune", "", "", forte::ParamKind::continuous, -200, 200, 0, 1, false, false, nullptr, 0, kF143, 3}, kC143, 7},
   {"vibraphone.speed", {"speed", "", "", forte::ParamKind::continuous, 0.5, 6, 2.25, 0.05, false, false, nullptr, 0, kF144, 1}, kC144, 8},
   {"vibraphone.cd", {"cd", "", "", forte::ParamKind::continuous, 0.3, 0.97, 0.7, 0.01, false, false, nullptr, 0, kF145, 1}, kC145, 8},

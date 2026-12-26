@@ -98,7 +98,7 @@ export const INSTRUMENTS = [
     accent: '#ff9fb0',
   },
   {
-    id: 'vibraphone', name: 'Vibraphone', section: 'traditional', theme: 'foundry', ready: true, version: '0.15.0', trim: 3,
+    id: 'vibraphone', name: 'Vibraphone', section: 'traditional', theme: 'foundry', ready: true, version: '0.15.0', trim: 6.5,
     plugin: { code: 'Vibe', ready: true },
     after: 'the Deagan vibraharp (1927)',
     tagline: 'Undercut aluminium bars over tuned tubes, with motor-driven discs that open and close the resonators.',
