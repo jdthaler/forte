@@ -40,7 +40,7 @@ const demos = [
   ['02-one-reed-then-musette-of-two-then-three', () => cat(
     play(P(), 2.6, note(0.05, 69, 0.7, 2.3)), play(P({ musette: 'two' }), 2.6, note(0.05, 69, 0.7, 2.3)), play(P({ musette: 'three' }), 2.6, note(0.05, 69, 0.7, 2.3)))],
   // a held chord through the expression stop while the wind rises from 120 to 2500 Pa: slow and
-  // soft near the thresholds, then louder, brighter and a few cents flatter
+  // soft near the thresholds, then louder and a few cents flatter
   ['03-wind-rising-from-a-whisper-to-full', () => {
     const base = P({ expression: true, pressure: 120 });
     return play(base, 8, [...chord(0.05, [48, 55, 64, 72, 79], 7.6), ...sweep(base, 'pressure', 120, 2500, 0.3, 6.8)]);
@@ -65,7 +65,7 @@ const demos = [
     const cad = [...chord(0.05, [48, 60, 64, 67], 0.9), ...chord(1.0, [53, 60, 65, 69], 0.9), ...chord(1.95, [55, 59, 62, 67], 0.9)];
     return cat(play(P(), 3.2, cad), play(P({ bourdon: true }), 3.2, cad), play(P({ bourdon: true, piccolo: true }), 3.2, cad));
   }],
-  // the same arpeggio at a gentle 150 Pa (the reeds speak late and soft, the top barely), then at 800 Pa
+  // the same arpeggio at a gentle 150 Pa (the reeds speak late and soft), then at 800 Pa
   ['08-gentle-wind-near-threshold-then-normal', () => {
     const arp = [48, 55, 60, 67, 72, 79, 84, 91].flatMap((k, i) => note(0.05 + i * 0.25, k, 0.7, 3.6 - i * 0.25));
     return cat(play(P({ pressure: 150 }), 4.2, arp), play(P(), 4.2, arp));

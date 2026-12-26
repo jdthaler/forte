@@ -90,7 +90,7 @@ export const INSTRUMENTS = [
     accent: '#9fb4ff',
   },
   {
-    id: 'harmonium', name: 'Free-Reed Organ', section: 'traditional', theme: 'wood', ready: true, version: '0.12.0', trim: -7,
+    id: 'harmonium', name: 'Free-Reed Organ', section: 'traditional', theme: 'wood', ready: true, version: '0.12.0', trim: -1.5,
     plugin: { code: 'Harm', ready: true },
     after: 'the harmonium and the accordion',
     tagline: 'Brass reeds driven by the airflow they choke; paired reeds tuned a little apart give the musette shimmer.',
