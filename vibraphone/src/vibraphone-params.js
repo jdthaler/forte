@@ -45,7 +45,7 @@ export const GROUPS = [
         showIf: (P) => P.tubes, hint: 'How much of the mouth a disc covers face-on. Bigger discs close the tube further: a deeper tremolo.' },
       { id: 'twist', label: 'Disc phase step', min: 0, max: 90, def: 0, step: 1, fmt: (v) => `${v.toFixed(0)}° per bar`,
         showIf: (P) => P.tubes, hint: 'Each disc set this much further round its shaft than its neighbour’s: chords shimmer instead of pulsing together.' },
-      { id: 'shaft2', label: 'Accidentals’ shaft', min: 0, max: 180, def: 0, step: 1, fmt: (v) => `${v.toFixed(0)}° behind the naturals’`,
+      { id: 'shaft2', label: 'Accidentals’ shaft', min: 0, max: 180, def: 0, step: 1, fmt: (v) => `${v.toFixed(0)}° behind the naturals’`, showIf: (P) => P.tubes,
         hint: 'The naturals and the accidentals each have a shaft, joined by a belt. At 90° one row opens as the other closes.' },
     ],
   },
