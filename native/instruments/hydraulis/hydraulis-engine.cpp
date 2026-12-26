@@ -8,7 +8,12 @@
 namespace forte::hydraulis {
 
 namespace {
-constexpr double OUT = 0.08;     // output per m³/s² of the mouths' volume acceleration: ρ/4πr at 1.2 m
+constexpr double OUT = 0.056;    // output per m³/s² of a pipe end's volume acceleration: ρ/4πr at 1.7 m
+// An open pipe sounds from its top as well as from its mouth. The two ends move the same volume of
+// air, and at a mode kL = nπ the pressure of one does no net work on the other (sin kL/kL = 0), so the
+// pair gives a room twice the power of one end: what its modes lose at two openings
+// (pipes-model.h modeSigma). A stopped pipe has only its mouth.
+const double ENDS_OPEN = std::numbers::sqrt2;
 constexpr double FADE = 0.03;    // s: a stolen key fades out over this
 constexpr double BEND_T = 0.02;  // s: the pitch wheel's glide
 constexpr double YOUNG = 0.05;   // s: a key this young is never stolen
@@ -22,7 +27,7 @@ constexpr double ROOM = 0.5;     // the pumpers start a stroke while the bowl ha
 constexpr double BOUNCE = 0.3;   // a slide's rebound off its stop, as a share of its speed
 constexpr double BUBBLE_R0 = 0.008, BUBBLE_R1 = 0.022; // m: the bubbles breaking away under the rim
 constexpr double BUBBLE_Q = 18;  // their ring's quality factor
-constexpr double BUBBLE_OUT = 0.6; // their sound per metre of radius, at Gurgle × 1
+constexpr double BUBBLE_OUT = 0.42; // their sound per metre of radius, at Gurgle × 1
 constexpr int POST_BLOCKS = 6;
 constexpr double PI = std::numbers::pi;
 // Quality: the modes a pipe keeps at Medium and Low (at most this many, up to this frequency)
@@ -464,9 +469,10 @@ void HydraulisEngine::processBlock(float *L, float *R, int n) {
         const double Uj = foot > 0 ? std::sqrt((2 * foot) / rho) : 0, iU = Uj > 0 ? 1 / Uj : 0;
         q.foot = foot; q.Uj = Uj;
         draw += fl * Uj;
-        if (q.os == 2) { q.step(Uj, iU, nzs); s2a += q.out; q.step(Uj, iU, nzs); s2b += q.out; }
-        else if (q.os == 4) { for (int j = 0; j < 4; j++) { q.step(Uj, iU, nzs); s4[j] += q.out; } q4 = true; }
-        else { q.step(Uj, iU, nzs); s1 += q.out; }
+        const double ends = q.stopped ? 1 : ENDS_OPEN;
+        if (q.os == 2) { q.step(Uj, iU, nzs); s2a += ends * q.out; q.step(Uj, iU, nzs); s2b += ends * q.out; }
+        else if (q.os == 4) { for (int j = 0; j < 4; j++) { q.step(Uj, iU, nzs); s4[j] += ends * q.out; } q4 = true; }
+        else { q.step(Uj, iU, nzs); s1 += ends * q.out; }
       }
       const double fade = v->fade;
       if (v->fading) v->fade = fade * fadeK;
