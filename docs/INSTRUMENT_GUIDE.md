@@ -205,7 +205,8 @@ instrument, however many that is (the organ's drawbars, percussion, vibrato and 
 page marks itself with `data-main`; the harpsichord's stops), then the few settings that are this
 instrument's own physics. Four to seven is usual. Leave out what every instrument has (Output,
 Tuning, Expression) and what is above the keys (`strip`); a control with a `showIf` shows while it
-applies. `test/site-tests.mjs` checks the ids.
+applies, and one with a `mainIf` is among these only while that holds (the Ribbon Piano's Roll angle,
+once a ribbon is chosen). `test/site-tests.mjs` checks the ids.
 
 The `faders` are five controls worth moving while playing, the first three on a controller's
 faders and the last two on its XY pad (sliders, so the pad sweeps them; Y is the mod wheel's
