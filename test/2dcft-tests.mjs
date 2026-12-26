@@ -3480,7 +3480,7 @@ test('CPU: ten rings, struck hard and held, render in under 30 % of real time', 
 const KEY_FIRST = 60;
 const KP = (o = {}) => P({ mode: 'primaries', ...o });
 const pairsOf = (list) => list.map((k) => [k.h, k.hb]);
-const sortPairs = (l) => [...l].sort((a, b) => a[0] + a[1] - (b[0] + b[1]) || Math.abs(a[0] - a[1]) - Math.abs(b[0] - b[1]) || b[0] - b[1]);
+const sortPairs = (l) => { const by = (x) => (Math.abs(x) < 1e-9 ? 0 : x); return [...l].sort((a, b) => by(a[0] + a[1] - (b[0] + b[1])) || by(Math.abs(a[0] - a[1]) - Math.abs(b[0] - b[1])) || b[0] - b[1]); };
 const samePairs = (a, b, what) => {
   assert.equal(a.length, b.length, `${what}: ${a.length} keys, not ${b.length}`);
   sortPairs(a).forEach(([h, hb], i) => { const [h2, hb2] = sortPairs(b)[i]; assert.ok(Math.abs(h - h2) < 1e-9 && Math.abs(hb - hb2) < 1e-9, `${what}: key ${i + 1} (${h}, ${hb}), not (${h2}, ${hb2})`); });
@@ -3528,6 +3528,144 @@ test('Primaries keyboard, the orbifold: 3 keys more than the circle\'s at R² = 
   samePairs(pairsOf(M.keys('orbifold', Math.SQRT2)), distinct(squared), 'the orbifold at R = √2 and Ising²');
   const o = M.keys('orbifold', Math.SQRT2);
   assert.deepEqual(o.map((k) => k.probe), ['energy', 'primary', 'primary', 'primary', 'primary', 'modulus'], 'σ, the cosines, τ and ∂X∂̄X');
+});
+// Which primaries (2dcft-fields.h): Virasoro's, and those of the theory's whole chiral algebra.
+const weightsUpTo = (list, D) => distinct(list).filter(([h, hb]) => h + hb > 1e-9 && h + hb < D - 1e-6);
+test('Virasoro\'s primaries at c = 1, on the circle and the orbifold at rational and other radii and on T, O and I: every one the spectrum has when each representation\'s states (p(N), less p(N − k − 1) at h = k²/4) are taken away in turn, on the keys lightest first, its mirror image with it', () => {
+  const at = [...[1, Math.SQRT2, Math.sqrt(1.5), 1.5, 1.618, 2, 2.5, 3, 0.6].flatMap((R) => [['circle', R], ['orbifold', R]]), ['tetrahedral', 1], ['octahedral', 1], ['icosahedral', 1]];
+  for (const [t, R] of at) {
+    const keys = M.keys(t, R, 'virasoro'), last = keys.at(-1), D = Math.min(12, last.h + last.hb);
+    assert.equal(keys.length, 49, `${t} at ${R}: a keyboard without end`);
+    samePairs(weightsUpTo(pairsOf(keys), D), weightsUpTo(unmirrored(M.virasoroPrimaries(t, R, D).map((x) => [x.h, x.hb])), D), `${t} at ${R}`);
+    for (const k of keys.slice(1)) {
+      assert.equal(k.primary.pair, k.h > k.hb + 1e-9, `${t} at ${R}: (${k.h}, ${k.hb}) a pair`);
+      if (k.probe === 'primary') { const f = M.primary(t, R, k.primary); assert.ok(Math.abs(f.h - k.h) < 1e-9 && Math.abs(f.hb - k.hb) < 1e-9, `${t} at ${R}: the key's operator is (${f.h}, ${f.hb}), not (${k.h}, ${k.hb})`); }
+    }
+  }
+  // the currents' sum and ∂X∂̄X at every radius; the six-place radii of the presets are the rationals they stand for
+  for (const R of [1.3, 1.618, 7]) { const w = pairsOf(M.keys('circle', R, 'virasoro')).map(String); assert.ok(w.includes('1,0') && w.includes('1,1'), `R = ${R}`); }
+  samePairs(pairsOf(M.keys('circle', 1.224745, 'virasoro')), pairsOf(M.keys('circle', Math.sqrt(1.5), 'virasoro')), 'R² = 3/2 to six places');
+});
+test('Virasoro\'s primaries past c = 1: the spectrum times Euler\'s Π(1 − qⁿ)(1 − q̄ⁿ), a Verma module\'s one state each, but for the identity\'s (1 − q)(1 − q̄) and a chiral one\'s (1 − q̄): the same weights on the keys', () => {
+  // Π(1 − qⁿ) = Σ_k (−1)^k q^(k(3k − 1)/2)
+  const euler = new Map([0, 1, -1, 2, -2, 3, -3].map((k) => [(k * (3 * k - 1)) / 2, k % 2 ? -1 : 1]));
+  for (const t of ['Z5', 'N5', 'N12', 'W5', 'C33', 'TT', 'IA4', 'ID5', 'IA9']) {
+    const keys = M.keys(t, 1, 'virasoro'), last = keys.at(-1), D = last.h + last.hb, name = (h, hb) => `${Math.round(h * 1e6)} ${Math.round(hb * 1e6)}`;
+    assert.equal(keys.length, 49, `${t}: a keyboard without end`);
+    const states = M.states(t, 1, D + 0.001), count = new Map(states.map((s) => [name(s.h, s.hb), s.count])), found = [];
+    const G = (h, hb) => { let g = 0; for (const [a, x] of euler) for (const [b, y] of euler) g += x * y * (count.get(name(h - a, hb - b)) ?? 0); return g; };
+    const chiral = (h) => (h < 0.5 ? 0 : G(h, 0) + (h < 1.5 ? 1 : 0)); // (h, 0)'s
+    for (const { h, hb } of states) {
+      if (h < hb - 1e-9 || h + hb < 1e-9) continue;
+      const zero = hb < 1e-6, one = Math.abs(hb - 1) < 1e-6, whole = Math.abs(h - Math.round(h)) < 1e-6;
+      const n = zero ? chiral(h) : one && whole ? G(h, 1) + chiral(h) + (Math.abs(h - 1) < 1e-6 ? chiral(1) - 1 : 0) : G(h, hb);
+      assert.ok(Math.round(n) > -1e-6 && Math.abs(n - Math.round(n)) < 1e-6, `${t}: ${n} primaries at (${h}, ${hb})`);
+      if (Math.round(n) > 0) found.push([h, hb]);
+    }
+    samePairs(weightsUpTo(pairsOf(keys), D), weightsUpTo(found, D), t);
+  }
+});
+test('the chiral algebra\'s primaries of a minimal model: the A series\' and the D series\' of an odd graph Virasoro\'s own; the other D, E₆, E₇ and E₈ the representations whose characters, sums of Virasoro\'s over the blocks of Kac labels, make the partition function; the Potts model 𝟙, σ, ε and Z, W₃\'s', () => {
+  const blocksOf = (series, g) => {
+    const diagonal = (blocks) => blocks.map((b) => [b, b]);
+    if (series === 'D') return diagonal(Array.from({ length: (g / 2 + 1) / 2 }, (_, i) => 2 * i + 1).flatMap((l) => (2 * l === g ? [[l], [l]] : [[l, g - l]])));
+    if (g === 12) return diagonal([[1, 7], [4, 8], [5, 11]]);
+    if (g === 30) return diagonal([[1, 11, 19, 29], [7, 13, 17, 23]]);
+    return [...diagonal([[1, 17], [5, 13], [7, 11], [9]]), [[9], [3, 15]], [[3, 15], [9]]]; // E₇
+  };
+  let larger = 0;
+  for (const t of M.THEORIES.filter((x) => /^[ADE]\d+$/.test(x))) {
+    const I = M.minimal(t), { m, side, series } = I, g = side === 's' ? m + 1 : m, h = (r, s) => (((m + 1) * r - m * s) ** 2 - 1) / (4 * m * (m + 1));
+    const keys = pairsOf(M.keys(t, 1, 'extended')), all = distinct(I.pairs().map(({ a, b }) => [I.h(a), I.h(b)]));
+    samePairs(pairsOf(M.keys(t, 1, 'virasoro')), sortPairs(unmirrored(all)).slice(0, 49), `${t}: Virasoro's, the invariant's pairs`);
+    if (series === 'A' || (series === 'D' && g % 4 === 0)) { samePairs(keys, sortPairs(unmirrored(all)).slice(0, 49), `${t}: one algebra`); continue; }
+    larger++;
+    // the blocks' characters make the invariant: Σ χ_B χ̄_B′, term by term
+    const name = (r, s) => { const a = [r, s], b = [m - r, m + 1 - s]; return String(a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]) ? a : b); }, at = (l, x) => (side === 's' ? [x, l] : [l, x]);
+    const mine = new Map(), theirs = new Map(I.pairs().map(({ a, b, mult }) => { const A = I.kac(a), B = I.kac(b); return [`${name(A.r, A.s)} ${name(B.r, B.s)}`, mult]; }));
+    const weights = [], other = side === 's' ? m : m + 1;
+    for (let x = 1; x < other / 2; x++) for (const [L, R] of blocksOf(series, g)) {
+      for (const a of L) for (const b of R) { const k = `${name(...at(a, x))} ${name(...at(b, x))}`; mine.set(k, (mine.get(k) ?? 0) + 1); }
+      const low = (B) => Math.min(...B.map((l) => h(...at(l, x))));
+      weights.push([low(L), low(R)]);
+    }
+    assert.deepEqual(new Map([...mine].sort()), new Map([...theirs].sort()), `${t}: the partition function`);
+    samePairs(keys, sortPairs(unmirrored(weights)).slice(0, 49), t);
+  }
+  assert.ok(larger > 15, `${larger} models of a larger algebra`);
+  assert.deepEqual(M.keys('D5', 1, 'extended').map((k) => keyName('D5', k)), ['𝟙', 'σ', 'ε', 'Z']);
+});
+// SU(2)_1's orbifold by a group of rotations, from the group alone: its turns, [angle, how many elements] of its double cover;
+// its double cover's representations by their traces on those, from the spins' V(j) (angle θ: sin((2j + 1)θ/2)/sin(θ/2)), each
+// [traces, how many it is] (a complex one with its conjugate, two); and its twisted representations, [N, a, M, over] (2dcft-fields.h)
+const spinTrace = (d, th) => { const s = Math.sin(th / 2); return Math.abs(s) > 1e-9 ? Math.sin((d * th) / 2) / s : th < 1 ? d : d * (d % 2 ? 1 : -1); }; // (d = 2j + 1)
+const less = (a, b) => a.map((x, i) => x - b[i]), times = (a, b) => a.map((x, i) => x * b[i]);
+const ROTATIONS = {
+  tetrahedral: { order: 24, count: 21, classes: [[0, 1], [TAU, 1], [Math.PI, 6], [TAU / 3, 8], [(2 * TAU) / 3, 8]], turns: [[3, 1, 3, false], [3, 2, 3, false], [2, 1, 2, true]],
+    kinds: (V) => [[V(0), 1], [V(1), 1], [less(V(2), V(1)), 2], [V(0.5), 1], [V(1.5), 2]] },
+  // (the half turns about the fourfold axes, then the other six)
+  octahedral: { order: 48, count: 28, classes: [[0, 1], [TAU, 1], [Math.PI, 6], [Math.PI, 12], [TAU / 3, 8], [(2 * TAU) / 3, 8], [Math.PI / 2, 6], [1.5 * Math.PI, 6]], turns: [[4, 1, 4, false], [2, 1, 4, true], [3, 1, 3, false], [2, 1, 2, true]],
+    kinds: (V) => { const odd = [1, 1, 1, -1, 1, 1, -1, -1], T2 = times(odd, V(1)); return [[V(0), 1], [odd, 1], [V(1), 1], [T2, 1], [less(V(2), T2), 1], [V(0.5), 1], [times(odd, V(0.5)), 1], [V(1.5), 1]]; } },
+  // (√5 → −√5, each fivefold turn for three of it, exchanges two pairs of them)
+  icosahedral: { order: 120, count: 37, classes: [[0, 1], [TAU, 1], [Math.PI, 30], [TAU / 3, 20], [(2 * TAU) / 3, 20], [TAU / 5, 12], [(2 * TAU) / 5, 12], [(3 * TAU) / 5, 12], [(4 * TAU) / 5, 12]], turns: [[5, 1, 5, false], [5, 2, 5, false], [3, 1, 3, false], [2, 1, 2, true]],
+    kinds: (V) => { const other = (f) => f.map((x, i) => (i < 5 ? x : f[[7, 8, 5, 6][i - 5]])), three = other(V(1)); return [[V(0), 1], [V(1), 1], [three, 1], [less(V(3), three), 1], [V(2), 1], [V(0.5), 1], [other(V(0.5)), 1], [V(1.5), 1], [V(2.5), 1]]; } },
+};
+test('the chiral algebra\'s primaries of T, O and I: SU(2)_1\'s orbifolds\', 21, 28 and 37 (Dong and Jiang; Wu and Zhang), an untwisted one at the least spin of each of the double cover\'s representations, their characters\' |χ|² adding up to the partition function', () => {
+  for (const [t, { order, count, classes, turns, kinds }] of Object.entries(ROTATIONS)) {
+    const V = (j) => classes.map(([th]) => spinTrace(2 * j + 1, th)), inner = (f, g) => classes.reduce((x, [, n], i) => x + n * f[i] * g[i], 0) / order;
+    assert.equal(classes.reduce((x, [, n]) => x + n, 0), order, `${t}: the group`);
+    const spins = kinds(V).flatMap(([f, n]) => {
+      assert.ok(Math.abs(inner(f, f) - n) < 1e-9, `${t}: a representation of trace ${f}`);
+      let j = 0;
+      while (inner(f, V(j)) < 0.5) j += 0.5;
+      return Array(n).fill(2 * j);
+    });
+    assert.equal(kinds(V).reduce((x, [f, n]) => x + f[0] ** 2 / n, 0), order, `${t}: every representation of the double cover`);
+    const twisted = turns.flatMap(([N, a, M_, over]) => Array.from({ length: 2 * M_ }, (_, i) => { const x = a + N * i, P = 2 * N * M_; return { N, P, x: 2 * x > P ? x - P : x }; }).filter(({ x }) => !over || x > 0));
+    assert.equal(spins.length + twisted.length, count, `${t}: ${count} primaries`);
+    samePairs(pairsOf(M.keys(t, 1, 'extended')), distinct([...spins.map((j) => (j * j) / 4), ...twisted.map(({ N, x }) => (x * x) / (4 * N * N))].map((h) => [h, h])), t);
+    // Σ|χ|² = Z: a twisted one's character Σ q^(x²/4N²)/η over its class of x mod P; the untwisted's together the mean over
+    // the group of the two modules' traces, |Σ_{d odd or even} tr_d(g) (q^((d−1)²/4) − q^((d+1)²/4))/η|²
+    const t1 = 0.13, t2 = 0.31, q = (h) => { const r = Math.exp(-TAU * t2 * h); return [r * Math.cos(TAU * t1 * h), r * Math.sin(TAU * t1 * h)]; }, abs2 = ([x, y]) => x * x + y * y;
+    let eta = [1, 0];
+    for (let n = 1; n < 60; n++) { const [x, y] = q(n); eta = [eta[0] * (1 - x) + eta[1] * y, eta[1] * (1 - x) - eta[0] * y]; }
+    const e2 = abs2(eta) * Math.exp((-TAU * t2) / 12);
+    let Z = 0;
+    for (const { N, P, x } of twisted) { const s = [0, 0]; for (let k = -12; k <= 12; k++) { const [u, v] = q((x + k * P) ** 2 / (4 * N * N)); s[0] += u; s[1] += v; } Z += abs2(s); }
+    for (const [th, n] of classes) for (const parity of [1, 2]) {
+      const s = [0, 0];
+      for (let d = parity; d < 30; d += 2) { const a = q((d - 1) ** 2 / 4), b = q((d + 1) ** 2 / 4), c = spinTrace(d, th); s[0] += c * (a[0] - b[0]); s[1] += c * (a[1] - b[1]); }
+      Z += (n / order) * abs2(s);
+    }
+    const want = M.partition(t, 1, t1, t2);
+    assert.ok(Math.abs(Z / e2 / want - 1) < 1e-9, `${t}: Σ|χ|² = ${Z / e2}, Z = ${want}`);
+  }
+});
+test('the chiral algebra\'s primaries past c = 1: the representations the theory lists; and Ising × a minimal model, the two factors\' together (Ising × Potts, W₃\'s: 3 × 4 keys, where Virasoro\'s never end)', () => {
+  for (const t of ['Z5', 'Z9', 'N5', 'N6', 'W5', 'W6', 'C33', 'C43', 'TT']) samePairs(pairsOf(M.keys(t, 1, 'extended')).slice(1), M.primaries(t).map((f) => [f.h, f.hb]), t);
+  for (const m of ['A4', 'D5', 'D7', 'A6', 'E11']) {
+    const want = [0, 1 / 16, 1 / 2].flatMap((x) => pairsOf(M.keys(m, 1, 'extended')).map(([h, hb]) => [x + h, x + hb]));
+    samePairs(pairsOf(M.keys(`I${m}`, 1, 'extended')), sortPairs(distinct(want)).slice(0, 49), `Ising × ${m}`);
+  }
+  assert.equal(M.keys('ID5', 1, 'extended').length, 12);
+});
+test('the primaries past the model\'s own: levels above a vertex operator strike as the vertex operator of the same weights does (cold, (4, 0) and (9/4, 1/4) on the circle), and ∂X, warm and turning at R = 1, as J⁺, its SU(2) partner, alone and with its mirror image; the others warm as cold, past c = 1 too', () => {
+  const S = (theory, R, primary, o = {}) => M.probeSpectrum({ probe: 'primary', theory, R, beta: 0, omega: 0, theta: 0.7, D: 20, max: 8000, primary, ...o }).lines;
+  const same = (a, b, what) => {
+    assert.ok(a.length > 5 && a.length === b.length, `${what}: ${a.length} lines and ${b.length}`);
+    a.forEach((l, i) => { const o = b[i], x = [l.w, l.pa, l.pe, ...l.xa, ...l.xe], y = [o.w, o.pa, o.pe, ...o.xa, ...o.xe]; assert.ok(x.every((v, k) => Math.abs(v - y[k]) < 1e-10 * (1 + l.pa)), `${what}: ${x}, not ${y}`); });
+  };
+  const warm = { beta: 1.3, omega: 0.4 };
+  same(S('circle', 1, { m: 0, n: 0, up: 1 }), S('circle', 1, { m: 1, n: 1 }), '∂X cold');
+  same(S('circle', 1, { m: 0, n: 0, up: 4 }), S('circle', 1, { m: 2, n: 2 }), '(4, 0)');
+  same(S('circle', 2, { m: 2, n: 0, up: 2 }), S('circle', 2, { m: 2, n: 1 }), '(9/4, 1/4)');
+  same(S('circle', 1, { m: 0, n: 0, up: 1 }, warm), S('circle', 1, { m: 1, n: 1 }, warm), '∂X warm');
+  same(S('circle', 1, { m: 0, n: 0, up: 1, pair: true }, warm), S('circle', 1, { m: 1, n: 1, pair: true }, warm), '∂X + ∂̄X warm');
+  same(S('circle', 1.3, { m: 0, n: 0, up: 4 }, warm), S('circle', 1.3, { m: 0, n: 0, up: 4 }), '(4, 0) on a warm ring');
+  assert.ok(M.probeHot('primary', 'circle', 1.3, { m: 0, n: 0, up: 1 }) && !M.probeHot('primary', 'circle', 1.3, { m: 0, n: 0, up: 4 }));
+  // the parafermions' (9/7, 2/7): lines from Δ up, a level apart
+  const past = M.keys('Z5', 1, 'virasoro').find((k) => k.primary.pair), lines = S('Z5', 1, past.primary);
+  assert.ok(Math.abs(past.h - 9 / 7) < 1e-9 && Math.abs(past.hb - 2 / 7) < 1e-9 && lines.every((l) => Math.abs(l.w - 11 / 7 - Math.round(l.w - 11 / 7)) < 1e-9) && Math.abs(Math.min(...lines.map((l) => l.w)) - 11 / 7) < 1e-9, 'its family');
 });
 test('Primaries keyboard elsewhere: the A series\' m(m − 1)/2 keys (the Kac table\'s, 𝟙 among them), the Potts model\'s eight, the theories past c = 1 their chiral algebra\'s, of up to 48 primaries (T, O and I and the circle off the rationals: a keyboard that runs on), in every theory a primary and its mirror image on one key, the generic theory 𝟙 alone', () => {
   for (let m = 3; m <= 10; m++) assert.equal(M.keys(`A${m}`).length, (m * (m - 1)) / 2, `A${m}`);

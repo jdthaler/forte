@@ -32,9 +32,9 @@ export const EAR_IDS = ['same', 'tmt', 't', 'tb', 'mod', 'j', 'jb', 'eps'];
 // sector's code + 262144 index. The code (2dcft-keys.h sectorCode) is the sector's place here, or 3 for a pair: a primary
 // with spin and its mirror image, O + Ō, a key of the Primaries keyboard.
 export const SECTORS = ['untwisted', 'sigma', 'tau'];
-const PAIR = 3;
-const operatorOf = (m, n, code, index) => ({ m, n, sector: code === PAIR ? 0 : code, index, pair: code === PAIR });
-export const primaryOfCode = (code) => operatorOf((code % 256) - 128, (Math.floor(code / 256) % 256) - 128, Math.floor(code / 65536) % 4, Math.floor(code / 262144));
+const PAIR = 4;
+const operatorOf = (m, n, code, place) => ({ m, n, sector: code % PAIR, index: place % 256, pair: code >= PAIR, up: Math.floor(place / 256) % 256, upb: Math.floor(place / 65536) });
+export const primaryOfCode = (code, place = 1) => operatorOf((code % 256) - 128, (Math.floor(code / 256) % 256) - 128, Math.floor(code / 65536), place);
 // A boundary state from the engine's one number (2dcft-engine.h boundaryCode): neumann + 2r + 64s + 2048 × 1024 at.
 export const boundaryOf = (code) => ({ neumann: code % 2 === 1, r: Math.floor(code / 2) % 32, s: Math.floor(code / 64) % 32, at: Math.floor(code / 2048) / 1024 });
 // 'said', in the dialogue modes (2dcft-engine.h kSaid): what: 'asked' (a strike), 'answered' or 'emptied'; the primary the
@@ -57,11 +57,11 @@ function views(m, at) {
   if (m.type === 2) { const v = m.values; return { type: 'note', what: ROLL[v[0]], id: v[1], in: v[2], length: v[3] < 0 ? null : v[3], f: v[4], climb: v[5], until: v[6] }; }
   if (m.type !== 0) return null;
   const v = m.values, rings = (at.frame ??= []);
-  for (let i = 0; i + 10 < v.length; i += 11) {
+  for (let i = 0; i + 11 < v.length; i += 12) {
     const probe = PROBES[Math.floor(v[i + 5] / 256)], heat = probe === 'heat' || probe === 'quench';
     // (a strip's ends: a in the boundary's place, b last; 0 there: a ring)
     const strip = v[i + 10] > 0 ? { a: boundaryOf(v[i + 7]), b: boundaryOf(v[i + 10]) } : null;
-    rings.push({ key: v[i], eps: v[i + 1], kT: heat ? v[i + 2] : 0, cooled: heat ? 0 : v[i + 2], R: v[i + 3], f: v[i + 4], theory: RINGS[v[i + 5] % 256], probe, omega: v[i + 6], boundary: boundaryOf(v[i + 7]), primary: primaryOfCode(v[i + 8]), flux: v[i + 9], strip });
+    rings.push({ key: v[i], eps: v[i + 1], kT: heat ? v[i + 2] : 0, cooled: heat ? 0 : v[i + 2], R: v[i + 3], f: v[i + 4], theory: RINGS[v[i + 5] % 256], probe, omega: v[i + 6], boundary: boundaryOf(v[i + 7]), primary: primaryOfCode(v[i + 8], v[i + 11]), flux: v[i + 9], strip });
   }
   if (m.key > 0) return null;
   at.frame = null;
@@ -93,7 +93,7 @@ export async function wasmModel() {
   // a boundary state as the exports take it: Neumann, its place on the orbifold, a minimal model's (r, s)
   const B = ({ neumann = false, at = 0, r = 1, s = 1 } = {}) => [neumann ? 1 : 0, at, r, s];
   // a primary's operator as the exports take it: m, n, its sector's code (0 untwisted, 1 σ, 2 τ, or its name; 3 a pair), index
-  const Q = ({ m = 1, n = 0, sector = 0, index = 1, pair = false } = {}) => [m, n, pair ? PAIR : typeof sector === 'string' ? Math.max(0, SECTORS.indexOf(sector)) : sector, index];
+  const Q = ({ m = 1, n = 0, sector = 0, index = 1, pair = false, up = 0, upb = 0 } = {}) => [m, n, (typeof sector === 'string' ? Math.max(0, SECTORS.indexOf(sector)) : sector) + (pair ? PAIR : 0), index + 256 * (up + 256 * upb)];
   // a call that writes up to `max` records of `width` numbers: into the scratch, or a buffer of its own when
   // bigger (copied out before it is freed)
   const call = (width, max, fn) => {
@@ -157,10 +157,10 @@ export async function wasmModel() {
     // the Primaries keyboard (2dcft-keys.h): theory t's keys at radius R from middle C up, the identity's first, each
     // { probe, primary: { m, n, sector, index, pair }, h, hb } (pair: O + Ō); the circle's 2pq classes at R² = p/q, [{ h, hb }]; and R² as
     // p/q in lowest terms with 2pq ≤ 128, { p, q }, or null
-    keys: (t, R = 1) => call(7, 49, (at) => x.cft_keys(T(t), R, at, 49)).map(([p, m, n, code, index, h, hb]) => ({ probe: PROBES[p], primary: operatorOf(m, n, code, index), h, hb })),
+    keys: (t, R = 1, algebra = 'extended') => call(7, 49, (at) => x.cft_keys(algebra === 'extended' ? 1 : 0, T(t), R, at, 49)).map(([p, m, n, code, index, h, hb]) => ({ probe: PROBES[p], primary: operatorOf(m, n, code, index), h, hb })),
     // and those after the identity's as a Primary strike names them by number where a family is at a point of the orbifold
     // line (2dcft-tree.h struckBy), each alone, without its mirror image: [{ h, hb, name, probe, primary }]
-    pointPrimaries: (t, R) => call(7, 49, (at) => x.cft_keys(T(t), R, at, 49)).slice(1).map(([p, m, n, code, index, h, hb]) => {
+    pointPrimaries: (t, R) => call(7, 49, (at) => x.cft_keys(1, T(t), R, at, 49)).slice(1).map(([p, m, n, code, index, h, hb]) => {
       const primary = { ...operatorOf(m, n, code, index), pair: false };
       return { h, hb, probe: PROBES[p], primary, name: PROBES[p] === 'modulus' ? '∂X∂̄X' : ['', 'σ, a twist field', 'τ, an excited twist field'][primary.sector] };
     }),
@@ -294,9 +294,9 @@ export async function wasmModel() {
       const n = params.length;
       s.f64(n).set(params.map((p) => nativeValue(p, P[p.id])));
       x.cft_tree(s.at, R, s.at + 8 * n);
-      const [theory, fixedR, branch, asked, open, dual, massive, gauged, slides, mass, flux, gauge, earL, earR, lock, probe, primary, warmth, bound, a, b, turn, rotation] = s.f64(23, 8 * n);
+      const [theory, fixedR, branch, asked, open, dual, massive, gauged, slides, mass, flux, gauge, earL, earR, lock, probe, primary, place, warmth, bound, a, b, turn, rotation] = s.f64(24, 8 * n);
       return { theory: RINGS[theory], fixedR, branch: BRANCHES[branch], asked: PROBES[asked], open: !!open, dual: !!dual, massive: !!massive, gauged: !!gauged, slides: ['spin', 'flux', 'mass'][slides], mass, flux, gauge,
-        earL: EAR_IDS[earL], earR: EAR_IDS[earR], lock, probe: PROBES[probe], primary: primaryOfCode(primary), warmth, bound: boundaryOf(bound), a: boundaryOf(a), b: boundaryOf(b), turn: turn < 0 ? null : TURNS[turn], rotation };
+        earL: EAR_IDS[earL], earR: EAR_IDS[earR], lock, probe: PROBES[probe], primary: primaryOfCode(primary, place), warmth, bound: boundaryOf(bound), a: boundaryOf(a), b: boundaryOf(b), turn: turn < 0 ? null : TURNS[turn], rotation };
     },
     // the lines as the engine lists them: fixed ones, and moving families at R: [{ key, m, n, d0, count }]
     fixedLines: (t, D, max = 4000) => call(5, max, (at) => x.cft_fixed_lines(T(t), D, at, max)).map(([key, m, n, d0, count]) => ({ key, m, n, d0, count })),
