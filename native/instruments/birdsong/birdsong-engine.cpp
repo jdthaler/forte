@@ -24,6 +24,9 @@ static constexpr double EDGE = 0.2;      // the part of a syllable's sound its b
 static constexpr double AFTER = 0.5;     // aftertouch drives the labia up to this much harder
 static constexpr double DC_CUT = 20;     // Hz: the output's DC block
 static constexpr double GAIN_T = 0.01;   // s: a retuned voice's voicing glides with this time constant
+static constexpr double REVOICE = 0.03;  // a bend past this part of the pitch it was voiced at voices it again
+static constexpr double LIFT_FIXED = 100, LIFT_TUNED = 1000; // the most a voicing lifts (40 and 60 dB)
+static constexpr double NOISE_RATE = 96000; // steps a second: the turbulence's variance is given at this rate
 
 // Kaiser window's I₀, by its series
 static double besselI0(double x) {
@@ -51,7 +54,9 @@ BirdsongEngine::BirdsongEngine(double fs) : Engine(fs), fi(2 * fs) {
 void BirdsongEngine::setParams(const double *p) {
   for (int i = 0; i < p::count; i++) P[i] = p[i];
   syllable = (int)P[p::syllable];
-  tension = P[p::tension]; drive = P[p::drive]; duty = P[p::duty]; sweep = P[p::sweep]; turb = P[p::noise];
+  tension = P[p::tension]; drive = P[p::drive]; duty = P[p::duty]; sweep = P[p::sweep];
+  // white noise in α: its power a second, not a step, so its size a step goes as √(steps a second)
+  turb = P[p::noise] * std::sqrt(fi / NOISE_RATE);
   L = P[p::trachea] / 100; r = P[p::reflect]; foFixed = P[p::oec]; Q = P[p::q]; track = P[p::track] > 0.5;
   const forte::Tuning kb = tuningOf(P.data());
   if (!hasP || !(kb == keyboard)) {
@@ -75,25 +80,33 @@ const Cycle &BirdsongEngine::cycleAt(double alpha, double beta) {
   return c.c;
 }
 
+// A voice's voicing, sung at f: the vocal tract's power gain on its cycle's harmonics, undone. A
+// tuned mouth's low keys, far under the lowest note it can follow, need more lift than a fixed one's
+// are given.
+void BirdsongEngine::voice(Voice &v, double f) {
+  v.fVoiced = f;
+  double in = 0, out = 0;
+  if (v.cyc.ok) for (int k = 0; k < HARMONICS; k++) {
+    const double fk = (k + 1) * f;
+    if (fk > 0.45 * fs) break;
+    const double c = v.cyc.c[k], g = c * tracheaGain(fk, L, r) * oecGain(fk, track ? tunedMouth(f) : foFixed, Q);
+    in += c * c; out += g * g;
+  }
+  v.voicing = out > 0 ? std::min(track ? LIFT_TUNED : LIFT_FIXED, std::sqrt(in / out)) : 1;
+}
+
 // A voice's tuning at its breath: its drive from the velocity, the limit cycle there, γ for the
-// note, and the voicing: the vocal tract's power gain on the cycle's harmonics, undone.
+// note, and the voicing.
 void BirdsongEngine::tune(Voice &v) {
   v.stale = false;
   const double beta = -tension;
   v.d = drive * (0.25 + 0.75 * v.vel);
   v.flow = std::sqrt(v.d / drive);
-  const Cycle &c = cycleAt(onset(beta) - v.d, beta);
+  v.cyc = cycleAt(onset(beta) - v.d, beta);
   v.fNote = keyTarget[v.key & 127];
-  v.omega = c.ok ? c.omega : std::sqrt(std::max(0.01, tension));
+  v.omega = v.cyc.ok ? v.cyc.omega : std::sqrt(std::max(0.01, tension));
   v.gamma = TAU * v.fNote / v.omega;
-  double in = 0, out = 0;
-  if (c.ok) for (int k = 0; k < HARMONICS; k++) {
-    const double f = (k + 1) * v.fNote;
-    if (f > 0.45 * fs) break;
-    const double g = c.c[k] * tracheaGain(f, L, r) * oecGain(f, track ? v.fNote : foFixed, Q);
-    in += c.c[k] * c.c[k]; out += g * g;
-  }
-  v.voicing = out > 0 ? std::min(100.0, std::sqrt(in / out)) : 1;
+  voice(v, v.fNote * bendNow * v.bend);
 }
 
 // The OEC's band-pass (unit gain at its peak), tuned to fo at the internal rate.
@@ -122,7 +135,7 @@ void BirdsongEngine::start(Voice &v, int key, double velocity) {
   tune(v);
   v.gainNow = v.voicing * v.flow;
   v.fSung = v.fNote * bendNow * v.bend;
-  v.foTo = track ? v.fSung : foFixed; v.fo = 0;
+  v.foTo = track ? tunedMouth(v.fSung) : foFixed; v.fo = 0;
   oec(v);
   v.aIn = 1 - exp(-1 / (fi * P[p::inhale] * (1.5 - v.vel)));
   v.liftK = 1;
@@ -298,16 +311,19 @@ void BirdsongEngine::process(float *L, float *R, int n) {
       if (v.stale && !retuned) { tune(v); retuned = true; }
       v.bend = glideTo(v.bend, expr.bendOf(v.key), dt, BEND_T);
       v.rate = glideTo(v.rate, expr.slideOr(v.key, P[p::rate]), dt, BEND_T);
+      const double bent = v.fNote * bendNow * v.bend;
+      if (std::fabs(bent - v.fVoiced) > REVOICE * v.fVoiced) voice(v, bent);
       // RK4 steps for an internal sample: γ (with the bends) / fi in τ, in steps of at most hmax
       const double span = v.gamma * bendNow * v.bend / fi;
       v.sub = std::max(1, (int)std::ceil(span / v.hmax));
       v.h = span / v.sub;
-      // a tuned mouth follows the frequency the labia sing (from the note's, with the bends)
-      const double sung = v.e > 0.05 ? v.fSung : v.fNote * bendNow * v.bend;
-      v.foTo = track ? glideTo(v.foTo, sung, dt, TRACK_T) : foFixed;
+      // a tuned mouth follows the frequency the labia sing (from the note's, with the bends), as far
+      // as the cavity goes
+      const double sung = v.e > 0.05 ? v.fSung : bent;
+      v.foTo = track ? glideTo(v.foTo, tunedMouth(sung), dt, TRACK_T) : foFixed;
       oec(v);
       v.gainNow = glideTo(v.gainNow, v.voicing * v.flow, dt, GAIN_T);
-      v.sR = exp(-TAU * std::max(5.0, v.fNote * bendNow * v.bend / 8) / fi);
+      v.sR = exp(-TAU * std::max(5.0, bent / 8) / fi);
       v.peak = 0;
       run(v, mix, 2 * m);
       if (!v.held && v.env < END && v.peak < END) v.alive = false;

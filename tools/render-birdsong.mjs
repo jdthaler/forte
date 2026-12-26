@@ -28,13 +28,13 @@ function chorus() {
 }
 
 // The same three notes started through a Hopf bifurcation (pure, growing from nothing), then through
-// a saddle-node (born at zero frequency: clicks running up into a buzz).
+// a saddle-node (born at zero frequency: a rough slide up into a buzz).
 function onsets() {
-  const phrase = (p) => play(p, 3.4, [[67, 0.1], [72, 1.2], [76, 2.3]].flatMap(([k, t]) => note(t, k, 0.9, 0.8)));
+  const phrase = (p) => play(p, 3.4, [[84, 0.1], [88, 1.2], [91, 2.3]].flatMap(([k, t]) => note(t, k, 0.9, 0.8)));
   return cat(phrase(P()), phrase(preset('Zebra finch')));
 }
 
-// A slow breath through the saddle-node onset: soft notes click and buzz, harder ones fill out.
+// A slow breath through the saddle-node onset: soft notes climb slowly and buzz, harder ones fill out.
 const clicks = () => play(preset('Zebra finch', { inhale: 0.12, exhale: 0.08 }), 7.5, [[48, 0.1, 0.25], [48, 2.1, 0.55], [48, 4.1, 1]].flatMap(([k, t, v]) => note(t, k, 1.6, v)));
 
 // A canary's trill with a mini-breath a syllable, then faster and faster: 8, 15, then 25 a second.
@@ -50,9 +50,10 @@ function sweeps() {
   return cat(run3(preset('Upsweeps'), 84), run3(preset('Downsweeps'), 88), run3(preset('Warble'), 86));
 }
 
-// A zebra finch's buzz through a fixed mouth, then the same labia with the mouth tuned to the note.
+// A zebra finch's buzz through a fixed mouth, then the same labia with the mouth tuned to the note
+// (high enough for a songbird's to follow it).
 function mouth() {
-  const phrase = (p) => play(p, 3.6, [[55, 0.1], [62, 1.2], [67, 2.3]].flatMap(([k, t]) => note(t, k, 1, 0.8)));
+  const phrase = (p) => play(p, 3.6, [[84, 0.1], [88, 1.2], [91, 2.3]].flatMap(([k, t]) => note(t, k, 1, 0.8)));
   return cat(phrase(preset('Zebra finch')), phrase(preset('Zebra finch', { track: true })));
 }
 

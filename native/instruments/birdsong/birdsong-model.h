@@ -11,7 +11,7 @@
 //   the sound: the airflow through the labia, modulated by their opening x, into the trachea
 //     Pᵢ(t) = A x(t) − r Pᵢ(t − T),  T = 2L/c;   transmitted (1 − r) Pᵢ(t − T/2)
 //   and through the oropharyngeal–oesophageal cavity (OEC), a Helmholtz resonator radiating from
-//   the beak (a band-pass resonance, tuned to the note or fixed)
+//   the beak (a band-pass resonance, tuned to the note as far as a songbird's reaches, or fixed)
 #pragma once
 
 #include <array>
@@ -54,5 +54,13 @@ int cyclePoints(double alpha, double beta, double *xv, int n);
 // then the OEC's resonance at fo (Hz), quality Q, unit gain at its peak.
 double tracheaGain(double f, double L, double r);
 double oecGain(double f, double fo, double Q);
+
+// How far a songbird can tune that cavity. A cardinal's holds 2 ml at most: with a small gape that
+// resonates at 1.5–2 kHz (Riede et al. 2006), and with the beak all but shut at about 1 kHz, the
+// lowest note it sings (Fletcher, Riede & Suthers 2006). Drawn in to 0.2 ml, with the beak wide
+// open, it reaches about 9 kHz.
+constexpr double OEC_LO = 1000, OEC_HI = 9000; // Hz
+// Where a mouth tuned to a note at f rests: on it, or as near as the cavity goes.
+inline double tunedMouth(double f) { return f < OEC_LO ? OEC_LO : f > OEC_HI ? OEC_HI : f; }
 
 } // namespace forte::birdsong

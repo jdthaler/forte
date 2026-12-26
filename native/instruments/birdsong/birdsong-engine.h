@@ -8,8 +8,9 @@
 //   the velocity's drive), and the syllable's gesture repeats while it is held: a mini-breath
 //   (trill), a tension sweep, a rocking tension
 //   the sound: the airflow A x into the trachea (a delay line round trip with reflection −r at the
-//   glottis), then the OEC, a band-pass resonance that follows the frequency the labia sing (or
-//   stays fixed), voiced so that every key leaves the beak equally loud for the same swing
+//   glottis), then the OEC, a band-pass resonance that follows the frequency the labia sing as far
+//   as a songbird's cavity goes, 1 to 9 kHz (or stays fixed), voiced so that every key leaves the
+//   beak equally loud for the same swing
 //   the voices summed, then filtered and decimated to the sample rate by a half-band FIR
 //
 // With V8's fdlibm, so the WebAssembly and the plugins sing alike. A fixed pool of voices; nothing
@@ -47,8 +48,9 @@ struct Voice {
   double env = 0, aIn = 0, aOut = 0; // the breath, 0..1, and its rise and fall a step
   double phase = 0, rate = 8;        // the syllable: where in it, and how many a second
   double d = 0, flow = 1;            // its drive at full breath (the velocity's), and √(d/drive)
-  double omega = 0, gamma = 0;       // the limit cycle's Ω at its breath, and γ = 2πf/Ω (rad/s)
-  double fNote = 0, voicing = 1;
+  Cycle cyc;                         // the limit cycle at its breath
+  double omega = 0, gamma = 0;       // its Ω, and γ = 2πf/Ω (rad/s)
+  double fNote = 0, voicing = 1, fVoiced = 0; // the note, and the pitch (bends in) it is voiced at
   double bend = 1;                   // its own bend (MPE), gliding
   double hmax = H_MAX;               // the Quality's longest step
   int sub = 1; double h = 0;         // RK4 steps an internal sample, and their length in τ
@@ -91,6 +93,7 @@ class BirdsongEngine : public Engine {
   struct Cached { double a = 0, b = 0; Cycle c; bool used = false; };
   const Cycle &cycleAt(double alpha, double beta);
   void tune(Voice &v);
+  void voice(Voice &v, double f);
   void start(Voice &v, int key, double velocity);
   void steal(const Voice *keep);
   void oec(Voice &v);
@@ -101,7 +104,7 @@ class BirdsongEngine : public Engine {
   std::array<double, p::count> P{};
   bool hasP = false;
   int syllable = 0;
-  double tension = 0.5, drive = 0.1, duty = 0.6, sweep = 0.5, turb = 0;
+  double tension = 0.5, drive = 0.1, duty = 0.6, sweep = 0.5, turb = 0; // turb: a step's
   double L = 0.035, r = 0.7, foFixed = 4000, Q = 2;
   bool track = true;
   double bendNow = 1, bendTo = 1;
