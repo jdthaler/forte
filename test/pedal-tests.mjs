@@ -74,16 +74,18 @@ await test('the ten: the felts come down on a note ringing under the pedal as th
 // pedal: it decays freely, is braked while the damper touches it, and then decays freely again,
 // what is left swinging short of the felt.
 await test('a loud bass string under a pedal a little past where the felts touch: braked at first, then as free as with the pedal down; a soft one is not touched', async () => {
-  for (const [id, key] of [['grand', 33], ['cimbalom', 40]]) {
+  // free from `past` s on: what still reaches the felt loses less and less to it, and the string's own
+  // decay takes it clear, the grand's (T60 about a minute, on its frame) far later than the cimbalom's
+  for (const [id, key, past] of [['grand', 33, 8], ['cimbalom', 40, 2]]) {
     const lost = async (vel) => { // dB below the pedal down, over 0.2 s from t
-      const go = async (x) => (await player(id, fs)).render(4.4, [[0, 'pedal', x], [0.01, 'on', key, vel], [0.3, 'off', key]]);
+      const go = async (x) => (await player(id, fs)).render(past + 2.4, [[0, 'pedal', x], [0.01, 'on', key, vel], [0.3, 'off', key]]);
       const half = await go(0.76), free = await go(1);
       return (t) => dB(energy(half, t, t + 0.2)) - dB(energy(free, t, t + 0.2));
     };
-    const loud = await lost(1), soft = await lost(0.15), read = `${id}: ${[0.4, 1, 2, 4].map((t) => loud(t).toFixed(2))} dB`;
+    const loud = await lost(1), soft = await lost(0.15), read = `${id}: ${[0.4, 1, past, past + 2].map((t) => loud(t).toFixed(2))} dB`;
     assert.ok(loud(0.4) < -2 && loud(1) < loud(0.4) - 0.5, `braked while it swings into the felts: ${read}`);
-    assert.ok(Math.abs(loud(4) - loud(2)) < 0.3, `then free: ${read}`);
-    assert.ok([0.4, 1, 2, 4].every((t) => Math.abs(soft(t)) < 0.05), `${id}: a soft one is braked by ${soft(4).toFixed(2)} dB`);
+    assert.ok(Math.abs(loud(past + 2) - loud(past)) < 0.3, `then free: ${read}`);
+    assert.ok([0.4, 1, past, past + 2].every((t) => Math.abs(soft(t)) < 0.05), `${id}: a soft one is braked by ${soft(past + 2).toFixed(2)} dB`);
   }
 });
 
