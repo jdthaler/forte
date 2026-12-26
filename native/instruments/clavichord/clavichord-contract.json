@@ -6,6 +6,7 @@
     {"id":"rate","kind":"continuous","min":2,"max":9,"def":5,"step":0.1,"log":false},
     {"id":"mass","kind":"continuous","min":4,"max":40,"def":12,"step":0,"log":true},
     {"id":"fretting","kind":"choice","def":"unfretted","options":["unfretted","fretted"]},
+    {"id":"wire","kind":"choice","def":"iron","options":["iron","brass"]},
     {"id":"octave","kind":"toggle","def":false},
     {"id":"detune","kind":"continuous","min":0,"max":8,"def":1.5,"step":0.1,"log":false},
     {"id":"listing","kind":"continuous","min":0.02,"max":4,"def":1,"step":0,"log":true},
