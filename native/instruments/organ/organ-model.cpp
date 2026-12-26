@@ -67,6 +67,27 @@ double wheelLevelDb(int w) {
   return 0;
 }
 
+Preamp::Preamp(double fs) : fs(fs) {
+  // (n1 s + n0)/(s/p + 1), s = 2 fs (1 − z⁻¹)/(1 + z⁻¹)
+  const auto set = [&](int i, double n1, double n0, double p) {
+    const double k = 2 * fs, d = 1 + k / p;
+    b0[i] = (n0 + n1 * k) / d; b1[i] = (n0 - n1 * k) / d; a1[i] = (1 - k / p) / d;
+  };
+  const double w = 2 * PI_;
+  set(0, 1 / (w * 108), 0, w * 108);
+  set(1, 1 / (w * 542), 1, w * 133);
+  set(2, 0, 1, w * 1487);
+  const double g = gain(etFreq(37));
+  b0[0] /= g; b1[0] /= g;
+}
+
+double Preamp::gain(double f) const {
+  double g = 1;
+  const double c = fd::cos(2 * PI_ * f / fs), s = fd::sin(2 * PI_ * f / fs);
+  for (int i = 0; i < 3; i++) g *= fd::hypot(b0[i] + b1[i] * c, b1[i] * s) / fd::hypot(1 + a1[i] * c, a1[i] * s);
+  return g;
+}
+
 // The wires' six gauges (ohms, the mean of each gauge's measured wires) and, for keys C2–C7, the
 // gauge of each drawbar's wire, 16' to 1'. From the key-tapering charts of Kon Zissis's 1965 C-3 and
 // Peter's 1966 C-3 (the same spreadsheet), which agree on every wire but key 43's 1⅓' (24 Ω on
@@ -122,10 +143,12 @@ void buildGenerator(Generator &g, const GenParams &q, double fs) {
   g.wheelHz[0] = g.level[0] = g.a2[0] = g.a3[0] = g.xtalk[0] = g.leak[0] = 0;
   g.partner[0] = 0;
   for (int w = 1; w <= NUM_WHEELS; w++) g.wheelHz[w] = (q.tuning == et ? etFreq(w) : gearFreq(w)) * mains * q.keyboard.ratio(w + WHEEL_KEY);
+  const Preamp preamp(fs);
   for (int w = 1; w <= NUM_WHEELS; w++) {
     // calibrated with new capacitors: a drifted one detunes the filter, and the wheel loses level
     const double filter = b3 ? filterGain(w, 1, q.drift) : 1;
-    g.level[w] = (b3 ? fd::pow(10, wheelLevelDb(w) / 20) * filter : 1) * (1 + 0.06 * (r() - 0.5));
+    // (measured after the preamp: before it, over its gain there)
+    g.level[w] = (b3 ? fd::pow(10, wheelLevelDb(w) / 20) * filter / preamp.gain(etFreq(w)) : 1) * (1 + 0.06 * (r() - 0.5));
     double h2, h3;
     pickupHarmonics(w, q.relief, h2, h3);
     if (b3) { h2 *= filterGain(w, 2, q.drift) / filter; h3 *= filterGain(w, 3, q.drift) / filter; }

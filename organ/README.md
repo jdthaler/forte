@@ -81,7 +81,12 @@ of it off). The levels are measured ones, from a B-3 and a C-3, taken at the
 preamp's output, so they hold both the pickups and the preamp's own tone:
 18 dB down from wheel 13 to wheel 91. The pickups alone go the other way,
 about 3 dB up from wheel 25 to wheel 91 (3.9 to 5.3 mV); the fall is the
-preamp's. Above wheel 43 each pickup feeds a filter as well: wheels 44–48
+preamp's, and it is a filter here: a high-pass at 108 Hz, a pole at 133 Hz, a
+zero at 542 and a pole at 1487, fitted to 0.3 dB to six organs' levels with
+their wires taken out. It is flat to 230 Hz, 8 dB down by 930 and 18 dB by
+5.3 kHz. The table's levels are divided by its response at each wheel, so a held
+note is as measured, and the key click, the leakage and the percussion go
+through it too: C4's click loses 8 to 18 dB above 1 kHz. Above wheel 43 each pickup feeds a filter as well: wheels 44–48
 a reactor (a gentle first-order low-pass at 1.5× the wheel's frequency) and
 wheels 49–91 a capacitor that tunes the coil to the wheel's own frequency
 (Q ≈ 3). The filter strips the wheel's harmonics and most of the crosstalk
@@ -273,8 +278,8 @@ tools/render-organ.mjs           node tools/render-organ.mjs → examples/organ/
 
 ## Simplifications
 
-The lower manual and pedals; motor "hunting"; the preamp's response beyond
-the swell pedal (its tone-shaping stages and the tube's own bandwidth); the
+The lower manual and pedals; motor "hunting"; the preamp's response above
+5.3 kHz, where our fit has no data; the
 bottom octave's complex-tone wheels, which only the pedals use; and cabinet
 resonances beyond one reflection. The wheel levels and wire gauges are one
 organ's measurements, not an average of many. The vibrato line's coils are

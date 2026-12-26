@@ -8,6 +8,7 @@
 
 #include <cstdint>
 
+#include "forte/settle.h"
 #include "forte/tuning.h"
 
 namespace forte::organ {
@@ -53,6 +54,25 @@ enum Levels : int { b3, flat };
 // A wheel's output in dB, through its filter, a busbar and the preamp, relative to wheel 37 (C4):
 // measured key by key on a C-3 (the B-3's works), through each key's resistance wire.
 double wheelLevelDb(int w);
+// The preamp's own tone (the AO-28, swell open): six organs' levels, their wires taken out, against
+// their pickups', fitted to 0.3 dB rms from 60 Hz to 5.3 kHz by a high-pass at 108 Hz, a pole at
+// 133 Hz, a zero at 542 and a pole at 1487: flat to 230 Hz, 8 dB down by 930 and 18 by 5300. Three
+// first-order sections at the sample rate, 0 dB at C4; gain(f) is |H|, by which the wheels' levels
+// (measured after it) are divided to have them before it.
+struct Preamp {
+  double b0[3], b1[3], a1[3], x1[3] = {}, y1[3] = {};
+  explicit Preamp(double fs);
+  double gain(double f) const;
+  double run(double x) {
+    for (int i = 0; i < 3; i++) { const double y = b0[i] * x + b1[i] * x1[i] - a1[i] * y1[i]; x1[i] = x; y1[i] = y; x = y; }
+    return x;
+  }
+  void settle() { settleAll(x1, 3); settleAll(y1, 3); }
+
+ private:
+  double fs;
+};
+
 // The resistance wire from contact d of a key to its busbar, in ohms: one of six gauges, as two
 // C-3s' key-tapering charts give them (keys outside C2–C7 take the nearest key's). A busbar's
 // voltage goes as 1/R; the levels are measured through WIRE_REF.
