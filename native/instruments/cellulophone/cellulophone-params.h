@@ -24,7 +24,7 @@ constexpr double kNoLimit = INFINITY;
 inline const char *const kChoices_disc[] = {"54 slots on the C ring, as built", "216 slots on the C ring (four times as fine)", "864 slots on the C ring (sixteen times as fine)"};
 inline const char *const kKeys_disc[] = {"54", "216", "864"};
 inline const FormatSegment kFormat_slot[] = {{0.09999999999999999, "", " % of the pitch", 100, 0, 1, false, false, false, false}, {kNoLimit, "", " % of the pitch", 100, 0, 0, false, false, false, false}};
-inline const FormatSegment kFormat_wear[] = {{kNoLimit, "", " %", 100, 0, 1, false, false, false, false}};
+inline const FormatSegment kFormat_wear[] = {{kNoLimit, "", " % of the pitch", 100, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_hunt[] = {{0.049999999999999996, "steady", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "±", " ¢", 1, 0, 1, false, false, false, false}};
 inline const char *const kChoices_screen[] = {"Sine: a pure tone", "Flûte", "Clarinette: odd harmonics", "Hautbois", "Trompe de chasse", "Violon", "Voix humaine", "A screen for each octave"};
 inline const char *const kKeys_screen[] = {"sine", "flute", "clarinet", "oboe", "horn", "violin", "voix", "octaves"};
@@ -37,7 +37,7 @@ inline const FormatSegment kFormat_mirror[] = {{9.999999999999998, "", " ms", 1,
 inline const FormatSegment kFormat_damping[] = {{0.024999999999999998, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 1, false, false, false, false}};
 inline const char *const kChoices_lamp[] = {"On batteries: a steady light", "On the mains, 50 Hz (Paris)", "On the mains, 60 Hz"};
 inline const char *const kKeys_lamp[] = {"battery", "50", "60"};
-inline const char *const kChoices_cell[] = {"Potassium, in vacuum (Toulon’s choice)", "Selenium (the cell Toulon ruled out)"};
+inline const char *const kChoices_cell[] = {"Potassium (Toulon’s choice)", "Selenium (the cell Toulon ruled out)"};
 inline const char *const kKeys_cell[] = {"potassium", "selenium"};
 namespace cell_ { enum : int { potassium, selenium }; }
 inline const FormatSegment kFormat_drive[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
@@ -70,8 +70,8 @@ inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 
 inline const ParamInfo kParams[p::count] = {
   {"disc", "Disc", "Discs", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_disc, 3, nullptr, 0, kKeys_disc},
-  {"slot", "Slot width", "Discs", ParamKind::continuous, 0.02, 0.9, 0.06, 0.005, false, false, nullptr, 0, kFormat_slot, 2},
-  {"wear", "Slot-cutting error", "Discs", ParamKind::continuous, 0, 0.05, 0.004, 0.001, false, false, nullptr, 0, kFormat_wear, 1},
+  {"slot", "Slot width", "Discs", ParamKind::continuous, 0.02, 0.9, 0.06, 0.005, true, false, nullptr, 0, kFormat_slot, 2},
+  {"wear", "Slot-cutting error", "Discs", ParamKind::continuous, 0, 0.02, 0.0015, 0.0005, false, false, nullptr, 0, kFormat_wear, 1},
   {"hunt", "Motor hunting", "Discs", ParamKind::continuous, 0, 20, 1, 0.1, false, false, nullptr, 0, kFormat_hunt, 2},
   {"screen", "Screen", "Screens", ParamKind::choice, 0, 7, 1, 1, false, true, kChoices_screen, 8, nullptr, 0, kKeys_screen},
   {"push", "Key pushed back (timbre)", "Screens", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_push, 1},
@@ -130,10 +130,10 @@ inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::screen, 5}, {p::slo
 inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::screen, 6}, {p::push, 0.8}, {p::tremolo, 0.25}, {p::tremRate, 5.5}, {p::mirror, 20}};
 inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::disc, 2}};
 inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::disc, 2}, {p::temperament, 1}, {p::screen, 2}, {p::slot, 0.1}, {p::mirror, 15}};
-inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::wear, 0.05}, {p::hunt, 0}, {p::screen, 0}};
+inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::wear, 0.018}, {p::hunt, 0}, {p::screen, 0}};
 inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::screen, 0}, {p::hunt, 20}, {p::disc, 2}};
-inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::wear, 0.03}, {p::hunt, 8}};
-inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::screen, 7}, {p::wear, 0.05}, {p::hunt, 18}, {p::lamp, 1}, {p::drive, 0.6}, {p::tremolo, 0.4}, {p::tremRate, 4}};
+inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::wear, 0.01}, {p::hunt, 8}};
+inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::screen, 7}, {p::wear, 0.018}, {p::hunt, 18}, {p::lamp, 1}, {p::drive, 0.6}, {p::tremolo, 0.4}, {p::tremRate, 4}};
 inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::screen, 3}, {p::slot, 0.3}};
 inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::push, 1}};
 inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::screen, 0}, {p::push, 1}};
@@ -148,8 +148,8 @@ inline const PresetValue kPreset36[] = {{p::glideOn, 0}, {p::cell, 1}};
 inline const PresetValue kPreset37[] = {{p::glideOn, 0}, {p::screen, 0}, {p::cell, 1}, {p::disc, 2}, {p::hunt, 0}};
 inline const PresetValue kPreset38[] = {{p::glideOn, 0}, {p::screen, 4}, {p::speaker, 1}, {p::drive, 0.7}};
 inline const PresetValue kPreset39[] = {{p::glideOn, 0}, {p::screen, 5}, {p::slot, 0.02}, {p::speaker, 2}};
-inline const PresetValue kPreset40[] = {{p::glideOn, 0}, {p::screen, 6}, {p::cell, 1}, {p::lamp, 1}, {p::speaker, 1}, {p::hunt, 6}, {p::wear, 0.015}};
-inline const PresetValue kPreset41[] = {{p::glideOn, 0}, {p::cell, 1}, {p::lamp, 1}, {p::slot, 0.15}, {p::wear, 0.03}, {p::hunt, 5}, {p::screen, 3}};
+inline const PresetValue kPreset40[] = {{p::glideOn, 0}, {p::screen, 6}, {p::cell, 1}, {p::lamp, 1}, {p::speaker, 1}, {p::hunt, 6}, {p::wear, 0.005}};
+inline const PresetValue kPreset41[] = {{p::glideOn, 0}, {p::cell, 1}, {p::lamp, 1}, {p::slot, 0.15}, {p::wear, 0.02}, {p::hunt, 5}, {p::screen, 3}};
 inline const Preset kPresets[] = {
   {"Flûte, as built: the 54-slot disc", kPreset0, 1},
   {"A pure sine screen", kPreset1, 2},
@@ -158,7 +158,7 @@ inline const Preset kPresets[] = {
   {"Trompe de chasse with its tremolo", kPreset4, 4},
   {"Violon: every harmonic, bright and buzzing", kPreset5, 2},
   {"Voix humaine, slow tremolo", kPreset6, 4},
-  {"Eight timbres: a screen for each octave", kPreset7, 2},
+  {"Seven timbres: a screen for each octave", kPreset7, 2},
   {"Piano: the damping arcs", kPreset8, 4},
   {"Electric vibes: a sine that fades and throbs", kPreset9, 8},
   {"Stage piano: a Flûte that dies away, warm valves", kPreset10, 8},

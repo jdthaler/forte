@@ -41,8 +41,8 @@ Played at tempo, each note comes back on the beat and an octave up on the off-be
     views: ['Return probability |⟨ψ(0)|ψ(t)⟩|²', 'Spectrogram'],
     preset: 'Dephasing: no way back',
     play: [note('C4', { dur: 8 })],
-    text: `A revival needs the phases to stay coherent. Add random **dephasing** (an environment nudging each level) and the components can no longer find their way back into step: the attack is identical, but **nothing returns**.
+    text: `A revival needs the phases to stay coherent. Add random **dephasing** (an environment nudging each level) and the components can no longer find their way back into step: the attack is nearly as loud, only duller, but **almost nothing returns**.
 
-That is decoherence, the reason the quantum world’s revivals are hard to see: the faint trace in the return-probability view is what the coherent packet would do.`,
+That is decoherence, the reason the quantum world’s revivals are hard to see: in the return-probability view the bright curve is what the coherent packet would do, the faint one what this one does.`,
   },
 ]);
