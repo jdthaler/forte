@@ -187,7 +187,7 @@ body[data-instrument] button.primary {
 }
 body[data-instrument] button.primary:hover { filter: brightness(1.07); border-color: color-mix(in srgb, var(--accent) 40%, #000); }
 body[data-instrument] button.primary:active { filter: brightness(0.92); box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.35), 0 1px 0 rgb(255 255 255 / 0.05); }
-/* Tour, Songs, How it works, Plugin: round keys with the instrument's colour in their legend */
+/* Tour, Songs, How it works: round keys with the instrument's colour in their legend */
 body[data-instrument] .forte-about {
   border: 1px solid #060608; background: linear-gradient(180deg, #34343b, #24242a 55%, #1c1c21);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.11), inset 0 -1px 0 rgb(0 0 0 / 0.4), 0 1px 2px rgb(0 0 0 / 0.6);

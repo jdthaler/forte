@@ -80,7 +80,7 @@ async function mount(t) {
   const start = btn('', 'A guided tour of the physics: it plays while it shows you what to listen for', 'forte-about forte-tour-start');
   start.setAttribute('aria-label', 'Tour: a guided tour of the physics');
   start.append(Object.assign(el('span', 'forte-about-i forte-tour-glyph'), { ariaHidden: 'true', textContent: '▶' }), el('span', 'forte-about-label', 'Tour'));
-  const about = $('body > header .forte-about:not(.forte-get)'), h1 = $('body > header h1');
+  const about = $('body > header .forte-about'), h1 = $('body > header h1');
   if (about) about.before(start);
   else if (h1) h1.after(start);
   else tools.prepend(start);

@@ -182,11 +182,7 @@ The pieces that couple to the modes:
 The model and engine are written in C++ and run as WebAssembly on this page:
 the page builds each key's modes with its own WebAssembly model and sends them
 with the note, and the views (info panel, cross-section, slow motion,
-partials) call that model too. They also run as plugins (CLAP, VST3, AU and a
-standalone app), with MIDI velocity as hammer speed, CC64 the damper pedal,
-CC67 the soft pedal, and the soundboard and room in the plugin's own output
-chain; there each key's modes are built on a background thread. Ten notes
-take about 4 % of a core.
+partials) call that model too. Ten notes take about 4 % of a core.
 
 The tension of each key is not set by hand. As a piano tuner would, the model
 retunes it so the fundamental of whichever bending axis faces the hammer

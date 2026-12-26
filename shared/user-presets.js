@@ -209,7 +209,7 @@ export function attachPresets({ instrument: I, get, set, values = (P) => P, defa
         <button type="button" data-act="all">Save all to a file</button>
         <input type="file" accept=".json,application/json" hidden>
       </div>
-      <p class="forte-plugin-more">Your presets stay in this browser. Save them to a file to keep them safe or to move them to another browser. The plugins and the Forte app open the same files: put one in their presets folder (their Presets menu opens it).</p>
+      <p class="forte-plugin-more">Your presets stay in this browser. Save them to a file to keep them safe or to move them to another browser.</p>
     </section>`;
     msg = body.querySelector('.forte-mypresets-msg');
     const input = body.querySelector('#forte-preset-name'), picker = body.querySelector('input[type=file]');

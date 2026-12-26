@@ -389,12 +389,9 @@ the whole instrument by −4 dB.
 - **No allocation** in `process()`: a key's strings are built when it is
   first pressed.
 - **In C++**: the engine and the model are C++, built as WebAssembly for
-  this page and as plugins (CLAP, VST3, AU and a standalone app), where CC64
-  is the pedal that keeps the shutters open, the mod wheel blows the wind up
-  to its top speed and aftertouch (channel or per key) blows harder. The
-  page's map and table come from the same model. A string's design is a
-  closed form, made as the key is pressed into a fixed pool of voices. Ten
-  keys across the compass take about 10 % of a core.
+  this page. The page's map and table come from the same model. A string's
+  design is a closed form, made as the key is pressed into a fixed pool of
+  voices. Ten keys across the compass take about 10 % of a core.
 
 ## What to listen for
 

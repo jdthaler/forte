@@ -404,8 +404,7 @@ relation of this form, ω ∝ k² times the coil radius. Modes stop at 3 kHz
 - **The page builds the springs.** The few hundred 6 × 6 eigenproblems a
   bass key needs (a few ms) are solved on the page. It keeps them per key
   and geometry and works through the keyboard in spare moments, then sends
-  them with each note. Without them (in Node, or a plugin) the engine builds
-  its own.
+  them with each note. Without them (in Node) the engine builds its own.
 - **Pruning.** A mode 90 dB below the voice's loudest moment (in power,
   over all its modes) is let go entirely. A voice is done when all its
   modes are.
@@ -427,15 +426,10 @@ relation of this form, ω ∝ k² times the coil radius. Modes stop at 3 kHz
   and left ringing take about 8–10 % of one core at 48 kHz, all ten at once
   about 10 %; a key's springs take about 3 ms to build.
 - **In C++** (`native/instruments/springs`): the engine and the model, run
-  as WebAssembly on this page and as plugins (CLAP, VST3, AU and a
-  standalone app), where CC64 is the damper pedal and the mod wheel the
-  hand on the springs. The page builds each key's springs with the
-  WebAssembly model and sends them with the note; a plugin builds every key
-  on a worker thread as soon as the geometry settles, and a note whose
-  springs aren't ready yet waits a few milliseconds for them. The C++ was
-  ported from the JavaScript this page first ran, operation for operation,
-  with V8's own `sin`, `cos`, `exp`, `pow` and `log2`, and played it bit
-  for bit.
+  as WebAssembly on this page. The page builds each key's springs with the
+  WebAssembly model and sends them with the note. The C++ was ported from
+  the JavaScript this page first ran, operation for operation, with V8's
+  own `sin`, `cos`, `exp`, `pow` and `log2`, and played it bit for bit.
 
 ## What to listen for
 

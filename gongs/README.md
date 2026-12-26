@@ -322,22 +322,18 @@ been timed for about 2.5 periods is handed over: at the cap, the two next in
 line keep timing theirs (so the cap may be exceeded for those periods). A gong
 whose coupling dies away by itself (r below 2×10⁻⁴, a 0.3 ¢ shift) simply goes
 on as exact linear modes. The coupling tables for a setting of Dome rise,
-Coupling terms, Rim and Asymmetry take 3–5 ms to build: the plugins build them on a worker
-thread, and a note struck before they are ready waits for them (a few
-milliseconds); on this page, where the engine runs without threads, it builds
-them itself when the setting changes.
+Coupling terms, Rim and Asymmetry take 3–5 ms to build; the engine builds them when the
+setting changes.
 
 **In C++**: the engine and model are C++ (`native/instruments/gongs`), run as
-WebAssembly on this page and as plugins (CLAP, VST3, AU and a standalone app),
-where CC64 is the sustain pedal, the mod wheel moves the strike point out
-towards the rim, and a firm press bows the gong. It was ported from
-the first, JavaScript version: wherever the motion is not chaotic the two played
-the same to float rounding (5×10⁻⁸ of the peak); in a crash, the last bit (V8's
-and the C++'s `exp`, `sin` and eigenvectors) grows into a different crash within
-about 50 ms, exactly as nudging the velocities by 10⁻¹² does. Ten gongs struck
-fff take about 20 % of a core (40 % with all ten nonlinear), on a shared Linux
-machine where the JavaScript needed about three times as long. `node
-tools/bench-gongs.mjs` times a 16-note fff melody block by block.
+WebAssembly on this page. It was ported from the first, JavaScript version:
+wherever the motion is not chaotic the two played the same to float rounding
+(5×10⁻⁸ of the peak); in a crash, the last bit (V8's and the C++'s `exp`, `sin`
+and eigenvectors) grows into a different crash within about 50 ms, exactly as
+nudging the velocities by 10⁻¹² does. Ten gongs struck fff take about 20 % of a
+core (40 % with all ten nonlinear), on a shared Linux machine where the
+JavaScript needed about three times as long. `node tools/bench-gongs.mjs` times
+a 16-note fff melody block by block.
 
 ### 7. Damping
 

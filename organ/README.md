@@ -163,17 +163,10 @@ drum ~4.5 s. That lag is why the speed change sounds like two things
 happening.
 
 **In C++.** The engine and tone generator (`native/instruments/organ`) run
-as WebAssembly on this page, in the tests and in the render tool, and as
-plugins (CLAP, VST3, AU and a standalone app). (They began as JavaScript,
-which the C++ matched bit for bit, the contacts' seeded timing and bounce
-included, before it was retired.) In the plugins the
-console is parameters of its own: the nine drawbars (0–8), the percussion
-switches, vibrato and chorus, the Leslie (bypass, slow, fast, or stopped)
-and the motor; the presets set all of it. The mod wheel puts the Leslie on
-fast from halfway up, each press of a sustain pedal (CC64) or of the plugin
-window's Space bar flips it, and CC11 is the expression pedal. Ten keys with
-every drawbar out, chorus, drive and the Leslie take about 2.5 % of a core
-in C++.
+as WebAssembly on this page, in the tests and in the render tool. (They
+began as JavaScript, which the C++ matched bit for bit, the contacts' seeded
+timing and bounce included, before it was retired.) Ten keys with every
+drawbar out, chorus, drive and the Leslie take about 2.5 % of a core in C++.
 
 ## What to listen for
 

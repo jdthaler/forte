@@ -1,11 +1,10 @@
 // landing.js — the front page: tabs for the kinds of instrument (from the registry's
 // SECTIONS; the URL's #hash remembers the choice), a search box (shared/search.js;
-// the URL's ?q=… remembers it), a Start here row with what is new, instrument cards with demo playback, three overlays (About, All Plugins and
-// Credits, also at #about, #plugins and #credits), and a background of standing waves (a
+// the URL's ?q=… remembers it), a Start here row with what is new, instrument cards with demo playback, two overlays (About and
+// Credits, also at #about and #credits), and a background of standing waves (a
 // string's normal modes, slowly beating).
 
 import { INSTRUMENTS, SECTIONS, START, isNew, FORTE_VERSION } from './shared/registry.js';
-import { downloadLinks, withPlugins, latestRelease, releaseLine } from './shared/plugins.js';
 import { renderMarkdown } from './shared/markdown.js';
 import { FIELDS, words, hits, matches, correct } from './shared/search.js';
 
@@ -17,7 +16,7 @@ let examples = {};
 let playing = null;
 
 const ALL = 'all';
-const SHEETS = ['about', 'plugins', 'credits']; // the overlays, by id and hash
+const SHEETS = ['about', 'credits']; // the overlays, by id and hash
 let shown = ALL; // the tab, kept while the hash names an overlay
 const current = () => {
   const h = location.hash.slice(1);
@@ -234,7 +233,6 @@ window.addEventListener('hashchange', () => {
 function openSheet(id) {
   const d = $(`#${id}`);
   if (id === 'credits') loadCredits();
-  if (id === 'plugins') showRelease();
   for (const o of SHEETS) if (o !== id) $(`#${o}`).close();
   if (!d.open) {
     if (d.showModal) d.showModal(); else d.setAttribute('open', '');
@@ -264,23 +262,6 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   openSheet(a.dataset.sheet);
 });
-
-// All Plugins: every instrument ported to C++ in one download from the latest GitHub Release
-// (the release-plugins workflow); each instrument's own download is on its page.
-$('#plugin-list').textContent = `all ${withPlugins().length} instruments`;
-$('#plugins .forte-plugin-get').innerHTML = downloadLinks(); // with each format alone too
-// and which release they are, on first opening (the site can be newer than its plugins)
-let releaseShown = false;
-function showRelease() {
-  if (releaseShown) return;
-  releaseShown = true;
-  latestRelease().then((rel) => {
-    if (!rel) { releaseShown = false; return; } // try again next time
-    const line = $('#plugins .forte-plugin-rel');
-    line.innerHTML = releaseLine(rel).html;
-    line.hidden = false;
-  });
-}
 
 // Credits: docs/PRIOR_ART.md, rendered as on credits/ (credits/credits.js), on first opening
 const REPO = 'https://github.com/jdthaler/forte/blob/live/';

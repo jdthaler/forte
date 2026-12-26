@@ -92,12 +92,10 @@ speaker roll-off and a room. Their controls glide to a new setting over about
 The model and the engine are C++, run on this page as WebAssembly: the page
 builds each key's modes with the WebAssembly model and sends them with the
 note, and the views (info panel, mode table, slow motion, pickup transfer)
-call that model too. They also run as plugins (CLAP, VST3, AU and a
-standalone app), with MIDI velocity as hammer speed (0.25–5 m/s), CC64 the
-damper pedal, and the room in the plugin's own output chain; there each
-key's modes are built on a background thread. The two eigen-solves per key
-are badly conditioned (the tine's finite-element stiffnesses span about ten
-decades); they run on Eigen. Ten notes take about 13 % of a core.
+call that model too. MIDI velocity is the hammer's speed (0.25–5 m/s). The
+two eigen-solves per key are badly conditioned (the tine's finite-element
+stiffnesses span about ten decades); they run on Eigen. Ten notes take
+about 13 % of a core.
 
 ## What to listen for
 

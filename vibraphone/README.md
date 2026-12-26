@@ -386,15 +386,11 @@ note peaks at 0.27–0.32 across the keyboard.
   and sent with each note, a key at a time ahead of use, so the audio
   thread never solves a bar.
 * **In C++**: the engine and model are C++ (`native/instruments/vibraphone`),
-  run as WebAssembly on this page and as plugins (CLAP, VST3, AU and a
-  standalone app), where CC64 is the damper pedal and the mod wheel the
-  shaft speed. The page builds each bar with the WebAssembly model and sends
-  it with the note; a plugin builds every bar on a worker thread as soon as
-  the undercut knob settles, and a note whose bar isn't ready yet waits a
-  few milliseconds for it. It was ported from the first, JavaScript version,
-  and played what that played to within 10⁻⁷ of the peak (float32 output
-  rounding). Ten bars take about 2 % of a core; a bar's modes take 2–7 ms
-  to build.
+  run as WebAssembly on this page. The page builds each bar with the
+  WebAssembly model and sends it with the note. It was ported from the first,
+  JavaScript version, and played what that played to within 10⁻⁷ of the peak
+  (float32 output rounding). Ten bars take about 2 % of a core; a bar's modes
+  take 2–7 ms to build.
 
 ## What to listen for
 

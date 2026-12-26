@@ -196,13 +196,11 @@ growth rate and ring-down within 3 %, limit-cycle amplitude within 2 %, both
 thresholds of the hysteresis loop within 3 %, harmonic levels within 1.5 dB.
 
 **In C++.** The engine and the model are C++, built as WebAssembly for this
-page and as plugins (CLAP, VST3, AU and a standalone app), where the Space
-pedal is Hold on CC64, the mod wheel is the flame power and aftertouch parts
-the flames. The views' bifurcation diagram, orbits and tuning come from the
-same C++. The tuning table (harmonic balance, about 15 ms) is built on a
-worker thread in the plugins, and on the page by its WebAssembly model, which
-hands it to the engine; while a tube slider moves, the tubes are cut from the
-last table until the new one is in. Ten tubes take about 2 % of a core.
+page. The views' bifurcation diagram, orbits and tuning come from the same
+C++. The tuning table (harmonic balance, about 15 ms) is built by the page's
+WebAssembly model, which hands it to the engine; while a tube slider moves,
+the tubes are cut from the last table until the new one is in. Ten tubes
+take about 2 % of a core.
 
 **The views.** The bifurcation diagram (from harmonic balance) shows the
 stable and unstable branches, the Hopf point, the fold and the bistable band,

@@ -428,14 +428,8 @@ panned by key: thin, without the board's resonances.
   key is first pressed.
 - **In C++**: the engine and model are C++ (`native/instruments/harpsichord`).
   They run as WebAssembly on this page, whose views draw the model's strings
-  and slow-motion pluck, and as plugins (CLAP, VST3, AU and a standalone
-  app), where CC64 holds the keys down as Space does and the release
-  velocity of a MIDI note-off sets how fast the jacks fall. A plugin builds
-  every key's strings (their partials and the soundboard's admittance at
-  each) on a worker thread whenever a physics knob changes, and a note
-  whose strings aren't ready yet waits a few milliseconds for them; voices
-  come from a fixed pool. Ten keys of 8′ 8′ 4′ (30 strings) take about 5 %
-  of a core in C++.
+  and slow-motion pluck. Voices come from a fixed pool. Ten keys of 8′ 8′ 4′
+  (30 strings) take about 5 % of a core in C++.
 
 ### 12. The virginals and the lute-harpsichord
 

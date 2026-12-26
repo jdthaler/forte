@@ -197,17 +197,15 @@ Planck's) at its bottom end, while the chord around it keeps the knob's
 universe. Building a universe takes milliseconds, too long for the audio thread
 whenever a finger moves, so the engine keeps a family of seventeen, alike but for
 their baryons, spaced evenly in log ω_b over that range (each 21 % more than
-the last), built ahead of time: by the plugins on a worker thread, and on the
-page by the page, which offers them to the engine. A sliding note plays the two
-about its baryons, mixed in proportion to where its ω_b falls between theirs in
-log ω_b: each harmonic's history comes within 0.25 % of the universe built for
-those baryons (the tests check it within 0.5 %). More baryons load the fluid: the
-odd harmonics grow against the even ones as the finger slides up, and with more
-electrons to scatter off the light diffuses less and the upper ones last; sliding
-down, the fluid lightens, the odd and even harmonics come level, and the upper
-ones die sooner. Once a
-note's light is free it no longer feels its baryons, and a slide changes
-nothing more.
+the last), built ahead of time by the page, which offers them to the engine. A
+sliding note plays the two about its baryons, mixed in proportion to where its
+ω_b falls between theirs in log ω_b: each harmonic's history comes within 0.25 %
+of the universe built for those baryons (the tests check it within 0.5 %). More
+baryons load the fluid: the odd harmonics grow against the even ones as the
+finger slides up, and with more electrons to scatter off the light diffuses less
+and the upper ones last; sliding down, the fluid lightens, the odd and even
+harmonics come level, and the upper ones die sooner. Once a note's light is free
+it no longer feels its baryons, and a slide changes nothing more.
 
 ## What to listen for
 

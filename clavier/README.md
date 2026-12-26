@@ -265,12 +265,9 @@ laptop; a spread chord at 9 %.
 
 **In C++.** The engine and model are C++ (`native/instruments/clavier`).
 They run as WebAssembly on this page, where the views draw from the model
-and the slow motion replays the engine, and as plugins (CLAP, VST3, AU and
-a standalone app), with velocity as the tangent's speed, CC64 as the mute
-bar, and aftertouch and the pitch wheel (up) pressing held keys harder. A
-key's modes are closed-form, so the engine builds them when the key is
-struck (ten keys at once in about 0.2 ms). Ten bass voices take about 14 %
-of a core in C++.
+and the slow motion replays the engine. A key's modes are closed-form, so
+the engine builds them when the key is struck (ten keys at once in about
+0.2 ms). Ten bass voices take about 14 % of a core in C++.
 
 ## What to listen for
 

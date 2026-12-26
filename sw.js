@@ -672,7 +672,6 @@ const FILES = {
   "shared/nav.js": 'b25c59274232',
   "shared/notes.js": '71de808e6ad4',
   "shared/play-along.js": '4ca5d92a6ef7',
-  "shared/plugins.js": '2ee2358f37ed',
   "shared/presets.js": 'bb45390b5b05',
   "shared/quality.js": 'f83eb38fe49a',
   "shared/registry.js": '0c8d73a8a5b8',

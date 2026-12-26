@@ -152,9 +152,7 @@ way, so a 25-key controller reaches all 88 keys, or a piece fingered in C
 sounds in D. Every page keeps what you set there, and while the keys are
 moved the drawer says so, in the instrument's colour. A note held while you change them ends where it
 began. The keys on the screen and the computer keys play what they show
-(`←`/`→` move the computer keys). The plugins have the same two as their
-Transpose and Octave parameters, which the Forte app keeps when you change
-instrument.
+(`←`/`→` move the computer keys).
 
 **MPE:** a controller that gives each note a channel of its own (a ROLI
 Seaboard, a LinnStrument, an Expressive E Osmose) bends, slides and presses
@@ -166,34 +164,30 @@ ways from where the finger lands: up the key as the wheel goes up, down the
 key as far the other way (the 2d CFTs' ring turns one way or the other),
 or, where a control has no room below its setting (a bebung, a plunger, a
 pallet open fully), as up does (or not at all: One-way slide, Up only, in
-the drawer's MIDI settings and the plugins). The MPE switch, at
-the top of the MIDI devices drawer, is one switch for every instrument and
-page. On, MPE is on when the controller announces it (its MPE
-Configuration Message), and any other keyboard plays as it was. Off, a
-controller that sends MPE plays notes alone, each as hard as it was
-struck: its glide, slide and press move nothing, neither its own note nor
-all of them. (The instrument's Expression switches, under All controls,
-turn each of those off for one instrument and its presets.) The plugins
-have it as their MPE parameter, Auto, On or Off, where On reads channels
-2–16 as MPE without the announcement (a host may not pass it on: in
-MainStage, choose On), and Off leaves CLAP's per-note expressions out too.
-A Seaboard plays as MPE from the moment MIDI connects it, since it may
-not announce itself.
+the drawer's MIDI settings). The MPE switch, at the top of the MIDI devices
+drawer, is one switch for every instrument and page. On, MPE is on when the
+controller announces it (its MPE Configuration Message), and any other
+keyboard plays as it was. Off, a controller that sends MPE plays notes
+alone, each as hard as it was struck: its glide, slide and press move
+nothing, neither its own note nor all of them. (The instrument's Expression
+switches, under All controls, turn each of those off for one instrument and
+its presets.) A Seaboard plays as MPE from the moment MIDI connects it,
+since it may not announce itself.
 
 **Faders and an XY pad:** a ROLI Seaboard RISE's three touch faders and its
 XY pad (CC 107, 109 and 111, and 113 and 114 for X and Y, as it sends them
 in its MIDI mode: press its mode button until the faders' lights are white;
 in cyan they set the Seaboard's own Glide, Slide and Press sensitivity)
-move five of each instrument's controls, on the pages, in the plugins and
-in the Forte app, and any controller sending those CCs does the same. Each
-moves its control across the slider's whole range; a fader on a stop pulls
-it at halfway up. The first touch of each shows which control it moves. Pad Y
-is the mod wheel's control wherever the instrument has one.
+move five of each instrument's controls, and any controller sending those CCs
+does the same. Each moves its control across the slider's whole range; a
+fader on a stop pulls it at halfway up. The first touch of each shows which
+control it moves. Pad Y is the mod wheel's control wherever the instrument
+has one.
 
-**Choosing what each moves:** on the pages, the *MPE and faders* group of the
-Controls (its toggle is off until you press it), and the RISE's panel beside
-its drawing, have a dropdown for each of the faders (1, 2, 3), the pad's X and
-Y, and Strike, Glide, Slide, Press and Lift. A fader takes any control of the
+**Choosing what each moves:** the *MPE and faders* group of the Controls (its
+toggle is off until you press it), and the RISE's panel beside its drawing,
+have a dropdown for each of the faders (1, 2, 3), the pad's X and Y, and
+Strike, Glide, Slide, Press and Lift. A fader takes any control of the
 instrument, slider, dropdown or stop, or nothing. A dimension does what the
 instrument gives it, for its own note (on the 2d CFTs' Slide, its ring's
 Rotation, Flux or Mass), or takes any slider for every note at once: from
@@ -204,17 +198,14 @@ leads, or for Press the one pressing hardest, and a slide or a glide stays
 where its last finger left it until the next note. Strike and Lift go on
 setting how loud a note is and how it ends. The choices are kept in the
 browser for each instrument, whatever preset is chosen, and hold on the
-Combinations page too; *Back to the instrument's own* undoes them all. A
-plugin's window has the same dropdowns in a card of its own, *MPE and faders*,
-last among the controls (click its name to unfold it); there the choices are
-kept with the song.
+Combinations page too; *Back to the instrument's own* undoes them all.
 
 **Seeing it move:** while MPE has a slider away from where it is set, a bright
 line marks where, one for each finger that moves it alone, with the slot lit
 from the slider's cap to the line and the value beside it in white; the cap
 stays where you set it. It marks a dimension's chosen control, a note's own
 slide, and a press or a glide that comes to moving a control (more wind, a
-heavier bow). The plugins' windows mark their sliders the same way.
+heavier bow).
 
 **Expression:** every instrument's Expression group has a switch for each
 of the five ways a key is played beyond which key it is, as a Seaboard names
@@ -223,8 +214,8 @@ them: Strike (how hard it goes down), Glide (a note's own pitch bend), Slide
 comes up). Each is on until you or a preset turns it off: Strike off plays
 every note as hard as the computer keys, Lift off lets every note go at the
 instrument's own speed, and Glide, Slide and Press off are ignored (the pitch
-and mod wheels stay). A page shows the switches its instrument answers to,
-and so do the plugins. Presets turn off what makes little sense on their
+and mod wheels stay). A page shows the switches its instrument answers to.
+Presets turn off what makes little sense on their
 instrument: a struck string's or bar's Glide, a palm on a piano's strings,
 the Lift of a phenomenon whose release only stops the recording. Every
 instrument answers to Lift: a slow lift lets a
@@ -327,7 +318,7 @@ the heel in the head, which raises the pitch. Its preset arrows step through the
 preset playing, whichever way it got there (the FC-300's pedals, the menu),
 so the two stay in step; the first press after the RISE has counted
 elsewhere goes the way its own number lies. The chevron folds the
-panel to a rail. (Pages only: the plugins' window doesn't show it.)
+panel to a rail.
 
 **The RISE's own settings:** under *On the RISE*, the panel reads the RISE's
 settings over SysEx (the browser asks once to let the page "control and
@@ -419,16 +410,16 @@ and the RISE 2; Chrome and Edge only (Safari has no Web MIDI).
 
 **A foot controller:** a Roland FC-300 works as it comes from the factory
 (Standard mode, channel 1), and so does any pedal board sending the same
-messages, on the pages, in the plugins and in the Forte app:
+messages:
 
 | On the FC-300 | It sends | In Forte |
 |---|---|---|
-| EXP 1 | CC7, volume | on the pages, moves the Volume control across its whole range (toe down: its top; heel down: silent); in the plugins, turns the instrument down; full until it moves |
-| EXP 2 | CC1, the mod wheel | on the pages, the Morph slider (toe down: the top preset; heel down: the bottom one), switching Morph on as it leaves the toe, whatever the instrument; in the plugins, whatever the mod wheel moves (on the Electric Grand, Tine and Reed Pianos, the tremolo). A keyboard's mod wheel, and a Seaboard RISE's pad (Y), still move the mod wheel's control |
+| EXP 1 | CC7, volume | moves the Volume control across its whole range (toe down: its top; heel down: silent) |
+| EXP 2 | CC1, the mod wheel | the Morph slider (toe down: the top preset; heel down: the bottom one), switching Morph on as it leaves the toe, whatever the instrument. A keyboard's mod wheel, and a Seaboard RISE's pad (Y), still move the mod wheel's control |
 | CTL 1 | CC80 | the sustain pedal (or what Space is: hold, the Leslie) |
 | CTL 2 | CC81 | the sostenuto pedal |
 | EXP 1's toe switch | CC82 | the soft pedal (the Ribbon Piano's una corda, the Regal's tremulant) |
-| Number pedals 1–5 (▲, then 1–5, for 6–10) | program change | the instrument's presets in the menu's order (pedal 1 the first), then, on the pages, your own |
+| Number pedals 1–5 (▲, then 1–5, for 6–10) | program change | the instrument's presets in the menu's order (pedal 1 the first), then your own |
 
 An expression pedal set to CC11 does what EXP 1 does, except on the
 instruments with a swell of their own (the tonewheel organ, the
@@ -438,8 +429,7 @@ switches come set to latch: a press puts the pedal down, the next lifts it
 (set a switch's Mode to Momentary on the FC-300 to hold it down instead,
 which the Leslie's switch wants). The FC-300 has only a 5-pin MIDI OUT, so
 it reaches a computer through a USB MIDI interface (or a keyboard's MIDI
-IN that passes it on). In a DAW, the host may take program changes for
-itself (MainStage switches patches with them).
+IN that passes it on).
 
 **The FC-300 in the MIDI devices drawer:** the FC-300 reaches the computer
 through a MIDI interface (a Roland UM-ONE, say), whose name says nothing of
@@ -463,7 +453,7 @@ and its display shows the preset's number, its lights which pedal it is on,
 and its LCD the instrument and the preset. It sends nothing to other apps
 while Forte drives it: *Hand it back*, or switch it off and on, to play
 MainStage with it. Nothing is written to it (its own pedal settings are in a
-bulk-dump format Roland doesn't document). Pages only, in Chrome or Edge.
+bulk-dump format Roland doesn't document). It needs Chrome or Edge.
 
 **Latency:** once the audio is on, the top of the page shows it beside the
 CPU readout: how long the sound takes to leave the speakers after the
@@ -473,8 +463,7 @@ buffer, and the readout says ≥). Play through wired headphones or speakers.
 Bluetooth ones delay every note by 100–200 ms, enough to make any instrument
 feel sluggish; the readout turns the warning colour from 80 ms, and a page
 warns you once. The browser's own audio buffer adds about 10–30 ms, and a
-computer keyboard a few more than a MIDI keyboard. For the least delay, play
-the plugins in a DAW with a small buffer.
+computer keyboard a few more than a MIDI keyboard.
 
 Each instrument page reads top to bottom. At the top, the instrument's
 name opens the menu of every instrument (and Forte's home page), next to
@@ -517,7 +506,7 @@ configuration**.
 the page's settings under a name in your browser, and *Copy a link to
 these settings* makes a link that opens the page playing them, to send
 to someone. *Your presets and files…* lists yours, and saves them to a
-file or opens one: the plugins read and write the same files.
+file or opens one.
 
 **Morph**, the last group under All controls, slides from one preset to
 another. Switched on, the preset in the Presets menu is the top of the morph,
@@ -631,55 +620,14 @@ no song, tour or rhythm is playing. Meanwhile a note at the bottom says a new
 version is ready, with **Reload** to take it at once; after a reload of its
 own, the page says Forte was updated.
 
-## Plugins
+## Plugins and the Forte app (stashed)
 
-Every instrument (all 25) also comes as a plugin for a DAW: AU,
-VST3 and CLAP, and a standalone app, for macOS, Windows and Linux. Download every instrument
-together from **All Plugins** on the front page, or one instrument from **↓ Plugin** next to
-**How it works** on its page, in every format or one format alone (just the AU, say); both are also in the
-[latest release](https://github.com/jdthaler/forte/releases/latest). Then follow
-[native/INSTALL.md](native/INSTALL.md): on Windows, All Plugins' **Installer** does it all; on
-Debian, Ubuntu, Mint and Fedora, its **.deb** or **.rpm** package; otherwise, on macOS and
-Linux, `make install` and `make verify` in the unpacked folder. They are unsigned, so a Mac needs one Terminal command (`xattr`,
-which `make install` runs) before it loads them. The download with every instrument also has the
-Forte app, one standalone that plays any of them from its Instrument menu, or up to four at
-once, as the [Combinations](combine/) page does: **+** beside the menu adds one, and its card gives
-it its keys (the same keys layer instruments, keys apart split the keyboard), its octave, its
-level, and on or off. The menu beside **+** saves them all together as a combination of yours, a
-file in the `Combinations` folder beside the instruments' (on a Mac,
-`~/Library/Audio/Presets/Forte/Combinations`), which the site's Combinations page opens too, and
-plays it again.
-
-A plugin's window also shows the instrument's views from its page: press **Views**, beside
-the pedal, and they draw what the plugin plays, whether the notes come from the DAW, a MIDI
-keyboard or the window's keys. What can be dragged, tapped or pressed on the page can be there
-too: it moves the plugin's own parameters, so the project keeps them and the DAW can record them.
-
-In a plugin's window (and the Forte app's) Global settings, the drawer at the left, holds Presets (the Morph switch, with the top's and the bottom's menus, the slider between them, Swap and Keep this mix; the Presets menu itself stays at the top of the window, naming the preset the controls are set to, or Custom configuration), Output, Velocity (the computer keys' and the MIDI keys' velocity curve), Tuning, Expression, MIDI (MPE, One-way slide, Transpose, Octave) and CPU (the host has the MIDI devices, so there is no drawer of them), and the keys fold away from the button at the left of their bar. Its Presets menu has your own presets too: *Save these settings…* writes
-one as a file in a presets folder for that instrument (`~/Library/Audio/Presets/Forte/<id>` on a
-Mac, `%APPDATA%\Forte\Presets\<id>` on Windows, `~/.local/share/forte/presets/<id>` on
-Linux), and *Open the presets folder* shows it, so a file saved on the site can go there too.
-Scala files for the custom temperament go in the `Tunings` folder beside the instruments' (on a
-Mac, `~/Library/Audio/Presets/Forte/Tunings`): the menu under Temperament lists them and opens the
-folder.
-
-**Morph** is in every plugin too, as three parameters kept with the project: *Morph from* and
-*Morph to* (the instrument's presets, or a custom configuration, whose values the project keeps
-too) and *Morph*, the slider, which a DAW can automate to sweep from one to the other. The
-window's Morph switch shows them, and turns on by itself when the song moves Morph; moving a
-control in the window makes the top the sound as it is, and Swap trades the ends. A preset of
-yours at an end is a custom configuration there.
-
-**Quality** (in the CPU group) is in every plugin too, kept with the project and in no preset.
-A VST3 or CLAP host that bounces or freezes a track offline gets High whatever it says; the AU
-isn't told, so set it back to High before a bounce in Logic.
-
-Releases publish themselves: the site goes live first, and after the green `native` run on
-`live` (the branch the site is published from) that follows, the **release-plugins** workflow releases that run's plugins if an instrument's
-version or anything under `native/` changed since the latest release (tagged `plugins-v<Forte version>`, with `-2`, `-3`… when
-Forte's version didn't change). It can also be started by hand from the Actions tab. Until it
-has, the downloads are the latest release's, and they say which release that is and when an
-instrument's newer version is still to come.
+Every instrument has also been a plugin for a DAW (AU, VST3 and CLAP) and a standalone app, and the
+Forte app played them all. They have been stashed since 26 December 2026, so that the work goes into
+the website: no page offers them, no release builds them, and new features don't reach them. Their code
+stays in [native/](native/), whose physics the pages run as WebAssembly. The last ones,
+[Forte 0.63.0's](https://github.com/jdthaler/forte/releases/tag/plugins-v0.63.0), stay on GitHub;
+[docs/PLUGINS.md](docs/PLUGINS.md) says how they work and how to bring them back.
 
 ## Running locally
 
@@ -719,7 +667,7 @@ index.html, landing.*        the landing page
 shared/                      shell, generic AudioWorklet, DSP and linear algebra, nav, notes, registry, styles
 test/<instrument>-tests.mjs  physics and engine tests
 tools/                       demo renderers, data generators, scaffolding
-native/                      the instruments' physics in C++: plugins and WebAssembly (docs/PLUGINS.md)
+native/                      the instruments' physics in C++, run as WebAssembly (and the stashed plugins, docs/PLUGINS.md)
 examples/<instrument>/       rendered demos (.m4a)
 docs/INSTRUMENT_GUIDE.md     how to build a new instrument
 docs/WORKSHOP.md             briefs for the instruments in the workshop

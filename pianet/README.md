@@ -253,11 +253,9 @@ pickups ducks the output to zero over 10 ms and back.
 
 **In C++.** The engine and the model are C++, run as WebAssembly on this
 page, where the slow-motion view, the mode table and the release plot re-run
-the pluck with the WebAssembly model, and as plugins (CLAP, VST3, AU and a
-standalone app), where CC64 is the sustain pedal. In the plugins, each key's
-reed is built on a worker thread for the tip mass and loss the knobs are
-at; the WebAssembly builds it when it is first needed (well under a
-millisecond). Ten voices take about 1 % of a core.
+the pluck with the WebAssembly model. Each key's reed is built when it is
+first needed (well under a millisecond). Ten voices take about 1 % of a
+core.
 
 ## What to listen for
 

@@ -384,8 +384,8 @@ rather than a physical one.
 - **Stars built on the page.** A red giant's few hundred mixed modes, found
   by bisection, and the tuning take up to 50 ms; the page builds each key's
   star when needed, keeps them, works through the keyboard in spare
-  moments, and sends each star with its note. Without one (in Node, or a
-  plugin) the engine builds its own.
+  moments, and sends each star with its note. Without one (in Node) the
+  engine builds its own.
 - **Voices.** One per key: pressing a sounding key drives the same star
   again (and adds a flare). Beyond 14 stars the quietest older one (a
   released one first, never one younger than 50 ms) fades out over 50 ms.
@@ -405,15 +405,11 @@ rather than a physical one.
   take about 12–15 % of one core at 48 kHz; ten red giants (3386 modes)
   about 15–20 %.
 - **In C++** (`native/instruments/stars`): the engine and the model, run as
-  WebAssembly on this page and as plugins (CLAP, VST3, AU and a standalone
-  app), where CC64 is the sustain pedal, the mod wheel spins the stars up
-  and aftertouch drives them harder. The page builds each key's star with
-  its WebAssembly model and sends it with the note; a plugin builds every
-  key's star on a worker thread as soon as the kind, mass or speed-up
-  changes, and a note whose star isn't ready waits the few milliseconds for
-  it. The C++ was ported from the JavaScript this page first ran, with V8's
-  own `exp`, `log`, `tan`… (fdlibm) and the same seeded generators, and
-  played it bit for bit, its random convection, flares and stars included.
+  WebAssembly on this page. The page builds each key's star with its
+  WebAssembly model and sends it with the note. The C++ was ported from the
+  JavaScript this page first ran, with V8's own `exp`, `log`, `tan`…
+  (fdlibm) and the same seeded generators, and played it bit for bit, its
+  random convection, flares and stars included.
 
 ## What to listen for
 

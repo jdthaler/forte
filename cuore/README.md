@@ -178,8 +178,7 @@ The first two rhythms are CUORE's own backing tracks:
 
 Then the classics: Rock, Disco, 16 Beat, Swing, Slow Rock, Waltz, Bossa Nova and Samba. The rhythm
 box is the page's (`shared/backing.js`), drawn from Web Audio nodes like an analogue drum machine,
-and its settings stay in this browser, in no preset or link. The plugins have none: a DAW has its
-own drums.
+and its settings stay in this browser, in no preset or link.
 
 ## Files
 

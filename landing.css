@@ -160,7 +160,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 4px max(24px, env(safe-area-i
 .foot > span a { color: var(--accent); text-decoration: none; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 
-/* the overlays (About, All Plugins, Credits) borrow the instrument pages' notes (shared/forte.css) */
+/* the overlays (About, Credits) borrow the instrument pages' notes (shared/forte.css) */
 .forte-notes-text h2:first-of-type { margin-top: 22px; }
 .about-head { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .app-icon { width: 52px; height: 52px; border-radius: 12px; flex: none; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); }

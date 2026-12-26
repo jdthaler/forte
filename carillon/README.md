@@ -381,13 +381,11 @@ random angles), so the bells warble each their own way.
   anywhere on the keyboard.
 - **In C++**: the engine and model are C++ (`native/instruments/carillon`),
   run as WebAssembly on this page, where the views draw from the WebAssembly
-  model, and as plugins (CLAP, VST3, AU and a standalone app), with velocity
-  as the baton stroke and CC64 as the pedal that changes nothing. The ribs
-  and modes are the FEM's table, converted number for number to C++
-  (`native/instruments/carillon/bell-table.h`): the FEM, in JavaScript, runs
-  only when the bells are designed, never while they play. The C++ was ported
-  from the first, JavaScript version, and played what that played to within
-  4 × 10⁻⁸ of the peak (a float32 rounding).
+  model. The ribs and modes are the FEM's table, converted number for number
+  to C++ (`native/instruments/carillon/bell-table.h`): the FEM, in
+  JavaScript, runs only when the bells are designed, never while they play.
+  The C++ was ported from the first, JavaScript version, and played what that
+  played to within 4 × 10⁻⁸ of the peak (a float32 rounding).
 
 ## What to listen for
 
