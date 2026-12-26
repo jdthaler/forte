@@ -94,7 +94,7 @@ export class MotionView {
     // harp rail + block
     ctx.fillStyle = '#2b2b33'; ctx.fillRect(xb - 58, yc - 70, 22, 130);
     ctx.fillStyle = '#5b5e66'; ctx.fillRect(xb - 36, Y(u) - 46, 36, 64);
-    // tone bar (brass), above the tine, same frame
+    // tone bar, above the tine, same frame
     const Lb = 0.78 * Lpx, nb = 40;
     ctx.strokeStyle = css('--brass'); ctx.lineWidth = 9; ctx.lineCap = 'round';
     ctx.beginPath();
@@ -135,9 +135,9 @@ export class MotionView {
       ctx.fillStyle = '#5a5a63'; ctx.fillRect(xh - 9, top, 18, 9);
     }
     const P = this.shell.P;
-    ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = muted; ctx.textAlign = 'left'; ctx.fillText('hammer', X(P.strike * 1e-3) + 14, h - 10);
+    ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = muted; ctx.textAlign = 'left'; ctx.fillText('hammer', xh + 14, h - 10);
     this.hands.handle({ x: tipX + 42, y: Y(-P.offset * pu.wid), params: ['offset'], cursor: 'ns-resize', set: (x, y) => ({ offset: (y - yc) / sy / pu.wid }) });
-    this.hands.handle({ x: X(P.strike * 1e-3), y: h - 14, params: ['strike'], cursor: 'ew-resize', set: (x) => ({ strike: ((x - xb) / sx) * 1e3 }) });
+    this.hands.handle({ x: xh, y: h - 14, params: ['strike'], cursor: 'ew-resize', set: (x) => ({ strike: (x - xb) / sx / info.line }) });
     this.hands.handle({ x: xb + P.springPos * Lpx, y: Y(disp[si]), params: ['springPos'], cursor: 'ew-resize', set: (x) => ({ springPos: (x - xb) / Lpx }) });
     // labels
     ctx.font = '600 13px system-ui, sans-serif'; ctx.fillStyle = css('--text'); ctx.textAlign = 'left';

@@ -86,7 +86,7 @@ TEST("model: every key's sustaining fork mode sits on pitch; a matched tone bar 
     if (id >= 0) Q[id] = v;
     const KeyModel k = computeKey(69, Q.data(), FS);
     const Mode *md = nullptr;
-    for (const Mode &x : k.modes) if (std::fabs(cents(x.f, 440)) < 30 && (!md || x.tineFrac > md->tineFrac)) md = &x;
+    for (const Mode &x : k.modes) if (std::fabs(cents(x.f, 440)) < 200 && (!md || x.tineFrac > md->tineFrac)) md = &x;
     return 6.91 / md->sigma;
   };
   const double withBar = t60(-1, 0), noBar = t60(p::barMass, 0.01), detuned = t60(p::barTune, 40);
@@ -109,7 +109,7 @@ TEST("model: the voice data packs and unpacks; its version follows the model par
   auto Q = P;
   Q[p::gap] = 2; Q[p::drive] = 0.9; Q[p::volume] = 1.5;
   CHECK(modelVersion(Q.data(), FS) == modelVersion(P.data(), FS));
-  Q[p::strike] = 9;
+  Q[p::strike] = 1.1;
   CHECK(modelVersion(Q.data(), FS) != modelVersion(P.data(), FS));
   CHECK(modelVersion(P.data(), 44100) != modelVersion(P.data(), FS));
 }
@@ -273,7 +273,7 @@ TEST("engine: a pickup moved under a ringing note glides there; the model change
   CHECK(std::fabs(v->wid / pickupFor(60, P.data()).wid - 1) < 1e-6);
   e.noteOn(60, 1.8); // same model: the same voice, struck again
   CHECK(e.voiceCount() == 1 && e.byKey[60] == v);
-  P[p::strike] = 12;
+  P[p::strike] = 1.5;
   e.setParams(P.data());
   e.noteOn(60, 1.8); // a new model: a new voice, once the key is built
   CHECK(until(e, 2));

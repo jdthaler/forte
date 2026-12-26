@@ -31,7 +31,7 @@ export const INSTRUMENT = {
   space: 'sustain',                     // Space and CC64: the damper pedal, sent to the engine
   partPedal: true,                      // a continuous pedal rests its felts part way (forte/damper.h)
   midiVelocity: hammerSpeed,            // MIDI velocity / 127 → hammer speed, 0.25 … 5 m/s
-  mpe: { bend: 48, slide: { param: 'strike', max: 14 } }, // MPE: a note's own bend slides its fork's tuning spring, ±48 semitones; its slide moves its hammer out along the tine, at the strike: a fuller blow
+  mpe: { bend: 48, slide: { param: 'strike', max: 1.75 } }, // MPE: a note's own bend slides its fork's tuning spring, ±48 semitones; its slide moves its hammer out along the tine, at the strike: a fuller blow
   strike: 'how loud the note starts; a press then sets the level it holds at', // what velocity does, where it isn't how loud (shared/rise.js)
   aftertouch: 'a firm press: a sustainer on the tine holds the note as loud as the press', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   lift: 'how fast the damper falls: a slow lift leaves a longer tail, a fast one stops the tine sooner', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
