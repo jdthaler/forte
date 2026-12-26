@@ -13,16 +13,20 @@ async function test(name, fn) {
   try { await fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
 }
 
-const fs = 24000, T = 1, END = T + 2;
+const fs = 24000;
+// How long the note is held: a second, but on the clavichord until it has died. While it sounds, its string
+// and the falling tangent's flick meet in or out of step, louder or softer as the key has it.
+const HOLD = { clavichord: 8 };
+const held = (id) => HOLD[id] ?? 1;
 // What each instrument plays for the test: a note held for T s and let go, or (the hurdy-gurdy,
 // whose melody string a lift lets go only to the key still held under it) a second key over a first.
 const SCENES = {
-  hurdygurdy: (key, v) => [[0, 'on', key - 4, 0.7], [0.3, 'on', key, 0.7], [T, 'off', key, v]],
+  hurdygurdy: (key, v) => [[0, 'on', key - 4, 0.7], [0.3, 'on', key, 0.7], [held('hurdygurdy'), 'off', key, v]],
 };
 // Those that took release velocity before every instrument did, each with a release of its own for
 // none (the harpsichord's jack as at 0.6, a pipe's pallet closing in 8 ms): not a middling one's.
 const OWN_NONE = ['harpsichord', 'pipes', 'harmonium', 'regal', 'windharp'];
-// Those where a slow lift damps more: the clavichord's tangent leaving the strings slowly, and a
+// Those where a slow lift damps more: the clavichord's tangent letting the strings down gently, and a
 // bow dragged off the saw's blade or the Chladni plate (a fast lift springs it clear and rings on).
 const SLOW_DAMPS = ['clavichord', 'saw', 'chladni'];
 // Those whose neighbouring notes, tied and in tune, hand the sound to and fro 2 to 4 times a second
@@ -31,19 +35,19 @@ const SLOW_DAMPS = ['clavichord', 'saw', 'chladni'];
 const BEATS = ['steelpan'];
 const scene = (id, key, v, t) => (SCENES[id] ?? ((k, x) => [[0, 'on', k, 0.7], [t, 'off', k, x]]))(key, v);
 
-async function render(id, v, t = T) {
+async function render(id, v, t = held(id)) {
   const p = await player(id, fs);
   const [lo, hi] = p.I.range || [36, 96];
   const key = Math.min(hi, Math.max(lo + 4, 64));
-  return p.render(t + END - T, scene(id, key, v, t));
+  return p.render(t + 2, scene(id, key, v, t));
 }
 const same = (a, b) => a[0].every((x, i) => Object.is(x, b[0][i])) && a[1].every((x, i) => Object.is(x, b[1][i]));
-const tail = ([L, R], t = T) => { let s = 0; for (let i = t * fs; i < (t + END - T) * fs; i++) s += L[i] * L[i] + R[i] * R[i]; return s; };
+const tail = ([L, R]) => { let s = 0; for (let i = L.length - 2 * fs; i < L.length; i++) s += L[i] * L[i] + R[i] * R[i]; return s; };
 // a slow lift's tail against a middling one's (their energies' ratio; over a beat, its geometric mean)
 async function slowTail(id, slow, mid) {
   if (!BEATS.includes(id)) return tail(slow) / tail(mid);
   let sum = 0;
-  for (let n = 0; n < 8; n++) { const t = 0.75 + n / 16; sum += Math.log(tail(await render(id, 0.05, t), t) / tail(await render(id, 0.5, t), t)); }
+  for (let n = 0; n < 8; n++) { const t = 0.75 + n / 16; sum += Math.log(tail(await render(id, 0.05, t)) / tail(await render(id, 0.5, t))); }
   return Math.exp(sum / 8);
 }
 
