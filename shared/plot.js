@@ -82,9 +82,10 @@ const PADS = [{ x: 8, y: 8, far: 8, top: 8 }, { x: 24, y: 26, far: 10, top: 10 }
  * unit?, words?: [at its low end, at its high end], short?: a name for a
  * small picture, ticks?: [v], format?(v), digits? }; lo may be above hi,
  * to turn it round. y2 is a second quantity, on the right. `lines: false` leaves the ticks outside a
- * picture that fills the box (a map); `fill` colours the box, behind the lines.
+ * picture that fills the box (a map); `fill` colours the box, behind the lines. Two plots on one canvas
+ * have a frame each, w × h at (left, top).
  */
-export function frame(ctx, w, h, { x, y, y2, lines = true, fill = null }) {
+export function frame(ctx, w, h, { x, y, y2, lines = true, fill = null, left = 0, top = 0 }) {
   const lv = viewLevel(), p = PADS[lv];
   const box = { l: y ? p.y : p.far, t: p.top, r: w - (y2 && lv ? p.y : p.far), b: h - (x ? p.x : p.top) };
   box.r = Math.max(box.l + 1, box.r); box.b = Math.max(box.t + 1, box.b);
@@ -99,9 +100,10 @@ export function frame(ctx, w, h, { x, y, y2, lines = true, fill = null }) {
   const muted = css('--muted');
   if (ctx.canvas?.dataset) { // what the axes are, for a check of every page to read
     const says = [x, y, y2].filter(Boolean).map(axisName).join(' | ');
-    if (ctx.canvas.dataset.axes !== says) ctx.canvas.dataset.axes = says;
+    const had = ctx.canvas.dataset.axes, known = had?.split(' || ').includes(says);
+    if (!known) ctx.canvas.dataset.axes = had && (left || top) ? `${had} || ${says}` : says;
   }
-  ctx.save(); ctx.lineWidth = 1; ctx.textBaseline = 'alphabetic';
+  ctx.save(); ctx.translate(left, top); ctx.lineWidth = 1; ctx.textBaseline = 'alphabetic';
   if (fill) { ctx.fillStyle = fill; ctx.fillRect(box.l, box.t, box.r - box.l, box.b - box.t); }
   ctx.fillStyle = muted;
   const upright = (at, text, align, along) => { ctx.save(); ctx.translate(at, along); ctx.rotate(-Math.PI / 2); ctx.textAlign = align; ctx.fillText(text, 0, 0); ctx.restore(); };
@@ -154,13 +156,17 @@ export function frame(ctx, w, h, { x, y, y2, lines = true, fill = null }) {
     }
   }
   ctx.restore();
-  const read = (more = null) => reading(ctx, box, (px, py) => {
-    const says = (a, v) => (a && Number.isFinite(v) ? `${a.name} ${a.format && a.reads !== true ? a.format(v) : number(Number(v.toPrecision(3)))}${a.unit ? ` ${a.unit}` : ''}` : null);
-    const at = { x: unX(px), y: unY(py), y2: unY2(py) };
-    return more ? more(at, px, py) : [says(x, at.x), says(y, at.y), says(y2, at.y2)].filter(Boolean).join(' · ');
-  });
-  return { X, Y, Y2, unX, unY, unY2, box, lv, read };
+  const out = (f, by) => (v) => f(v) + by, back = (f, by) => (px) => f(px - by);
+  if (left || top) return framed({ X: out(X, left), Y: out(Y, top), Y2: out(Y2, top), unX: back(unX, left), unY: back(unY, top), unY2: back(unY2, top), box: { l: box.l + left, r: box.r + left, t: box.t + top, b: box.b + top } });
+  return framed({ X, Y, Y2, unX, unY, unY2, box });
+  function framed(at) { return { ...at, lv, read: reader(ctx, at, [x, y, y2]) }; }
 }
+// The values at the pointer in a frame: read(), or read(more), whose more({ x, y, y2 }, px, py) says them its own way.
+const reader = (ctx, { unX, unY, unY2, box }, [x, y, y2]) => (more = null) => reading(ctx, box, (px, py) => {
+  const says = (a, v) => (a && Number.isFinite(v) ? `${a.name} ${a.format && a.reads !== true ? a.format(v) : number(Number(v.toPrecision(3)))}${a.unit ? ` ${a.unit}` : ''}` : null);
+  const at = { x: unX(px), y: unY(py), y2: unY2(py) };
+  return more ? more(at, px, py) : [says(x, at.x), says(y, at.y), says(y2, at.y2)].filter(Boolean).join(' · ');
+});
 
 /** Words on the picture: those for this level (a string is for both), with a dark edge, so a line behind doesn't cut them. */
 export function say(ctx, words, x, y, { align = 'left', color = null, size = null } = {}) {
