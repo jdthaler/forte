@@ -6,17 +6,17 @@ export const TOUR = tour('celesta', [
     title: 'Steel bars over wooden boxes',
     views: ['Bar and box', 'Spectrum'],
     play: [run('C5 E5 G5 C6 G5 E5', { step: 0.35, dur: 0.6 }), chord('C5 E5 G5', { at: 2.4, dur: 2.5 })],
-    text: `Mustel’s celesta (1886) is a keyboard glockenspiel made gentle: felt hammers strike **plain steel bars**, each over a tuned wooden **box**. The bar view draws the bar on its two blocks with its first three modes moving.
+    text: `Mustel’s celesta (1886) is a keyboard glockenspiel made gentle: felt hammers strike **steel bars**, each over a tuned wooden **box**. The bar view draws the bar on its two blocks with its first three modes moving.
 
 A plain bar’s overtones lie at 2.76 and 5.40 times the note, not on the harmonics (the markers): they give each attack its bell-like glint and then die long before the fundamental.`,
   },
   {
-    title: 'Bar and box trade energy',
+    title: 'What the box takes',
     views: ['Bar and box energy', 'Bar and box'],
     play: [note('C5', { dur: 2.5 }), { at: 2.5, set: { gap: 2.5 } }, note('C5', { at: 2.6, dur: 4 })],
-    text: `The box is a stopped pipe tuned to its bar, coupled to it through the air in the gap. The bar alone barely moves air; the box takes its energy and **radiates** it, which is what makes a celesta note short and sweet.
+    text: `The box is a stopped pipe tuned to its bar, coupled to it through the air in the gap. The bar alone barely moves air; the box takes its energy, loses most of it in its wood and **radiates** the rest, and that is the note you hear.
 
-Then the bar is lowered to 2.5 mm above its box. Now they are strongly coupled and the energy swings back and forth between them (watch the two traces): the note **swells and beats**.`,
+Then the bar is lowered to 2.5 mm above its box. It pushes far more air into the box, which takes its energy about five times faster (watch the two traces fall): the note is **louder, and sooner gone**.`,
   },
   {
     title: 'Without its boxes',

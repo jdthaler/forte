@@ -3,7 +3,7 @@
 // resonator box, a felt hammer that strikes it from above, and a felt damper.
 //
 //                 ▼ felt hammer
-//   ┌───────────────────────────────────┐  steel bar (2–2.5 mm thick, 20–30 mm wide)
+//   ┌───────────────────────────────────┐  steel bar (2–2.5 mm thick, 30–20 mm wide)
 //   ■ block at a node      gap g      block ■
 //   ┌─┴───────────────────────────────┴─┐  the box's mouth spans the blocks
 //   │  wooden box, closed at the bottom │  a stopped pipe tuned to the bar's fundamental
@@ -43,7 +43,8 @@ constexpr int N_BEND = 5, N_TORS = 2, N_MODES = N_BEND + N_TORS;
 constexpr int NX = 65; // points along the bar for the mode shapes
 
 // What a bar is cut from: width b and thickness h (m), graded across the compass: b from 30 mm
-// (C4) to 20 mm (C8); h from `thick` (mm, at C4) to 0.8 × `thick` (C8). Keys below C4 use C4's blank.
+// (C4) to 20 mm (C8); h from 0.8 × `thick` (mm) at C4 to `thick` at C8: a celesta's low bars are the
+// thinner ones, about 2 mm against 2.5 (Yamaha's guide). Keys below C4 use C4's blank.
 struct Blank { double b, h; };
 Blank barBlank(int k, double thick);
 
@@ -73,7 +74,6 @@ Geometry barGeometry(int k, double thick, double ratio = 1);
 struct Box {
   double w, l, S;       // the mouth: across the bar, along it (between the blocks), area
   double Sb;            // the volume bar mode 1 sweeps over the mouth, per unit modal displacement (m³/√kg)
-  double Rb;            // how far the air in the gap escapes sideways
   double delta0, perim; // the open end's correction; the box's inner perimeter
 };
 struct Bar {
@@ -90,9 +90,12 @@ void buildBar(int k, double thick, Bar &out, double ratio = 1);
 // A shape at a fraction u of the length (linear between the points).
 double shapeAt(const Bar &bar, int mode, double u);
 
-// The blocks: a dashpot r (N·s/m) under each, of half-width halfWidth (m).
+// The blocks' felt: a pad under each of mode 1's nodes, as wide as the bar and halfWidth (× L) to
+// either side of the node, whose loss is a dashpot in proportion to its area (r, N·s/m per m²).
+// Fitted to recorded notes: their overtones die in 0.1–0.5 s, and the note itself in 3–9 s, more
+// than a corrected box takes of it (README, section 2).
 struct Support { double r, halfWidth; };
-inline constexpr Support SUPPORT = {0.4, 0.003};
+inline constexpr Support SUPPORT = {3600, 0.035};
 inline constexpr double DAMPER_X = 0.07, DAMPER_W = 0.08; // the felt damper: a pad this far (× L) from the bar's end (its centre), this long
 
 // The box's air: a stopped pipe, closed at the bottom, whose first mode is the resonator.
@@ -102,13 +105,25 @@ inline constexpr double DAMPER_X = 0.07, DAMPER_W = 0.08; // the felt damper: a 
 struct BoxState {
   double depth, le, ma, Ka, mg, Rrad, Rwall, R, M11, M12, M22;
 };
-inline double gapInertance(double g, double Rb) { return (RHO_AIR * std::log(1 + Rb / g)) / (TAU * g); }
+// The gap's inertance (kg/m⁴): what the box's air, pushed up against the bar, needs to get out from
+// under it. The mouth is a slot as wide as the bar and longer (l), so the air leaves along its long
+// sides, and the longer they are the easier. A closed form fitted to Laplace's equation solved round
+// bar and box: from C4 to C8 and for gaps of 2–40 mm it lies between the solutions with the gap's
+// short ends open and with them shut by the blocks (test/celesta-tests.mjs solves them again). For
+// a small gap it grows as ln(b/g), as the flow through any slit does.
+inline double gapInertance(double g, double b, double l) { return (RHO_AIR * std::log1p((1.2 * b * b) / (g * g))) / (4 * (l + 0.7 * b)); }
+// What the wood itself takes of the box's sound, as a quality factor: panels that give, joints that
+// leak and rough grain lose far more than a smooth rigid wall. Fitted to how fast recorded notes
+// swell, in 10–30 ms from C4 to E5 (README, section 3).
+inline constexpr double BOX_Q = 20;
 BoxState boxState(const Box &box, double f1, double gap, double detune);
-// The pair's undamped frequencies (two oscillators coupled through their masses).
-std::array<double, 2> twoOscillator(double fb, double ft, double kappa);
+// The decay rate (1/s) of the bar's fundamental with its box, which takes its energy, loses most of
+// it in its wood and radiates the rest: the root near the bar's own (decay s1, stiffness k11) of
+// det(λ²M + λC + K) = 0, M = [m11 m12; m12 m22], C = diag(2 s1 m11, r), K = diag(k11, ka).
+double coupledDecay(double m11, double m12, double m22, double k11, double ka, double r, double s1);
 
 // The hammer: felt, F = K δ^p with a little hysteresis α; graded up the compass, lighter
-// (× 0.5 at C8) and harder (× 4) than at C4.
+// (× 0.2 at C8) and harder (× 40) than at C4.
 inline constexpr double FELT_P = 2.5, FELT_ALPHA = 2e-5;
 struct Hammer { double m, K, p, alpha; };
 Hammer hammerOf(int k, double hardness, double massGrams);
