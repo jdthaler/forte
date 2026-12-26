@@ -105,7 +105,7 @@ test('the robbing law: N windings in parallel on a bus each carry e/(Z_s + N Z_L
 });
 
 test('the line: the telegrapher\'s exact response matches 2000 lumped sections, cable and open wire, 50 Hz – 8 kHz', () => {
-  const kinds = { cable: [52.8, 0.62e-3, 52e-9], open: [2.6, 2.2e-3, 5.3e-9] };
+  const kinds = { cable: [54.7, 0.62e-3, 33.6e-9], open: [2.6, 2.2e-3, 5.3e-9] };
   for (const [name, [R, L, C]] of Object.entries(kinds)) for (const km of [2, 25, 160]) for (const f of [50, 300, 1000, 3000, 8000]) {
     // cascade of T-sections' ABCD matrices (complex), n of them, each km/n long
     const n = 2000, w = 2 * Math.PI * f, d = km / n;
@@ -126,7 +126,31 @@ test('the line: the telegrapher\'s exact response matches 2000 lumped sections, 
     near(dB(exact), dB(lumped), 0.05, `${name} ${km} km at ${f} Hz (dB)`);
   }
   // at DC the line is its resistance alone
-  near(M.lineExact(0, 'cable', 25).abs, 1200 / (1200 + 52.8 * 25), 1e-12, 'DC');
+  near(M.lineExact(0, 'cable', 25).abs, 1200 / (1200 + 54.7 * 25), 1e-12, 'DC');
+});
+
+test('the city cable is the Bell System\'s standard cable: 88 Ω and 0.054 µF a loop mile, 0.00386·√f nepers a mile (Martin 1924)', () => {
+  for (const f of [300, 800, 2000]) {
+    // far down the line the terminations' part is the same at both ends of a further mile
+    const db = 20 * Math.log10(M.lineExact(f, 'cable', 80).abs / M.lineExact(f, 'cable', 80 + 1.609344 * 10).abs) / 10;
+    // ωL against R (2 % at 300 Hz, 14 % at 2 kHz) takes a little off the resistive line's loss
+    const x = (2 * Math.PI * f * 0.62e-3 * 1.609344) / 88, want = 8.686 * 0.00386 * Math.sqrt(f) * Math.sqrt(Math.sqrt(1 + x * x) - x);
+    near(db / want, 1, 0.01, `dB a mile at ${f} Hz over the standard cable's`);
+  }
+});
+
+test('Cahill\'s gears (US 1,213,803, Case A): 89:84, 88:74 and 128:181 teeth put the twelve shafts within 0.21 ¢ of equal temperament', () => {
+  const shafts = [128 / 88, 128 / 74, 181 / 88, 181 / 74].flatMap((mid) => [(mid * 84) / 89, mid, (mid * 89) / 84]);
+  const off = shafts.map((s, i) => cents(s, shafts[0]) - 100 * i), mid = (Math.max(...off) + Math.min(...off)) / 2;
+  assert.ok(off.every((c) => Math.abs(c - mid) < 0.21), off.map((c) => (c - mid).toFixed(3)).join(' '));
+  // at the patent's 233 turns a minute the first shaft's six-cycle alternator sounds the C of 32 vibrations
+  near((shafts[0] * 233 * 6) / 60, 32, 0.02, 'C (Hz)');
+});
+
+test('the scales of F and B♭ major need only the eight shafts built in 1906 (the first machine\'s preset says so)', () => {
+  const major = [0, 2, 4, 5, 7, 9, 11], inKey = (tonic) => major.every((d) => M.built((tonic + d) % 12));
+  assert.deepEqual([...Array(12).keys()].filter(inKey), [5, 10]);
+  assert.ok(PRESETS.some((p) => p.name === 'The first machine, 1901: play in F or B♭' && p.p.shafts === 'eight'));
 });
 
 test('the line\'s delay: 160 km of open wire takes ℓ√(LC) ≈ 0.55 ms at 2–6 kHz (near the speed of light)', () => {
@@ -151,6 +175,10 @@ test('the receiver: a clamped soft-iron disc 5 cm across and 1/100 inch thick ri
   const r = (x) => M.receiver(x, 'telephone').abs, f0 = M.F0_THIN;
   assert.ok(r(f0) > r(f0 * 0.97) && r(f0) > r(f0 * 1.03));
   near(r(f0), 4, 1e-9, 'Q at resonance');
+  // bare, it has the Q of a Bell receiver measured with 0.93 g, 230 dyn·s/cm and 3e7 dyn/cm (Fletcher 1926, eq. 6′)
+  const w = Math.sqrt(3e7 / 0.93);
+  near(w / (2 * Math.PI), 904, 1, 'that receiver\'s own resonance (Hz)');
+  near(M.receiver(f0, 'telephone', false).abs, (0.93 * w) / 230, 0.05, 'Q with no horn');
 });
 
 test('the horn: a cone\'s resonances at n·c/2L (within 12 %, the mouth\'s end correction); no horn is the bare diaphragm\'s acceleration', () => {
@@ -255,6 +283,44 @@ test('the switch: a winding closed at once starts at zero current, and leaves an
   }
 });
 
+test('contacts closing and parting on a shared bus: the current is Kirchhoff\'s, windings with moving contacts and the coil and stop solved here', () => {
+  // G4 held; D5 joins it, then leaves. Each winding is L/R = τ with its contacts' resistance R/κ, all of
+  // them in parallel on one load of ρ_b windings' impedance: τ i' + i/κ + ρ_b (I + τ I') = e/R, I = Σ i.
+  for (const [stop, robbing] of [[8, 0.15], [5, 0.5]]) for (const contact of [6, 12]) {
+    const p = P({ ...PURE, ...both([stop, 0, 0, 0, 0, 0, 0, 0]), robbing, contact, voicing: 0, keyTouch: 0 });
+    const keys = [67, 74], tau = DEFAULTS.tau / 1000, T = contact / 1000, rho = (1 + robbing) / M.stopLevel(stop) - 1;
+    const n = 192 * bl, onAt = [0, 96 * bl], offAt = [Infinity, 144 * bl];
+    // each winding's EMF, from its steady current alone on the bus: e/R = i (1 + ρ_b)(1 + iωτ)
+    const emf = keys.map((k) => {
+      const e = engine(p, { tap: 1 }), f = keyHz(k), w = 2 * Math.PI * f;
+      e.noteOn(k, 1);
+      const [, x] = run(e, n / FS), q = phasor(x, f, n - 9600, n), g = 1 + rho;
+      return (t) => { const re = g * (q.re - w * tau * q.im), im = g * (q.im + w * tau * q.re); return re * Math.cos(w * t) - im * Math.sin(w * t); };
+    });
+    const e = engine(p, { tap: 1 }), got = new Float64Array(n);
+    for (let s = 0; s < n; s += bl) {
+      keys.forEach((k, i) => { if (s === onAt[i]) e.noteOn(k, 1); if (s === offAt[i]) e.noteOff(k); });
+      e.process(bL, bR, bl); got.set(bR, s);
+    }
+    const ramp = (t) => (t <= 0 ? 0 : t >= T ? 1 : 0.5 * (1 - Math.cos((Math.PI * t) / T)));
+    const kappa = (i, t) => Math.max(1e-9, ramp(t - (onAt[i] - 1) / FS) * (1 - ramp(t - (offAt[i] - 1) / FS)));
+    // backward Euler, 32 steps a sample, two unknowns
+    const M32 = 32, h = 1 / (FS * M32), want = new Float64Array(n);
+    let i0 = 0, i1 = 0;
+    for (let s = 0; s < n; s++) {
+      for (let j = 1; j <= M32; j++) {
+        const t = (s - 1 + j / M32) / FS, c = tau / h, load = rho * (1 + c);
+        const a = c + 1 / kappa(0, t) + load, d = c + 1 / kappa(1, t) + load;
+        const u0 = emf[0](t) + c * i0 + rho * c * (i0 + i1), u1 = emf[1](t) + c * i1 + rho * c * (i0 + i1), det = a * d - load * load;
+        [i0, i1] = [(u0 * d - load * u1) / det, (a * u1 - load * u0) / det];
+      }
+      want[s] = i0 + i1;
+    }
+    const pk = Math.max(...want.map(Math.abs)), worst = Math.max(...got.map((v, s) => Math.abs(v - want[s]))) / pk;
+    assert.ok(worst < 0.005, `${stop} of 8, ρ ${robbing}, ${contact} ms: off by up to ${(100 * worst).toFixed(2)} % of the peak`);
+  }
+});
+
 test('the relay\'s contacts: the current follows them in and out over the contact time, and leaves the bus empty after', () => {
   const p = P({ ...PURE, contact: 6 });
   const e = engine(p, { tap: 1 });
@@ -282,6 +348,41 @@ test('the line in the engine: after 25 km of cable a note\'s harmonics are where
   assert.ok(e1.lineTaps > M.LINE_DELAY && e0.lineTaps === 0);
 });
 
+test('a cable too long for the transformer: the lows are lifted 6 dB and no more, in the engine and in the view\'s curve', () => {
+  const p = P({ ...PURE, voicing: 0 }), f = keyHz(62); // D4, 294 Hz
+  for (const km of [25, 60, 125]) {
+    const e0 = engine(p, { tap: 2 }), e1 = engine(P({ ...p, distance: km }), { tap: 2 });
+    for (const e of [e0, e1]) e.noteOn(62, 1);
+    const [, x0] = run(e0, 0.8), [, x1] = run(e1, 0.8), n = x0.length;
+    // a cable passes the lowest frequencies best: at DC, its resistance and the terminations' divide the current
+    const most = 1200 / (1200 + 54.7 * km), tap = Math.max(M.lineExact(300, 'cable', km).abs, most / 2);
+    near(dB(tone(x1, f, n - 24000, n) / tone(x0, f, n - 24000, n)), dB(M.lineExact(f, 'cable', km).abs / tap), 0.1, `${km} km (dB)`);
+    near(dB(M.lineTap('cable', km)), dB(tap), 0.05, `${km} km, the view's (dB)`);
+  }
+});
+
+test('a bare receiver rings on after the note at its own Q (Fletcher\'s measured diaphragm), a horned one stops', () => {
+  const tail = (horn, ms) => { // dB lost in each millisecond, from `ms` to three times that after the note
+    const e = engine(P({ ...PURE, contact: 0, horn, magnet: 2000 }), { tap: 3 });
+    e.noteOn(72, 1); run(e, 0.5); e.noteOff(72);
+    const n = 48 * ms, [, x] = run(e, 0.05), rms = (a) => { let s = 0; for (let i = a; i < a + 2 * n; i++) s += x[i] * x[i]; return Math.sqrt(s); };
+    return dB(rms(n) / rms(3 * n)) / (2 * ms);
+  };
+  const w = Math.sqrt(3e7 / 0.93), Q = (0.93 * w) / 230, want = (q) => (8.686 * 0.001 * Math.PI * M.F0_THIN) / q;
+  near(tail(0, 5) / want(Q), 1, 0.03, 'no horn');
+  near(tail(1.8, 1) / want(4), 1, 0.05, 'a six-foot horn');
+});
+
+test('without the ground tone the receiver makes only a trace of it: the ear supplies the bass (README, Tour)', () => {
+  const ground = (params, key) => {
+    const e = engine(params); e.noteOn(key, 0.9);
+    const [L, R] = run(e, 1.5), x = L.map((v, i) => v + R[i]), f = keyHz(key), h = [1, 2, 3, 4, 5, 6, 7, 8].map((k) => tone(x, k * f, 24000, 72000));
+    return dB(h[0] / Math.max(...h));
+  };
+  near(ground(preset('No ground tone'), 36), -35, 1, 'C2 in the preset (dB under the strongest)');
+  for (const key of [36, 48, 60]) assert.ok(ground(P({ a1: 0, m1: 0 }), key) < -55, `${key} at the defaults`);
+});
+
 test('the receiver\'s pull is the flux squared: two harmonics without their ground tone make it, ∝ 1/magnet (the resultant)', () => {
   const p = P({ ...stops('a', [0, 0, 0, 0, 0, 0, 0, 0]), ...stops('m', [0, 8, 8, 0, 0, 0, 0, 0]), tooth: 0, droop: 0, contact: 0 });
   const f = keyHz(60), ratio = [];
@@ -307,7 +408,7 @@ test('the motor: under load the shafts droop by droop × load through the flywhe
   near(after / target, 1 - Math.exp(-1), 0.05, 'one time constant in');
   const [, x] = run(e, 3);
   near(e.cents, target, 0.02 * Math.abs(target), 'settled');
-  assert.ok(load > 0.1 && load < 1, `load ${load}`);
+  near(load, 0.43, 0.01, 'ten notes with every stop out, robbing one another (the droop\'s hint: about 40 %)');
   near(cents(peak(x, keyHz(72), x.length - 24000, x.length), keyHz(72)), e.cents, 0.1, 'C5 sounds it');
 });
 

@@ -98,8 +98,8 @@ void TelharmoniumEngine::setParams(const double *p) {
   const double km = std::max(0.0, P[p::distance]);
   if (kind != lineKind || km != lineKm) { lineKind = kind; lineKm = km; buildLine(); }
   magnet = std::max(0.1, P[p::magnet]);
-  if ((int)P[p::receiver] != receiver) { receiver = (int)P[p::receiver]; buildReceiver(); }
   const double L = std::max(0.0, P[p::horn]);
+  const bool rebuild = (int)P[p::receiver] != receiver || (L > 0) != (hornLen > 0);
   if (L != hornLen) {
     hornLen = L;
     if (L > 0) {
@@ -108,6 +108,8 @@ void TelharmoniumEngine::setParams(const double *p) {
     }
     bareGain = fs / (TAU * 1000);
   }
+  receiver = (int)P[p::receiver];
+  if (rebuild) buildReceiver();
   if (hasP) for (Key &k : keys) redraw(k); // the held keys' relays follow the knob
   hasP = true;
 }
@@ -124,10 +126,10 @@ void TelharmoniumEngine::buildLine() {
 
 double TelharmoniumEngine::voiced(double f) const { return voicing(f, voicingAmount); }
 
-// The diaphragm's first mode, x' = ω₀ y, y' = ω₀ (F − x) − (ω₀/Q) y, held over each sample.
+// The diaphragm's first mode, x' = ω₀ y, y' = ω₀ (F − x) − (ω₀/Q) y, held over each sample; the horn loads it.
 void TelharmoniumEngine::buildReceiver() {
   const double w0 = TAU * receiverF0(receiver) / fs;
-  double a[9] = {0, w0, 0, -w0, -w0 / DIAPHRAGM_Q, w0, 0, 0, 0}, e[9];
+  double a[9] = {0, w0, 0, -w0, -w0 / receiverQ(hornLen > 0), w0, 0, 0, 0}, e[9];
   expm(a, 3, e, work); // x' = A x + B F, held over the sample: the exponential of [[A, B], [0, 0]]
   rA[0] = e[0]; rA[1] = e[1]; rA[2] = e[3]; rA[3] = e[4];
   rB[0] = e[2]; rB[1] = e[5];
@@ -203,7 +205,7 @@ void TelharmoniumEngine::settle(Source &s, const Key &k, int64_t now) {
 }
 
 // The relay closes: each harmonic's winding joins its bus, starting where its share of the bus's
-// flux puts it (y = ρI, so the bus current stays continuous), and its contacts engage over the
+// flux puts it (y = ρ_h I, so the bus current stays continuous), and its contacts engage over the
 // contact time; at once (no contact time), the rest of its current is an offset, decaying.
 void TelharmoniumEngine::connect(Key &k) {
   k.count = 0;
@@ -232,7 +234,7 @@ void TelharmoniumEngine::addSource(Key &k, int h) {
   const double share = level[b] <= 0 ? (N > 0 ? 1.0 / N : 0.0) : rhoBus[b] / (1 + N * rhoBus[b]);
   busCount[b]++;
   k.count++;
-  if (contact > 0) { s.dir = 1; s.at = 0; s.len = contact; s.uPrev = 0; s.y = 0; } // parted: no current yet
+  if (contact > 0) { s.dir = 1; s.at = 0; s.len = contact; s.uPrev = s.y = rhoBus[b] * busI[b]; } // parted: no current yet (the bus's flux alone)
   else { s.y = share * Y; settle(s, k, t); }
 }
 
@@ -291,8 +293,13 @@ void TelharmoniumEngine::openSource(Key &k, int i, double scale) {
   if (s.dir == 0) {
     const double c = s.c0 * exp(-(double)(t - s.t0) / (fs * tau));
     C[s.bus] -= c;
-    s.y = steady(s, k) + c;
+    // the coming sample's step starts from the last one's current and EMF: a sample back in phase
+    Alternator &a = alts[s.alt];
+    const double zr = a.zr, zi = a.zi;
+    a.zr = zr * a.wr + zi * a.wi; a.zi = zi * a.wr - zr * a.wi;
+    s.y = steady(s, k) + c / decay;
     s.uPrev = emf(s, k);
+    a.zr = zr; a.zi = zi;
     s.at = 0; s.len = scale == 1 ? contact : std::max(1, (int)std::lround(contact * scale));
   } else if (s.dir == 1) { // still closing: it opens from where it got to
     s.at = s.len - s.at;
@@ -394,10 +401,13 @@ int TelharmoniumEngine::voiceCount() const {
 
 void TelharmoniumEngine::run(float *L, float *R, int n) {
   const bool third = toothNow > 0;
+  Source *mov[kPool * HARMONICS]; // the windings whose contacts are moving, this sample
   float man[MANUALS][CHUNK], line[MANUALS][CHUNK];
   // the buses
   for (int i = 0; i < n; i++) {
-    double Y[BUSES];
+    // each bus's Σy, and how much of it the moving windings take back per unit of the bus's current
+    double Y[BUSES], back[BUSES] = {};
+    int moving = 0;
     for (int b = 0; b < BUSES; b++) Y[b] = C[b];
     for (Key &k : keys) {
       if (!k.count) continue;
@@ -405,21 +415,21 @@ void TelharmoniumEngine::run(float *L, float *R, int n) {
       for (int j = 0; j < k.count; j++) {
         Source &s = k.src[j];
         if (s.dir) {
-          // its contacts are moving: their conductance κ (0 parted, 1 home) puts R/κ in the
-          // circuit, so τκ y' + y = κ e/R: the current follows them, and dies as they part.
-          // Step by step, κ held over each step and the EMF linear across it.
+          // its contacts are moving: their conductance κ (0 parted, 1 home) puts R/κ in the circuit,
+          // so its current i follows τ i' + i/κ + ρ_h (I + τ I') = e/R, with I the bus's; in
+          // y = i + ρ_h I, τκ y' + y = κ e/R + (1 − κ) ρ_h I: parted, it carries no current and
+          // stands at the bus's own flux. Step by step, the κ of its middle held over each and the
+          // drive linear across it: y = s.y + s.k I, with this sample's I solved below for all of
+          // them at once.
           s.at++;
-          const double q = std::min(1.0, (double)s.at / s.len);
-          const double kappa = s.dir > 0 ? 0.5 * (1 - cos(std::numbers::pi * q)) : 0.5 * (1 + cos(std::numbers::pi * q));
-          const double tk = tau * std::max(kappa, 1e-6), dk = exp(-1 / (fs * tk));
-          const double u = kappa * emf(s, k), slope = (u - s.uPrev) * tk * fs;
-          s.y = u - slope + dk * (s.y - s.uPrev + slope);
-          s.uPrev = u;
-          if (s.at >= s.len) {
-            if (s.dir > 0) settle(s, k, t + i);
-            else { dropSource(k, j--); continue; } // parted: what current is left sparks across
-          }
-          if (s.dir) { Y[s.bus] += s.y; continue; }
+          if (s.dir < 0 && s.at >= s.len) { dropSource(k, j--); continue; } // parted
+          const auto engaged = [&s](double at) { return 0.5 * (1 - s.dir * cos(std::numbers::pi * std::min(1.0, at / s.len))); };
+          const double kappa = engaged(s.at), tk = tau * std::max(engaged(s.at - 0.5), 1e-6), dk = exp(-1 / (fs * tk)), m = tk * fs * (1 - dk);
+          const double u = kappa * emf(s, k), w = (1 - kappa) * rhoBus[s.bus];
+          s.y = (1 - m) * u + (m - dk) * s.uPrev + dk * s.y;
+          s.uPrev = u; s.w = w; s.k = (1 - m) * w;
+          if (s.at >= s.len) { settle(s, k, t + i); Y[s.bus] += s.c0; } // home: its steady part, below, and the offset its bus now carries
+          else { Y[s.bus] += s.y; back[s.bus] += s.k; mov[moving++] = &s; continue; }
         }
         const Alternator &a = alts[s.alt];
         double v = s.h0r * a.zi + s.h0i * a.zr;
@@ -438,11 +448,14 @@ void TelharmoniumEngine::run(float *L, float *R, int n) {
     double sum[MANUALS] = {0, 0};
     for (int b = 0; b < BUSES; b++) {
       if (C[b] != 0) { C[b] *= decay; if (std::fabs(C[b]) < 1e-20) C[b] = 0; }
+      busI[b] = 0;
       if (level[b] <= 0 || busCount[b] == 0) continue;
-      const double I = (1 + rho) * Y[b] / (1 + busCount[b] * rhoBus[b]);
+      busI[b] = Y[b] / (1 + busCount[b] * rhoBus[b] - back[b]);
+      const double I = (1 + rho) * busI[b];
       sum[b / HARMONICS] += I;
       accBus[b] += I * I;
     }
+    for (int j = 0; j < moving; j++) { Source &s = *mov[j]; s.y += s.k * busI[s.bus]; s.uPrev += s.w * busI[s.bus]; }
     accN++;
     for (int m = 0; m < MANUALS; m++) {
       if (tap == 1) { man[m][i] = (float)sum[m]; continue; }

@@ -169,6 +169,12 @@ animate(() => {
 
 // The response from the switchboard to the air, with the focused key's harmonics on it.
 const F_LO = 30, F_HI = 10000;
+let tapFor = '', tapNow = 1; // the output transformer's tap, as the engine sets it (a long cable's loss is not all made up)
+function tapOf(P) {
+  const id = `${P.cable} ${P.distance}`;
+  if (id !== tapFor) { tapFor = id; tapNow = model.lineTap(P.cable, P.distance); }
+  return tapNow;
+}
 animate(() => {
   const cv = $('#response');
   if (!visible(cv)) return;
@@ -181,10 +187,10 @@ animate(() => {
   for (const x of [50, 100, 200, 500, 1000, 2000, 5000, 10000]) { ctx.beginPath(); ctx.moveTo(X(x), padT); ctx.lineTo(X(x), h - padB); ctx.stroke(); ctx.fillText(x >= 1000 ? `${x / 1000}k` : `${x}`, X(x), h - 5); }
   ctx.textAlign = 'right';
   for (let d = top; d >= top - range; d -= 10) { ctx.beginPath(); ctx.moveTo(padL, Y(d)); ctx.lineTo(w - padR, Y(d)); ctx.stroke(); ctx.fillText(`${d}`, padL - 4, Y(d) + 3); }
-  const tap = P.distance > 0 ? model.lineExact(model.TAP_HZ, P.cable, P.distance).abs : 1;
+  const tap = tapOf(P);
   const line = (f) => (P.distance > 0 ? model.lineExact(f, P.cable, P.distance).abs / tap : 1);
   const ref = model.receiver(1000, 'telephone').abs * model.horn(1000, 1.8).abs;
-  const air = (f) => (model.receiver(f, P.receiver).abs * model.horn(f, P.horn).abs * model.voicing(f, P.voicing)) / ref;
+  const air = (f) => (model.receiver(f, P.receiver, P.horn > 0).abs * model.horn(f, P.horn).abs * model.voicing(f, P.voicing)) / ref;
   const curve = (fn, dash, color) => {
     ctx.setLineDash(dash); ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.beginPath();
     for (let i = 0; i < 240; i++) { const f = F_LO * (F_HI / F_LO) ** (i / 239), y = Math.max(padT, Math.min(h - padB, Y(dB(fn(f))))); if (i) ctx.lineTo(X(f), y); else ctx.moveTo(X(f), y); }
