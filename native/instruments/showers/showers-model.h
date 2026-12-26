@@ -23,6 +23,14 @@ constexpr double POISSON = 0.3;         // Poisson's ratio (assumed: PbWO4's is 
 constexpr double B_EM = 0.5;            // b
 constexpr double C_E = -0.5, C_G = 0.5; // t_max = ln(E/Ec) + C, electrons and photons
 constexpr double BH = 9.0 / 7.0;        // a photon's mean free path for pair production, in X0
+// How it varies from shower to shower (Grindhammer & Peters, hep-ex/0001020, A.1.2, fitted to GEANT
+// showers): the depth of the maximum T and the shape a are log-normal, with these spreads and this
+// correlation, l = ln(E/Ec). Their showers begin at l ≈ 3.9 (0.5 GeV here): below it the spreads
+// keep their values there.
+constexpr double SPREAD_T0 = -1.4, SPREAD_T1 = 1.26;   // σ(ln T) = 1/(−1.4 + 1.26 l)
+constexpr double SPREAD_A0 = -0.58, SPREAD_A1 = 0.86;  // σ(ln a) = 1/(−0.58 + 0.86 l)
+constexpr double SPREAD_R0 = 0.705, SPREAD_R1 = -0.023; // ρ = 0.705 − 0.023 l
+constexpr double SPREAD_L = 3.9;
 // The transverse profile: f(r) = 2 r R² / (r² + R²)², with R = R_M/3, which keeps 90 % of the
 // energy within one Molière radius and 99 % within 3.5 (PDG)
 constexpr double R_LAT = 1.0 / 3.0;
@@ -38,9 +46,6 @@ constexpr double TRIGGER = 0.2;         // the share a pion must leave in the cr
 
 constexpr int NZ = 256;                 // the deposit, at the midpoints of NZ slices along the crystal
 constexpr int MAX_LONG = 32, MAX_FLEX = 8, MAX_MODES = MAX_LONG + MAX_FLEX;
-// The free–free beam's roots, cos βL cosh βL = 1
-constexpr std::array<double, MAX_FLEX> BETA_L = {4.730040744862704, 7.853204624095838, 10.995607838001671, 14.137165491257464,
-                                                 17.278759657399480, 20.420352245626059, 23.561944902040455, 26.703537555508188};
 
 enum Particle : int { electron, photon, pion };
 
@@ -59,6 +64,7 @@ struct Rng {
   explicit Rng(uint32_t seed = 0x9e3779b9u) : s(seed) {}
   double uniform(); // [0, 1)
   double exponential(double mean) ;
+  double normal();            // Box–Muller
   double gamma(double shape); // Marsaglia–Tsang
   double beta(double mean, double sd);
 };
@@ -75,8 +81,12 @@ double meanFem(double E);
 // X0) from depth t0 X0, in a crystal T X0 deep. A minimum-ionising track from t0 to t1 too.
 void addGamma(Deposit &d, double share, double a, double b, double t0, double T);
 void addTrack(Deposit &d, double share, double t0, double t1, double T);
-// One particle of E GeV in a crystal T X0 deep: the mean profile for electrons, a random one
-// otherwise.
+// An electromagnetic shower from depth t0 X0 whose mean profile peaks at tmax: one shower of E GeV,
+// its depth and shape drawn about that mean's.
+void addShower(Deposit &d, double share, double E, double tmax, double t0, double T, Rng &rng);
+// The mean electron shower of E GeV in a crystal T X0 deep.
+void meanShower(Deposit &d, double E, double T);
+// One particle of E GeV in a crystal T X0 deep.
 void shower(Deposit &d, Particle kind, double E, double T, Rng &rng);
 // One pion, whatever it leaves (shower() asks the trigger).
 void pionShower(Deposit &d, double E, double T, Rng &rng);
@@ -90,9 +100,31 @@ Share crystalShare(double x0, double width, int j);
 // The radial containment, the share within r Molière radii.
 inline double radialContainment(double r) { return (r * r) / (r * r + R_LAT * R_LAT); }
 
-// The free–free beam's mode m (0-based) at ζ in [0, 1], ∫φ² = 1, and its curvature φ'' (in ζ).
-double flexShape(int m, double z);
-double flexCurvature(int m, double z);
+// A crystal's bending modes: Timoshenko's beam, free at both ends, which bends, shears and turns
+// its sections (a crystal is too stubby for the thin beam of Euler and Bernoulli). Mode m (0-based)
+// has a shape y in ζ in [0, 1] and a section's rotation θ, normalised to ∫(y² + θ²/12 s²) dζ = 1
+// (θ per unit ζ, s the length over the width), positive at the front face; its curvature is θ'.
+// The modes are kept up to FLEX_LIMIT of the frequency where shear waves begin to stand across the
+// crystal, √(κG/ρ)·√12/w, above which the theory fails.
+constexpr double SHEAR = 5.0 / 6.0 / (2 * (1 + POISSON)); // κG/E, κ = 5/6 for a rectangle
+constexpr double FLEX_LIMIT = 0.95;
+struct Bending {
+  double slender = 0; // L/w; 0: not solved yet
+  int count = 0;
+  struct Mode {
+    double ratio = 0;               // its frequency over the first stretching mode's
+    double stiff = 0;               // ω² where a thin beam's is (βL)⁴
+    double p = 0, q = 0;            // its wavenumbers (cosh px, cos qx), x in widths from the middle
+    double ch = 0, cq = 0;          // 1/cosh or 1/sinh and 1/cos or 1/sin at the end, as the shape needs
+    double yp = 0, yq = 0;          // the displacement's two parts against the curvature's
+    double scale = 1;               // the normalisation (and the sign)
+  };
+  std::array<Mode, MAX_FLEX> modes;
+  std::array<std::array<double, NZ>, MAX_FLEX> k; // each mode's curvature at the slices' midpoints
+  void solve(double slender);       // for a crystal this slender (at once if it is solved already)
+  double shape(int m, double z) const;
+  double curvature(int m, double z) const;
+};
 
 // A key's crystal: its modes' frequencies and how the sensor hears each.
 struct Mode {
@@ -108,8 +140,9 @@ struct Crystal {
   std::array<Mode, MAX_MODES> modes;
 };
 // The key's crystal under the parameters P (indexed as in showers-params.h): its first stretching
-// mode at the key's equal-tempered pitch times the keyboard's tuning; modes up to fmax.
-Crystal crystalOf(int key, const double *P, double fmax);
+// mode at the key's equal-tempered pitch times the keyboard's tuning; modes up to fmax. B is solved
+// for its slenderness.
+Crystal crystalOf(int key, const double *P, double fmax, const Bending &B);
 // Length over width: the depth in X0 over the width in R_M, through lead tungstate's X0/R_M.
 double slenderness(double depth, double width);
 // The stretching mode n's frequency over the first's (Love's rod: lateral inertia lowers it).
@@ -117,13 +150,11 @@ double longRatio(int n, double slender);
 // How many stretching modes Love's theory holds for: those whose wavenumber times the section's
 // polar radius of gyration (w/√6) is at most 1, the wavelength longer than the crystal is wide.
 int loveModes(double slender);
-// The bending mode m's (0-based) over the first stretching mode's (Euler–Bernoulli).
-double flexRatio(int m, double slender);
 
 // What a deposit gives each mode: the stretching modes' amplitudes a_n (the displacement over the
 // length), from the heat's thermal strain along the crystal; the bending modes' b_m (over the
 // length) per unit of centroid offset (crystal widths), from its thermal curvature.
 struct Kicks { std::array<double, MAX_LONG> a{}; std::array<double, MAX_FLEX> b{}; };
-Kicks kicksOf(const Deposit &d, double slender);
+Kicks kicksOf(const Deposit &d, const Bending &B);
 
 } // namespace forte::showers

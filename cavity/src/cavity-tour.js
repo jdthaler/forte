@@ -25,7 +25,7 @@ In the **π mode** the field points the other way in each next cell, so a partic
     preset: 'Out of step: the passband beats',
     set: { beta: 1, offset: 0.05 },
     play: [note('C4', { dur: 4 }), { at: 4, set: { beta: 0.8 } }, note('C4', { at: 4.1, dur: 5 })],
-    text: `A bunch at the speed of light keeps step with the π mode and rings it alone (the dashed line in the passband view). At 80 % of the speed of light it falls behind, rings the **whole passband**, and the nine modes, close in frequency, **beat** slowly.
+    text: `A bunch at the speed of light keeps step with the π mode and rings it alone (the dashed line in the passband view). At 80 % of the speed of light it falls behind and keeps time with other modes instead: three neighbours just below the note ring together and, close in frequency, **beat** slowly.
 
 This is why a proton linac, whose protons are slower, needs cavities shaped for their speed.`,
   },
@@ -44,6 +44,6 @@ Without the couplers the bell is bright; with them (the second note) the upper p
     play: [note('C4', { dur: 2.5 }), { at: 2.5, set: { temp: 4.2 } }, note('C4', { at: 2.6, dur: 2.5 }), { at: 5.1, set: { temp: 10 } }, note('C4', { at: 5.2, dur: 2 })],
     text: `Niobium’s surface resistance falls exponentially as it gets colder, so 2 K is worth the trouble: the cavity at 4.2 K (boiling helium) loses energy faster and the bell rings shorter.
 
-Above **9.2 K**, niobium is no longer a superconductor at all: the last note is just a click.`,
+Above **9.25 K**, niobium is no longer a superconductor at all: the last note is just a click.`,
   },
 ]);

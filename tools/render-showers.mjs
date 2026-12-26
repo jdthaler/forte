@@ -27,9 +27,10 @@ const demos = [
     ...chord(5.1, [41, 48, 57, 65, 72], 0.65, 2.4), ...chord(7.6, [43, 50, 59, 67, 74], 0.7, 2.6),
     [10.4, 'sus', false],
   ])],
-  // the same phrase at 2 GeV, where showers peak near the front face, then at 3 TeV, near the middle
+  // the same phrase at 2 GeV, where showers peak near the front face, then at 3 TeV, near the middle,
+  // through one piezo, at the third harmonic's strongest place
   ['02-shallow-showers-then-deep-ones', () => cat(
-    play(preset('Low energy: shallow and bright'), 4, notes(0.1, 0.55, phrase, 0.8, 0.5)),
+    play(preset('Low energy: shallow and bright', { piezo: 0.17 }), 4, notes(0.1, 0.55, phrase, 0.8, 0.5)),
     play(preset('TeV electrons'), 4, notes(0.1, 0.55, phrase, 0.8, 0.5)))],
   // one key, harder each time: more energy, a deeper shower, a louder and darker note
   ['03-harder-is-deeper', () => play(P({ energy: 400 }), 7, notes(0.1, 0.85, [57, 57, 57, 57, 57, 57, 57, 57], 0, 0.8)

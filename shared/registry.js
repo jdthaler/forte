@@ -74,7 +74,7 @@ export const INSTRUMENTS = [
     accent: '#5aa9ff',
   },
   {
-    id: 'harpsichord', name: 'Harpsichord', section: 'traditional', theme: 'wood', ready: true, version: '0.14.0', trim: -2,
+    id: 'harpsichord', name: 'Harpsichord', section: 'traditional', theme: 'wood', ready: true, version: '0.14.0', trim: 1,
     plugin: { code: 'Hrps', ready: true },
     after: 'the Flemish double-manual harpsichord and virginals (Ruckers, 1600s), and Bach’s gut-strung lute-harpsichord',
     tagline: 'A quill bends, slips off the string and plucks it; stops change where and how it plucks.',

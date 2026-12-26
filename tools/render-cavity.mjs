@@ -42,7 +42,7 @@ const demos = [
   ['05-quench-and-recover', () => play(preset('Beam loading to a quench'), 7, [[0.1, 'on', 55, 0.8], [6.2, 'off', 55]])],
   // warmer and warmer helium: 2 K, 4.2 K, 6 K, then above Tc only a click
   ['06-warming-the-helium', () => cat(...[2, 4.2, 6, 10].map((temp) => play(P({ temp }), 1.8, notes(0.1, 0.4, [60, 67], 0.8, 1.6))))],
-  // Lorentz-force detuning: hard strikes start flat and rise to pitch, the walls wobbling
+  // Lorentz-force detuning: hard strikes start in tune, sag as the walls give way and climb back, wobbling
   ['07-lorentz-detuning-hard-strikes', () => play(P({ lorentz: 30, mech: 5 }), 7, notes(0.1, 1.6, [52, 57, 64, 69], 1, 1.5))],
   // one pillbox cell, then nine coupled cells: one mode per band, then a passband of nine
   ['08-one-cell-then-nine', () => cat(

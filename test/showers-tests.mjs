@@ -1,10 +1,10 @@
 // Collider Showers checks. Run: node test/showers-tests.mjs
 //
 // The model (the C++, through showers-wasm.js) is checked against independent physics: the PDG's
-// shower profile and its containment numbers, the gamma distribution integrated here, the
-// Bethe–Heitler conversion length, the thermo-acoustic amplitude measured on a bar by the RAP
-// experiment's formula, a finite-difference solution of the bar's wave equation, the free–free
-// beam's frequency equation and its modes integrated here, and Love's rod. Then the engine against
+// shower profile and its containment numbers, the gamma distribution integrated here, GEANT's spreads
+// from shower to shower as published, the Bethe–Heitler conversion length, the thermo-acoustic amplitude measured on a bar by the RAP
+// experiment's formula, a finite-difference solution of the bar's wave equation, a crystal's bending
+// modes in full 3-D elasticity and by the published correction for a bar's thickness, and Love's rod. Then the engine against
 // the model: pitch, overtones, ring times, the damper, energy and impact point, the neighbours'
 // shares, pile-up, the sensors, level.
 
@@ -88,13 +88,13 @@ test('PDG\'s profile: the gamma density integrates to 1 and peaks at t_max = ln(
 });
 test('containment: a crystal holds the gamma profile\'s share up to its depth (the incomplete gamma, by its series)', () => {
   for (const [E, T] of [[50, 25.8], [3000, 25.8], [500, 9]]) {
-    const r = M.shower('electron', E, T), a = 1 + 0.5 * M.emTmax(E);
+    const r = M.meanShower(E, T), a = 1 + 0.5 * M.emTmax(E);
     const want = gammaP(a, 0.5 * T);
     assert.ok(Math.abs(r.total - want) < 1e-9, `${E} GeV in ${T} X0: ${r.total} vs ${want}`);
     assert.ok(Math.abs(M.gammaShare(a, 0.5, T) - want) < 1e-12);
   }
   // and each slice holds the profile's integral over it
-  const r = M.shower('electron', 50, 25.8), tm = M.emTmax(50), i = 40, T = 25.8;
+  const r = M.meanShower(50, 25.8), tm = M.emTmax(50), i = 40, T = 25.8;
   const slice = simpson((t) => M.emProfile(t, tm), (i * T) / M.NZ, ((i + 1) * T) / M.NZ, 200);
   assert.ok(Math.abs(r.q[i] / M.NZ - slice) < 1e-10, `slice ${i}: ${r.q[i] / M.NZ} vs ${slice}`);
 });
@@ -115,6 +115,33 @@ test('transverse profile: 90 % within one Molière radius and 99 % within 3.5 (P
   const c = M.share(0.5, 1.12, 0), d = M.share(0.5, 1.12, 1);
   assert.ok(Math.abs(c.e - d.e) < 1e-12 && Math.abs(c.xbar + d.xbar) < 1e-12, 'on the crack the two crystals share alike');
   assert.ok(M.share(0, 1.12, 0).e > 0.7 && M.share(0, 1.12, 0).e < 0.85, `CMS: ${M.share(0, 1.12, 0).e} in the struck crystal`);
+});
+test('electrons vary from shower to shower as GEANT\'s do (Grindhammer & Peters 2000, fig. 3 and A.1.2), about PDG\'s mean profile', () => {
+  // each deposit is a gamma function: its shape and maximum from its mean depth c = a/b and variance a/b²
+  const mean = (v) => v.reduce((a, b) => a + b, 0) / v.length;
+  const D = 90; // X0: deep enough to hold every shower whole
+  // the spreads of ln T, ln a and their correlation: the points GEANT gives for heavy absorbers (W, Pb,
+  // U), read off the figure at y = E/Ec of about 500 and 5000
+  for (const [y, sT, sA, rho] of [[500, 0.155, 0.215, 0.58], [5000, 0.1, 0.135, 0.53]]) {
+    const E = (y * 9.64) / 1000, lt = [], la = [], c1 = [];
+    for (let i = 0; i < 4000; i++) {
+      const r = M.shower('electron', E, D, { seed: i === 0 ? 21 : -1 });
+      let m0 = 0, m1 = 0, m2 = 0; r.q.forEach((v, k) => { const t = ((k + 0.5) / M.NZ) * D; m0 += v; m1 += v * t; m2 += v * t * t; });
+      const c = m1 / m0, v = m2 / m0 - c * c - (D / M.NZ) ** 2 / 12, a = (c * c) / v, b = c / v;
+      lt.push(Math.log((a - 1) / b)); la.push(Math.log(a)); c1.push(c);
+    }
+    const mt = mean(lt), ma = mean(la), st = Math.sqrt(mean(lt.map((x) => (x - mt) ** 2))), sa = Math.sqrt(mean(la.map((x) => (x - ma) ** 2)));
+    const cor = mean(lt.map((x, i) => (x - mt) * (la[i] - ma))) / (st * sa), l = Math.log(y);
+    assert.ok(Math.abs(st - sT) < 0.02 && Math.abs(sa - sA) < 0.025 && Math.abs(cor - rho) < 0.08, `y ${y}: spreads ${st.toFixed(3)}, ${sa.toFixed(3)}, correlation ${cor.toFixed(2)}, GEANT's ${sT}, ${sA}, ${rho}`);
+    assert.ok(Math.abs(st * (1.26 * l - 1.4) - 1) < 0.05 && Math.abs(sa * (0.86 * l - 0.58) - 1) < 0.05 && Math.abs(cor - (0.705 - 0.023 * l)) < 0.05, `y ${y}: the published fit`);
+    // about the mean profile: PDG's t_max = ln y − 0.5, a centroid of t_max + 2
+    assert.ok(Math.abs(Math.exp(mt) - (l - 0.5)) < 0.1 && Math.abs(mean(c1) - (l + 1.5)) < 0.25, `y ${y}: t_max ${Math.exp(mt).toFixed(2)} vs ${(l - 0.5).toFixed(2)}, centroid ${mean(c1).toFixed(2)} vs ${(l + 1.5).toFixed(2)}`);
+  }
+  // every energy a key can send, and the softest pile-up photons: shares between nothing and all of it
+  for (const E of [0.0001, 0.02, 0.5, 10000]) for (const kind of ['electron', 'photon']) for (let i = 0; i < 200; i++) {
+    const r = M.shower(kind, E, 25.8);
+    assert.ok(r.total >= 0 && r.total <= 1 + 1e-9 && r.q.every((v) => v >= 0 && Number.isFinite(v)), `${kind}, ${E} GeV: ${r.total}`);
+  }
 });
 test('photons convert after a Bethe–Heitler mean free path, 9/7 X0, and on average shower where PDG\'s photon profile does', () => {
   const N = 4000; let s = 0, cen = 0;
@@ -154,7 +181,7 @@ test('thermo-acoustics: a deposit across the middle rings the fundamental by RAP
 });
 test('the bar\'s wave equation, solved by finite differences: the end moves as the model\'s modes say', () => {
   // u_tt = (u_z − ε)_z on [0, 1], free ends (u_z = ε there), from rest: c = L = 1, a period of 2
-  const r = M.shower('electron', 50, 25.8), N = 512, dx = 1 / N, dt = 0.5 * dx;
+  const r = M.meanShower(50, 25.8), N = 512, dx = 1 / N, dt = 0.5 * dx;
   const eps = Float64Array.from({ length: N }, (_, j) => r.q[Math.floor(((j + 0.5) / N) * M.NZ)]);
   let u = new Float64Array(N + 1), v = new Float64Array(N + 1);
   const steps = Math.round(2 / dt), end = [];
@@ -180,46 +207,78 @@ test('the bar\'s wave equation, solved by finite differences: the end moves as t
     assert.ok(Math.abs(c - want) < 0.01 * Math.abs(k.a[0]) + 0.01 * Math.abs(want), `mode ${n}: ${c.toExponential(4)} vs ${want.toExponential(4)}`);
   }
 });
-test('free–free beam: cos βL cosh βL = 1, and the modes are orthonormal with φ = ±2 at the ends and no curvature there', () => {
-  for (let m = 0; m < M.MAX_FLEX; m++) {
-    const b = M.BETA_L[m];
-    assert.ok(Math.abs(Math.cos(b) * Math.cosh(b) - 1) < 1e-8 * Math.cosh(b), `root ${m + 1}: ${b}`);
-    assert.ok(Math.abs(Math.abs(M.flexShape(m, 0)) - 2) < 1e-9 && Math.abs(Math.abs(M.flexShape(m, 1)) - 2) < 1e-6, `ends of mode ${m + 1}`);
-    assert.ok(Math.abs(M.flexCurvature(m, 0)) < 1e-8 * b * b && Math.abs(M.flexCurvature(m, 1)) < 1e-6 * b * b, `curvature at the ends of ${m + 1}`);
-    for (let n = 0; n <= m; n++) {
-      const I = simpson((z) => M.flexShape(m, z) * M.flexShape(n, z), 0, 1, 4000);
-      assert.ok(Math.abs(I - (m === n ? 1 : 0)) < 1e-6, `∫φ${m + 1}φ${n + 1} = ${I}`);
+test('bending: free ends, and modes orthonormal with their sections\' turning, ∫(y² + θ²/12 s²) = 1', () => {
+  for (const s of [2.05, 4, SL, 40]) {
+    const count = M.flexCount(s), th = [], ys = [], N = 4000;
+    for (let m = 0; m < count; m++) {
+      const y = (z) => M.flexShape(m, s, z), c = (z) => M.flexCurvature(m, s, z), h = 1e-4;
+      // θ from its derivative, θ', starting where a free end has it: θ = y' (no shear there)
+      const slope = (z, d) => (-3 * y(z) + 4 * y(z + d) - y(z + 2 * d)) / (2 * d);
+      const t = new Float64Array(N + 1); t[0] = slope(0, h);
+      for (let i = 0; i < N; i++) t[i + 1] = t[i] + (c(i / N) + 4 * c((i + 0.5) / N) + c((i + 1) / N)) / (6 * N);
+      const big = Math.max(...t.map(Math.abs)), kbig = Math.max(...Array.from({ length: 200 }, (_, i) => Math.abs(c(i / 200))));
+      assert.ok(Math.abs(c(0)) < 1e-6 * kbig && Math.abs(c(1)) < 1e-6 * kbig, `L/w ${s}, bending ${m + 1}: a moment at an end`);
+      assert.ok(Math.abs(t[N] - slope(1, -h)) < 1e-3 * big, `L/w ${s}, bending ${m + 1}: shear at the back`);
+      assert.ok(y(0) > 0, 'positive at the front');
+      th.push(t); ys.push(Float64Array.from({ length: N + 1 }, (_, i) => y(i / N)));
+      for (let n = 0; n <= m; n++) {
+        let I = 0; for (let i = 0; i <= N; i++) I += ((i === 0 || i === N ? 0.5 : 1) / N) * (ys[m][i] * ys[n][i] + (th[m][i] * th[n][i]) / (12 * s * s));
+        assert.ok(Math.abs(I - (m === n ? 1 : 0)) < 3e-3, `L/w ${s}: bending ${m + 1} on ${n + 1}: ${I}`);
+      }
     }
-    const z = 0.37, h = 1e-4, fd = (M.flexShape(m, z + h) - 2 * M.flexShape(m, z) + M.flexShape(m, z - h)) / (h * h);
-    assert.ok(Math.abs(fd - M.flexCurvature(m, z)) < 1e-4 * b * b, `φ'' of ${m + 1}`);
   }
 });
-test('bending: the heat\'s thermal curvature, integrated twice here, projects onto the beam\'s modes as the model kicks them', () => {
-  const r = M.shower('electron', 20, 25.8), k = M.kicksOf(r.q, SL), N = M.NZ;
-  // y'' = −12 x̄ (L/w) q per unit x̄: integrate twice, then take away the rigid motions (1, ζ − ½)
-  const ypp = Array.from({ length: N }, (_, i) => -12 * SL * r.q[i]);
-  const yp = new Float64Array(N), y = new Float64Array(N);
-  let s1 = 0; for (let i = 0; i < N; i++) { s1 += ypp[i] / N; yp[i] = s1 - ypp[i] / (2 * N); }
-  let s0 = 0; for (let i = 0; i < N; i++) { s0 += yp[i] / N; y[i] = s0 - yp[i] / (2 * N); }
-  const zs = Array.from({ length: N }, (_, i) => (i + 0.5) / N);
-  const dot = (f, g) => f.reduce((s, v, i) => s + v * g[i], 0) / N;
-  const one = zs.map(() => 1), tilt = zs.map((z) => z - 0.5);
-  const a0 = dot(y, one), a1 = dot(y, tilt) / dot(tilt, tilt);
-  const yr = y.map((v, i) => v - a0 - a1 * tilt[i]);
-  for (let m = 0; m < 5; m++) {
-    const phi = zs.map((z) => M.flexShape(m, z)), b = -dot(yr, phi);
-    assert.ok(Math.abs(b - k.b[m]) < 2e-3 * Math.abs(k.b[0]) + 0.01 * Math.abs(b), `bending ${m + 1}: ${b.toExponential(4)} vs ${k.b[m].toExponential(4)}`);
+test('bending: the heat\'s standing bend, integrated twice here, projects onto the modes as the model kicks them', () => {
+  for (const s of [SL, 2.05]) {
+    const r = M.meanShower(20, 25.8), k = M.kicksOf(r.q, s), N = M.NZ;
+    // the crystal at rest has θ' = y'' = −12 x̄ (L/w) q per unit x̄ and no shear: integrate twice
+    const c = Array.from({ length: N }, (_, i) => -12 * s * r.q[i]), t = new Float64Array(N), y = new Float64Array(N);
+    let s1 = 0; for (let i = 0; i < N; i++) { s1 += c[i] / N; t[i] = s1 - c[i] / (2 * N); }
+    let s0 = 0; for (let i = 0; i < N; i++) { s0 += t[i] / N; y[i] = s0 - t[i] / (2 * N); }
+    for (let m = 0; m < Math.min(5, M.flexCount(s)); m++) {
+      // on each mode with its inertia; the modes are blind to the rigid motions left in y and θ
+      const h = 1e-4; let th = (-3 * M.flexShape(m, s, 0) + 4 * M.flexShape(m, s, h) - M.flexShape(m, s, 2 * h)) / (2 * h), b = 0;
+      for (let i = 0; i < N; i++) {
+        const cm = M.flexCurvature(m, s, (i + 0.5) / N) / N;
+        b -= (y[i] * M.flexShape(m, s, (i + 0.5) / N) + (t[i] * (th + cm / 2)) / (12 * s * s)) / N; th += cm;
+      }
+      assert.ok(Math.abs(b - k.b[m]) < 3e-3 * Math.abs(k.b[0]) + 0.01 * Math.abs(b), `L/w ${s.toFixed(2)}, bending ${m + 1}: ${b.toExponential(4)} vs ${k.b[m].toExponential(4)}`);
+    }
   }
 });
-test('Love\'s rod: lateral inertia flattens the n-th stretching mode to n√((1+g)/(1+g n²)), g = (νπ r_p/L)²; Euler–Bernoulli bending', () => {
+test('bending frequencies: a crystal solved in full 3-D elasticity, the published correction for a bar\'s thickness, and a thin beam\'s limit', () => {
+  // over the first stretching mode's: a square bar L/w long, ν = 0.3, by Rayleigh–Ritz on products of
+  // Legendre polynomials in x, y and z (no beam theory in it; the bases converged to a cent)
+  const solid = { 10.474: [0.190, 0.498, 0.915, 1.404, 1.942], 4.127: [0.424, 0.952, 1.540], 3.224: [0.5043, 1.0578, 1.6403], 2.5: [0.589, 1.123], 2.091: [0.648, 1.117], 1.93: [0.6736, 1.0964], 1.591: [0.733] };
+  for (const [s, f] of Object.entries(solid)) f.forEach((want, m) => {
+    const got = M.flexRatio(m, +s);
+    assert.ok(Math.abs(cents(got, want)) < 17, `L/w ${s}, bending ${m + 1}: ${got.toFixed(4)} vs ${want} in 3-D (${cents(got, want).toFixed(0)} ¢)`);
+  });
+  // Pickett's correction to the first mode, as NPL Report MAT 77 and ASTM E1876 print it: f = f_thin/√T
+  const nu = 0.3, thin = 4.730040744862704 ** 2 / (Math.PI * Math.sqrt(12));
+  for (const s of [SL, 6, 3, 2, 1.6]) {
+    const t2 = 1 / (s * s), T = 1 + 6.585 * (1 + 0.0752 * nu + 0.8109 * nu * nu) * t2 - 0.868 * t2 * t2
+      - (8.34 * (1 + 0.2023 * nu + 2.173 * nu * nu) * t2 * t2) / (1 + 6.338 * (1 + 0.1408 * nu + 1.536 * nu * nu) * t2);
+    const love = Math.sqrt(1 + (nu * Math.PI) ** 2 / (6 * s * s)), want = ((thin / s) * love) / Math.sqrt(T);
+    assert.ok(Math.abs(cents(M.flexRatio(0, s), want)) < 8, `L/w ${s}: ${M.flexRatio(0, s).toFixed(4)} vs ${want.toFixed(4)}`);
+  }
+  // a thin one is Euler and Bernoulli's: cos βL cosh βL = 1
+  for (let m = 0; m < M.MAX_FLEX; m++) {
+    let a = (m + 1) * Math.PI, b = (m + 2) * Math.PI; const f = (x) => Math.cos(x) - 1 / Math.cosh(x);
+    a = (m + 1.25) * Math.PI; b = (m + 1.75) * Math.PI;
+    for (let i = 0; i < 60; i++) { const c = (a + b) / 2; if (f(a) * f(c) > 0) a = c; else b = c; }
+    assert.ok(Math.abs(cents(M.flexRatio(m, 5000), (a * a) / (Math.PI * Math.sqrt(12) * 5000))) < 0.2, `thin, bending ${m + 1}`);
+  }
+  // and the modes stop where the theory does
+  assert.equal(M.flexCount(SL), 8); assert.equal(M.flexCount(1.5), 1); assert.equal(M.flexCount(1.2), 0);
+  // the presets' names: a fifth and an octave below the note
+  const bends = (name) => { const p = P(PRESETS.find((x) => x.name.startsWith(name)).p); return cents(M.flexRatio(0, M.slenderness(p.depth, p.width)), 1); };
+  assert.ok(Math.abs(bends('Stubby bar') + 702) < 10 && Math.abs(bends('Woody knock') + 702) < 10 && Math.abs(bends('Sub-octave') + 1200) < 10);
+});
+test('Love\'s rod: lateral inertia flattens the n-th stretching mode to n√((1+g)/(1+g n²)), g = (νπ r_p/L)²', () => {
   for (const s of [SL, 4, 40]) {
     const g = (0.3 * Math.PI) ** 2 / (6 * s * s);
     for (const n of [1, 2, 5, 8]) assert.ok(Math.abs(M.longRatio(n, s) - n * Math.sqrt((1 + g) / (1 + g * n * n))) < 1e-12);
-    // a bar of c0 = 1, length s, width 1: f_bend = β²/(2π s²) · w/√12, f_1 = 1/(2s)/√(1 + g)
-    for (let m = 0; m < 4; m++) {
-      const fb = (M.BETA_L[m] ** 2 / (2 * Math.PI * s * s)) * (1 / Math.sqrt(12)), f1 = 1 / (2 * s) / Math.sqrt(1 + g);
-      assert.ok(Math.abs(M.flexRatio(m, s) - fb / f1) < 1e-12, `bending ${m + 1} at L/w ${s}`);
-    }
   }
   assert.ok(Math.abs(M.longRatio(10, 1000) / 10 - 1) < 1e-5, 'a slender rod is harmonic');
   // CMS's crystal: 23 cm of PbWO4 (25.8 X0 of 0.89 cm) by 2.2 cm (1.12 R_M of 1.96 cm)
@@ -259,10 +318,11 @@ test('ring time: a held key rings for its Q, T60 = Q ln 1000/(π f); let go, the
   assert.ok(tone(L3, f, 0.8 * FS, 1.2 * FS) > 50 * tone(L2, f, 0.8 * FS, 1.0 * FS + 1), 'the pedal keeps the dampers off');
 });
 test('engine against model: the harmonics\' levels are the model\'s kicks times the sensor', () => {
+  const SEED = 0x5eed1e55; // the engine's own (showers-engine.cpp): its first shower
   for (const [energy, sensor] of [[2, 'piezo'], [50, 'piezo'], [3000, 'accel']]) {
     const p = P({ energy, sensor }), vel = 0.8;
     const [L, R] = note(60, p, 1.2, vel);
-    const x = L.map((v, i) => v + R[i]), modes = M.modes(60, p), k = M.shower('electron', vel * energy, p.depth, { slender: SL }).kicks;
+    const x = L.map((v, i) => v + R[i]), modes = M.modes(60, p), k = M.shower('electron', vel * energy, p.depth, { seed: SEED, slender: SL }).kicks;
     const lv = (n) => Math.abs(modes[n - 1].hear * k.a[n - 1]);
     for (const n of [2, 3, 4]) {
       if (lv(n) < 0.01 * lv(1)) continue;
@@ -278,13 +338,34 @@ test('engine against model: the harmonics\' levels are the model\'s kicks times 
   }
 });
 test('energy: higher energies shower deeper, so the even harmonics fall and the note darkens', () => {
-  const cen = (E) => { const r = M.shower('electron', E, 25.8); let a = 0, b = 0; r.q.forEach((v, i) => { a += v; b += v * (i + 0.5); }); return b / a / M.NZ; };
+  const cen = (E) => { const r = M.meanShower(E, 25.8); let a = 0, b = 0; r.q.forEach((v, i) => { a += v; b += v * (i + 0.5); }); return b / a / M.NZ; };
   assert.ok(cen(1) < cen(50) && cen(50) < cen(3000), `centroids ${cen(1).toFixed(3)}, ${cen(50).toFixed(3)}, ${cen(3000).toFixed(3)}`);
   const ratio = (energy) => {
     const [L] = note(60, P({ energy, sensor: 'accel' }), 0.8, 1);
     return tone(L, M.modes(60, P())[1].f, 0.05 * FS, 0.8 * FS) / tone(L, keyFreq(60), 0.05 * FS, 0.8 * FS);
   };
   assert.ok(ratio(3000) < 0.5 * ratio(2), `second harmonic over the first: ${ratio(2).toFixed(3)} at 2 GeV, ${ratio(3000).toFixed(3)} at 3 TeV`);
+});
+test('the same note, struck again: the default keeps its level within 1.5 dB and its second harmonic within 3 dB, two strikes in three', () => {
+  const lv = [], h2 = [], e = new Engine(FS); e.setParams(P());
+  for (let i = 0; i < 60; i++) {
+    e.allNotesOff(); e.noteOn(60, 0.7);
+    const n = 0.25 * FS, x = new Float32Array(n), l = new Float32Array(128), r = new Float32Array(128);
+    for (let s = 0; s + 128 <= n; s += 128) { e.process(l, r, 128); x.set(l, s); }
+    lv.push(db(rms(x))); h2.push(db(tone(x, M.modes(60, P())[1].f, 0, n) / tone(x, keyFreq(60), 0, n)));
+  }
+  const band = (v) => { const s = [...v].sort((a, b) => a - b); return [s[9], s[30], s[50]]; };
+  const [a, m, b] = band(lv), [c, k, d] = band(h2);
+  assert.ok(b - a < 1.5 && b - a > 0.05, `level ${a.toFixed(2)} … ${b.toFixed(2)} dB`);
+  assert.ok(k - c < 3.5 && d - k < 3.5 && d - c > 1, `second harmonic ${c.toFixed(1)}, ${k.toFixed(1)}, ${d.toFixed(1)} dB`);
+  void m;
+});
+test('TeV electrons: hollow. Of 40 strikes, the third harmonic stands at least 5 dB over the second in most', () => {
+  const p = P(PRESETS.find((x) => x.name.startsWith('TeV electrons')).p), modes = M.modes(60, p);
+  const over = Array.from({ length: 40 }, (_, i) => { const k = M.shower('electron', 0.7 * p.energy, p.depth, { seed: i ? -1 : 9, slender: SL }).kicks; return db(Math.abs((k.a[2] * modes[2].hear) / (k.a[1] * modes[1].hear))); }).sort((a, b) => a - b);
+  assert.ok(over[10] > 5, `quartile ${over[10].toFixed(1)} dB, median ${over[20].toFixed(1)} dB`);
+  const [L] = note(60, p, 0.6, 0.7), h = (n) => db(tone(L, modes[n - 1].f, 0, 0.3 * FS) / tone(L, modes[0].f, 0, 0.3 * FS));
+  assert.ok(h(3) > h(2) && h(3) > -16, `rendered: h2 ${h(2).toFixed(1)}, h3 ${h(3).toFixed(1)} dB`);
 });
 test('impact point: on the axis the crystal does not bend; off it the bending modes ring, by the heat\'s centroid', () => {
   const key = 72, W = 3, fb = keyFreq(key) * M.flexRatio(0, M.slenderness(DEFAULTS.depth, W));
@@ -312,16 +393,18 @@ test('pile-up: a held key keeps ringing while particles land, pressure adds more
   const late = tone(L, f, 1.5 * FS, 2 * FS), quiet = tone(Lq, f, 1.5 * FS, 2 * FS);
   assert.ok(late > 10 * quiet, `held with pile-up ${late.toExponential(2)} vs without ${quiet.toExponential(2)}`);
   assert.ok(rms(L, 2.6 * FS, 3 * FS) < 0.05 * rms(L, 1.5 * FS, 2 * FS), 'it stops when the key comes up');
-  const [Lp] = note(key, P({ q: 300 }), 2, 0.8, [[0.1, (e) => e.handle({ type: 'pressure', value: 1, key })]]);
-  assert.ok(tone(Lp, f, 1.5 * FS, 2 * FS) > 10 * quiet, 'key pressure adds pile-up');
+  const [Lp] = note(key, P({ q: 300 }), 6.5, 0.8, [[0.1, (e) => e.handle({ type: 'pressure', value: 1, key })]]);
+  // (the photons land at random: their level over ten half seconds, not one)
+  const pressed = Math.sqrt(Array.from({ length: 10 }, (_, i) => tone(Lp, f, (1.5 + i / 2) * FS, (2 + i / 2) * FS) ** 2).reduce((a, b) => a + b) / 10);
+  assert.ok(pressed > 10 * quiet, `key pressure adds pile-up: ${(pressed / quiet).toFixed(1)} times`);
 });
-test('pions: no two notes alike, and quieter than electrons', () => {
+test('pions: no two notes alike, and quieter than electrons, whose notes keep their level', () => {
   const lv = [];
   const [L] = render(P({ particle: 'pion', energy: 100 }), 6, Array.from({ length: 6 }, (_, i) => [i, (e) => e.noteOn(60, 0.8)]).flatMap((x, i) => [x, [i + 0.9, (e) => e.noteOff(60)]]));
   for (let i = 0; i < 6; i++) lv.push(rms(L, i * FS, (i + 0.3) * FS));
   const [Le] = render(P({ energy: 100 }), 2, [[0, (e) => e.noteOn(60, 0.8)], [0.9, (e) => e.noteOff(60)], [1, (e) => e.noteOn(60, 0.8)]]);
   const e1 = rms(Le, 0, 0.3 * FS), e2 = rms(Le, FS, 1.3 * FS);
-  assert.ok(Math.abs(db(e2 / e1)) < 0.5, `electrons: ${db(e2 / e1).toFixed(2)} dB apart`);
+  assert.ok(Math.abs(db(e2 / e1)) < 1.5 && e1 !== e2, `electrons: ${db(e2 / e1).toFixed(2)} dB apart`);
   assert.ok(db(Math.max(...lv) / Math.min(...lv)) > 2, `pions: ${lv.map((v) => db(v / e1).toFixed(1)).join(', ')} dB`);
   assert.ok(lv.reduce((a, b) => a + b) / lv.length < e1, 'quieter on average');
 });
