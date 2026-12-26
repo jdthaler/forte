@@ -32,7 +32,7 @@ To bring them back:
 1. Start `native` by hand on `main` (Actions tab) and fix what no longer builds or validates: the
    engines' contract, or shared code that the plugins' window shows (`native/plugin/editor.html`),
    may have moved on. Then catch up on the features the pages gained meanwhile (`CHANGELOG.md`).
-2. Revert the pull request that stashed them (*Stash the plugins and the Forte app*), its three
+2. Revert the pull request that stashed them (*Stash the plugins and the Forte app*), its
    commits or the ones wanted: the site's downloads, the workflows, the docs.
 3. Release `main` to `live`; the plugins follow, as step 5 below describes.
 
