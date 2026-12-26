@@ -56,7 +56,7 @@ const CSS = `
 .forte-dropdown-fold > :first-child { flex: 1; }
 .forte-dropdown-fold > :last-child { font-variant-numeric: tabular-nums; opacity: 0.8; }
 .forte-dropdown.folds .forte-dropdown-fold { margin: 2px 0 0; padding: 6px 8px; }
-.forte-dropdown-fold.active { color: #ebebef; border-color: #060608; background: #111114; }
+.forte-dropdown-fold.active { color: var(--sheet-lit, #ebebef); border-color: #060608; background: var(--sheet-press, #111114); }
 .forte-dropdown.touch { font-size: 16px; -webkit-tap-highlight-color: transparent; touch-action: pan-y; }
 .forte-dropdown.touch .forte-dropdown-option { padding-block: 9px; white-space: normal; } /* no pointer to rest on a cut name */
 .forte-dropdown.touch .forte-dropdown-group { font-size: 12px; }
