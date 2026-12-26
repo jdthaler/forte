@@ -29,7 +29,7 @@ enum class Branch { circle, orbifold, minimal, isolated, gauged, ising, dirac, g
 
 struct Tree {
   Branch branch = Branch::circle;
-  bool byPrimary = false; // the mode picks the operator (Primaries, Arpeggio): one closed conformal ring, no strip, mass, gauge or flux
+  bool byPrimary = false; // the mode picks the operator (Primaries): one closed conformal ring, no strip, mass, gauge or flux
   Probe asked = HEAT;     // what a strike does: the Probe, or heat where the branch lacks it (the Probe's own operator: struck)
   bool open = false;      // a strip
   bool dual = false;      // heard in its S-dual channel

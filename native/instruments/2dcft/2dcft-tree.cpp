@@ -103,7 +103,7 @@ Tree treeOf(const double *P) {
   const Branch b = t.branch = branchOf(P);
   const auto is = [b](auto... of) { return ((b == of) || ...); };
   const int mode = at(P, p::mode);
-  t.byPrimary = mode == mode_::primaries || mode == mode_::arpeggio;
+  t.byPrimary = mode == mode_::primaries;
   const bool rings = !t.byPrimary;
   // off criticality, gauged, or cut open where boundary states with a choice of two are built: heated
   t.massive = rings && is(Branch::ising, Branch::dirac) && at(P, p::criticality) != criticality_::critical;

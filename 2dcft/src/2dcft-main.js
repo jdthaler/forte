@@ -3,7 +3,7 @@
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { INSTRUMENT } from './2dcft-instrument.js';
-import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, earLines, asFraction, massOn, massive, fluxOn, gauged, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName, chargeOf, keptQuench, boundaryStates, quenchEnd, pickupsOf, keyed, arpeggio, byPrimary, primaryCount, keyName, branchOf, lockOf, massNow, gaugeOn, dualOn, strikeOf, warmth } from './2dcft-params.js';
+import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, KNOWN, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, earLines, asFraction, massOn, massive, fluxOn, gauged, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName, chargeOf, keptQuench, boundaryStates, quenchEnd, pickupsOf, keyed, keyName, branchOf, lockOf, massNow, gaugeOn, dualOn, strikeOf, warmth } from './2dcft-params.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { wasmModel } from './2dcft-wasm.js';
 import { handles } from '../../shared/handles.js';
@@ -71,8 +71,6 @@ const keysOf = (P) => {
   return keyMemo.keys;
 };
 const keyOf = (P, key) => keysOf(P)[key - KEY_FIRST] ?? null;
-// and how many of them past the identity the Arpeggio climbs (the generic theory's T + T̄ alone)
-primaryCount.of = (P) => Math.max(1, keysOf(P).length - 1);
 const keyNames = (P) => (keyed(P) ? new Map(keysOf(P).map((k, i) => [KEY_FIRST + i, keyName(theoryOf(P), k)])) : null);
 // what a press on a key past the last says
 const silentKey = (P) => {
@@ -91,14 +89,6 @@ let struck = { at: 0, seed: seed() }; // when it was struck, and what its String
 let frame = { at: 0, rings: [] };   // every ringing ring, from the engine
 const live = () => (now() - frame.at < 0.5 ? frame.rings : []); // (frames stop when the audio does)
 
-// a step of the Arpeggio taken since the last frame: the key and the primary it struck, the views' until the next
-let lastStep = '';
-function stepped(r) {
-  const name = r ? `${r.key} ${r.f.toFixed(1)}` : '';
-  if (r && name !== lastStep) { focus = r.key; struck = { at: now(), seed: seed() }; }
-  lastStep = name;
-}
-
 const shell = createShell({
   ...INSTRUMENT,
   keyNames, silentKey,
@@ -107,17 +97,15 @@ const shell = createShell({
   onNoteOn: (key) => { focus = key; play = null; struck = { at: now(), seed: seed() }; },
   onParam: () => { play = null; },
   onPanic: () => { frame = { at: now(), rings: [] }; },
-  // (the engine's rings come last struck first: in the Arpeggio the views follow its steps from key to key)
-  onMessage: (m) => { if (m.type === 'frame') { frame = { at: now(), rings: m.rings }; if (arpeggio(shell.P)) stepped(m.rings[0]); play = null; } },
+  onMessage: (m) => { if (m.type === 'frame') { frame = { at: now(), rings: m.rings }; play = null; } },
 });
 
 
 const PROBE_NAMES = { energy: 'T + T̄', lambda: 'Λ', modulus: 'the modulus', lightest: 'the lightest operator', quench: 'a quench', primary: 'a primary' };
 // a primary probe's operator, as the controls name it, and the probe's name in the readouts
-// (on the Primaries keyboard, the last key's own: the identity's past the last; in the Arpeggio, its first step's, the
-// lightest's)
-const modeKey = (P) => (keyed(P) ? keyOf(P, focus) ?? keysOf(P)[0] : keysOf(P)[1] ?? keysOf(P)[0]);
-const askedPrimary = (P) => (byPrimary(P) ? modeKey(P) : strikeOf(P)).primary;
+// (on the Primaries keyboard, the last key's own: the identity's past the last)
+const modeKey = (P) => keyOf(P, focus) ?? keysOf(P)[0];
+const askedPrimary = (P) => (keyed(P) ? modeKey(P) : strikeOf(P)).primary;
 const probeName = (r) => {
   if (r.probe !== 'primary') return PROBE_NAMES[r.probe];
   const f = model.primary(r.theory, r.R, r.primary), h = asFraction(f.h), hb = asFraction(f.hb);
@@ -136,7 +124,7 @@ const struckField = (probe, t, R, primary) => {
   return { h: note / 2, hb: note / 2 };
 };
 // what a strike with these controls does (2dcft-params.js strikeOf; a primary that is the identity strikes T + T̄)
-const probeOf = (P) => (byPrimary(P) ? modeKey(P) : strikeOf(P)).probe;
+const probeOf = (P) => (keyed(P) ? modeKey(P) : strikeOf(P)).probe;
 // the free fermion a heated ring of theory t at radius R is, if any (2dcft-massive.h), and the mass the controls give
 // it: a ringing one's too (the frames carry none), the Mass alone (a note's own slide moves it too, unseen here)
 const fermionOf = (t, R) => model.massive.kind(t, R);
@@ -176,9 +164,7 @@ let play = null;
 function inNote(P, r) {
   if (r.probe === 'heat' || r.probe === 'quench') return P;
   const share = warmth(P, r, r.probe === 'primary' ? model.primary(r.theory, r.R, r.primary) : null), ringTemp = share * P.ringTemp;
-  if (!byPrimary(P)) return share === 1 ? P : { ...P, ringTemp };
-  // (in the Arpeggio every step's ring is as warm in the lightest's quanta, the orbifold's ∂X∂̄X's too)
-  if (arpeggio(P)) return { ...P, ringTemp: r.probe === 'modulus' ? (ringTemp * model.gapOf(r.theory, r.R)) / model.kTUnit(r.probe, r.theory, r.R, r.primary) : ringTemp };
+  if (!keyed(P)) return share === 1 ? P : { ...P, ringTemp };
   const R = onLine(r.theory) ? r.R : 1, note = model.probeNote(r.probe, r.theory, R, r.primary);
   return { ...P, pulse: P.pulse * note, ringTemp: ringTemp / model.kTUnit(r.probe, r.theory, R, r.primary) };
 }
@@ -255,7 +241,7 @@ const go = (id, R = null, exact = false) => {
 // whose family holds a state (familyHead; at a point of the orbifold line that a family pins, of that point's list): none
 // off criticality, gauged or on a strip, which every strike heats
 // (in the modes that pick the operator none: each key, or each step, strikes its own)
-const strikes = (P) => !massOn(P) && !gaugeOn(P) && !opened(P) && !byPrimary(P);
+const strikes = (P) => !massOn(P) && !gaugeOn(P) && !opened(P) && !keyed(P);
 const strikeWith = (t, h, hb = null) => (strikes(shell.P) ? primaryAt(t, h, hb) : null);
 const headOf = (t, R, h, hb) => (strikes(shell.P) ? familyHead(t, R, h, hb, branchOf(shell.P) === 'series') : null);
 

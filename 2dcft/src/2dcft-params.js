@@ -191,12 +191,9 @@ export const theoryId = (P) => member(P).id;
 // T + T̄ strikes (it has no other operator of its own)
 export const generic = (P) => P.theory === 'generic';
 // The mode: Ring sizes (each key a ring of its own, struck by the Probe); Primaries (2dcft-keys.h: one ring, each key
-// one of the theory's primaries); Arpeggio (each held key a ring of its own, struck by the theory's primaries one after
-// another: 2dcft-engine.h). In the last two the mode picks the operator (byPrimary), and the ring is closed and
-// conformal: no strip, mass, gauge or flux
+// one of the theory's primaries, so that the mode picks the operator, and the ring is closed and conformal: no strip,
+// mass, gauge or flux)
 export const keyed = (P) => P.mode === 'primaries';
-export const arpeggio = (P) => P.mode === 'arpeggio';
-export const byPrimary = (P) => keyed(P) || arpeggio(P);
 const C_MIN = 1, C_MAX = 1000;
 export const chargeOf = (P) => Math.min(C_MAX, Math.max(C_MIN, P.charge));
 const charge = (v) => `c = ${v < 9.995 ? v.toFixed(2) : v < 99.95 ? v.toFixed(1) : v.toFixed(0)}`;
@@ -341,26 +338,26 @@ export const namedControls = (key, P) => {
 };
 // Gauge: a family of its own, the circle's ring gauged part of the way to its orbifold (2dcft-gauge.h), heated, with no
 // flux and no mass
-export const gaugeOn = (P) => !byPrimary(P) && branchOf(P) === 'gauged';
+export const gaugeOn = (P) => !keyed(P) && branchOf(P) === 'gauged';
 export const gauged = (P) => gaugeOn(P) && P.gauge > 0;
 // Criticality: the free fermions, the Ising model and the Dirac point, taken off criticality by a mass (2dcft-massive.h),
 // heated; the Dirac point's two masses one each side of 0, or (massFlux) with a flux through the ring, the one of them
 // that keeps the symmetry the flux twists, on both (its sign only shifts X by πR/2). massNow is the mass as the ring
 // has it, below 0 where the Dirac point has two vacua.
-export const massOn = (P) => !byPrimary(P) && isOne(P, 'ising', 'dirac') && P.criticality !== 'critical';
+export const massOn = (P) => !keyed(P) && isOne(P, 'ising', 'dirac') && P.criticality !== 'critical';
 const massFlux = (P) => massOn(P) && P.criticality === 'massFlux' && branchOf(P) === 'dirac';
 export const massNow = (P, mass = P.mass) => (!massOn(P) ? 0 : massFlux(P) ? -Math.abs(mass) : mass);
 export const massive = (P) => massOn(P) && P.mass !== 0;
 // The open strip (2dcft-strip.h): the theory cut open with a boundary at each end, on the branches whose boundary states
 // are built with a choice of two (the two c = 1 lines and the minimal models), at criticality
 export const stripable = (P) => isOne(P, 'circle', 'orbifold', 'minimal', 'ising', 'dirac');
-const shapeOn = (P) => stripable(P) && !byPrimary(P) && !massOn(P);
+const shapeOn = (P) => stripable(P) && !keyed(P) && !massOn(P);
 export const opened = (P) => shapeOn(P) && P.shape === 'strip';
 // What the menus have a strike do: the probe, or heat where the branch lacks it (no modulus but on the c = 1 catalog; a
 // quench everywhere but T, O and I, whose boundary states are not built; nothing but heat off criticality, gauged or cut
 // open)
 const asked = (P) => {
-  if (byPrimary(P)) return 'keys'; // (each key, or each step, strikes its own operator: a local operator, T + T̄ or a primary)
+  if (keyed(P)) return 'keys'; // (each key strikes its own operator: a local operator, T + T̄ or a primary)
   if (generic(P)) return P.probe === 'lambda' ? 'lambda' : 'energy';
   if (massOn(P) || gaugeOn(P) || opened(P)) return 'heat';
   if (P.probe === 'modulus' && !isOne(P, 'circle', 'orbifold', 'isolated', 'dirac')) return 'heat';
@@ -394,11 +391,11 @@ const placeOffered = (v, P) => v !== 'free' || !dualOn(P);
 const placeOf = (P, place) => (placeOffered(P[place], P) ? P[place] : 'zero');
 // Where a strike has an S-dual channel (2dcft-engine.h Ring): a heated ring, a quench where the theory has strips, a strip;
 // none off criticality. In it a ring holds no flux (its dual has none).
-export const channelOn = (P) => !byPrimary(P) && !massOn(P) && (asked(P) === 'heat' || (quenching(P) && stripable(P)));
+export const channelOn = (P) => !keyed(P) && !massOn(P) && (asked(P) === 'heat' || (quenching(P) && stripable(P)));
 export const dualOn = (P) => channelOn(P) && P.channel === 'dual';
 // A flux threads the circle’s ring (2dcft-model.h fluxOf), and the Dirac point’s, with a mass where Criticality gives it
 // one that keeps the symmetry it twists (massFlux)
-export const fluxOn = (P) => !byPrimary(P) && isOne(P, 'circle', 'dirac') && !opened(P) && !dualOn(P) && (!massOn(P) || massFlux(P));
+export const fluxOn = (P) => !keyed(P) && isOne(P, 'circle', 'dirac') && !opened(P) && !dualOn(P) && (!massOn(P) || massFlux(P));
 // What a note’s own slide can move on the theory the menus name (A slide moves): the ring’s rotation on every one,
 // a flux through the circle’s ring (where it threads one: fluxOn), and the mass off criticality; and
 // what it moves: the choice, where the theory has it, else the rotation (as the engine does: 2dcft-tree.h
@@ -445,8 +442,6 @@ const weights = ({ h, hb }) => {
 // plugins' window has none, and shows the number alone
 // (of(theory, R): R where a family pins a point of the orbifold line)
 export const primaryList = { of: null };
-// and how many primaries the arpeggio has to climb with the settings (the same: 2dcft-main.js)
-export const primaryCount = { of: null };
 
 // The Named primary list (a shortcut, as Named theory is): the primaries a Primary strike can put into the ring, by
 // name where they have one. On the two lines: the lightest (cos(X/R) on the circle; on the orbifold the twist field σ,
@@ -765,22 +760,10 @@ export const GROUPS = [
   {
     title: 'The mode',
     params: [
-      { id: 'mode', label: 'Mode', type: 'select', perform: true, def: 'rings', options: [['rings', 'Ring sizes: each key a ring'], ['primaries', 'Primaries: one ring, a key each'], ['arpeggio', 'Arpeggio: up the primaries']],
-        hint: 'How the keyboard plays the theory. Ring sizes: each key is a ring of its own, sized so that what the Probe strikes sounds on the key’s note, and every key plays the same operator. Primaries: there is one ring, whose size the Ring note sets, and each key strikes one of the theory’s primaries into it, so that the keyboard’s scale is the theory’s spectrum: a key sounds at its primary’s Δ times the Ring note, its pitches in the theory’s own ratios. Middle C is the identity, 𝟙, whose key strikes T + T̄ (lines at 2, 3, 4 … × the Ring note); the primaries follow it up the keyboard, lightest first (by Δ, then spin), each pair of weights (h, h̄) once. A primary with spin and its mirror image, of weights (h̄, h), share a key, which strikes their sum, as T + T̄ is one: one wave each way round the ring. Each key shows its primary’s symbol, or its Δ (with ± where it is such a pair, for the two signs of its spin). A rational theory has a finite keyboard: the Ising model three keys (𝟙, σ at ⅛ and ε at 1, three octaves apart), the tricritical Ising model six, the three-state Potts model eight, the circle at R² = p/q (p + 1)(q + 1)/2 (its extended algebra’s 2pq primaries, each with its conjugate and their mirror images on one key) and the orbifold there three more; the keys past the last are dimmed and play nothing. At any other radius the circle’s and the orbifold’s keyboards run on (every vertex operator, or cosine, is a primary: the lightest take the 48 keys after 𝟙), and so do T, O and I’s here (their Virasoro primaries, the 48 lightest, as their extended algebras are not built). The generic theory’s primaries are a continuum, so only 𝟙 plays. On a cold ring a key sounds its primary’s family, lines at Δ, Δ + 1, Δ + 2 … × the Ring note; on a warm one also what its operator does between the ring’s other states, so that the fusion rules can be heard (warm, the Ising model’s σ gains a line at ⅞, from σ × σ = 𝟙 + ε). A held key on the circle or the orbifold keeps its primary as the radius moves, its pitch gliding with its Δ; struck again, it plays what the key is then. The ring is closed and conformal, with no strip, mass, gauge or flux, and the Probe is each key’s own. Arpeggio: each held key is a ring of its own again, and while keys are held the theory’s primaries strike them one after another, lightest first: every held key at the lightest, on its own note, then every one at the next, that primary’s Δ over the lightest’s as many times higher, and so on for as many as Primaries says. One key climbs the theory’s spectrum; a chord with Primaries at 1 is a plain arpeggio. The pedal keeps the steps going once the keys are up. It has no strip, mass, gauge or flux either, and the Probe is each step’s own.' },
+      { id: 'mode', label: 'Mode', type: 'select', perform: true, def: 'rings', options: [['rings', 'Ring sizes: each key a ring'], ['primaries', 'Primaries: one ring, a key each']],
+        hint: 'How the keyboard plays the theory. Ring sizes: each key is a ring of its own, sized so that what the Probe strikes sounds on the key’s note, and every key plays the same operator. Primaries: there is one ring, whose size the Ring note sets, and each key strikes one of the theory’s primaries into it, so that the keyboard’s scale is the theory’s spectrum: a key sounds at its primary’s Δ times the Ring note, its pitches in the theory’s own ratios. Middle C is the identity, 𝟙, whose key strikes T + T̄ (lines at 2, 3, 4 … × the Ring note); the primaries follow it up the keyboard, lightest first (by Δ, then spin), each pair of weights (h, h̄) once. A primary with spin and its mirror image, of weights (h̄, h), share a key, which strikes their sum, as T + T̄ is one: one wave each way round the ring. Each key shows its primary’s symbol, or its Δ (with ± where it is such a pair, for the two signs of its spin). A rational theory has a finite keyboard: the Ising model three keys (𝟙, σ at ⅛ and ε at 1, three octaves apart), the tricritical Ising model six, the three-state Potts model eight, the circle at R² = p/q (p + 1)(q + 1)/2 (its extended algebra’s 2pq primaries, each with its conjugate and their mirror images on one key) and the orbifold there three more; the keys past the last are dimmed and play nothing. At any other radius the circle’s and the orbifold’s keyboards run on (every vertex operator, or cosine, is a primary: the lightest take the 48 keys after 𝟙), and so do T, O and I’s here (their Virasoro primaries, the 48 lightest, as their extended algebras are not built). The generic theory’s primaries are a continuum, so only 𝟙 plays. On a cold ring a key sounds its primary’s family, lines at Δ, Δ + 1, Δ + 2 … × the Ring note; on a warm one also what its operator does between the ring’s other states, so that the fusion rules can be heard (warm, the Ising model’s σ gains a line at ⅞, from σ × σ = 𝟙 + ε). A held key on the circle or the orbifold keeps its primary as the radius moves, its pitch gliding with its Δ; struck again, it plays what the key is then. The ring is closed and conformal, with no strip, mass, gauge or flux, and the Probe is each key’s own.' },
       { id: 'ringNote', label: 'Ring note (Δ = 1)', min: 55, max: 1760, def: 440, log: true, fmt: (v) => `${v.toFixed(v < 99.95 ? 1 : 0)} Hz`, showIf: (P) => keyed(P),
         hint: 'The ring’s size, as the pitch of a state of Δ = 1: f₁ = v/L for a ring of circumference L whose waves travel at v. Every line on the Primaries keyboard sounds at its Δ times this, a key at its primary’s: at 440 Hz the Ising model’s σ (Δ = ⅛) is 55 Hz and ε (Δ = 1) 440 Hz. A smaller ring is higher, every key together. Each key’s overtones are this far apart, the ring’s own L₋₁.' },
-      { id: 'arpRate', label: 'Steps', min: 0.5, max: 24, def: 6, log: true, fmt: (v) => `${v.toFixed(1)} a second`, showIf: arpeggio,
-        hint: 'How many steps the arpeggio takes a second (6: sixteenths at ♩ = 90). The first key starts it at once, and keys added while it runs join in when their turn comes.' },
-      { id: 'arpOrder', label: 'Order', type: 'select', def: 'up', showIf: arpeggio,
-        options: [['up', 'Up: the lightest primary first'], ['down', 'Down: the heaviest first'], ['updown', 'Up and down'], ['random', 'Random'], ['heat', 'By heat: as a warm ring holds them']],
-        hint: 'The order the steps go in. Up: every held key, low to high, at the lightest primary, then every one at the next, by Δ. Down: the same from the top. Up and down: there and back, the two ends once each. Random: any held key at any of the primaries, never one step twice running. By heat: each primary as often as a ring at the Ring temperature holds it against the others, its Boltzmann factor e^(−(Δ − Δ₁)/kT): a cold ring plays the lightest alone, and the warmer it is the more often a heavy one strikes.' },
-      { id: 'arpPrimaries', label: 'Primaries', min: 1, max: 12, def: 5, step: 1, showIf: arpeggio, stops: (P) => upTo(1, Math.min(12, Math.max(1, primaryCount.of?.(P) ?? 12))),
-        fmt: (v) => (v < 1.5 ? 'the lightest alone' : `the lightest ${v.toFixed(0)}`),
-        hint: 'How many of the theory’s primaries the arpeggio climbs, from the lightest up, in the order the Primaries keyboard has them (the identity left out). A rational theory has only so many: the Ising model two, σ and ε, and past the last it starts again. 1: every step the lightest, on the held keys’ own notes.' },
-      { id: 'arpOctaves', label: 'Within', min: 1, max: 7, def: 7, step: 1, showIf: arpeggio, fmt: (v) => (v > 6.5 ? 'as the ring has them' : `${v.toFixed(0)} oct of the key`),
-        hint: 'How far above its key a primary may sound. As the ring has them: each at its Δ over the lightest’s times the key’s note, one ring’s own pitches, which can be far apart (the Ising model’s ε is three octaves over σ). Within a few octaves: a primary that would sound higher strikes a ring twice as large, or four times, so that it comes down by whole octaves until it is within reach, and the steps stay close together.' },
-      { id: 'arpLength', label: 'Step length', min: 0.1, max: 8, def: 1, log: true, showIf: arpeggio, fmt: (v) => `${v.toFixed(2)} steps`,
-        hint: 'How long each step rings before its damper comes down, in steps. Under 1: apart from one another. Over 1: each rings on under the ones after it, so that the primaries sound together. The pedal holds every damper off.' },
     ],
   },
   {
@@ -803,7 +786,7 @@ export const GROUPS = [
         hint: 'Which of the three isolated c = 1 theories: the self-dual circle’s SU(2) symmetry divided by the rotations of a regular solid, the tetrahedron, the octahedron or the icosahedron. They have no radius to move, and their lightest states are rotor ladders of that solid’s rotation axes.' },
       { id: 'fermion', label: 'Which fermion', type: 'select', def: 'ising', options: [['ising', 'The Ising model, a Majorana fermion: c = ½'], ['dirac', 'The Dirac fermion, the circle at R = √2: c = 1']], showIf: (P) => P.theory === 'fermions',
         hint: 'The two theories here that are free fermions, and stay free when a mass takes them off criticality (Criticality). The Ising model is one Majorana fermion: it is the first minimal model (m = 3) too, and has more here than along that family, the mass, its spin field σ and energy field ε struck into a warm ring, and ε at a pickup. The Dirac fermion is two of them: it is the circle at R = √2 too, held there, so it has everything the circle has, and the mass.' },
-      { id: 'criticality', label: 'Criticality', type: 'select', def: 'critical', showIf: (P) => P.theory === 'fermions' && !byPrimary(P),
+      { id: 'criticality', label: 'Criticality', type: 'select', def: 'critical', showIf: (P) => P.theory === 'fermions' && !keyed(P),
         options: [['critical', 'Critical: no mass'], ['mass', 'With a mass'], ['massFlux', 'With a mass, and a flux through the ring']],
         offers: (v, P) => v !== 'massFlux' || P.fermion === 'dirac', shows: (P) => (P.criticality === 'massFlux' && P.fermion !== 'dirac' ? 'mass' : P.criticality),
         hint: 'Whether a mass takes the free fermion off its critical point. Critical: a conformal theory, which every Probe strikes, and which can be cut open or heard in its S-dual channel. With a mass: the Mass slider sets it, from 0, where the sound is the critical ring’s, out to either side; a strike heats the ring, a closed one, since a massive theory has no operators or boundary states built here. The Dirac fermion’s two masses are one each side of 0. With a mass, and a flux: the Dirac fermion with a flux through its ring. Of its two masses only ψ̄ψ keeps the charge that a flux twists, so it is the one on both sides (its sign makes no difference, a shift of X by a quarter turn of the circle).' },
@@ -897,7 +880,7 @@ export const GROUPS = [
   {
     title: 'The key',
     params: [
-      { id: 'probe', label: 'Probe', type: 'select', perform: true, def: 'heat', showIf: (P) => !opened(P) && !byPrimary(P) && !massOn(P) && !gaugeOn(P),
+      { id: 'probe', label: 'Probe', type: 'select', perform: true, def: 'heat', showIf: (P) => !opened(P) && !keyed(P) && !massOn(P) && !gaugeOn(P),
         options: [['heat', 'Heat: the strike warms the ring'], ['energy', 'Energy density T + T̄'], ['modulus', 'The modulus ∂X∂̄X (Σ JᵃJ̄ᵃ on T, O, I)'], ['lightest', 'The lightest operator'], ['quench', 'Quench: let go from a boundary state'], ['primary', 'Any primary: the operator you choose'], ['lambda', 'Λ = (TT) − 3∂²T/10, the vacuum’s next']],
         // (a page lists what the theory has, the lightest operator and any primary as one entry: shared/shell.js offers)
         offers: probeOffered, shows: probeShown, optionName: probeNamed,
@@ -1041,15 +1024,6 @@ export const PRESETS = [
     { name: 'Primaries: Ising², six keys', p: { mode: 'primaries', theory: 'orbifold', radius: 1.414214 } },
     { name: 'Primaries on a warm ring: Ising’s σ hears σ × σ = 𝟙 + ε', p: { mode: 'primaries', theory: 'fermions', fermion: 'ising', ringTemp: 0.3 } },
     { name: 'Primaries at the golden radius: a keyboard without end', p: { mode: 'primaries' } },
-  ]),
-  ...under('Arpeggios', [
-    // Mode: Arpeggio (2dcft-engine.h): the theory's primaries, step by step, on each held key's ring
-    { name: 'Arpeggio: up the golden circle’s spectrum', p: { mode: 'arpeggio' } },
-    { name: 'Arpeggio: the Ising model’s σ and ε, brought within two octaves', p: { mode: 'arpeggio', theory: 'minimal', series: 'A', m: 3, arpOctaves: 2 } },
-    { name: 'Arpeggio: the three-state Potts model, up and down within two octaves', p: { mode: 'arpeggio', theory: 'minimal', series: 'D', m: 5, arpOctaves: 2, arpPrimaries: 7, arpOrder: 'updown', arpRate: 8 } },
-    { name: 'Arpeggio: the minimal model m = 12, its primaries ringing on together', p: { mode: 'arpeggio', theory: 'minimal', series: 'A', m: 12, arpPrimaries: 6, arpLength: 4, arpRate: 5, cooling: 4 } },
-    { name: 'Arpeggio by heat: a warm rotor’s momenta, as often as it holds them', p: { mode: 'arpeggio', radius: 3, ringTemp: 3, arpOrder: 'heat', arpPrimaries: 8, arpRate: 10 } },
-    { name: 'Arpeggio of the held keys alone, each its lightest primary', p: { mode: 'arpeggio', arpPrimaries: 1, arpRate: 8 } },
   ]),
   ...under('Struck by an operator', [
     // Probe: a local operator struck into the ring; warm past the circle too (2dcft-warm.h), the

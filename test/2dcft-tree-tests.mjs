@@ -61,7 +61,7 @@ test('menus choose, sliders move: in every configuration of the menus, no slider
   const reads = ['readL', 'readR', 'earL', 'earR'], rest = Object.fromEntries(reads.map((id) => [id, [DEFAULTS[id]]]));
   let moves = 0, n = 0;
   const all = function* () {
-    yield* configurations({}, { ...LOCKS, ...rest, arpOrder: ['up', 'heat'], below: ['A3', 'D5', 'E11'], above: ['Z5', 'N5', 'TT'] });
+    yield* configurations({}, { ...LOCKS, ...rest, below: ['A3', 'D5', 'E11'], above: ['Z5', 'N5', 'TT'] });
     yield* configurations({}, { lock: ['off'], mode: ['rings'], theory: ['circle', 'orbifold', 'minimal', 'fermions', 'generic'], shape: ['ring'], channel: ['direct'], slideTo: ['spin'], probe: ['energy', 'lightest'], series: ['A'], readL: ['o', 'd'], readR: ['o'] });
   };
   for (const P of all()) {
@@ -83,13 +83,13 @@ test('the engine reads the settings as the page does, whatever the hidden ones a
   let n = 0;
   for (let round = 0; round < 3; round++) {
     const base = round ? Object.fromEntries(params.map((p) => [p.id, anywhere(p)])) : {};
-    for (const P of configurations(base, { ...LOCKS, arpOrder: ['up'], readL: ['o'], readR: ['o', 'd'], earL: ['same', 't', 'mod'], pickupLink: ['independent'] })) {
+    for (const P of configurations(base, { ...LOCKS, readL: ['o'], readR: ['o', 'd'], earL: ['same', 't', 'mod'], pickupLink: ['independent'] })) {
       n++;
       const id = C.theoryId(P), R = C.radiusOf(P), t = M.tree(P, R), what = () => `${named(P)} ${JSON.stringify(Object.fromEntries(sliders.filter((p) => shown(p, P)).map((p) => [p.id, P[p.id]])))}`;
       const same = (name, page, engine) => assert.ok(typeof page === 'number' ? Math.abs(page - engine) < 1e-9 : JSON.stringify(page) === JSON.stringify(engine), `${name}: the page ${JSON.stringify(page)}, the engine ${JSON.stringify(engine)}: ${what()}`);
       for (const [name, page, engine] of [['theory', id, t.theory], ['radius', C.member(P).R ?? 0, t.fixedR], ['branch', C.branchOf(P), t.branch], ['strip', C.opened(P), t.open], ['S-dual', C.dualOn(P), t.dual], ['off criticality', C.massOn(P), t.massive], ['gauged', C.gaugeOn(P), t.gauged],
         ['slide', C.slideTarget(P), t.slides], ['mass', C.massNow(P), t.mass], ['flux', C.fluxOn(P) ? P.flux : 0, t.flux], ['gauge', C.gaugeOn(P) ? P.gauge : 0, t.gauge], ['lock', C.lockOf(P), t.lock]]) same(name, page, engine);
-      if (C.byPrimary(P)) continue; // (each key's or step's operator is its own)
+      if (C.keyed(P)) continue; // (each key's operator is its own)
       const s = C.strikeOf(P);
       same('probe', s.probe, t.probe);
       const ears = C.pickupsOf({ ...P, pickupLink: 'independent' });
@@ -112,7 +112,7 @@ test('the engine reads the settings as the page does, whatever the hidden ones a
 console.log('its sound');
 const L = new Float32Array(BL), R = new Float32Array(BL);
 // a few configurations of every kind, for what plays the sound: the menus that only pick another of the same kind at one
-const KINDS = { lock: ['off'], pickupLink: ['independent'], slideTo: ['spin'], below: ['A3', 'D5'], one: ['circle', 'orbifold', 'tetrahedral'], above: ['Z5'], isolated: ['octahedral'], series: ['A'], readL: ['o'], readR: ['o'], earL: ['same'], earR: ['same'], arpOrder: ['up'],
+const KINDS = { lock: ['off'], pickupLink: ['independent'], slideTo: ['spin'], below: ['A3', 'D5'], one: ['circle', 'orbifold', 'tetrahedral'], above: ['Z5'], isolated: ['octahedral'], series: ['A'], readL: ['o'], readR: ['o'], earL: ['same'], earR: ['same'],
   theory: ['circle', 'orbifold', 'minimal', 'allOne', 'isolated', 'gauged', 'fermions', 'parafermions', 'generic'] };
 test('a hidden setting does nothing: every setting that does not show, moved anywhere, leaves a chord’s sound the same, bit for bit', () => {
   const sound = (P) => {
@@ -158,7 +158,7 @@ test('no slider makes the sound jump: in every kind of configuration, each slide
   const FROM = [{ ringTemp: 1.3, rotation: 0.4, pickupR: 70, pickupL: 20, flux: 0.37, radius: 1.37, braneAtA: 60, braneAtB: 130, braneAt: 40, mass: 0.8, gauge: 0.4, momentum: 1, winding: 1 },
     { radius: Math.SQRT2, flux: 0.2, ringTemp: 0.3, energy: 0.5, momentum: 2, winding: 1, mass: -2, braneAtA: 180, braneAtB: 0, pulse: 0.02, charge: 900 },
     { radius: 2, flux: 0.45, ringTemp: 2, rotation: 0.7, energy: 16, momentum: 0, winding: 0, mass: 2, braneAtA: 30, braneAtB: 30, braneAt: 120, pulse: 0.03, pickupR: 180, charge: 12 }];
-  const LEFT_OUT = ['energy', 'press', 'damper', 'cooling', 'lightCone', 'arpRate', 'arpLength', 'arpPrimaries', 'arpOctaves', 'ringNote'];
+  const LEFT_OUT = ['energy', 'press', 'damper', 'cooling', 'lightCone', 'ringNote'];
   // (whole numbers step, a primary to the next, and Rotation stops at 99 % of v: past it a warm ring's lines run together)
   const moving = sliders.filter((p) => !LEFT_OUT.includes(p.id) && !(p.step >= 1 && !/^braneAt|^pickup/.test(p.id)));
   const jumps = [];

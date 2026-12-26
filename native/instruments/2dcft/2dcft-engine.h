@@ -352,12 +352,6 @@ class CftEngine : public Engine {
     Operator primary;    // and, a primary, which
     bool keyed = false;  // a key of the Primaries keyboard (Mode: Primaries, 2dcft-keys.h): its note Δ·f₁ on one ring
     bool silent = false; // and one whose key has gone past the theory's last primary (its radius moved): fading out
-    // a step of the Arpeggio (Mode: Arpeggio): which of the theory's primaries struck it, 0 the lightest, or −1: a key's
-    // own strike; how many octaves down it was brought (Octaves); the key's own note (Hz), which the lightest sounds; and
-    // how long until its damper falls (Step length)
-    int rung = -1, octave = 0;
-    double fNote = 0, gate = 0;
-    bool closed() const { return keyed || rung >= 0; } // struck by a primary of its own: a closed conformal ring, no flux, mass or gauge
     double cooled = 0;   // a probe ring: e-folds its note's line has lost since the strike (2dcft-model.h)
     double tau = 0;      // and the pulse that struck it, in periods of its note (Probe time, followed as it rings)
     // and the energy its lines hold (quanta), as the last chunk played them, with any strike since: eps, which sets
@@ -419,8 +413,7 @@ class CftEngine : public Engine {
     bool keyed = false;   // Mode: Primaries, the key's own primary (2dcft-keys.h); then each key names its own
     bool silent = false;  // and a key past the theory's last primary, which plays nothing
   };
-  // (rung: a step of the Arpeggio's primary, below; −1, a key's own strike)
-  Named named(int key, int rung = -1) const;
+  Named named(int key) const;
   // Mode: Primaries (2dcft-keys.h): whether it is on; the keys of theory t at radius R, made again only when they change;
   // and the pulse a ring struck by p takes, Probe time in periods of its note (on the Primaries keyboard, Probe time is
   // in periods of the Ring note: every key hears one pulse)
@@ -431,25 +424,6 @@ class CftEngine : public Engine {
   mutable int keyCount = 0;
   mutable Theory keyTheory = CIRCLE;
   mutable double keyR = -1;
-  // Mode: Arpeggio. Every held key is a ring of its own, whose lightest primary sounds the key's note, and the steps strike
-  // the theory's primaries into the held rings one after another, lightest first (2dcft-keys.h's list, without the
-  // identity): every held key at the first primary, then every one at the second, and so on for as many as Primaries says,
-  // so that with one it is a chord's own arpeggio, and one key climbs the theory's spectrum, each primary at its Δ over
-  // the lightest's times the key's note. A step is a strike of its own (strike), let go of after its Step length.
-  bool arpeggio() const { return std::lround(P[p::mode]) == mode_::arpeggio; }
-  bool byPrimary() const { return keyed() || arpeggio(); } // (the mode picks the operator: one closed conformal ring, no strip, mass, gauge or flux)
-  int rungs() const;             // how many primaries it climbs now
-  void strike(int key, double velocity, int rung = -1);
-  void step();                   // the next step: a strike
-  void arpeggiate(double dt);    // the steps' clock, once a chunk; and a change of the Mode under held keys
-  bool holding() const;          // whether any key is held (or was, under the pedal)
-  double heldVel[128] = {};      // each held key's strike, 0: not held
-  bool heldDown[128] = {};       // and whether its key is down still (else the pedal holds it)
-  int lastStep = -1, stepUp = 1; // the last step, 128 × its primary + its key, and which way Up and down is going
-  double toStep = 0;             // s until the next
-  bool stepping = false;         // the steps run
-  int wasMode = -1;              // the Mode at the last chunk
-  uint64_t dice = 0x6172706567670000ull; // Random's and By heat's
   // A ringing ring follows the controls (held notes change as the settings do): a brane's place glides, over dt s, and
   // anything else named makes it over into the ring a strike would make now, holding the energy it holds.
   void follow(Voice &v, const Named &n, double dt);
