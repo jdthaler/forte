@@ -310,6 +310,16 @@ test('key-up: the convection stops and each mode rings down at its own linewidth
   for (let i = 0; i < rg.N; i++) { if (md.l[i] === 0) radial = Math.min(radial, 1 / md.gamma[i]); if (md.zeta[i] > 0.8) gdom = Math.max(gdom, 1 / md.gamma[i]); }
   assert.ok(gdom > 4 * radial, `g-dominated lifetime ${gdom.toFixed(0)} vs radial ${radial.toFixed(0)} (in 1/Γ, s)`);
 });
+test('Let go at 1.5 s: every mode falls 60 dB in 1.5 s once the key is up (within 1 %), or in its own time where that is shorter, and a red giant with it; the pedal holds the damping off too; a key struck again rings on at its linewidth', () => {
+  const p = P({ spin: 0, flare: 0, slope: 0, letGo: 'damp' }), key = 72, t60 = (x, f, a, b) => { const env = envelope(x, f, 0.01, a * FS, b * FS), t = env.map((_, i) => (i * 48) / FS); return Math.log(1000) / -slope(t, env.map((v) => Math.log(v))); };
+  for (const [G, want] of [[0.05, 1.5], [3, Math.log(1000) / (Math.PI * 3)]]) {
+    const x = run(p, [[0, 'on', key, 1, custom(key, p, [{ f: 700, gamma: G, p: 1 }])], [2, 'off', key]], 3.2), got = t60(x, 700, 2.1, 2.1 + 0.6 * want);
+    assert.ok(Math.abs(got / want - 1) < 0.01, `Γ ${G}: T₆₀ ${got.toFixed(3)} s, not ${want.toFixed(3)}`);
+  }
+  const low = (o, pedal = []) => { const x = run(P({ ...o }), [[0, 'on', 36, 0.8], ...pedal, [1.5, 'off', 36]], 3.1); return 10 * Math.log10(msOf(x, 2.9 * FS) / msOf(x, 1.2 * FS, 1.5 * FS)); };
+  const ring = low({}), damp = low({ letGo: 'damp' }), held = low({ letGo: 'damp' }, [[1, 'sus', true]]);
+  assert.ok(ring > -8 && damp < -45 && held > -8, `C2 1.5 s after key-up: ${ring.toFixed(1)} dB ringing on, ${damp.toFixed(1)} dying away, ${held.toFixed(1)} under the pedal`);
+});
 // How a star's linewidths grow with frequency, ln Γ(ν)/Γ(ν_max) at x = ν/ν_max (stars/README.md, section 4)
 function widthLaw(T, numax, x) {
   const w = Math.max(0, Math.min(1, Math.log2(numax / 500) / 2)), t = (Math.max(5500, Math.min(6650, T)) - 5777) / 1000, l = Math.log(x);
