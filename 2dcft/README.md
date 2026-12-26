@@ -56,8 +56,8 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/2dcft/>
 
 ## Where to start
 
-Seven presets, each a different idea, in the order to try them. Hold A3 (`N` on the computer keys),
-softly and then hard, before moving on.
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+Hold A3 (`N` on the computer keys), softly and then hard, before moving on.
 
 | Preset | What to hear | More |
 |---|---|---|
@@ -66,8 +66,9 @@ softly and then hard, before moving on.
 | Ising model: c = ½ | the simplest theory there is, three primaries: the note, and lines at 8, 9, 16, 17 … × it | §1 |
 | Energy density on the vacuum: a missing fundamental | an operator instead of heat: lines at 2, 3, 4 … × a note that isn't there | §8 |
 | Quench: a brane on the circle | a boundary state let go: lines at 1, 4, 9 … × the note | §8 |
-| Generic c = 1000 just under Hawking–Page, then just over | a black hole forming: the note is missing below the transition and comes in above it | §17 |
-| Primaries: the Ising model's three keys | the theory as a keyboard: middle C and the two keys after it are 𝟙, σ and ε | §19 |
+| Generic c = 1000 just under Hawking–Page: thermal AdS, no note | a theory of gravity, too cool for a black hole: the note is missing | §17 |
+| Generic c = 1000 just over Hawking–Page: a black hole, the note comes in | a little hotter, and a black hole forms: the note comes in | §17 |
+| Primaries: the Ising model's three keys, 𝟙, σ and ε | the theory as a keyboard: middle C and the two keys after it are 𝟙, σ and ε | §19 |
 
 The Tour, in the header, plays through the first eight sections' ideas in eight steps. The rest of
 these notes is the physics, section by section, to look things up in.

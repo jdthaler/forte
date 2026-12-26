@@ -32,6 +32,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/ring/>
 | MIDI | notes, velocity (charge), sustain pedal (CC64), **mod wheel = chromaticity**, **aftertouch = RF voltage** (channel for every ring, polyphonic for its own) |
 | Touch | lean on a held key (slide along it, or press harder with an Apple Pencil) = aftertouch: more RF voltage on that ring |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Kicked beam, recohering | a bunch of electrons circling a ring, knocked as it comes in: the note shimmers, fades and returns |
+| Clean injection: the bare bunch train | the bunch goes in cleanly: a plain, reedy buzz |
+| Octupoles on: filaments for good | magnets that spread the bunch for good: the shimmer dies and never comes back |
+| Difference signal: only the oscillation | only the wobble: each note a row of pulses |
+| The LHC: the kick comes back every 2 s | the numbers of CERN's big ring: hold a key, and the kick comes back every two seconds |
+| Near the half-integer: a throbbing octave down | the bunch swings to the other side nearly every turn: a throb an octave down |
+| Tune ⅖: every key plays a fifth | five turns to two swings: every key plays a fifth |
+| Eighth notes at 120: recoherence as a gate | the shimmer timed to eighth notes at 120: hold a chord |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The bunch and the pickup

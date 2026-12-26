@@ -25,6 +25,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/hydraulis/>
 | `Space` | hold: keys stay down while it is held (the slides stay pushed in) |
 | MIDI | notes, velocity (slide speed), hold pedal (CC64); **mod wheel and key pressure = harder pumping**; MPE pitch per key |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Open rank: bronze pipes, bright and reedy | the ancient world's organ: bronze pipes, with water keeping the wind steady |
+| Stopped rank alone: soft and hollow | stopped pipes: only the odd harmonics, soft and hollow |
+| All four ranks, as at Aquincum (hard pumping) | all four ranks, as on the organ found at Aquincum, with the pumpers working hard |
+| Vitruvius's organ: two pumps, iron springs | the two-pump organ Vitruvius described, in Pythagorean tuning |
+| Pythagorean tuning: pure fifths over a drone | hold G and D low down and play a tune above them: the fifth is pure |
+| Tired pumpers: chords sag, single notes hold | hold a big chord: the pumpers can't keep up, and it sags |
+| Eager pumpers: a full bowl, gurgling | pumpers who overdo it: the bowl fills, and air gurgles out under its rim |
+| Open pipes overblown: the octave | more wind than the pipes can take: they jump to the octave |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The instrument

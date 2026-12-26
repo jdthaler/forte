@@ -35,7 +35,7 @@ function update() {
   $('#modes').innerHTML = '<tr><th>mode</th><th>f (Hz)</th><th>ratio</th><th>T60 (s)</th><th>force (N)</th></tr>'
     + modes.map((m, n) => `<tr><td>${n + 1}</td><td>${m.f.toFixed(1)}</td><td>${(m.f / modes[0].f).toFixed(3)}</td><td>${(6.91 / m.sigma).toFixed(2)}</td><td>${m.amp.toFixed(3)}</td></tr>`).join('');
   const mm = (v) => `${(v * 1000).toFixed(1)} mm`;
-  $('#tine-read').textContent = `front ${mm(tine.L)} · back ${mm(tine.a)} · ${(tine.t * 1000).toFixed(2)} mm thick · thumb ${tine.force.toFixed(1)} N, ${mm(tine.depth)} down`;
+  $('#tine-read').innerHTML = [`front ${mm(tine.L)}, back ${mm(tine.a)}, ${(tine.t * 1000).toFixed(2)} mm thick`, `thumb ${tine.force.toFixed(1)} N, ${mm(tine.depth)} down`].map((s) => `<span>${s}</span>`).join('');
   $('#box-read').textContent = box.open
     ? `air ${box.fLo.toFixed(0)} Hz · top ${box.fHi.toFixed(0)} Hz (hole alone ${box.fH.toFixed(0)} Hz, top alone ${box.fp.toFixed(0)} Hz)`
     : `hole shut: the top alone, ${box.fHi.toFixed(0)} Hz`;

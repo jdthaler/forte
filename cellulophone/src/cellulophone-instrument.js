@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'cellulophone',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Flûte, as built: the 54-slot disc',
+    'A pure sine screen',
+    'Clarinette: the odd harmonics',
+    'Violon: every harmonic, bright and buzzing',
+    'Piano: the damping arcs',
+    'In tune: a disc sixteen times as fine',
+    'Keys pushed back: a sine cut into flashes',
+    'Old film soundtrack: selenium, mains hum, a horn',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'hold',                        // Space and CC64 hold the keys down (their mirrors stay in the beam): an organ has no damper

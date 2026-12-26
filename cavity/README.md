@@ -37,6 +37,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/cavity/>
 | MIDI | notes, velocity (charge), sustain pedal (CC64), **mod wheel = beam offset**, **aftertouch = beam current** (channel for every cavity, polyphonic for its own), **pitch bend = the tuner** (±2 semitones) |
 | Touch | lean on a held key (slide along it, or press harder with an Apple Pencil) = aftertouch: more beam current through that cavity |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| TESLA nine-cell at 2 K | the metal cells that push particles in an accelerator, struck by a bunch: a cold, glassy bell |
+| Paired bells: two cells that beat | two cells that pass the energy between them: it beats |
+| Open strings: nothing is damped on release | nothing damped when you let go: play an arpeggio |
+| Dry mallet: an overcoupled pillbox | one cell that empties at once: a dry mallet |
+| A single pillbox cell | one cell alone: hardly any overtones |
+| Out of step: the passband beats | a slower particle, out of step with the cells: all nine tones at once, slowly beating |
+| Soft walls: each strike sags and climbs back | walls the field can bend: each hard strike sags and climbs back |
+| On the edge of a quench: a stutter | hold a key: the metal stops superconducting, recovers, and does it again |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. One cell: a pillbox and its modes

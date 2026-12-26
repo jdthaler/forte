@@ -13,6 +13,16 @@ export const INSTRUMENT = {
   id: 'stars',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'The Sun’s track (1 M☉)',
+    'The Sun as it is: side-on, nothing strikes it',
+    'Red giants with fast cores: play the low keys',
+    'Spinning fast, seen pole-on: no splitting',
+    'Spinning fast, seen equator-on: modes split',
+    'Echoes in a red giant: one flare, play low',
+    'High-amplitude δ Scuti: 1 : 1.29 : 1.61, steady',
+    'A glass organ: modes that hardly move',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [KEY_LO, KEY_HI],              // MIDI keys: A0–C8
   space: 'sustain',                     // Space and CC64: a damper pedal, sent to the engine

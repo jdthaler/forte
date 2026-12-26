@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/electric.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="cellulophone">
+<body data-instrument="cellulophone" data-theme="electric">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -60,6 +61,10 @@
           <div class="card-head"><h2>Disc of octave <b id="disc-oct">4</b></h2><span class="muted" id="disc-read"></span></div>
           <canvas id="disc"></canvas>
           <div class="caption">One disc an octave: twelve rings of slots, C innermost, B outermost, each with as many slots as its note needs at the disc’s speed, rounded to whole slots. The windows sit in a line above the axle; a lit ring is a key whose mirror sends its light to the cell. Drawn turning a fortieth as fast. Press a ring to play its note.</div>
+          <div class="details">
+            <h3>Key <b id="focus-name">C4</b></h3>
+            <dl id="info"></dl>
+          </div>
         </div>
         <div class="card" data-perform data-view="Window and screen">
           <div class="card-head"><h2>Window and screen</h2><span class="muted" id="window-read"></span></div>
@@ -72,10 +77,6 @@
           <div class="card-head"><h2>Disc tuning</h2><span class="muted" id="tuning-read"></span></div>
           <canvas id="tuning"></canvas>
           <div class="caption">Each ring’s slots, and how far whole slots leave its note from the tuning: the motor is set so that A is exact, and every octave’s disc turns at exactly twice the speed of the one below, so each note is off by the same cents in every octave.</div>
-        </div>
-        <div class="card" id="info-card" data-view="Key">
-          <div class="card-head"><h2><b id="focus-name">C4</b></h2></div>
-          <dl id="info"></dl>
         </div>
       </div>
       <div class="row">

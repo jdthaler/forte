@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'chladni',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'The diagonals',
+    'The cross',
+    'The star',
+    'Glass pad: swells in and rings on',
+    'Steel clangs: tap the keys, let the plates ring',
+    'Glass plate (Chladni’s)',
+    'Just over the threshold: the note swells in',
+    'Finger lifted: the modes fight',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: the hand kept off the plates, which ring on after the bow lifts

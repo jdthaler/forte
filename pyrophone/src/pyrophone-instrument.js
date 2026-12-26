@@ -12,6 +12,16 @@ export const INSTRUMENT = {
   id: 'pyrophone',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Kastner’s pyrophone (flames at ⅓)',
+    'Flame pad: slow swells in a cathedral',
+    'Rijke’s glass tube, 1859: it outlives the key',
+    'Flame high (68 %): the octave sings',
+    'Flame at ⅝: octave plus subharmonic (period doubling)',
+    'Cold glass: big warm-up drift',
+    'Tubes that remember (key-up in the bistable band)',
+    'Hot-wire Rijke tube (short lag, wide bore, at ¼)',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: A0–C8
   space: 'hold',                        // Space and CC64 latch the keys down; the host sends the noteOffs on release

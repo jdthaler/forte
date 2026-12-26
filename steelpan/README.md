@@ -25,6 +25,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/steelpan/>
 | `Space` | sustain: keeps your hands off the notes after key-up |
 | MIDI | notes, velocity, sustain pedal (CC64); **mod wheel = roll**; MPE slide moves one note's sticks from the centre towards its edge, at the stroke; a firm press (aftertouch, past half way) holds a held note with a sustainer under it, as loud as the press (a full press as loud as the hardest stroke), and strikes it no more |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Tenor pan | dents hammered into an oil drum, each tuned to a note, its octave and its twelfth; hit hard, they bloom |
+| Rolled | hold a chord: the sticks roll on it, and the mod wheel swells the roll |
+| Double seconds, strumming the chords | the band's strumming drums, one part below the tenor |
+| Bass pans: a walking line, quick hands | play low: long drums and soft sticks |
+| Untuned: the notes as sunk, before tuning | the notes as first sunk, before anyone tuned them: they clang |
+| Flat note, struck dead centre: nearly pure | a flat note struck dead centre: nearly pure, and it stays that way |
+| High dome, the same stroke: harmonics climb | the same stroke on a high dome: the energy climbs, and the note brightens after it is struck |
+| The neighbours answer: tightly coupled notes | strike one note and let it ring: its neighbours take it up |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. A note area and its modes

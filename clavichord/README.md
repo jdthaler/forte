@@ -25,6 +25,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/clavichord/
 | `Space` | hold: keys stay down while it is held (a clavichord has no dampers to lift) |
 | MIDI | notes, velocity, **aftertouch** (polyphonic or channel: the finger presses harder), mod wheel (the Bebung's depth), hold pedal (CC64), MPE (pressure presses the note's key, slide gives it its own Bebung) |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Unfretted: two strings to every key | brass blades that strike the string and stay on it; very quiet, so turn it up |
+| Bebung: the finger rocks the key | the finger rocks the key and the pitch rocks with it: a vibrato no piano or harpsichord has |
+| Singing slow movement: long notes, wide bebung | long notes and a wide, slow vibrato: play a slow tune |
+| Heavy touch: pressed sharp | heavy fingers: every note is pushed sharp |
+| Fretted in ¼-comma meantone, at A = 415 Hz | neighbouring keys share a string: hold one, play the next, and the first is cut off |
+| After Hass, Hamburg 1743: 4′ strings in the bass | extra strings an octave up in the bass, as on the big Hamburg clavichords |
+| No listing: the afterlengths ring | the cloth that quiets the spare ends of the strings is gone: a halo that belongs to no key |
+| Electric clavichord: a pickup on the bridge | a pickup on the bridge instead of a soundboard: an electric clavichord |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The strings and the scale

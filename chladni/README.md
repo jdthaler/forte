@@ -32,6 +32,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/chladni/>
 | Touch | lean on a held key = aftertouch |
 | Plate view | tap twice to sprinkle fresh sand |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| The diagonals | a violin bow drawn on the edge of a metal plate covered in sand: watch the pattern |
+| The cross | another pattern, held in place by a finger |
+| The star | a busier figure |
+| Glass pad: swells in and rings on | plates of glass that swell in and ring on: hold chords |
+| Steel clangs: tap the keys, let the plates ring | steel, bowed hard and let go: clangs |
+| Glass plate (Chladni's) | glass, as Chladni used |
+| Just over the threshold: the note swells in | barely enough bow: the note takes its time, and so does the sand |
+| Finger lifted: the modes fight | no finger on the plate: two patterns fight over it |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The plate and its modes

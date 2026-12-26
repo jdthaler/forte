@@ -28,6 +28,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/pulsars/>
 | `Space` | latch the keys down: the pulsars keep spinning after the keys come up |
 | MIDI | notes, velocity, hold (CC64), **mod wheel = dispersion measure** (from the DM set up to 400 pc/cm³); MPE: **slide (CC74) = each pulsar's own DM** |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Millisecond pulsars at 1.4 GHz | dead stars that turn hundreds of times a second, each sweeping a radio beam past us: one pulse a turn |
+| PSR B1937+21 (DM 71): the first millisecond pulsar | the first of the fast ones to be found, in 1982: a pulse from each of its poles |
+| Through the core: a triple pulse | the beam crosses us through its middle: three pulses close together, almost a vowel |
+| Orthogonal rotator: main pulse and interpulse | a star tipped on its side: both poles sweep past, and the note leans to its octave |
+| Soft reed: a round pulse from high up | a beam from high above the star: a soft, round reed |
+| Flickering single pulses | every pulse a different strength: a crackle |
+| No dedispersion: the pulses smear and sweep | raise the mod wheel: the gas between the stars smears the tone away |
+| LOFAR at 150 MHz: scattering tails | heard at a low radio frequency: echoes round every pulse blur the high notes |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 **The beam.** A pulsar's radio comes from its open magnetic field lines,

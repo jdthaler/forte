@@ -95,7 +95,6 @@ canvas { width: 100%; flex: 1; min-height: 0; display: block; }
 #info { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0 0 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
 #info dt { color: var(--muted); }
 #info dd { margin: 0; }
-#info-card { overflow: auto; }
 #modes { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
 #modes th, #modes td { padding: 2px 6px; text-align: right; border-bottom: 1px solid var(--line); }
 #modes th { color: var(--muted); font-weight: 500; }

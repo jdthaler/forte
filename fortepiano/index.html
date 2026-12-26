@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/wood.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="fortepiano">
+<body data-instrument="fortepiano" data-theme="wood">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -72,11 +73,11 @@
           </div>
           <canvas id="motion"></canvas>
           <div class="caption">Top: one string of the focused key (height exaggerated), the leather-covered hammer flicking up from below, the bridge on the soundboard at the right; with the moderator on, the cloth hangs between them. Bottom: the force on the bridge and the leather’s contact force. The kink travels to the bridge and back; each arrival is a step in the force. Drag the ring to move the hammer along the string.</div>
-        </div>
-        <div class="card" id="info-card" data-view="Mode table">
-          <div class="card-head"><h2>Modes of <b id="focus-name">C4</b></h2><span class="muted" id="info-sub"></span></div>
-          <dl id="info"></dl>
-          <table id="modes"></table>
+          <div class="details">
+            <h3>Modes of <b id="focus-name">C4</b> <span class="muted" id="info-sub"></span></h3>
+            <dl id="info"></dl>
+            <table id="modes"></table>
+          </div>
         </div>
       </div>
       <div class="row">

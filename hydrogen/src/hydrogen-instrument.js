@@ -12,6 +12,16 @@ export const INSTRUMENT = {
   id: 'hydrogen',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'A hydrogen lamp: the Balmer series',
+    'The Lyman series: two octaves and a fourth up',
+    'Laser to 12p: a long cascade',
+    'A nebula: Case B recombination',
+    'A dense plasma (3 × 10¹⁶ cm⁻³): high lines smear',
+    'Helium: the yellow D₃ line on the note',
+    'Molecular hydrogen: a starlit cloud’s infrared glow',
+    'Fine structure, 12 × the real α',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: the lamps stay lit after the keys come up

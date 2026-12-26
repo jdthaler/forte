@@ -6,7 +6,7 @@ export const TOUR = tour('hydrogen', [
     title: 'The light of hydrogen, as sound',
     views: ['The spectroscope', 'Energy levels'],
     play: [note('A3', { dur: 5 })],
-    text: `A hydrogen lamp glows in a few sharp colours: the **Balmer series**, red Hα, blue-green Hβ, violet Hγ and on. Each line is an electron falling from a level n to level 2, at a frequency \`∝ 1/2² − 1/n²\` (Rydberg’s formula; Bohr’s atom, 1913).
+    text: `A hydrogen lamp glows in a few sharp colours: the **Balmer series**, red Hα, blue-green Hβ, violet Hγ and on. Each line is an electron falling to the atom’s second level, from the third for Hα and from one higher for each line after it, as Niels Bohr explained in 1913.
 
 Each key plays the whole spectrum with Hα on the key: the other lines sound at their true ratios to it, so every note is a chord the atom chose.`,
   },
@@ -32,7 +32,7 @@ In a nebula, starlight has stripped the atoms bare and electrons are **recapture
     views: ['The spectroscope', 'Spectrum'],
     preset: 'The Lyman series: two octaves and a fourth up',
     play: [note('A2', { dur: 3.5 }), { at: 3.5, set: { window: 'infrared', excitation: 'recombination', temperature: 10000 } }, note('A5', { at: 3.6, dur: 3.5 })],
-    text: `Falls to level 1, the **Lyman** series, lie in the ultraviolet: Lyman α is \`(1 − ¼)/(¼ − 1/9) = 5.4\` times Hα’s frequency, two octaves and a fourth up. Falls to levels 3, 4 and 5 (Paschen, Brackett, Pfund) lie in the infrared, far below.
+    text: `A fall from level n to level m gives a line at a frequency \`∝ 1/m² − 1/n²\` (Rydberg’s formula). Falls to level 1, the **Lyman** series, lie in the ultraviolet: Lyman α is \`(1 − ¼)/(¼ − 1/9) = 5.4\` times Hα’s frequency, two octaves and a fourth up. Falls to levels 3, 4 and 5 (Paschen, Brackett, Pfund) lie in the infrared, far below.
 
 The spectroscope’s window chooses which you hear, each still pitched against Hα on the key.`,
   },

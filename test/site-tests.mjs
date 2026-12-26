@@ -6,7 +6,7 @@ import { readFileSync, existsSync, readdirSync, mkdtempSync, mkdirSync, writeFil
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { INSTRUMENTS, SECTIONS, START, isNew, FORTE_VERSION, TEMPLATE } from '../shared/registry.js';
+import { INSTRUMENTS, SECTIONS, START, isNew, FORTE_VERSION, TEMPLATE, THEMES } from '../shared/registry.js';
 import { ALSO, words, hits, matches, correct } from '../shared/search.js';
 import { ASSETS, notes } from '../tools/plugin-release.mjs';
 import { withTags, pictureOf, SITE_PAGES } from '../tools/make-previews.mjs';
@@ -319,6 +319,33 @@ test('ids are unique slugs; sections and accents are valid', () => {
     assert.ok(i.name && i.tagline && i.physics, i.id);
   }
 });
+test('every page has its instrument\'s theme: said on its body, and its stylesheet the last', () => {
+  for (const i of [...ready, TEMPLATE]) {
+    assert.ok(THEMES[i.theme], `${i.id}: theme ${i.theme}`);
+    const page = i === TEMPLATE ? 'docs/template/index.html' : `${i.id}/index.html`, html = read(page);
+    assert.match(html, new RegExp(`<body data-instrument="${i.id}" data-theme="${i.theme}"`), `${page}: its body says data-theme="${i.theme}"`);
+    const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => m[1]);
+    assert.match(sheets.at(-1), new RegExp(`/shared/themes/${i.theme}\\.css$`), `${page}: its theme is the last stylesheet`);
+    assert.equal(sheets.filter((s) => s.includes('/themes/')).length, 1, `${page}: one theme`);
+  }
+});
+test('a theme brings the files it names, touches themed pages only, and keeps a slider\'s fill and marks', () => {
+  for (const t of Object.keys(THEMES)) {
+    const f = `shared/themes/${t}.css`, css = read(f).replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const [, u] of css.matchAll(/url\((?!["']?data:)["']?([^"')]+)/g)) assert.ok(has(`shared/themes/${u}`), `${f}: ${u} exists`);
+    // every rule is for a themed page, so none leaks if a page ever loads two
+    for (const [, sel] of css.matchAll(/(?:^|[}\n])\s*([^{}@\n]+?)\s*\{/g)) {
+      let flat = sel.replace(':where(body[data-theme])', 'body[data-theme]'); // then without what is in brackets, however deep
+      while (/\([^()]*\)/.test(flat)) flat = flat.replace(/\([^()]*\)/g, '');
+      for (const s of flat.split(',')) assert.match(s, /^\s*body\[data-theme\]/, `${f}: "${sel}" is not keyed on body[data-theme]`);
+    }
+    // a slider keeps its fill up to the cap, and the marks moves.js puts on it
+    for (const [, v] of css.matchAll(/--slot: ([^;]+);/g)) assert.ok(v.includes('var(--fill)'), `${f}: the slot is lit up to the cap`);
+    assert.ok(!/input\[type=range\][^{]*\{[^}]*[^-]background:/.test(css), `${f}: a slider's grounds go through --slot and --scale (shared/layout.css), which keep its marks`);
+    // legends are never capitalised: that turns σ into Σ and ms into MS
+    assert.ok(!/text-transform: uppercase/.test(css), `${f}: no capitals`);
+  }
+});
 test('five sections, each with a tab name and at least one ready instrument; ready ones listed first', () => {
   assert.equal(SECTIONS.length, 5);
   for (const sec of SECTIONS) {
@@ -587,6 +614,19 @@ test('instrument pages keep their presets in the controls, for the header to tak
     assert.ok(html.includes('id="reset"'), `${i.id}: #reset`);
   }
 });
+test('every view is a picture: tables and lists of numbers wait behind its ⓘ (.details)', () => {
+  for (const i of [...ready, { id: 'docs/template' }]) {
+    const html = read(`${i.id}/index.html`), views = html.slice(html.indexOf('id="views"'), html.indexOf('</main>'));
+    for (const card of views.split(/(?=<div class="card")/).slice(1)) {
+      if (/^<div class="card"[^>]*data-control/.test(card)) continue;
+      const name = card.match(/data-view="([^"]*)"/)?.[1] ?? card.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)?.[1];
+      assert.match(card, /<canvas/, `${i.id}: the view "${name}" has no picture: put it in the .details of the view it describes`);
+      const at = card.indexOf('<div class="details">'), shown = at < 0 ? card : card.slice(0, at);
+      assert.doesNotMatch(shown, /<(table|dl)\b|class="readout"/, `${i.id}: the view "${name}" shows numbers under its picture: put them in a .details, last in the card`);
+    }
+  }
+});
+
 test('instrument pages mark the one or two views that are on at first (data-perform)', () => {
   for (const i of [...ready, { id: 'docs/template' }]) {
     const n = (read(`${i.id}/index.html`).match(/<div class="card"[^>]* data-perform[\s>]/g) || []).length;
@@ -668,6 +708,14 @@ for (const { id, dir } of described) {
     assert.equal(I.id, id);
     const params = new Map(I.groups.flatMap((g) => g.params).map((p) => [p.id, p]));
     assert.ok(params.size && Array.isArray(I.presets), 'groups and presets');
+    // the eight presets its menu opens on (shared/dropdown.js), and its README's Where to start, in the same order
+    if (id !== 'template') {
+      assert.ok(I.picks?.length === 8 && new Set(I.picks).size === 8, 'picks: eight presets, each once');
+      for (const n of I.picks) assert.equal(I.presets.filter((p) => p.name === n).length, 1, `picks: "${n}" is one of its presets`);
+      const straight = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+      const start = read(`${dir}/README.md`).split('\n## Where to start\n')[1]?.split('\n## ')[0] ?? '';
+      assert.deepEqual([...start.matchAll(/^\| (.+?) \| .+\|$/gm)].map((m) => m[1]).slice(1), I.picks.map(straight), 'README, Where to start: its table is the picks');
+    }
     const [lo, hi] = I.range;
     assert.ok(Number.isInteger(lo) && Number.isInteger(hi) && lo >= 0 && hi <= 127 && lo < hi, `range ${I.range}`);
     // an 88-key keyboard plays every key, unless the physics stops short (said in RANGE_LIMITS)

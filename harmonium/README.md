@@ -25,6 +25,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/harmonium/>
 | MIDI | notes, velocity, release velocity, hold pedal (CC64); **mod wheel and aftertouch = more wind** |
 | Touch | lean on a held key (slide the finger along it, either way, or press harder with an Apple Pencil) = aftertouch: more wind |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Harmonium 8′: one brass reed a key | one brass reed a key, blown by a steady wind |
+| Voix céleste: two reeds, a slow 4 ¢ shimmer | a second reed tuned 4 ¢ sharp: a slow shimmer on every note |
+| Full organ: 16′, 8′ and 4′ | an octave below and an octave above join in: every stop out |
+| Musette: three reeds, ±12 ¢ | three reeds, one flat, one true, one sharp: the beating of a French accordion |
+| Kolkata harmonium: three banks, hand-pumped | three sets of reeds pumped by hand: the sound swells with each stroke of the bellows |
+| 140 Pa: reeds that grow out of nothing | barely any wind: hold a chord and wait while the reeds grow out of nothing |
+| Expression stop pumped under a voix céleste | the bellows drive the reeds directly, so every stroke of the pump is heard |
+| Just intonation: chords without beats | play chords around C: tuned pure, they stand still |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The instrument: compass, ranks and stops

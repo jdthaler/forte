@@ -26,6 +26,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/clavicylind
 | MIDI | notes and velocity (how firmly the key goes down); **aftertouch presses harder**; **mod wheel = treadle speed** (rest = 1 rev/s, full = 2 rev/s); sustain pedal = hold |
 | Touch | lean on a held key (slide along it, or press harder with an Apple Pencil) = aftertouch |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Chladni's clavicylinder (1800) | iron bars rubbed by a turning glass cylinder: Chladni's own invention, from 1800 |
+| Iron that rings on, in a cathedral | bars that go on ringing, in a long echo |
+| Quick and dry: trills and runs | firm keys and a quick cylinder: it answers fast enough for trills |
+| Thick iron, four cloths: a bassoon's bass | play low: thick iron bars, slow and dark as a bassoon |
+| From medium to nothing, as the Institut heard | hold a chord and press gently: it can swell from nothing and sink back to it |
+| Cloth soaked: dull, and the treble fails | the cloth between bar and glass soaked: dull, and the top notes stay silent |
+| Pumice on the glass: cutting | pumice on the glass: a cutting tone |
+| Cords on the wrong nodes: an overtone takes over | the cords that hold the bars in the wrong place: an overtone takes the note over |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## What is Chladni's and what is reconstruction
 
 Chladni kept the inside of the clavicylinder secret for twenty years; the
@@ -158,9 +175,9 @@ The demos in `examples/clavicylinder/`:
 On the page, the *Bar* view draws the focused bar from the side under the
 glass, bending in slow motion, with the cloth green while it sticks; *Under
 the cloth* shows the slip speed (flat on zero while it sticks, once a
-cycle); the spectrum marks the bar's modes; the table lists them, and the
-info card gives the bar's size, where it is rubbed, and the force it needs to
-speak against the force on it now.
+cycle); the spectrum marks the bar's modes. The ⓘ beside *Bar* lists them, and
+the one beside *Under the cloth* gives the bar's size, where it is rubbed, and
+the force it needs to speak against the force on it now.
 
 ## Files
 

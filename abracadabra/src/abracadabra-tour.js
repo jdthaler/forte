@@ -6,7 +6,7 @@ export const TOUR = tour('abracadabra', [
     title: 'Listening for dark matter',
     views: ['The toroid', 'The search'],
     play: [note('A4', { dur: 6 })],
-    text: `If dark matter is a sea of very light **axions**, it is a classical field oscillating at \`f = m c²/h\`. In a magnetic field B, that field acts like an **effective current**, \`g √(2ρ) cos(mt) B\`, along the field lines.
+    text: `If dark matter is a sea of very light **axions**, it is a classical field humming at a pitch the axion’s mass sets. In a magnetic field it acts like an **effective current** along the field lines.
 
 ABRACADABRA (Kahn, Safdi and Thaler, 2016) puts it inside a **toroidal** magnet: the effective current circles the toroid and threads an oscillating flux through the hole, where the magnet itself has none. A SQUID in a pickup loop there hears it. Each key is an axion of a different mass.`,
   },
@@ -14,7 +14,7 @@ ABRACADABRA (Kahn, Safdi and Thaler, 2016) puts it inside a **toroidal** magnet:
     title: 'A note that swells on its own',
     views: ['The toroid', 'Spectrogram'],
     play: [chord('A3 C#4 E4 A4', { dur: 8 })],
-    text: `The axions in our galaxy’s halo move at a few hundred km/s in random directions, so the field is a sum of waves at slightly different frequencies, a millionth apart (\`v²/c² ~ 10⁻⁶\`). They drift in and out of step: each note **swells and fades on its own**, after about a million cycles.
+    text: `The axions in our galaxy’s halo move at a few hundred km/s in random directions, so the field is a sum of waves at slightly different frequencies, all near \`f = m c²/h\` and a millionth apart (\`v²/c² ~ 10⁻⁶\`). They drift in and out of step: each note **swells and fades on its own**, after about a million cycles.
 
 So the high notes flicker and the low ones hold still for many seconds.`,
   },
@@ -23,7 +23,7 @@ So the high notes flicker and the low ones hold still for many seconds.`,
     views: ['The search', 'Spectrogram'],
     preset: "At the CAST limit: lost in the SQUID’s noise",
     play: [note('A4', { dur: 6 }), { at: 6, set: { size: 100, field: 5 } }, note('A4', { at: 6.1, dur: 6 })],
-    text: `A real axion is much weaker. At the coupling the CAST helioscope and the stars still allow, the 10 cm prototype’s signal is **lost** in the SQUID’s noise.
+    text: `A real axion is much weaker. At the coupling g the CAST helioscope and the stars still allow, the effective current, \`g √(2ρ) cos(mt) B\`, is so small that the 10 cm prototype’s signal is **lost** in the SQUID’s noise.
 
 The signal grows with the magnet’s field and its volume: a **meter-scale** toroid at 5 T (the second note) hears it again. In the search view, averaging calms the noise as the square root of the time and the line climbs out of it.`,
   },

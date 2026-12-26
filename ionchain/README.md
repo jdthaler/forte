@@ -31,6 +31,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/ionchain/>
 | Seaboard faders | the beam's place, its angle, the electrodes' distance; the XY pad: the pulse's length and the radial pull |
 | Touch | as the keys |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Five calcium ions, the end one kicked | five charged atoms held in a row by electric fields, the last one kicked: a bell |
+| One ion: a pure tone | one atom: a pure tone |
+| Two ions: 1 and √3 | two atoms: a second tone joins, between a sixth and a seventh above |
+| Two ions, ω_x = 5⁄4 ω_z: a major chord, with 7th | two atoms in a trap reshaped so that they ring a major chord |
+| Glass bowl: rings on long after the key | let go early: they ring on like a glass bowl |
+| Sympathetic cooling: only the end ion cooled | only the last atom is cooled: let go of a chord, and some tones hang on |
+| Eight ions buckled into a zigzag | squeezed until the row buckles into a zigzag: a new set of tones |
+| Twenty ions in a round trap: a gong | twenty atoms in a round crystal: a gong |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The crystal
 
 In the trap the ions feel three things: the end electrodes' static field, a

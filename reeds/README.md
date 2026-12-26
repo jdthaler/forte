@@ -23,6 +23,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/reeds/>
 | `Space` | damper pedal |
 | MIDI | notes, velocity, sustain pedal (CC64); a firm press (aftertouch, past half way) drives a sustainer on the held note's reed, a coil by its pickup: it holds the note as loud as the press, however hard it was struck |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| 200A as voiced | a felt hammer on a steel reed that swings in a slot: soft and sweet, then a growl when hard |
+| Slow ballad: soft hammers, lazy tremolo | soft hammers and a slow throb: play a ballad |
+| Breaking up: small speakers, a loud night | the amplifier flat out through small speakers: a loud night |
+| Reed bass: long reeds, straight out | play low, straight from the amplifier without the small speakers |
+| Heavy solder (short reeds, sweet, short sustain) | heavy blobs of solder make for short reeds: sweeter, quieter, sooner gone |
+| Reed centred in the slot: the octave alone | the reed exactly in the middle of its slot: everything sounds an octave up, and hollow |
+| Struck at the clamp: a chime 6.3 times up | struck right by its clamp: a high chime over the note |
+| Square-wave reeds: hollow, hardly dying | a wide swing into an overloaded amplifier: a hollow, square tone that hardly dies |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 **Reeds.** Every tongue is spring steel (E = 200 GPa, ρ = 7850 kg/m³),

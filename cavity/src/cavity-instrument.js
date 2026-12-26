@@ -12,6 +12,16 @@ export const INSTRUMENT = {
   id: 'cavity',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'TESLA nine-cell at 2 K',
+    'Paired bells: two cells that beat',
+    'Open strings: nothing is damped on release',
+    'Dry mallet: an overcoupled pillbox',
+    'A single pillbox cell',
+    'Out of step: the passband beats',
+    'Soft walls: each strike sags and climbs back',
+    'On the edge of a quench: a stutter',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: keeps the couplers' antennas back, so released cavities ring on

@@ -12,6 +12,16 @@ export const INSTRUMENT = {
   id: 'ring',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Kicked beam, recohering',
+    'Clean injection: the bare bunch train',
+    'Octupoles on: filaments for good',
+    'Difference signal: only the oscillation',
+    'The LHC: the kick comes back every 2 s',
+    'Near the half-integer: a throbbing octave down',
+    'Tune ⅖: every key plays a fifth',
+    'Eighth notes at 120: recoherence as a gate',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: A0–C8
   space: 'sustain',                     // Space and CC64: keeps released beams stored (the scrapers stay open)

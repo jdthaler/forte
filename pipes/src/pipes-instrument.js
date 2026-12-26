@@ -13,6 +13,16 @@ export const INSTRUMENT = {
   id: 'pipes',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Principal 8′: the organ’s own voice',
+    'Plenum: Principal 8′, Octave 4′ and Mixture',
+    'Gedackt 8′: stopped pipes, odd harmonics',
+    'Full organ in a cathedral, the wind breathing',
+    'Theatre organ: 10 inches of wind and a deep sob',
+    'Ligeti’s Harmonies: an organ starved of wind',
+    'Slow pallet: the pipes swell in',
+    'Mod wheel up: note, octave, then the twelfth',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP],    // kept when a preset is chosen
   range: [KEY_MIN, KEY_MAX],               // MIDI keys: A0–C8, 21–108
   compass: { keys: [KEY_LO, KEY_HI], param: 'fullRange' }, // C–f³, 36–89, until Full range opens the rest

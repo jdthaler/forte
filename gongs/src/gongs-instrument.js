@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'gongs',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Bronze gong: bell when soft, crash when hard',
+    'Tam-tam: thin, a big soft beater, off centre',
+    'Small opera gong: the pitch slides up',
+    'Large opera gong: the pitch slides down',
+    'Gangsa with a stick: bright, then stopped',
+    'Soft gong vibraphone: pure and in tune',
+    'Thunder sheet: thin steel, a big soft beater',
+    'A gong with nothing to lose: it hardly fades',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: A0–C8
   space: 'sustain',                     // Space and CC64: a damper pedal, sent to the engine

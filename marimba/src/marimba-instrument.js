@@ -22,6 +22,16 @@ export const INSTRUMENT = {
   id: 'marimba',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Marimba: medium yarn mallets',
+    'Marimba rolled: a chorale',
+    'Xylophone: hard plastic mallets',
+    'Amadinda of Buganda: logs on banana stems',
+    'Txalaparta: two planks, heavy wooden sticks',
+    'No resonators: the bars alone',
+    'Plain bars, 1 : 2.76 : 5.40',
+    'Glass xylophone: no loss, tubes out of tune',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [KEY_MIN, KEY_MAX],            // MIDI keys: all 88, A0–C8
   space: 'hold',                        // Space and CC64 hold the keys down: a marimba has no dampers, and held notes keep rolling (with the roll up) and bowed (pressed)

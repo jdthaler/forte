@@ -16,6 +16,16 @@ export const INSTRUMENT = {
   id: 'vibraphone',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Vibraphone: motor on, medium yarn mallets',
+    'Motor off, discs open: no tremolo',
+    'Tidal pad: every bar swells in its own time',
+    'American gamelan, 1971: plain slabs in just D',
+    'No resonators: the bars alone',
+    'Tubes pressed close: bar and tube trade energy',
+    'Plain bars, 1 : 2.76 : 5.40',
+    'Three-phase tremolo: C, E and G take turns',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [KEY_MIN, KEY_MAX],            // MIDI keys: A0–C8, 21–108
   lift: 'a fast lift lets the mallet rest on the bar a moment, damping it even with the pedal down', // what a slow or a fast release does (release velocity: a Seaboard's Lift)

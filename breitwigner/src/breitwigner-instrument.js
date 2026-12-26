@@ -12,6 +12,16 @@ export const INSTRUMENT = {
   id: 'breitwigner',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'φ meson: 0.42 % wide, a soft mallet',
+    'ρ meson: 19 % wide, a thud with hardly a pitch',
+    'J/ψ: 30 ppm, a needle that rings for minutes',
+    'Higgs boson: 24 ppm, swelling in',
+    'Υ(1S), 5.7 ppm: two strikes add or cancel',
+    'Sine vibraphone: rings, and stops with the key',
+    'Bowed: swells while held, then sighs',
+    'Sargent’s rule, Γ ∝ M⁵: ringing bass, ticking top',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: the pedal keeps the key-up channel shut, sent to the engine

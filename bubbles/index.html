@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/paper.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="bubbles">
+<body data-instrument="bubbles" data-theme="paper">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -64,8 +65,11 @@
         <div class="card" data-perform data-view="Latest bubble">
           <div class="card-head"><h2>Latest bubble <b id="wave-key"></b></h2><span class="muted" id="wave-read">play a key</span></div>
           <canvas id="wave"></canvas>
-          <div class="readout" id="wave-info"></div>
           <div class="caption">The pressure the engine computed for the last bubble released (one hydrophone’s share, in pascals), and the model’s decay envelope e<sup>−bt</sup> (dashed). Its pitch and damping δ = 1/Q, split into heat flow, radiation and viscosity.</div>
+          <div class="details">
+            <h3>The bubble</h3>
+            <div class="facts" id="wave-info"><span>play a key</span></div>
+          </div>
         </div>
       </div>
       <div class="row">

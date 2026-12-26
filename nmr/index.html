@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/lab.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="nmr" data-space="π pulse" data-space-mode="press">
+<body data-instrument="nmr" data-theme="lab" data-space="π pulse" data-space-mode="press">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -72,15 +73,15 @@
           <div class="card-head"><h2>NMR spectrum of <b id="nmr-key">C4</b></h2><span class="muted" id="nmr-read"></span></div>
           <canvas id="nmrspec"></canvas>
           <div class="caption">The spectrum a chemist would plot for this key’s magnet: chemical shift in ppm, falling to the right, each line as wide as the field’s spread and T₂ make it. Under it, the same lines in hertz: the notes you hear. On the low keys, weak magnets, J is no longer small beside the shifts’ spacing, and the multiplets lean towards each other. Drag the ring on the strongest line’s side to widen the lines (a worse field) or sharpen them.</div>
+          <div class="details">
+            <h3>The magnet of <b id="focus-name">C4</b></h3>
+            <dl id="info"></dl>
+          </div>
         </div>
         <div class="card" data-view="Magnetisation">
           <div class="card-head"><h2>Magnetisation along the field</h2><span class="muted">every key’s sample · T₁ brings it back</span></div>
           <canvas id="mz"></canvas>
           <div class="caption">How much of each key’s magnetisation points along the field, ready for its next pulse: full at rest, emptied by a 90° pulse (or partly, by a softer one), turned upside down by a π pulse, and growing back in T₁. A key struck again before it has grown back sounds quieter; struck while upside down, it sounds inverted. Dashed: where the hardest strike leaves a rested key. Drag its ring to tip the spins farther or less.</div>
-        </div>
-        <div class="card" id="info-card" data-view="Key">
-          <div class="card-head"><h2>The magnet of <b id="focus-name">C4</b></h2></div>
-          <dl id="info"></dl>
         </div>
       </div>
       <div class="row">

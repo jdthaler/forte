@@ -12,6 +12,16 @@ export const INSTRUMENT = {
   id: 'trautonium',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Trautonium (Trautwein, 1930)',
+    'Cello on one wire',
+    'Mixtur: the undertones ÷2 ÷3 ÷4 ÷5',
+    'Undertones ÷4 ÷5 ÷6: every key a minor chord',
+    'Vowel “ah” (700 Hz and 1.1 kHz)',
+    'Bird screams, after Sala’s for The Birds (1963)',
+    'Wing beats: slow pulses ring the circuits',
+    'Weak sync: the dividers slip',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', 'swell', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'hold',                        // Space and CC64 latch the keys down: a finger kept on the wire

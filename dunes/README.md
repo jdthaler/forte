@@ -30,6 +30,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/dunes/>
 | MIDI | notes and velocity (the avalanche's speed); **mod wheel and aftertouch push more sand** down the face; sustain pedal = hold. No pitch bend: the grains set the note |
 | MPE | no note bends; **slide pushes one key's avalanche** on its own, and a note's pressure does the same |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Desert sand, very well sorted: in step | hold a key: a slope of sand slides, and its grains fall into step and boom |
+| Dune bass: a pure hum that stops at once | long, soft collisions: a pure hum that stops with the key |
+| Al-Askharah, Oman: mixed sand, many notes | a dune in Oman whose sand is mixed: several notes at once |
+| Just under the threshold: it only mutters | a slide that's a little too slow: it only mutters |
+| Poorly sorted: it only roars | grains of every size: a roar and no note |
+| Damp after rain: the song dies | after rain: the song is gone |
+| Short collisions: a buzzing boom | hard, short collisions: a buzz |
+| Dumont Dunes' layer: the waveguide sings | the rival theory, in which the dune's dry layer sings: steadier and breathier |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The avalanche
 
 A dune's slip face stands at sand's angle of repose, about 32°. Sand piles

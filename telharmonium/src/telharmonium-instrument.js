@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'telharmonium',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Telharmonic Hall, 1906: flute and oboe',
+    'Clarinet: the odd harmonics',
+    'The first machine, 1901: play the white keys',
+    'Tempered thirds on the same stops: they beat',
+    'Pierce’s just thirds and sevenths: no beats',
+    'At the Café Martin: 2 km of cable down Broadway',
+    'Robbing: soft stops, many notes',
+    'No ground tone: the ear supplies it (Hope-Jones)',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', 'swell', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'hold',                        // Space and CC64 hold the keys down (the relays stay closed): the Telharmonium had no damper

@@ -23,6 +23,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/clavecin/>
 | `Space` | hold: keys stay down while it is held (the levers stay on earth) |
 | MIDI | notes, velocity (the lever's speed), release velocity (its return), hold pedal (CC64); **mod wheel = the globe**; key pressure turns the globe harder (Press, off by default); MPE pitch per key (a pair swinging toward you or away) and slide (its lever held short of earth) |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Delaborde's clavecin, the globe kept turning | little bells rung by static electricity, from 1759; hold a key, and its clapper flies between two bells |
+| Shimmer: strokes that melt into one chord | a tiny clapper on bells that ring on: the strokes melt together |
+| Electric carillon: big clappers, bells below c² | play low: big clappers on bigger bells |
+| Franklin's house bells (1752): a thundercloud | the bells Franklin hung in his house to tell him when a thundercloud passed over |
+| The Oxford Electric Bell (1840): slow taps | an experiment that has been ringing in Oxford since 1840: slow, single taps |
+| Charged once, then played: it runs down | charged once and never again: every stroke uses some up, until the bells stop |
+| Three strokes a second: count them | the clapper swings slowly enough to count |
+| Past 18.5 kV: sparks jump, the bells fall silent | too much charge: it leaks away as sparks, and the bells fall silent |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The instrument

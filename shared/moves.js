@@ -331,11 +331,12 @@ export function pageMoves(moves) { if (moves) page = moves; return page; }
  * from the cap to the marks, and --ring round a knob.
  */
 export function markSlider(wrap, at, base) {
-  const x = (u) => `calc(${(7 - 14 * u).toFixed(2)}px + ${(100 * u).toFixed(2)}%)`; // (the cap's centre travels from 7px to 7px short of the end)
+  // the cap's centre travels from half its width (--cap-w, which a theme sets) to that short of the end
+  const x = (u, d = 0) => `calc(var(--cap-w, 14px) * ${(0.5 - u).toFixed(4)} + ${d}px + ${(100 * u).toFixed(2)}%)`;
   const lo = Math.min(base, ...at), hi = Math.max(base, ...at), deg = (u) => (270 * u).toFixed(1);
   wrap.dataset.moved = '';
   wrap.style.setProperty('--marks', at.map((u) => {
-    const l = (d) => `calc(${(7 - 14 * u + d).toFixed(2)}px + ${(100 * u).toFixed(2)}%)`;
+    const l = (d) => x(u, d);
     return `linear-gradient(90deg, transparent ${l(-4)}, var(--mark-glow) ${l(-1.5)}, var(--mark) ${l(-1.5)} ${l(1.5)}, var(--mark-glow) ${l(1.5)}, transparent ${l(4)})`;
   }).join(', '));
   wrap.style.setProperty('--trail', `linear-gradient(90deg, transparent ${x(lo)}, var(--mark-glow) ${x(lo)} ${x(hi)}, transparent ${x(hi)})`);

@@ -33,6 +33,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/planets/>
 | Press | aftertouch or MPE pressure past half way: the planet hums, its ringing held as loud as a quake as hard as the press |
 | Keyboard bar | the planet (Earth, Mars, Moon) |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Earth: a great megathrust quake | a great earthquake: a crack, then the whole Earth rings like a bell. Hold the pedal |
+| Moon: a deep moonquake (900 km) | the Moon, struck deep down: dry rock, so it rings far longer |
+| Mars: where its largest quake struck, 2022 | Mars, where its largest known quake struck |
+| Earth: a deep quake 640 km down (like Bolivia, 1994) | a quake 640 km down: the crack is missing, and other overtones ring |
+| Earth: at the antipode, every wave comes back | the far side of the Earth, where every wave arrives together |
+| Earth, not turning: one tone each | an Earth that doesn't turn: each tone stands still |
+| A 2.4-hour day: tones that come in swarms | an Earth with a day of 2.4 hours: each tone splits into a swarm |
+| Felt mallets: a quake that takes its time | a quake that breaks slowly: a felt mallet |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. A planet's standing waves

@@ -30,6 +30,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/windharp/>
 | MIDI | notes, velocity (how fast the shutter opens), release velocity (how fast it shuts), sustain pedal (CC64); **mod wheel and aftertouch = more wind** (channel aftertouch for every string, polyphonic for its own) |
 | Touch | lean on a held key (slide the finger along it, either way, or press harder with an Apple Pencil) = aftertouch: more wind on that string |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Aeolian harp: a steady wind | hold a key: the wind makes the string sing, and nobody plucks it |
+| Kircher's harp: one note's harmonics | every string tuned to one note, each thickness singing another harmonic of it |
+| A gusty evening: the notes swell and fade | gusts: notes swell, drop out and come back |
+| Wind rising: the treble leaps an octave | the wind rises: the high strings jump an octave |
+| Cloister: low harmonics under stone vaults | low strings in a stone cloister |
+| A storm in the strings | hold a chord through a storm: the strings keep changing harmonics |
+| Heavy wound strings: slow to wake | heavy strings: they take a long time to wake |
+| On the 7th harmonic: a third no piano has | strings on their seventh harmonic: play thirds, and hear one that no piano has |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. Vortex shedding and the Strouhal number

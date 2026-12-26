@@ -25,6 +25,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/brass/>
 | `Space` | hold: keys stay down while it is held (a horn has no dampers: a note lasts as long as the breath) |
 | MIDI | notes, velocity (breath), hold pedal (CC64); **mod wheel = the plunger**; key pressure blows up to half as hard again; pitch bend and MPE move the slide and the lips with it (±12 semitones per key, CC74 each key's own plunger) |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Tenor trombone | lips, a mouthpiece and nearly three metres of tube; play softly and then hard, and hear it brighten |
+| Trumpet | a shorter, narrower tube: a trumpet |
+| Flugelhorn ballad: soft breath, no edge | a horn that widens nearly all the way: the flugelhorn stays mellow |
+| Plunger half closed: wah | a plunger half over the bell: move the mod wheel to open and close it |
+| Trombone chorale in a cathedral | a soft choir of trombones in a long echo: play slow chords |
+| Trombone fortissimo: shock waves | as loud as it goes: the sound waves steepen into shock waves inside the tube, and it blazes |
+| The same fortissimo, linear air: never brassy | the same breath in imaginary air that can't form shocks: loud, but never brassy |
+| As brassy as it gets: narrow bell, double shocks | twice the shock waves of real air, and a narrow bell: past anything that could be built |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The horns

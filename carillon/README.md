@@ -27,6 +27,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/carillon/>
 | `Space` | nothing: a carillon has no dampers, and the bells ring on |
 | MIDI | notes, velocity; a firm press (aftertouch, past half way) bows a held bell on its soundbow, holding its principal partials (hum, prime, tierce, quint, nominal) as loud as the press, a full press as loud as the hardest stroke gives them, and strikes it no more; the sustain pedal (CC64) is accepted and changes nothing |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Concert carillon: minor-third bells, iron clappers | tuned bronze bells with iron clappers; each has a minor third inside it |
+| Major-third bells (Eijsbouts–Eindhoven) | bells reshaped by computer to hold a major third instead: now chords sound sweet |
+| Historic bells, never tuned | bells as they left the foundry: every one is out of tune with itself in its own way |
+| Bourdon: great bells to F2, heavy soft clapper | play the lowest keys: great bells under a heavy, soft clapper |
+| Warbling bells: struck between the nominal's axes | bells a little out of round, struck where it shows: every note warbles |
+| Across the town square (300 m) | the tower heard from 300 m away: the air has taken the top off the sound |
+| Muffled for mourning: leather on the clappers | leather on the clappers, as for a funeral: a dull blow and a dark ring |
+| Struck high up: hum, prime and quint, 1 : 2 : 3 | struck high on the bell instead of on its lip: its lowest partials come forward |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The instrument: compass, tuning and three ribs

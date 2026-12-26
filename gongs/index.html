@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/foundry.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="gongs">
+<body data-instrument="gongs" data-theme="foundry">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -60,10 +61,10 @@
           <div class="card-head"><h2>The gong <b id="plate-key">A3</b></h2><span class="muted" id="plate-read">strike a key</span></div>
           <canvas id="plate"></canvas>
           <div class="caption">Displacement of the last gong struck, from its live mode amplitudes (exaggerated, motion slowed). ● mallet, ■ microphones, - - the heavy axis. A soft strike shows one ring pattern; a hard one breaks into fine, restless detail. Drag the mallet’s ring from the centre out, or tap the gong that far out, to strike it there; drag the heavy axis’s ring round for the Strike angle.</div>
-        </div>
-        <div class="card" id="info-card" data-view="Mode table">
-          <div class="card-head"><h2>Modes of <b id="focus-name">A3</b></h2><span class="muted" id="focus-size"></span></div>
-          <table class="modes" id="modes"></table>
+          <div class="details">
+            <h3>Modes of <b id="focus-name">A3</b> <span class="muted" id="focus-size"></span></h3>
+            <table class="modes" id="modes"></table>
+          </div>
         </div>
       </div>
       <div class="row">

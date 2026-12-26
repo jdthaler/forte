@@ -38,6 +38,7 @@ const shell = createShell({
 });
 
 const mm = (x, d = 1) => `${(x * 1000).toFixed(d)} mm`;
+const facts = (list) => list.map((s) => `<span>${s}</span>`).join('');
 const len = (L) => (L >= 1 ? `${L.toFixed(2)} m` : `${(L * 100).toFixed(L < 0.1 ? 1 : 0)} cm`);
 
 // The focused key's reed as the engine cuts it, its tube's impedance, and the spectrum's markers.
@@ -56,10 +57,11 @@ function update() {
   spectrum.set(f0, H);
   const peak = M.firstPeak(focus, rank, P, 0.5 * f0, 40 * f0);
   const res = reed.tube.slice(1);
-  $('#res-read').textContent = `${noteName(focus)}, ${RANKS[rank]}: shallot ${len(reed.tube[0].len)} × Ø${mm(reed.ds)}`
-    + (res.length ? ` · resonator ${len(res.reduce((s, t) => s + t.len, 0))} · first peak ${peak.toFixed(0)} Hz, ${(peak / f0).toFixed(2)} × the note` : ' · no resonator');
+  $('#res-read').textContent = res.length ? `first peak ${peak.toFixed(0)} Hz, ${(peak / f0).toFixed(2)} × the note` : 'no resonator';
+  $('#res-info').innerHTML = facts([`${RANKS[rank]}: shallot ${len(reed.tube[0].len)} × Ø${mm(reed.ds)}`, ...(res.length ? [`resonator ${len(res.reduce((s, t) => s + t.len, 0))}`] : [])]);
   $('#tongue-key').textContent = noteName(focus);
-  $('#tongue-read').textContent = `${RANKS[rank]}: a brass tongue ${mm(reed.L)} × ${mm(reed.b)} × ${mm(reed.h, 2)}${reed.M > 0 ? `, ${(reed.M * 1000).toFixed(1)} g weight` : ''}, curved ${mm(reed.h0, 2)} off the shallot · cut to ${reed.fNat.toFixed(1)} Hz, sounds ${f0.toFixed(1)} Hz`;
+  $('#tongue-read').textContent = `cut to ${reed.fNat.toFixed(1)} Hz, sounds ${f0.toFixed(1)} Hz`;
+  $('#tongue-info').innerHTML = facts([`${RANKS[rank]}: a brass tongue ${mm(reed.L)} × ${mm(reed.b)} × ${mm(reed.h, 2)}${reed.M > 0 ? `, ${(reed.M * 1000).toFixed(1)} g weight` : ''}`, `curved ${mm(reed.h0, 2)} off the shallot`]);
 }
 
 // ---- view 1: the tongue on its shallot, one cycle slowed down -----------------------------------

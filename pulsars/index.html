@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../shared/instrument.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="stylesheet" href="../shared/themes/sky.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="icon" href="../icons/favicon-32.png">
@@ -28,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Forte">
 </head>
-<body data-instrument="pulsars">
+<body data-instrument="pulsars" data-theme="sky">
   <div class="forte-edge" aria-hidden="true"></div>
   <header>
     <div class="brand">
@@ -72,6 +73,10 @@
           <div class="card-head"><h2>Phase against frequency, <b id="focus-name3">C4</b></h2><span class="muted" id="way-read"></span></div>
           <canvas id="sweep"></canvas>
           <div class="caption">Each channel across the band (top: its highest frequency) with its pulses folded on the turn, two turns shown. With no dedispersion the pulse arrives later down the band, along the dispersion curve (dashed), and wraps round the turn when the delay is longer than a turn; a filterbank or coherent dedispersion stands it upright. Scattering drags a tail out to the right, longest at the bottom of the band.</div>
+          <div class="details">
+            <h3>On the way here</h3>
+            <div class="facts" id="way-info"></div>
+          </div>
         </div>
         <div class="card" data-view="Spectrum">
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the spin’s harmonics, as bright as the plasma and the telescope let through</span></div>

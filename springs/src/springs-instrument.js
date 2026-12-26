@@ -14,6 +14,16 @@ export const INSTRUMENT = {
   id: 'springs',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Two springs per key',
+    'Spring harp: long, even, gently struck',
+    'Small stiff coils: a singing bell',
+    'One spring: bare echoes',
+    'Three springs cut apart: a tank’s wash',
+    'Hammond’s oil bath',
+    'Slinky: falling whistles',
+    'Ray gun: two Slinkys and a hard tap',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [KEY_MIN, KEY_MAX],            // MIDI keys: A0–C7
   space: 'sustain',                     // Space and CC64: a damper pedal, sent to the engine

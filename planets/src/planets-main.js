@@ -47,7 +47,7 @@ function update() {
   $('#modes').innerHTML = '<tr><th>mode</th><th>period</th><th>heard</th><th>Q</th><th>rings (T60)</th></tr>'
     + rows.slice(0, 14).map((m) => `<tr><td>${modeName(m)}</td><td>${fmtPeriod(K / m.f)}</td><td>${fmtHz(m.f)}</td><td>${(Math.PI * m.f / m.decay).toFixed(0)}</td><td>${(6.91 / m.decay).toFixed(2)} s</td></tr>`).join('');
   const mw = model.magnitude(vel, P), h = model.halfDuration(vel, P);
-  $('#inside-read').textContent = `${noteName(focus)}: sped up ${fmtK(K)} times, so ₀S₂’s ${fmtPeriod(1 / pl.f0S2)} is ${(1000 / (K * pl.f0S2)).toFixed(1)} ms · Mw ${mw.toFixed(1)}, rupture ${(2 * h).toFixed(0)} s`;
+  $('#inside-read').innerHTML = [`${noteName(focus)}: sped up ${fmtK(K)} times, so ₀S₂’s ${fmtPeriod(1 / pl.f0S2)} is ${(1000 / (K * pl.f0S2)).toFixed(1)} ms`, `Mw ${mw.toFixed(1)}, rupture ${(2 * h).toFixed(0)} s`].map((s) => `<span>${s}</span>`).join('');
   fieldScale = 0;
 }
 

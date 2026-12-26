@@ -8,7 +8,7 @@ export const TOUR = tour('blackhole', [
     play: [run('C3 G3 C4', { step: 1.5, dur: 1.4 }), chord('C3 E3 G3', { at: 4.5, dur: 2 })],
     text: `When two black holes merge, the new one is born lopsided and settles to a smooth Kerr black hole by **ringing**: it radiates gravitational waves at a set of complex frequencies, its **quasinormal modes**, like a struck bell.
 
-Each key is such a ringdown: the remnant of a merger like GW150914 (spin a = 0.69). The pitch scales inversely with the mass, \`f ∝ 1/M\`: a lower key is a heavier hole. The trace is the wave reaching us.`,
+Each key is such a ringdown: the remnant of a merger like GW150914, spinning at about 70 % of the fastest a black hole can. A lower key is a heavier hole: twice the mass, an octave down. The trace is the wave reaching us.`,
   },
   {
     title: 'Two cycles and gone',
@@ -30,10 +30,10 @@ As a → 1 the l = m modes slide onto m times the horizon’s angular velocity (
   },
   {
     title: 'How it was struck',
-    views: ['Modes in this note', 'Quasinormal spectrum'],
+    views: ['Gravitational waves of the last note', 'Quasinormal spectrum'],
     preset: 'Lopsided (q = 8), seen from the side: odd modes',
     play: [note('C4', { dur: 2.5 }), { at: 2.5, set: { massRatio: 1.2 } }, note('C4', { at: 2.6, dur: 2.5 })],
-    text: `Which modes ring depends on the merger. Two nearly equal holes make a remnant symmetric enough that the odd-m modes (like (3,3)) barely appear. A **lopsided** merger, one hole eight times the other, rings them clearly: extra partials, a richer timbre.
+    text: `Which modes ring depends on the merger. Two nearly equal holes make a remnant symmetric enough that the odd-m modes (like (3,3)) barely appear. A **lopsided** merger, one hole eight times the other, rings them clearly: extra partials, a richer timbre (the ⓘ beside the waves’ title lists each mode’s level).
 
 So the ringdown’s spectrum tells you about the hole *and* how it was made: black-hole spectroscopy.`,
   },
