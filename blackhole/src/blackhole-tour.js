@@ -30,10 +30,10 @@ As a → 1 the l = m modes slide onto m times the horizon’s angular velocity (
   },
   {
     title: 'How it was struck',
-    views: ['Modes in this note', 'Quasinormal spectrum'],
+    views: ['Gravitational waves of the last note', 'Quasinormal spectrum'],
     preset: 'Lopsided (q = 8), seen from the side: odd modes',
     play: [note('C4', { dur: 2.5 }), { at: 2.5, set: { massRatio: 1.2 } }, note('C4', { at: 2.6, dur: 2.5 })],
-    text: `Which modes ring depends on the merger. Two nearly equal holes make a remnant symmetric enough that the odd-m modes (like (3,3)) barely appear. A **lopsided** merger, one hole eight times the other, rings them clearly: extra partials, a richer timbre.
+    text: `Which modes ring depends on the merger. Two nearly equal holes make a remnant symmetric enough that the odd-m modes (like (3,3)) barely appear. A **lopsided** merger, one hole eight times the other, rings them clearly: extra partials, a richer timbre (the ⓘ beside the waves’ title lists each mode’s level).
 
 So the ringdown’s spectrum tells you about the hole *and* how it was made: black-hole spectroscopy.`,
   },

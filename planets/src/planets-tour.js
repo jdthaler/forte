@@ -12,7 +12,7 @@ Here the Earth is sped up until ₀S₂ is the key’s note: a crack first (the 
   },
   {
     title: 'Hundreds of standing waves',
-    views: ['Spectrum', 'Mode table'],
+    views: ['Spectrum', 'Planet'],
     play: [note('C3', { dur: 4, vel: 0.9 }), { at: 0, pedal: true }],
     text: `Each tone is a standing wave of the whole planet: **spheroidal** modes ₙSₗ, which move the ground up and down, and **toroidal** modes ₙTₗ, which twist it. l counts the wave’s nodal lines round the planet, n its nodes with depth. ₀S₀, the breathing mode, swells and shrinks the whole planet every 20 minutes and rings longest of all.
 

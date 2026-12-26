@@ -20,7 +20,7 @@ Chladni’s instrument could swell and fade on one held note, which no harpsicho
   },
   {
     title: 'Only the lowest mode',
-    views: ['Spectrum', 'Mode table'],
+    views: ['Spectrum', 'Bar'],
     preset: 'Cords on the wrong nodes: an overtone takes over',
     set: { cords: 0 },
     play: [note('C4', { dur: 3 }), { at: 3, set: { cords: -0.092 } }, note('C4', { at: 3.1, dur: 3.5 })],

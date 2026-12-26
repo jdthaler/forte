@@ -20,7 +20,7 @@ So the rod rides along with the finger, **stuck**, until the bent stem pulls it 
   },
   {
     title: 'A threshold to cross',
-    views: ['Rod and finger', 'Stick and slip'],
+    views: ['Stick and slip', 'Resonator'],
     play: [note('E4', { dur: 3.5 }), note('E4', { at: 4, dur: 5.5 }), { at: 4, set: { press: 2.5 } }, note('E4', { at: 10, dur: 4 }), { at: 10, set: { press: 10 } }],
     text: `The stem loses a little of its motion every cycle, so the friction’s fall has to outrun that loss: the finger must press harder than a **threshold**, 2ζωm·V₀(1 + u/V₀)²/(μs − μd), a few hundredths of a newton for the middle rods.
 

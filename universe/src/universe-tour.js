@@ -38,7 +38,7 @@ Here, with much helium and hardly any baryons, the light meets few free electron
   },
   {
     title: 'Dark matter’s wells',
-    views: ['The universe', 'Spectrum'],
+    views: ['The waves', 'Spectrum'],
     preset: 'Baryons for dark matter: the third harmonic sinks',
     play: [chord('C3 G3', { dur: 4 }), { at: 4, set: { darkMatter: 0.45, baryons: 0.02237 } }, chord('C3 G3', { at: 4.1, dur: 4 })],
     text: `**Dark matter** feels gravity but not the photons’ pressure, so it gathers into potential wells that stay while the plasma oscillates in them. With little dark matter, the universe is dominated by radiation for longer and its decaying wells drive every harmonic hard.

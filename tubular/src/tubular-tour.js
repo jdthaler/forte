@@ -20,12 +20,12 @@ The strike note view puts every mode on that note’s harmonics: modes 4–6 in 
   },
   {
     title: 'The air takes the high modes',
-    views: ['Spectrogram', 'Mode table'],
+    views: ['Spectrogram', 'Strike note'],
     set: { hardness: 9000 },
     play: [{ at: 0, pedal: true }, note('D5', { dur: 8 }), { at: 11, pedal: false }],
     text: `A tube a few centimetres across is a poor loudspeaker for its low modes: the air flows round it from one side to the other. Once its bending waves travel faster than sound (above a few hundred hertz here) it radiates well, and the higher the mode, the faster it loses its energy to the air.
 
-So a hard mallet’s bright **clang** of high modes fades in a second or two (watch the spectrogram), and modes 4–6, the strike note, hum on for many seconds. The mode table gives each one’s ring time.`,
+So a hard mallet’s bright **clang** of high modes fades in a second or two (watch the spectrogram), and modes 4–6, the strike note, hum on for many seconds. The ⓘ beside the strike note’s title gives each one’s ring time.`,
   },
   {
     title: 'Mallets',
@@ -37,7 +37,7 @@ A hard face leaves within a fraction of a millisecond and rings every mode up to
   },
   {
     title: 'The cap',
-    views: ['Strike note', 'Mode table'],
+    views: ['Strike note', 'Spectrum'],
     preset: 'No cap: an open tube',
     play: [{ at: 0, pedal: true }, note('F5', { dur: 4.5 }), { at: 4.5, set: { cap: 400 } }, note('F5', { at: 4.7, dur: 5 }), { at: 12, pedal: false }],
     text: `The top tube, open and then with a heavy 400 g cap. A mass at the struck end lowers every mode, the low ones most, so modes 5 and 6 rise against mode 4 (the ratios in the strike note view’s title): in this short tube, where shear had flattened them, towards 3 and 4.

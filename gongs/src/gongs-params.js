@@ -21,7 +21,7 @@ export const GROUPS = [
       { id: 'bc', label: 'Rim', type: 'select', def: 'free', options: [['free', 'Free (hanging gong)'], ['clamped', 'Clamped (held, free to slide in its plane)']],
         hint: 'Free: the gong hangs on cords. Clamped: the rim cannot move or tilt, but, as in the free gong, it may slide in its own plane; so it is less nonlinear than a plate held fast in a frame, which would stretch about three times as much.' },
       { id: 'eta', label: 'Internal friction η', min: 1e-5, max: 1e-2, def: 1.5e-4, log: true, fmt: sci,
-        hint: 'Material loss factor, the same at every frequency. Thermoelastic and radiation losses are added on top (see the mode table).' },
+        hint: 'Material loss factor, the same at every frequency. Thermoelastic and radiation losses are added on top (the ⓘ beside the gong’s title lists each mode’s ring time).' },
       { id: 'thermal', label: 'Thermoelastic loss', min: 0, max: 2, def: 1, step: 0.05, fmt: (v) => `${v.toFixed(2)} ×`,
         hint: 'Heat flows from the compressed to the stretched face of the bending plate. It peaks near π²D/h² and so is strongest for thin plates: it is why the small, high gongs ring short.' },
       { id: 'radiation', label: 'Radiation loss', min: 0, max: 3, def: 1, step: 0.05, fmt: (v) => `${v.toFixed(2)} ×`,

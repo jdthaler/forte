@@ -61,11 +61,19 @@
           <div class="card-head"><h2>Rod and stem <b id="focus-name">C4</b></h2><span class="muted" id="res-read"></span></div>
           <canvas id="resonator"></canvas>
           <div class="caption">One key’s resonator from the side: the glass rod clamped on its steel stem, the tuning weight with it, the stem bolted to the collector below and the frame above. The finger strokes along the rod; it glows while it sticks to the glass, once a cycle. The stem’s bend is shown hugely exaggerated, slowed down. Drag the ring to clamp the rod lower on its stem or higher.</div>
+          <div class="details">
+            <h3>The stem of <b id="focus-name-2">C4</b></h3>
+            <table class="modes" id="modes"></table>
+          </div>
         </div>
         <div class="card" data-perform data-view="Stick and slip">
           <div class="card-head"><h2>Stick and slip</h2><span class="muted" id="contact-read"></span></div>
           <canvas id="contact"></canvas>
           <div class="caption">The rod’s speed along its axis over the last 21 ms (line), and the finger’s (dashed). Where they meet, the skin holds the glass: stuck. Then the stem pulls the rod back and it slips, swinging out to the other side and back. Once a cycle the friction’s grip and release pump in the energy the stem loses.</div>
+          <div class="details">
+            <h3>Rod and finger</h3>
+            <dl id="info"></dl>
+          </div>
         </div>
       </div>
       <div class="row">
@@ -77,16 +85,6 @@
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
           <canvas id="spectrogram"></canvas>
           <div class="caption">The note grows in as the finger lands, then holds: one line and its harmonics, which the stick–slip makes and the stem barely resonates. Where a whisker’s stretching mode meets a harmonic, it blooms and lingers; as the whiskers sway, the highs sparkle. After the finger lifts the rod rings on for seconds.</div>
-        </div>
-      </div>
-      <div class="row">
-        <div class="card" data-view="Stem modes">
-          <div class="card-head"><h2>The stem of <b id="focus-name-2">C4</b></h2></div>
-          <table class="modes" id="modes"></table>
-        </div>
-        <div class="card" id="info-card" data-view="Rod and finger">
-          <div class="card-head"><h2>Rod and finger</h2></div>
-          <dl id="info"></dl>
         </div>
       </div>
     </section>

@@ -60,8 +60,15 @@
         <div class="card" data-perform data-view="Strings and tangent">
           <div class="card-head"><h2>The strings of <b id="focus-name">C4</b> on its tangent</h2><span class="muted" id="strings-read">play a key</span></div>
           <canvas id="strings"></canvas>
-          <div class="readout" id="strings-info"></div>
           <div class="caption">One string of the course from the side, bridge on the left, hitchpin on the right (heights hugely exaggerated, the vibration more so, in slow motion). The key’s brass tangent holds the string up while it is down: the speaking length runs from the bridge to it, the afterlength beyond is damped by the listing cloth. Let the key go and the whole string rings until the listing stops it.</div>
+          <div class="details">
+            <h3>The key, held</h3>
+            <div class="facts" id="strings-info"></div>
+          </div>
+          <div class="details">
+            <h3>The course of <b id="focus-name-2">C4</b></h3>
+            <dl id="info"></dl>
+          </div>
         </div>
         <div class="card" data-perform data-view="Pitch and pressure">
           <div class="card-head"><h2>Pitch and pressure</h2><span class="muted" id="trace-read"></span></div>
@@ -80,10 +87,6 @@
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
           <canvas id="spectrogram"></canvas>
           <div class="caption">A note holds, quietly, for as long as the key; lines wobble together with the Bebung. On a release the speaking length’s lines stop and the whole string’s flicker for a moment before the listing silences them.</div>
-        </div>
-        <div class="card" id="info-card" data-view="The course">
-          <div class="card-head"><h2>The course of <b id="focus-name-2">C4</b></h2></div>
-          <dl id="info"></dl>
         </div>
       </div>
     </section>

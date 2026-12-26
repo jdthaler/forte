@@ -180,7 +180,7 @@ function readout(st) {
   const c = course;
   $('#strings-read').textContent = `${cm(c.L)} + ${cm(c.a)} · heights ×${Math.round(exaggeration)}`;
   $('#strings-info').innerHTML = st && st.phase === 'held'
-    ? [`<span>tangent ${mm(st.z)} up</span>`, `<span>finger ${st.F.toFixed(2)} N</span>`, `<span>${signed(st.cents, 2)} ¢</span>`, `<span>tension ×${st.Tr.toFixed(4)}</span>`].join(' · ')
+    ? [`<span>tangent ${mm(st.z)} up</span>`, `<span>finger ${st.F.toFixed(2)} N</span>`, `<span>${signed(st.cents, 2)} ¢</span>`, `<span>tension ×${st.Tr.toFixed(4)}</span>`].join('')
     : 'press and hold a key';
 }
 

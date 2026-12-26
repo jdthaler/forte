@@ -72,8 +72,8 @@ Two consequences you can hear in `examples/organ/04-tuning-real-gears-then-ideal
   4th (1318.4 Hz) at 10.7 Hz, the way an acoustic instrument's would.
 
 The top drawbars fold back an octave once they run out of wheels (above F♯5
-for the 1′), shown in red in the table. So does the 16′ in the bottom octave:
-wheels 1–12 belong to the pedals, so C2–B2 take their 16′ from the 8′'s
+for the 1′), shown in red in the table behind the *Tone generator* view's ⓘ.
+So does the 16′ in the bottom octave: wheels 1–12 belong to the pedals, so C2–B2 take their 16′ from the 8′'s
 wheels, through a high-resistance wire that keeps it soft.
 
 **The wheels' levels, filters and waveform** (*Levels* B-3; *Flat* turns all
@@ -100,7 +100,7 @@ of one of six gauges (10.5 Ω to 103.5 Ω), chosen per key and drawbar at the
 factory, from the measured wiring of a B-3. A wheel's share of the busbar goes
 as 1/R, so the upper drawbars are wired loud in the bass and taper off by
 10–20 dB in the treble, while the 8′ stays within a few dB across the
-keyboard. The table's *level* column shows each tone's level through its
+keyboard. That table's *level* column shows each tone's level through its
 wire, relative to C4's 8′.
 
 The engine plays every key of an 88-key keyboard, A0–C8, not just the

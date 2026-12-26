@@ -51,7 +51,8 @@ function update() {
   for (let n = 1; n * f < 20000 && n <= 32; n++) H.push({ f: n * f, alpha: n === 1 ? 0.9 : 0.3 + 0.5 * Math.exp(-n / 12) });
   spectrum.set(f, H);
   $('#horn-key').textContent = noteName(focus);
-  $('#imp-read').textContent = `${noteName(focus)}: ${fingering(plan)} · the lips buzz on peak ${plan.partial}, ${plan.fPeak.toFixed(1)} Hz`;
+  $('#imp-read').textContent = `the lips buzz on peak ${plan.partial}, ${plan.fPeak.toFixed(1)} Hz`;
+  $('#imp-info').innerHTML = `<span>${noteName(focus)}: ${fingering(plan)}</span>`;
   read();
 }
 
