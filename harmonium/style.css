@@ -6,5 +6,3 @@
   --brass: #d9a441;
   --plate: #4a4f5c;
 }
-#slot-info, #beat-info { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--text); padding-top: 4px; min-height: 2.8em; }
-#slot-info span, #beat-info span { white-space: nowrap; }

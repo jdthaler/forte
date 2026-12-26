@@ -73,7 +73,7 @@ function info() {
     span(`set ${(g.y0 * 1e3).toFixed(2)} mm, clearance ${(g.delta * 1e6).toFixed(0)} µm, plate ${(g.e * 1e3).toFixed(2)} mm`),
     span(`cell ${(model.V * 1e6).toFixed(model.V < 1e-6 ? 2 : 1)} cm³ (resonance ${model.fCell.toFixed(0)} Hz), throat ℓ/A ${model.throatLA.toFixed(0)} m⁻¹`),
     span(thr ? `starts above ${thr.P.toFixed(0)} Pa` : 'threshold: —'),
-  ].join(' · ');
+  ].join('');
 }
 
 // ---- view 1: the reed in its slot, a cycle stretched over two seconds ------------------------

@@ -6,8 +6,9 @@
 //   explains(button, { title, text, near, sides })
 //     button  the ⓘ (its aria-expanded follows)
 //     title   the window's title
-//     text    a string, or the element that holds the explanation, which stays where it is, out of
-//             sight: the window shows a copy that follows it as it changes
+//     text    a string, or the elements that hold the explanation and any numbers, which wait where
+//             they are, out of sight, and move into the window while it is open: the page writes to
+//             them as ever, so what they say stays live
 //     near    what it explains (the control, the view): the window opens beside it, not over it,
 //             and moves with it as the page scrolls
 //     sides   where to try, in order: 'above', 'below', 'left', 'right'. Unless given, a control's
@@ -17,10 +18,10 @@
 import { unfocus } from './focus.js';
 
 const GAP = 8; // px, from what it explains and from the edges
-const LEAST = 130, MOST = 0.6; // with less room than this above and below (px, and of its height) it covers what it explains instead
+const LEAST = 130, MOST = 0.6; // with less room than this above and below (px, and of its height; a view's numbers want it all) it covers what it explains instead
 
 let pop = null, title, text; // the window, made the first time one opens
-let open = null; // { button, near, sides, text, at }: at, where `near` was when the window was placed
+let open = null; // { button, near, sides, holes, at, tall }: where the elements it holds came from; where `near` was, and how tall its contents, when it was placed
 
 function make() {
   const el = (tag, cls) => { const e = document.createElement(tag); e.className = cls; return e; };
@@ -44,16 +45,15 @@ function make() {
   document.body.append(pop);
 }
 
-function fill() {
-  const from = open.text;
-  if (typeof from === 'string') { text.textContent = from; return; }
-  const copy = from.cloneNode(true);
-  for (const e of copy.querySelectorAll('[id]')) e.removeAttribute('id');
-  text.replaceChildren(...copy.childNodes);
+function fill(from) {
+  if (typeof from === 'string') { text.textContent = from; return []; }
+  const holes = [from].flat().map((e) => { const hole = document.createComment(''); e.before(hole); return { e, hole }; });
+  text.replaceChildren(...holes.map((h) => h.e));
+  return holes;
 }
 
 function place() {
-  const keys = document.querySelector('body > footer'), s = pop.style;
+  const keys = document.querySelector('body > footer'), s = pop.style, read = text.scrollTop;
   s.left = s.top = '0px'; s.translate = s.maxHeight = '';
   const n = open.near.getBoundingClientRect();
   const right = innerWidth - GAP, floor = Math.min(innerHeight, keys?.offsetHeight ? keys.getBoundingClientRect().top : innerHeight) - GAP; // (a plugin's views have no keys)
@@ -67,7 +67,7 @@ function place() {
   let side = open.sides.find((d) => room[d] >= (d === 'above' || d === 'below' ? h : w)), tall = h;
   if (!side) {
     side = room.above > room.below ? 'above' : 'below';
-    if (room[side] < Math.max(LEAST, MOST * h)) side = 'over';
+    if (room[side] < Math.max(LEAST, (pop.classList.contains('numbers') ? 1 : MOST) * h)) side = 'over';
     else { tall = room[side]; s.maxHeight = `${tall}px`; }
   }
   // beside it, below the line its ⓘ is on: the next view's title, and its ⓘ, stay in sight
@@ -77,27 +77,30 @@ function place() {
   const y = side === 'above' ? top - GAP - tall : side === 'below' ? bottom + GAP : line;
   s.left = `${clamp(x, GAP, right - w)}px`;
   s.top = `${clamp(y, GAP, Math.max(GAP, floor - tall))}px`;
-  open.at = n;
+  text.scrollTop = read;
+  open.at = n; open.tall = text.scrollHeight;
 }
 
 // While it is open it goes where what it explains goes, whatever moves that: the page or its panel
-// scrolling, a control above it coming or going.
+// scrolling, a control above it coming or going. Its numbers change as you play: a row more or
+// less, and it is placed again.
 function follow() {
   if (!open) return;
+  if (text.scrollHeight !== open.tall) place();
   const n = open.near.getBoundingClientRect(), dx = Math.round(n.left - open.at.left), dy = Math.round(n.top - open.at.top);
   const to = dx || dy ? `${dx}px ${dy}px` : '';
   if (pop.style.translate !== to) pop.style.translate = to;
   requestAnimationFrame(follow);
 }
 
-const refresh = new MutationObserver(() => { if (open) { fill(); place(); } });
 // its ⓘ scrolled out of sight, or gone with its view, its drawer or Discover: the window goes too
 const sight = new IntersectionObserver((seen) => { if (open && seen.some((e) => e.target === open.button) && !seen.at(-1).isIntersecting) closeInfo(); });
 
 export function closeInfo() {
   if (!open) return;
   open.button.setAttribute('aria-expanded', 'false');
-  refresh.disconnect(); sight.disconnect();
+  sight.disconnect();
+  for (const { e, hole } of open.holes) hole.replaceWith(e);
   open = null;
   pop.hidden = true;
 }
@@ -112,15 +115,15 @@ export function explains(button, { title: name, text: from, near, sides }) {
     closeInfo();
     if (!again) {
       if (!pop) make();
-      open = { button, near, sides: sides ?? usual(near), text: from };
       title.textContent = name;
-      fill();
-      pop.classList.toggle('long', text.textContent.length > 600);
+      open = { button, near, sides: sides ?? usual(near), holes: fill(from) };
+      const numbers = !!text.querySelector('.details');
+      pop.classList.toggle('numbers', numbers);
+      pop.classList.toggle('long', !numbers && text.textContent.length > 600);
       pop.hidden = false;
       text.scrollTop = 0;
       place();
       button.setAttribute('aria-expanded', 'true');
-      if (typeof from !== 'string') refresh.observe(from, { childList: true, characterData: true, subtree: true });
       sight.observe(button);
       requestAnimationFrame(follow);
     }

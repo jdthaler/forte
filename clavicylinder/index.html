@@ -60,11 +60,19 @@
           <div class="card-head"><h2>Bar <b id="focus-name">C4</b> under the glass</h2><span class="muted" id="bar-scale"></span></div>
           <canvas id="bar"></canvas>
           <div class="caption">The iron bar from the side, tied on cork at the nodes of its lowest mode, bending in slow motion (hugely exaggerated). Its key lifts it against the turning cylinder; the cloth on its rubbed point (a riveted post below E4, the bent-up back end above) turns green while it sticks to the glass. Drag the ring at a cord to tie the bar off its nodes, and the one at the cloth (below E4) to move the glass along it.</div>
+          <div class="details">
+            <h3>Bending modes of <b id="focus-name-2">C4</b></h3>
+            <table class="modes" id="modes"></table>
+          </div>
         </div>
         <div class="card">
           <div class="card-head"><h2>Under the cloth</h2><span class="muted" id="contact-read"></span></div>
           <canvas id="contact"></canvas>
           <div class="caption">Slip speed of the glass under the cloth over the last 21 ms. Flat on zero = stuck: once the bar sings, the cloth is carried along with the glass and snaps back once a cycle. V is the glass’s own speed: drag its ring to turn the cylinder faster or slower.</div>
+          <div class="details">
+            <h3>Bar, key and glass</h3>
+            <dl id="info"></dl>
+          </div>
         </div>
       </div>
       <div class="row">
@@ -76,16 +84,6 @@
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
           <canvas id="spectrogram"></canvas>
           <div class="caption">A bar speaks within a tenth of a second or so and holds its note while the key is down. The friction’s stick and slip make true harmonics of the note; the bar’s own overtones (2.76, 5.40 × the note) stay quiet because the cloth is set to drive only the lowest mode.</div>
-        </div>
-      </div>
-      <div class="row">
-        <div class="card" data-view="Mode table">
-          <div class="card-head"><h2>Bending modes of <b id="focus-name-2">C4</b></h2></div>
-          <table class="modes" id="modes"></table>
-        </div>
-        <div class="card" id="info-card">
-          <div class="card-head"><h2>Bar, key and glass</h2></div>
-          <dl id="info"></dl>
         </div>
       </div>
     </section>

@@ -60,6 +60,10 @@
           <div class="card-head"><h2>Lamps of <b id="focus-name">C4</b></h2><span class="muted" id="lamps-read"></span></div>
           <canvas id="lamps"></canvas>
           <div class="caption">Each lamp’s capacitor voltage over a few of the master’s periods, from extinction (60 V) up toward striking (90 V). The master’s every discharge kicks the dividers up by the sync pulse (the shaded band under the strike line): a divider inside the band fires with it and starts again in step, so it fires on every n-th flash. One that the kick can’t reach in time fires on its own and slides past.</div>
+          <div class="details">
+            <h3>Wire and lamps</h3>
+            <dl id="info"></dl>
+          </div>
         </div>
         <div class="card" data-view="Circuits">
           <div class="card-head"><h2>Resonant circuits</h2><span class="muted">response · lines: the note’s harmonics and subharmonics</span></div>
@@ -76,12 +80,6 @@
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
           <canvas id="spectrogram"></canvas>
           <div class="caption">A slide along the wire bends every harmonic together while the circuits’ bands stay put. Dividers in step add lines below the note at f/2, f/3 …; a slipping divider sits a little flat of them.</div>
-        </div>
-      </div>
-      <div class="row single">
-        <div class="card" id="info-card" data-view="Wire and lamps">
-          <div class="card-head"><h2>Wire and lamps</h2></div>
-          <dl id="info"></dl>
         </div>
       </div>
     </section>

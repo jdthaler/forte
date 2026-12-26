@@ -60,6 +60,10 @@
           <div class="card-head"><h2>The bar <b id="bar-key">C4</b></h2><span class="muted" id="bar-read"></span></div>
           <canvas id="bar"></canvas>
           <div class="caption">The struck bar to scale (thickness ×4) on its two blocks, over its box, and its first three bending modes moving with their live amplitudes, slowed down. ▼ hammer, ▬ damper felt; the box fills with colour as it takes the bar’s energy. Drag the hammer’s ring along the bar to strike it elsewhere.</div>
+          <div class="details">
+            <h3>Modes of <b id="focus-name">C4</b> <span class="muted" id="focus-size"></span></h3>
+            <table class="modes" id="modes"></table>
+          </div>
         </div>
         <div class="card" data-perform data-view="Bar and box energy">
           <div class="card-head"><h2>Bar and box</h2><span class="muted" id="energy-read">strike a key</span></div>
@@ -69,10 +73,6 @@
         </div>
       </div>
       <div class="row">
-        <div class="card" id="info-card" data-view="Mode table">
-          <div class="card-head"><h2>Modes of <b id="focus-name">C4</b></h2><span class="muted" id="focus-size"></span></div>
-          <table class="modes" id="modes"></table>
-        </div>
         <div class="card" data-view="Spectrum">
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: bending (gold), torsion (blue), box (teal)</span></div>
           <canvas id="spectrum"></canvas>

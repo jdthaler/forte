@@ -328,12 +328,15 @@ function placeMain() {
   }
   mainBox.replaceChildren(...boxes, ...(rest.childElementCount ? [rest] : []));
 }
-// a view's caption waits behind ⓘ in its title; its window opens beside the view, not over it
+// a view's caption and its numbers (.details: a mode table, a string's length and tension) wait
+// behind ⓘ in its title; its window opens beside the view, not over it, and stays while you play
 for (const { card, name } of views) {
-  const h2 = card.querySelector('.card-head h2') || card.querySelector('h2'), cap = card.querySelector('.caption');
-  if (!h2 || !cap) continue;
-  const b = infoButton(`What ${name} shows`);
-  explains(b, { title: name, text: cap, near: card, sides: ['right', 'left', 'below', 'above'] });
+  const h2 = card.querySelector('.card-head h2') || card.querySelector('h2');
+  const notes = card.querySelectorAll('.caption'), numbers = card.querySelectorAll('.details');
+  if (!h2 || !(notes.length || numbers.length)) continue;
+  for (const d of numbers) d.setAttribute('aria-live', 'off'); // they change as you play: read when asked for
+  const b = infoButton(`What ${name} shows${numbers.length ? ', in numbers too' : ''}`);
+  explains(b, { title: name, text: [...notes, ...numbers], near: card, sides: ['right', 'left', 'below', 'above'] });
   h2.appendChild(b);
   card.classList.add('has-notes');
 }

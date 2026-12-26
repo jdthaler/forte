@@ -332,8 +332,8 @@ body[data-instrument]:not(.perform) #views .forte-stage > .card canvas {
   box-shadow: 0 0 0 1px #000, 0 0 0 4px #0d0d10, 0 0 0 5px rgb(255 255 255 / 0.07), 0 3px 8px 4px rgb(0 0 0 / 0.35);
 }
 .forte-no-view { grid-column: 1 / -1; align-self: start; margin: 4px 2px; color: var(--muted); font-size: 12.5px; }
-/* a view's caption waits behind ⓘ in its title */
-#views .card.has-notes .caption { display: none; }
+/* a view's caption and its numbers wait behind ⓘ in its title */
+#views .card.has-notes :is(.caption, .details) { display: none; }
 body[data-instrument] .card-head h2 .forte-info { margin-left: 7px; vertical-align: 1px; }
 /* a view you can change (shared/handles.js): a hand beside its ⓘ, and the name and value of what the
    pointer holds beside it */
@@ -420,6 +420,7 @@ body[data-instrument] .wk .c-label { color: #5f5c55; font-size: 10px; }
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55); font-size: 12.5px; line-height: 1.45; animation: forte-reveal 0.18s ease-out;
 }
 .forte-info-pop.long { max-width: min(480px, calc(100vw - 16px)); }
+.forte-info-pop.numbers { width: min(540px, calc(100vw - 16px)); max-width: none; max-height: min(70vh, 560px); } /* one width, whatever the numbers */
 .forte-info-pop[hidden] { display: none; }
 .forte-info-head { flex: none; display: flex; align-items: flex-start; gap: 10px; padding: 7px 7px 0 12px; }
 .forte-info-title { flex: 1 1 auto; min-width: 0; padding-top: 2px; color: var(--accent); font-weight: 600; }
@@ -429,6 +430,17 @@ body[data-instrument] .forte-info-close {
 }
 body[data-instrument] .forte-info-close::after { content: ""; position: absolute; inset: -9px; } /* a finger-sized target */
 .forte-info-text { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 3px 12px 10px; user-select: text; -webkit-user-select: text; }
+.forte-info-text .caption { margin: 0; color: inherit; font-size: inherit; }
+/* a view's numbers, under what it shows: a table, a list of terms, or facts one to a line */
+.forte-info-text .details { overflow-x: auto; font-size: 12px; font-variant-numeric: tabular-nums; }
+.forte-info-text * + .details { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--line); }
+.details h3 { margin: 0 0 5px; font-size: 12.5px; font-weight: 600; }
+.details h3 .muted { margin-left: 6px; font-weight: 400; }
+.details :is(dl, table, p) { margin: 0; }
+.details * + :is(dl, table, p) { margin-top: 6px; }
+.details dl { overflow: visible; }
+.details .facts > span { display: block; }
+.details td:first-child:not([colspan]) { white-space: nowrap; } /* a mode's colour and its name */
 
 /* ---- faces (shared/faces.js): a control drawn as the instrument has it. The checkbox, range or
    dropdown stays, out of sight but in the tab order; the face is its label (or the knob) ---------- */

@@ -97,7 +97,6 @@ canvas { width: 100%; flex: 1; min-height: 0; display: block; }
 #info { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 6px 0 0; font-size: 12px; font-variant-numeric: tabular-nums; }
 #info dt { color: var(--muted); }
 #info dd { margin: 0; }
-#kerr { flex: 0 0 150px; height: 150px; }
 .tabs { display: flex; gap: 4px; }
 .tab { padding: 3px 9px; background: transparent; }
 .tab.active { background: #262c3e; border-color: #3a4256; }

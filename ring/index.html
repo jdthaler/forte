@@ -60,6 +60,10 @@
           <div class="card-head"><h2>Phase space of <b id="focus-name">C4</b></h2></div>
           <canvas id="phase"></canvas>
           <div class="caption">The bunch’s particles in transverse phase space (position across, angle up, in beam sizes), turning with the betatron tune and seen once a turn. Chromaticity smears them round the circle and gathers them again each synchrotron period; the octupoles wind them into a spiral that never comes back. The orange ring marks the centroid the pickup hears. Drag the white one along the axis to kick the next bunch farther or less.</div>
+          <div class="details">
+            <h3>The ring of <b id="focus-name2">C4</b></h3>
+            <table class="modes" id="ringtab"></table>
+          </div>
         </div>
         <div class="card" data-perform>
           <div class="card-head"><h2>Pickup, turn by turn</h2></div>
@@ -76,10 +80,6 @@
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
           <canvas id="spectrogram"></canvas>
           <div class="caption">Each note is a comb of harmonics with betatron sidebands between them. Watch the sidebands fade as the bunch drifts out of step and come back at the synchrotron period.</div>
-        </div>
-        <div class="card" data-view="The ring">
-          <div class="card-head"><h2>The ring of <b id="focus-name2">C4</b></h2></div>
-          <table class="modes" id="ringtab"></table>
         </div>
       </div>
     </section>

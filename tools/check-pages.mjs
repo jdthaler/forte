@@ -358,6 +358,19 @@ async function infoWindows(tab) {
   if (!last) return out;
   await tab.keyboard.press('Escape');
   if ((await tab.evaluate(INFO)).title) out.push('Escape doesn\'t close an explanation');
+  // a view's numbers (.details) are in its window, and back in the view, out of sight, once it closes
+  out.push(...await tab.evaluate(() => {
+    const bad = [];
+    for (const card of [...document.querySelectorAll('.forte-stage > .card')].filter((c) => c.checkVisibility() && c.querySelector('.details'))) {
+      const name = card.querySelector('h2').textContent, b = card.querySelector('.forte-info'), n = card.querySelectorAll('.details').length;
+      if (card.querySelector('.details').checkVisibility()) bad.push(`the numbers of ${name} show under its picture`);
+      b?.click();
+      if (![...document.querySelectorAll('.forte-info-pop .details')].some((d) => d.checkVisibility() && /\d/.test(d.textContent))) bad.push(`the ⓘ of ${name} doesn't open its numbers`);
+      b?.click();
+      if (card.querySelectorAll('.details').length !== n) bad.push(`the numbers of ${name} don't go back when its ⓘ closes`);
+    }
+    return bad;
+  }));
   return out;
 }
 

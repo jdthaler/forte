@@ -158,9 +158,9 @@ The demos in `examples/clavicylinder/`:
 On the page, the *Bar* view draws the focused bar from the side under the
 glass, bending in slow motion, with the cloth green while it sticks; *Under
 the cloth* shows the slip speed (flat on zero while it sticks, once a
-cycle); the spectrum marks the bar's modes; the table lists them, and the
-info card gives the bar's size, where it is rubbed, and the force it needs to
-speak against the force on it now.
+cycle); the spectrum marks the bar's modes. The ⓘ beside *Bar* lists them, and
+the one beside *Under the cloth* gives the bar's size, where it is rubbed, and
+the force it needs to speak against the force on it now.
 
 ## Files
 

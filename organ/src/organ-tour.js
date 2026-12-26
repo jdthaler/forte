@@ -17,12 +17,12 @@ The gears are small-integer ratios, so every wheel is a little off equal tempera
   },
   {
     title: 'Drawbars: harmonics from shared wheels',
-    views: ['What a key really plays', 'Spectrogram'],
+    views: ['Tone generator — 91 wheels', 'Spectrogram'],
     set: { ...bars('008000000'), ...dry },
     play: [note('C4', { dur: 9 }), { at: 1.5, set: bars('808000000') }, { at: 3, set: bars('888000000') }, { at: 4.5, set: bars('888800000') }, { at: 6, set: bars('888888000') }, { at: 7.5, set: bars('888888888') }],
     text: `Nine drawbars mix nine wheels into each key: octaves, fifths, and a third two octaves up. One C4, the drawbars pulled out one by one.
 
-But the "harmonics" are **other keys’ wheels**, so they are tempered: the 1⅗′ (meant as the 5th harmonic) is 14 ¢ sharp. Inside one note the non-octave lines slowly slide in phase against the octaves, and across a chord, coinciding tones are the same wheel, so a Hammond chord **cannot beat**.`,
+But the "harmonics" are **other keys’ wheels**, so they are tempered: the 1⅗′ (meant as the 5th harmonic) is 14 ¢ sharp (the ⓘ beside the wheels’ title lists each drawbar’s). Inside one note the non-octave lines slowly slide in phase against the octaves, and across a chord, coinciding tones are the same wheel, so a Hammond chord **cannot beat**.`,
   },
   {
     title: 'Percussion',

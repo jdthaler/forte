@@ -63,6 +63,12 @@
           </div>
           <canvas id="motion"></canvas>
           <div class="caption">Left: the reed from the side (height exaggerated), the hammer below, the comb at the tip. Right: the slot end-on, with the potential solved as the reed moves; the grounded reed draws the field lines from the charged comb, most strongly where they overlap. Drag the rings to move the reed’s rest height in the comb and the hammer.</div>
+          <div class="details">
+            <h3>Reed <span id="info-title">C4</span> <span class="muted" id="info-sub"></span></h3>
+            <dl id="info"></dl>
+            <table id="modes"></table>
+            <p class="muted">This key’s reed and its bending modes (FEM): ratio to f₁ beside a bare cantilever’s, ring time, and each mode’s level at the slot after the last strike.</p>
+          </div>
         </div>
         <div class="card">
           <div class="card-head"><h2>Pickup capacitance C(y)</h2><span class="muted" id="pickup-read"></span></div>
@@ -80,12 +86,6 @@
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
           <canvas id="spectrogram"></canvas>
           <div class="caption">The reed’s second bending mode (the tick above the note’s) dies soon after the strike. The harmonics that remain come from the pickup, so they fade with the fundamental, and a soft note has fewer of them.</div>
-        </div>
-        <div class="card" id="info-card" data-view="Reed and modes">
-          <div class="card-head"><h2>Reed <span id="info-title">C4</span></h2><span class="muted" id="info-sub"></span></div>
-          <dl id="info"></dl>
-          <table id="modes"></table>
-          <div class="caption">This key’s reed and its bending modes (FEM): ratio to f₁ beside a bare cantilever’s, ring time, and each mode’s level at the slot after the last strike.</div>
         </div>
       </div>
     </section>
