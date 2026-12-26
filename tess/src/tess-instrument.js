@@ -19,7 +19,7 @@ export const INSTRUMENT = {
     'A hot Jupiter round a Sun-like star',
     'π Mensae c: TESS’s first planet (on A4)',
     'HD 110067: play A4 D4 G3 C3 G2 D2, its six planets',
-    'WD 1856+534 b: a giant hides a white dwarf',
+    'WD 1856+534 b: a giant half hides a white dwarf',
     'Total eclipse: a synth’s pulse wave',
     'Flute: a giant skims a red dwarf',
     'Grazing: short V-shaped dips',
