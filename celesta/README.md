@@ -114,9 +114,13 @@ Every mode has a decay rate σ (amplitude ∝ e^{−σt}, T₆₀ = 6.91/σ), th
   without its box rings for about 15 s. The felt's figure is a fit: in the recordings
   below, the partial at 5.4 × f₁ is 60 dB down in 0.1–0.4 s, and the notes die faster
   than their boxes alone would stop them.
-- **Radiation**: a thin strip moving through the air radiates as a line of dipoles,
-  short-circuited around its edges: σ_rad = ρc k⁴ J /(32π) with J the strip's
-  far-field integral. At the fundamental it is tiny.
+- **Radiation**: a narrow bar moving through the air is a line of dipoles, each its own volume
+  and the air it carries round its edges, per metre D = (πb²/4)(1 + 0.57 (h/b)^0.61) + bh.
+  A mode loses σ_rad = ρc k⁴ J/(32π), J = ∫(1 − μ²)|∫ D w e^(ikxμ) dx|² dμ over the angles
+  the sound leaves at (μ the cosine to the bar). A bar as wide as the wavelength does no more than
+  send plane waves from its two faces, so the power is taken down by 1/√(1 + s²), s = k_⊥³D²/16b,
+  as on the vibraphone (its section 3). At the fundamental it is tiny; at C7 the second partial,
+  5.7 kHz, loses 1.3 s⁻¹ to it, and the third, 11 kHz, 21.
 
 ### 3. The box: a stopped pipe under the bar
 
@@ -179,7 +183,7 @@ The 14 mm gap is ours, chosen with the felt's loss to come near them.
 - **Box tuning**: off tune, the box takes less, and the note is quieter and longer. The box is
   broadly tuned: a semitone off costs 5 dB at C4 and 1 dB at C7.
 - **Resonator boxes** off: the bar alone, which barely moves the air at its own pitch: in the
-  first quarter second about 31 dB quieter at C4, 29 at C5, 26 at C6 and 22 at C7, and 12 at C8,
+  first quarter second about 30 dB quieter at C4, 26 at C5, 21 at C6 and 18 at C7, and 8 at C8,
   where the box is tiny and helps least.
 
 ### 5. The hammer

@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "bar.h"
+#include "forte/bar-radiation.h"
 #include "forte/dsp.h"
 
 namespace forte::vibraphone {
@@ -63,9 +64,6 @@ double zener(double h, double f);
 struct Support { double r, halfWidth; };
 inline constexpr Support SUPPORT = {0.25, 0.002};
 inline constexpr double DAMPER_X = 0.05; // the felt damper bar presses on each bar this far (× L) from its inner end
-
-// The dipole strength per unit length and velocity (m²) of a bar b wide and h thick moving along h.
-double dipoleArea(double b, double h);
 
 // Everything about one bar (key k, undercut depth) that does not change while it rings.
 struct Mode {

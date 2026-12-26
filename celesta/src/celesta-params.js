@@ -85,7 +85,7 @@ export const PRESETS = [
     { name: 'Magic Flute glockenspiel: hard hammers, A = 430', p: { hardness: 6000, mass: 5, strike: 0.3, boxes: false, thick: 3.5, pitch: 430 } },
     { name: 'Handel’s “Tubal-cain”: hammers upon anvils', p: { boxes: false, thick: 5, hardness: 10000, mass: 13, strike: 0.1, across: 0.5, pitch: 422.5 } },
     { name: 'Toy piano: little metal bars, wooden hammers', pedal: true, p: { boxes: false, thick: 1.8, hardness: 8000, mass: 9.5, strike: 0.12, eta: 0.0008, speedMax: 5 } },
-    { name: 'Bell lyre: a glockenspiel on the march', pedal: true, p: { boxes: false, thick: 5, hardness: 10000, mass: 19, strike: 0.45, speedMax: 4 } },
+    { name: 'Bell lyre: a glockenspiel on the march', pedal: true, p: { boxes: false, thick: 5, hardness: 10000, mass: 19, strike: 0.45, speedMax: 2.5 } },
     { name: 'Neglected celesta: hard felts, boxes adrift', p: { hardness: 3000, detune: -70, damp: 0.6 } },
   ]),
   ...under('Built another way', [
@@ -94,7 +94,7 @@ export const PRESETS = [
     { name: 'Thin bars, 1.5 mm', p: { thick: 1.5 } },
     { name: 'Boxes a semitone sharp', p: { detune: 100 } },
     { name: 'Boxes 40 mm down: quieter, a far longer ring', p: { gap: 40 } },
-    { name: 'Glockenspiel with a pedal: hard and ringing', pedal: true, p: { hardness: 10000, mass: 3.2, strike: 0.3, boxes: false, thick: 5, speedMax: 4.5 } },
+    { name: 'Glockenspiel with a pedal: hard and ringing', pedal: true, p: { hardness: 10000, mass: 3.2, strike: 0.3, boxes: false, thick: 5, speedMax: 3.2 } },
   ]),
   ...under('Played another way', [
     { name: 'Struck near the long edge: the bars twist', p: { across: 0.85, hardness: 1000, strike: 0.3, speedMax: 3.5 } },

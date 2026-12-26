@@ -22,6 +22,7 @@ import { DEFAULTS, GROUPS, PRESETS } from '../vibraphone/src/vibraphone-params.j
 import { readFileSync } from 'node:fs';
 import { barTableHeader } from '../tools/vibraphone-bars.mjs';
 import { push, endCorrection, discMass } from './tube-gap.mjs';
+import { rectDipole, lineOfDipoles, twoFaces } from './bar-radiation.mjs';
 
 const VibraphoneEngine = await loadEngine(INSTRUMENT);
 const { barModel, tubeGeometry, tubeState, coupling, voiceData } = await wasmModel();
@@ -210,39 +211,20 @@ test('losses: Zener\'s thermoelastic loss (Δ = 4.4×10⁻³ for aluminium) on a
   }
 });
 
-// The dipole strength per unit length and velocity of a b × h rectangle moving along h in two-dimensional potential
-// flow, exactly: the map z′ = C√(1 − 2cos 2α ζ⁻² + ζ⁻⁴) takes the unit circle to the rectangle, with sides
-// h/2 = 2C∫₀^α √(sin²α − sin²φ) dφ and b/2 = 2C∫_α^(π/2) √(sin²φ − sin²α) dφ, and the flow far off is that of a
-// dipole 4πC² cos²α (a strip, α = 0: πb²/4; a square: its known added mass, 1.51 π(b/2)², and its own area b²).
-function rectDipole(b, h) {
-  const int = (f, x0, x1, n = 2000) => { let s = 0; for (let i = 0; i < n; i++) { const u = (i + 0.5) / n; s += f(x0 + (x1 - x0) * u * u * (3 - 2 * u)) * (x1 - x0) * 6 * u * (1 - u) / n; } return s; };
-  const sides = (al) => { const s2 = Math.sin(al) ** 2, r = (x) => Math.sqrt(Math.max(0, x)); return [2 * int((p) => r(Math.sin(p) ** 2 - s2), al, Math.PI / 2), 2 * int((p) => r(s2 - Math.sin(p) ** 2), 0, al)]; };
-  let lo = 0, hi = Math.PI / 2;
-  for (let i = 0; i < 50; i++) { const al = (lo + hi) / 2, [B, H] = sides(al); if (H / B < h / b) lo = al; else hi = al; }
-  const al = (lo + hi) / 2, C = b / 2 / sides(al)[0];
-  return 4 * Math.PI * C * C * Math.cos(al) ** 2;
-}
 test('radiation: a bar narrow against the wave is a line of dipoles, each its added mass and its own volume (a strip of no volume would lose 2.3 times too little)', () => {
   assert.ok(Math.abs(rectDipole(1, 1e-6) / (Math.PI / 4) - 1) < 1e-3, 'a strip: πb²/4');
   assert.ok(Math.abs((rectDipole(1, 1) - 1) / (Math.PI / 4) - 1.51) < 0.01, 'a square\'s added mass: 1.51 π(b/2)²');
   const { c } = air(20), rho = 101325 / (287.05 * 293.15);
   for (const k of [KEY_MIN, 33, KEY_LO, 60]) for (const n of [0, 1]) { // plain bars: one section all along
-    const { geom: { b, h0, L }, xs, modes } = barModel(k, 0), { f, w, sigRad } = modes[n], q = (2 * Math.PI * f) / c, D = rectDipole(b, h0), dx = xs[1] - xs[0];
-    let J = 0; // ∫(1 − μ²)|∫ D w e^(iqxμ) dx|² dμ
-    for (let j = 0; j < 200; j++) {
-      const mu = -1 + (2 * (j + 0.5)) / 200; let re = 0, im = 0;
-      xs.forEach((x, i) => { const v = D * w[i] * dx * (i && i < xs.length - 1 ? 1 : 0.5), ph = q * (x - L / 2) * mu; re += v * Math.cos(ph); im += v * Math.sin(ph); });
-      J += ((1 - mu * mu) * (re * re + im * im)) / 100;
-    }
-    const want = (rho * c * q ** 4 * J) / (32 * Math.PI);
+    const { geom: { b, h0, L }, modes } = barModel(k, 0), { f, w, sigRad } = modes[n], q = (2 * Math.PI * f) / c, want = lineOfDipoles({ b, h: h0, L, w, f, c, rho });
     assert.ok(Math.abs(sigRad / want - 1) < 0.02, `key ${k}, mode ${n + 1} (kb = ${(q * b).toFixed(2)}): σ_rad ${sigRad.toExponential(3)}, a line of dipoles ${want.toExponential(3)}`);
   }
 });
 test('radiation: a bar wide against the wave sends a plane wave from each face, and no more: σ = (ρ₀c/ρh)·k/√(k² − β²)', () => {
   const { c } = air(20), rho = 101325 / (287.05 * 293.15);
   for (const k of [KEY_HI, 96, KEY_MAX]) for (const n of [2, 3, 4]) {
-    const { geom: { b, h0, L }, modes } = barModel(k, 0), q = (2 * Math.PI * modes[n].f) / c, beta = BETA_L[n] / L; // β: the bending wave's own number, a wave in the air leaving at sin θ = β/k
-    const r = modes[n].sigRad / (((rho * c) / (AL.rho * h0) * q) / Math.sqrt(q * q - beta * beta));
+    const { geom: { b, h0, L }, modes } = barModel(k, 0), q = (2 * Math.PI * modes[n].f) / c;
+    const r = modes[n].sigRad / twoFaces({ density: AL.rho, h: h0, beta: BETA_L[n] / L, f: modes[n].f, c, rho });
     assert.ok(q * b > 4.9 && r > 0.8 && r < 1.05, `key ${k}, mode ${n + 1} (kb = ${(q * b).toFixed(1)}): ${r.toFixed(2)} of the plane waves'`);
   }
 });

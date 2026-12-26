@@ -115,24 +115,6 @@ Geometry barGeometry(int k, double thick, double ratio) {
 // ---------------------------------------------------------------------------
 // One bar
 
-// A thin strip moving normal to itself radiates as a line of dipoles:
-// J = ∫(1 − μ²)|I(μ)|² dμ, with a density per unit length that is constant along the bar.
-static double radiationJ(const std::array<double, NX> &shape, double L, double density, double k) {
-  constexpr int NM = 16;
-  const double dx = L / (NX - 1);
-  double J = 0;
-  for (int j = 0; j < NM; j++) {
-    const double mu = -1 + (2 * (j + 0.5)) / NM;
-    double re = 0, im = 0;
-    for (int i = 0; i < NX; i++) {
-      const double wq = (i == 0 || i == NX - 1 ? 0.5 : 1) * dx, ph = k * (i * dx - L / 2) * mu, v = density * shape[i] * wq;
-      re += v * std::cos(ph); im += v * std::sin(ph);
-    }
-    J += (1 - mu * mu) * (re * re + im * im) * (2.0 / NM);
-  }
-  return J;
-}
-
 double shapeAt(const Bar &bar, int mode, double u) {
   const double x = clamp(u, 0, 1) * (NX - 1), i = std::min(std::floor(x), (double)NX - 2), fr = x - i;
   const auto &w = bar.w[mode];
@@ -203,7 +185,7 @@ void buildBar(int k, double thick, Bar &bar, double ratio) {
   };
   const double d1 = underPad(0);
   for (int i = 0; i < count; i++) {
-    const double f = bar.f[i], kw = (TAU * f) / C_AIR, dip = 1 / std::sqrt(1 + std::pow((kw * b) / 2, 2));
+    const double f = bar.f[i], kw = (TAU * f) / C_AIR;
     bar.ratio[i] = f / bar.f[0];
     // the blocks: a dashpot over each pad's area, its mean along the bar (v² at the middle and the slope's
     // share) and, for torsion, across the width
@@ -215,9 +197,9 @@ void buildBar(int k, double thick, Bar &bar, double ratio) {
     }
     bar.sigSup[i] = sup;
     bar.sigTE[i] = bar.tors[i] ? 0 : pi * f * zener(h, f);
-    const double J = radiationJ(bar.w[i], L, bar.tors[i] ? (pi * std::pow(b, 4) * kw) / 128 : (pi * b * b) / 4, kw);
-    bar.sigRad[i] = (RHO_AIR * C_AIR * std::pow(kw, 4) * J * dip * dip) / (32 * pi);
-    bar.out[i] = (kw * std::sqrt(J) * dip) / 2;
+    const double *w = bar.w[i].data(), J = bar.tors[i] ? torsionRadiationJ(w, NX, L, b, kw) : bendingRadiationJ(w, NX, L, b, [&](double) { return h; }, kw);
+    bar.sigRad[i] = (RHO_AIR * C_AIR * std::pow(kw, 4) * J) / (32 * pi);
+    bar.out[i] = (kw * std::sqrt(J)) / 2;
     bar.dampW[i] = underPad(i) / d1;
   }
   (void)nBend;
