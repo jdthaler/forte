@@ -8,21 +8,24 @@ using namespace forte::windharp;
 
 namespace {
 // A string's design from its inputs, as the page passes them: key, n0, tuning, unison, mass, q,
-// its place in the course (cents, gauge, idx, course), and the keyboard's tuning (each pitch
+// its place in the course (cents, wind, idx, course), and the keyboard's tuning (each pitch
 // class's ratio, C first: in[10 … 21]).
-StringDesign designOf(const double *in) {
+DesignParams paramsOf(const double *in) {
   DesignParams P;
   P.n0 = in[1]; P.tuning = (int)in[2]; P.unison = in[3]; P.mass = in[4]; P.q = in[5];
   for (int i = 0; i < 12; i++) { P.keyboard.r[i] = in[10 + i]; P.keyboard.equal = P.keyboard.equal && in[10 + i] == 1; }
+  return P;
+}
+StringDesign designOf(const double *in) {
   CourseOffset o;
-  o.cents = in[6]; o.gauge = in[7]; o.idx = (int)in[8]; o.course = (int)in[9];
-  return stringDesign((int)in[0], P, o);
+  o.cents = in[6]; o.wind = in[7]; o.idx = (int)in[8]; o.course = (int)in[9];
+  return stringDesign((int)in[0], paramsOf(in), o);
 }
 // key, D, L, T, m, ms, mf, mu, B, f0, N, n0, zeta, Re0, stress, unison, St0, fNote, target, lc, cents,
-// gauge, idx, course, then f[0 … N_MAX)
+// wind, idx, course, then f[0 … N_MAX)
 void putDesign(const StringDesign &S, double *out) {
   const double v[24] = {double(S.key), S.D, S.L, S.T, S.m, S.ms, S.mf, S.mu, S.B, S.f0, double(S.N), double(S.n0), S.zeta, S.Re0,
-                        S.stress, double(S.unison), S.St0, S.fNote, S.target, S.lc, S.cents, S.gauge, double(S.idx), double(S.course)};
+                        S.stress, double(S.unison), S.St0, S.fNote, S.target, S.lc, S.cents, S.wind, double(S.idx), double(S.course)};
   for (int i = 0; i < 24; i++) out[i] = v[i];
   for (int i = 0; i < N_MAX; i++) out[24 + i] = S.f[i];
 }
@@ -37,11 +40,11 @@ WindHarpEngine::Voice *voiceAt(WindHarpEngine *e, int slot) { return slot >= 0 &
 extern "C" {
 // ---- the model -----------------------------------------------------------------------------------
 FORTE_EXPORT void windharp_string_design(const double *in, double *out) { putDesign(designOf(in), out); }
-// idx, course, cents, gauge for each string of key's course; returns how many
-FORTE_EXPORT int windharp_course_offsets(int key, double *out) {
+// idx, course, cents, wind for each string of the course of the key and parameters in; returns how many
+FORTE_EXPORT int windharp_course_offsets(const double *in, double *out) {
   CourseOffset o[COURSE_MAX];
-  const int n = courseOffsets(key, o);
-  for (int i = 0; i < n; i++) { out[4 * i] = o[i].idx; out[4 * i + 1] = o[i].course; out[4 * i + 2] = o[i].cents; out[4 * i + 3] = o[i].gauge; }
+  const int key = (int)in[0], n = courseOffsets(key, homeHarmonic(key, paramsOf(in)), o);
+  for (int i = 0; i < n; i++) { out[4 * i] = o[i].idx; out[4 * i + 1] = o[i].course; out[4 * i + 2] = o[i].cents; out[4 * i + 3] = o[i].wind; }
   return n;
 }
 // Re, St, r, fs, Om, sheds
@@ -49,7 +52,6 @@ FORTE_EXPORT void windharp_shedding(double U, double D, double *out) {
   const Shedding s = shedding(U, D);
   out[0] = s.Re; out[1] = s.St; out[2] = s.r; out[3] = s.fs; out[4] = s.Om; out[5] = s.sheds;
 }
-FORTE_EXPORT int windharp_home_harmonic(const double *in) { return homeHarmonic(designOf(in)); }
 FORTE_EXPORT int windharp_lock_band(const double *in, int n, double *out) {
   Band b;
   if (!lockBand(designOf(in), n, b)) return 0;
@@ -81,9 +83,9 @@ FORTE_EXPORT int windharp_locked_state(double delta, double lam, double AM, doub
 FORTE_EXPORT double windharp_locked_amplitude(const double *in, int n, double U) { return lockedAmplitude(designOf(in), n, U); }
 
 // ---- the tests' hooks, on the engine of a handle (forte_engine) ----------------------------------
-FORTE_EXPORT void windharp_configure(WindHarpEngine *e, double seed, double eps, double noise, int rigid) {
+FORTE_EXPORT void windharp_configure(WindHarpEngine *e, double seed, double eps, double noise, int rigid, int strings) {
   WindHarpEngine::Options o;
-  o.eps = eps; o.noise = noise; o.rigid = rigid != 0;
+  o.eps = eps; o.noise = noise; o.rigid = rigid != 0; o.strings = strings;
   e->configure(seed, o);
 }
 FORTE_EXPORT int windharp_voices(WindHarpEngine *e) { return e->nv; }
@@ -103,13 +105,13 @@ FORTE_EXPORT void windharp_voice_set(WindHarpEngine *e, int slot, int field, dou
   if (field == 1) v->x = value;
   else if (field == 2) v->target = value;
 }
-// a string's N, J, x, target, Om, Re, r, Ucur, home
+// a string's N, J, x, target, Om, Re, r, Ucur, home, and whether its wake is worked out
 FORTE_EXPORT double windharp_string_get(WindHarpEngine *e, int slot, int si, int field) {
   const WindHarpEngine::Voice *v = voiceAt(e, slot);
   if (!v || si < 0 || si >= v->ns) return 0;
   const WindHarpEngine::Str &s = v->strings[si];
-  const double f[9] = {double(s.N), double(s.J), s.x, s.target, s.Om, s.Re, s.r, s.Ucur, double(s.home)};
-  return field >= 0 && field < 9 ? f[field] : 0;
+  const double f[10] = {double(s.N), double(s.J), s.x, s.target, s.Om, s.Re, s.r, s.Ucur, double(s.home), double(s.wake == WindHarpEngine::Wake::up)};
+  return field >= 0 && field < 10 ? f[field] : 0;
 }
 FORTE_EXPORT void windharp_string_set(WindHarpEngine *e, int slot, int si, int field, double value) {
   WindHarpEngine::Voice *v = voiceAt(e, slot);

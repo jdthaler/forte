@@ -3,9 +3,11 @@
 #include "clavier-model.h"
 
 #include <algorithm>
+#include <complex>
 #include <memory>
 
 #include "forte/linalg.h"
+#include "forte/settle.h"
 
 namespace forte::clavier {
 
@@ -67,8 +69,16 @@ StringDesign stringDesign(int key, const double *P) {
 
 double speakingFreq(int n, const StringDesign &S) { return n * S.f0 * std::sqrt((1 + S.B * n * n) / (1 + S.B)); }
 double sigma1(double f0, const double *P) { return (std::log(1000.0) / P[p::t60]) * std::pow(f0 / 110, 0.6); }
-double modeSigma(double f, double f0, const double *P) {
-  return sigma1(f0, P) + P[p::hf] * std::max(0.0, std::pow(f / 1000, 2) - std::pow(f0 / 1000, 2));
+double lossSigma(double f, double D, double mu, double T, double EI) {
+  // air: the drag per length on a thin cylinder (Stokes), 2πη + 2πD√(πηρf)
+  const double air = (PI * AIR_ETA + PI * D * std::sqrt(PI * AIR_ETA * AIR_RHO * f)) / mu;
+  // bending: its share of the partial's stiffness, x/(1 + x) with x = EIk²/T, and k from (2πf)²μ = Tk² + EIk⁴
+  const double w = 2 * PI * f, x = (std::sqrt(1 + 4 * EI * mu * w * w / (T * T)) - 1) / 2;
+  return air + PI * f * (1 / STEEL_Q + BEND_LOSS * x / (1 + x));
+}
+double modeSigma(double f, const StringDesign &S, const double *P) {
+  const auto loss = [&](double at) { return lossSigma(at, S.D, S.mu, S.T, S.EI); };
+  return sigma1(S.f0, P) + P[p::hf] * std::max(0.0, loss(f) - loss(S.f0));
 }
 
 double tensionCents(const StringDesign &S, double dT) {
@@ -97,7 +107,7 @@ double pickupWeight(int n, double x, double L) {
   return std::sin((n * PI * x) / L) * (u > 1e-9 ? std::sin(u) / u : 1);
 }
 
-// soft R‖C 30 kΩ‖0.1 µF, medium 10 kΩ‖15 nF, treble 2 H‖4.7 nF, brilliant 0.6 H (Gabrielli et al. 2013)
+// soft 30 kΩ‖0.1 µF, medium 10 kΩ‖15 nF, treble 2 H‖4.7 nF, brilliant 0.6 H (the D6's schematic; Gabrielli et al. 2013)
 struct ToneNet { int param; double C, G, Gam; };
 static const ToneNet TONE_NET[] = {
   {p::soft, 0.1e-6, 1 / 30e3, 0},
@@ -105,26 +115,57 @@ static const ToneNet TONE_NET[] = {
   {p::treble, 4.7e-9, 0, 1.0 / 2},
   {p::brilliant, 0, 0, 1 / 0.6},
 };
-ToneAnalog toneAnalog(const double *P) {
-  double C = 0, G = 0, Gam = 0;
-  bool any = false;
-  for (const ToneNet &t : TONE_NET) if (P[t.param] != 0) { C += t.C; G += t.G; Gam += t.Gam; any = true; }
-  return {any, PICKUP_R * C, 1 + PICKUP_R * G, PICKUP_R * Gam};
-}
 double toneResponse(double f, const double *P) {
-  const ToneAnalog t = toneAnalog(P);
-  if (!t.any) return 0;
-  const double w = 2 * PI * f, re = t.a0 - t.a2 * w * w, im = t.a1 * w;
-  return w / std::hypot(re, im);
+  const std::complex<double> s(0, 2 * PI * f);
+  std::complex<double> Z = 0;
+  for (const ToneNet &t : TONE_NET) if (P[t.param] != 0) Z += s / (s * s * t.C + s * t.G + t.Gam);
+  return std::abs(Z / (TONE_R + Z));
 }
-// Bilinear transform, prewarped at 1 kHz.
-ToneBiquad toneBiquad(const double *P, double fs) {
-  const ToneAnalog t = toneAnalog(P);
-  if (!t.any) return {0, 0, 0, 0, 0};
-  const double w0 = 2 * PI * 1000, K = w0 / std::tan(w0 / (2 * fs));
-  const double A0 = t.a2 * K * K + t.a1 * K + t.a0, A1 = 2 * t.a0 - 2 * t.a2 * K * K, A2 = t.a2 * K * K - t.a1 * K + t.a0;
-  return {K / A0, 0, -K / A0, A1 / A0, A2 / A0};
+void ToneStack::set(const double *P, double fs) {
+  const double K = 2 * PI * 1000 / std::tan(PI * 1000 / fs);
+  step = 1 / (TONE_GLIDE * fs);
+  moving = false;
+  for (int i = 0; i < CELLS; i++) {
+    const ToneNet &t = TONE_NET[i];
+    gC[i] = K * t.C; gL[i] = t.Gam / K; g[i] = gC[i] + t.G + gL[i];
+    to[i] = P[t.param] != 0;
+    if (!started) at[i] = to[i];
+    if (at[i] != to[i]) moving = true;
+  }
+  started = true;
+  open();
 }
+// Each cell's resistance with its switch where it stands: a resistor TONE_R·a/(1 − a) across it.
+void ToneStack::open() {
+  sum = TONE_R;
+  for (int i = 0; i < CELLS; i++) {
+    const double a = at[i] * at[i] * (3 - 2 * at[i]);
+    r[i] = a / (a * g[i] + (1 - a) / TONE_R);
+    if (a == 0) v[i] = iC[i] = iL[i] = 0;
+    sum += r[i];
+  }
+}
+double ToneStack::run(double x) {
+  if (moving) {
+    moving = false;
+    for (int i = 0; i < CELLS; i++) {
+      at[i] = to[i] > at[i] ? std::min(to[i], at[i] + step) : std::max(to[i], at[i] - step);
+      if (at[i] != to[i]) moving = true;
+    }
+    open();
+  }
+  double h[CELLS], V = 0;
+  for (int i = 0; i < CELLS; i++) { h[i] = (gC[i] - gL[i]) * v[i] + iC[i] - iL[i]; V += h[i] * r[i]; }
+  const double i0 = (x - V) / sum; // the one current through every cell
+  double y = 0;
+  for (int i = 0; i < CELLS; i++) {
+    const double u = (i0 + h[i]) * r[i];
+    if (r[i] > 0) { iC[i] = gC[i] * (u - v[i]) - iC[i]; iL[i] += gL[i] * (u + v[i]); v[i] = u; }
+    y += u;
+  }
+  return y;
+}
+void ToneStack::rest() { settleAll(v, CELLS); settleAll(iC, CELLS); settleAll(iL, CELLS); }
 
 Osc osc(double f, double sigma, double fs) {
   const double k = 1 / fs, w0 = 2 * PI * f;
@@ -145,7 +186,7 @@ void keyModel(int key, const double *P, double fs, KeyModel &out) {
   for (int n = 1; n <= N_MAX; n++) {
     const double f = speakingFreq(n, S);
     if (f > F_MAX && n > 1) break;
-    const double kn = (n * PI) / L, sig = modeSigma(f, S.f0, P);
+    const double kn = (n * PI) / L, sig = modeSigma(f, S, P);
     const Osc o = osc(f, sig, fs);
     out.modes[N++] = {n, f, sig, o.a1, o.a2, o.b, kn};
   }
@@ -166,7 +207,7 @@ void keyModel(int key, const double *P, double fs, KeyModel &out) {
   for (int j = 0; j < M; j++) {
     YarnMode &y = out.yarn[j];
     y.f *= soften;
-    y.sigma = P[p::yarn] + modeSigma(y.f, S.f0, P);
+    y.sigma = P[p::yarn] + modeSigma(y.f, S, P);
     const Osc o = osc(y.f, y.sigma, fs);
     y.a1 = o.a1; y.a2 = o.a2; y.b = o.b;
   }

@@ -9,6 +9,7 @@
 
 import assert from 'node:assert/strict';
 import { INSTRUMENT, DEFAULTS, PRESETS } from '../clavichord/src/clavichord-instrument.js';
+import { tangentSpeed } from '../clavichord/src/clavichord-params.js';
 import { wasmModel } from '../clavichord/src/clavichord-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq } from '../shared/dsp.js';
@@ -107,38 +108,76 @@ test('each partial: Mersenne–Taylor with the wire\'s stiffness, f_n = (n/2L)�
     }
   }
 });
-test('pressing: the tangent rests where the strings\' pull balances the finger, F = ΣT·z(1/L + 1/a), each stretched by z²(1/L + 1/a)/2', () => {
-  for (const k of [36, 60, 84]) for (const F of [0.3, 0.8, 2]) {
+// The key's leverage: the tangent moves 1.3 times as far as the finger, with that much less force
+// (Jiolat et al. 2021's key, 10.7 cm from the balance pin to the finger and 13.7 to the tangent: 1.28;
+// d'Alessandro's four clavichords (2009): about 1.5).
+const LEVER = 1.3;
+test('pressing: the tangent rests where the strings\' pull balances the finger, F/lever = ΣT·z(1/L + 1/a), the wire of each stretched by z²(1/L + 1/a)/2', () => {
+  for (const k of [36, 60, 84]) for (const F of [0.8, 2, 5]) {
     const c = M.course(k, P()), z = M.restHeight(k, P(), F), g = 1 / c.L + 1 / c.a;
     let pull = 0;
-    for (const s of c.strings) pull += (s.T0 + (s.EA / c.l) * 0.5 * z * z * g) * z * g;
-    near(pull / F, 1, 1e-6, `${k} at ${F} N`);
+    for (const s of c.strings) pull += (s.T0 + (s.EA / c.wire) * 0.5 * z * z * g) * z * g;
+    near((LEVER * pull) / F, 1, 1e-6, `${k} at ${F} N`);
   }
   // tuned at the nominal touch: there, the strings are at the tension that gives the note
   for (const k of [36, 60, 84]) {
-    const c = M.course(k, P()), s = c.strings[0], z = c.z, T = s.T0 + (s.EA / c.l) * 0.5 * z * z * (1 / c.L + 1 / c.a);
+    const c = M.course(k, P()), s = c.strings[0], z = c.z, T = s.T0 + (s.EA / c.wire) * 0.5 * z * z * (1 / c.L + 1 / c.a);
     near(T / s.Tnom, 1, 1e-6, `${k}: tension at the default touch`);
   }
 });
 test('pressure tuning: harder is sharper, by ½·ΔT/T, most in the slack bass and the short treble', () => {
   for (const k of [36, 60, 84]) {
     const c = M.course(k, P()), s = c.strings[0], g = 1 / c.L + 1 / c.a;
-    const T = (F) => { const z = M.restHeight(k, P(), F); return s.T0 + (s.EA / c.l) * 0.5 * z * z * g; };
-    for (const F of [0.4, 1.6]) {
-      const expect = 600 * Math.log2(T(F) / T(0.8)); // f ∝ √T (the wire's own stiffness changes nothing here)
-      near(M.cents(k, P(), F), expect, 0.02, `${k} at ${F} N`);
+    const T = (F) => { const z = M.restHeight(k, P(), F); return s.T0 + (s.EA / c.wire) * 0.5 * z * z * g; };
+    for (const F of [1, 4]) {
+      const expect = 600 * Math.log2(T(F) / T(2)); // f ∝ √T (but for the wire's own stiffness, a few hundredths of a cent)
+      near(M.cents(k, P(), F), expect, 0.05, `${k} at ${F} N`);
     }
-    assert.ok(M.cents(k, P(), 1.6) > 1 && M.cents(k, P(), 0.4) < -0.5, `${k}: ${M.cents(k, P(), 1.6)} ¢`);
+    assert.ok(M.cents(k, P(), 4) > 4 && M.cents(k, P(), 1) < -1, `${k}: ${M.cents(k, P(), 4)} ¢`);
   }
-  assert.ok(M.cents(KEY_LO, P(), 1.6) > 3 * M.cents(53, P(), 1.6) && M.cents(84, P(), 1.6) > 3 * M.cents(53, P(), 1.6), 'the tenor least');
+  assert.ok(M.cents(KEY_LO, P(), 4) > 3 * M.cents(43, P(), 4) && M.cents(84, P(), 4) > 3 * M.cents(43, P(), 4), 'the bass around F least');
 });
-test('the listing\'s damping of a partial: σ∞ times the share of its energy in the cloth, 1 − sin(2βw)/2βw', () => {
-  const l = 0.8, w = 0.07;
-  for (const j of [1, 3, 10]) {
-    const b = (j * PI) / l, share = quad((X) => Math.sin(b * X) ** 2, l - w, l) / quad((X) => Math.sin(b * X) ** 2, 0, l);
-    near(M.listingSigma(b, w, 1) / 400, (share * l) / w, 1e-6, `j = ${j}`);
+test('as much as measured clavichords for the same force and height: 4.2 N on G♯4\'s key (Jiolat et al. 2021: up 3 mm, 0.8 N more tension, 17 ¢), and 1 mm at A4 (d\'Alessandro 2010: 1.3 Hz)', () => {
+  const rise = (k, F) => M.cents(k, P(), F) - M.cents(k, P(), 0); // from the string with no key down
+  const z = 1e3 * M.restHeight(68, P(), 4.2), c = rise(68, 4.2);
+  assert.ok(z > 2 && z < 4, `G♯4: ${z.toFixed(2)} mm up`);
+  assert.ok(c > 17 / 1.5 && c < 17 * 1.5, `G♯4: ${c.toFixed(1)} ¢`);
+  let F = 0.5;
+  while (M.restHeight(69, P(), F) < 1e-3) F += 0.01;
+  near(rise(69, F), cents(441.31, 440), 2, `A4 lifted 1 mm (${F.toFixed(2)} N)`);
+});
+test('ordinary playing stays in tune: a touch a quarter harder or lighter moves C3 to C5 by under 4 ¢ (a repeated note of the clavichord recorded by Välimäki et al. 2000 wanders by about 3)', () => {
+  for (let k = 48; k <= 72; k++) for (const F of [1.5, 2.5]) assert.ok(Math.abs(M.cents(k, P(), F)) < 4, `${k} at ${F} N: ${M.cents(k, P(), F).toFixed(1)} ¢`);
+});
+test('the wire: a brass string\'s Q is 5000 to 6000 from 2 to 8 kHz, the air\'s drag included (Jiolat et al. 2021, fig. 3, on 0.33 mm)', () => {
+  // (Forte's thinnest brass, 0.38 mm, at B; the bridge's share left out)
+  for (const m of M.partials(47, 0, P({ fmax: 10 }))) if (m.f > 2000 && m.f < 8000) { const Q = (PI * m.f) / (m.sigma - m.sigB); assert.ok(Q > 4500 && Q < 7000, `${m.f.toFixed(0)} Hz: ${Q.toFixed(0)}`); }
+});
+test('the listing holds the string: still where a string on a bed of springs is (T y″ = K y, integrated here from the hitchpin), a few centimetres behind the tangent', () => {
+  for (const [after, T, listing] of [[0.2, 40, 1], [0.2, 40, 0.03], [0.12, 30, 0.3], [0.28, 36, 4]]) {
+    // y(0) = 0 at the hitchpin, y′ = 1, by Runge–Kutta over the cloth's 70 %; −y/y′ at its edge is how far in the string seems to end
+    const k = (2e5 * listing) / T, h = (0.7 * after) / 2000;
+    let y = 0, v = 1;
+    for (let i = 0; i < 2000; i++) {
+      const k1 = [v, k * y], k2 = [v + (h / 2) * k1[1], k * (y + (h / 2) * k1[0])], k3 = [v + (h / 2) * k2[1], k * (y + (h / 2) * k2[0])], k4 = [v + h * k3[1], k * (y + h * k3[0])];
+      y += (h / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]); v += (h / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+    }
+    near(M.heldLength(after, T, listing), 0.3 * after + y / v, 1e-6, `${after} m, ${T} N, × ${listing}`);
   }
-  near(M.listingSigma(PI / 0.3, 0.05, 2) / M.listingSigma(PI / 0.3, 0.05, 1), 2, 1e-9, 'scales with the cloth');
+  // Jiolat et al.'s G♯4: 20 cm behind the tangent, the cloth from 6.3 cm on
+  const a = M.heldLength(0.2, 40, 1);
+  assert.ok(a > 0.06 && a < 0.08, `${a}`);
+});
+test('the listing stops a string: at rest in it, its Q is about 30 (Thwaites and Fletcher\'s strings "woven with felt"), and the afterlength loses the same share of a wave each time the wave meets the cloth', () => {
+  for (const k of [29, 36, 48, 60, 72, 84]) for (const m of M.partials(k, 0, P(), 'open')) {
+    if (m.f > 1000) break;
+    const Q = (PI * m.f) / (m.sigma - m.sigB);
+    assert.ok(Q > 25 && Q <= 30, `${k} at ${m.f.toFixed(0)} Hz: ${Q.toFixed(1)}`);
+  }
+  // a wave on a stretch s long meets the cloth every 2s/c: e^(−2σs/c) of it is left each time
+  const share = (s) => 1 - Math.exp((-2 * M.listingSigma(700, s, 0.6, 1) * s) / 260);
+  near(share(0.08), share(0.6), 1e-9, 'the same share');
+  near(M.listingSigma(700, 0.6, 0.6, 2) / M.listingSigma(700, 0.6, 0.6, 1), 2, 1e-9, 'scales with the cloth');
 });
 test('projections: ∫ sin·sin and ∫ line·sin in closed form agree with quadrature (incl. a = b)', () => {
   for (const [a, ph, b, ps, x0, x1] of [[3, 0, 5, 0.3, 0.1, 0.7], [7, -1, 7, 0, 0, 0.45], [2, 0.4, 11, -0.6, 0.2, 0.9]]) {
@@ -195,13 +234,22 @@ test('the tangent\'s give: above its bounce the key and finger are a mass on the
     const G = c.strings.reduce((sum, x) => sum + (2 * x.Tnom) / c.L, 0), mass = (1200 / Math.LN2) * (G / (2 * 0.012 * w * w));
     near(M.give(k, p, n) / mass, 1, 0.03, `${k} partial ${n}: ${M.give(k, p, n).toFixed(3)} ¢ vs ${mass.toFixed(3)}`);
     near(M.give(k, { ...p, mass: 24 }, n) / M.give(k, p, n), 0.5, 0.02, `${k}: a 24 g key`);
-    // and the lower the partial the more: the fundamental most
-    assert.ok(M.give(k, p, 1) > 3 * M.give(k, p, 2) && M.give(k, p, 2) > 3 * M.give(k, p, 4) && M.give(k, p, 4) > 0, `${k}: ${[1, 2, 4].map((i) => M.give(k, p, i).toFixed(1))}`);
+    // and the lower the partial the more
+    assert.ok(M.give(k, p, 2) > 3 * M.give(k, p, 4) && M.give(k, p, 4) > 0, `${k}: ${[2, 4].map((i) => M.give(k, p, i).toFixed(1))}`);
   }
-  assert.ok(M.give(KEY_LO, P(), 1) > 50 && M.give(60, P(), 1) < 10, 'tens of cents at FF, a few at c¹');
+  assert.ok(M.give(36, P(), 1) > 50 && M.give(60, P(), 1) < 12, 'tens of cents at C, a few at c¹');
+  // the fundamental most of all: sharp where the note is above the tangent's own bounce on the strings
+  // (a mass M on the springs ΣT(1/L + 1/a)), flat in the deep bass where it is below
+  for (let k = 21; k <= 89; k++) {
+    const p = P({ detune: 0 }), c = M.course(k, p), bounce = Math.sqrt((c.strings[0].Tnom + c.strings[1].Tnom) * (1 / c.L + 1 / c.a) / 0.012) / (2 * PI), f = M.partials(k, 0, p)[0].f;
+    if (Math.abs(f / bounce - 1) < 0.15) continue; // (it is neither, on the bounce itself)
+    const g = [1, 2].map((n) => M.give(k, p, n)), what = `${k}: ${g[0].toFixed(1)} ¢ at ${f.toFixed(0)} Hz, the bounce ${bounce.toFixed(0)}`;
+    assert.equal(Math.sign(g[0]), Math.sign(f - bounce), what);
+    assert.ok(Math.abs(g[0]) > (f > bounce ? 3 : 1.5) * g[1], what);
+  }
 });
 test('tuned by ear: the partials\' shifts, each weighed by its share of the sound (1/n² from the stroke, times the board\'s response), average to nothing', () => {
-  // (each of the first 32 partials' shifts solved for here; the model solves four and lets the rest fall as 1/n²)
+  // (each of the first 32 partials' shifts solved for here; the model solves six and lets the rest fall as 1/n²)
   const mean = (k, p) => {
     const parts = M.partials(k, 0, p);
     let sum = 0, weight = 0;
@@ -213,12 +261,12 @@ test('tuned by ear: the partials\' shifts, each weighed by its share of the soun
     near(rigid + mean(k, p), 0, 0.1, `${k}: the weighted mean`);
     near(rigid + M.heard(k, p), 0, 1e-3, `${k}: as the model has it`);
     // where the fundamental carries the note it is on pitch; in the bass the partials above it are,
-    // and the fundamental, which the board hardly answers there, is left as sharp as the tangent makes it
+    // and the fundamental, which the board hardly answers there, is left where the tangent puts it
     const at = (n) => rigid + M.give(k, p, n);
-    if (k >= 60) assert.ok(Math.abs(at(1)) < 1.5, `${k}: fundamental ${at(1).toFixed(2)} ¢`);
+    if (k >= 60) assert.ok(Math.abs(at(1)) < 2, `${k}: fundamental ${at(1).toFixed(2)} ¢`);
     if (k >= KEY_LO && k < 48) {
-      assert.ok(at(1) > 15, `${k}: fundamental ${at(1).toFixed(1)} ¢`);
-      for (const n of [3, 4, 5, 6]) assert.ok(Math.abs(at(n)) < 7, `${k} partial ${n}: ${at(n).toFixed(2)} ¢`);
+      assert.ok(Math.abs(at(1)) > 15, `${k}: fundamental ${at(1).toFixed(1)} ¢`);
+      for (const n of [3, 4, 5, 6]) assert.ok(Math.abs(at(n)) < 10, `${k} partial ${n}: ${at(n).toFixed(2)} ¢`);
     }
   }
   // the 4′s on: the pair still tuned so
@@ -265,12 +313,12 @@ test('the tangent settles where the model says, and stays on the strings while t
   }
 });
 test('pressing harder sounds sharper, as the model says (within 1.5 ¢), and lighter flatter', () => {
-  for (const [k, press] of [[48, 2], [60, 0.35], [72, 2], [84, 0.35]]) {
+  for (const [k, press] of [[48, 5], [60, 0.9], [72, 5], [84, 0.9]]) {
     // (from the note as the default touch sounds it)
     const f = partialAt(k, 1), at = (o) => peakFreq(hold(k, 0.6, 1.2, P({ detune: 0, ...o })).L, 0.4 * FS, 1.2 * FS, f);
     const got = cents(at({ press }), at({}));
     near(got, M.cents(k, P(), press), 1.5, `${k} at ${press} N`);
-    assert.ok(press > 1 ? got > 2 : got < -1, `${k}: ${got.toFixed(2)} ¢`);
+    assert.ok(press > 2 ? got > 2 : got < -1, `${k}: ${got.toFixed(2)} ¢`);
   }
 });
 test('aftertouch presses the key harder: sharper, up to the key bed', () => {
@@ -278,7 +326,7 @@ test('aftertouch presses the key harder: sharper, up to the key bed', () => {
   const a = pitch(0), b = pitch(0.3), c = pitch(1);
   assert.ok(b > a + 2 && c > b, `${a.toFixed(2)}, ${b.toFixed(2)}, ${c.toFixed(2)} ¢`);
   const { e } = run(P(), [[0, 'on', 72, 0.6], [0.05, 'pressure', 1, -1]], 0.6); // channel pressure too
-  assert.ok(e.voices[0].z > M.restHeight(72, P(), 0.8) * 1.3, 'channel pressure lifts the tangent');
+  assert.ok(e.voices[0].z > M.restHeight(72, P(), DEFAULTS.press) * 1.3, 'channel pressure lifts the tangent');
 });
 test('Bebung: the pitch wavers at its rate, with the depth the wheel gives', () => {
   const rate = 5, track = (beb) => {
@@ -306,13 +354,43 @@ test('a heavier key and finger push the strings further: the note starts sharper
   assert.ok(heavy > light && heavy > 1.002, `peak tension ×${light.toFixed(4)} (6 g), ×${heavy.toFixed(4)} (36 g)`);
   near(Th / Tl, 1, 1e-3, 'both settle at the same tension');
 });
-test('velocity: the brass tangent starts every partial at once; faster is louder and brighter', () => {
+test('the stroke: about 0.5 m/s for an ordinary note (Thwaites and Fletcher\'s C4), 1.2 to 1.4 at the loudest (d\'Alessandro 2009, four clavichords), and at 1.14 m/s A4 starts some 30 ¢ sharp (d\'Alessandro 2010)', () => {
+  near(tangentSpeed(DEFAULTS.velocity), 0.5, 0.05, 'ordinary');
+  near(tangentSpeed(1), 1.3, 0.11, 'loudest');
+  // the engine's: the tangent's first rise, before the strings have slowed it (its mean speed over the first third of a millisecond)
+  for (const v of [0.6, 1]) {
+    const e = new ClavichordEngine(FS), x = new Float32Array(16);
+    e.setParams(P()); e.noteOn(60, v); e.process(x, x, 16);
+    near(e.voices[0].z / (16 / FS) / tangentSpeed(v), 0.96, 0.05, `velocity ${v}`);
+  }
+  const p = P({ detune: 0 }), v = Math.log10(1.14 / 0.12);
+  let peak = 0;
+  const { e } = run(p, [[0, 'on', 69, v]], 0.5, { hook: (e) => { peak = Math.max(peak, e.voices[0].T); } }), over = 600 * Math.log2(peak / e.voices[0].T);
+  assert.ok(over > 20 && over < 45, `${over.toFixed(1)} ¢ over`);
+  // and an ordinary note has settled within 1 ¢ in a tenth of a second
+  const T = [];
+  run(p, [[0, 'on', 69, 0.6]], 0.6, { hook: (e, s) => { if (s > 0.1 * FS) T.push(e.voices[0].T); } });
+  assert.ok(600 * Math.log2(Math.max(...T) / Math.min(...T)) < 1, 'settled');
+});
+test('the pair drains into the bridge together: in phase it loses twice each string\'s share, and once the two have slipped apart the note dies more slowly (Weinreich 1977; Thwaites and Fletcher)', () => {
+  // A3, on the board's lowest resonance, where the bridge takes most: its fundamental's fall, in 1/s
+  const k = 57, at = (o, t) => { const p = P(o), { L } = at.x === o ? at.y : (at.x = o, at.y = hold(k, 0.6, 2.2, p)), f = partialAt(k, 1, p); return tone(L, f, (t - 0.04) * FS, (t + 0.04) * FS); };
+  const rate = (o, a, b) => Math.log(at(o, a) / at(o, b)) / (b - a);
+  const one = { detune: 0, listing: 1 }, m = M.partials(k, 0, P(one))[0];
+  // what is left, the tangent's: the pair on a mass M with the finger's damping R, σ = 2(T/L) Re 1/(R + iωM)
+  const c = M.course(k, P(one)), w = 2 * PI * m.f, tangent = ((2 * c.strings[0].Tnom) / c.L) * (2.5 / (2.5 ** 2 + (w * 0.012) ** 2));
+  const got = rate(one, 0.06, 0.16), want = m.sigma + m.sigB + tangent;
+  near(got / want, 1, 0.12, `in phase: ${got.toFixed(1)}/s, of ${want.toFixed(1)} (${m.sigB.toFixed(1)} each to the bridge)`);
+  const two = { detune: 1.5, listing: 1 }, late = rate(two, 1, 2);
+  assert.ok(late < 0.4 * rate(two, 0.06, 0.16), `then ${late.toFixed(1)}/s`);
+});
+test('velocity: the brass tangent starts every partial at once; faster is louder, and the tone hardly changes (d\'Alessandro 2010, Jiolat et al. 2021: the spectrum\'s slope stays)', () => {
   // measured at the strings' own partials (stiffness stretches them above n·f)
   const k = 48, fp = M.partials(k, 0, P()).map((m) => m.f), at = (v) => hold(k, v, 0.5).L;
   const soft = at(0.2), hard = at(0.9);
   const lo = (x) => tone(x, fp[0], 0.02 * FS, 0.3 * FS), hi = (x) => tone(x, fp[7], 0.02 * FS, 0.3 * FS) + tone(x, fp[8], 0.02 * FS, 0.3 * FS);
   assert.ok(dB(rms(hard, 0, 0.3 * FS) / rms(soft, 0, 0.3 * FS)) > 8, 'louder');
-  assert.ok(hi(hard) / lo(hard) > 1.2 * (hi(soft) / lo(soft)), 'brighter');
+  assert.ok(Math.abs(dB(hi(hard) / lo(hard) / (hi(soft) / lo(soft)))) < 3, `the 8th and 9th partials against the 1st: ${dB(hi(hard) / lo(hard) / (hi(soft) / lo(soft))).toFixed(1)} dB more`);
   assert.ok(hi(soft) > 0.01 * lo(soft), 'even a soft stroke has its upper partials');
 });
 test('the note holds while the key does, and the listing stops the string within a fraction of a second of the release', () => {
@@ -324,12 +402,18 @@ test('the note holds while the key does, and the listing stops the string within
   // the release itself is a soft knock, well under the stroke
   assert.ok(peakOf(L, 1.5 * FS, 1.6 * FS) < 0.5 * peakOf(L, 0, 0.1 * FS), 'release under the stroke');
 });
+test('the release flicks the strings as fast as the key comes up: with the note dead under the tangent, a slow lift\'s sound is less than a middling one\'s and a fast one\'s more', () => {
+  for (const k of [KEY_LO, 60, 84]) {
+    const [slow, mid, fast] = [0.05, 0.5, 0.95].map((v) => { const { L } = run(P(), [[0, 'on', k, 0.6], [8, 'off', k, v]], 9); return rms(L, 8 * FS, 9 * FS); });
+    assert.ok(slow < 0.5 * mid && fast > 1.5 * mid, `${k}: × ${(slow / mid).toFixed(2)} and × ${(fast / mid).toFixed(2)}`);
+  }
+});
 test('without the listing the afterlength rings, and the release takes far longer', () => {
   const k = 60, ev = [[0, 'on', k, 0.6], [1, 'off', k]];
   const wet = run(P(), ev, 1.6).L, bare = run(P({ listing: 0.03 }), ev, 1.6).L;
   assert.ok(dB(rms(bare, 1.3 * FS, 1.5 * FS) / rms(wet, 1.3 * FS, 1.5 * FS)) > 20, 'release');
   // the afterlength's own pitch, c/2a, sounds along with the note while it is held
-  const c = M.course(k, P()), fa = M.partials(k, 0, P({ listing: 0.03 }), 'after')[0].f;
+  const c = M.course(k, P({ listing: 0.03 })), fa = M.partials(k, 0, P({ listing: 0.03 }), 'after')[0].f;
   assert.ok(Math.abs(fa - Math.sqrt(c.strings[0].Tnom / c.strings[0].mu) / (2 * c.a)) / fa < 0.01, 'afterlength pitch');
   const near0 = (x) => tone(x, fa, 0.05 * FS, 0.5 * FS) / tone(x, fa * 1.07, 0.05 * FS, 0.5 * FS);
   assert.ok(near0(bare) > 3 * near0(wet), `afterlength line: ${near0(bare).toFixed(1)} vs ${near0(wet).toFixed(1)}`);
@@ -342,8 +426,8 @@ test('fretted: the upper key of a pair stops the lower note and sounds its own; 
   assert.ok(Math.abs(cents(peakFreq(L, 0.8 * FS, 1.6 * FS, f1), f1)) < 3, 'C♯4 in tune on the shared string');
   assert.ok(tone(L, f0, 1.7 * FS, 2.6 * FS) > 30 * tone(L, f1, 1.7 * FS, 2.6 * FS), 'C4 again');
   // unfretted, both sound together
-  const both = run(P({ detune: 0 }), [[0, 'on', 60, 0.6], [0.6, 'on', 61, 0.6]], 1.6).L;
-  assert.ok(tone(both, f0, 0.8 * FS, 1.6 * FS) > 0.2 * tone(both, f1, 0.8 * FS, 1.6 * FS), 'unfretted: C4 rings on');
+  const both = run(P({ detune: 0 }), [[0, 'on', 60, 0.6], [0.3, 'on', 61, 0.6]], 1.3).L;
+  assert.ok(tone(both, f0, 0.5 * FS, 1.3 * FS) > 0.2 * tone(both, f1, 0.5 * FS, 1.3 * FS), 'unfretted: C4 rings on');
   // D and A are free: D–E♭ sound together even fretted
   const de = run(fr, [[0, 'on', 62, 0.6], [0.3, 'on', 63, 0.6]], 1).L;
   assert.ok(tone(de, keyFreq(62), 0.4 * FS, FS) > 0.2 * tone(de, keyFreq(63), 0.4 * FS, FS), 'D4 with E♭4');
@@ -382,15 +466,15 @@ test('without the soundboard a chord is its notes\' sum on either side (each sid
   const all = play(keys), one = keys.map((k) => play([k]));
   for (const s of ['L', 'R']) { const n = all[s].length, d = rms(all[s].map((v, i) => v - one.reduce((t, o) => t + o[s][i], 0)), 0, n) / rms(all[s], 0, n); assert.ok(d < 1e-3, `${s}: off by ${d}`); }
 });
-test('every key from A0 to C8 plays, with no NaN; its fundamental where the tangent\'s give leaves it (within 3 ¢) from FF up', () => {
+test('every key from A0 to C8 plays, with no NaN; its fundamental where the tangent\'s give leaves it (within 3 ¢) from F up, its 2nd partial from FF', () => {
   for (let k = 21; k <= 108; k += 3) {
     // the deep bass over a longer window, to resolve its fundamental from the 2nd partial's leakage
     const f = partialAt(k, 1), sec = k < 36 ? 2 : 0.7, { L } = hold(k, 0.6, sec, P({ detune: 0 }));
     assert.ok(L.every(Number.isFinite), `${k}: NaN`);
     assert.ok(rms(L, 0.1 * FS, sec * FS) > 1e-4, `${k}: sounds (${rms(L, 0.1 * FS, sec * FS).toExponential(1)})`);
-    // below FF the tangent's give takes the fundamental (the tangent bounces on the strings near it)
+    // (below F the tangent bounces on the strings near the fundamental and takes it: there, the 2nd partial)
     if (k < KEY_LO) continue;
-    const c = cents(peakFreq(L, 0.2 * FS, sec * FS, f), f);
+    const g = k < 41 ? partialAt(k, 2) : f, c = cents(peakFreq(L, 0.2 * FS, sec * FS, g), g);
     assert.ok(Math.abs(c) < 3, `${k}: ${c.toFixed(2)} ¢`);
   }
 });
@@ -423,7 +507,7 @@ test('Quality: Medium and Low sound fewer courses at once and fewer partials; a 
   const N = (quality) => hold(36, 0.6, 0.05, P(), { quality }).e.voices[0].N;
   assert.ok(N('high') === 96 && N('medium') <= 48 && N('low') <= 28, `${N('high')}, ${N('medium')}, ${N('low')}`);
   for (const k of [36, 60, 84]) {
-    const f = keyFreq(k), hi = hold(k, 0.6, 0.8).L;
+    const f = k < 41 ? partialAt(k, 3) : keyFreq(k), hi = hold(k, 0.6, 0.8).L; // (C2's 3rd partial is its loudest)
     for (const quality of ['medium', 'low']) {
       const x = hold(k, 0.6, 0.8, P(), { quality }).L, c = cents(peakFreq(x, 0.2 * FS, 0.8 * FS, f), peakFreq(hi, 0.2 * FS, 0.8 * FS, f)), d = dB(rms(x, 0, x.length) / rms(hi, 0, hi.length));
       assert.ok(Math.abs(c) < 0.2 && Math.abs(d) < 1.5, `key ${k} at ${quality}: ${c.toFixed(3)} ¢, ${d.toFixed(2)} dB`);

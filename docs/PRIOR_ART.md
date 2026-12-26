@@ -355,9 +355,9 @@ requests.
   University Press, 1993), and M. Hood redefined sléndro and pélog from them
   (*Selected Reports* **1**, 1966). R. Perrin and colleagues mapped a small
   gamelan gong's normal modes (*J. Acoust. Soc. Am.* **136**, 1942–1950,
-  2014); B. Krueger, K. L. Gee and D. Grimshaw found a Balinese gong ageng's
+  2014); D. W. Krueger, K. L. Gee and J. Grimshaw found a Balinese gong ageng's
   ombak in its nonlinear second harmonic beating with its second round mode
-  (*J. Acoust. Soc. Am.* **128**, EL8–EL13, 2010), and M. Jones and the same
+  (*J. Acoust. Soc. Am.* **128**, EL8–EL13, 2010), and M. E. Jones and the same
   colleagues measured the bars of a gamelan semara dana (*J. Acoust. Soc.
   Am.* **127**, EL197–EL202, 2010); W. A. Sethares and M. Vitale studied
   ombak and octave stretching (*J. Math. Music* **16**, 2022). Earlier

@@ -8,11 +8,11 @@
 
 namespace forte::reeds {
 
-constexpr double OUT = 0.5;          // volts at the preamp → output units
-constexpr double DIRECT = 0.6;       // direct out, trimmed 4.4 dB below the speakers' passband
+constexpr double OUT = 3.8;          // volts at the preamp → output units
+constexpr double DIRECT = 0.72;      // direct out, trimmed 2.9 dB below the speakers' passband
 constexpr double HAMMER_MAX = 0.03;  // s: longest the hammer may stay in flight
 constexpr double KILL = 300;         // s⁻¹: voice stealing / panic / a re-strike with new reed parameters
-constexpr double GLIDE = 0.02;       // s: the gap and the rest height follow their knobs with this time constant
+constexpr double GLIDE = 0.02;       // s: the gap, the rest height and the tremolo's depth follow their knobs at this rate
 constexpr double XFADE = 0.02;       // s: switching between speakers and direct out crossfades over this
 constexpr double XMAX = SLOT_Y.n - 3 - 1e-9; // last table position the cubic interpolation can use
 // A mode bent past this fraction of the reeds' rate stays there: it is far above the output's
@@ -336,16 +336,18 @@ void ReedEngine::setParams(const double *np) {
     gap = P[p::gap]; y0 = y0T; fillCap(capA, P[p::gap]);
     restAt(capA, y0, cRest, dRest);
     mix = (int)P[p::output] == output_::speaker ? 1 : 0;
+    tremAt = P[p::tremDepth];
   }
   kF = 0.5 * P[p::bias] * P[p::bias];
   // comb node: exact update for δC linear within a step
   const Node node = pickupNode(P[p::rbias], P[p::bias]);
   const double A = std::exp(-k / node.tau);
   nodeA = A; nodeB = -node.gain * (node.tau / k) * (1 - A);
-  // preamp: gain, then a stage that clips softly and asymmetrically
-  drive = 0.25 * std::pow(16.0, P[p::drive]);
+  // the volume ahead of the power amplifier, which clips softly at AMP_CLIP on both sides
+  drive = 0.45 * std::pow(16.0, P[p::drive]);
   tremInc = P[p::tremRate] / fs2;
   // photocell: fast to light up, slow to go dark (CdS)
+  tremGlide = 1 - std::exp(-k / GLIDE);
   ldrOn = 1 - std::exp(-k / 0.004); ldrOff = 1 - std::exp(-k / 0.035);
   // speaker: two 4"×8" ovals on the open-backed lid
   spk[0].set(Biquad::hp, 130, 0.9, fs);          // cone resonance (suspension + moving mass)
@@ -550,24 +552,25 @@ void ReedEngine::processBlock(float *L, float *R, int n) {
   if (!hasParams) { std::fill(L, L + n, 0.0f); std::fill(R, R + n, 0.0f); return; }
 
   const int Th = (T - 1) >> 1;
-  const double A = nodeA, B = nodeB, gain = PREAMP_GAIN, D = drive, iD = 1 / D, depth = P[p::tremDepth], inc = tremInc;
+  const double A = nodeA, B = nodeB, D = drive / AMP_CLIP, iD = 1 / D, depth = P[p::tremDepth], inc = tremInc, glide = tremGlide;
   const double mixT = (int)P[p::output] == output_::speaker ? 1 : 0, mStep = mixStep;
-  double uu = u, xp = xPrev, lr = ldr, ph = tremPhase, mx = mix;
+  double uu = u, xp = xPrev, lr = ldr, dp = tremAt, ph = tremPhase, mx = mix;
   int h = hi;
   for (int s = 0; s < n2; s++) {
     // comb node voltage (AC part), v′ = −v/τ − (V_b/C0) δC′
     const double x = mono[s];
     uu = A * uu + B * (x - xp); xp = x;
-    // tremolo: the oscillator lights an LED on its positive half-cycles; the photocell beside it
-    // shunts the preamp's signal as it lights up
+    // tremolo: the oscillator lights an LED on its positive half-cycles; as the photocell beside it
+    // lights up it shunts the preamp's feedback to ground, so the preamp's gain goes up. Turning the
+    // control up (dp, gliding) also takes the gain down that the dark photocell leaves: the
+    // throb's floor falls as its crest rises, and the mean level stays
     ph += inc; if (ph >= 1) ph -= 1;
     const double led = depth != 0 ? depth * std::max(0.0, std::sin(TAU * ph)) : 0; // (no sine to work out with the tremolo off)
     lr += (led > lr ? ldrOn : ldrOff) * (led - lr);
-    double v = (gain * uu) / (1 + 3 * lr);
-    // preamp stage: transistor runs out of swing sooner on one side
-    v *= D;
-    v = v > 0 ? 1.6 * std::tanh(v / 1.6) : 1.1 * std::tanh(v / 1.1);
-    v *= iD;
+    dp += glide * (depth - dp);
+    double v = PREAMP_GAIN * uu * (1 + 3 * lr) / (1 + 1.5 * dp);
+    // the power amplifier, between rails of ±22.5 V, runs out of swing alike on both sides
+    v = iD * std::tanh(D * v);
     h = (h + 1) & 63; hist[h] = hist[h + 64] = v;
     if (s & 1) {
       const int b = h + 64, e = b - T + 1;
@@ -581,7 +584,7 @@ void ReedEngine::processBlock(float *L, float *R, int n) {
       if (mx != mixT) mx = mixT > mx ? std::min(mixT, mx + mStep) : std::max(mixT, mx - mStep);
     }
   }
-  u = settled(uu); xPrev = xp; ldr = settled(lr); tremPhase = ph; hi = h; mix = mx;
+  u = settled(uu); xPrev = xp; ldr = settled(lr); tremAt = settled(dp); tremPhase = ph; hi = h; mix = mx;
   dc.settle(); settle(hpX1, hpY1);
   for (Biquad &b : spk) b.settle();
   for (int i = 0; i < n; i++) R[i] = L[i];

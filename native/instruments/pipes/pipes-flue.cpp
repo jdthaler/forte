@@ -29,7 +29,7 @@ void FluePipe::init(const FlueSetup &s, const PipeModel *model, int r, double *l
   retime(1);
   // the jet
   W = g.W; b = g.b; H = g.H; y0 = g.y0; ib = 1 / g.b;
-  bH = g.b * g.H;                             // jet flow into the pipe = bHU_j(1 + tanh)
+  bH = g.b * g.H * g.ul;                      // jet flow into the pipe = bHU_l(1 + tanh), U_l = ul·U_j
   hA = g.h * model->A;                        // η = (hA/U_j)·v
   Ks = (AIR.rho * g.dd) / g.Sm;               // Δp_src = Ks dQ_in/dt
   Kl = AIR.rho / (2 * ALPHA_VC * ALPHA_VC);   // Δp_los = −Kl v|v|
@@ -56,9 +56,10 @@ void FluePipe::retime(double r) {
     const double wd = w * std::sqrt(std::max(1e-12, 1 - z * z)), e = std::exp(-sg * hs);
     const double co = std::cos(wd * hs), si = std::sin(wd * hs);
     const double p11 = e * (co + ((z * w) / wd) * si), p12 = (e * si) / wd, p21 = (-e * w * w * si) / wd, p22 = e * (co - ((z * w) / wd) * si);
-    const double kk = R->M * w * w;
+    const double kk = R->modes[k].M * w * w;
     c[6 * k] = p11; c[6 * k + 1] = p12; c[6 * k + 2] = p21; c[6 * k + 3] = p22; c[6 * k + 4] = (1 - p11) / kk; c[6 * k + 5] = -p21 / kk;
     om[k] = w;
+    wt[k] = R->modes[k].top * w * r;
   }
   const Geometry &g = R->geo;
   double cvs = 0;
@@ -83,7 +84,7 @@ double FluePipe::energy() const { // a measure of the modes' motion (volume flow
 }
 
 // One step at this pipe's own rate with jet speed Uj (m/s), 1/Uj, and noise scaled by nz. Leaves
-// the radiated d/dt(mouth flow) in out.
+// the radiated d/dt(flow), of the mouth and the open top, in out.
 void FluePipe::step(double uj, double iU, double nz) {
   double qn = 0, et = 0, l = lp;
   if (uj > 0) { // as the wind dies the jet's flow goes smoothly to nothing (bHU_j → 0)
@@ -118,11 +119,11 @@ void FluePipe::step(double uj, double iU, double nz) {
   const double kc = cv * Kl, vn = ar > 0 ? (2 * ar) / (1 + std::sqrt(1 + 4 * kc * ar)) : 0, v2 = r < 0 ? -vn : vn;
   const double F = Fs - Kl * v2 * vn;
   qin = qn; dp = F;
-  double q = 0;
-  for (int k = 0, j = 0; k < n; k++, j += 6) { x[k] += c[j + 4] * F; const double nv = v[k] + c[j + 5] * F; v[k] = nv; q += nv; }
+  double q = 0, qt = 0;
+  for (int k = 0, j = 0; k < n; k++, j += 6) { x[k] += c[j + 4] * F; const double nv = v[k] + c[j + 5] * F; v[k] = nv; q += nv; qt += wt[k] * nv; }
   vm = v2;
   buf[w] = v2; w = (w + 1) & mask;
-  out = (q - Q) * fsI; Q = q;
+  out = (q - Q) * fsI + qt; Q = q; // the mouth, and the top a quarter period after it (init's wt)
   if (track) { // on the flow's running integral (the air's displacement), which the upper modes disturb less
     dsp = dsp * (1 - kMean) + v2;
     mean += kMean * (dsp - mean);

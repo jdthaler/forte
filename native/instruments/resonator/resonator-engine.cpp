@@ -10,7 +10,9 @@ namespace forte::resonator {
 constexpr double OUT = 80.0;        // the bridge's velocity, as heard
 constexpr double LATENCY = 0.0027;  // s: the pickup's signal reaches the loop a block late
 constexpr double CORNER = 3000;     // Hz: the amplifier and coil's corner (McPherson 2012: "closer to 3000 Hz")
-constexpr double I_MAX = 2.5;       // A: the amplifier's rails clip the current
+constexpr double I_MAX = 2.5;       // A: the amplifier never sends more
+constexpr double V_MAX = 25;        // V: the most it puts across the coil (±28 V rails, 3 V short: McPherson 2012)
+constexpr double COIL_L = 0.019, COIL_R = 5.3; // H, Ω: the coil (McPherson 2012), whose current can change by V/L at most
 constexpr double RELEASE = 0.04;    // s: the drive's fall when the key lets go
 constexpr double DAMPER = 25;       // 1/s: a damper on the strings (T60 0.28 s)
 constexpr double Q_BP = 50;         // the loop's band-pass (McPherson 2010)
@@ -28,6 +30,23 @@ constexpr int VOICES_Q[3] = {NK, 40, 20};
 constexpr double QUIET_Q[3] = {3e-6, 1e-5, 3e-5};
 
 static double clamp(double x, double a, double b) { return x < a ? a : x > b ? b : x; }
+
+// How far (rad) the coil's current falls behind a sine of I amperes at w rad a sample: through the
+// corner's one-pole step, or, where V/L can't follow it and the current is a triangle, by as much as
+// the triangle's peaks come late (a sum of steps runs half a sample ahead of what it sums).
+static double coilLag(double w, double I, double gc, double k) {
+  const double a = 1 - gc, corner = std::atan2(a * std::sin(w), 1 - a * std::cos(w));
+  return std::max(corner, std::acos(std::min(1.0, PI * (V_MAX / COIL_L) * k / (2 * w * std::max(I, 1e-9)))) - w / 2);
+}
+
+// The signal current sent so that a sine at w rad/s pulls as I amperes would through the corner
+// alone: where V/L can't follow it the coil's signal stays at the triangle's 4V/πLw, however much is
+// asked for, and only the bias that rises with it pulls harder. So more is sent, until the peak of
+// signal and bias meets I_MAX.
+static double sentFor(double I, double w, double bias) {
+  const double c = 1 / std::hypot(1, w / (TAU * CORNER)), most = 4 * V_MAX / (PI * COIL_L * w);
+  return I * c <= most ? I : std::max(I, std::min(I * I * c / most, I_MAX / (1 + bias)));
+}
 
 ResonatorEngine::ResonatorEngine(double fs) : Engine(fs), k(1 / fs) {
   D = std::max(128, (int)std::lround(LATENCY * fs));
@@ -147,12 +166,15 @@ void ResonatorEngine::loopsFor(Voice &v) {
     l.maxDw = l.w0 * 0.03; // the lock range: ±50 ¢
     l.share = 1.0 / ls.n;
     // The calibration: the pickup hears the bridge's push, in phase with the partial's velocity
-    // (times the sign of its shape under the coil and at the bridge), D samples late, and the
-    // velocity half a sample late again; the force reaches the string a sample after it is
-    // computed, and through the coil's corner. Made up, the push is in step with the velocity.
+    // (times the sign of its shape under the coil and at the bridge), D samples late. The velocity
+    // the strings' step gives runs half a sample ahead of the pull that step took, and the
+    // oscillator has already moved on a sample when it sets the pull: a sample and a half to take
+    // off. And the pull comes late through the coil (coilLag, in run: it grows with the current).
+    // Made up, the push is in step with the velocity.
     const Partial &pt = v.s.p[std::min(l.h, v.np) - 1];
     const bool flip = pt.psiA * pt.beta < 0;
-    l.cal = l.w0 * (D + 1.5) + std::atan(l.fc / CORNER) + (flip ? PI : 0);
+    l.cal = l.w0 * (D - 1.5) + (flip ? PI : 0);
+    l.lag = coilLag(l.w0, v.Inote * v.env, gc, k);
     l.theta = 0;
     l.gain = 1;
     l.nh = 0;
@@ -203,8 +225,8 @@ void ResonatorEngine::noteOn(int key, double velocity) {
   if (speed > 0) {
     double u = 0;
     for (int i = 0; i < v->N; i++) u += v->psiH[i] * v->q[i];
-    v->hy = u / v->nu; v->hv = speed; v->hm = v->s.hammer.mass;
-    v->hK = v->s.hammer.K; v->hp = v->s.hammer.p;
+    v->hy = u / v->nu; v->hv = speed;
+    v->hm = v->s.hammer.mass * v->nu; v->hK = v->s.hammer.K * v->nu; v->hp = v->s.hammer.p; // (its mass and felt are given for each string it strikes)
     v->hammerOn = true; v->hammerAge = 0; v->contact = false;
   }
   if (P[p::drive] > 0) drive(*v, velocity);
@@ -267,6 +289,7 @@ void ResonatorEngine::run(float *L, float *R, int n) {
   const bool open = (int)P[p::loop] == loop_::open, noise = wave == wave_::noise, guard = P[p::guard] != 0;
   const double phaseErr = (P[p::phase] * PI) / 180, bias = P[p::bias];
   const double gapT = P[p::gap] * 1e-3, kGap = GAP_REF * GAP_REF;
+  const double kL = k / COIL_L;
   const double rise = k / P[p::attack], fall = 1 - std::exp(-k / RELEASE);
   const double quiet = QUIET_Q[(int)quality];
   for (int vi = 0; vi < count; vi++) {
@@ -277,13 +300,15 @@ void ResonatorEngine::run(float *L, float *R, int n) {
     const double *a1 = v.a1.data(), *a2 = v.a2.data(), *bA = v.bA.data(), *bH = v.bH.data(), *bB = v.bB.data();
     const double *psiA = v.psiA.data(), *psiH = v.psiH.data(), *beta = v.beta.data();
     v.hold.step(n * k);
-    const double Inote = P[p::drive] * v.s.reg * (0.25 + 0.75 * v.hold.vel(v.vel, v.press)) * (1 + v.press); // A
+    const double asked = P[p::drive] * v.s.reg * (0.25 + 0.75 * v.hold.vel(v.vel, v.press)) * (1 + v.press); // A
+    const double Inote = v.nLoops ? sentFor(asked, v.loops[0].w0 / k, bias) : asked;
     v.Inote = Inote;
     const double gap = gapT * v.s.gap, sG = std::sqrt(v.s.G);
     const double Fk = F_REF / v.s.nuFull; // each string's share of the pull (a string the Quality leaves out takes its share away)
     double pk = 0, uaPk = 0;
     const bool active = v.driven || v.env > 0 || v.current > 1e-6;
     const double fallV = v.liftK == 1 ? fall : 1 - std::exp(-k / (RELEASE * v.liftK));
+    for (int j = 0; active && j < v.nLoops; j++) { Loop &l = v.loops[j]; l.dlag = (coilLag(l.w0, Inote * v.env, gc, k) - l.lag) / n; }
     for (int i = 0; i < n; i++) {
       double Fc[MAX_UNI] = {0, 0, 0};
       if (active) {
@@ -320,24 +345,27 @@ void ResonatorEngine::run(float *L, float *R, int n) {
           l.theta += dth;
           if (l.theta > TAU) l.theta -= TAU;
           if (noise) continue;
-          const double ph = l.theta + l.cal + phaseErr;
+          l.lag += l.dlag;
+          const double cal = l.cal + l.lag + phaseErr, ph = l.theta + cal;
           if (v.nLoops > 1 || wave == wave_::sine) s += l.share * std::sin(ph);
           else { // the waveform's harmonics, each at its partial of the string
             double acc = v.g[0] * std::sin(ph);
             for (int m = 1; m < l.nh; m++) {
               if (v.g[m] == 0) continue;
               double &pm = l.ph[m];
-              pm += dth * (m + 1) * l.rs[m];
+              pm += dth * (m + 1) * (open ? 1 : l.rs[m]);
               if (pm > TAU) pm -= TAU;
-              acc += v.g[m] * std::sin(pm + (m + 1) * (l.cal + phaseErr));
+              acc += v.g[m] * std::sin(pm + (m + 1) * cal);
             }
             s += acc;
           }
         }
-        // the amplifier: the signal on its bias, never below zero, clipped at the rails, through the coil
+        // the amplifier: the signal on its bias, never below zero, clipped, through the coil, whose
+        // current changes only as fast as its volts allow (L di/dt = V − R i)
         const double Is = Inote * v.env;
         const double icmd = clamp(Is * (bias + s), 0, I_MAX);
-        v.current += gc * (icmd - v.current);
+        v.current += clamp(gc * (icmd - v.current), (-V_MAX - COIL_R * v.current) * kL, (V_MAX - COIL_R * v.current) * kL);
+        v.iPeak = std::max(v.iPeak, v.current);
       }
       // the coil's pull on each string, from its swing under the coil
       const double i2 = v.current * v.current;
@@ -416,7 +444,7 @@ void ResonatorEngine::run(float *L, float *R, int n) {
 
 void ResonatorEngine::report() {
   if (!messages) return;
-  const Voice *v = nullptr;
+  Voice *v = nullptr;
   for (int i = 0; i < count; i++) if (voices[i]->key == focus) v = voices[i];
   Message m;
   m.key = (int16_t)focus;
@@ -436,9 +464,10 @@ void ResonatorEngine::report() {
   s.type = msg::state; s.key = (int16_t)focus; s.count = 10;
   if (v) {
     const Loop &l = v->loops[0];
-    s.values[0] = (float)v->env; s.values[1] = (float)(v->Inote * v->env * (P[p::bias] + 1)); s.values[2] = (float)offsetCents(*v);
+    s.values[0] = (float)v->env; s.values[1] = (float)v->iPeak; s.values[2] = (float)offsetCents(*v);
     s.values[3] = (float)(std::sqrt(2 * l.pw) > A_MIN && l.gain > 0.5 && (int)P[p::loop] == loop_::pll && v->env > 0);
     s.values[4] = (float)std::sqrt(2 * l.pw); s.values[5] = (float)(1e3 * v->uaPeak);
+    v->iPeak = 0;
     s.values[7] = v->keyDown; s.values[8] = (float)v->np; s.values[9] = (float)l.h;
   }
   s.values[6] = (float)driven();

@@ -117,11 +117,12 @@ animate(() => {
   const s = Math.min((x1 - x0) / span, (h - 34) / (bot - top));
   const ox = x0 + 0.12 * g.L * s + ((x1 - x0) - span * s) / 2, oy = 22 + ((h - 34) - (bot - top) * s) / 2;
   const X = (x) => ox + x * s, Y = (wv) => oy + (wv - top) * s;
-  // the wind above the plate, shaded by the pressure in the cell
-  const pRef = Math.max(100, fr ? fr.P : shell.P.pressure);
-  ctx.fillStyle = css('--accent'); ctx.globalAlpha = Math.max(0.03, Math.min(0.28, 0.12 * (dp / pRef)));
-  ctx.fillRect(X(-0.12 * g.L), Y(top), X(g.L * 1.13) - X(-0.12 * g.L), Y(0) - Y(top)); ctx.globalAlpha = 1;
-  ctx.fillStyle = css('--muted'); ctx.textAlign = 'right'; ctx.fillText(`wind ↓  cell ${dp.toFixed(0)} Pa`, X(g.L * 1.13) - 3, Y(top) + 11); ctx.textAlign = 'left';
+  // the wind above the plate, and the reed's cell below it, each shaded by its pressure
+  const Pw = fr ? fr.P : shell.P.pressure, pRef = Math.max(100, Pw), pc = fr ? Pw - dp : 0;
+  const shade = (p, a, b) => { ctx.globalAlpha = Math.max(0.03, Math.min(0.28, 0.12 * (p / pRef))); ctx.fillRect(X(-0.12 * g.L), Y(a), X(g.L * 1.13) - X(-0.12 * g.L), Y(b) - Y(a)); };
+  ctx.fillStyle = css('--accent'); shade(Pw, top, 0); shade(pc, g.e, bot); ctx.globalAlpha = 1;
+  ctx.fillStyle = css('--muted'); ctx.textAlign = 'right';
+  ctx.fillText(`wind ${Pw.toFixed(0)} Pa ↓`, X(g.L * 1.13) - 3, Y(top) + 11); ctx.fillText(`cell ${pc.toFixed(0)} Pa`, X(g.L * 1.13) - 3, Y(bot) - 4); ctx.textAlign = 'left';
   // the plate: solid under the rivet and beyond the tip; the slot between (its walls dashed)
   ctx.fillStyle = '#4a4f5c';
   ctx.fillRect(X(-0.12 * g.L), Y(0), X(0) - X(-0.12 * g.L), Y(g.e) - Y(0));

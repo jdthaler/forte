@@ -17,6 +17,7 @@ PipeModel pipeModel(double f, bool stopped, double bore, const Voicing &v, doubl
   o.scale = boreD(f, bore, stopped) / pipes::toepferD(f); // the Pipe Organ's model takes the diameter as a share of Töpfer's
   o.W = cutW(f, stopped);
   o.tune = tune;
+  o.spread = 0; o.stretched = false; o.offsetStopped = o.flueStopped = 1; // this instrument's pipes are voiced for harmonic modes and a jet that keeps its width
   return pipes::pipeModel(f, stopped, {v.cutup, v.gain * GAIN, v.offset}, o);
 }
 
@@ -47,14 +48,14 @@ Cistern cistern(double size, double pRim) {
   const double s = std::max(0.05, size);
   c.Ain = WIND.Ain * s; c.Aout = WIND.Aout * s;
   const double Dbowl = std::sqrt((4 * c.Ain) / PI), Agap = WIND.gap * PI * Dbowl; // the gap under the rim, all round
-  c.Mw = RHO_W * (WIND.Lin / c.Ain + WIND.Lgap / Agap + WIND.Lout / c.Aout);
   c.Ch = 1 / (RHO_W * G * (1 / c.Ain + 1 / c.Aout));
   c.Ca = (WIND.Vair * (0.5 + 0.5 * s)) / (AIR.gamma * P0); // the air above the water in the bowl (∝ its area) and in the chest
   const double k = 1 / c.Ch + 1 / c.Ca;                    // the bounce's stiffness: the head and the air in series with the water
-  c.Rw = 2 * WIND.zeta * std::sqrt(c.Mw * k);              // the water's losses, as a damping ratio of the bounce
   c.pRim = pRim;
   c.xRim = pRim / (RHO_W * G * (1 + c.Ain / c.Aout));
   c.Vrim = c.Ain * c.xRim;
+  c.Mw = RHO_W * (1 / (8 * PI * WIND.gap) + WIND.Lturn / Agap + (c.xRim + c.Vrim / c.Aout) / c.Aout);
+  c.Rw = 2 * WIND.zeta * std::sqrt(c.Mw * k);              // the water's losses, as a damping ratio of the bounce
   c.fb = std::sqrt(k / c.Mw) / TAU;
   return c;
 }

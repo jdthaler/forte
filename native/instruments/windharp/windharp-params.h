@@ -24,7 +24,7 @@ constexpr double kNoLimit = INFINITY;
 inline const FormatSegment kFormat_wind[] = {{kNoLimit, "", " m/s", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_gust[] = {{0, "steady", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " % rms", 100, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_gustTime[] = {{kNoLimit, "", " s", 1, 0, 2, false, false, false, false}};
-inline const char *const kChoices_tuning[] = {"Each key’s string cut for its note", "Kircher: all strings in unison, gauges differ"};
+inline const char *const kChoices_tuning[] = {"Each key’s strings cut for its note", "Kircher: all strings in unison, gauges differ"};
 inline const char *const kKeys_tuning[] = {"keys", "unison"};
 namespace tuning_ { enum : int { keys, unison }; }
 inline const FormatSegment kFormat_n0[] = {{2, "", "nd harmonic", 1, 0, 0, false, false, false, false}, {3, "", "rd harmonic", 1, 0, 0, false, false, false, false}, {kNoLimit, "", "th harmonic", 1, 0, 0, false, false, false, false}};
@@ -89,22 +89,22 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset1[] = {{p::n0, 4}, {p::gust, 0.012}, {p::gustTime, 6}, {p::q, 900}};
-inline const PresetValue kPreset2[] = {{p::q, 3000}, {p::gust, 0.05}, {p::gustTime, 3}, {p::n0, 5}, {p::mass, 2}, {p::room, 0.6}, {p::venue, 4}};
+inline const PresetValue kPreset2[] = {{p::q, 2000}, {p::gust, 0.05}, {p::gustTime, 3}, {p::n0, 5}, {p::mass, 2}, {p::room, 0.6}, {p::venue, 4}};
 inline const PresetValue kPreset3[] = {{p::n0, 2}, {p::gust, 0.03}, {p::gustTime, 4}, {p::venue, 4}, {p::room, 0.6}, {p::q, 700}};
 inline const PresetValue kPreset4[] = {{p::n0, 6}, {p::q, 1500}, {p::mass, 5}, {p::gust, 0.015}, {p::gustTime, 5}};
-inline const PresetValue kPreset5[] = {{p::gust, 0.09}, {p::gustTime, 6}, {p::q, 1500}};
-inline const PresetValue kPreset6[] = {{p::n0, 2}, {p::wind, 2.1}, {p::q, 3000}, {p::gust, 0.06}, {p::gustTime, 3}};
-inline const PresetValue kPreset7[] = {{p::tuning, 1}, {p::unison, 48}, {p::q, 1200}, {p::gust, 0.02}, {p::gustTime, 3}};
-inline const PresetValue kPreset8[] = {{p::tuning, 1}, {p::unison, 43}, {p::gust, 0.1}, {p::q, 2000}};
+inline const PresetValue kPreset5[] = {{p::gust, 0.09}, {p::gustTime, 6}, {p::q, 800}};
+inline const PresetValue kPreset6[] = {{p::n0, 2}, {p::wind, 2.1}, {p::q, 2000}, {p::gust, 0.06}, {p::gustTime, 3}};
+inline const PresetValue kPreset7[] = {{p::tuning, 1}, {p::unison, 48}, {p::q, 600}, {p::gust, 0.02}, {p::gustTime, 3}};
+inline const PresetValue kPreset8[] = {{p::tuning, 1}, {p::unison, 43}, {p::gust, 0.1}, {p::q, 1000}};
 inline const PresetValue kPreset9[] = {{p::tuning, 1}, {p::unison, 43}, {p::gust, 0.03}, {p::gustTime, 3}};
 inline const PresetValue kPreset10[] = {{p::tuning, 1}, {p::unison, 60}, {p::q, 700}, {p::gust, 0.02}};
 inline const PresetValue kPreset11[] = {{p::mass, 6.8}, {p::q, 1200}, {p::n0, 6}, {p::gust, 0.01}, {p::gustTime, 4}};
 inline const PresetValue kPreset12[] = {{p::gust, 0.06}, {p::gustTime, 1.2}};
-inline const PresetValue kPreset13[] = {{p::n0, 4}, {p::gust, 0.2}, {p::gustTime, 5}, {p::q, 2500}, {p::wind, 4.5}};
-inline const PresetValue kPreset14[] = {{p::tuning, 1}, {p::gust, 0.1}, {p::gustTime, 4}, {p::q, 1500}};
-inline const PresetValue kPreset15[] = {{p::n0, 2}, {p::wind, 7.5}, {p::q, 250}, {p::gust, 0.03}, {p::gustTime, 4}};
-inline const PresetValue kPreset16[] = {{p::wind, 5.25}, {p::q, 300}};
-inline const PresetValue kPreset17[] = {{p::wind, 2.77}, {p::q, 900}};
+inline const PresetValue kPreset13[] = {{p::n0, 4}, {p::gust, 0.2}, {p::gustTime, 5}, {p::q, 1200}, {p::wind, 4.5}};
+inline const PresetValue kPreset14[] = {{p::tuning, 1}, {p::gust, 0.1}, {p::gustTime, 4}, {p::q, 500}};
+inline const PresetValue kPreset15[] = {{p::n0, 2}, {p::wind, 7.6}, {p::q, 250}, {p::gust, 0.03}, {p::gustTime, 4}};
+inline const PresetValue kPreset16[] = {{p::wind, 5.1}, {p::q, 300}};
+inline const PresetValue kPreset17[] = {{p::wind, 2.82}, {p::q, 900}};
 inline const PresetValue kPreset18[] = {{p::wind, 2.69}, {p::gust, 0.03}, {p::q, 2000}};
 inline const PresetValue kPreset19[] = {{p::wind, 6.5}, {p::gust, 0.15}, {p::gustTime, 2}, {p::q, 1500}, {p::mass, 2}, {p::n0, 6}};
 inline const PresetValue kPreset20[] = {{p::wind, 6}, {p::gust, 0.25}, {p::gustTime, 0.8}, {p::q, 1500}, {p::n0, 6}};
@@ -115,7 +115,7 @@ inline const PresetValue kPreset24[] = {{p::q, 2000}};
 inline const PresetValue kPreset25[] = {{p::q, 140}};
 inline const PresetValue kPreset26[] = {{p::q, 120}, {p::n0, 2}};
 inline const PresetValue kPreset27[] = {{p::mass, 4}, {p::q, 2000}};
-inline const PresetValue kPreset28[] = {{p::n0, 6}, {p::wind, 4.63}};
+inline const PresetValue kPreset28[] = {{p::n0, 6}, {p::wind, 4.73}};
 inline const Preset kPresets[] = {
   {"Aeolian harp: a steady wind", nullptr, 0},
   {"Lullaby breeze: high harmonics, barely moving", kPreset1, 4},
@@ -133,7 +133,7 @@ inline const Preset kPresets[] = {
   {"Gusts up and down the harmonics: bugle calls", kPreset13, 5},
   {"Unison harp in a draught: notes come and go", kPreset14, 4},
   {"Wind rising: the treble leaps an octave", kPreset15, 5},
-  {"Wind up to 5.2 m/s: the middle keys hop a fourth", kPreset16, 2},
+  {"Wind up to 5.1 m/s: every key hops a fourth", kPreset16, 2},
   {"Wind down to 2.8 m/s: a fifth lower", kPreset17, 2},
   {"Light air: strings fall to lower harmonics", kPreset18, 3},
   {"A storm in the strings", kPreset19, 6},

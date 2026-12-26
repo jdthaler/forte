@@ -88,12 +88,17 @@ targets:
 
 Pans are tuned one way or the other (Hansen & Rossing 2005). The rest of the modes stay where the plate puts them. No
 tuner is exact: **Tuner's accuracy** misses the octave and third partial
-by a fixed amount per note, within ± that many cents (2 by default).
+by a fixed amount per note, within ± that many cents (10 by default). The
+measured notes named here miss by more: the G3s' octaves by −26, −23 and
++11 cents (one of them twice, its octave being a pair) and a twelfth by −38,
+and a B♭3 and a B♭4 on another pan (Rossing, Hampton & Hansen 1996) have
+octaves 7 cents wide and 7 narrow, and a twelfth 17 wide.
 The fundamental is on equal-tempered pitch on every key.
 
 ### 3. The stick
 
-A rubber-tipped stick stays on the note for about a millisecond. The
+A rubber-tipped stick stays on the note of a tenor pan for 1 to 2 ms
+(Rossing, Hampton & Hansen 1996). The
 force is a half-sine pulse of length τ, whose spectrum
 
   |F(f)| ∝ |cos(πfτ) / (1 − (2fτ)²)|
@@ -103,13 +108,17 @@ reaches only the low modes (what is above, the dome has to make). τ follows a H
 with the stick's speed (Hertz 1882), so a harder stroke is also a shorter,
 brighter one, and as f₁^(−1/2) across the pan, since higher notes are
 smaller and stiffer. **Stick contact** is τ at C4 for a full-velocity stroke
-(0.7 ms). The stroke is an impulse on every mode, shaped by the pulse and
+(1.2 ms; so 1.4 at C4 and 1.0 at C5 for a medium one, the short end of what
+was measured: with a longer one, the first zero of this tidy pulse would
+silence soft strokes on the top notes). The stroke is an impulse on every mode, shaped by the pulse and
 by the mode's shape where the stick lands (**Strike point** along the note
 and **Off the long axis** across it). At the centre the octave and third
 partial have nodes, so the stick alone cannot excite them. The fundamental
-of a full-velocity stroke at the centre moves 1.2 thicknesses: on a struck
-G3 note about half a millimetre thick, Monteil et al. measured 0.65 mm for
-forte and 0.15 mm for mezzo-piano, 1.3 and 0.3 thicknesses.
+of a full-velocity stroke at the centre of a G3 moves 1.2 thicknesses: for a
+struck G3 note about half a millimetre thick, Monteil et al. take 0.65 mm for
+forte and 0.15 mm for mezzo-piano, 1.3 and 0.3 thicknesses. Above C4 the
+strokes are a little harder, as (f₁/C4)^0.15, which makes up for what the
+contact takes from notes whose period is hardly longer.
 
 ### 4. The dome: a ladder of internal resonances
 
@@ -146,12 +155,19 @@ these terms to a G3 and an F3 note, and their coefficients (0.24 to 0.88
 in their units of millimetres and 1/ω₁², on notes half a millimetre thick)
 are 0.12 to 0.44 ω₁² per thickness, the larger ones higher up the ladder.
 Here, at the default rise, 1 + 1 → 2 is 0.15 ω₁² (0.3 on the fundamental)
-and 2 + 2 → 4 twice that. Struck at the centre as they struck it, the G3
-note does what theirs did: at mezzo-piano the octave grows a little after
-the stroke and stays under the fundamental; at forte the octave overtakes
-the fundamental within a few tens of milliseconds, the double octave rises
-to match it, and the energy swings back and forth, faster the harder the
-stroke (`test/steelpan-tests.mjs`).
+and 2 + 2 → 4 twice that.
+
+They also struck the G3 note at its centre and followed its harmonics with
+an accelerometer. At mezzo-piano nearly all of the acceleration was in the
+fundamental and the octave, which peaked a little after the stroke; at forte
+the octave reached four times the fundamental, and the double octave came
+level with it. The model struck there does much the same
+(`test/steelpan-tests.mjs`): at mezzo-piano the octave peaks at three
+quarters of the fundamental after 60 ms, with the double octave 8 dB under
+it, and at forte it reaches nearly four times the fundamental. Its double
+octave is stronger than theirs in a forte stroke, up to eight or nine times
+the fundamental for a moment. So is that of the three oscillators they
+fitted, integrated the same way.
 
 Struck at the centre, the octave starts from nothing and grows as the
 secular term of a forced oscillator,
@@ -165,22 +181,44 @@ hard, the energy goes up the ladder and comes back, a wobble in the tone.
 With no dome the note is linear, and every stroke has the same colour at
 any loudness.
 
-The quartic term is the stretching that every plate has: it keeps the
-potential bounded, and makes a full stroke start about fifteen cents sharp
-and settle within a tenth of a second (pannists know that a note struck
-too hard goes sour). A stroke at 0.7 starts half as sharp.
+The quartic term is the stretching that every plate has. It keeps the
+potential bounded, and on a flat note it makes a full stroke start about ten
+cents sharp and settle within a fifth of a second. On a dome the octave
+wins: it pulls the fundamental down, so a loud C4 dips by 25 to 40 cents
+within a few hundredths of a second and comes back. Real notes soften too:
+Monteil, Touzé & Thomas (2012) saw it in a pan's resonances, and Achong
+found the first mode of a hard-struck note starting below its pitch and
+rising to it (reported by Alon 2015). Struck without end at full strength,
+the steel yields: the stretching Σ rₚ² xₚ² stops at 8, where a full stroke
+makes 1 to 2.
 
 ### 5. Neighbours and the layout
 
 All the notes share one sheet of steel, so a note's motion pushes on its
 neighbours. Between each pair of modes of two neighbouring notes that are
 within 3 % of each other, the engine puts a spring,
-V = κ w ωₐω_b xₐx_b, with κ the **Note coupling** (0.15 %) and w = 1 for
-side-by-side and radial neighbours, ½ for diagonal ones. Modes further
+
+  V = ½ K (xₐ − x_b)²,   K = κ w ωₐω_b √(mₐm_b),
+
+with κ the **Note coupling** (0.5 %) and w = 1 for side-by-side and radial
+neighbours, ½ for diagonal ones. Two modes in tune then make a pair. Moving
+together, they don't stretch the spring, and keep their pitch; moving apart,
+they are higher by about κ. (Of two modes a fraction δ apart, the other
+hardly follows, and the spring would only stiffen each against it. The
+tuner, who tunes each note in place, takes that out, so only 1 / (1 +
+(δ/κ)²) of the terms in xₐ² and x_b² stays.) So the sound passes from the
+struck note to its neighbour and back, and the partial beats. The masses go
+as the notes' areas, and a note's length as f^(−2/3) (measured across the
+band's pans by Rossing, Hampton & Hansen 1996), so a note an octave up is
+2.5 times lighter and swings farther. On a double-second pan Monteil, Touzé
+& Thomas (2012) found just such a pair: a G3's octave and the G4 beside it
+move in step at 390 Hz and in antiphase at 397.8, 2 % apart. Part of that is
+mistuning, so κ there is somewhat under 1.8 %. The default is lower, since
+only octaves have been measured, and it ties fifths as firmly. Modes further
 apart hardly exchange energy, and they are left uncoupled. A struck note
-couples all its modes, so the ladder reaches the neighbours too: C4's
-double octave is C5's octave, and sets it ringing. A neighbour only
-ringing along runs its tuned three.
+couples all its modes, so the ladder reaches the neighbours too: C4's double
+octave is C5's octave, and sets it ringing. A neighbour only ringing along
+runs its tuned three.
 
 Each ring holds an octave, and the next ring in holds the octave above.
 Anthony Williams laid the ring out in fourths and fifths (his 1953
@@ -224,7 +262,7 @@ fifths round the drum, 30° apart, or by semitones), and a note mode within
 3 % of a ring mode is tied to it by a spring k xₚ (cos nθ y_c + sin nθ
 y_s), k = **Skirt coupling** (0.3 %) · ωₚω_n. A partial in tune with the
 skirt beats with it and drains into it (G♯4's octave, at 831 Hz, dies
-sooner than its fundamental), and the skirt hands it on to the other
+sooner than it would alone), and the skirt hands it on to the other
 ringing notes that share the mode. The skirt itself is silent: its bending
 waves are far shorter than the sound's (n = 15 has 12 cm waves against
 41 cm of air), so below about 10 kHz (the coincidence frequency of 1.2 mm
@@ -252,26 +290,27 @@ away.
 
 ### 8. The engine
 
-Every key is a note, alive while it sounds, with up to twelve modes as
-exact two-pole resonators (the impulse-invariant discretisation of a
-damped oscillator). Each sample, the dome's forces and the neighbours'
-springs are computed from the current displacements and fed to the
-resonators as forces. A note that comes alive wakes its neighbours. Those
-run only their three tuned modes until they are struck, and every note
-goes to sleep once it has rung out. The fundamental rings for **Ring time
-at C4** (1.6 s), longer down the pan and shorter up it as 1/√f₁. (The
-measured G3 and F3 notes, with damping ratios of 0.0045 and 0.003, ring
-for 1.2 and 2.1 s.) The other modes decay as σ ∝ f^**Damping vs
-frequency**, 0 by default, all at the fundamental's rate: the energy the
-dome pumps up the ladder stays there. On the measured notes the octave
-decays two to five times slower than the fundamental and the double octave
-about as fast (their rates σ = ζω are 0.2 to 0.45 and 0.9 to 1.7 of its),
-and the upper modes' damping ratios (0.0009 to 0.0058) scatter about the
-fundamental's. A stroke
-is never cut off: a second stroke on a ringing note adds to it, as on the
-real pan. The page draws the pan around the last note played, every note
-glowing with its amplitude, and the amplitudes of that note's three tuned
-modes over time.
+Every key is a note, alive while it sounds, with up to twelve modes as exact
+two-pole resonators (the impulse-invariant discretisation of a damped
+oscillator). Each sample, the dome's forces and the neighbours' springs are
+computed from the current displacements and fed to the resonators as forces.
+A note that comes alive wakes its neighbours. Those run only their three
+tuned modes until they are struck, and every note goes to sleep once it has
+rung out. The fundamental rings for **Ring time at C4** (1.3 s), longer down
+the pan and shorter up it as 1/√f₁, which is 1.5 and 1.6 s for G3 and F3.
+The two measured by Monteil, Thomas & Touzé (2015), with damping ratios of
+0.0049 and 0.0045, ring for 1.1 and 1.4 s; in the models they fitted to
+louder motion, for 1.2 and 2.1. The other modes decay as σ ∝ f^**Damping vs
+frequency**, 0.5 by default. Their measured rates σ = ζω scatter: on the G3
+the two modes at the octave die 0.85 and 2.2 times as fast as the
+fundamental and the two at the double octave 0.7 and 1.0, on the F3 1.4,
+2.7, 2.8 and 3.5. The best power law through these is f^0.42, and f^0.67
+with the modes above them. A stroke is never cut off: a second stroke on a
+ringing note adds to it, as on the real pan. The page draws the pan around
+the last note played, every note glowing with its amplitude, and the
+amplitudes of that note's three tuned modes and its double octave over time.
+C is nearest the player and the fifths run anticlockwise from it, as on a
+tenor pan (Copeland, below).
 
 ## What to listen for
 
@@ -286,11 +325,11 @@ The demos are in `examples/steelpan/`.
    tone is fixed. Domed, the energy climbs the harmonics: it brightens and
    wobbles.
 4. **Tuned, then untuned as sunk.** The untuned notes clang: their octave
-   and twelfth are a semitone or more off.
+   is a semitone sharp and their twelfth two thirds of one flat.
 5. **Neighbours ring along: fifths, then chromatic.** C4 struck once and
    left to ring. In fourths and fifths, G4, G5 and C5 take up its twelfth
-   and octave, and the note is fuller and longer. Chromatic, only the
-   octave rings on.
+   and octave, and those partials beat. Chromatic, only the octave is
+   taken up.
 6. **A rolled chord**, the roll swelling with the mod wheel.
 7. **A bass line with a tenor's skirt, then the whole drum.** The short
    skirt loses the fundamentals to the back of the notes.
@@ -369,7 +408,9 @@ metallic top.
 - B. R. Copeland (2010). "G-Pan musical instrument." US Patent 7,750,220
   (filed 2008, assigned to the Government of the Republic of Trinidad and
   Tobago). [Google Patents](https://patents.google.com/patent/US7750220).
-  A family of pans with an extended range.
+  A family of pans with an extended range. Its European application, EP 2 015 287
+  (2009), describes the tenor's layout: C nearest the player, the fifths
+  anticlockwise.
 
 **The physics.**
 - T. D. Rossing, D. S. Hampton & U. J. Hansen (1996). "Music from oil
@@ -391,6 +432,14 @@ metallic top.
   ([HAL hal-01084240](https://hal.science/hal-01084240)).
   The modes, damping ratios and quadratic couplings of a G3 and an F3
   note, and a G3 note struck mezzo-piano and forte.
+- M. Monteil, C. Touzé & O. Thomas (2012). "Complicated dynamics exhibited by
+  thin shells displaying numerous internal resonances: application to the
+  steelpan." *19th International Congress on Sound and Vibration*, Vilnius.
+  [PDF](https://perso.ensta-paris.fr/~touze/PDF/ICSV2012Monteil.pdf). The
+  pairs of modes a G3 shares with the G4 beside it.
+- E. Alon (2015). *Analysis and Synthesis of the Handpan Sound.* MSc by
+  Research thesis, University of York. Reports Achong's pitch glides
+  (*Secrets of the Steelpan*, 2013).
 - O. Thomas, M. Monteil & C. Touzé (2014). "Complicated dynamics exhibited
   by thin shells displaying numerous internal resonances: application to
   the steelpan." *European Nonlinear Dynamics Conference (ENOC 2014)*,

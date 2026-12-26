@@ -6,11 +6,10 @@ Auguste Mustel built the first in Paris in 1886, and Tchaikovsky made it famous
 in *The Nutcracker* (1892). Here every bar is solved as a Timoshenko beam and cut
 to length, every box is a stopped pipe that shares the air in the gap with its
 bar, and the hammers are felt springs that leave when the bar throws them off.
-The note's short, sweet sound is what that exchange leaves: the bar's overtones
-glint and vanish, the box takes the fundamental and gives it to the room. Pull a
-box closer and you hear bar and box trade energy; take the boxes away and the
-bars are almost silent; harden the hammers and it turns into a keyboard
-glockenspiel.
+The bar's overtones glint and vanish; the box takes the fundamental and gives it
+to the room, and the note rings for some seconds. Bring a bar closer to its box and
+the note is louder and sooner gone; take the boxes away and the bars are almost
+silent; harden the hammers and it turns into a keyboard glockenspiel.
 
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/celesta/>
 (or locally — see the [main README](../README.md)).
@@ -37,9 +36,9 @@ Eight presets, each a different idea, in the order to try them. The Presets menu
 | Magic Flute glockenspiel: hard hammers, A = 430 | hard hammers and no boxes: the glockenspiel of Mozart's day |
 | Toy piano: little metal bars, wooden hammers | thin bars and wooden hammers: a child's toy piano |
 | No resonators: the bars alone | the bars on their own: without their boxes they can hardly move the air |
-| Boxes pressed close: bar and box trade energy | the bar almost on its box: the sound swells and beats as the two trade energy |
+| Boxes pressed close: louder, and sooner gone | the bar almost on its box, which takes its energy about five times as fast |
 | Struck on the node: the fundamental drops out | struck on a still point of the bar: the note itself drops out and leaves its overtones |
-| The twist alone: play an octave, hear a fifth | struck at a corner, so that the bars twist: play an octave and it sounds like a fifth |
+| The twist alone: play an octave, hear a minor sixth | struck at a corner, so that the bars twist: play an octave and it sounds like a minor sixth |
 
 The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
 
@@ -48,12 +47,12 @@ The Tour, in the header, plays through the physics step by step, and the rest of
 ### 1. The bars: plain steel, solved as Timoshenko beams
 
 A celesta bar is a flat rectangle of steel, not undercut like a vibraphone's.
-Here it is 2.5 mm thick and 30 mm wide at C4, thinning to 2.0 mm and narrowing to
-20 mm at C8 (Yamaha's guide gives 20–30 mm for the width, and a summary of it 2.5 mm
-for the thickness in the bass and 2 mm in the treble), in steel with E = 205 GPa, ρ = 7850 kg/m³, ν = 0.29. Each bar is
-cut to the length that puts its first bending mode on its note: 224 mm at C4 and
-50 mm at C8, close to the 8 to 2 inches of the Mustel celesta at Grinnell College (whose bars
-are a little thicker, 0.13 inch).
+Here it is 2 mm thick and 30 mm wide at C4, and 2.5 mm thick and 20 mm wide at C8
+(Yamaha's guide: bars 20–30 mm wide, the low ones around 2 mm thick and the high
+ones around 2.5 mm), in steel with E = 205 GPa, ρ = 7850 kg/m³, ν = 0.29. Each bar is
+cut to the length that puts its first bending mode on its note: 200 mm at C4 and
+56 mm at C8, close to the 8 to 2 inches of the Mustel celesta at Grinnell College (whose bars
+are thicker, 0.13 inch).
 
 A bar this short and stiff is a Timoshenko beam: as well as bending, its
 sections shear and rotate, and both lower every mode, the higher ones most. With
@@ -79,21 +78,21 @@ The torsional modes are Saint-Venant's: fₙ = n/(2L) √(GJ/ρIₚ), with J the
 constant of a b × h rectangle (Roark) and Iₚ = bh(b² + h²)/12. A hammer on the centre
 line cannot twist the bar; one off it can (**Off the centre line**).
 
-| Key | Bar (mm) | Mass (g) | Modes 2 : 3 (× f₁) | Torsion 1 (× f₁) | Box depth (mm) | κ | Pair split (Hz) | Box alone T₆₀ (s) | Hammer |
-|---|---|---|---|---|---|---|---|---|---|
-| C4 | 224 × 30 × 2.50 | 132 | 2.754 : 5.393 | 4.39 | 270 | 0.0135 | 3.5 | 0.60 | 4.0 g, 200 N |
-| C5 | 154 × 27.5 × 2.38 | 79 | 2.752 : 5.383 | 3.30 | 125 | 0.0115 | 6.0 | 0.18 | 3.4 g, 503 N |
-| C6 | 106 × 25 × 2.25 | 47 | 2.748 : 5.364 | 2.49 | 56 | 0.0097 | 10.1 | 0.04 | 2.8 g, 1265 N |
-| C7 | 73 × 22.5 × 2.13 | 27 | 2.741 : 5.330 | 1.90 | 23 | 0.0080 | 16.7 | 0.01 | 2.4 g, 3181 N |
-| C8 | 50 × 20 × 2.00 | 16 | 2.728 | 1.47 | 8 | 0.0064 | 26.8 | 0.004 | 2.0 g, 8000 N |
+| Key | Bar (mm) | Mass (g) | Modes 2 : 3 (× f₁) | Torsion 1 (× f₁) | Box depth (mm) | κ | Box Q | T₆₀ without its box (s) | T₆₀ over its box (s) | Hammer |
+|---|---|---|---|---|---|---|---|---|---|---|
+| C4 | 200 × 30 × 2.00 | 94 | 2.755 : 5.395 | 3.95 | 297 | 0.0047 | 15 | 15 | 9.4 | 7.0 g, 600 N |
+| C5 | 146 × 27.5 × 2.13 | 67 | 2.753 : 5.385 | 3.13 | 138 | 0.0051 | 13 | 16 | 6.7 | 4.7 g, 1509 N |
+| C6 | 106 × 25 × 2.25 | 47 | 2.748 : 5.364 | 2.49 | 62 | 0.0055 | 10 | 15 | 4.9 | 3.1 g, 3795 N |
+| C7 | 77 × 22.5 × 2.38 | 32 | 2.739 : 5.321 | 2.00 | 25 | 0.0056 | 6 | 14 | 4.1 | 2.1 g, 9543 N |
+| C8 | 56 × 20 × 2.50 | 22 | 2.721 | 1.62 | 8 | 0.0055 | 3 | 11 | 3.9 | 1.4 g, 24000 N |
 
-(Defaults; κ, the split and the box at the default 12 mm gap; the hammer's felt as
-its force at 1 mm.) Shear and rotary inertia put mode 3 of the C7 bar 1.4 % (24 cents)
-below a thin bar's, and mode 2 of the C8 bar 1 % below; the modes above those are past
-20 kHz. **Bar thickness** scales
+(Defaults, the box 14 mm under its bar; the hammer's felt as its force at 1 mm.) Shear
+and rotary inertia put mode 3 of the C7 bar 1.5 % (27 cents) below a thin bar's, and
+mode 2 of the C8 bar 1.3 % below, where the modes above it are past 20 kHz. **Bar thickness** scales
 the whole grading: a thicker bar must be longer to sound the same note, so it is
 heavier, takes the hammer's energy more slowly and rings longer, and shear pulls
-its overtones further down.
+its overtones further down. Since the bars also get thicker up the compass,
+the twist's pitch climbs only about a minor sixth for each octave you play.
 
 ### 2. How long a bar rings by itself
 
@@ -103,17 +102,21 @@ Every mode has a decay rate σ (amplitude ∝ e^{−σt}, T₆₀ = 6.91/σ), th
   η**, 2 × 10⁻⁵).
 - **Heat flow** (Zener): bending squeezes one face and stretches the other, and heat
   flows across the thickness. η_TE = Δ ωτ/(1 + ω²τ²) with Δ = Eα²T/(ρc_p) ≈ 2.2 × 10⁻³
-  and τ = h²/(π²D), D the thermal diffusivity. For a 2.5 mm bar τ ≈ 0.05 s, so every
+  and τ = h²/(π²D), D the thermal diffusivity. For a 2 mm bar τ ≈ 0.03 s, so every
   audible mode is far above the relaxation peak and loses the same σ ≈ Δ/(2τ) ≈
-  0.02 s⁻¹. Torsion changes no volume and loses nothing this way.
+  0.03 s⁻¹. Torsion changes no volume and loses nothing this way.
 - **The blocks**: each bar rests on two felt-topped blocks at its fundamental's nodes
-  (22.4 % from each end). A dashpot of 0.4 N·s/m under each, 6 mm wide, damps any mode
-  that moves there; mode 1 only rocks on them, so it barely notices (σ = 0.01 s⁻¹ at
-  C4), while modes 2 and 3 lose 3–5 s⁻¹: the overtones die in a fraction of a second.
+  (22.4 % from each end). Each pad of felt is as wide as the bar and reaches 3.5 % of
+  its length to either side of the node (14 mm of felt in all at C4), and acts as a
+  dashpot of 3.6 kN·s/m for each square metre: 1.5 N·s/m at C4. It damps any mode
+  that moves there. Modes 2 and 3 lose 16 and 28 s⁻¹ at C4, so they die in about a
+  quarter to half a second; mode 1 only rocks on the pads and loses 0.4 s⁻¹, so a bar
+  without its box rings for about 15 s. The felt's figure is a fit: in the recordings
+  below, the partial at 5.4 × f₁ is 60 dB down in 0.1–0.4 s, and the notes die faster
+  than their boxes alone would stop them.
 - **Radiation**: a thin strip moving through the air radiates as a line of dipoles,
   short-circuited around its edges: σ_rad = ρc k⁴ J /(32π) with J the strip's
-  far-field integral (as in the vibraphone). At the fundamental it is tiny: on its
-  own a C4 bar rings for over two minutes, and a C8 bar for three seconds.
+  far-field integral. At the fundamental it is tiny.
 
 ### 3. The box: a stopped pipe under the bar
 
@@ -127,37 +130,57 @@ the mouth with
 
 for an effective length ℓ_e (the depth plus the open end's correction, 0.61 of the
 mouth's equivalent radius) and mouth area S. It loses energy by radiating from the
-mouth as a monopole, R_rad = ρck²/(4π), and in the boundary layers on its walls
-(attenuation 2.95 × 10⁻⁵ √f · P/(2S) per metre, P the inner perimeter). In the
-treble the box is tiny, its mouth almost as wide as a wavelength: it radiates almost
-everything at once (Q ≈ 7 at C8) and helps little.
+mouth as a monopole, R_rad = ρck²/(4π); in the boundary layers on its walls
+(attenuation 2.95 × 10⁻⁵ √f · P/(2S) per metre, P the inner perimeter); and in the
+wood itself, whose panels give, whose joints leak and whose grain is rough.
+
+That last loss is the largest in the low notes, and it is a fit. A smooth, rigid box
+at C4 would have a quality Q of 65, and its note would take a tenth of a second to
+swell. Recorded notes from C4 to E5 are up (from a tenth to nine tenths of their
+loudest) in 10–30 ms, so the wood is given a Q of 20 at every key. With the other
+losses that makes 15 at C4: of what the box takes from its bar, a ninth goes to the
+room there, half at C6 and nearly all at C8, where the box is tiny and Q is 3.
 
 ### 4. Bar and box share the air in the gap
 
 The bar's mode 1 sweeps a volume S_b q over the mouth (q its modal coordinate) and
 the air that the box does not take escapes sideways through the gap g under the bar.
-That escaping air has an inertance m_g = ρ ln(1 + R_b/g)/(2πg), with R_b half the
-bar's width, and its kinetic energy couples the two:
+The mouth is a long slot, and the air leaves mostly along its two long sides, the more
+easily the longer they are. For a mouth of length l and width b its inertance is
+
+  m_g = ρ ln(1 + 1.2 b²/g²) / (4(l + 0.7 b)),
+
+a closed form fitted to Laplace's equation, solved for the air round the bar and its
+box. The gap's two short ends may be shut by the blocks or open past them, which makes
+a difference of 1.3 times at C4 and 1.9 at C7; from C4 to C8, and for gaps of 2–40 mm,
+the form lies between the two. The air's kinetic energy couples bar and box:
 
   ½ (1 + m_g S_b²) q̇² − m_g S_b q̇ Ẋ + ½ (m_a + m_g) Ẋ²
 
 so the pair moves as two oscillators coupled through their masses, with coupling
 κ = m_g S_b / √(M₁₁M₂₂). Each box is cut so that, with the gap's air on it, it sounds
-its bar's pitch exactly (**Box tuning** shifts it). Tuned and coupled, the two share
-one note as two modes split by about κf: 3.5 Hz at C4 and 6 Hz at C5 at the default
-12 mm gap. Energy goes back and forth between bar and box at that rate while the box
-gives it to the room, which is why a celesta note is louder and shorter than its bar
-alone: about 2 s at C4 and 1.2–1.8 s higher up, against tens of seconds for the
-bars by themselves.
+its bar's pitch exactly (**Box tuning** shifts it).
 
-- **Bar–box gap**: closer, the coupling grows; the box takes energy faster and the
-  two lines split further, so the note swells and beats (try 2.5 mm). Further away
-  the box takes less: quieter and longer.
-- **Box tuning**: off tune, the box takes less energy and the note starts with a
-  beat at the difference.
+Two such oscillators could trade their energy back and forth, but only if they did it
+faster than the box loses it. It doesn't come to that: at C4 the box alone dies at
+γ = 54 s⁻¹, and the two would trade at κω/2 = 4 s⁻¹. So the box passes on what it gets
+at once, and the bar pays for it steadily, at
+
+  σ_box = (κω)²/4γ
+
+on top of its own σ: 0.28 s⁻¹ at C4, 0.6 at C5, 1.0 at C6. That is why a note over its
+box is louder and shorter than its bar alone. T₆₀ is 9.4 s at C4, 6.7 at C5, 4.9 at C6
+and about 4 above. Two recorded celestas give 7.5 s at C4, 5 at C5 and C♯5, 8 at C6,
+3.6 at C7 and 3 at A7, and one bar can ring 1.7 times as long as another near it.
+The 14 mm gap is ours, chosen with the felt's loss to come near them.
+
+- **Bar–box gap**: closer, the box takes energy faster: at 2.5 mm a C5 is 4 dB louder and
+  gone in 1.3 s. Further away it takes less: at 40 mm, 11 dB quieter and 14 s.
+- **Box tuning**: off tune, the box takes less, and the note is quieter and longer. The box is
+  broadly tuned: a semitone off costs 5 dB at C4 and 1 dB at C7.
 - **Resonator boxes** off: the bar alone, which barely moves the air at its own pitch: in the
-  first quarter second about 45 dB quieter at C4, 35 at C5, 28 at C6 and 26 at C7, and 16 at C8,
-  where the box is tiny and helps least (the vibraphone's tubes add 34 dB at F3 in the same way).
+  first quarter second about 31 dB quieter at C4, 29 at C5, 26 at C6 and 22 at C7, and 12 at C8,
+  where the box is tiny and helps least.
 
 ### 5. The hammer
 
@@ -168,19 +191,22 @@ is a nonlinear spring with a little hysteresis, as a piano hammer's (Stulov):
   F = K δ^2.5 + K α d(δ^2.5)/dt
 
 where δ is how far the felt is squashed. Down the compass the felt is thicker and the
-hammers heavier: here the mass halves and the felt gets 40 times harder from C4 to
-C8 (**Hammer felt**, the force at 1 mm at C4, and **Hammer mass**). The hammer and
+hammers heavier: here the mass falls to a fifth and the felt gets 40 times harder from C4 to
+C8 (**Hammer felt**, the force at 1 mm at C4, and **Hammer mass**). The default felt lets
+the partial at 5.4 × f₁ start about 24 dB under the note at C6 in a hard blow and 46 in a
+soft one; in the recordings it is 16 and 42. The hammer and
 the bar's modes are solved together every sample, the contact implicitly with an
 energy-conserving discrete gradient (Chatziioannou & van Walstijn), so the hammer
-stays on exactly as long as the felt pushes: 0.8 ms at C4, 0.25 ms at C8 at the
+stays on exactly as long as the felt pushes: 0.8 ms at C4, 0.2 ms at C8 at the
 defaults. A longer contact cannot reach modes above about 1/(contact time): soft
 felt gives a round, nearly pure tone; hard felt brings in the overtones' glint. Its
 speed at full velocity is **Hammer speed** (2.5 m/s). Striking a ringing bar hits it
 where it is, so a repeated note adds to it or partly cancels it.
 
-**Strike point**: where along the bar the hammer lands, 30 % from the end by default.
-At the centre mode 2 (2.76 × f₁) has a node and stays silent; on mode 1's node
-(22.4 %) the fundamental drops out.
+**Strike point**: where along the bar the hammer lands, 46 % from the end by default:
+near the middle, as Mustel's patent draws it, and as recordings from C5 to E6 have it, with next to
+nothing at 2.75 × f₁. At the centre mode 2 (2.76 × f₁) has a node and stays silent; on
+mode 1's node (22.4 %) the fundamental drops out.
 
 ### 6. Dampers and pedal
 
@@ -228,8 +254,8 @@ The demos in `examples/celesta/`:
    an octave and more above.
 2. **With boxes, then without**: the same phrase; without its boxes the bar can hardly
    move the air.
-3. **Box close, bar and box beat**: a C5 bar at the usual 12 mm, then 2.5 mm above its
-   box: the note swells and beats as energy goes back and forth.
+3. **Box close, louder and sooner gone**: a C5 bar at the usual 14 mm, then 2.5 mm above its
+   box.
 4. **Soft felt, then a keyboard glockenspiel**: hard hammers, thicker bars and no boxes
    bring in the inharmonic overtones and a long ring.
 5. **Dampers, then pedal**: short notes stop dead; with the pedal they run together.
@@ -237,7 +263,7 @@ The demos in `examples/celesta/`:
    no fundamental on the node.
 
 On the page, watch **The bar** (the modes' live amplitudes, and the box filling with
-the energy it takes) and **Bar and box**, the energy in each over the last 3 s.
+its share of the energy) and **Bar and box**, the energy in each over the last 8 s.
 
 ## Files
 
@@ -254,21 +280,26 @@ tools/render-celesta.mjs               node tools/render-celesta.mjs → example
 
 ## Simplifications
 
-- **The bars are beams.** A 30 mm wide, 224 mm long bar is a little plate-like: a wide
+- **The bars are beams.** A 30 mm wide, 200 mm long bar is a little plate-like: a wide
   bar bends with E/(1 − ν²) rather than E (about 9 % stiffer at the limit), and its
   sideways (in-plane) bending and higher plate modes are left out. The hammer strikes
   at a point, not across the width.
+- **The bars are plain from end to end.** Mustel's patent welds a weight on each end of his, and
+  Yamaha's guide has them on the bass ones: they let a bar be shorter, and push its overtones
+  further up. How heavy they are, and on which keys, isn't published, so they are left out.
 - **The grading is ours.** Celestas differ by maker and era; the widths and
   thicknesses follow Yamaha's figures, the lengths come out of the physics, and the
-  hammers' grading is chosen so the treble hammers are short enough to reach their
-  bars. Real bars are tuned by grinding, not cut from a formula.
+  hammers' grading is chosen so that the treble hammers leave their bars soon enough and the
+  low notes are not lost beside the high ones. Real bars are tuned by grinding, not cut from a formula.
 - **The box is a stopped pipe of the bar's width**, open over the span between the
-  blocks. Real celesta resonators are shaped by each maker (some describe them as
-  Helmholtz resonators); their walls are taken as rigid, and the boxes neither feel
-  each other nor the case.
+  blocks. Real celesta resonators are shaped by each maker (Yamaha's are like bottles, with
+  a neck: Helmholtz resonators; Mustel's patent has one box for two bars a semitone apart).
+  What the wood takes is one figure for every key, and the boxes neither feel each other
+  nor the case.
 - **No cabinet**: the celesta's upright case, its sound board and its reflections are
   left to the room.
-- **The blocks** are dashpots at the nodes, not the screws and felt of a real mounting.
+- **The blocks** are felt dashpots round the nodes, not the screws and felt of a real mounting,
+  with one figure for the felt at every key.
 - **The action** is a hammer mass and a speed: no key, escapement or repetition.
 - **Radiation** is a monopole for the box and a line of dipoles for the bar, with no
   directivity and no baffle.
@@ -293,8 +324,16 @@ quietest older bars fade sooner.
 - [Celesta (Mustel)](https://omeka-s.grinnell.edu/s/MusicalInstruments/item/971),
   Grinnell College Musical Instrument Collection: 49 steel bars graduated from
   about 8 to 2 inches, 1 inch wide and 0.13 inch thick, felt hammers and dampers.
+- C. V. Mustel (1886). "Celesta." French patent 176 530, 2 June 1886. The hammer near the
+  middle of the bar, the bar's end weights, the wooden box.
 - [The Structure of the Celesta](https://www.yamaha.com/en/musical_instrument_guide/celesta/mechanism),
-  Yamaha Musical Instrument Guide: the bars, the boxes and the action.
+  Yamaha Musical Instrument Guide: the bars, the boxes and the action;
+  [the bars' thickness, weights and mounting](https://www.yamaha.com/en/musical_instrument_guide/celesta/mechanism/mechanism002.html),
+  and [the boxes](https://www.yamaha.com/en/musical_instrument_guide/celesta/mechanism/mechanism005.html).
+- Recorded notes, measured for how they swell and die and for their overtones:
+  [Celeste Samples](https://freesound.org/people/stamperadam/packs/6166/) by stamperadam (soft and
+  loud notes from C4 to A7) and [Celesta_C#5](https://freesound.org/s/410644/) by pjcohen, on
+  Freesound. The makers of the instruments aren't given.
 - N. Terada, M. Takahasi, H. Ohmuro & Y. Semba (1992). "Celesta promptly responsive
   to high speed keying-in." European patent application EP 0 489 430 A2 (Yamaha;
   withdrawn). [Google Patents](https://patents.google.com/patent/EP0489430A2/en).

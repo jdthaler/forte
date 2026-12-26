@@ -7,6 +7,8 @@ export const AIR = { rho: 1.2, c: 343 };
 export const KEY_LO = 36, KEY_HI = 89;      // C–f³, 54 keys: the manual's compass
 export const KEY_MIN = 21, KEY_MAX = 108;   // A0–C8, with the full range open
 export const CP = 0.4;                      // jet phase velocity over jet velocity, as pipes-model.h has it
+export const SPREAD = 0.1;                  // how much of its way the jet's half-width grows, and
+export const OFFSET_STOPPED = 0.5;          // how much of the Labium offset a stopped pipe takes, as it has them too
 const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 // Organ-pitch names: C (36) … B (47), c (48) … b, c¹ (60), c² (72), c³ (84); below, the contra
 // octave C₁ (24) … B₁ and the sub-contra A₂ (21) … B₂; above, c⁴ (96) and c⁵ (108)

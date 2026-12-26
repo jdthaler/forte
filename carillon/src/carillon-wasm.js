@@ -65,7 +65,7 @@ export class CarillonWasmEngine extends Base {
 export const ready = () => CarillonWasmEngine.ready();
 
 // The model's functions (carillon-model.h: bellOf, bellModes, clapperOf, clapperSpeed, hertzTime,
-// asymmetryOf, doubletSplit, struckPartials, strikeNote, airAbsorption, radiationEfficiency),
+// asymmetryOf, doubletSplit, struckPartials, strikeNote, airAbsorption),
 // computed by the WebAssembly. A bell keeps its rib from the JavaScript table (the same numbers:
 // bell-table.h is converted from it) for the drawings' nodal circles and mode shapes.
 export async function wasmModel() {
@@ -109,8 +109,6 @@ export async function wasmModel() {
     hertzTime: (m, K, v) => x.carillon_hertz_time(m, K, v),
     // dB/m at f (Hz), temperature T (°C) and relative humidity hr (%), at sea level (ISO 9613-1)
     airAbsorption: (f, T = 15, hr = 70) => x.carillon_air_absorption(f, T, hr),
-    // a sphere vibrating in its ℓ-th harmonic: the real part of its specific impedance over ρc
-    radiationEfficiency: (l, ka) => x.carillon_radiation_efficiency(l, ka),
     // a bell's hist (from bellOf) carries the bell; without one, the knob's asymmetry alone
     asymmetryOf(m, eps, hist) {
       const id = `${m}|${eps}`, memo = hist?.memo;

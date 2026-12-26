@@ -54,9 +54,10 @@ void GamelanEngine::tune(Voice &v, double beat) {
       u.m[i].a1 = c.a1; u.m[i].a2 = c.a2; u.m[i].b = c.b; u.m[i].w = TAU * m.f * r * v.bent; u.m[i].out = m.out;
       if (i == 0) u.sig0 = m.sigma + (v.damped ? hand / v.liftK : 0);
     }
-    if (v.d.hasTube) {
-      const ModeCoeffs c = modeCoeffs(v.d.tube.f, v.d.tube.sigma, fs);
-      u.tube.a1 = c.a1; u.tube.a2 = c.a2; u.tube.b = c.b; u.tube.w = TAU * v.d.tube.f; u.tube.out = v.d.tubeOut;
+    if (v.d.hasTube) { // each partner's tube is cut for its own bar
+      const double ft = v.d.tube.f * r;
+      const ModeCoeffs c = modeCoeffs(ft, v.d.tube.sigma, fs);
+      u.tube.a1 = c.a1; u.tube.a2 = c.a2; u.tube.b = c.b; u.tube.w = TAU * ft; u.tube.out = v.d.tubeOut;
     }
     // the low partner on the left, the high on the right, about the key's own place
     const double side = v.subs == 2 ? (s == 0 ? 0.35 : -0.35) : 0;

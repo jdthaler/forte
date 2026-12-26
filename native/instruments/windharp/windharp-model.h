@@ -25,11 +25,12 @@ struct Wake { double eps, A, CL0, gamma; };
 inline constexpr Wake WAKE{0.3, 12, 0.3, 0.8};  // Facchinetti, de Langre & Biolley (2004a)
 constexpr double RE_C = 47;                     // no shedding below this
 constexpr double RE_FULL = 60;                  // the shedding's full strength from here (the model's ramp)
-constexpr double U_REF = 4.0;                   // m/s: the wind every string is cut for
+constexpr double U_REF = 4.0;                   // m/s: the wind each key's own string is cut for
 constexpr double U_MAX = 8;                     // m/s: the wind slider's top (2 U_REF)
+constexpr double U_TOP = 1.5 * U_MAX;           // m/s: the strongest wind that blows (gusts, aftertouch and the slider together)
 constexpr double CORR = 5;                      // spanwise correlation length of a fixed cylinder's lift, in diameters
 
-double strouhal(double Re); // Williamson & Brown (1998): St = 0.2698 − 1.0271/√Re
+double strouhal(double Re); // Williamson & Brown (1998) to Re 150, Norberg (1987) from 300
 double onset(double Re);    // the onset factor r(Re)
 double vdpKappa(double e);  // the van der Pol limit cycle's frequency over its linear one
 
@@ -40,7 +41,7 @@ Shedding shedding(double U, double D); // a fixed cylinder of diameter D in wind
 struct Nylon { double rho, E; };
 inline constexpr Nylon NYLON{1140, 4e9};
 constexpr double L_REF = 0.8; // m: the scale, L = L_REF (f₀/100 Hz)^−½
-constexpr int N_MAX = 16;     // modes (and wake stations) per string at most
+constexpr int N_MAX = 30;     // modes (and wake stations) per string at most (a Message holds 30)
 
 double diameterFor(double f, double U = U_REF);
 
@@ -49,27 +50,36 @@ double diameterFor(double f, double U = U_REF);
 // of the harp's own, it moves each string's target by its key's ratio (by the unison key's, tuned
 // in unison), and the key's pitch fNote with it, which the gauge is cut to shed at.
 struct DesignParams { double n0 = 3; int tuning = 0; double unison = 55, mass = 1, q = 500; forte::Tuning keyboard; };
-struct CourseOffset { int idx = 0, course = 1; double cents = 0, gauge = 1; };
+// A string's place in its key's course: how many cents its tuning is off, and the wind it is cut to
+// sound its note in, over U_REF.
+struct CourseOffset { int idx = 0, course = 1; double cents = 0, wind = 1; };
 
 struct StringDesign {
   int key = 0;
   double D = 0, L = 0, T = 0, m = 0, ms = 0, mf = 0, mu = 0, B = 0, f0 = 0;
   double f[N_MAX] = {};
-  int N = 0, n0 = 1;
+  int N = 0, n0 = 1; // its modes, and the harmonic it sounds in the wind it is cut for
   double zeta = 0, Re0 = 0, stress = 0;
   bool unison = false;
-  double St0 = 0, fNote = 0, target = 0, lc = 0, cents = 0, gauge = 1;
+  double St0 = 0, fNote = 0, target = 0, lc = 0, cents = 0, wind = 1;
   int idx = 0, course = 1;
 };
 StringDesign stringDesign(int key, const DesignParams &P, const CourseOffset &o = {});
 
-// Unison courses: one string to a key from G3 to B4, two from C5 (three from COURSE.three, beyond the compass).
-struct Course { int two, three; double cents, gauge, jitter; };
-inline constexpr Course COURSE{72, 97, 1.2, 0.005, 0.25};
-constexpr int COURSE_MAX = 3;
-int courseSize(int key);
-int courseOffsets(int key, CourseOffset *out); // returns how many
-int homeHarmonic(const StringDesign &S);
+// The harmonic a key sounds at the reference wind: n0, or in unison the harmonic of the unison
+// nearest the key's note.
+int homeHarmonic(int key, const DesignParams &P);
+
+// A key's course: strings of one tuning and several thicknesses, as old harps had. A string locks
+// only within about ±2.4 % of the winds that shed at its harmonics, and those lie 20–50 % apart. So
+// each string is cut to sound the note in a wind COURSE_STEP (in ln U) from its neighbour's, about a
+// band's width, as many as reach the next harmonic, five at most: where one lets go as the wind
+// changes, the next takes over. The first is the key's own (it sounds at U_REF), then in turn one
+// for a stronger wind and one for a weaker.
+constexpr int COURSE_MAX = 5;
+constexpr double COURSE_STEP = 0.044, COURSE_CENTS = 0.6; // the others are tuned within this of the first (seeded)
+int courseSize(int n0);
+int courseOffsets(int key, int n0, CourseOffset *out, int most = COURSE_MAX); // returns how many
 
 // ---- the linear analysis (de Langre 2006) --------------------------------------------------------
 struct Harmonic { Shedding sh; double delta, lam, M, AM, wn; };
@@ -96,6 +106,7 @@ inline double massDamping(const StringDesign &S) { return S.mu * S.zeta; }
 
 // ---- shutters ------------------------------------------------------------------------------------
 double shutterOpen(double v);  // s: a shutter opens in this (velocity 0 … 1)
+double shutterReach(double v); // the part of the string it uncovers
 double shutterClose(double v); // s: and shuts in this (v < 0: no release velocity)
 
 // ---- gusts ---------------------------------------------------------------------------------------
@@ -104,8 +115,8 @@ inline constexpr Gust GUST{6, 0.38};
 
 // ---- the soundbox --------------------------------------------------------------------------------
 struct BoxMode { double f, Q, G; int sign[2]; };
-struct Box { double r, mBass, mTreble, shelfF1, shelfF2; BoxMode modes[5]; };
-inline constexpr Box BOX{1, 4, 0.5, 500, 4000, {
+struct Box { double r, mBass, mTreble, ropes, shelfF1, shelfF2; BoxMode modes[5]; }; // the top's mass per area at G3 and C7 (kg/m²)
+inline constexpr Box BOX{1, 4, 0.36, 0.125, 500, 4000, {
   {140, 6, 1.8, {1, 1}}, // the air in the box
   {235, 8, 1.7, {1, -1}},
   {370, 9, 1.6, {1, 1}},

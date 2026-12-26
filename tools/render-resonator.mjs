@@ -24,7 +24,7 @@ const demos = [
   // The same phrase struck, first as a plain piano (the coils off), then with them sustaining it.
   ['02-struck-then-sustained-by-the-coils', () => {
     const phrase = (t) => [...note(t, 60, 1.6), ...note(t + 0.4, 64, 1.2), ...note(t + 0.8, 67, 0.8), ...note(t + 1.2, 72, 2.4)];
-    return play(P({ hammer: 0.6, drive: 0, attack: 0.05 }), 9, [...phrase(0.1), [4.4, 'params', P({ hammer: 0.6, drive: 0.5, attack: 0.05 })], ...phrase(4.5)]);
+    return play(P({ hammer: 0.45, drive: 0, attack: 0.05 }), 9, [...phrase(0.1), [4.4, 'params', P({ hammer: 0.45, drive: 0.5, attack: 0.05 })], ...phrase(4.5)]);
   }],
   // C3 held four times: the fundamental, then the 2nd, 3rd and 4th partials alone.
   ['03-one-string-four-harmonics', () => play(P({ wave: 'sine', drive: 0.9, attack: 0.1 }), 10, [

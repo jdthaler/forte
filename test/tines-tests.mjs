@@ -68,15 +68,42 @@ test('the keyboard’s tuning: at A = 415 Hz the fork mode sits at 415/440 of th
     assert.ok(Math.abs(cents(best.f, f0)) < 0.5, `${JSON.stringify(o)} ${m}: ${cents(best.f, f0)} ¢`);
   }
 });
-test('tone bar: matched bar keeps the block still → long sustain; no bar → short', () => {
-  const t60 = (o) => {
-    const k = keyModel(69, P(o), FS), f0 = keyFreq(69);
-    const md = k.modes.filter((x) => Math.abs(cents(x.f, f0)) < 30).sort((a, b) => b.tineFrac - a.tineFrac)[0];
-    return 6.91 / md.sigma;
-  };
-  const withBar = t60({}), noBar = t60({ barMass: 0.01 }), detuned = t60({ barTune: 40 });
-  assert.ok(noBar < 0.2 * withBar && detuned < withBar, `with ${withBar.toFixed(1)} s, none ${noBar.toFixed(2)} s, detuned ${detuned.toFixed(1)} s`);
-  console.log(`        A4 sustain T60: matched bar ${withBar.toFixed(1)} s · bar +40 ¢ ${detuned.toFixed(1)} s · no bar ${noBar.toFixed(2)} s`);
+// the note: the tine's own mode among those within two semitones of the pitch
+const note = (k) => k.modes.filter((x) => Math.abs(cents(x.f, k.info.f0)) < 200).sort((a, b) => b.tineFrac - a.tineFrac)[0];
+const preset = (name) => P(INSTRUMENT.presets.find((p) => p.name.startsWith(name)).p);
+test('tone bar: matched bar keeps the block still → long sustain; no bar → short; off tune it costs little on a light block, most of it on a heavy one', () => {
+  const t60 = (o) => 6.91 / note(keyModel(69, P(o), FS)).sigma;
+  const withBar = t60({}), noBar = t60({ barMass: 0.01 }), light = t60({ barTune: 40 }), heavy = t60(preset('Detuned tone bar (+40 ¢)')), bare = t60(preset('No tone bar'));
+  assert.ok(noBar < 0.1 * withBar && bare < 0.1 * withBar && light < withBar && light > 0.9 * withBar && heavy < 0.5 * withBar);
+  console.log(`        A4 sustain T60: matched bar ${withBar.toFixed(1)} s · bar +40 ¢ ${light.toFixed(1)} s, on a heavy block ${heavy.toFixed(1)} s · no bar ${noBar.toFixed(2)} s, on a heavy block ${bare.toFixed(2)} s`);
+});
+test('the fork’s second note: a stiff bar turning on its neck, and the tine, against a free block: 1/√(1 − (¾·bar + 0.613·tine)/all) times the note', () => {
+  // two prongs tuned alike on a free block: ω² = ω₀²/(1 − ΣΓ²/all). The bar M hinged at one end has inertia M/3
+  // and moment M/2 about it, Γ² = (M/2)²/(M/3) = ¾M; the bare tine is a cantilever, Γ² = 0.613 m
+  for (const [barMass, blockMass] of [[25, 12], [25, 30], [40, 8], [5, 5]]) { // (on grommets so soft that they hardly hold it)
+    const k = keyModel(57, P({ springMass: 0, barMass, blockMass, mountRatio: 0.1 }), FS), i = k.info;
+    const want = 1 / Math.sqrt(1 - (0.75 * i.Mb + 0.613 * i.mt) / (i.Mb + i.M0 + i.mt)), f = k.modes.filter((x) => x.f > 1.05 * i.f0)[0].f / i.f0;
+    assert.ok(Math.abs(f / want - 1) < 0.005, `bar ${barMass}, block ${blockMass}: ${f.toFixed(3)} × the note, by hand ${want.toFixed(3)}`);
+  }
+});
+test('the hammers strike along the factory’s line: 2 1/4 inches from the clamp at the lowest tine, 1/8 inch at the highest', () => {
+  const xh = (m, strike = 1) => keyModel(m, P({ strike }), FS).info.xh * 1000;
+  assert.ok(Math.abs(xh(KEY_MIN) - 2.25 * 25.4) < 1e-6 && Math.abs(xh(KEY_MAX) - 25.4 / 8) < 1e-6, `${xh(KEY_MIN)} … ${xh(KEY_MAX)} mm`);
+  for (let m = KEY_MIN; m < KEY_MAX; m++) assert.ok(xh(m + 1) < xh(m));
+  assert.ok(Math.abs(xh(60, 0.5) / xh(60) - 0.5) < 1e-9);
+});
+// Measured on single notes of a 1977 Mark I at five loudnesses (jlearman's jRhodes3d recordings, from the
+// harp's output through a treble boost, which moves no frequency or decay).
+test('against a recorded Mark I: the bell at 7.15–7.41 × the note from D3 to E5, gone in about half a second at E2; the fork’s second note at 1.4–1.6 ×', () => {
+  for (const m of [50, 55, 59, 62, 65, 71, 76]) {
+    const k = keyModel(m, P(), FS), r = k.modes.map((x) => x.f / k.info.f0), bell = r.find((x) => x > 3), fork = r.find((x) => x > 1.05);
+    assert.ok(bell > 7.15 && bell < 7.41 && fork > 1.4 && fork < 1.6, `${m}: bell ${bell.toFixed(2)}, fork ${fork.toFixed(2)}`);
+  }
+  // T60 in s, recorded: the bell where the bass's own sound covers it least, the fork's second note
+  for (const [m, x0, rec] of [[40, 3, 0.51], [45, 3, 0.42], [71, 3, 0.6], [76, 3, 0.33], [55, 1.05, 0.25], [62, 1.05, 0.2], [65, 1.05, 0.24], [71, 1.05, 0.14]]) {
+    const k = keyModel(m, P(), FS), t = 6.91 / k.modes.find((x) => x.f / k.info.f0 > x0).sigma;
+    assert.ok(t > rec / 2 && t < 2 * rec, `${m}, ${x0 > 2 ? 'bell' : 'fork'}: ${t.toFixed(2)} s, recorded ${rec}`);
+  }
 });
 
 console.log('engine');
@@ -105,6 +132,32 @@ test('pickup: harder strikes swing further into the nonlinearity (more 2nd harmo
   const soft = h2(0.4), hard = h2(4);
   assert.ok(hard > soft + 15, `2nd harmonic: soft ${soft.toFixed(1)} dB, hard ${hard.toFixed(1)} dB`);
   console.log(`        A3 2nd harmonic re fundamental: soft ${soft.toFixed(1)} dB → hard ${hard.toFixed(1)} dB`);
+});
+test('against a recorded Mark I: a hard E2’s harmonics 2–5 stand 15, 11, 14 and 14 dB over its fundamental, which grows as the swing dies', () => {
+  const { L } = render(40, P(), 3.7, 2.2, DRY), f0 = keyFreq(40), at = (f, t) => 20 * Math.log10(goertzel(L, f, t * FS, (t + 0.1) * FS));
+  const h = [2, 3, 4, 5].map((n) => at(n * f0, 0.3) - at(f0, 0.3));
+  [15, 11, 14, 14].forEach((want, i) => assert.ok(Math.abs(h[i] - want) < 6, `harmonic ${i + 2}: ${h[i].toFixed(1)} dB, recorded ${want}`));
+  const grown = at(f0, 1) - at(f0, 0.1); // recorded: 3.2 dB in the first second
+  assert.ok(grown > 1 && grown < 6, `${grown.toFixed(1)} dB`);
+});
+test('the air’s drag: a wide swing falls as A′ = −σA − κωA², κ from ½ρC_d·d·∫|φ|³dx over the cantilever’s closed form', () => {
+  // no spring; a heavy bar and block hold the clamp still, so the tine's mode is the cantilever's
+  const k = keyModel(40, P({ springMass: 0, barMass: 60, blockMass: 2000, strike: 2 }), FS), i = k.info;
+  const b = 1.8751040687, s = (Math.cosh(b) + Math.cos(b)) / (Math.sinh(b) + Math.sin(b));
+  const phi = (x) => (Math.cosh(b * x) - Math.cos(b * x) - s * (Math.sinh(b * x) - Math.sin(b * x))) / 2; // 1 at the tip; ∫φ² = 1/4
+  let I3 = 0;
+  for (let n = 0; n < 1000; n++) I3 += phi((n + 0.5) / 1000) ** 3 / 1000;
+  const kappa = (4 / (3 * Math.PI)) * 0.5 * 1.2 * 1.2 * i.d * I3 / ((7850 * Math.PI * i.d * i.d) / 4 / 4); // over the modal mass μL/4
+  const at = k.modes.indexOf(note(k)), e = new TinesEngine(FS), w = 2 * Math.PI * i.f0, sigma = k.modes[at].sigma;
+  e.setParams(P());
+  const v = e.noteOn(40, 5, k.packed), L = new Float32Array(32), R = new Float32Array(32), A = [];
+  for (let n = 0; n < (2.1 * FS) / 32; n++) { // the tip's swing: the largest over each tenth of a second
+    e.process(L, R, 32);
+    const j = Math.floor((n * 32) / (0.1 * FS));
+    A[j] = Math.max(A[j] ?? 0, Math.abs(v.q[at] * k.modes[at].pk));
+  }
+  const c = (kappa * w) / sigma, want = 1 / ((1 / A[1] + c) * Math.exp(sigma * 1.9) - c), alone = A[1] * Math.exp(-sigma * 1.9);
+  assert.ok(Math.abs(A[20] / want - 1) < 0.01 && want < 0.92 * alone, `${(A[20] * 1e3).toFixed(3)} mm, by hand ${(want * 1e3).toFixed(3)}, without air ${(alone * 1e3).toFixed(3)}`);
 });
 test('pickup: a centred tine outputs the octave, not the fundamental', () => {
   const { L } = render(57, P({ offset: 0 }), 1.8, 0.8, DRY);
@@ -185,7 +238,7 @@ test('pickup voicing is live: centring a ringing tine trades its fundamental for
 });
 test('stable across extremes', () => {
   const cases = [P({ gap: 0.4, poleRadius: 0.3, offset: 1.2, drive: 1, hardness: 10, tipExp: 1 }), P({ barMass: 0.01, blockMass: 5, mountDamp: 2, mountRatio: 3 }),
-    P({ tineDiameter: 2.8, springMass: 1.5, springPos: 1, strike: 40, hysteresis: 1e-3, hardness: 0.1 }), P({ barMass: 60, barTune: -100, mountDamp: 0.02, tremDepth: 1 })];
+    P({ tineDiameter: 2.8, springMass: 1.5, springPos: 1, strike: 2.5, hysteresis: 1e-3, hardness: 0.1 }), P({ barMass: 60, barTune: -100, mountDamp: 0.02, tremDepth: 1 })];
   for (const c of cases) for (const key of [KEY_MIN, KEY_LO, 60, KEY_HI, KEY_MAX]) {
     const { L } = render(key, c, 5, 0.4);
     for (const s of L) assert.ok(Number.isFinite(s) && Math.abs(s) < 20);
@@ -224,7 +277,7 @@ test('Quality: at Medium a key struck again further out along the tine (Slide) p
     const e = new TinesEngine(FS), bl = 128, L = new Float32Array(bl), R = new Float32Array(bl), x = [];
     e.setQuality(q); e.setParams({ ...P(), ...DRY }); e.noteOn(52, 1.8);
     for (let b = 0; b < 675; b++) {
-      if (b === 562) { e.handle({ type: 'slide', key: 52, value: 9 }); e.noteOff(52); e.noteOn(52, 1.8); } // at 1.5 s
+      if (b === 562) { e.handle({ type: 'slide', key: 52, value: 1.15 }); e.noteOff(52); e.noteOn(52, 1.8); } // at 1.5 s
       e.process(L, R, bl);
       if (b >= 562) x.push(...L);
     }

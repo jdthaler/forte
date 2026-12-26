@@ -62,7 +62,7 @@ const demos = [
   ['05-tone-bar-detuned-40-cents', () => finish(render(preset('Detuned tone bar (+40 ¢)'), 5, chord(0.05, 4.8, [69], 2.2)))],
   ['06-strike-point-default-then-at-clamp', () => finish(cat(
     render(P(), 2.4, [0.05, 0.6, 1.15].flatMap((t, i) => [[t, 'on', [64, 69, 76][i], 2.2], [t + 0.5, 'off', [64, 69, 76][i]]])),
-    render(P({ strike: 3, hfLoss: 0.4 }), 2.4, [0.05, 0.6, 1.15].flatMap((t, i) => [[t, 'on', [64, 69, 76][i], 2.2], [t + 0.5, 'off', [64, 69, 76][i]]]))))],
+    render(P({ strike: 0.38, hfLoss: 0.4 }), 2.4, [0.05, 0.6, 1.15].flatMap((t, i) => [[t, 'on', [64, 69, 76][i], 2.2], [t + 0.5, 'off', [64, 69, 76][i]]]))))],
   ['07-suitcase-stereo-vibrato', () => finish(render(preset('Suitcase stereo vibrato'), 7, [...chord(0.1, 3.2, [53, 57, 60, 64], 1.8), ...chord(3.4, 6.5, [55, 59, 62, 65], 1.8), ...chord(0.1, 6.5, [41], 2.2)]))],
 ];
 

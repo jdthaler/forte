@@ -29,7 +29,7 @@ inline const FormatSegment kFormat_tipLoss[] = {{kNoLimit, "", " s/m", 1, 0, 2, 
 inline const FormatSegment kFormat_keyMass[] = {{kNoLimit, "", " g", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_knock[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_t60[] = {{kNoLimit, "", " s", 1, 0, 1, false, false, false, false}};
-inline const FormatSegment kFormat_hf[] = {{kNoLimit, "", " s⁻¹·(f/kHz)²", 1, 0, 2, false, false, false, false}};
+inline const FormatSegment kFormat_hf[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_stiff[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_yarn[] = {{kNoLimit, "", " s⁻¹", 1, 0, 0, false, false, false, false}};
 inline const char *const kChoices_pickup[] = {"A · lower (centre) pickup", "B · upper (bridge) pickup", "A + B in phase", "A − B out of phase"};
@@ -74,7 +74,7 @@ inline const ParamInfo kParams[p::count] = {
   {"keyMass", "Key mass at the tangent", "Key and tangent", ParamKind::continuous, 2, 40, 8, 0, true, false, nullptr, 0, kFormat_keyMass, 1},
   {"knock", "Frame knock", "Key and tangent", ParamKind::continuous, 0, 4, 1, 0.05, false, false, nullptr, 0, kFormat_knock, 2},
   {"t60", "Sustain (A2 fundamental)", "String", ParamKind::continuous, 1, 40, 14, 0, true, false, nullptr, 0, kFormat_t60, 1},
-  {"hf", "Treble loss", "String", ParamKind::continuous, 0, 8, 0.5, 0.05, false, false, nullptr, 0, kFormat_hf, 1},
+  {"hf", "Treble loss", "String", ParamKind::continuous, 0, 16, 1, 0.05, false, false, nullptr, 0, kFormat_hf, 1},
   {"stiff", "Bending stiffness", "String", ParamKind::continuous, 0, 4, 1, 0.01, false, false, nullptr, 0, kFormat_stiff, 1},
   {"kc", "Tension modulation (pitch glide)", "String", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
   {"yarn", "Yarn damping", "String", ParamKind::continuous, 20, 8000, 2000, 0, true, false, nullptr, 0, kFormat_yarn, 1},
@@ -83,7 +83,7 @@ inline const ParamInfo kParams[p::count] = {
   {"xLower", "Lower pickup, from tailpiece (at C4)", "Pickups", ParamKind::continuous, 1, 30, 10.3, 0.1, false, false, nullptr, 0, kFormat_xLower, 1},
   {"xUpper", "Upper pickup, from tailpiece (at C4)", "Pickups", ParamKind::continuous, 0.5, 15, 2.7, 0.1, false, false, nullptr, 0, kFormat_xUpper, 1},
   {"field", "Pickup field depth", "Pickups", ParamKind::continuous, 0.5, 10, 2, 0, true, false, nullptr, 0, kFormat_field, 2},
-  {"gain", "Amplifier gain", "Pickups", ParamKind::continuous, -12, 18, 0, 0.5, false, false, nullptr, 0, kFormat_gain, 3},
+  {"gain", "Amplifier gain", "Pickups", ParamKind::continuous, -12, 24, 0, 0.5, false, false, nullptr, 0, kFormat_gain, 3},
   {"soft", "Soft (30 kΩ ‖ 0.1 µF)", "Tone tabs", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
   {"medium", "Medium (10 kΩ ‖ 15 nF)", "Tone tabs", ParamKind::toggle, 0, 1, 1, 1, false, true, nullptr, 0, nullptr, 0},
   {"treble", "Treble (2 H ‖ 4.7 nF)", "Tone tabs", ParamKind::toggle, 0, 1, 1, 1, false, true, nullptr, 0, nullptr, 0},
@@ -115,63 +115,63 @@ inline const ParamInfo kParams[p::count] = {
   {"liftOn", "Lift: how fast a key comes up", "Expression", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
 };
 
-inline const PresetValue kPreset1[] = {{p::pickup, 1}, {p::medium, 0}, {p::brilliant, 1}, {p::muteOn, 1}, {p::mute, 0.4}, {p::gain, 6}};
+inline const PresetValue kPreset1[] = {{p::pickup, 1}, {p::medium, 0}, {p::brilliant, 1}, {p::muteOn, 1}, {p::mute, 0.4}, {p::gain, 9}};
 inline const PresetValue kPreset2[] = {{p::muteOn, 1}, {p::mute, 0.12}, {p::muteX, 3}, {p::t60, 40}, {p::hf, 0}, {p::gain, 1}};
-inline const PresetValue kPreset3[] = {{p::pickup, 0}, {p::soft, 1}, {p::medium, 0}, {p::treble, 0}, {p::muteOn, 1}, {p::mute, 0.35}, {p::gain, 13}};
-inline const PresetValue kPreset4[] = {{p::pickup, 0}, {p::medium, 0}, {p::treble, 0}, {p::brilliant, 1}};
-inline const PresetValue kPreset5[] = {{p::pickup, 0}, {p::soft, 1}, {p::treble, 0}, {p::muteOn, 1}, {p::mute, 0.25}, {p::muteX, 10}, {p::gain, 13}};
-inline const PresetValue kPreset6[] = {{p::pickup, 0}, {p::soft, 1}, {p::medium, 0}, {p::treble, 0}, {p::t60, 30}, {p::hf, 4}, {p::stiff, 0.2}, {p::gap, 1.4}, {p::gain, 10}, {p::fullRange, 1}, {p::knock, 0.3}};
-inline const PresetValue kPreset7[] = {{p::t60, 4}, {p::hf, 8}, {p::treble, 0}, {p::pickup, 0}, {p::xLower, 25}, {p::gain, 4}};
-inline const PresetValue kPreset8[] = {{p::pickup, 1}, {p::soft, 1}, {p::medium, 0}, {p::treble, 0}, {p::gain, 14}};
-inline const PresetValue kPreset9[] = {{p::pickup, 3}, {p::xLower, 22}, {p::xUpper, 9}, {p::field, 0.7}, {p::t60, 30}, {p::hf, 0.1}};
-inline const PresetValue kPreset10[] = {{p::yarn, 20}, {p::t60, 40}, {p::hf, 0}, {p::brilliant, 1}, {p::medium, 0}, {p::pickup, 1}, {p::knock, 0}};
-inline const PresetValue kPreset11[] = {{p::pickup, 0}, {p::soft, 1}, {p::medium, 0}, {p::treble, 0}, {p::gain, 11}};
-inline const PresetValue kPreset12[] = {{p::pickup, 1}, {p::medium, 0}, {p::brilliant, 1}};
-inline const PresetValue kPreset13[] = {{p::pickup, 3}, {p::medium, 0}, {p::brilliant, 1}, {p::gain, -4}};
-inline const PresetValue kPreset14[] = {{p::pickup, 3}, {p::gain, 2}};
-inline const PresetValue kPreset15[] = {{p::soft, 1}, {p::brilliant, 1}, {p::gain, 6}};
-inline const PresetValue kPreset16[] = {{p::medium, 0}, {p::treble, 0}, {p::brilliant, 1}};
-inline const PresetValue kPreset17[] = {{p::pickup, 1}, {p::medium, 0}, {p::gain, 2}};
-inline const PresetValue kPreset18[] = {{p::xLower, 30}, {p::xUpper, 15}, {p::treble, 0}};
-inline const PresetValue kPreset19[] = {{p::pickup, 1}, {p::xUpper, 1.2}, {p::medium, 0}, {p::brilliant, 1}, {p::gap, 0.2}, {p::hf, 0}, {p::t60, 25}, {p::gain, -6}};
+inline const PresetValue kPreset3[] = {{p::pickup, 0}, {p::soft, 1}, {p::medium, 0}, {p::treble, 0}, {p::muteOn, 1}, {p::mute, 0.35}, {p::gain, 22}};
+inline const PresetValue kPreset4[] = {{p::pickup, 0}, {p::medium, 0}, {p::treble, 0}, {p::brilliant, 1}, {p::gain, 8}};
+inline const PresetValue kPreset5[] = {{p::pickup, 0}, {p::soft, 1}, {p::medium, 0}, {p::treble, 0}, {p::muteOn, 1}, {p::mute, 0.25}, {p::muteX, 10}, {p::gain, 19}};
+inline const PresetValue kPreset6[] = {{p::pickup, 0}, {p::soft, 1}, {p::medium, 0}, {p::treble, 0}, {p::t60, 30}, {p::hf, 8}, {p::stiff, 0.2}, {p::gap, 1.4}, {p::gain, 20.5}, {p::fullRange, 1}, {p::knock, 0.3}};
+inline const PresetValue kPreset7[] = {{p::t60, 4}, {p::hf, 16}, {p::treble, 0}, {p::pickup, 0}, {p::xLower, 25}, {p::gain, 13}};
+inline const PresetValue kPreset8[] = {{p::pickup, 1}, {p::soft, 1}, {p::medium, 0}, {p::treble, 0}, {p::gain, 22}};
+inline const PresetValue kPreset9[] = {{p::pickup, 3}, {p::xLower, 22}, {p::xUpper, 9}, {p::field, 0.7}, {p::t60, 30}, {p::hf, 0.2}, {p::gain, -2}};
+inline const PresetValue kPreset10[] = {{p::yarn, 20}, {p::t60, 40}, {p::hf, 0}, {p::brilliant, 1}, {p::medium, 0}, {p::pickup, 1}, {p::knock, 0}, {p::gain, 4.5}};
+inline const PresetValue kPreset11[] = {{p::pickup, 0}, {p::soft, 1}, {p::medium, 0}, {p::treble, 0}, {p::gain, 21.5}};
+inline const PresetValue kPreset12[] = {{p::pickup, 1}, {p::medium, 0}, {p::brilliant, 1}, {p::gain, 2.5}};
+inline const PresetValue kPreset13[] = {{p::pickup, 3}, {p::medium, 0}, {p::brilliant, 1}, {p::gain, -1.5}};
+inline const PresetValue kPreset14[] = {{p::pickup, 3}, {p::soft, 1}, {p::treble, 0}, {p::gain, 9.5}};
+inline const PresetValue kPreset15[] = {{p::soft, 1}, {p::brilliant, 1}, {p::gain, -1.5}};
+inline const PresetValue kPreset16[] = {{p::medium, 0}, {p::treble, 0}, {p::brilliant, 1}, {p::gain, 8}};
+inline const PresetValue kPreset17[] = {{p::pickup, 1}, {p::medium, 0}, {p::gain, 7}};
+inline const PresetValue kPreset18[] = {{p::xLower, 30}, {p::xUpper, 15}, {p::treble, 0}, {p::gain, 9}};
+inline const PresetValue kPreset19[] = {{p::pickup, 1}, {p::xUpper, 1.2}, {p::medium, 0}, {p::brilliant, 1}, {p::gap, 0.2}, {p::hf, 0}, {p::t60, 25}, {p::gain, 0.5}};
 inline const PresetValue kPreset20[] = {{p::muteOn, 1}, {p::mute, 0.7}};
 inline const PresetValue kPreset21[] = {{p::muteOn, 1}, {p::mute, 1}, {p::muteX, 50}, {p::pickup, 0}, {p::gain, 5}};
-inline const PresetValue kPreset22[] = {{p::knock, 3}, {p::muteOn, 1}, {p::mute, 1}, {p::muteX, 45}};
+inline const PresetValue kPreset22[] = {{p::knock, 2}, {p::muteOn, 1}, {p::mute, 1}, {p::muteX, 45}};
 inline const PresetValue kPreset23[] = {{p::tipLoss, 0.1}, {p::tip, 0.45}, {p::press, 2.2}, {p::keyMass, 14}};
 inline const PresetValue kPreset24[] = {{p::tip, 0.8}, {p::wrap, 1.2}};
 inline const PresetValue kPreset25[] = {{p::yarn, 30}};
-inline const PresetValue kPreset26[] = {{p::hf, 0.05}, {p::t60, 32}};
-inline const PresetValue kPreset27[] = {{p::hf, 6}, {p::t60, 5}};
+inline const PresetValue kPreset26[] = {{p::hf, 0.1}, {p::t60, 32}};
+inline const PresetValue kPreset27[] = {{p::hf, 12}, {p::t60, 5}};
 inline const PresetValue kPreset28[] = {{p::press, 2.5}, {p::pickup, 0}, {p::pitch, 1}, {p::temperament, 1}};
 inline const PresetValue kPreset29[] = {{p::t60, 40}, {p::hf, 0}, {p::stiff, 0}, {p::kc, 0}};
-inline const PresetValue kPreset30[] = {{p::gap, 0.2}};
-inline const PresetValue kPreset31[] = {{p::gap, 2}};
+inline const PresetValue kPreset30[] = {{p::gap, 0.2}, {p::gain, -2}};
+inline const PresetValue kPreset31[] = {{p::gap, 2}, {p::gain, 4}};
 inline const PresetValue kPreset32[] = {{p::pickup, 0}, {p::xLower, 24.9}};
 inline const PresetValue kPreset33[] = {{p::press, 0.5}};
 inline const PresetValue kPreset34[] = {{p::press, 16}};
-inline const PresetValue kPreset35[] = {{p::field, 0.5}, {p::gap, 2}, {p::hf, 1}, {p::xLower, 20}};
-inline const PresetValue kPreset36[] = {{p::muteOn, 1}, {p::muteX, 60}, {p::gain, 8}, {p::t60, 40}, {p::hf, 0}};
-inline const PresetValue kPreset37[] = {{p::muteOn, 1}, {p::mute, 1}, {p::muteX, 45}, {p::gain, 6}, {p::hf, 0.1}, {p::t60, 40}};
+inline const PresetValue kPreset35[] = {{p::field, 0.5}, {p::gap, 2}, {p::hf, 2}, {p::xLower, 20}, {p::gain, 4.5}};
+inline const PresetValue kPreset36[] = {{p::muteOn, 1}, {p::muteX, 60}, {p::gain, 6}, {p::t60, 40}, {p::hf, 0}};
+inline const PresetValue kPreset37[] = {{p::muteOn, 1}, {p::mute, 1}, {p::muteX, 45}, {p::gain, 6}, {p::hf, 0.2}, {p::t60, 40}};
 inline const Preset kPresets[] = {
   {"D6: both pickups, medium and treble", nullptr, 0},
   {"Funk: upper pickup, brilliant, muted", kPreset1, 6},
   {"Half-muted: a palm barely on the strings", kPreset2, 6},
   {"Reggae bubble: soft tab under the mute", kPreset3, 7},
-  {"Rhythm guitar: lower pickup, brilliant alone", kPreset4, 4},
-  {"Finger bass: soft tab, a touch of mute", kPreset5, 7},
+  {"Rhythm guitar: lower pickup, brilliant alone", kPreset4, 5},
+  {"Finger bass: soft tab, a touch of mute", kPreset5, 8},
   {"Round bass: long strings, no twang", kPreset6, 11},
   {"Nylon guitar: short, warm, no metal", kPreset7, 6},
   {"Dark lead: upper pickup, soft tab", kPreset8, 5},
-  {"Nasal lead: pickups moved out and opposed", kPreset9, 6},
-  {"Zither: no yarn, brilliant, endless", kPreset10, 7},
+  {"Nasal lead: pickups moved out and opposed", kPreset9, 7},
+  {"Zither: no yarn, brilliant, endless", kPreset10, 8},
   {"Mellow: lower pickup, soft tab", kPreset11, 5},
-  {"Bright: upper pickup, treble and brilliant", kPreset12, 3},
+  {"Bright: upper pickup, treble and brilliant", kPreset12, 4},
   {"Thin: pickups out of phase", kPreset13, 4},
-  {"Hollow: pickups out of phase, warm tabs", kPreset14, 2},
-  {"All four tabs down: full and level", kPreset15, 3},
-  {"Brilliant tab alone: all edge", kPreset16, 3},
+  {"Hollow: pickups out of phase, warm tabs", kPreset14, 4},
+  {"All four tabs down: full, with an edge", kPreset15, 3},
+  {"Brilliant tab alone: all edge", kPreset16, 4},
   {"Upper pickup, treble tab: ready for a wah pedal", kPreset17, 3},
-  {"Hollow: both pickups far from the end", kPreset18, 3},
+  {"Hollow: both pickups far from the end", kPreset18, 4},
   {"Razor: a pickup at the string’s very end", kPreset19, 8},
   {"Muted staccato", kPreset20, 2},
   {"Mute pushed far in: a wooden thud", kPreset21, 5},
@@ -183,12 +183,12 @@ inline const Preset kPresets[] = {
   {"Old strings: the twang has gone", kPreset27, 2},
   {"Baroque at home: A = 415, meantone", kPreset28, 4},
   {"Ideal string: no stiffness, no friction", kPreset29, 4},
-  {"Hairline gap: bright at any touch", kPreset30, 1},
-  {"2 mm gap: dull until struck hard", kPreset31, 1},
+  {"Hairline gap: bright at any touch", kPreset30, 2},
+  {"2 mm gap: dull until struck hard", kPreset31, 2},
   {"Pickup at half the string: no even partials at C4", kPreset32, 2},
   {"Pressed too lightly: strings slip the anvil", kPreset33, 1},
   {"Leaned on with 16 N: a sour, sharp bass", kPreset34, 1},
-  {"Snarl: wide swings through a short field", kPreset35, 4},
+  {"Snarl: wide swings through a short field", kPreset35, 5},
   {"Stray harmonics: the felt far along", kPreset36, 5},
   {"A felt that lets one partial through", kPreset37, 6},
 };
