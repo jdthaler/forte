@@ -43,11 +43,11 @@ The tube here is 44 short sections, each a wave scattering at every change of wi
     text: `The folds set the pitch, the tract the vowel, and each leaves the other alone. A scale on ah: the harmonics climb, spreading apart, while the **bands where they are loud stay put**. That is why you can sing any vowel on any note, and how the ear knows ah at any pitch.`,
   },
   {
-    title: 'Breath: louder and brighter',
+    title: 'Breath: louder, and a little brighter',
     views: ['Vocal folds', 'Spectrum'],
     set: { pressure: 4 },
     play: [note('D3', { dur: 9, vel: 0.6 }), { at: 3, set: { pressure: 9 } }, { at: 6, set: { pressure: 22 } }],
-    text: `The same note with the lungs pushing harder: 4, 9, then 22 cm of water. The folds swing wider and **slap shut harder**, closed for a longer share of each cycle, and the sharper cut-off of the flow lifts the upper harmonics. A voice singing out is not just a quiet voice turned up: it is brighter.`,
+    text: `The same note with the lungs pushing harder: 4, 9, then 22 cm of water. The folds swing wider and **slap shut harder**, closed for a longer share of each cycle, so the voice is much louder and a little brighter. (A singer’s brightens more: these folds shut all along their length at once, however softly they swing.)`,
   },
   {
     title: 'Breathy, whispered and pressed',
@@ -58,8 +58,9 @@ The tube here is 44 short sections, each a wave scattering at every change of wi
   {
     title: 'The singer’s formant',
     views: ['Vocal tract', 'Spectrum'],
-    play: [note('G3', { dur: 4, vel: 0.65 }), { at: 4, set: { larynx: 0.45 } }, note('G3', { at: 4.2, dur: 4.5, vel: 0.65 })],
-    text: `First the larynx tube just above the folds at its usual width, then narrowed to a sixth of the throat’s, as trained singers do by lowering the larynx. It rings on its own near 3 kHz and gathers the formants there into one peak: the **singer’s formant** (Sundberg, 1974). An orchestra is weak there, so an opera voice carries over it without a microphone.`,
+    set: { larynx: 1.5 },
+    play: [note('G3', { dur: 4, vel: 0.65 }), { at: 4, set: { larynx: 0.4 } }, note('G3', { at: 4.2, dur: 4.5, vel: 0.65 })],
+    text: `First the larynx tube just above the folds held nearly as wide as the throat, then narrowed to a fifth of it, as trained singers do by lowering the larynx. It rings on its own near 3 kHz, beside the third formant, and the two make one peak: the **singer’s formant** (Sundberg, 1974). An orchestra is weak there, so an opera voice carries over it without a microphone.`,
   },
   {
     title: 'Sopranos open the jaw',

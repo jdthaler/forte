@@ -90,16 +90,18 @@ export async function wasmModel() {
       const a = s.f64(4);
       return { m: a[0], K: a[1], p: a[2], alpha: a[3] };
     },
+    // targets: what the cut tunes, as multiples of f₁, mode 1 first (a mode it leaves is not there)
     blank(kind, k) {
       x.marimba_blank(kindIndex(kind), k, s.at);
-      const a = s.f64(8);
-      return { b: a[0], h0: a[1], cf: a[2], A: a[3], accidental: a[4] > 0, x: a[5], pan: [a[6], a[7]] };
+      const a = s.f64(10);
+      return { b: a[0], h0: a[1], cf: a[2], A: a[3], targets: [1, a[4], a[5]].filter((r) => r > 0), accidental: a[6] > 0, x: a[7], pan: [a[8], a[9]] };
     },
-    tune(kind, k, { A, D, L }) {
-      x.marimba_tune(kindIndex(kind), k, A, D, L, s.at);
+    tune(kind, k, { L, D, cf }) {
+      x.marimba_tune(kindIndex(kind), k, L, D, cf, s.at);
       const a = s.f64(7);
-      return { L: a[0], A: a[1], D: a[2], cents: [a[3], a[4], a[5]], iterations: a[6] };
+      return { L: a[0], D: a[1], cf: a[2], cents: [a[3], a[4], a[5]], iterations: a[6] };
     },
+    dipoleArea: (b, h) => x.marimba_dipole_area(b, h),
     thickness: (cut, X) => x.marimba_thickness(cut.h0, cut.a, cut.c, cut.d, X),
     voiceData(k, P) {
       s.f64(params.length).set(params.map((p) => nativeValue(p, P[p.id])));

@@ -22,16 +22,15 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/bowed/>
 | `←` `→` | octave |
 | `↑` `↓` | key pressure (bow force) |
 | hold `Space` | hold: keys stay down (the string stays on the wheel) |
-| MIDI | notes and velocity; **aftertouch** (channel or polyphonic) presses harder; **mod wheel = treadle** (wheel speed: rest = 25 cm/s, full = 1 m/s); CC64 = hold |
+| MIDI | notes and velocity; **aftertouch** (channel or polyphonic) presses harder, by up to 40 %; **mod wheel = treadle** (wheel speed: rest = 25 cm/s, full = 1 m/s); CC64 = hold |
 | Touch | lean on a held key (slide the finger along it, either way, or press harder with an Apple Pencil) = aftertouch: presses the key harder (more bow force) |
 
 The mod wheel is the treadle, the real instrument's swell: Helmholtz amplitude
-is proportional to the wheel speed, so a held note grows 9–12 dB as the wheel
-goes up (through the flywheel, over about half a second) and stays in
-Helmholtz motion. Speed also raises Schelleng's force limits, so a note
-*started* with the wheel above about 60 cm/s and a normal touch begins in
-surface sound in the lower two octaves: press harder (aftertouch or ↑), as a
-player pumping the treadle does.
+is proportional to the wheel speed, so a held note grows 11–13 dB as the wheel
+goes up (through the flywheel, over about half a second). Speed also raises
+the force a string needs, and the hand follows it (*Voicing*, below): held or
+struck, a key presses harder on a faster wheel, so chords swell from a whisper
+to full treadle without breaking up.
 
 Space is *hold*, not a damper pedal. A bowed note lasts only while its string
 is on the wheel, so the useful pedal keeps keys down. Letting released strings
@@ -159,10 +158,18 @@ Two refinements make the friction less idealised:
   |v_h − v_B| ≤ Y·μ(ũ)·F_N. With the classic curve (τ = 0, a preset), the slope
   of the curve is a broadband negative resistance whenever the string slides
   slowly. In the bass it is as large as 2Z₀, and attacks become chaotic for
-  hundreds of milliseconds. The lag tames this above ~5 kHz.
+  hundreds of milliseconds. The lag tames this above ~5 kHz. Of 147 notes
+  (C2–C6 at three velocities), 115 are in Helmholtz motion after 0.9 s without
+  a lag, 143 to all 147 with 10–50 µs, and 96 with 100 µs, so the control stops
+  at 50 µs. The 20 µs are at the default wheel speed: the contact cools by
+  conduction, and also as cold rosin flows into it and hot rosin out (Smith &
+  Woodhouse 2000), at a rate in proportion to the sliding speed (Maestre, Spa &
+  Smith 2014). So 1/τ grows with the wheels' speed, a third of it in proportion
+  (the third is my estimate): 27 µs at 5 cm/s, 10 µs at 1 m/s. With 20 µs at
+  every speed the keys above F♯6, whose slips last only 40–60 µs, whistled on a
+  fast wheel however hard they were pressed.
 * **Rosin grain** (0.5 %). Band-limited noise on μ, the uneven grip of hair and
-  rosin. You hear it as bow noise. It also knocks the string out of stray
-  slipping patterns.
+  rosin. You hear it as bow noise.
 
 **Helmholtz motion.** A corner runs round the string once per period. Under
 the wheel the string sticks, moving at v_B for 1 − β of the period, and slips
@@ -193,8 +200,8 @@ then sweep the force slowly):
 | C6, β = 0.09, v_B = 40 cm/s | 28 → 7.6 mN (× 0.3) | 3.95 → 3.62 N (× 0.92) |
 | C4, β = 0.06 | 90 → 110 mN (× 1.2) | 6.39 → 5.05 N (× 0.79) |
 | C4, β = 0.24 | 6.0 → 8.5 mN (× 1.4) | 1.70 → 1.10 N (× 0.65) |
-| C4, v_B = 55 cm/s | 45 → 64 mN (× 1.4) | 6.39 → 5.24 N (× 0.82) |
-| C4, v_B = 14 cm/s | 12 → 21 mN (× 1.7) | 1.70 → 1.64 N (× 0.96) |
+| C4, v_B = 55 cm/s | 45 → 60 mN (× 1.3) | 6.39 → 5.38 N (× 0.84) |
+| C4, v_B = 14 cm/s | 12 → 20 mN (× 1.7) | 1.70 → 1.30 N (× 0.76) |
 
 The upper bound holds well, with slope −1 in β (tested). The lower bound has
 slope ≈ −2 in β (tested), but comes out 1.2–1.7× Schelleng's value below C5. His
@@ -234,7 +241,7 @@ sweep of every key at six velocities at 48 kHz (F3 at 0.45, B♭3 at 0.6), 1 of
 294 at 44.1 kHz; over 2940 notes (12 velocities, five rosin-grain seeds) the
 rate is 1.1 %, mostly in the lower two octaves. Which notes whistle is
 chaotic: at 48 kHz every key settles at the voiced touch, at 44.1 kHz G3 does
-not. Press harder (aftertouch, or ↑) and it snaps into Helmholtz motion, then
+not. Press twice as hard for a moment (↑) and it snaps into Helmholtz motion, then
 stays there when you ease off: hysteresis. (A brief force overshoot at the end
 of the key's travel, which a violinist uses to "catch" the string, was tried:
 at up to twice the steady force for 30–100 ms it moved the rate between 0.8
@@ -246,9 +253,37 @@ presses with half of Schelleng's maximum at its wheel's default speed. Below abo
 0.25 F_max a fresh note starts in surface sound; near 0.9 F_max the motion turns
 raucous; in between, half way, the attacks settle most reliably.
 Velocity changes the force only between 0.75× and 1.11×; mostly it changes how
-fast the force rises. The voicing is a fixed table, as on the real instrument.
-Change the wheel speed or position and the operating point moves around
-Schelleng's diagram. The view shows it moving.
+fast the force rises. A full aftertouch adds 40 %, about 0.7 F_max: 75 of the
+78 keys still sing, 5 ¢ flatter and a little brighter.
+
+**The hand follows the wheel.** Both of Schelleng's bounds rise with the
+wheel's speed and fall with β, so one force can't suit every setting. A string
+player presses harder on a faster bow and nearer the bridge, and so do the
+fingers here. The force is the voiced touch times (v − 1 cm/s)/(24 cm/s), v
+the wheels' speed as the flywheel gives it (the treadle's strokes pass under
+the hand). The centimetre lightens the touch on a creeping wheel, where a fresh
+note turns raucous sooner than Schelleng's bounds say. For the place the hand
+takes the lighter of what his two bounds ask: nearer the bridge than β = 0.12
+it presses as 1/β (as far below F_max as at 0.12), further out as 1/β² (as far
+above F_min), because out there a fresh note falls into two or three slips a
+period well below F_max. Key pressure multiplies all this, and at the defaults
+it is the voiced touch itself. Of the 78 keys, in Helmholtz motion 1.3 s after
+the key goes down (velocity 0.7):
+
+| wheel speed | 5 cm/s | 10 cm/s | 25 cm/s | 50 cm/s | 1 m/s |
+|---|---|---|---|---|---|
+| one force for every speed | 0 | 0 | 77 | 43 | 10 |
+| the hand follows | 74 | 76 | 77 | 77 | 77 |
+
+| β | 0.06 | 0.12 | 0.26 | 0.333 |
+|---|---|---|---|---|
+| one force for every place | 17 | 77 | 6 | 0 |
+| the hand follows | 68 | 77 | 78 | 77 |
+
+Held while the wheels go from 25 cm/s to 1 m/s, all 78 stay in Helmholtz
+motion and grow by 12 dB, the ratio of the speeds. The *Schelleng diagram*
+view shows the point moving, and the hand's force at each place as a dashed
+line.
 
 **The registers.** On one wheel at one β the keyboard is uneven: the steady
 level spans 19 dB across the 49 keys, and the top octave sits about 7 dB
@@ -262,8 +297,8 @@ poorly, below coincidence). The four wheels voice it, as a builder would:
 | 3 | C4–D5 | × 1.1 | β |
 | 4 | E♭5–C6 | × 1.6 | 0.75 β |
 
-Faster is louder at the same place on Schelleng's diagram (the voiced force
-follows v_B). The treble wheel also sits nearer the bridge, both for level and
+Faster is louder at the same place on Schelleng's diagram (the force follows
+v_B). The treble wheel also sits nearer the bridge, both for level and
 to keep its strings below the torsional echo (above; at one β = 0.12 the top
 keys would sit on it, C6 bowed 33 ¢ flat). Moving β *up* to quieten a note
 does not work: at the voiced force, a string bowed further from the bridge
@@ -319,7 +354,13 @@ to the 49 strings on top of the wood's π f η: 4.4 times the wood's loss for
 strongest resonances by 2–3.5 dB (tested against the sum). Above the
 modelled modes the board is dense, so the bridge force radiates directly.
 Its level matches the modes' mean (−45 dB per newton), and a one-pole at
-4 kHz rolls it off for the bridge's mass. The tests check the plate model
+4 kHz rolls it off for the bridge's mass. *Bridge mobility* builds the board m
+times as mobile, its mass ρh and stiffness √(D_xD_y) divided by m: the mode
+frequencies stay, Y∞ and every mode's 1/M are m times larger, and so are the
+strings' loss to the board and their load on it. Helmholtz motion fixes the
+force on the bridge, so the board moves m times as far: +6 dB for twice the
+mobility, or +4 dB where the strings' load already damps the board more than
+the wood does (tested). The tests check the plate model
 against Weyl's mode count, the mean point conductance (= Y∞ within 15 %), and
 Wallace's monopole limit.
 
@@ -359,8 +400,8 @@ nothing.
 
 1. **Chorale in G.** Four voices over a falling bass, with a cadence. The
    treadle swells the bass wheels' speed from 20 to 30 cm/s into the phrase and eases
-   off; louder comes from faster, since Helmholtz amplitude ∝ v_B. The player
-   presses in proportion, which keeps every note in the same place on
+   off; louder comes from faster, since Helmholtz amplitude ∝ v_B. The hand
+   follows, which keeps every note in the same place on
    Schelleng's diagram. Listen for the bass taking a beat longer to speak.
 2. **Force sweep on D3**, from ×0.03 to ×4 of the voiced touch. It starts as
    surface sound: two to four slips per period, the fundamental 10–20 dB below
@@ -368,8 +409,8 @@ nothing.
    10 dB louder and full. At the end it turns raucous, a gritty, aperiodic
    crunch.
 3. **Bow position** on G3: β = 0.06 (sul ponticello, louder and glassy),
-   0.12, and 0.28 (sul tasto, soft and flutey). The force is scaled to stay
-   inside each position's window.
+   0.12, and 0.28 (sul tasto, soft and flutey). The hand presses as each place
+   asks.
 4. **Wheel speed.** A chord while the treadle goes from 12 to 50 cm/s: louder
    and brighter as it speeds up. Then an uneven treadle, ±18 % at 0.7 strokes
    per second, which swells each note on every stroke.
@@ -386,7 +427,8 @@ On the page, the views show the same physics live:
   Helmholtz corner sweeps round the dashed parabolas. There is a small
   permanent kink at the wheel, the static deflection from the mean friction
   force.
-* **Schelleng diagram**: the two bounds for the key you play, and the live
+* **Schelleng diagram**: Schelleng's estimate of the two bounds for the key you
+  play, the force the hand presses with at each place (dashed), and the live
   operating point, coloured by what the string is actually doing.
 * **Velocity under the wheel**: stick at v_B, slip at −v_B(1−β)/β, and any extra
   slips.
@@ -430,7 +472,8 @@ tools/render-bowed.mjs                node tools/render-bowed.mjs → examples/b
   through heat diffusion. The lag reproduces the curve in steady sliding and
   removes its unphysical instant response. It is not fitted to measurements,
   and it may exaggerate flattening at the top (19 ¢ at C6), where a slip lasts
-  only about four lag times.
+  only about four lag times. How it shortens on a faster wheel is an estimate
+  too.
 * **Strings.** No stiffness (B ≤ 1.5·10⁻⁴), so the free string is harmonic.
   The wound bass's extra loss is a simple factor, and its torsion uses the
   solid-wire formula. One polarisation: the string moves only along the wheel's
@@ -442,11 +485,20 @@ tools/render-bowed.mjs                node tools/render-bowed.mjs → examples/b
   Wallace's far field, is left out.
   The board is a rectangle with smeared ribs, not a
   harpsichord's bentside shape, and the eight drive points share the bridge.
+* **Which way the bridge moves.** A wheel that turns under its strings, as
+  Obuchi's do (1994), drags them sideways, along the soundboard, so the force
+  tilts the bridge rather than pushing it down. Here the same force pushes the
+  board straight down. A bridge of height h rocking on a plate of bending
+  stiffness B = √(D_xD_y) moves at its top with a conductance h²ω/16B (Cremer &
+  Heckl's moment mobility): for h = 15 mm, 18 dB below Y∞ at C4 and 6 dB below
+  it at 4 kHz. So a real instrument's fundamentals should be thinner against its
+  upper harmonics than these. The height is a guess.
 * **Attacks are chaotic.** Bowed-string transients really are. One
   consequence is a small chance that a note locks into a two-slip whistle,
   about 1 % of touches, which ones depending on the sample rate. Pressing
   harder frees it.
-* **Range and tuning.** 49 keys (C2–C6) rather than Zubrzycki's 61. The tuning
+* **Range and tuning.** 78 keys (A0–D7) rather than Zubrzycki's 61, with the
+  bridge and the board drawn for the 49 of C2–C6. The tuning
   table is computed at default settings. Changing the wheel, the friction or
   the string losses changes the flattening and so the pitch, as it would on the
   instrument.

@@ -137,12 +137,15 @@ KeyModes keyModes(int key, const double *P) {
   const TineShape &s = tineShape(P[p::back]);
   const Tine t = tineOf(key, P);
   out.tine = t;
-  const double sigma0 = sigmaFromT60(P[p::t60]), tau = P[p::thumb] / 1000, p = P[p::pluck];
+  const double d = P[p::damping], tau = P[p::thumb] / 1000, p = P[p::pluck];
+  const double sigma1 = sigmaFromT60(P[p::t60]) * std::pow(t.f1 / F_REF, d); // the fundamental's loss
   for (int n = 0; n < s.count; n++) {
     const double f = t.f1 * (s.beta[n] / s.beta[0]) * (s.beta[n] / s.beta[0]);
     if (f > F_MAX) break;
     const double w = TAU * f, ph = modeShape(s, n, p), R = releaseSpectrum(f, tau);
-    out.m[out.count++] = {f, sigma0 * std::pow(f / F_REF, P[p::damping]), t.force * ph * s.S[n] * R, t.force * ph * R / (t.mu * t.L * w * w)};
+    // the overtones' loss, at most critical damping (a mode can die no faster)
+    const double sigma = std::min(w, sigma1 * std::pow(f / t.f1, OVERTONE_LOSS * d));
+    out.m[out.count++] = {f, sigma, t.force * ph * s.S[n] * R, t.force * ph * R / (t.mu * t.L * w * w)};
   }
   return out;
 }

@@ -43,8 +43,8 @@ export function weakRoot(sys, j, beta) {
 }
 
 // Heater gain for a key pressed at velocity v: the key parts the flames,
-// β = K β_H (0.4 + 0.6 v), with the flame power K in units of the threshold β_H
-// (the Hopf point of silence, the tuning's betaH), so that it means the same for every
-// bore, damping and flame; below the scream (the tuning's betaMax).
-// Key up: β = (key-up fraction) × β_H.
-export const betaOn = (P, v, betaH, betaMax = B_MAX) => Math.min(betaMax, P.flame * betaH * (0.4 + 0.6 * v));
+// β = K β_⅓ (0.4 + 0.6 v), with the flame power K in units of the threshold β_⅓ of the same
+// tube with its flames a third of the way up (the tuning's betaRef), so that it means the same
+// for every bore, damping and lag, and stays the same flame as it moves along the tube; below
+// the scream (the tuning's betaMax). Key up: β = (key-up fraction) × β_⅓.
+export const betaOn = (P, v, betaRef, betaMax = B_MAX) => Math.min(betaMax, P.flame * betaRef * (0.4 + 0.6 * v));

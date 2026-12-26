@@ -20,13 +20,14 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/glass/>
 | `←` `→` | octave |
 | `↑` `↓` | finger pressure |
 | `Space` | hold the notes that are down (latch) |
-| MIDI | notes and velocity; **aftertouch presses harder**; **mod wheel = treadle speed** (rest = 0.5 rev/s, full = 1 rev/s); sustain pedal = hold |
+| MIDI | notes and velocity; **aftertouch presses harder**; **mod wheel = treadle speed** (rest = 0.5 rev/s, full = 0.8 rev/s); sustain pedal = hold |
 | Touch | lean on a held key (slide the finger along it, either way, or press harder with an Apple Pencil) = aftertouch: the finger presses harder |
 
-The mod wheel turns the treadle from where it stands up to twice as fast as it opens: louder
-(the rim moves faster) and a faster warble. It stops at 1 rev/s, where every
-bowl still speaks; the *Treadle speed* slider goes on to 3 rev/s, where the
-big bowls cannot hold their pattern (below).
+The mod wheel turns the treadle from the 0.5 rev/s it opens at up to 0.8: louder
+(the rim moves faster) and a faster warble. Every bowl still speaks there, the
+bass ones late (after 1.5 s, or 2.5 s for a gentle touch). The *Treadle speed*
+slider goes on to 3 rev/s; at the default pressure the bowls below C4 no longer
+speak at 1 rev/s, because they cannot hold their pattern (below).
 
 ## Where to start
 
@@ -71,9 +72,9 @@ bowls past the compass take the pan of its end bowls.
 | bowl | Ø | wall | glass | rim speed at 0.5 rev/s | speaks above | free T60 | ε₂ |
 |---|---|---|---|---|---|---|---|
 | G3 196 Hz | 9.0 in | 2.22 mm | 456 g | 36 cm/s | 0.91 N | 17 s | 0.008 |
-| A4 440 Hz | 6.7 in | 2.73 mm | 308 g | 27 cm/s | 0.67 N | 10 s | 0.035 |
-| G5 784 Hz | 5.0 in | 2.74 mm | 174 g | 20 cm/s | 0.51 N | 6 s | 0.081 |
-| G6 1568 Hz | 3.0 in | 1.97 mm | 45 g | 12 cm/s | 0.30 N | 3 s | 0.14 |
+| A4 440 Hz | 6.7 in | 2.73 mm | 308 g | 27 cm/s | 0.68 N | 9.5 s | 0.035 |
+| G5 784 Hz | 5.0 in | 2.74 mm | 174 g | 20 cm/s | 0.56 N | 5.4 s | 0.081 |
+| G6 1568 Hz | 3.0 in | 1.97 mm | 45 g | 12 cm/s | 0.37 N | 2.6 s | 0.14 |
 
 **Rayleigh's shell modes.** A thin shell bends far more easily than it
 stretches, so its low modes are *inextensional*. Rayleigh (1881; *The Theory
@@ -122,7 +123,7 @@ A free bowl turning at Ω rings at ω ± n(1 − B)Ω at a fixed ear. In a test,
 released A4 bowl at 0.5 rev/s beats at 1.45 Hz: 2n(1 − B)f_rot with the
 hemisphere's B, where a ring's B would give 1.20 Hz. The engine integrates the
 Coriolis term implicitly (a 2×2 solve per doublet per sample), and free
-ringing decays at exactly the glass loss rate whether the bowl turns or not
+ringing decays at exactly the bowl's own loss rate whether it turns or not
 (tested). The spindle's speed follows the treadle through Franklin's flywheel
 (an 18-inch wheel with 25 lb of lead). *Treadle unevenness* adds the foot's
 push once per turn.
@@ -168,16 +169,18 @@ at the lab-frame rate γ = n(1 − B)Ω, and the finger then kills C. From
 
 with M the modal mass at the rim (0.35 kg for G3, 0.034 kg for G6). This gives
 the threshold forces in the table. The engine agrees: on A4 the measured
-growth rates at 0.8, 0.95, 1.05 and 1.6 × threshold are −0.26, −0.07, +0.06
-and +0.80 s⁻¹, against −0.23, −0.06, +0.06 and +0.70 from the formula. The
+growth rates at 0.8, 0.95, 1.05 and 1.6 × threshold are −0.27, −0.07, +0.07
+and +0.82 s⁻¹, against −0.24, −0.06, +0.06 and +0.71 from the formula. The
 *Bryan drain* γ²/σ_C is comparable to the glass's own loss in the bass. Spin
 the treadle faster and the big bowls stop speaking (try the *Fast treadle*
 preset).
 
 Above threshold the note grows exponentially from the friction noise and the
-finger's landing. It takes 0.45–0.7 s to come within 6 dB of its full level
-at mid velocity (0.6), 0.2–0.5 s at full velocity, and 0.9–1.5 s for a light
-touch (0.2), slowest around C5 (tested on four bowls). That is the
+finger's landing. It takes 0.35–0.7 s to come within 6 dB of its full level
+at mid velocity (0.6), 0.2–0.4 s at full velocity, and 0.7–1.5 s for a light
+touch (0.2), slowest around D5 and soonest at the top (tested on four bowls).
+Velocity decides how soon a note speaks, and hardly how loud it holds: from
+0.1 to 1 the held level rises by 1.3 dB, and full aftertouch adds as much. That is the
 armonica's famous slow, "breathing" attack, and the demos have the fingers
 go down early to allow for it. Once
 speaking, the skin **sticks once per cycle** (tested). The rim's tangential
@@ -189,14 +192,15 @@ harder and N(−μ′) approaches the skin's own damping. The pad itself becomes
 unstable and the skin **squeals** in the bowl's (3,0)–(6,0) modes. A squeal is
 loud: those modes radiate far better than (2,0), whose quadrupole is a poor
 radiator (ε₂ = 0.008 for G3 against ≈ 1 for (6,0)). The squeal starts at about
-10× threshold in the bass (the pressure of the *Pressing hard* preset, peaks 0.5 against
-0.08–0.25 for a sung note); at 16× the middle bowls squeal too, peaking at
-1.6, and at 20× with full aftertouch and velocity up to 3, which the page's
-limiter catches. Nothing in the model limits a squeal but the friction itself; a
+10× threshold in the bass (the pressure of the *Pressing hard* preset, peaks of 0.5–1
+against 0.08–0.3 for a sung note). The treble resists longer, because its
+higher families lose so much to the sound they send out (*Radiation*, below): from
+C5 up a bowl squeals only at 20× and full velocity, peaking at 1.6, or 2.2 with
+full aftertouch, which the page's limiter catches. A
 real fingertip's surface layer may well round off such kilohertz force
 swings, but its tangential compliance is not known well enough to model.
 
-*Key regulation.* The thresholds range from 0.25 N (A6) to 0.94 N (F3). Like
+*Key regulation.* The thresholds range from 0.32 N (A6) to 0.94 N (F3). Like
 a technician regulating a keyboard, each key's finger force is set as a
 multiple of its own threshold for a wet finger at the reference speed (the
 *Finger pressure* knob, default 6×), then scaled 0.6–1.4× by velocity and up
@@ -208,9 +212,18 @@ fall silent (all but the whisper).
 with the glass. The pattern sees the stiffness of each member in turn, 2n
 times per revolution. So the tone wavers by **± half the split at 2n × the
 rotation rate**, together with a little amplitude modulation as energy leaks
-into C. At 0.5 rev/s with a 16 ¢ split that is ±7.8 ¢ at 1.99 Hz (tested).
-The faster the treadle, the faster the warble. Rossing (1994) measured 4–8
-beats per second in finger-rubbed wine glasses.
+into C. At 0.5 rev/s with a 16 ¢ split that is ±7.6 ¢ at 1.99 Hz (tested).
+The faster the treadle, the faster the warble. A split of more than about 25 ¢
+starts to keep the upper bowls from speaking to a gentle touch.
+
+This is not the throb of a wine glass rubbed by hand. There the glass stands
+still and the finger circles it, carrying the vibration pattern round with it,
+so its four lobes sweep past the ear four times per turn: 4 to 8 beats a second,
+says [Rossing](https://acoustics.org/pressroom/httpdocs/147th/Rossing_Harmonicas1.htm),
+depending on the finger's speed, from a glass with no split at all. Under a
+finger held still on a turning glass, as here, the pattern stands still too and
+the tone is steady but for the split (Leatherman, Dunlap & Widenhorn 2019
+compare the two).
 
 **Water.** Franklin noted that a wet glass sounds flatter. French (1983) and
 Jundt et al. (2006) treat liquid in a glass as extra kinetic energy: each
@@ -235,7 +248,37 @@ a sphere of the bowl's radius: p·r = ρc a v · ε_n(ka), with
 (ka)ⁿ⁺¹/((n+1)(2n−1)!!) for a small bowl and 1 for a large one (both limits
 tested). A quadrupole the size of a bass bowl is a poor radiator
 (ε₂ = 0.008 for G3), so the bass is soft and the faint harmonics and upper
-modes are brightened. Two microphones sit 35° and 55° round the rim from the
+modes are brightened: for a small bowl ε₂ rises by 18 dB an octave.
+
+A family radiates whatever frequency drives it, not only its own. The stick and
+slip shake (2,0) at the note's harmonics too, and each harmonic must go out by
+the ε₂ of its own frequency. So each family's rim velocity passes through its
+wave as a filter, H_n(s) = sⁿ⁺¹/[(s + n + 1)θ_n(s) − sθ_n′(s)] with s = iωa/c and
+θ_n the reverse Bessel polynomial, whose size is ε_n(ka) at every frequency: a
+chain of high-pass sections at its poles. The test takes the finger's force out of
+the engine, passes its harmonics through every family's compliance and the
+closed-form Hankel functions, and finds harmonics 3 to 5 of three notes where the
+engine has them, within 1 dB. At the default touch, harmonics 2 to 5
+stand at −31, −27, −34 and −31 dB under G3, and −37, −31, −55 and −48 dB under G5.
+
+What a bowl sends out it loses. The outside radiates ½ρ₀c ε_n² ∫w² dA out of the
+family's energy, which adds to its amplitude's decay
+
+  σ_rad = ρ₀c ε_n² / (2ρh) · ∫w² dA / ∫(u² + v² + w²) dA,
+
+the loss of a panel radiating from one side, times the share of the motion that
+is square to the wall (0.72 for n = 2, 0.95 for n = 6). For (2,0) it is small: 4 %
+of A4's whole loss and a fifth of G6's. The higher families, which radiate well,
+lose far more to the air than in the glass, so the shimmer of an
+attack is short in the treble:
+
+| T60 | (2,0) | (3,0) | (4,0) | (5,0) |
+|---|---|---|---|---|
+| G3 | 17 s | 8.0 s | 4.0 s | 1.5 s |
+| G4 | 10 s | 3.3 s | 0.6 s | 0.16 s |
+| C6 | 4.0 s | 0.40 s | 0.15 s | 0.14 s |
+
+Two microphones sit 35° and 55° round the rim from the
 finger. That is the only source of stereo, apart from the bowls being laid out
 along the spindle (low notes on the left). A pattern turning past the two
 microphones moves between the speakers. The shell's room reverb adds a little
@@ -255,8 +298,9 @@ space.
    ±0.4 ¢), then with a 25 ¢ split (±12 ¢ at 2 Hz).
 4. **Finger pressure from silent to squealing**: one C5 while the force rises
    from 0.5× to 30× threshold. First only the whisper of the skin ridges, then
-   the bowl grabs and swells, then the skin squeals at 6.8 kHz, in the bowl's
-   (6,0) family.
+   the bowl grabs and swells, then the skin begins to whistle over the note at 6.8 kHz,
+   in the bowl's (6,0) family, and at the end it squeals at 1.47 kHz, in (3,0),
+   louder than the note.
 5. **Water poured into a ringing bowl**: G4 is touched, then water is poured
    in while it rings, and the pitch glides from 392 to 334 Hz. Touched again,
    it speaks at the new pitch.
@@ -264,8 +308,7 @@ space.
    whisper), then wet.
 7. **Finger lifted: the free bowl precesses**: A4 and E5 rubbed for 2 s, then
    left to ring. The pattern now turns at (1 − B)Ω and sweeps past the two
-   microphones at 1.45 Hz, so the sound swings between the speakers (34 dB of
-   L/R swing). Listen in stereo.
+   microphones at 1.45 Hz, so the sound swings between the speakers. Listen in stereo.
 
 On the page, the bowl view shows the rim's motion in slow motion, hugely
 exaggerated. You can see the radial node held under the finger, the glass's
@@ -283,33 +326,38 @@ glass/src/glass-main.js              page wiring and views
 glass/src/glass-wasm.js              the C++ engine and model as WebAssembly (glass/wasm/glass.wasm)
 native/instruments/glass/            the physics in C++: shell modes, Bryan factor, water loading, radiation,
                                      friction, threshold (glass-model), the engine, generated tables, reference
-test/glass-tests.mjs                 node test/glass-tests.mjs  (24 tests, ~9 s, on the WebAssembly)
+test/glass-tests.mjs                 node test/glass-tests.mjs  (32 tests, ~20 s, on the WebAssembly)
 tools/render-glass.mjs               node tools/render-glass.mjs → examples/glass/
 ```
 
 **In C++**: the engine and model are C++ (`native/instruments/glass`), run as
 WebAssembly on this page and as plugins (CLAP, VST3, AU and a standalone
 app), where the Space pedal is Hold on CC64, the mod wheel turns the treadle
-(0.5 to 1 rev/s) and aftertouch presses harder. It was ported from the
+(0.5 to 0.8 rev/s) and aftertouch presses harder. It was ported from the
 first, JavaScript version; stick–slip friction could in principle have made
 the two drift apart, but the C++ played what the JavaScript played to float32
 rounding (within 10⁻⁷ of the peak over ten seconds, squealing included). In
 the plugins each bowl's modes are rebuilt off the audio thread when the
-split, loss or water change. Ten bowls take about 7 % of a core in C++.
+split, loss or water change. Ten bowls take about 6 % of a core in C++.
 
 ## Simplifications
 
-* **Perfect hemispheres.** Real armonica bowls are cup-shaped and thicker
-  toward the neck. The shape changes the overtone ratios a little (the ring
-  and hemisphere differ by ≤ 1 %), but the neck is clamped where Rayleigh's
-  modes hardly move. Diameter is linear in key, and Franklin's repeated sizes
+* **Perfect hemispheres of one thickness.** Real armonica bowls are cup-shaped,
+  which changes the overtone ratios little (the ring and hemisphere differ by
+  ≤ 1 %), and thicker toward the neck, which changes them more. Franklin says
+  thicker, not by how much. In the same integrals a wall twice as thick at the
+  neck as at the rim, h ∝ 1 + (1 − 2θ/π)², would put (3,0) 139 ¢ and (6,0) 188 ¢
+  nearer the note. Diameter is linear in key, and Franklin's repeated sizes
   of different thickness are smoothed over.
 * **The friction curve and skin values are order-of-magnitude choices.** Wet
   skin on glass at 0.1–0.4 m/s is not well measured. The Stribeck shape is
   standard, and the numbers were chosen within plausible ranges so that a
   speaking window exists across three octaves. The threshold and the
   stick–slip mechanics follow from the model; the exact forces do not come
-  from measurement.
+  from measurement. The pad's damping, 8 N·s/m, is above the 3 N·s/m or so that
+  Wiertlewski and Hayward's measurements give (as Wiertlewski et al. 2014 quote
+  them): with half of ours, the lowest bowls already squeal at the default
+  pressure.
 * **Key regulation** (force as a multiple of each bowl's threshold) is a
   design choice. A player's finger does it by feel.
 * **Point contact.** The finger is one point on the rim. A real fingertip
@@ -319,7 +367,10 @@ split, loss or water change. Ten bowls take about 7 % of a core in C++.
   faster swell and a brighter, then squealing, tone, not a much louder steady
   one.
 * **Radiation** uses a sphere, not an open, nested bowl, which would cancel
-  even more of the bass (inside and outside radiate in antiphase). The
+  even more of the bass (inside and outside radiate in antiphase). The loss to
+  the sound counts the outside of the bowl only; where the bowl is large beside
+  the wavelength the inside could double it. No measured decay of an armonica's
+  higher families was found to compare. The
   microphones see each family's rim motion, with no room modes beyond the
   shared reverb.
 * **Water** uses French's 2-D slice flow with no free-surface or sloshing
@@ -396,6 +447,9 @@ glasses have been synthesised by physical modelling before.
 * Jundt, G., Radu, A., Fort, E., Duda, J., Vach, H. & Fletcher, N. (2006).
   "Vibrational modes of partly filled wine glasses." *J. Acoust. Soc. Am.* 119,
   3793–3798. [doi:10.1121/1.2198183](https://doi.org/10.1121/1.2198183).
+* Leatherman, R., Dunlap, J. C. & Widenhorn, R. (2019). "The Fourier spectrum of
+  a singing wine glass." *Am. J. Phys.* 87, 829–835.
+  [doi:10.1119/1.5124230](https://doi.org/10.1119/1.5124230).
 * Adams, M. J., Briscoe, B. J. & Johnson, S. A. (2007). "Friction and
   lubrication of human skin." *Tribol. Lett.* 26, 239–253.
   [doi:10.1007/s11249-007-9206-0](https://doi.org/10.1007/s11249-007-9206-0).
@@ -407,6 +461,11 @@ glasses have been synthesised by physical modelling before.
   in the range of frequencies and displacements relevant to touch." *J.
   Biomech.* 45, 1869–1874.
   [doi:10.1016/j.jbiomech.2012.05.045](https://doi.org/10.1016/j.jbiomech.2012.05.045).
+* Wiertlewski, M., Leonardis, D., Meyer, D. J., Peshkin, M. A. & Colgate, J. E.
+  (2014). "A high-fidelity surface-haptic device for texture rendering on bare
+  finger." *EuroHaptics 2014*.
+  [doi:10.1007/978-3-662-44196-1_30](https://doi.org/10.1007/978-3-662-44196-1_30),
+  [PDF](https://robotics.northwestern.edu/documents/publications/MW-DL-DM-MP-EC.pdf).
 
 ### Earlier models and syntheses
 

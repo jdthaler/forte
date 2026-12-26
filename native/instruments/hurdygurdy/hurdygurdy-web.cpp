@@ -28,6 +28,7 @@ FORTE_EXPORT void hurdygurdy_loop(int id, double Ls, const double *P, double fs,
 }
 FORTE_EXPORT double hurdygurdy_stop_length(int key, const double *P) { return stopLength(key, paramsOf(P)); }
 FORTE_EXPORT double hurdygurdy_voiced(int id) { return voiced(id); }
+FORTE_EXPORT double hurdygurdy_hold(const double *P) { return chienHold(paramsOf(P)); }
 FORTE_EXPORT double hurdygurdy_threshold(const double *P) { return buzzThreshold(paramsOf(P)); }
 FORTE_EXPORT int hurdygurdy_oversample(int id, double fs) { return oversample(id, fs); }
 FORTE_EXPORT double hurdygurdy_coup_shape(double u, int N, double r) { return coupShape(u, N, r); }

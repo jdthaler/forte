@@ -42,7 +42,7 @@ function views(m, e) {
 const Base = wasmEngine(BUILD, { messages: views });
 
 // One arc lamp's state, read back for the tests (e.arcs[k]: P, stUmax, nM, nT, has, holds).
-const STATE = ['P', 'stUmax', 'nM', 'nT', 'active', 'X', 'u', 'ia', 'is', 'ic', 'Imean', 'uDC', 'CB'];
+const STATE = ['P', 'stUmax', 'nM', 'nT', 'active', 'X', 'u', 'ia', 'is', 'ic', 'Imean', 'uDC', 'CB', 'Q'];
 class ArcView {
   constructor(e, k) { this.e = e; this.k = k; }
   state() { const x = Base.exports, s = scratch(x); x.arc_state(this.e, this.k, s.at); return s.f64(STATE.length); }

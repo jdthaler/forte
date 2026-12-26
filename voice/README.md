@@ -9,8 +9,8 @@ jaw and lips from oo through aw, ah and eh to ee. Nothing here is a
 recording or a filter bank: the folds are masses on springs pushed by the
 air, the tract is 44 short sections of tube in which the sound scatters at
 every change of width, and what you hear is the flow leaving the lips. So
-you can hear what a sample could not give you: breath that makes a voice
-brighter as well as louder, folds held apart into a breathy voice or a
+you can hear what a sample could not give you: breath that swings the
+folds from a murmur to full voice, folds held apart into a breathy voice or a
 whisper, a narrowed larynx tube gathering the formants into the ring of an
 opera voice, and a soprano's high notes that falter until she opens her
 jaw.
@@ -81,8 +81,10 @@ filter down).
 
 **Tension** stretches the folds: thinner (m/Q) and stiffer (kQ), so every
 frequency of theirs goes up by Q. *Folds' thickness* scales the masses and
-their depth together: thick folds (chest voice) shut for a good part of
-each cycle; thin ones (head voice, falsetto) barely touch.
+their depth together: from 140 % (chest voice) to 40 % (head voice,
+falsetto) the voice falls by some 13 dB, and its harmonics from 1 to 3 kHz by
+2 or 3 dB more. The folds stay shut for about the same share of each cycle, a
+third or a little over.
 
 **Breath noise.** Above a Reynolds number Re = U/(ν l_g) of 1800 the jet
 turns turbulent: noise of pressure ∝ Re² − 1800², low-passed at 6 kHz, is
@@ -95,51 +97,75 @@ Nothing in the folds says which note they will sing: their frequency
 depends on the tension, the pressure and the tract above them. So each
 singer listens, as people do. A Schmitt trigger on the lower mass's motion
 times every cycle, and after each the tension moves toward the note:
-Q ← Q · exp(clamp(½ ln(f_target/f_measured), ±0.1)), held between half and
-twice its starting value. The tension a key ends on is remembered, so a key
-sung again starts nearer its note. The lungs push harder as the folds
-stretch (the threshold pressure rises with the pitch: √Q below the
-nominal tension, Q above), and a level balance (∝ f^−1.3) keeps low and
-high notes even, as a singer would. *Vibrato* swings the target by the
-depth set, at the rate set, after a short delay; *Unsteadiness* adds a
-slow random flutter, different for each singer.
+Q ← Q · exp(clamp(g ln(f_target/f_measured), ±0.1)), with g one half, or
+1 − e^(−T/5 ms) for a cycle T shorter than 3.5 ms (above D4), since the tract
+rings on from one such cycle to the next. A note starts from the tension a
+singer would guess: the folds settle at 0.6 to 0.9 of the nominal Q, less for a
+harder breath. What a key needed beyond that guess is remembered, so a key sung
+again starts nearer its note. If a slow breath only parts the folds, the singer
+brings them together again, and then tries the jaw.
+
+*Vibrato* swings the target by the depth set, at the rate set, after a short
+delay; *Unsteadiness* adds a slow random flutter, different for each singer.
+The tension follows both, and bends, directly (Q × the target's ratio), and the
+ear puts right only what is left: a low C has just twelve cycles to each swing
+of the vibrato, too few for an ear that corrects half the error at each.
+
+**The lungs** push harder for higher notes, whose stretched folds take more
+pressure to start. With *Lung pressure* at 8 cm of water and the computer keys'
+usual velocity, a C2 takes 5.5, a C4 15 and a C6 33 (43 at full velocity). For
+comparison, a simulated soprano's folds needed 4 kPa, 41 cm of water, for a G6
+(Echternach and others 2024). That is ∝ √Q below the nominal tension, ∝ Q up to
+A4, and ∝ Q^0.35 above. A level balance keeps low and high notes even, as a
+singer would: ∝ f^−1.3, and f^−0.2 above A4.
 
 ## The tract and its vowels
 
 The tract is 44 sections of tube from the folds to the lips, each a
 **Kelly–Lochbaum** junction: a pressure wave meeting a change of area from
 A_k to A_{k+1} reflects r = (A_k − A_{k+1})/(A_k + A_{k+1}) of itself and
-passes the rest. A section's walls soak up a little (more in narrow
-sections, ∝ 1/√A; *Wall losses*). At the lips the wave meets the radiation
+passes the rest. Each section's walls soak up a little of the waves passing
+through it: e^(−αl) along a section of length l, with α = 0.3 √(3 cm²/A) per
+metre, more in narrow sections (*Wall losses*). With the folds shut, the five
+vowels' first two formants are then 50 and 65 Hz wide on average; Hanna, Smith
+and Wolfe (2016) measured 45 ± 5 and 60 ± 15 Hz in men. At the lips the wave meets the radiation
 impedance of a piston in a baffle, Flanagan's R = 128ρc/(9π²A) in parallel
 with L = 8ρ/(3π²a) (a the mouth's radius), as a one-pole reflection
 filter, and the sound is the rate of change of the flow out of the mouth.
 
-The first five sections are the **larynx tube** above the folds
-(*Larynx tube*, 1.5 cm² by default). The other 39 take a vowel's
+The first section is the pocket of the **ventricles** just above the folds
+(0.4 cm long, 1.4 cm²), and the next five the **larynx tube** (2 cm;
+*Larynx tube*, 0.6 cm² by default: Story (2008) measured 0.5 to 0.8 in a man
+on ee, ah and oo). The other 38 take a vowel's
 **area function**. Ours are fitted: each vowel's log-area is a cosine
-series of eight terms, between 0.25 and 9 cm² (the lips at most 7),
-fitted by Levenberg–Marquardt until a 17.5 cm tract's first three
+series of eight terms, between 0.25 and 9 cm² (the lips at most 7), and about
+2 cm² or more where the larynx tube opens into the throat, fitted by
+Levenberg–Marquardt until a 17.5 cm tract's first three
 resonances are Peterson and Barney's (1952) averages for 33 men:
 
 | vowel | as in | F1, F2, F3 measured (Hz) | the fitted tract (Hz) |
 |---|---|---|---|
-| oo /u/ | who'd | 300, 870, 2240 | 300, 870, 2240 |
-| aw /ɔ/ | hawed | 570, 840, 2410 | 570, 840, 2410 |
-| ah /ɑ/ | hod | 730, 1090, 2440 | 728, 1090, 2437 |
-| eh /ɛ/ | head | 530, 1840, 2480 | 521, 1794, 2423 |
-| ee /i/ | heed | 270, 2290, 3010 | 269, 2277, 2966 |
+| oo /u/ | who'd | 300, 870, 2240 | 300, 870, 2241 |
+| aw /ɔ/ | hawed | 570, 840, 2410 | 570, 840, 2411 |
+| ah /ɑ/ | hod | 730, 1090, 2440 | 711, 1103, 2453 |
+| eh /ɛ/ | head | 530, 1840, 2480 | 530, 1840, 2480 |
+| ee /i/ | heed | 270, 2290, 3010 | 270, 2283, 2977 |
 
 (`tools/voice-native-table.mjs` makes the table, `voice-vowels.h`.)
 Between two vowels the tract takes the log-areas halfway. *Tract length*
 stretches every section: 17.5 cm for men, 14.5 for women, 11 for
 children, and every formant scales with its inverse.
 
-**The singer's formant.** Narrow the larynx tube to a sixth of the
-throat above it, as trained singers do by lowering the larynx, and it
-rings on its own near 3 kHz, gathering the tract's gain there into one
-peak (Sundberg 1974): where an orchestra is weak, so an opera voice
-carries over it.
+**The singer's formant.** The larynx tube, shut at the folds and opening into a
+throat several times wider, rings on its own near 3 kHz, with the ventricles'
+pocket at its foot: that is the voice's fourth formant, on ah near 3.3 kHz with
+the tube at its usual 0.6 cm². Narrow the tube, as trained singers do by
+lowering the larynx, and the ring grows stronger and comes down toward the
+third formant (3 kHz at 0.4 cm²), and the two make one peak (Sundberg
+1974): where an orchestra is weak, so an opera voice carries over it. From
+1.5 cm², where the tube is nearly as wide as the throat and does not ring, to
+0.4 cm², ah gains 12 dB between 2.4 and 3.4 kHz against what lies below
+1 kHz, and loses 10 dB between 3.5 and 5 kHz.
 
 **Formant tuning.** The tract pushes back on the folds. Below its first
 resonance F1 its input is inertive, like a mass, and helps them; above F1
@@ -151,14 +177,15 @@ keeps F1 3 % above the note, mixing the vowel's log-area toward a horn that
 widens from 1 cm² at the throat to 9 cm² at the lips (J = 1; up to 1.5,
 wider still). The vowel drifts toward ah, as a soprano's does.
 
-A jaw only raises F1 so far: to about 750 Hz, F♯5, in a man's 17.5 cm. In
+A jaw only raises F1 so far: to between 760 and 870 Hz, by the vowel, in a
+man's 17.5 cm (F♯5 to A5). In
 this model the folds sing cleanly with F1 above the note or well below it,
-but with F1 anywhere from 0.8 to 1.02 of the note they break into two
+but with F1 from about 0.7 to 0.96 of the note they can break into two
 pitches at once, up to three semitones flat. So a singer whose jaw is not
 enough draws the tract shorter too, by up to a sixth (the larynx raised, the
 lips spread), which carries F1 above notes up to about A5; higher, they let
 F1 go: of the shapes from a mouth half closed (J = −0.5) to one wide open
-that leave the tract inertive again at the note, or nearly (past the
+that leave the tract inertive again at the note (past the
 antiresonance above F1), the one that lets the note out loudest. If a note still finds no
 steady cycle after a moment, the jaw tries elsewhere.
 
@@ -171,9 +198,9 @@ The demos in `examples/voice/`:
 - **The vowels** (02): one low A while the tract moves from ah to oo to ee;
   the pitch never moves, the bands where the harmonics are loud do.
 - **A chord** (03): four singers, each with their own flutter.
-- **Breath** (04): 4, 9, then 22 cm of water: louder and brighter.
+- **Breath** (04): 4, 9, then 22 cm of water: louder, and a little brighter.
 - **Breathy, whisper, pressed** (05).
-- **The singer's formant** (06): the larynx tube usual, then narrowed: a
+- **The singer's formant** (06): the larynx tube held wide, then narrowed: a
   ring near 3 kHz.
 - **A soprano's high ee** (07): C5 to A5 with the jaw kept shut, faint and
   unsteady; then with formant tuning, open and full.
@@ -213,12 +240,19 @@ tools/render-voice.mjs                       node tools/render-voice.mjs → exa
 * **Symmetric folds,** one pair of two masses each (no body-cover layers,
   no left–right asymmetry), with the contact and damping of Ishizaka and
   Flanagan.
+* **Breath brightens this voice less than a singer's.** Its harmonics from 2 to
+  4 kHz rise about 1 dB for each dB of those near 600 Hz; a singer's rise
+  more. The folds here are two plain rectangles that shut all along their length
+  at once, so even a soft note cuts its flow off sharply. (In trials, folds
+  that shut a slice at a time, held further apart on soft notes, came to about
+  1.3 dB, but soft low notes on ah then stopped.)
+* **The walls' loss is the same at every frequency.** Measured formants grow a
+  little wider as the frequency rises.
 * **The singer's ear and jaw are rules,** not a model of the brain: a
   pitch controller on the measured cycle, and a mouth chosen from the tract's
   resonances and input reactance. A few notes above C6 can still waver, or
   come out fainter than their neighbours.
-* **The level balance** (∝ f^−1.3) is a voicer's choice, so that a scale
-  sounds even.
+* **The level balance** is a voicer's choice, so that a scale sounds even.
 
 ## Quality
 
@@ -255,6 +289,18 @@ full at every level.
 * Sundberg, J. (1974). Articulatory interpretation of the "singing
   formant". *Journal of the Acoustical Society of America* 55(4), 838–844,
   [doi:10.1121/1.1914609](https://doi.org/10.1121/1.1914609).
+* Story, B. H. (2008). Comparison of magnetic resonance imaging-based vocal
+  tract area functions obtained from the same speaker in 1994 and 2002.
+  *Journal of the Acoustical Society of America* 123(1), 327–335,
+  [doi:10.1121/1.2805683](https://doi.org/10.1121/1.2805683): the larynx tube's area.
+* Hanna, N., Smith, J. and Wolfe, J. (2016). Frequencies, bandwidths and
+  magnitudes of vocal tract and surrounding tissue resonances, measured through
+  the lips during phonation. *Journal of the Acoustical Society of America*
+  139(5), 2924–2936, [doi:10.1121/1.4948754](https://doi.org/10.1121/1.4948754): how wide the formants are.
+* Echternach, M., Burk, F., Köberlein, M., Döllinger, M., Burdumy, M., Richter,
+  B., Titze, I. R., Elemans, C. P. H. and Herbst, C. T. (2024). Biomechanics of
+  sound production in high-pitched classical singing. *Scientific Reports* 14,
+  13132, [doi:10.1038/s41598-024-62598-8](https://doi.org/10.1038/s41598-024-62598-8): the lungs' pressure on a high note.
 * Joliveau, E., Smith, J. and Wolfe, J. (2004). Tuning of vocal tract
   resonance by sopranos. *Nature* 427, 116, [doi:10.1038/427116a](https://doi.org/10.1038/427116a).
 * Titze, I. R. (2008). Nonlinear source–filter coupling in phonation:

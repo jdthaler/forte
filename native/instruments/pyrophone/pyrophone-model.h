@@ -28,6 +28,7 @@ constexpr double U_SAT = 3;       // the fuel limit: |1/3 + u| ≤ 3
 constexpr double SCREAM = 0.8;    // the keys stay below 0.8 × the lowest Hopf point of a screaming mode
 constexpr int HB_H = 12, HB_M = 64, HB_X = 2 * HB_H + 1; // harmonic balance: harmonics, points, unknowns
 constexpr int TUNE_N = 41;        // the tuning table's β grid
+constexpr double XF_REF = 1.0 / 3; // Kastner's flames: the place whose threshold is the unit of the flame power
 
 // The flame's heat release per unit β for a flame velocity u.
 double heat(double u);
@@ -123,6 +124,16 @@ struct Limit { double beta; int mode; };
 Limit silenceLimit(const Tube &sys);
 // The keys' ceiling below the scream.
 double screamLimit(const Tube &sys, int mode);
+// The unit of the flame power: the threshold of this tube (its bore, damping and lag) with the
+// flames a third of the way up, wherever they are, so that moving them leaves their gain alone. A
+// flame slower than half a period (lag > 1) drives the note in the upper half instead (Rayleigh's
+// rule turned over), so its unit is taken a third of the way down.
+double gainUnit(const TubeParams &P);
+// The level of a note whose flames near the middle. King's law holds the flow at the flame, so the
+// flow in the tube goes as 1/|cos πx_f| and the note would swell until it ceases; Kastner heard it
+// diminish all the way from a third up. (2 cos πx_f)², at most 1, follows him: it is fitted to his
+// account, not derived.
+double middleLevel(double xf);
 
 // The tuning table, on a grid of β: the angular frequency (units of c/L) per harmonic number at
 // which a tube speaks in steady state, the threshold, the ceiling and the fold.
@@ -131,6 +142,7 @@ struct Tuning {
   double b0 = 0, db = B_MAX / (TUNE_N - 1);
   std::array<double, TUNE_N> Ws{};
   double betaH = B_MAX, betaMax = B_MAX, fold = NAN; // fold: NaN for none
+  double betaRef = B_MAX;                            // the unit of the flame power (gainUnit)
   int mode = 0;
   // W(β), interpolated (the engine's unpack())
   double W(double beta) const;
@@ -138,7 +150,8 @@ struct Tuning {
 // From a bifurcation (fam: the families of modes 1 and 2, or null to compute the one needed).
 Tuning tuning(const TubeParams &P, const Bifurcation *bif = nullptr);
 
-// Heater gain for a key at velocity v: β = K β_H (0.4 + 0.6 v), below the scream.
-inline double betaOn(double flame, double v, double betaH, double betaMax = B_MAX) { return std::min(betaMax, flame * betaH * (0.4 + 0.6 * v)); }
+// Heater gain for a key at velocity v: β = K β_⅓ (0.4 + 0.6 v), below the scream; β_⅓ is the
+// tuning's betaRef.
+inline double betaOn(double flame, double v, double betaRef, double betaMax = B_MAX) { return std::min(betaMax, flame * betaRef * (0.4 + 0.6 * v)); }
 
 } // namespace forte::pyrophone

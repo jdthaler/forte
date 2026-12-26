@@ -209,6 +209,53 @@ test('losses: Zener\'s thermoelastic loss (Δ = 4.4×10⁻³ for aluminium) on a
   }
 });
 
+// The dipole strength per unit length and velocity of a b × h rectangle moving along h in two-dimensional potential
+// flow, exactly: the map z′ = C√(1 − 2cos 2α ζ⁻² + ζ⁻⁴) takes the unit circle to the rectangle, with sides
+// h/2 = 2C∫₀^α √(sin²α − sin²φ) dφ and b/2 = 2C∫_α^(π/2) √(sin²φ − sin²α) dφ, and the flow far off is that of a
+// dipole 4πC² cos²α (a strip, α = 0: πb²/4; a square: its known added mass, 1.51 π(b/2)², and its own area b²).
+function rectDipole(b, h) {
+  const int = (f, x0, x1, n = 2000) => { let s = 0; for (let i = 0; i < n; i++) { const u = (i + 0.5) / n; s += f(x0 + (x1 - x0) * u * u * (3 - 2 * u)) * (x1 - x0) * 6 * u * (1 - u) / n; } return s; };
+  const sides = (al) => { const s2 = Math.sin(al) ** 2, r = (x) => Math.sqrt(Math.max(0, x)); return [2 * int((p) => r(Math.sin(p) ** 2 - s2), al, Math.PI / 2), 2 * int((p) => r(s2 - Math.sin(p) ** 2), 0, al)]; };
+  let lo = 0, hi = Math.PI / 2;
+  for (let i = 0; i < 50; i++) { const al = (lo + hi) / 2, [B, H] = sides(al); if (H / B < h / b) lo = al; else hi = al; }
+  const al = (lo + hi) / 2, C = b / 2 / sides(al)[0];
+  return 4 * Math.PI * C * C * Math.cos(al) ** 2;
+}
+test('radiation: a bar narrow against the wave is a line of dipoles, each its added mass and its own volume (a strip of no volume would lose 2.3 times too little)', () => {
+  assert.ok(Math.abs(rectDipole(1, 1e-6) / (Math.PI / 4) - 1) < 1e-3, 'a strip: πb²/4');
+  assert.ok(Math.abs((rectDipole(1, 1) - 1) / (Math.PI / 4) - 1.51) < 0.01, 'a square\'s added mass: 1.51 π(b/2)²');
+  const { c } = air(20), rho = 101325 / (287.05 * 293.15);
+  for (const k of [KEY_MIN, 33, KEY_LO, 60]) for (const n of [0, 1]) { // plain bars: one section all along
+    const { geom: { b, h0, L }, xs, modes } = barModel(k, 0), { f, w, sigRad } = modes[n], q = (2 * Math.PI * f) / c, D = rectDipole(b, h0), dx = xs[1] - xs[0];
+    let J = 0; // ∫(1 − μ²)|∫ D w e^(iqxμ) dx|² dμ
+    for (let j = 0; j < 200; j++) {
+      const mu = -1 + (2 * (j + 0.5)) / 200; let re = 0, im = 0;
+      xs.forEach((x, i) => { const v = D * w[i] * dx * (i && i < xs.length - 1 ? 1 : 0.5), ph = q * (x - L / 2) * mu; re += v * Math.cos(ph); im += v * Math.sin(ph); });
+      J += ((1 - mu * mu) * (re * re + im * im)) / 100;
+    }
+    const want = (rho * c * q ** 4 * J) / (32 * Math.PI);
+    assert.ok(Math.abs(sigRad / want - 1) < 0.02, `key ${k}, mode ${n + 1} (kb = ${(q * b).toFixed(2)}): σ_rad ${sigRad.toExponential(3)}, a line of dipoles ${want.toExponential(3)}`);
+  }
+});
+test('radiation: a bar wide against the wave sends a plane wave from each face, and no more: σ = (ρ₀c/ρh)·k/√(k² − β²)', () => {
+  const { c } = air(20), rho = 101325 / (287.05 * 293.15);
+  for (const k of [KEY_HI, 96, KEY_MAX]) for (const n of [2, 3, 4]) {
+    const { geom: { b, h0, L }, modes } = barModel(k, 0), q = (2 * Math.PI * modes[n].f) / c, beta = BETA_L[n] / L; // β: the bending wave's own number, a wave in the air leaving at sin θ = β/k
+    const r = modes[n].sigRad / (((rho * c) / (AL.rho * h0) * q) / Math.sqrt(q * q - beta * beta));
+    assert.ok(q * b > 4.9 && r > 0.8 && r < 1.05, `key ${k}, mode ${n + 1} (kb = ${(q * b).toFixed(1)}): ${r.toFixed(2)} of the plane waves'`);
+  }
+});
+test('the cords rub a twisting bar across its width: a plain bar\'s torsion against ½r Σψ²b²/12, ψ = √(2/I_pL) cos(nπx/L)', () => {
+  for (const k of [KEY_MIN, KEY_LO, 69, KEY_HI]) {
+    const { geom: { b, h0: h, L }, modes } = barModel(k, 0), Ip = (AL.rho * (b * h ** 3 + h * b ** 3)) / 12; // the polar inertia per metre: ψ has unit modal mass
+    for (const n of [1, 2]) { // the cords at a plain bar's nodes, 0.2242 L, 0.25 N·s/m each, spread over the width: mean y² = b²/12
+      const psi2 = (2 / (Ip * L)) * Math.cos(n * Math.PI * 0.2242) ** 2, want = 2 * 0.5 * 0.25 * psi2 * (b * b / 12), got = modes.find((m) => m.kind === 'tors' && m.n === n).sigSup;
+      assert.ok(Math.abs(got / want - 1) < 0.03, `key ${k}, torsion ${n}: ${got.toFixed(4)} vs ${want.toFixed(4)} s⁻¹`);
+    }
+  }
+  for (const k of [KEY_LO, 60, 69, KEY_HI]) { const m = barModel(k).modes, T60 = 6.91 / (m[5].sigTE + m[5].sigSup + m[5].sigRad + Math.PI * m[5].f * DEFAULTS.eta); assert.ok(m[5].kind === 'tors' && T60 < 10, `key ${k}: torsion 1 rings ${T60.toFixed(1)} s`); }
+});
+
 console.log('the resonator');
 test('a stopped tube: quarter wave plus the open-end correction 0.61a (bar far away, disc open)', () => {
   for (const k of [KEY_LO, 69, KEY_HI]) {
@@ -371,6 +418,31 @@ test('the tube makes the fundamental louder and rounder (it swells as the tube f
     assert.ok(r.true.tPeak > 0.04 && r.false.tPeak < 0.02, `key ${k}: peaks at ${(1000 * r.true.tPeak).toFixed(0)} ms with the tube, ${(1000 * r.false.tPeak).toFixed(0)} ms without`);
     assert.ok(r.true.T60 < 0.4 * r.false.T60, `key ${k}: bar T60 ${r.true.T60.toFixed(1)} s with the tube, ${r.false.T60.toFixed(1)} s without`);
   }
+});
+// T. D. Rossing, "Acoustics of Bar Percussion Instruments", Percussive Notes Research Edition 19(3), 1982: a vibraphone's
+// decay times (60 dB), measured: A3 40 s without its tube and 9 s with it open; A5 24 s with the tube shut and 8 s with it open.
+test('the ring Rossing measured with the tubes open: A3 9 s, A5 8 s (within 20 %); with them shut or gone the bar rings several times as long, as his did', () => {
+  const T60 = (k, o) => { // the fundamental's, from its level at the output, 1.5 to 4.5 s after the stroke
+    const env = envelope(run(P({ motor: 'open', ...o }), [[0, 'on', k, 0.6]], 5), keyFreq(k), Math.round(1.5 * FS), Math.round(4.5 * FS));
+    return 60 / ((env[0] - env[env.length - 1]) / (((env.length - 1) * 240) / FS));
+  };
+  const A3 = T60(57, {}), A5 = T60(81, {}), bare = T60(57, { tubes: false }), shut = T60(81, { motor: 'closed' });
+  console.log(`         A3 ${A3.toFixed(1)} s open, ${bare.toFixed(0)} s without its tube (Rossing: 9 and 40); A5 ${A5.toFixed(1)} s open, ${shut.toFixed(0)} s shut (8 and 24)`);
+  assert.ok(Math.abs(A3 / 9 - 1) < 0.2, `A3 ${A3.toFixed(1)} s`);
+  assert.ok(Math.abs(A5 / 8 - 1) < 0.2, `A5 ${A5.toFixed(1)} s`);
+  assert.ok(bare > 30 && shut > 15 && shut < 36, `A3 without its tube ${bare.toFixed(0)} s, A5 shut ${shut.toFixed(0)} s`);
+  for (let k = KEY_LO; k <= KEY_HI; k++) { const { b } = barModel(k).geom, bore = 2 * tubeGeometry(k, barModel(k)).a; assert.ok(bore > b && bore < 1.1 * b, `key ${k}: a tube slightly wider than its bar, ${(1000 * bore).toFixed(0)} over ${(1000 * b).toFixed(0)} mm`); }
+});
+test('the motor pulses each note\'s fundamental alone: the partials above it, which no tube takes up, hold steady', () => {
+  const k = 60, m = barModel(k).modes, x = run(P({ strike: 0.4 }), [[2, 'on', k, 0.8]], 3.4);
+  const swing = (f, a, b) => { // the level's range about its own straight decay, dB: 25 ms at a time, over at least one pulse (0.22 s)
+    const e = []; for (let t = a; t < b; t += 0.0125) e.push(20 * Math.log10(tone(x, f, Math.round(t * FS), Math.round((t + 0.025) * FS))));
+    const n = e.length, xm = (n - 1) / 2, ym = e.reduce((p, q) => p + q) / n;
+    let sxy = 0, sxx = 0; e.forEach((y, i) => { sxy += (i - xm) * (y - ym); sxx += (i - xm) ** 2; });
+    const r = e.map((y, i) => y - ym - (sxy / sxx) * (i - xm)); return Math.max(...r) - Math.min(...r);
+  };
+  const f1 = swing(m[0].f, 2.3, 3.3), f2 = swing(m[1].f, 2.3, 3.3), f3 = swing(m[2].f, 2.05, 2.35);
+  assert.ok(f1 > 10 && f2 < 0.5 && f3 < 0.5, `fundamental ${f1.toFixed(1)} dB, 4 × f₁ ${f2.toFixed(2)} dB, 10 × f₁ ${f3.toFixed(2)} dB`);
 });
 test('mallet: harder heads and faster strikes leave sooner and wake the upper modes; the centre silences mode 2, mode 1\'s node the fundamental', () => {
   const k = 60, m = barModel(k).modes, at = (x, n) => tone(x, m[n].f, 600, 600 + 9600);

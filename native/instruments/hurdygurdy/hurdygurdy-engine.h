@@ -39,7 +39,7 @@ constexpr int MAX_MODES = 96;  // the board's modes below F_BODY
 namespace msg {
 enum : uint16_t {
   state = 1, // key (the melody's); turns/s, phase (turns), v_B, threshold (turns/s), stop length, β, landings/s,
-             // F_t, running, the strings on and sounding (bits), the chien's highest lift (m), surge
+             // the chien's hold (N), running, the strings on and sounding (bits), its highest lift (m), surge
   lift = 2,  // the first index, then up to 29 samples of the chien's lift (m), oldest first
   pull = 3,  // the first index, then up to 29 samples of the trompette's pull on the chien (N)
 };
@@ -102,7 +102,7 @@ class HurdyGurdyEngine : public Engine {
   double own = 1; int ownKey = -1; // the melody's own bend (its tangent pushed harder), and whose
   double sagR = 1, sagT = 0; // a slow lift: the tangent sags off the string, its pitch gliding to the next stop over sagT s (forte/lift.h)
   int64_t shotAt = -1;
-  double kB[NBRIDGE] = {}, kself[NSTR] = {}, zeta = 0;
+  double kB[NBRIDGE] = {}, kself[NSTR] = {}, zeta = 0, hold = 0; // hold: the chien's on the board (chienHold), N
   double hand = 0, flyK = 0; // the wheel's lag behind the hand
   Quality applied = Quality::high;
 
