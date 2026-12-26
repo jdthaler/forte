@@ -140,7 +140,7 @@ animate(() => {
     lines: false, fill: '#0c0c12',
   });
   const { l: padL, t: padT } = F.box, W = F.box.r - padL, H = F.box.b - padT, X = (t) => F.X(t * 1000), Y = F.Y;
-  if (!fresh) { ctx.font = '12px system-ui, sans-serif'; ctx.fillStyle = css('--muted'); ctx.textAlign = 'center'; ctx.fillText(`strike ${noteName(focus)} to hear its echoes`, padL + W / 2, padT + H / 2); return; }
+  if (!fresh) { const t = `strike ${noteName(focus)} to hear its echoes`; say(ctx, { basic: t, advanced: t }, padL + W / 2, padT + H / 2, { align: 'center', color: css('--muted') }); return; }
   ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, W, H); ctx.clip();
   ctx.imageSmoothingEnabled = true;
   // the image's frame f is centred at t0 + f·hop

@@ -77,7 +77,7 @@ export class StairView extends Lazy {
         if (pen) ctx.lineTo(X(xs[i]), y); else { ctx.moveTo(X(xs[i]), y); pen = true; }
       }
       ctx.stroke(); ctx.lineWidth = 1;
-    } else { ctx.fillStyle = muted; ctx.textAlign = 'center'; ctx.font = '12px system-ui, sans-serif'; ctx.fillText('computing…', (padL + w) / 2, (top + mid) / 2); }
+    } else say(ctx, { basic: 'working it out…', advanced: 'computing…' }, (padL + w) / 2, (top + mid) / 2, { align: 'center', color: muted });
     // --- bottom: tongue map
     const t0 = B.box.t, YK = (k) => B.Y(100 * k);
     for (const r of this.rows) {
@@ -117,8 +117,7 @@ export class RasterView extends Lazy {
     const st = this.state, muted = css('--muted');
     ctx.font = '11px system-ui, sans-serif';
     if (!st || !st.fires.length) {
-      ctx.fillStyle = muted; ctx.textAlign = 'center';
-      ctx.fillText('Hold a chord: each row is one oscillator, each tick a lamp firing', w / 2, h / 2);
+      say(ctx, { basic: 'hold a chord: a row for each key, a tick for each flash of its lamp', advanced: 'hold a chord: each row is one oscillator, each tick a lamp firing' }, w / 2, h / 2, { align: 'center', color: muted });
       return;
     }
     const rows = [...st.fires].filter((r) => r.times.length > 2).sort((a, b) => a.key - b.key);
