@@ -362,7 +362,8 @@ its readout again whenever any setting changes (the 2d CFTs' Radius shows the R�
 holds). The widest text, the plugins' text for the value and the Seaboard's are still `fmt(v)`, so
 it must give the plain text without `P`.
 `type: 'select'` with `options: [[value, label], …]`, or `type: 'checkbox'`.
-`showIf: (P) => …` hides a control when it is irrelevant; a group whose controls can all be
+`showIf: (P) => …` hides a control while no value of it changes the sound (Jesse, 2026-12-26;
+`test/idle-tests.mjs` tries every hidden one); a group whose controls can all be
 hidden says so, and its `empty: '…'` says how to bring them back (the arc's Talking arc). End `GROUPS` with `TUNING_GROUP`
 (`shared/tuning.js`: pitch, temperament, its root and the custom cents) and keep its ids
 (`...TUNING_KEEP` in `keep`), and make the model's pitch target each key's equal-tempered

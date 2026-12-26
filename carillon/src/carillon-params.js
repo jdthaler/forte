@@ -34,7 +34,7 @@ export const GROUPS = [
       { id: 'strikeHeight', label: 'Strike height', min: 0.04, max: 0.45, def: 0.115, step: 0.005, fmt: (v) => `${(v * 100).toFixed(1)} % of the height above the lip`,
         hint: 'Where the ball hits the inside of the bell. The soundbow (about 12 %) wakes the rim partials; higher, on the waist, the prime and quint (whose motion is there) gain on the nominal.' },
       { id: 'strikeAngle', label: 'Strike angle', min: 0, max: 90, def: 20, step: 0.5, fmt: (v) => `${v.toFixed(1)}° from the heavy side`,
-        hint: 'Where round the bell the clapper hits, from the asymmetry’s axis. On an axis of a doublet only one of its pair rings (no warble); between them both do, and beat.' },
+        showIf: (P) => P.asym > 0, hint: 'Where round the bell the clapper hits, from the asymmetry’s axis. On an axis of a doublet only one of its pair rings (no warble); between them both do, and beat.' },
       { id: 'speedMax', label: 'Clapper speed at full velocity', min: 0.2, max: 4, def: 1, step: 0.05, fmt: (v) => `${v.toFixed(2)} m/s`,
         hint: 'How fast a full baton stroke throws the ball against the bell. Faster: louder, a shorter contact and a brighter sound.' },
       { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2),

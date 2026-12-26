@@ -22,7 +22,7 @@ export const GROUPS = [
       { id: 'bebung', label: 'Bebung (finger vibrato)', perform: true, strip: true, min: 0, max: 1, def: 0, step: 0.01, fmt: (v) => (v === 0 ? 'off' : `± ${(v * 90).toFixed(0)} %`),
         hint: 'The clavichord’s own vibrato: the finger rocks its pressure on the held key, the tangent lifts the strings and lets them back, and the pitch wavers with it. How far the pressure swings (the mod wheel). With aftertouch or MPE pressure you can do it yourself.' },
       { id: 'rate', label: 'Bebung rate', perform: true, min: 2, max: 9, def: 5, step: 0.1, fmt: (v) => `${v.toFixed(1)} Hz`,
-        hint: 'How fast the finger rocks.' },
+        showIf: (P) => P.bebung > 0, hint: 'How fast the finger rocks.' },
       { id: 'mass', label: 'Key and finger (mass at the tangent)', min: 4, max: 40, def: 12, log: true, fmt: (v) => `${v.toFixed(0)} g`,
         hint: 'What holds the strings’ end: the key and the finger on it. A heavy one stays put, for a firm, long note. A light one gives as the strings swing, so the note leaks into the finger: it dies much sooner, and in the bass it sounds sharp.' },
       { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.6, step: 0.01, fmt: (v) => `${v.toFixed(2)} · tangent ${(12 * 10 ** v).toFixed(0)} cm/s`,

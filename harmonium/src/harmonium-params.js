@@ -18,7 +18,7 @@ export const GROUPS = [
         options: [['off', 'Off'], ['two', 'Two reeds: 8′ and one tuned sharp'], ['three', 'Three reeds: one flat, one true, one sharp']],
         hint: 'Extra 8′ reeds a few cents off, as an accordion’s musette or a harmonium’s voix céleste: they beat against each other at their frequency difference.' },
       { id: 'detune', label: 'Musette detune', min: 0, max: 40, def: 12, step: 0.5, fmt: (v) => `±${v.toFixed(1)} ¢ (${(440 * (2 ** (v / 1200) - 1)).toFixed(1)} beats/s at A4)`,
-        hint: 'How far the musette’s reeds are tuned off. Beats = the frequency difference: a slow shimmer at a few cents, a wet tremolo at 20–30. Applies to new notes.' },
+        showIf: (P) => P.musette !== 'off', hint: 'How far the musette’s reeds are tuned off. Beats = the frequency difference: a slow shimmer at a few cents, a wet tremolo at 20–30. Applies to new notes.' },
       { id: 'bourdon', face: 'drawknob', faceLabel: 'Bourdon 16′', label: '16′ (an octave down)', perform: true, type: 'checkbox', def: false,
         hint: 'A rank of reeds an octave lower: long, weighted tongues.' },
       { id: 'piccolo', face: 'drawknob', faceLabel: 'Piccolo 4′', label: '4′ (an octave up)', perform: true, type: 'checkbox', def: false,
