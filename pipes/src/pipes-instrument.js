@@ -32,7 +32,8 @@ export const INSTRUMENT = {
   aftertouch: 'leans on the bellows: more wind, up to double', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { press: { of: 'hardest', at: (x, P) => ({ pressure: Math.min(6000, P.pressure * (1 + x)) }) } }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how fast its pallet closes: a slow lift lets the pipes die away', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
-  main: ['principal', 'octave', 'gedackt', 'mixture', 'tremulant', 'pressure', 'cutup'], // the controls its page opens on (shared/layout.js)
+  main: ['principal', 'octave', 'gedackt', 'mixture', 'tremulant', 'pressure', 'cutup'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['tremRate', 'tremDepth', 'wind', 'gain', 'offset', 'noise'], // those Basic adds
   faders: ['principal', 'octave', 'mixture', 'wind', 'pressure'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the physics in C++ (native/instruments/pipes), built as WebAssembly
   wasm: { name: 'PipeWasmEngine', module: new URL('./pipes-wasm.js', import.meta.url).href, binary: new URL('../wasm/pipes.wasm', import.meta.url).href },

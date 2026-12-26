@@ -258,7 +258,7 @@ function refreshSwell() {
 for (const sw of document.querySelectorAll('.switches .sw-group')) {
   const det = $(`#groups details[data-group="${sw.dataset.group}"]`);
   det.querySelector('summary').after(sw);
-  if (sw.dataset.group !== 'gen') sw.dataset.main = -1; // among the page's main controls, after the drawbars (shared/layout.js)
+  if (sw.dataset.group !== 'gen') sw.dataset.main = 0.5; // among Minimal's controls, after the volume and the drawbars (shared/layout.js)
 }
 $('.switches').remove();
 $('#groups details.group').before(...['perc', 'vib', 'leslie'].map((id) => $(`#groups details[data-group="${id}"]`)));

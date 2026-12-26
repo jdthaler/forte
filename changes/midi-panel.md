@@ -18,4 +18,3 @@
 - **The presets are in two menus**, side by side: the first chooses a kind (Start here, the headings the
   presets were under, your own) and opens its presets in the second, so neither is long. On a phone held
   upright they stay one menu, whose headings fold.
-- **Volume is in the middle** of the strip the presets are on.

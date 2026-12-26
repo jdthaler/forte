@@ -48,8 +48,8 @@ body[data-theme] > header button { font-size: 16px; border-radius: 1px; }
 body[data-theme] .forte-about { font: 400 16px/1 var(--old); color: var(--ink); border-radius: 1px; }
 @media (min-width: 1250px) { body[data-theme] .forte-about { padding: 4px 11px 5px 6px; } } /* (narrower, just its icon) */
 body[data-theme] .forte-load { background: none; border: 1px solid var(--rule); border-radius: 1px; font-size: 14.5px; }
-body[data-theme] :is(.forte-kbbar button:not(.forte-info), .forte-fold) { border-radius: 1px; color: var(--ink); }
-body[data-theme] :is(.forte-more, .forte-more-below) { font-size: 15.5px; border-radius: 1px; }
+body[data-theme] :is(.forte-kbbar button:not(.forte-info), .forte-levels button, .forte-fold) { border-radius: 1px; color: var(--ink); }
+body[data-theme] .forte-levels button { font-size: 15.5px; }
 body[data-theme] .forte-info { color: var(--muted); border-width: 1px; font: italic 400 12px/1 var(--old); }
 body[data-theme] .forte-split::before { background: var(--faint); height: 3px; border-radius: 0; }
 /* the views on show: underlined, with a filled point */

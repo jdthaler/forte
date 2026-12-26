@@ -32,7 +32,10 @@ export const INSTRUMENT = {
   aftertouch: 'a firm press turns on a heater that holds the ring as hot as the press', // pressing into a held key (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { slide: slideShows },           // where that slide has its control now, for its mark (shared/moves.js)
   lift: 'a slow lift lets the damper down gently, twice as slow; a fast one cools the ring twice as fast', // a slow or a fast release (release velocity: a Seaboard's Lift)
-  main: ['named', 'radius', 'rotation', 'energy', 'cooling'], // the controls its page opens on (shared/layout.js)
+  main: ['named', 'radius', 'rotation', 'energy', 'cooling'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['mode', 'ringNote', 'theory', 'isolated', 'fermion', 'criticality', 'series', 'm', 'k', 'p', 'ck', 'cl', 'charge',
+    'mass', 'flux', 'probe', 'namedPrimary', 'twist', 'momentum', 'winding', 'primary', 'brane', 'place', 'braneAt',
+    'cardyR', 'cardyS', 'pulse', 'pickup', 'damper'], // those Basic adds
   faders: ['energy', 'cooling', 'pickup', 'rotation', 'radius'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/2dcft), built as WebAssembly
   wasm: { name: 'CftWasmEngine', module: new URL('./2dcft-wasm.js', import.meta.url).href, binary: new URL('../wasm/2dcft.wasm', import.meta.url).href },

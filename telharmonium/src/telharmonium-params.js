@@ -61,8 +61,8 @@ export const GROUPS = [
         hint: 'The impedance of a bus’s transformer coil over one alternator winding’s. Every key on a bus shares that coil, so each note added takes current from the others: a many-toned chord can be softer than a single note. Cahill called it robbing. A soft stop adds to the coil, so it robs more.' },
     ],
   },
-  { title: 'Manual I stops (accompaniment)', params: stops('a', [8, 5, 3, 2, 1, 0, 0, 0], 'Manual I') },
-  { title: 'Manual II stops (melody)', params: stops('m', [6, 8, 7, 6, 5, 4, 2, 3], 'Manual II') },
+  { title: 'Manual I stops (accompaniment)', bank: true, params: stops('a', [8, 5, 3, 2, 1, 0, 0, 0], 'Manual I') },
+  { title: 'Manual II stops (melody)', bank: true, params: stops('m', [6, 8, 7, 6, 5, 4, 2, 3], 'Manual II') },
   {
     title: 'Line',
     params: [
@@ -95,7 +95,7 @@ export const GROUPS = [
     params: [
       { id: 'room', label: 'Room', min: 0, max: 1, def: 0.3, step: 0.01, fmt: pct },
       VENUE,
-      { id: 'volume', label: 'Volume', perform: true, strip: true, min: 0, max: 2, def: 0.8, step: 0.01, fmt: (v) => `${(20 * Math.log10(Math.max(v, 1e-3))).toFixed(1)} dB` },
+      { id: 'volume', label: 'Volume', perform: true, min: 0, max: 2, def: 0.8, step: 0.01, fmt: (v) => `${(20 * Math.log10(Math.max(v, 1e-3))).toFixed(1)} dB` },
     ],
   },
   TUNING_GROUP,

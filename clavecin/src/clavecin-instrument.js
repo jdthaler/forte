@@ -39,7 +39,8 @@ export const INSTRUMENT = {
   aftertouch: 'the globe turned harder: a low charge revived, a full one pushed a little up', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { press: { of: 'newest', at: (x, P) => ({ globe: P.globe + 2e-6 * x }) } }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how fast the lever falls back as the key comes up: a slow lift lets the tremolo run on a moment longer', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
-  main: ['jar', 'limit', 'gap', 'ball', 'strike'], // the controls its page opens on (shared/layout.js)
+  main: ['jar', 'limit', 'gap', 'ball', 'strike'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['leak', 'unison', 'eta', 'thread', 'bounce', 'leverGap'], // those Basic adds
   faders: ['globe', 'limit', 'gap', 'leverGap', 'unison'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/clavecin), built as WebAssembly
   wasm: { name: 'ClavecinWasmEngine', module: new URL('./clavecin-wasm.js', import.meta.url).href, binary: new URL('../wasm/clavecin.wasm', import.meta.url).href },

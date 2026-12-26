@@ -35,7 +35,8 @@ export const INSTRUMENT = {
   compass: { keys: [60, 88], param: 'fullRange' }, // C4–E6, a 17-tine kalimba's span, until Full range opens the rest
   space: 'sustain',                     // Space and CC64: holds fingers off released tines (when they don't ring anyway)
   modWheel: 'cover',                    // CC1: a finger over the sound hole, from open to shut (the wah)
-  main: ['back', 'pluck', 'box', 'cover', 'buzz'], // the controls its page opens on (shared/layout.js)
+  main: ['back', 'pluck', 'box', 'cover', 'buzz'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['thick', 't60', 'damping', 'thumb', 'hole'], // those Basic adds
   faders: ['buzz', 'hole', 'thumb', 'pluck', 'cover'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/kalimba), built as WebAssembly
   wasm: { name: 'KalimbaWasmEngine', module: new URL('./kalimba-wasm.js', import.meta.url).href, binary: new URL('../wasm/kalimba.wasm', import.meta.url).href },

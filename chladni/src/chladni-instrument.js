@@ -37,7 +37,8 @@ export const INSTRUMENT = {
   aftertouch: 'the bow is drawn faster, and so the note is louder', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { press: (x, P) => ({ speed: P.speed * (1 + x) }) }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how the bow leaves the plate: a fast lift springs it clear and the plate rings on, a slow one drags it off, damping it', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
-  main: ['figure', 'material', 'hold', 'shift', 'force', 'speed'], // the controls its page opens on (shared/layout.js)
+  main: ['figure', 'material', 'shift', 'force', 'speed'], // Minimal's controls, which its page opens on (shared/layout.js)
+  basic: ['hold', 'thickness', 'ring', 'rosin', 'hand'], // those Basic adds
   faders: ['speed', 'rosin', 'ring', 'force', 'shift'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/chladni), built as WebAssembly
   wasm: { name: 'ChladniPlateWasmEngine', module: new URL('./chladni-wasm.js', import.meta.url).href, binary: new URL('../wasm/chladni.wasm', import.meta.url).href },
