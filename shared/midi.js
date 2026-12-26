@@ -125,8 +125,8 @@ const shiftText = ({ octave: o, transpose: t } = shift) => {
   return parts.join(' and ');
 };
 
-// A note the instrument doesn't play: what the page says when one is struck (shared/shell.js, the
-// Combinations page, and the plugins' window, native/plugin/editor.html). lo…hi: the keys that
+// A note the instrument doesn't play: what the page says when one is struck (shared/shell.js, and
+// the plugins' window, native/plugin/editor.html). lo…hi: the keys that
 // play; name: the instrument's, where there is more than one; open: the label of the checkbox that
 // would play it (a historical compass's Full range); octave and transpose: how far Octave and
 // Transpose moved it, a MIDI key's (shiftOf())

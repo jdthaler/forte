@@ -24,7 +24,7 @@
 //
 // Usage: node tools/check-pages.mjs [--base <git ref>] [--base-json <files>] [--json <file>]
 //                                    [--shard k/n] [filter]
-//   filter       only the pages whose path contains it (gongs, index, credits, combine, template)
+//   filter       only the pages whose path contains it (gongs, index, credits, template)
 //   --base main  also open the same pages from <ref> (a git worktree, served on a second port)
 //                and list every count that differs: what a change meant to leave alone shouldn't
 //   --base-json a.json,b.json
@@ -63,7 +63,7 @@ async function playwright() {
 }
 const { chromium, devices } = await playwright();
 
-const PAGES = ['', 'credits/', 'combine/', 'docs/template/', ...INSTRUMENTS.filter((i) => i.ready).map((i) => `${i.id}/`)]
+const PAGES = ['', 'credits/', 'docs/template/', ...INSTRUMENTS.filter((i) => i.ready).map((i) => `${i.id}/`)]
   .filter((p) => (p || 'index').includes(filter))
   .filter((_, i) => i % shardN === shardK - 1);
 
@@ -609,27 +609,26 @@ async function viewPage(browser, url, page, size, at) {
   }
 }
 
-// The checks: what every instrument page must have, whatever else a change does to it, and the
-// Combinations page the same but a tour.
-function failures(r, instrument, combine = false) {
+// The checks: what every instrument page must have, whatever else a change does to it.
+function failures(r, instrument) {
   const f = [...r.errors.map((e) => `error: ${e}`), ...r.wide.map((w) => `scrolls sideways: ${w}`), ...r.broken];
   const c = r.counts;
   if (c && r.page === 'index' && c.listen !== LISTEN) f.push(`${c.listen} Listen buttons, not ${LISTEN} (one for each instrument with a demo, and for each in Start here)`);
-  if (!c || !(instrument || combine)) return f;
+  if (!c || !instrument) return f;
   if (!c.keys) f.push('no keys');
   if (!c.info) f.push('no ⓘ buttons');
   if (!c.defaultSettings) f.push('no "Default settings" among the presets');
   if (!c.performControls) f.push('no perform controls above the keys');
   if (!c.views) f.push('no toggles for the views');
-  if (instrument && !(c.mainControls && c.allControls)) f.push(`the page opens on ${c.mainControls} main controls, ${c.allControls ? 'with' : 'without'} All controls (the descriptor's main)`);
+  if (!(c.mainControls && c.allControls)) f.push(`the page opens on ${c.mainControls} main controls, ${c.allControls ? 'with' : 'without'} All controls (the descriptor's main)`);
   if (!c.mode) f.push('no Discover | Perform in the views\' bar');
   if (!c.presetsMenu) f.push('no Presets menu on the controls\' bar');
-  if (instrument && c.sharedGroups < 5) f.push(`${c.sharedGroups} of the groups every instrument has at the end of the Controls (Output, Velocity, Tuning, Expression, Morph)`);
+  if (c.sharedGroups < 5) f.push(`${c.sharedGroups} of the groups every instrument has at the end of the Controls (Output, Velocity, Tuning, Expression, Morph)`);
   const midi = !SIZES.find((s) => s.name === r.size)?.ios; // (iOS sizes: no Web MIDI)
   if (midi && !c.midiDrawer) f.push('no MIDI devices drawer, with Web MIDI');
   if (!midi && c.midiDrawer) f.push('a MIDI devices drawer, without Web MIDI');
   if (!c.quality) f.push('no Quality choice in the header');
-  if (!c.tour && !combine) f.push('no Tour in the header (a guided tour: shared/tour.js)');
+  if (!c.tour) f.push('no Tour in the header (a guided tour: shared/tour.js)');
   if (!c.songs) f.push('no ♪ Songs in the header (shared/songs.js)');
   return f;
 }
@@ -669,7 +668,7 @@ const results = await run(ROOT);
 let failed = 0;
 for (const r of results) {
   const instrument = INSTRUMENTS.some((i) => `${i.id}/` === r.page) || r.page === 'docs/template/';
-  const f = failures(r, instrument, r.page === 'combine/');
+  const f = failures(r, instrument);
   if (f.length) { failed++; console.log(`FAIL  ${r.page} ${r.size}`); for (const l of f.slice(0, 8)) console.log(`      ${l}`); }
 }
 console.log(`${results.length - failed}/${results.length} page views passed (${PAGES.length} pages × ${SIZES.length} sizes${shardN > 1 ? `, shard ${shardK}/${shardN}` : ''}) in ${((performance.now() - t0) / 1000).toFixed(0)} s`);

@@ -41,7 +41,7 @@
 //   chain         the output chain (shared/chain.js): { volume, room?, tone?, body?, … }
 //                 node → [tone low-pass] → [body] → master (+ room reverb) → limiter → speakers; analyser before the body
 //   midiVelocity(v)  a note's velocity (0..1, after the velocity curve) in the engine's units, for an
-//                 engine that wants its own (MIDI and the on-screen keys; the Combinations page does the same)
+//                 engine that wants its own (MIDI and the on-screen keys)
 //   keyVelocity   the velocity the computer keys play when there is no `velocity` parameter (0.75)
 //   console       { groups, defaults, get(P), put(values, P) }: state the page keeps in P in its own
 //                 shape (the organ's drawbars and switches, organ-params.js), and as plugin parameters

@@ -197,8 +197,8 @@ fastest lift. Slide and Glide go as far the other way too. The newest finger
 leads, or for Press the one pressing hardest, and a slide or a glide stays
 where its last finger left it until the next note. Strike and Lift go on
 setting how loud a note is and how it ends. The choices are kept in the
-browser for each instrument, whatever preset is chosen, and hold on the
-Combinations page too; *Back to the instrument's own* undoes them all.
+browser for each instrument, whatever preset is chosen; *Back to the
+instrument's own* undoes them all.
 
 **Seeing it move:** while MPE has a slider away from where it is set, a bright
 line marks where, one for each finger that moves it alone, with the slot lit
@@ -598,14 +598,8 @@ press harder. The pedal button stands in for `Space`: hold it, or tap it to
 keep it down until you tap it again. ⌨ lists the
 computer keys.
 
-To play several instruments at once, open **Combinations** (on the front
-page, and in every page's menu): up to four, each on the keys you give it,
-so the same keys layer them and keys apart split the keyboard, with its
-own octave, preset and level ([combine/](combine/README.md)). Its Presets menu saves a
-combination as one of yours, as a file or as a link, as an instrument's saves your presets. On a
-phone the page scrolls between the header and the keys, which stay put, with the
-controls' bar just above the keys; turn it sideways
-for wider keys. Use
+On a phone the page scrolls between the header and the keys, which stay put,
+with the controls' bar just above the keys; turn it sideways for wider keys. Use
 *Share → Add to Home Screen* to run Forte as a full-screen app.
 
 Forte works offline. On the first visit the browser keeps a copy of the

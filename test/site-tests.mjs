@@ -380,7 +380,7 @@ test('every ready instrument has a page, a README and a test suite', () => {
     assert.ok(html.includes(`<title>${i.name} · Forte</title>`), `${i.id}: title`);
   }
 });
-test('every ready instrument, the front page, Combinations and the credits have a picture and the tags a shared link shows', () => {
+test('every ready instrument, the front page and the credits have a picture and the tags a shared link shows', () => {
   for (const i of [null, ...ready, ...SITE_PAGES]) {
     const page = i ? `${i.id}/index.html` : 'index.html', html = read(page);
     assert.ok(has(pictureOf(i?.id)), `${pictureOf(i?.id)} exists (node tools/make-previews.mjs ${i?.id ?? 'index'})`);

@@ -26,9 +26,9 @@
 //   kb.onPress(fn)          fn(key, on) at every kb.set: a key going down again too, which onKeys can't tell
 //   kb.cue(now, then)       the keys to play next, ringed, and those after them, faintly (shared/songs.js); cue() none
 //   kb.letters()            Map key → its computer-key letter, as kb.labels last gave them
-//   kb.zones(fn | null)    which instruments each key plays (the Combinations page): fn(key) → one
-//                          colour (or null) per instrument, drawn as a band of stripes along the key's
-//                          front edge, one row per instrument
+//   kb.zones(fn | null)    which instruments each key plays (for the Combinations page, stashed:
+//                          docs/ROADMAP.md): fn(key) → one colour (or null) per instrument, drawn as a
+//                          band of stripes along the key's front edge, one row per instrument
 
 import { attachKeyboard } from './layout.js';
 
@@ -39,7 +39,7 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
 export function createKeyboard(root, { lo, hi, onDown, onUp, onPressure }) {
   let wLo = lo, wHi = hi, focusKey = null, labelMap = new Map(), nameMap = null;
-  let zoneOf = null; // the Combinations page's instruments on each key
+  let zoneOf = null; // what zones() was given
   const isDown = new Set(), isSilent = new Set(), els = new Map(), listeners = [], keyListeners = [], boundListeners = [], nameListeners = [], pressListeners = [];
   let cued = new Set(), after = new Set();
   // whether a key is held and plays nothing

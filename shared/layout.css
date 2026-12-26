@@ -128,8 +128,8 @@ body[data-instrument] #start.running ~ .forte-load .forte-quality > span { displ
 body:not(.perform) .forte-fullscreen { display: none; }
 
 /* ---- dropdowns, as hardware. Every menu is a moulded button lit from above, its arrows on a cap
-   of their own past a groove, that presses in while it opens. A menu of presets (the page's, a
-   combination's, an instrument's in a combination, Morph's) is a window in the panel instead, lit
+   of their own past a groove, that presses in while it opens. A menu of presets (the page's,
+   Morph's) is a window in the panel instead, lit
    from behind in the instrument's colour, as a PhuzzBox pedal's presets are. The list that opens
    is the system's own; its rows keep the page's plain type. -------------------------------------- */
 body[data-instrument] {
@@ -949,7 +949,7 @@ body[data-instrument] .forte-songs-open { padding: 4px 10px; border-radius: 8px;
   .forte-songs-list { overflow: visible; grid-template-columns: 1fr 1fr; }
   body[data-instrument] .forte-songs :is(.forte-songs-play, .forte-songs-open, .forte-songs-speed, .forte-songs-part button) { min-height: 36px; }
 }
-/* the Combinations page's instruments on each key (keyboard.js zones): a band along the key's front
+/* several instruments on the same keys (keyboard.js zones): a band along the key's front
    edge, a row of stripes for each instrument, coloured where it plays */
 #keyboard .zoned::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--zone-h); background: var(--zones); pointer-events: none; }
 #keyboard .bk.zoned::after { left: 2px; right: 2px; bottom: 3px; border-radius: 1px; }

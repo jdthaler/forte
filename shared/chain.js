@@ -58,8 +58,8 @@ export function createLimiter(ctx, L) {
   }
 }
 
-// Several instruments on one context (the Combinations page) go out through one more limiter, at
-// −1 dB with no makeup gain, which only catches what they add up to.
+// Several instruments on one context (the Combinations page, stashed: docs/ROADMAP.md) go out
+// through one more limiter, at −1 dB with no makeup gain, which only catches what they add up to.
 export const SUM_LIMITER = { ...LIMITER, threshold: -1, knee: 0, ratio: 20, attack: 0.001, release: 0.1, makeup: false };
 
 // Whether a page's sound still rings: its analyser hears more than −60 dBFS while its context runs.
