@@ -9,7 +9,7 @@
 
 namespace forte::steelpan {
 
-constexpr double OUT = 0.19;
+constexpr double OUT = 0.31;
 constexpr double BEND_T = 0.02;   // s: a note's own bend glides as the instruments that bend glide theirs
 constexpr double QUIET = 2e-6;    // a note below this (in thicknesses) and done ringing goes to sleep
 constexpr int GRACE = 2048;       // samples a note stays alive after it wakes, to be driven
@@ -189,8 +189,11 @@ int SteelPanEngine::voiceCount() const {
 }
 
 // The steel between neighbouring notes: a spring between each pair of their modes (all those they
-// run) that are nearly in tune with each other (the others hardly exchange energy), V = k·xₐ·x_b
-// with k = coupling·weight·ωₐω_b. And the skirt: a spring between each note mode and each ring
+// run) that are nearly in tune with each other (the others hardly exchange energy),
+// V = ½K(xₐ − x_b)², K = κωₐω_b·√(mₐm_b), κ = coupling·weight: the two moving together don't stretch
+// it, so the note the ear hears keeps its pitch, and the lighter note swings farther. Out of tune by δ,
+// the other hardly follows, and the spring would only stiffen a note against it: the tuner, who tunes
+// each note in place, has taken that out, so xₐ² and x_b² keep 1 / (1 + (δ/κ)²) of it. And the skirt: a spring between each note mode and each ring
 // mode near it, V = k·xₚ·(cos nθ y_c + sin nθ y_s) with k = wall·ωₚω_n, θ where the note sits.
 void SteelPanEngine::rebuildCouplings() {
   couplings.clear();
@@ -206,10 +209,11 @@ void SteelPanEngine::rebuildCouplings() {
       const int ib = nb[t].key - KEY_MIN;
       const Note &b = notes[ib];
       if (!b.active) continue;
+      const double r = std::sqrt(noteMass(b.key) / noteMass(a.key)); // K/mₐ = k·r, K/m_b = k/r
       for (int p = 0; p < std::min(a.run, most); p++) for (int q = 0; q < std::min(b.run, most); q++) {
-        const double fa = a.nm.m[p].f, fb = b.nm.m[q].f;
-        if (std::fabs(fa - fb) < kWindow * std::max(fa, fb) && couplings.size() < MAX_COUPLINGS)
-          couplings.push_back({ia, p, ib, q, P[p::coupling] * nb[t].weight * a.w[p] * b.w[q]});
+        const double wa = a.w[p], wb = b.w[q], delta = std::fabs(wa - wb) / std::max(wa, wb), kap = P[p::coupling] * nb[t].weight; // (as the notes are bent)
+        if (delta < kWindow && couplings.size() < MAX_COUPLINGS)
+          couplings.push_back({ia, p, ib, q, kap * wa * wb * r, kap * wa * wb / r, 1 / (1 + (delta / kap) * (delta / kap))});
       }
     }
   }
@@ -255,7 +259,6 @@ double SteelPanEngine::amplitude(const Note &v, int p) const {
 
 void SteelPanEngine::process(float *L, float *R, int n) {
   for (int i = 0; i < n; i++) L[i] = R[i] = 0;
-  if (couplingsDirty) rebuildCouplings();
   for (int i : live) if (Note &v = notes[i]; v.touch > 0 && (v.touch -= n) <= 0) { v.touch = 0; damp(v, false); } // the stick lifts off
   // Press: how hard each held note's key is pressed (a firm press sustains it: below)
   for (int i : live) {
@@ -267,13 +270,15 @@ void SteelPanEngine::process(float *L, float *R, int n) {
     }
     if (!(v.held && v.press.on() && v.sus.ready())) v.sus.rest();
     const double to = expr.bendOf(v.key), was = v.bent; // Glide: a hand on the note's rim
-    if (was != to) { v.bent = glideTo(was, to, n / fs, BEND_T); coefs(v); }
+    if (was != to) { v.bent = glideTo(was, to, n / fs, BEND_T); coefs(v); couplingsDirty = true; }
   }
+  if (couplingsDirty) rebuildCouplings(); // notes come or gone, or bent out of tune with their neighbours or into it
   for (int s = 0; s < n; s++) {
     for (const Coupling &c : couplings) {
       Note &a = notes[c.a], &b = notes[c.b];
-      a.F[c.p] -= c.k * b.y1[c.q];
-      b.F[c.q] -= c.k * a.y1[c.p];
+      const double ya = a.y1[c.p], yb = b.y1[c.q];
+      a.F[c.p] -= c.ka * (c.own * ya - yb);
+      b.F[c.q] -= c.kb * (c.own * yb - ya);
     }
     // the skirt: pushed by the notes and pushing back; it radiates nothing
     for (const WallCoupling &c : wallCouplings) {
@@ -295,11 +300,16 @@ void SteelPanEngine::process(float *L, float *R, int n) {
         const double Fd = v.sus.force(v.y1[0], v.press.p, fs);
         for (int p = 0; p < v.run; p++) v.F[p] += v.wc[p] * Fd;
       }
-      double out = 0;
+      double out = 0, Q = 0;
       for (int p = 0; p < v.run; p++) {
         const double y = v.a1[p] * v.y1[p] - v.a2[p] * v.y2[p] + v.b[p] * v.F[p];
         out += v.out[p] * (y - v.y1[p]); // its velocity: no sound from the dome's slow sag
         v.y2[p] = v.y1[p]; v.y1[p] = y; v.F[p] = 0;
+        Q += v.w[p] * v.w[p] * y * y;
+      }
+      if (const double most = kYield * v.w[0] * v.w[0]; Q > most) { // struck again and again, as hard as can be: the steel yields
+        const double k = std::sqrt(most / Q);
+        for (int p = 0; p < v.run; p++) { v.y1[p] *= k; v.y2[p] *= k; }
       }
       l += v.gl * out; r += v.gr * out;
       if (v.held) { // a roll: the sticks strike again while the key is down, with the roll up
@@ -341,9 +351,12 @@ void SteelPanEngine::postViews() {
   if (focus >= 0 && notes[focus - KEY_MIN].active) {
     const Note &v = notes[focus - KEY_MIN];
     Message m;
-    m.type = msgNote; m.key = (int16_t)focus; m.count = kTuned + 1;
+    m.type = msgNote; m.key = (int16_t)focus; m.count = kTuned + 2;
     for (int p = 0; p < kTuned; p++) m.values[p] = (float)amplitude(v, p);
-    m.values[kTuned] = (float)(v.age / fs);
+    double four = 0; // the untuned modes at the double octave, the pair (3,1) and (2,2)
+    for (int p = kTuned; p < v.run; p++) if (std::fabs(v.nm.m[p].f / v.nm.m[0].f - 4) < 4 * kWindow) four = std::hypot(four, amplitude(v, p));
+    m.values[kTuned] = (float)four;
+    m.values[kTuned + 1] = (float)(v.age / fs);
     post(m);
   }
   Message m;

@@ -67,17 +67,17 @@ inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 
 inline const ParamInfo kParams[p::count] = {
   {"tuning", "Tuning", "Note areas", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_tuning, 3, nullptr, 0, kKeys_tuning},
-  {"accuracy", "Tuner’s accuracy", "Note areas", ParamKind::continuous, 0, 30, 2, 0.5, false, false, nullptr, 0, kFormat_accuracy, 1},
+  {"accuracy", "Tuner’s accuracy", "Note areas", ParamKind::continuous, 0, 30, 10, 0.5, false, false, nullptr, 0, kFormat_accuracy, 1},
   {"aspect", "Note shape (length / width)", "Note areas", ParamKind::continuous, 1, 2.5, 1.3, 0.01, false, false, nullptr, 0, kFormat_aspect, 1},
   {"rise", "Dome rise (curvature)", "Note areas", ParamKind::continuous, 0, 10, 3, 0.1, false, false, nullptr, 0, kFormat_rise, 1},
-  {"t60", "Ring time at C4", "Note areas", ParamKind::continuous, 0.2, 8, 1.6, 0, true, false, nullptr, 0, kFormat_t60, 2},
-  {"damping", "Damping vs frequency", "Note areas", ParamKind::continuous, 0, 2, 0, 0.01, false, false, nullptr, 0, kFormat_damping, 1},
+  {"t60", "Ring time at C4", "Note areas", ParamKind::continuous, 0.2, 8, 1.3, 0, true, false, nullptr, 0, kFormat_t60, 2},
+  {"damping", "Damping vs frequency", "Note areas", ParamKind::continuous, 0, 2, 0.5, 0.01, false, false, nullptr, 0, kFormat_damping, 1},
   {"fullRange", "Full range (A0–C8)", "Note areas", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
   {"layout", "Note layout", "Pan", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_layout, 2, nullptr, 0, kKeys_layout},
-  {"coupling", "Note coupling", "Pan", ParamKind::continuous, 0, 0.01, 0.0015, 0.0001, false, false, nullptr, 0, kFormat_coupling, 1},
+  {"coupling", "Note coupling", "Pan", ParamKind::continuous, 0, 0.02, 0.005, 0.0001, false, false, nullptr, 0, kFormat_coupling, 1},
   {"skirt", "Skirt length", "Pan", ParamKind::continuous, 0.25, 3, 1, 0.01, true, false, nullptr, 0, kFormat_skirt, 1},
   {"wall", "Skirt coupling", "Pan", ParamKind::continuous, 0, 0.01, 0.003, 0.0001, false, false, nullptr, 0, kFormat_wall, 2},
-  {"contact", "Stick contact (at C4)", "Sticks", ParamKind::continuous, 0.2, 3, 0.7, 0, true, false, nullptr, 0, kFormat_contact, 2},
+  {"contact", "Stick contact (at C4)", "Sticks", ParamKind::continuous, 0.2, 3, 1.2, 0, true, false, nullptr, 0, kFormat_contact, 2},
   {"along", "Strike point (centre → edge)", "Sticks", ParamKind::continuous, 0, 0.95, 0.35, 0.01, false, true, nullptr, 0, kFormat_along, 1},
   {"across", "Off the long axis", "Sticks", ParamKind::continuous, 0, 0.95, 0.2, 0.01, false, false, nullptr, 0, kFormat_across, 1},
   {"roll", "Roll", "Sticks", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_roll, 2},
@@ -109,41 +109,41 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset0[] = {{p::glideOn, 0}, {p::liftOn, 0}};
-inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::along, 0}, {p::across, 0}, {p::contact, 1.8}, {p::rise, 1}, {p::t60, 4}, {p::letRing, 1}};
-inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::roll, 0.7}, {p::rollRate, 22}, {p::contact, 1.5}, {p::letRing, 1}, {p::rise, 4}, {p::t60, 3}, {p::coupling, 0.003}};
+inline const PresetValue kPreset1[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::along, 0}, {p::across, 0}, {p::contact, 2.6}, {p::rise, 1}, {p::t60, 4}, {p::letRing, 1}};
+inline const PresetValue kPreset2[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::roll, 0.7}, {p::rollRate, 22}, {p::contact, 2.5}, {p::letRing, 1}, {p::rise, 4}, {p::t60, 3}, {p::coupling, 0.008}};
 inline const PresetValue kPreset3[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::roll, 0.6}, {p::letRing, 1}};
-inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::roll, 1}, {p::rollRate, 8}, {p::contact, 0.5}, {p::t60, 0.9}, {p::mute, 0.08}};
-inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tuning, 1}, {p::mute, 0.06}, {p::t60, 0.6}, {p::contact, 0.5}, {p::along, 0.55}, {p::rise, 3.5}, {p::skirt, 0.6}};
-inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::skirt, 0.25}, {p::contact, 0.25}, {p::rise, 1}, {p::along, 0.6}, {p::across, 0.7}, {p::t60, 1.2}};
-inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::contact, 1.6}, {p::rise, 0.8}, {p::t60, 5}, {p::letRing, 1}, {p::coupling, 0.004}, {p::skirt, 3}, {p::along, 0.6}, {p::across, 0.4}, {p::damping, 0.3}, {p::wall, 0}};
-inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::letRing, 1}, {p::coupling, 0.004}};
+inline const PresetValue kPreset4[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::roll, 1}, {p::rollRate, 8}, {p::contact, 1.2}, {p::t60, 0.9}, {p::mute, 0.08}};
+inline const PresetValue kPreset5[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tuning, 1}, {p::mute, 0.06}, {p::t60, 0.6}, {p::contact, 1}, {p::along, 0.55}, {p::rise, 3.5}, {p::skirt, 0.6}};
+inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::skirt, 0.25}, {p::contact, 0.5}, {p::rise, 1}, {p::along, 0.6}, {p::across, 0.7}, {p::t60, 1.2}};
+inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::contact, 2.2}, {p::rise, 0.8}, {p::t60, 5}, {p::letRing, 1}, {p::coupling, 0.01}, {p::skirt, 3}, {p::along, 0.6}, {p::across, 0.4}, {p::damping, 0.7}, {p::wall, 0}};
+inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::letRing, 1}, {p::coupling, 0.01}};
 inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tuning, 1}, {p::aspect, 1.2}};
-inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::skirt, 1.4}, {p::contact, 0.9}, {p::t60, 2}, {p::roll, 0.35}, {p::rollRate, 16}};
-inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::skirt, 2.2}, {p::t60, 2.4}, {p::contact, 1}, {p::rise, 2.5}};
-inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::t60, 3}, {p::contact, 1.4}, {p::rise, 2.5}, {p::along, 0.3}};
+inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::skirt, 1.4}, {p::contact, 1.8}, {p::t60, 2}, {p::roll, 0.35}, {p::rollRate, 16}};
+inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::skirt, 2.2}, {p::t60, 2.4}, {p::contact, 2}, {p::rise, 2.5}};
+inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::t60, 3}, {p::contact, 2.6}, {p::rise, 2.5}, {p::along, 0.3}};
 inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::contact, 3}, {p::skirt, 3}, {p::t60, 3.5}, {p::along, 0.2}, {p::rise, 2}};
-inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::fullRange, 1}, {p::skirt, 3}, {p::contact, 2}, {p::rise, 5}, {p::t60, 2.2}, {p::along, 0.15}, {p::mute, 0.1}, {p::across, 0}};
-inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tuning, 2}, {p::rise, 0}, {p::skirt, 0.3}, {p::t60, 0.25}, {p::contact, 0.2}, {p::damping, 0.6}, {p::layout, 1}};
-inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tuning, 2}, {p::layout, 1}, {p::contact, 0.3}, {p::rise, 1.5}, {p::t60, 0.9}};
+inline const PresetValue kPreset14[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::fullRange, 1}, {p::skirt, 3}, {p::contact, 2.8}, {p::rise, 5}, {p::t60, 2.2}, {p::along, 0.15}, {p::mute, 0.1}, {p::across, 0}};
+inline const PresetValue kPreset15[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tuning, 2}, {p::rise, 0}, {p::skirt, 0.3}, {p::t60, 0.25}, {p::contact, 0.4}, {p::damping, 1}, {p::layout, 1}};
+inline const PresetValue kPreset16[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tuning, 2}, {p::layout, 1}, {p::contact, 0.8}, {p::rise, 1.5}, {p::t60, 0.9}};
 inline const PresetValue kPreset17[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tuning, 2}};
-inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::contact, 0.3}, {p::rise, 8}};
+inline const PresetValue kPreset18[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::contact, 0.7}, {p::rise, 8}};
 inline const PresetValue kPreset19[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::along, 0}};
-inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::roll, 0.4}, {p::rollRate, 24}, {p::letRing, 1}, {p::contact, 1.6}, {p::t60, 3}};
-inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::t60, 0.2}, {p::contact, 0.3}};
-inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::layout, 1}, {p::letRing, 1}, {p::coupling, 0.004}};
-inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::rise, 10}, {p::contact, 0.9}, {p::t60, 3.5}, {p::along, 0.7}, {p::across, 0.5}, {p::skirt, 1.8}};
-inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::damping, 1.8}, {p::contact, 0.3}, {p::rise, 0}, {p::along, 0.8}, {p::across, 0.6}, {p::t60, 2.5}};
-inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::damping, 2}, {p::contact, 1}, {p::t60, 1.4}};
-inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::rise, 0}, {p::along, 0}, {p::across, 0}, {p::contact, 1.8}, {p::t60, 4}, {p::letRing, 1}};
-inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::along, 0}, {p::across, 0}, {p::contact, 1.8}, {p::rise, 10}, {p::t60, 4}, {p::letRing, 1}};
-inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::accuracy, 15}};
+inline const PresetValue kPreset20[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::roll, 0.4}, {p::rollRate, 24}, {p::letRing, 1}, {p::contact, 2.6}, {p::t60, 3}};
+inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::t60, 0.2}, {p::contact, 0.6}};
+inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::layout, 1}, {p::letRing, 1}, {p::coupling, 0.01}};
+inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::rise, 10}, {p::contact, 1.8}, {p::t60, 3.5}, {p::along, 0.7}, {p::across, 0.5}, {p::skirt, 1.8}};
+inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::damping, 1.8}, {p::contact, 0.6}, {p::rise, 0}, {p::along, 0.8}, {p::across, 0.6}, {p::t60, 2.5}};
+inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::damping, 2}, {p::contact, 2}, {p::t60, 1.4}};
+inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::rise, 0}, {p::along, 0}, {p::across, 0}, {p::contact, 2.6}, {p::t60, 4}, {p::letRing, 1}};
+inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::along, 0}, {p::across, 0}, {p::contact, 2.6}, {p::rise, 10}, {p::t60, 4}, {p::letRing, 1}};
+inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::accuracy, 30}};
 inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tuning, 2}, {p::aspect, 1}, {p::along, 0.5}, {p::across, 0.5}};
 inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tuning, 2}, {p::aspect, 1.41}, {p::along, 0.5}, {p::across, 0.4}};
 inline const PresetValue kPreset31[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::tuning, 2}, {p::aspect, 2.24}, {p::along, 0.5}, {p::across, 0.5}};
-inline const PresetValue kPreset32[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::coupling, 0.01}, {p::wall, 0}, {p::letRing, 1}, {p::t60, 4}};
+inline const PresetValue kPreset32[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::coupling, 0.02}, {p::wall, 0}, {p::letRing, 1}, {p::t60, 4}};
 inline const PresetValue kPreset33[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::wall, 0.01}, {p::coupling, 0}, {p::letRing, 1}, {p::t60, 4}};
-inline const PresetValue kPreset34[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::rise, 10}, {p::t60, 8}, {p::letRing, 1}, {p::contact, 1}};
-inline const PresetValue kPreset35[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::layout, 1}, {p::tuning, 2}, {p::letRing, 1}, {p::coupling, 0.01}, {p::wall, 0.01}, {p::t60, 5}, {p::contact, 1.4}};
+inline const PresetValue kPreset34[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::rise, 10}, {p::t60, 8}, {p::letRing, 1}, {p::contact, 2}};
+inline const PresetValue kPreset35[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::layout, 1}, {p::tuning, 2}, {p::letRing, 1}, {p::coupling, 0.02}, {p::wall, 0.01}, {p::t60, 5}, {p::contact, 2.6}};
 inline const Preset kPresets[] = {
   {"Tenor pan", kPreset0, 2},
   {"Lullaby pan: soft tips on the note’s centre", kPreset1, 8},
@@ -173,7 +173,7 @@ inline const Preset kPresets[] = {
   {"Overtones that die first: nearly a marimba", kPreset25, 5},
   {"Flat note, struck dead centre: nearly pure", kPreset26, 8},
   {"High dome, the same stroke: harmonics climb", kPreset27, 8},
-  {"A rough tuning (15 ¢): the partials beat", kPreset28, 3},
+  {"A rough tuning (30 ¢): the partials beat", kPreset28, 3},
   {"Square notes, untuned: a major third inside", kPreset29, 6},
   {"Untuned at √2 : 1: 1 : 2 : 3 by shape alone", kPreset30, 6},
   {"Untuned at √5 : 1: a fifth inside every note", kPreset31, 6},

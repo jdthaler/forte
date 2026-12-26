@@ -79,7 +79,10 @@ NoteModes noteModes(int key, const double *P, double fmax) {
   return out;
 }
 
-double strikeGain(const Mode &m, double f1, double tau) { return kAmp * m.shape * pulseSpectrum(m.f, tau) * TAU * f1; }
+double strikeGain(const Mode &m, double f1, double tau) {
+  const double arm = std::min(std::pow(std::max(1.0, f1 / C4), kArm), 1 / pulseSpectrum(f1, tau));
+  return kAmp * arm * m.shape * pulseSpectrum(m.f, tau) * TAU * f1;
+}
 
 int noteTriples(const NoteModes &nm, Triple *out) {
   int n = 0;
@@ -123,6 +126,8 @@ double noteAzimuth(int key, int layout) {
   const int pc = key % 12, place = layout == layout_::chromatic ? pc : (pc * 7) % 12; // 7 · 7 ≡ 1 (mod 12)
   return TAU * place / 12;
 }
+
+double noteMass(int key) { return std::pow(keyFreq(key) / C4, -4.0 / 3); }
 
 int neighbours(int key, int layout, Neighbour *out) {
   int n = 0;
