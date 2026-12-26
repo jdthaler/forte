@@ -135,7 +135,7 @@ TEST("bubbles: a lone key's own bend sounds as the wheel bent as far, two semito
   for (size_t i = 0; i < logs[0].size() && i < logs[1].size(); i++) CHECK(logs[0][i].R == logs[1][i].R && logs[0][i].frame == logs[1][i].frame);
 }
 
-TEST("bubbles: a key's own slide (MPE) is its nozzle's own bubble rate: a lone key slid to 20 /s plays every sample as the rate set to 20, and a key held beside it keeps the set rate") {
+TEST("bubbles: a key's own slide (MPE) is its nozzle's own bubble rate: a lone key slid to 20 /s plays every sample as the rate set to 20, a key held beside it keeps the set rate, and neither goes faster than its bubbles get clear") {
   const double fs = 48000;
   std::vector<float> out[2];
   for (int which = 0; which < 2; which++) {
@@ -143,21 +143,22 @@ TEST("bubbles: a key's own slide (MPE) is its nozzle's own bubble rate: a lone k
     if (!which) P[p::rate] = 20;
     BubbleEngine e(fs);
     e.setParams(P.data());
-    if (which) e.slide(20, 69); // before the key: its first gap already at that rate
-    e.noteOn(69, 0.8);
+    if (which) e.slide(20, 84); // before the key: its first gap already at that rate
+    e.noteOn(84, 0.8); // (C6's bubbles can come at up to 39 /s)
     out[which] = render(e, (int)(1 * fs));
-    if (which) e.slide(35, 69); else { P[p::rate] = 35; e.setParams(P.data()); } // and moved while it plays
+    if (which) e.slide(35, 84); else { P[p::rate] = 35; e.setParams(P.data()); } // and moved while it plays
     auto more = render(e, (int)(1 * fs));
     out[which].insert(out[which].end(), more.begin(), more.end());
   }
   CHECK(out[0] == out[1]);
   BubbleEngine e(fs);
   e.setParams(defaults().data());
-  e.slide(30, 60);
-  e.noteOn(60, 0.8); e.noteOn(72, 0.8);
+  e.slide(30, 84); e.slide(40, 57);
+  e.noteOn(84, 0.8); e.noteOn(72, 0.8); e.noteOn(57, 0.8);
   render(e, (int)(4 * fs));
-  const int n60 = e.nozzles[60 - KEY_LO].released, n72 = e.nozzles[72 - KEY_LO].released;
-  CHECK(n60 > 90 && n60 < 150); // 30 /s
+  const int n84 = e.nozzles[84 - KEY_LO].released, n72 = e.nozzles[72 - KEY_LO].released, n57 = e.nozzles[57 - KEY_LO].released;
+  CHECK(n84 > 90 && n84 < 150); // 30 /s
+  CHECK(n57 > 50 && n57 < 95);  // A3's 3 cm bubbles: √(g/2R) = 18 /s, not 40
   CHECK(n72 > 12 && n72 < 30);  // 5 /s
 }
 

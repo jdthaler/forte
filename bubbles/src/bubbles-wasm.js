@@ -89,7 +89,8 @@ export const ready = () => BubbleWasmEngine.ready();
 // nozzles (Pa); nozzleEnv(P, env), the conditions there { liq, gas, d, p0, pv }; acoustics(R, env, out),
 // one bubble's ring (the fields of ACOUSTICS; liq and gas entries of GASES and LIQUIDS, or of the
 // tests' own); glide(R, env, t, pTank), its ring as it rises; keyRadius(key, P), the radius a key's
-// nozzle releases; riseSpeed(R, liq) and riseDistance(t, U);
+// nozzle releases; riseSpeed(R, liq) and riseDistance(t, U); fastestRate(R, liq), the most bubbles
+// of radius R a second one nozzle can release;
 // peakPressure(liq, velocity), the kick's pressure at the reference distance; snapGain(f, tau).
 const ACOUSTICS = ['omega0', 'b', 'omegaD', 'f0', 'fd', 'delta', 'dvis', 'dth', 'drad', 'kappa', 'phiRe', 'phiIm', 'chi', 'D', 'pb', 'm', 'radFactor', 'R', 'pg'];
 export async function wasmModel() {
@@ -135,6 +136,7 @@ export async function wasmModel() {
     },
     riseSpeed: (R, liq) => x.bubbles_rise_speed(R, liquid(liq)),
     riseDistance: (t, U) => x.bubbles_rise_distance(t, U),
+    fastestRate: (R, liq) => x.bubbles_fastest_rate(R, liquid(liq)),
     peakPressure: (liq, velocity) => x.bubbles_peak_pressure(liquid(liq), velocity),
     snapGain: (f, tau) => x.bubbles_snap_gain(f, tau),
   };
