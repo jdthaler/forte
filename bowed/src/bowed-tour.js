@@ -23,7 +23,7 @@ The string settles into **Helmholtz motion**: two straight lines meeting at a co
     title: 'Where the wheel touches',
     views: ['Schelleng diagram', 'Spectrum'],
     preset: 'Sul ponticello: wheel near the bridge',
-    play: [note('G3', { dur: 2.5 }), { at: 2.5, set: { beta: 0.12, force: 1 } }, note('G3', { at: 2.6, dur: 2.5 }), { at: 5.1, set: { beta: 0.25, force: 0.6 } }, note('G3', { at: 5.2, dur: 2.5 })],
+    play: [note('G3', { dur: 2.5 }), { at: 2.5, set: { beta: 0.12 } }, note('G3', { at: 2.6, dur: 2.5 }), { at: 5.1, set: { beta: 0.26 } }, note('G3', { at: 5.2, dur: 2.5 })],
     text: `Near the bridge (*sul ponticello*) the bowing point drives the upper harmonics strongly: glassy and loud. Further out (*sul tasto*) it is soft and flutey.
 
 The window moves too: close to the bridge it needs more force, far from it less, which is why string players press harder as they bow nearer the bridge.`,
