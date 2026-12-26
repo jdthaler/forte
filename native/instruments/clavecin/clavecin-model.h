@@ -53,7 +53,7 @@ Bell bellOf(double f2);
 // Every mode of a bell, ready to play: frequency, decay rate σ (1/s; internal loss + radiation), its
 // motion at the strike per unit impulse (m/s per N·s) and its radiated pressure 1 m off per unit
 // modal velocity (as the Carillon's: radiation efficiency of a sphere's order-ℓ harmonic at ka).
-struct BellMode { int m, k; double f, sigma, reach, rad; };
+struct BellMode { int j, m, k; double f, sigma, reach, rad; }; // j: its place in the table
 int bellModes(const Bell &b, double eta, double strikeH, double fMax, BellMode *out);
 double radiationEfficiency(int l, double ka);
 double horizonGain(int m);
@@ -78,13 +78,35 @@ double sparkGap(double dV);
 constexpr double CONTACT_K = PI * PI / 6;
 inline double contactCharge(double r, double E) { return CONTACT_K * 4 * PI * EPS0 * r * r * E; }
 inline double clapperCap(double r) { return CONTACT_K * 4 * PI * EPS0 * r; }
+// A ball in a field E whose air holds ions of one sign takes charge until its own field turns them away, at
+//   q = 12πε₀ r² E   (Pauthenier & Moreau-Hanot 1932), 1.8 times a touch's.
+// So a clapper hanging with no charge takes its first here, when its key brings the field on (README §3).
+inline double ionCharge(double r, double E) { return 12 * PI * EPS0 * r * r * E; }
+// Smaller bells get smaller clappers, as a maker would hang them: the knob's radius at c², half of it three
+// octaves up (Delaborde gives no sizes; an estimate).
+inline double clapperRadius(double r, double key) { return r * std::pow(2.0, -(key - KEY_LO) / 36); }
 inline double clapperMass(double r) { return (4.0 / 3) * PI * r * r * r * BRASS.rho; }
 // The Hertz contact of a brass ball on bronze: its stiffness K (F = K δ^1.5) and how long a blow at v
-// lasts, as the Carillon's clapper (carillon-model.h hertzTime).
+// lasts on a block too heavy to move, as the Carillon's clapper (carillon-model.h hertzTime).
 double hertzK(double r);
 inline double hertzTime(double m, double K, double v) { return 3.2145 * std::pow(m / K, 0.4) * std::pow(v, -0.2); }
-// The share a mode at ω takes of a half-sine force of duration τ: |F(ω)|/F(0).
-double hertzShare(double w, double tau);
+
+// A blow: the ball lands on a bell at rest at `speed`, `strikeH` of the bell's height above its lip, and the
+// Hertz contact between them is integrated through what the bell does under it: every mode of the table and
+// the stiffer ones above it (STIFF_TABLE), and the bell moving off whole, free on its wire (its mass, and its
+// turning about its centre of mass). The bell gives way, so a light bell takes nearly all of the ball's speed
+// and keeps the ball on it longer; it may swing back and meet the ball again, and the blow is over once the
+// ball is clear. What the metals themselves lose is a drag on the contact (Hunt & Crossley 1975, F = K δ^1.5
+// (1 + λ δ′)) with λ set so that a ball landing at this speed on a block too heavy to move keeps `metal` of it.
+struct Blow {
+  double bounce;            // of the ball's speed, back off the bell (0 at least: it doesn't follow the bell)
+  double time;              // s: from the first touch to the end of the first contact
+  double amp[TIMBRE_MODES]; // each of the table's modes: its modal velocity after the blow, per m/s of the ball's
+  double heard, rest, ball; // the energy (J) left in the table's modes, in the rest of the bell's motion, in the ball
+  int hits;                 // contacts
+};
+Blow blowOf(const Bell &b, double r, double strikeH, double metal, double speed);
+constexpr double BLOW_SPEED = 0.15; // m/s: a middling stroke, at which each pair's blow is worked out
 
 // ---- the conductor -----------------------------------------------------------------------------------------
 // The rods, bells and the globe's prime conductor hold charge as C_COND; a Leyden jar (Delaborde's third
@@ -93,7 +115,10 @@ double hertzShare(double w, double tau);
 // conductor's limit it brushes off into the air as corona, I = k V (V − V₀) (the form of Townsend's relation), so the
 // charge cannot rise far past it.
 constexpr double C_COND = 60e-12, C_JAR = 1e-9;
-constexpr double CORONA_I = 1e-6, CORONA_DV = 1500; // the corona carries this much this far above the limit
+// The corona carries this much this far above the limit: by Townsend's relation for a wire in a cylinder,
+// I = 8πε₀μ L V (V − V₀)/(b² ln(b/a)), about what ten metres of half-millimetre wire (each pair hangs by one and
+// has another down to its lever) lose half a metre from anything earthed (μ = 1.8e-4 m²/Vs).
+constexpr double CORONA_I = 5e-6, CORONA_DV = 1500;
 inline double corona(double V, double V0) { return V > V0 ? (CORONA_I / (V0 * CORONA_DV)) * V * (V - V0) : 0; }
 
 // The lever's throw between the charged rod and the earthed one: half a pouce (Delaborde gives none). The
