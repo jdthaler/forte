@@ -11,3 +11,7 @@
 ### Project 8 (minor)
 - The page opens on *Trap depth*, which sets how deep a note’s vibrato is, and not on *Trap length*, which hardly changes a
   held note. The length is under More controls.
+
+### Quantum Keyboard (minor)
+- The page opens on *Pure dephasing*, which wears away a note’s revivals, and not on *Coherent restrike*, which works only
+  within a few milliseconds of one. The restrike is under More controls.
