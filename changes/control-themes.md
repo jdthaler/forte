@@ -6,6 +6,7 @@
   light on a dark sky. The look comes with the instrument, so there is nothing to choose, and every
   control is where it was and works as it did.
 - Menus, windows and the instrument list take the page's look too.
+- The pictures a shared link shows are made again, in the new looks.
 
 ### Ribbon Piano (patch)
 - Its controls are walnut, brass and ivory.
