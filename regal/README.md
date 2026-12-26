@@ -59,8 +59,9 @@ Rayleigh's quotient with this shape gives the natural frequency within
 1.5 % of the exact clamped–free beam (with or without the tip weight) for
 every reed on the instrument (`test/regal-tests.mjs` checks it). Its
 losses, the brass's and the wedge's, are a damping c = mω/Q with
-**Tongue Q** (120 by default) falling toward the treble as (f/262 Hz)^0.75,
-so that the treble's small tongues are the lossier.
+**Tongue Q** (120 at C4 by default) rising toward the treble as
+(f/262 Hz)^0.75, so that the small tongues lose less in each cycle: 42 at
+C2, 340 at C6.
 
 The voicer's scaling: the tongue is h = 0.45 mm × **Tongue thickness** ×
 (f/262 Hz)^−0.45 thick and b = 7 mm × (f/262 Hz)^−0.3 wide (2.5–16 mm), and
@@ -72,10 +73,10 @@ voicing:
 
 | Reed | Sounds | Tongue's own | L | b | h | curve h₀ | Resonator |
 |---|---|---|---|---|---|---|---|
-| C2, 8′ | 65.4 Hz | 51 Hz | 92 mm | 10.6 mm | 0.84 mm | 1.8 mm | 235 mm |
-| C4, 8′ | 262 Hz | 217 Hz | 34 mm | 7.0 mm | 0.45 mm | 0.66 mm | 65 mm |
-| C6, 8′ | 1047 Hz | 985 Hz | 12 mm | 4.6 mm | 0.24 mm | 0.23 mm | 12 mm |
-| C2, 16′ | 32.7 Hz | 22 Hz | 118 mm | 13.1 mm | 1.15 mm | 2.3 mm | 220 mm, and 12 g on its tip |
+| C2, 8′ | 65.4 Hz | 49 Hz | 93 mm | 10.6 mm | 0.84 mm | 1.8 mm | 199 mm |
+| C4, 8′ | 262 Hz | 213 Hz | 34 mm | 7.0 mm | 0.45 mm | 0.67 mm | 65 mm |
+| C6, 8′ | 1047 Hz | 987 Hz | 12 mm | 4.6 mm | 0.24 mm | 0.23 mm | 12 mm |
+| C2, 16′ | 32.7 Hz | 22 Hz | 118 mm | 13.1 mm | 1.15 mm | 2.3 mm | 207 mm, and 12 g on its tip |
 
 ### 3. The curve and the shallot
 
@@ -120,18 +121,43 @@ pressure waves up and down, joined by Kelly–Lochbaum junctions where the
 area steps. Each line is a whole number of samples long, rounded
 cumulatively so that the tube keeps its length, and the last segment adds
 the fraction through a first-order allpass. The walls take a loss of
-3·10⁻⁵ √f / a per metre (a the radius); the open end reflects after an end
-correction of 0.61 a, through a one-pole lowpass with its corner at
-c/(2πa√3), as Levine and Schwinger's open pipe does. The sound radiated is
-the open end's volume acceleration, dU/dt.
+3·10⁻⁵ √f / a per metre (a the radius).
+
+At the open end part of the wave comes back and the rest goes out into the
+room, as Levine and Schwinger worked out for a pipe without a flange. With
+k = 2πf/c, a long wave (small ka) comes back almost whole,
+|R| ≈ 1 − (ka)²/2, as if the pipe were 0.61 a longer than it is; the
+shorter the wave, the less comes back and the less the pipe seems to grow:
+
+| ka | 0.1 | 0.5 | 1 | 2 |
+|---|---|---|---|---|
+| Comes back (of 1): exact | 0.995 | 0.896 | 0.695 | 0.346 |
+| the engine's | 0.995 | 0.891 | 0.683 | 0.355 |
+| End correction over a: exact | 0.611 | 0.582 | 0.527 | 0.417 |
+| the engine's | 0.612 | 0.584 | 0.524 | 0.420 |
+
+The engine's end is a second-order filter: two real poles, at ka = 1.08 and
+4.35, and a numerator that sets three things exactly at low ka, the whole
+wave back at ka = 0, the curvature of |R| and the end correction. Up to
+ka = 2 it keeps within 0.013 of the exact |R| and 0.006 a of the exact end
+correction. The end correction is all in the filter, so that size and phase
+belong to one curve, and it never sends back more than it is given. In the
+engine's steps, up to 12 kHz, it keeps within 0.015 and 0.012 a, or 0.03 and
+0.045 a at the smallest mouths, the bare shallots'. ka = 1 falls at 6.4 kHz at the mouth of
+C2's cylinder, 9.7 kHz at C4's, and at 2.4
+and 3.7 kHz at the funnels' wider ones, so the end takes little from the
+lowest formants and most of the top. The flow out of the mouth is the
+arriving wave less the returning one, over the tube's impedance ρc/A, and the
+sound radiated is its volume acceleration, dU/dt.
 
 **Resonators** sets their shape, after Praetorius's plate of regals:
 
 - **Short cylinders** (*Jungfernregal*): λ/24 long, 2.56 times the
   shallot's area. A nasal buzz.
 - **Short funnels** (*Trichterregal*): a cone in six steps λ/16 long,
-  widening from 1.3 to 4.5 shallot widths. Open and bright, loud in the
-  bass.
+  widening from 1.3 to 4.5 shallot widths (in fewer steps in the treble,
+  where six would each be shorter than a sample). Open and bright, loud in
+  the bass.
 - **Capped balls with holes** (*Apfelregal*): a short neck, a ball 4.2
   shallot widths across and a cap with a hole of 30 % of the ball's area.
   A muffled hum.
@@ -142,43 +168,52 @@ first resonance sits well above the note: the tongue sets the pitch and the
 resonator only colours it, with its own formant. But a resonance close to
 one of the note's harmonics pulls the tongue toward locking to it, and a
 voicer cuts each resonator to avoid that: here its first impedance peak is
-cut a quarter of a harmonic below one of the note's (4.55 f₀ at C2,
-3.75 f₀ at C4 and C6, on the cylinders), or nearer or further where the
-reed would otherwise fall between two locks, or jump to another when the
-wind moves (below C2 the resonators stay C2's size, as the tongues do).
+cut a quarter of a harmonic below one of the note's (3.75 f₀ at C4 and C6,
+on the cylinders), or nearer or further where the reed would otherwise fall
+between two locks, or jump to another when the wind moves (4.45 f₀ at C3,
+5.15 f₀ at C2; below C2 the resonators stay C2's size, as the tongues do).
+From C2 to C6 the tube the engine steps then has its first peak within 1 %
+of the voicer's cut on the cylinders and the bare shallots, 4 % on the
+funnels and 5 % on the apples, whose short pieces in the treble are a few
+samples long.
 **Resonator length** scales every resonator from that cut: the formant
 moves.
 
 ### 6. Tuning
 
 A beating reed sounds above its tongue's own frequency, since the shallot
-stiffens it for part of each cycle: 1.05–1.55 times, more in the bass and
+stiffens it for part of each cycle: 1.05–1.56 times, more in the bass and
 with the bare shallots, less in the treble. So, as a voicer does, a tool
 (`tools/regal-tuning.mjs`) blows every reed of every resonator shape alone
 in its tube at the default wind, measures how far from its tongue's
 frequency it sounds, and recuts the tongue until it sounds its note; the
 engine reads the table it writes (`regal-tuning.h`). It also checks that
 each reed keeps its beat as the wind moves from 0.8 to 1.45 times the
-default; where none of the cuts that sound the note exactly does, it cuts
-the tongue a little sharp or flat (a few notes, by up to 40 ¢) and the
-retuning below puts it right.
+default in steps of 2 %, its pitch moving by no more than 10 ¢ in any of
+them; where none of the cuts that sound the note exactly does, it cuts the tongue
+a little sharp or flat (30 of the 400, all of them E♭2 or lower, by up to
+36 ¢) and the retuning below puts it right. Only the lowest reeds on the
+cylinders and the funnels, A0 to E1, find no such cut: somewhere in that
+range of wind they slip by up to 33 ¢ in one step.
 
 | Shape | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|
-| Cylinders | 1.29 | 1.29 | 1.21 | 1.15 | 1.06 |
-| Funnels | 1.40 | 1.35 | 1.27 | 1.14 | 1.06 |
-| Apples | 1.25 | 1.21 | 1.24 | 1.15 | 1.07 |
-| None | 1.55 | 1.45 | 1.29 | 1.13 | 1.05 |
+| Cylinders | 1.33 | 1.30 | 1.23 | 1.15 | 1.06 |
+| Funnels | 1.40 | 1.36 | 1.29 | 1.14 | 1.06 |
+| Apples | 1.26 | 1.23 | 1.25 | 1.15 | 1.06 |
+| None | 1.56 | 1.46 | 1.29 | 1.12 | 1.05 |
 
 *How far above its tongue's own frequency each reed sounds.*
 
 Since the tongue sets the pitch, the pitch moves with the wind, as a
 regal's does (and why later reed stops got long resonators to hold them):
-a reed cut for 600 Pa sounds C4 −61, −42, 0, +50, +98 and +172 ¢ at 450,
-500, 600, 700, 800 and 1000 Pa. The voicing moves it
-further: more curve or a thicker tongue flattens a reed by up to two
-semitones, a leathered shallot by as much, and a longer resonator can pull
-a reed onto another of its harmonics' locks.
+a reed cut for 600 Pa sounds C4 −61, −35, 0, +26, +48 and +103 ¢ at 450,
+500, 600, 700, 800 and 1000 Pa on a cylinder, and −78, −50, 0, +44, +84 and
++155 ¢ on its bare shallot, with no resonator to hold it. The voicing moves
+it further: the most curve or the thickest tongue flattens a reed by up to
+two and a half semitones, a leathered shallot by up to three (nearly five in
+the bass of the bare shallots), and a longer resonator can pull a reed onto
+another of its harmonics' locks.
 
 A voicer would recut every tongue for its voicing and its wind, and here
 the reeds are retuned too, in time rather than in brass: each reed (its
@@ -189,12 +224,15 @@ facing, each shape, each semitone and each knob (**Wind pressure**,
 **Curve**, **Tongue thickness**, **Tongue Q**, **Resonator length**) at 7
 to 13 points across its range, how many cents the reed cut for the defaults
 sounds from its note. One knob moved alone, as in every preset, is then in
-tune. Knobs moved together can leave a reed tens of cents off, since their
-effects do not simply add; so the engine listens to each reed while its
-key is held, and the next time the key is pressed with the same voicing
-the reed is retuned by what it heard (the voicer's ear). It hears each
-press alone, from a quarter of a second after the key goes down until it
-is let go, so a note played again and again stays where it is.
+tune. The same goes for a key whose note falls between two of the table's,
+in another temperament or at another pitch: it plays the reed of the nearer
+one, run up to half a semitone faster or slower. Knobs moved together can
+leave a reed tens of cents off, since their effects do not simply add; so
+the engine listens to each reed while its key is held, and the next time the
+key is pressed with the same voicing the reed is retuned by what it heard
+(the voicer's ear). It hears each press alone, from a quarter of a second
+after the key goes down until it is let go, so a note played again and again
+stays where it is.
 
 The weight on the bellows (**Wind pressure**, the mod wheel and key
 pressure) is retuned as it moves, so it changes the loudness and the
@@ -235,13 +273,14 @@ tongue and tube have gone quiet stops being computed.
 
 ### 9. The voicer's regulation
 
-A small reed radiates far less than a big one: unregulated, the cylinders
-would fall by 27 dB from C2 to C6 and the funnels by 35 dB. A voicer opens
+A small reed radiates far less than a big one: unregulated, a held note's
+level would fall from C2 to C6 by about 6 dB an octave on the cylinders and
+the bare shallots, 8 dB on the funnels and 4 dB on the apples. A voicer opens
 up the treble (a wider shallot, a bolder curve); here each reed's sound is
-given a level instead, rising as a power of its pitch (0.6 to 1.06,
-depending on the shape), so that the regal falls by about 2.5 dB an octave
-from bass to treble and each shape sounds near the cylinders' level at C4
-(the bare shallots a little quieter).
+given a level instead, rising as a power of its pitch (0.47 to 1.15,
+depending on the shape), so that every regal falls by 1.4–1.9 dB an octave
+from bass to treble. Around C4 the funnels are then as loud as the cylinders,
+the apples 2 dB louder and the bare shallots 4 dB quieter.
 
 ## What to listen for
 
@@ -297,10 +336,12 @@ tools/render-regal.mjs               node tools/render-regal.mjs → examples/re
   (by at most a few semitones). The table is measured one knob at a time,
   and knobs moved together are put right only from the second press of
   each key (the voicer's ear), which forgets when the voicing changes.
-- **The resonators** are chains of cylinders: the funnel is six steps,
-  the ball a cylinder of the same volume and length, the holes one opening
-  at the cap. They radiate as monopoles at their open ends, with no
-  coupling between them.
+- **The resonators** are chains of cylinders: the funnel is six steps or
+  fewer, the ball a cylinder of the same volume and length, the holes one
+  opening at the cap. Every mouth reflects as a plain pipe's of its own
+  width does, the funnel's flare and the ball around the holes left out.
+  They radiate as monopoles at their open ends, with no coupling between
+  them.
 - **The regulation** is a level per reed, not a change to its shallot or
   curve, so it leaves the reed's tone as it was.
 - **The 4′ breaks back** an octave past C8; the shallots and resonators
@@ -346,6 +387,8 @@ first. Every reed is the same at every level, and the wind too.
 - H. Levine & J. Schwinger (1948). "On the radiation of sound from an
   unflanged circular pipe." *Phys. Rev.* 73(4), 383–406.
   [doi:10.1103/PhysRev.73.383](https://doi.org/10.1103/PhysRev.73.383).
+  The open end: |R| and the end correction in the table above are their
+  integrals, evaluated numerically.
 - J. L. Kelly & C. C. Lochbaum (1962). "Speech synthesis." *Proc. 4th Int.
   Congr. Acoustics*, Copenhagen, paper G42.
 - K. H. Hunt & F. R. E. Crossley (1975). "Coefficient of restitution
