@@ -17,7 +17,7 @@
 namespace forte::fortepiano {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { hardness, hammerMass, strike, damper, sympathy, fullRange, moderator, cloth, wire, stringing, detune, stiffness, stretch, loss, kc, longi, maxFreq, boardH, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { hardness, hammerMass, strike, damper, sympathy, fullRange, moderator, cloth, wire, stringing, detune, stiffness, stretch, loss, kc, longi, boardH, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -37,7 +37,6 @@ inline const FormatSegment kFormat_detune[] = {{kNoLimit, "", " ¢", 1, 0, 1, fa
 inline const FormatSegment kFormat_stiffness[] = {{0, "none (ideal string)", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "×", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_loss[] = {{kNoLimit, "×", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_longi[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "×", "", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_maxFreq[] = {{kNoLimit, "", " kHz", 0.001, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_boardH[] = {{kNoLimit, "", " mm", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const char *const kChoices_venue[] = {"Studio", "Room", "Recital hall", "Concert hall", "Cathedral"};
@@ -80,7 +79,6 @@ inline const ParamInfo kParams[p::count] = {
   {"loss", "String losses", "Strings", ParamKind::continuous, 0.25, 4, 1, 0, true, false, nullptr, 0, kFormat_loss, 1},
   {"kc", "Tension modulation (pitch glide)", "Strings", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
   {"longi", "Longitudinal modes (phantom partials)", "Strings", ParamKind::continuous, 0, 4, 1, 0.05, false, false, nullptr, 0, kFormat_longi, 2},
-  {"maxFreq", "Highest partial", "Strings", ParamKind::continuous, 3000, 16000, 10000, 0, true, false, nullptr, 0, kFormat_maxFreq, 1},
   {"boardH", "Soundboard thickness", "Soundboard", ParamKind::continuous, 2, 9, 4, 0.1, false, false, nullptr, 0, kFormat_boardH, 1},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.18, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
@@ -190,7 +188,7 @@ inline const Preset kPresets[] = {
   {"Gone in half a second", kPreset39, 7},
   {"Glass tones: struck in the middle, no stiffness", kPreset40, 11},
 };
-inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::maxFreq, p::fullRange, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
+inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::fullRange, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{67, p::moderator}, {107, p::hardness}, {109, p::cloth}, {111, p::sympathy}, {113, p::damper}, {114, p::strike}};
 
 // The keyboard's tuning (forte/tuning.h): each key's frequency over equal temperament at A = 440 Hz.
@@ -208,7 +206,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .vst3Id = {0x5c, 0xfb, 0x7e, 0xba, 0x8a, 0x57, 0x98, 0x9b, 0xf5, 0x48, 0x8c, 0x70, 0x57, 0x82, 0x2c, 0x28},
     .params = kParams, .paramCount = p::count,
     .presets = kPresets, .presetCount = 41,
-    .keep = kKeep, .keepCount = 19,
+    .keep = kKeep, .keepCount = 18,
     .keyLo = 21, .keyHi = 108, .compassLo = 29, .compassHi = 91, .compass = p::fullRange, .space = Space::sustain,
     .modWheel = -1, .modWheelMax = 0,
     .slide = p::strike, .slideMax = 0.04, .slideMin = 0.18,

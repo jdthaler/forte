@@ -10,7 +10,6 @@
     {"id":"detune","kind":"continuous","min":0,"max":8,"def":1.5,"step":0.1,"log":false},
     {"id":"listing","kind":"continuous","min":0.02,"max":4,"def":1,"step":0,"log":true},
     {"id":"loss","kind":"continuous","min":0.25,"max":4,"def":1,"step":0,"log":true},
-    {"id":"fmax","kind":"continuous","min":4,"max":16,"def":10,"step":0.5,"log":false},
     {"id":"soundboard","kind":"toggle","def":true},
     {"id":"fullRange","kind":"toggle","def":false},
     {"id":"room","kind":"continuous","min":0,"max":1,"def":0.2,"step":0.01,"log":false},
@@ -39,7 +38,7 @@
   "presets": [
     {"name":"Unfretted: two strings to every key","values":{}},
     {"name":"Singing slow movement: long notes, wide bebung","values":{"bebung":0.9,"rate":3,"loss":0.4,"press":2.6}},
-    {"name":"Freshly strung: a long, clear ring","values":{"loss":0.3,"fmax":15,"detune":0.5}},
+    {"name":"Freshly strung: a long, clear ring","values":{"loss":0.3,"detune":0.5}},
     {"name":"Fretless bass: heavy fingers, long strings","values":{"mass":28,"loss":0.3,"bebung":0.2,"rate":5.2,"fullRange":true}},
     {"name":"Zither: nothing stops the strings","values":{"listing":0.02,"detune":4,"octave":true,"loss":0.25}},
     {"name":"Mandolin mutes: thick listing, dead strings","values":{"loss":4,"listing":4}},

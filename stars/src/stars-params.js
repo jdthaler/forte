@@ -42,6 +42,8 @@ export const GROUPS = [
         hint: 'How hard the turbulence near the surface kicks the modes (their heights). The modes answer over their own lifetimes; at zero only the flare rings them.' },
       { id: 'damping', label: 'Damping (linewidths)', min: 0.1, max: 10, def: 1, log: true, fmt: (v) => `× ${v < 1 ? v.toFixed(2) : v.toFixed(1)}`,
         hint: 'Multiplies every linewidth Γ: broader modes breathe faster and ring down sooner; narrow ones are near-steady tones.' },
+      { id: 'letGo', label: 'Let go', type: 'select', def: 'ring', options: [['ring', 'Ring on, as a star would'], ['damp', 'Die away in 1.5 s']],
+        hint: 'What a note does when the key comes up. A star rings on, each mode for its own lifetime: a red giant in the bass for ten seconds and more, so a bass line smears. Dying away in 1.5 s keeps it clear, which no star does.' },
       { id: 'slope', label: 'Linewidth slope', min: 0, max: 2, def: 1, step: 0.01, fmt: (v) => (v === 0 ? 'off: one linewidth per star' : `× ${v.toFixed(2)}`), showIf: (P) => P.family === 'track',
         hint: 'Real modes damp faster the higher they sit. In the Sun and stars like it Γ is nearly level up to ν_max and then climbs steeply, about 4 times wider at 1.3 ν_max (Kepler’s measurements, by Lund et al.); in red giants it grows more evenly. This scales that growth: higher, the star’s upper modes breathe faster and die sooner; off, every mode of a star has one width.' },
       { id: 'flare', label: 'Flare kick (× the modes’ rms)', perform: true, min: 0, max: 3, def: 0.7, step: 0.01, fmt: (v) => (v === 0 ? 'none' : `× ${v.toFixed(2)}`),

@@ -27,6 +27,7 @@ constexpr double BRIDGE_G = 6e-4;        // s/kg, ~ piano soundboard mobility at
 // the bridge's give lean (rad; fitted to Weinreich's one string, whose tail starts 19 to 22 dB under
 // the attack), and how many partials swing sideways too (above them the string's own loss leaves no tail)
 constexpr double LEAN = 0.27;
+constexpr double PARTIAL_MAX = 12000; // Hz: no partial above this is kept
 constexpr int SIDE_PARTIALS = 16;
 constexpr double AIR_ETA = 1.8e-5, AIR_RHO = 1.2; // air's viscosity (Pa·s) and density
 constexpr double WINDING = 0.05;  // s⁻¹: the rubbing of a wound string's winding (an estimate: README)

@@ -40,10 +40,12 @@ struct ModelParams {
   bool stretch = true;
   int mount = 0;      // 0 frame, 1 board
   double stiffness = 1, detune = 1.2, loss = 1, gFrame = 5e-5, boardH = 9, tilt = 6, hRatio = 0.2, kH = 1e7;
-  double hardness = 1, strike = 0.12, maxFreq = 10000, hammerMass = 1;
+  double hardness = 1, strike = 0.12, hammerMass = 1;
   Tuning tuning;      // the keyboard's (forte/tuning.h): each key's pitch, before the stretch
 };
 ModelParams modelParams(const double *P); // from the engine's parameters (grand-params.h order)
+
+constexpr double PARTIAL_MAX = 10000; // Hz: no partial of a string above this is kept
 
 // ---- scale design ------------------------------------------------------------------------------
 double cpLength(double m);

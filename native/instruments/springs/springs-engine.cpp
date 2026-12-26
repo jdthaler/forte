@@ -56,11 +56,11 @@ void SpringEngine::Bank::start(SpringEngine &eng, const SpringData *s, int n, do
   gains(eng, true);
 }
 
-// σ per mode (the fixed part: drag, steel, mounts) and, with the live extra, the recursion's coefficients.
+// σ per mode (the fixed part: steel, mounts) and, with the live extra, the recursion's coefficients.
 void SpringEngine::Bank::sigma(const SpringEngine &eng, double extra, bool fixed) {
   const double h = 1 / eng.fs, L = sp->L;
   for (int i = 0; i < N; i++) {
-    if (fixed || eng.lossMoved) SIG0[i] = modeSigma(sp->f[i], sp->cg[i], sp->bend[i], L, sp->r, eng.S[kEndLoss], eng.S[kEta], eng.S[kOil]);
+    if (fixed || eng.lossMoved) SIG0[i] = modeSigma(sp->f[i], sp->cg[i], sp->bend[i], L, sp->r, eng.S[kEndLoss], eng.S[kEta]);
     const double sg = SIG0[i] + extra, r = fd::exp(-sg * h), w = WD[i];
     A1[i] = 2 * r * C[i]; A2[i] = r * r; BC[i] = (h * r * fd::sin(w * h)) / w;
   }
@@ -366,7 +366,7 @@ void SpringEngine::setParams(const double *p) {
   for (int i = 0; i < p::count; i++) P[i] = p[i];
   hasParams = true;
   // live: losses, hand, bead (they glide); the rest applies at the next strike
-  T = {P[p::endLoss], P[p::eta], P[p::oil], handSigma(P[p::hand]), P[p::bead]};
+  T = {P[p::endLoss], P[p::eta], handSigma(P[p::hand]), P[p::bead]};
   if (first) S = T;
   dampSigma = fd::log(1000) / P[p::damper];
   // the keys' springs are built for the geometry the knobs are at, nearest the last key played first
@@ -380,15 +380,15 @@ void SpringEngine::setParams(const double *p) {
 }
 
 static void toArray(const Params &g, double *a) {
-  const double v[12] = {g.slinky ? 1.0 : 0.0, g.axial ? 1.0 : 0.0, g.coil, g.wire, g.helix, g.springs, g.spread, g.mallet, g.bead, g.endLoss, g.eta, g.oil};
-  for (int i = 0; i < 12; i++) a[i] = v[i];
-  for (int i = 0; i < 12; i++) a[12 + i] = g.tuning.r[i]; // the tuning's ratios
+  const double v[11] = {g.slinky ? 1.0 : 0.0, g.axial ? 1.0 : 0.0, g.coil, g.wire, g.helix, g.springs, g.spread, g.mallet, g.bead, g.endLoss, g.eta};
+  for (int i = 0; i < 11; i++) a[i] = v[i];
+  for (int i = 0; i < 12; i++) a[11 + i] = g.tuning.r[i]; // the tuning's ratios
 }
 static Params fromArray(const double *a) {
   Params g;
   g.slinky = a[0] != 0; g.axial = a[1] != 0; g.coil = a[2]; g.wire = a[3]; g.helix = a[4]; g.springs = a[5]; g.spread = a[6];
-  g.mallet = a[7]; g.bead = a[8]; g.endLoss = a[9]; g.eta = a[10]; g.oil = a[11];
-  for (int i = 0; i < 12; i++) { g.tuning.r[i] = a[12 + i]; if (a[12 + i] != 1) g.tuning.equal = false; }
+  g.mallet = a[7]; g.bead = a[8]; g.endLoss = a[9]; g.eta = a[10];
+  for (int i = 0; i < 12; i++) { g.tuning.r[i] = a[11 + i]; if (a[11 + i] != 1) g.tuning.equal = false; }
   return g;
 }
 void SpringEngine::publish(const Params &g, uint64_t v) {

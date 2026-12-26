@@ -28,7 +28,7 @@ This is the real fate of old Pianets, and why restorers hunt for the right foam.
   },
   {
     title: 'Inharmonic reed, harmonic pickup',
-    views: ['Spectrum', 'Spectrogram'],
+    views: ['Spectrum', 'What the pickup hears'],
     play: [note('A2', { dur: 4, vel: 0.9 })],
     text: `A reed is a cantilever, in the bass with a lump of solder at its tip. On this A2 its first overtone sits at **10 times** the note’s frequency, and on the bare reeds of the treble at 6: off the harmonics. It fades first.
 
@@ -36,7 +36,7 @@ The harmonics in between come from the pickup, whose response is a curved functi
   },
   {
     title: 'Pianet N: an electrostatic pickup',
-    views: ['Spectrum', 'Pad and reed, slow motion'],
+    views: ['What the pickup hears', 'Spectrum'],
     preset: 'Pianet N: leather pads, electrostatic pickup',
     play: [run('A3 C4 E4 A4', { step: 0.6, dur: 1.2 }), { at: 2.6, set: { offset: 0, plateGap: 0.84 } }, run('A3 C4 E4 A4', { at: 2.7, step: 0.6, dur: 1.2 })],
     text: `The earlier Pianet N hears the reeds with a charged plate instead of magnets: a capacitor whose gap the reed changes, so it follows the reed’s **displacement** rather than its velocity, with more weight in the bass.

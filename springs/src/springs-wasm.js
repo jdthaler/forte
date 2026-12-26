@@ -63,7 +63,7 @@ export const ready = () => SpringWasmEngine.ready();
 // { fTop, n }), its two acoustic sheets (k, f, c_g, bead share); modeSigma, pulseLength and
 // pulseSpectrum; and, for the tests, rodSolve, Wittrick's rod at any shape and wavenumber.
 const TUNE = ['R', 'r', 'alpha', 'nu', 'E', 'rho', 'slinky', 'key', 'f0', 'L', 'turns', 'height', 'mass', 'c0', 'TD', 'Fc', 'kc', 'sheet', 'onBranch', 'axial', 'fMax', 'A'];
-const geometryId = (P) => `${P.family}|${P.coil}|${P.wire}|${P.helix}|${P.drive}|${P.springs}|${P.spread}|${P.mallet}|${P.bead}|${P.endLoss}|${P.eta}|${P.oil}|${TUNING_KEEP.map((id) => P[id]).join('|')}`; // (and the tuning: each spring is cut for its key's tuned note)
+const geometryId = (P) => `${P.family}|${P.coil}|${P.wire}|${P.helix}|${P.drive}|${P.springs}|${P.spread}|${P.mallet}|${P.bead}|${P.endLoss}|${P.eta}|${TUNING_KEEP.map((id) => P[id]).join('|')}`; // (and the tuning: each spring is cut for its key's tuned note)
 export async function wasmModel() {
   const x = await ready(), s = scratch(x), params = nativeParams(BUILD), OUT = 8 * params.length;
   const writeP = (P) => { const a = s.f64(params.length); params.forEach((p, i) => { a[i] = nativeValue(p, P[p.id]); }); return s.at; };
@@ -112,7 +112,7 @@ export async function wasmModel() {
       return { w: a.subarray(0, 6), dw: a.subarray(6, 12), share: { rotation: a.subarray(12, 18), axial: a.subarray(18, 24) } };
     },
     // (a mode { f, cg, bend } of a spring { L, r } under the losses D)
-    modeSigma: (m, s, D) => x.springs_mode_sigma(m.f, m.cg, m.bend, s.L, s.r, D.endLoss, D.eta, D.oil),
+    modeSigma: (m, s, D) => x.springs_mode_sigma(m.f, m.cg, m.bend, s.L, s.r, D.endLoss, D.eta),
     pulseLength: (P, velocity, key) => x.springs_pulse_length(P.mallet, velocity, key, P.family === 'slinky' ? 1 : 0),
     pulseSpectrum: (f, tau) => x.springs_pulse_spectrum(f, tau),
   };

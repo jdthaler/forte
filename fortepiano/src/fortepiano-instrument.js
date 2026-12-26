@@ -25,7 +25,7 @@ export const INSTRUMENT = {
     'Halo: hold the knee lever and strings answer',
     'Struck at the middle (odd partials)',
   ],
-  keep: ['volume', 'room', 'venue', 'velocity', 'maxFreq', 'fullRange', ...TUNING_KEEP], // kept when a preset is chosen
+  keep: ['volume', 'room', 'venue', 'velocity', 'fullRange', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                                // MIDI keys: A0–C8, the Viennese scale carried on past its compass
   compass: { keys: [29, 91], param: 'fullRange' }, // Walter's five octaves and two notes, FF–g³, until Full range opens the rest
   lift: 'how fast the damper settles: a slow lift leaves a longer tail, a fast one stops the strings sooner', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
@@ -36,7 +36,7 @@ export const INSTRUMENT = {
   space: 'sustain',                                // Space and CC64: the right knee lever, lifting the dampers, sent to the engine
   partPedal: true,                                 // a continuous pedal rests its felts part way (forte/damper.h)
   controllers: { 67: 'moderator' },               // MIDI CC67, the soft pedal: the left knee lever, the moderator, on at 64 and above
-  main: ['wire', 'stringing', 'hardness', 'strike', 'sympathy'], // the controls its page opens on (shared/layout.js)
+  main: ['wire', 'stringing', 'hardness', 'strike', 'boardH'], // the controls its page opens on (shared/layout.js)
   faders: ['hardness', 'cloth', 'sympathy', 'damper', 'strike'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/fortepiano), built as WebAssembly
   wasm: { name: 'FortepianoWasmEngine', module: new URL('./fortepiano-wasm.js', import.meta.url).href, binary: new URL('../wasm/fortepiano.wasm', import.meta.url).href },

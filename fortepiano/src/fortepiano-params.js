@@ -43,7 +43,6 @@ export const GROUPS = [
       { id: 'kc', label: 'Tension modulation (pitch glide)', type: 'checkbox', def: true, hint: 'A hard blow stretches the string, so its tension and pitch rise, then glide back as it decays. The short treble strings glide the most: about 10 ¢ at the top under the hardest blow, 3 to 6 ¢ below.' },
       { id: 'longi', label: 'Longitudinal modes (phantom partials)', min: 0, max: 4, step: 0.05, def: 1, fmt: (v) => (v === 0 ? 'off' : `×${v.toFixed(2)}`),
         hint: 'A string stretched by its own swing pulls on the bridge along its length, and that pull rings in the string’s longitudinal modes, about twenty times its pitch: phantom partials between the overtones, a metallic edge to the bass that grows with the square of the blow. Heard mostly in the lowest fifth, under the hardest blows.' },
-      { id: 'maxFreq', label: 'Highest partial', min: 3000, max: 16000, def: 10000, log: true, fmt: (v) => `${(v / 1000).toFixed(1)} kHz`, hint: 'Partials above this are left out (new notes). Lower it if the CPU meter runs hot; the engine also sheds the quietest voices when the audio thread is overloaded.' },
     ],
   },
   {

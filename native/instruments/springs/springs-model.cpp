@@ -86,14 +86,14 @@ Params paramsOf(const double *P) {
   q.axial = (int)P[p::drive] == drive_::axial;
   q.coil = P[p::coil]; q.wire = P[p::wire]; q.helix = P[p::helix];
   q.springs = P[p::springs]; q.spread = P[p::spread]; q.mallet = P[p::mallet]; q.bead = P[p::bead];
-  q.endLoss = P[p::endLoss]; q.eta = P[p::eta]; q.oil = P[p::oil];
+  q.endLoss = P[p::endLoss]; q.eta = P[p::eta];
   q.tuning = tuningOf(P);
   return q;
 }
 uint64_t geometryId(const Params &P) {
   uint64_t h = 1469598103934665603ull;
   auto mix = [&](double v) { const uint64_t b = std::bit_cast<uint64_t>(v + 0.0); for (int i = 0; i < 8; i++) { h ^= (b >> (8 * i)) & 0xff; h *= 1099511628211ull; } };
-  for (double v : {P.slinky ? 1.0 : 0.0, P.coil, P.wire, P.helix, P.axial ? 1.0 : 0.0, P.springs, P.spread, P.mallet, P.bead, P.endLoss, P.eta, P.oil}) mix(v);
+  for (double v : {P.slinky ? 1.0 : 0.0, P.coil, P.wire, P.helix, P.axial ? 1.0 : 0.0, P.springs, P.spread, P.mallet, P.bead, P.endLoss, P.eta}) mix(v);
   if (!P.tuning.equal) for (double r : P.tuning.r) mix(r); // (equal temperament at 440 Hz: the id it always had)
   return h;
 }
@@ -330,9 +330,9 @@ double thermoelastic(double f, double r) {
   const double x = (TAU * f * r * r) / (3.390 * chi);
   return (strength * x) / (1 + x * x);
 }
-double modeSigma(double f, double cg, double bend, double L, double r, double endLoss, double eta, double oil) {
+double modeSigma(double f, double cg, double bend, double L, double r, double endLoss, double eta) {
   const double np = (endLoss * 2.302585092994046) / 20; // dB per reflection → nepers (Math.LN10)
-  return oil + PI * f * (eta + bend * thermoelastic(f, r)) + (np * std::fabs(cg)) / L;
+  return PI * f * (eta + bend * thermoelastic(f, r)) + (np * std::fabs(cg)) / L;
 }
 double pulseLength(double mallet, double velocity, int key, bool slinky) {
   const double graded = slinky ? 1 : fd::pow(2, -(key - REF_KEY) / 24);
@@ -404,7 +404,7 @@ std::vector<Partial> heardPartials(const std::vector<const SpringData *> &spring
     const double tau = pulseLength(P.mallet, MF, sp->key, P.slinky);
     const double fb = sp->f0 / (PI * std::max(1e-4, P.bead / 100)), share = 1.0 / springs.size();
     for (size_t i = 0; i < sp->f.size(); i++) {
-      const double f = sp->f[i] * rho, x = f / fb, sig = modeSigma(f, sp->cg[i], sp->bend[i], sp->L / rho, sp->r / rho, P.endLoss, P.eta, P.oil), st = 2 * sig * HEAR;
+      const double f = sp->f[i] * rho, x = f / fb, sig = modeSigma(f, sp->cg[i], sp->bend[i], sp->L / rho, sp->r / rho, P.endLoss, P.eta), st = 2 * sig * HEAR;
       const double a = (std::fabs(sp->rel[i]) * share * pulseSpectrum(f, tau)) / (1 + x * x);
       out.push_back({f, a * std::sqrt(st > 1e-9 ? (1 - fd::exp(-st)) / st : 1)});
     }

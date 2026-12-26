@@ -15,7 +15,7 @@
 //   id            instrument slug (its settings are kept in localStorage as forte/<id>/params/v1)
 //   groups        parameter groups: [{ title, open?, empty?, params: [{ id, label, min, max, def, step?, log?,
 //                 fmt?(v, P?), hint?, type?: 'select' | 'checkbox', options?: [[value, name]…], showIf?(P),
-//                 perform?, strip?, stops? }] }]   perform: true marks a control you'd play with (the plugins'
+//                 mainIf?(P), perform?, strip?, stops? }] }]   perform: true marks a control you'd play with (the plugins'
 //                 window shows those first); strip: true puts it in the page's strip right above the
 //                 keys, which keeps to the few that matter mid-phrase (volume, the computer keys'
 //                 velocity, a pedal): the rest stay in the Controls panel, in their groups; empty: what
@@ -24,7 +24,8 @@
 //                 on a scale that marks them
 //   main          ids of the controls the page opens on, in order: those of the real instrument (its stops,
 //                 levers, pedals), then the few that most change its physics; the bar's More controls has the
-//                 rest. As many as it takes; a control surface (the organ's drawbars) is always among them
+//                 rest. As many as it takes; a control surface (the organ's drawbars) is always among them.
+//                 One with a mainIf(P) is among them only while that holds, and under More controls always
 //   presets       [{ name, p: { …overrides }, group?, pedal? }]   (group: its heading in the menu, where there are
 //                 many; pedal: true, played with the pedal down: choosing it presses Sustain and the next one lets
 //                 it go; and your own, and links: shared/user-presets.js)
@@ -678,7 +679,10 @@ export function createShell(cfg) {
     if (shell.base + 11 < LO || shell.base > HI - 12) shiftOctave(Math.min(Math.ceil(LO / 12) * 12, Math.max(LO, HI - 12)) - shell.base);
   };
   const refreshVisibility = () => {
-    for (const { p, wrap } of controls.values()) wrap.hidden = p.showIf ? !p.showIf(shell.P) : false;
+    for (const { p, wrap } of controls.values()) {
+      wrap.hidden = p.showIf ? !p.showIf(shell.P) : false;
+      if (p.mainIf) wrap.classList.toggle('more-only', !p.mainIf(shell.P));
+    }
     for (const c of controls.values()) if (typeof c.p.stops === 'function' && c.stops && restop(c)) refresh(c.p.id);
     for (const c of controls.values()) if (c.p.offers) offer(c);
     for (const [note, ids] of groupNotes) note.hidden = ids.some((id) => !controls.get(id)?.wrap.hidden);

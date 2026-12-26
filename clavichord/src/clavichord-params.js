@@ -43,8 +43,6 @@ export const GROUPS = [
         hint: 'The cloth woven between the strings by the hitchpins. It holds them a few centimetres behind the tangent, damps the stretch between, which would otherwise ring at a pitch of its own, and stops the whole string when the key lets go. Thin it out to hear the afterlengths and a long, open-string release, under a softer touch that bends the note further.' },
       { id: 'loss', label: 'String losses (air and wire)', min: 0.25, max: 4, def: 1, log: true, fmt: (v) => `× ${v.toFixed(2)}`,
         hint: 'Scales the air’s drag on the wire and its internal friction. More: every note is duller and dies sooner. Applies to new notes.' },
-      { id: 'fmax', label: 'Highest partial', min: 4, max: 16, def: 10, step: 0.5, fmt: (v) => `${v.toFixed(1)} kHz`,
-        hint: 'Partials above this are left out (and at most 96 per string). Lower it if the CPU pill runs hot. Applies to new notes.' },
       { id: 'soundboard', label: 'Soundboard', type: 'checkbox', def: true,
         hint: 'The strings themselves make almost no sound; the small, thin board under the bridge does. Off, you hear the force on the bridge directly, as a contact pickup would.' },
       { id: 'fullRange', label: 'Full range (A0–C8)', type: 'checkbox', def: false,
@@ -68,7 +66,7 @@ export const PRESETS = [
   ...under('Voices to play', [
     { name: 'Unfretted: two strings to every key', p: {} },
     { name: 'Singing slow movement: long notes, wide bebung', p: { bebung: 0.9, rate: 3, loss: 0.4, press: 2.6 } },
-    { name: 'Freshly strung: a long, clear ring', p: { loss: 0.3, fmax: 15, detune: 0.5 } },
+    { name: 'Freshly strung: a long, clear ring', p: { loss: 0.3, detune: 0.5 } },
     { name: 'Fretless bass: heavy fingers, long strings', p: { mass: 28, loss: 0.3, bebung: 0.2, rate: 5.2, fullRange: true } },
     { name: 'Zither: nothing stops the strings', p: { listing: 0.02, detune: 4, octave: true, loss: 0.25 } },
     { name: 'Mandolin mutes: thick listing, dead strings', p: { loss: 4, listing: 4 } },

@@ -15,8 +15,8 @@ helical rod, solved for each key; the reduced curved-rod model that the
 spring-reverb literature uses, Parker & Bilbao's F_C and the slinky line
 are its checks. Nothing is sampled. You can put one, two or three springs
 on each key, as reverb tanks do, wind wider or steeper coils, drive the
-beads in rotation or along the axis, damp the springs with their mounts,
-an oil bath or a hand, and play a Slinky whose echoes are falling
+beads in rotation or along the axis, damp the springs with their mounts
+or a hand, and play a Slinky whose echoes are falling
 whistles.
 
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/springs/>
@@ -289,7 +289,7 @@ summation (Hermes 1988), adapted from the Carillon's strike-note estimator,
 on the partials the pickups hear in the first 0.4 s after an mf strike
 (velocity 0.7). Each mode's amplitude includes the mallet's spectrum, the
 beads' inertia and its spring's share of the force, averaged in power over
-0.4 s of its decay (mounts, steel, oil). The partials go onto a
+0.4 s of its decay (mounts, steel). The partials go onto a
 log-frequency axis, 96 points an octave, each a triangle ±50 ¢ wide, so
 modes too close to resolve add in power. The axis is weighted by the region
 where virtual pitch forms and compressed (amplitude^0.6, from 50 dB below
@@ -311,8 +311,8 @@ lands on the note: a fixed point, with a bisection where the estimate
 jumps between neighbouring peaks. The shape is untouched, so only the
 frequencies and lengths change and nothing is solved again. This happens
 whenever a key's springs are built, with the knobs as they are. Coil,
-wire, helix, drive, springs per key, spread, mallet, bead, mounts, steel
-and oil all retune the next strike, while a ringing spring keeps its own.
+wire, helix, drive, springs per key, spread, mallet, bead, mounts and
+steel all retune the next strike, while a ringing spring keeps its own.
 The Slinky's whistles give the estimator no steady pitch (its estimates
 wander over ±6 semitones), so the Slinky keeps its length rule (section 12).
 
@@ -355,7 +355,7 @@ axially driven spring is tuned on the axial sheet (35.1 cm on C4, F_C
 
 Four losses, each a rate σ (s⁻¹) per mode:
 
-  σ_n = σ_oil + π f_n [η + b_n η_heat(f_n)] + (ℓ ln10/20)·|c_g(f_n)|/L
+  σ_n = σ_hand + π f_n [η + b_n η_heat(f_n)] + (ℓ ln10/20)·|c_g(f_n)|/L
 
 - **The mounts.** A fraction is lost each time a wave reaches a bead, ℓ dB
   per reflection (0.05 dB by default). Waves that come back often lose
@@ -380,10 +380,10 @@ Four losses, each a rate σ (s⁻¹) per mode:
   unevenly, so each mode takes the share b_n of its strain energy that is in
   bending. A spring driven along its axis twists its wire, and its low modes
   lose almost nothing this way.
-- **Oil.** Hammond hung his springs in oil-damped tubes. A viscous drag
-  σ_oil damps every mode alike (0 by default; the Hammond preset uses 6 s⁻¹).
-- **A hand** on the coils adds σ = 60h² s⁻¹ (h from 0 to 1, on the mod
-  wheel). **The damper**, a felt pad, falls on the springs when the key
+- **A hand** on the coils damps every mode alike, σ_hand = 60h² s⁻¹ (h from 0
+  to 1, on the mod wheel; 0 by default). So does the oil in the tubes
+  Hammond hung his springs in: the Hammond preset is a hand at 32 %, 6 s⁻¹.
+  **The damper**, a felt pad, falls on the springs when the key
   comes up and adds σ = ln 1000/T₆₀ (T₆₀ = 0.3 s by default). It grips over
   0.04/(0.4 + v) s, 29–100 ms, faster for a faster MIDI release velocity v.
   The pedal (Space or CC64) holds it off.

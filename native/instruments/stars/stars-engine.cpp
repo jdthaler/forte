@@ -21,6 +21,7 @@ constexpr int MAX_VOICES = 14;  // stars sounding at once; the quietest older on
 constexpr double FADE = 0.05;   // s: a stolen voice fades over this
 constexpr double YOUNG = 0.05;  // s: a voice this young is never stolen
 constexpr double GLIDE = 0.03;  // s: live knobs glide over this
+constexpr double LET_GO = 4.605170185988091; // s⁻¹, ln 1000 / 1.5 s: how fast a star let go dies away, with Let go set so
 constexpr double PRUNE = 1e-7;  // after release, a mode below this × the voice's peak power is let go (−70 dB)
 constexpr double POST_EVERY = 0.06; // s: the focus star's mode amplitudes, for the page's views
 constexpr uint64_t WARM_TRACK = 1, WARM_DSCUTI = 2; // the warm-up stars' ids (a version is ≥ 2⁵²)
@@ -64,7 +65,7 @@ void StarEngine::Voice::start(StarEngine &eng, int key_, const Star &d, uint64_t
   for (int i = 0; i < N; i++) act[i] = on[i];
   const double pp = 0.6 * std::max(-1.0, std::min(1.0, 2.0 * (key - PAN_LO) / (PAN_HI - PAN_LO) - 1)), a = ((pp + 1) * pi) / 4;
   gl = fd::cos(a); gr = fd::sin(a);
-  vel = 0.7; pressure = 1; held = false; age = 0; fade = 1; fading = false; dead = false;
+  vel = 0.7; pressure = 1; held = false; age = 0; fade = 1; fading = false; dead = false; stopped = false;
   spin = eng.expr.slideOr(key, eng.S[kSpin]); slid = false; // a slide starts there
   bent = eng.expr.bendOf(key); // and a bend
   peak = 1e-12; level = 0; seed = Rng(key * 104729 + (int)(eng.presses++ & 0xffff));
@@ -136,7 +137,9 @@ void StarEngine::Voice::coeffs(const StarEngine &eng) {
   if (dscuti) return; // set per block in render
   const double a = eng.S[kSlope];
   for (int i = 0; i < N; i++) {
-    const double eta = pi * GAM[i] * eng.S[kDamping] * (a != 0 ? fd::exp(a * LNG[i]) : 1), r = fd::exp(-eta / eng.fs);
+    double eta = pi * GAM[i] * eng.S[kDamping] * (a != 0 ? fd::exp(a * LNG[i]) : 1);
+    if (stopped) eta = jsMax(eta, LET_GO);
+    const double r = fd::exp(-eta / eng.fs);
     ETA[i] = eta; RHO[i] = r; A1[i] = 2 * r * C[i]; A2[i] = r * r;
   }
 }
@@ -234,6 +237,15 @@ void StarEngine::Voice::render(float *Lo, float *Ro, int n, StarEngine &eng) {
   const double drive = held || eng.sustain ? 1 : tail;
   if (!held && !eng.sustain && tail > 0) { tail *= fd::exp(-n / (tailT * eng.fs)); if (tail < 1e-3) tail = 0; }
   if (held) hold.step(n / eng.fs);
+  // let go with Let go at 1.5 s: every mode's own decay hurried to it (y2 holds Re(C e^(−iω))/ρ, so it keeps C)
+  if (const bool stop = !driving && (int)eng.P[p::letGo] == letGo_::damp; stop != stopped) {
+    stopped = stop;
+    if (!dscuti) {
+      const auto was = RHO;
+      coeffs(eng);
+      for (int i = 0; i < N; i++) if (was[i] > 0) Y2[i] *= was[i] / RHO[i];
+    }
+  }
   if (turn(eng, n) || eng.freqMoved) { freqs(eng); coeffs(eng); }
   else if (eng.dampMoved) coeffs(eng);
   if (eng.inclMoved) gains(eng, false);
@@ -296,7 +308,7 @@ void StarEngine::Voice::render(float *Lo, float *Ro, int n, StarEngine &eng) {
 // One step per block on the recursion's own decay.
 void StarEngine::Voice::landau(const StarEngine &eng, int n, bool driving) {
   (void)n;
-  const double gam = 1 / eng.S[kGrowth], rel = 2 * eng.S[kDamping], fs = eng.fs;
+  const double gam = 1 / eng.S[kGrowth], rel = stopped ? jsMax(2 * eng.S[kDamping], LET_GO) : 2 * eng.S[kDamping], fs = eng.fs;
   for (int q = 0; q < nAct; q++) {
     const int i = idx[q];
     const double as = AS[i];

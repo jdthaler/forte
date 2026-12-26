@@ -81,7 +81,7 @@ class StarEngine : public Engine {
     double tail = 0, tailT = 0; // a slow lift (forte/lift.h): the convection's driving, dying away over tailT s
     double bent = 1; // its Doppler factor: its orbit in a binary, toward us or away (a note's own bend)
     double spin = 1; bool slid = false; // the rotation it turns at (the knob's, or its slide's), and whether a slide moves it
-    bool held = false, fading = false, dead = false;
+    bool held = false, fading = false, dead = false, stopped = false; // stopped: let go, and dying away in 1.5 s
     Rng seed{1};
 
     void start(StarEngine &eng, int key, const Star &d, uint64_t id);

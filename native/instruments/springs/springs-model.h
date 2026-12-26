@@ -50,7 +50,7 @@ inline constexpr double SLINKY_KEY = 60, SLINKY_R = 35e-3, SLINKY_r = 0.35e-3, S
 struct Params {
   bool slinky = false;
   bool axial = false; // drive: along the axis, or in rotation
-  double coil = 1, wire = 1, helix = 3, springs = 2, spread = 1.5, mallet = 0.35, bead = 1, endLoss = 0.06, eta = 2e-4, oil = 0;
+  double coil = 1, wire = 1, helix = 3, springs = 2, spread = 1.5, mallet = 0.35, bead = 1, endLoss = 0.06, eta = 2e-4;
   forte::Tuning tuning; // the keyboard's (forte/tuning.h): each key's spring is cut for its tuned note
 };
 // From the native parameter array (springs-params.h's order).
@@ -113,9 +113,9 @@ std::vector<Mode> springModes(const Spring &sp, double fMax = 18000, double fMin
 
 // The thermoelastic loss factor of round wire of radius r bent to and fro at f (Zener)
 double thermoelastic(double f, double r);
-// σ of a mode (1/s) of a wire of length L and radius r, bend the share of its energy in bending: oil +
+// σ of a mode (1/s) of a wire of length L and radius r, bend the share of its energy in bending:
 // steel (internal friction, and the heat bending drives across the wire) + the mounts
-double modeSigma(double f, double cg, double bend, double L, double r, double endLoss, double eta, double oil);
+double modeSigma(double f, double cg, double bend, double L, double r, double endLoss, double eta);
 // The mallet's contact (s) at a velocity, the knob's (ms) at mf on C4: shorter by half an octave an
 // octave up the tuned springs, whose beads shrink; the Slinky's coil and beads are the same on every key
 double pulseLength(double mallet, double velocity, int key, bool slinky);

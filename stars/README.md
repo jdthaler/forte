@@ -338,7 +338,10 @@ ones become near-steady tones.
 **Key-up** stops the driving, and every mode rings down at its own
 linewidth: e^(−πΓt) in amplitude, the radial modes of the Sun in about
 0.6 s, a red giant's in about 5 s, its g-dominated mixed modes up to 30 times
-longer. The pedal keeps the convection on.
+longer. The pedal keeps the convection on. On C2 that leaves the note only
+9 dB down after eight seconds, so a bass line smears. **Let go** can have
+every mode die away in 1.5 s (T₆₀) or its own time, whichever is shorter,
+which no star does.
 
 **What a key finds.** A star driven only by noise takes a mode lifetime to
 come up from rest: 4.5 s on C2. But stars ring all the time, so a key finds

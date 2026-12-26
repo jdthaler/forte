@@ -22,8 +22,8 @@ export const SHAPES = {
 const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 export function noteName(m) { return NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1); }
 
-// At most this many partials per family (CPU), as the model caps them. With "Highest partial" at
-// 12 kHz the cap binds from A0 to A1: the stretched partials of A0 stop at 5.6 kHz, C1's at
+// At most this many partials per family (CPU), as the model caps them, and none above 12 kHz.
+// This cap binds from A0 to A1: the stretched partials of A0 stop at 5.6 kHz, C1's at
 // 6.6 kHz (the info panel shows it per key).
 export const NMAX_MODES = 140;
 

@@ -35,7 +35,7 @@ export const INSTRUMENT = {
   strike: 'how loud the note starts; a press then sets the level it holds at', // what velocity does, where it isn't how loud (shared/rise.js)
   aftertouch: 'a firm press: a sustainer on the reed holds the note as loud as the press', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   lift: 'the pad’s return: a slow lift lets the reed ring on, a fast one slaps the pad back onto it', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
-  main: ['tone', 'drive', 'pickup', 'tack', 'grab'], // the controls its page opens on (shared/layout.js)
+  main: ['loss', 'drive', 'pickup', 'tack', 'grab'], // the controls its page opens on (shared/layout.js)
   faders: ['tack', 'gap', 'padC', 'tone', 'drive'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/pianet), built as WebAssembly
   wasm: { name: 'PianetWasmEngine', module: new URL('./pianet-wasm.js', import.meta.url).href, binary: new URL('../wasm/pianet.wasm', import.meta.url).href },

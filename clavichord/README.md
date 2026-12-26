@@ -297,7 +297,7 @@ quietest released one, then the oldest, fades out in 10 ms). At a course's
 first stroke its strings are designed from the parameters (closed forms and
 the tuning for the tangent's give, under a millisecond), and its partials are two-pole
 resonators whose coefficients follow the tension every sample: up to 96
-speaking partials below *Highest partial* (10 kHz), 8 afterlength partials
+speaking partials below 10 kHz, 8 afterlength partials
 and, once the tangent has gone, 32 of the open string. The tangent is
 integrated alongside them (semi-implicit Euler), each partial driven by its
 second difference.

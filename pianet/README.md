@@ -261,6 +261,10 @@ while the reed is held up, and then the reed swings back through it. The
 test checks the rail against the first-order high-pass between the two
 regimes.
 
+The page's view *What the pickup hears* draws Φ(y) or C(y), the note's swing on
+it, and the signal the two make beside the pure tone a straight curve would
+make. It leaves out the coils' resonance and the rail's high-pass.
+
 **Voicing.** The knobs set the C4 values, and each key is voiced from
 them by how far its own reed swings, computed with this model for the default
 reeds and pads (a table in the C++, computed again by the tests). The N's plate

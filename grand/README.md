@@ -124,7 +124,7 @@ draining them too: 0.09 s⁻¹ against 0.25 at C2's fundamental, 0.51 against
 0.45 at its 20th partial (tested). *String losses* scales all of it. The unisons
 are mistuned by
 ±d/2. *Unison mistuning* sets d, and it varies 0.6–1.4× from key to key, the
-way a tuner's errors do. Partials run up to *Highest partial* (10 kHz):
+way a tuner's errors do. Partials run up to 10 kHz:
 142 oscillators for E1 and 116 for the bichord C4. A voice stops
 integrating its top partials once each has died below −140 dBFS (until the
 key is struck again), so a held or pedalled note gets cheaper as its treble

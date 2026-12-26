@@ -17,7 +17,7 @@
 namespace forte::springs {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { springs, spread, family, coil, wire, helix, drive, endLoss, eta, oil, hand, damper, mallet, bead, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { springs, spread, family, coil, wire, helix, drive, endLoss, eta, hand, damper, mallet, bead, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -34,7 +34,6 @@ inline const char *const kKeys_drive[] = {"rotation", "axial"};
 namespace drive_ { enum : int { rotation, axial }; }
 inline const FormatSegment kFormat_endLoss[] = {{0.09999999999999999, "", " dB", 1, 0, 3, false, false, false, false}, {kNoLimit, "", " dB", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_eta[] = {{0.00005943215125325929, "", "×10⁻⁵", 100143.39586817328, -0.001737450252295994, 1, false, false, false, false}, {0.00005949999999999999, "", "×10⁻⁵", 0, 5.9, 1, false, false, false, false}, {0.00009238489837543649, "", "×10⁻⁵", 100143.39586817328, -0.001737450252295994, 1, false, false, false, false}, {0.00009249999999999997, "", "×10⁻⁵", 0, 9.2, 1, false, false, false, false}, {0.00009999999999999988, "", "×10⁻⁵", 100143.39586817328, -0.001737450252295994, 1, false, false, false, false}, {0.00010499999999999998, "", "×10⁻⁴", 10005.126028385625, -0.003174552601490037, 1, false, false, false, false}, {0.00010666091885894322, "", "×10⁻⁴", 0, 1.1, 1, false, false, false, false}, {0.0009999999999999994, "", "×10⁻⁴", 10005.126028385625, -0.003174552601490037, 1, false, false, false, false}, {kNoLimit, "", "×10⁻³", 1000, 0, 1, false, false, false, false}};
-inline const FormatSegment kFormat_oil[] = {{0, "none (air)", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "σ = ", " s⁻¹", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_hand[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_damper[] = {{kNoLimit, "T₆₀ ", " s", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_mallet[] = {{0.9999999999999999, "", " ms", 1, 0, 2, false, false, false, false}, {kNoLimit, "", " ms", 1, 0, 1, false, false, false, false}};
@@ -73,7 +72,6 @@ inline const ParamInfo kParams[p::count] = {
   {"drive", "Beads driven", "Coil", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_drive, 2, nullptr, 0, kKeys_drive},
   {"endLoss", "Mounts: loss per reflection", "Damping", ParamKind::continuous, 0.005, 1, 0.05, 0, true, false, nullptr, 0, kFormat_endLoss, 2},
   {"eta", "Steel’s internal friction", "Damping", ParamKind::continuous, 0.00001, 0.003, 0.0002, 0, true, false, nullptr, 0, kFormat_eta, 9},
-  {"oil", "Oil bath", "Damping", ParamKind::continuous, 0, 30, 0, 0.1, false, false, nullptr, 0, kFormat_oil, 2},
   {"hand", "Hand on the spring", "Damping", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_hand, 2},
   {"damper", "Damper", "Damping", ParamKind::continuous, 0.05, 5, 0.3, 0, true, false, nullptr, 0, kFormat_damper, 1},
   {"mallet", "Mallet contact", "Mallet and beads", ParamKind::continuous, 0.05, 5, 0.35, 0, true, false, nullptr, 0, kFormat_mallet, 2},
@@ -116,8 +114,8 @@ inline const PresetValue kPreset11[] = {{p::springs, 1}, {p::coil, 1.4}, {p::wir
 inline const PresetValue kPreset12[] = {{p::springs, 3}, {p::spread, 3}};
 inline const PresetValue kPreset13[] = {{p::springs, 3}, {p::spread, 6}, {p::mallet, 0.05}, {p::endLoss, 0.02}, {p::damper, 2.5}, {p::coil, 1.4}, {p::bead, 1.5}};
 inline const PresetValue kPreset14[] = {{p::springs, 3}, {p::spread, 6}, {p::endLoss, 0.005}, {p::eta, 0.00001}, {p::damper, 5}, {p::coil, 1.6}, {p::mallet, 0.6}};
-inline const PresetValue kPreset15[] = {{p::oil, 6}, {p::endLoss, 0.1}};
-inline const PresetValue kPreset16[] = {{p::springs, 1}, {p::oil, 1.5}, {p::endLoss, 0.3}, {p::bead, 4}, {p::mallet, 0.8}, {p::damper, 1}};
+inline const PresetValue kPreset15[] = {{p::hand, 0.32}, {p::endLoss, 0.1}};
+inline const PresetValue kPreset16[] = {{p::springs, 1}, {p::hand, 0.16}, {p::endLoss, 0.3}, {p::bead, 4}, {p::mallet, 0.8}, {p::damper, 1}};
 inline const PresetValue kPreset17[] = {{p::springs, 1}};
 inline const PresetValue kPreset18[] = {{p::bead, 0.3}, {p::endLoss, 0.006}, {p::eta, 0.00002}};
 inline const PresetValue kPreset19[] = {{p::bead, 6}, {p::endLoss, 0.3}};
@@ -182,7 +180,7 @@ inline const Preset kPresets[] = {
   {"Two Slinkys, never quite together", kPreset38, 7},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
-inline const Controller kControllers[] = {{107, p::damper}, {109, p::spread}, {111, p::bead}, {113, p::oil}, {114, p::hand}};
+inline const Controller kControllers[] = {{107, p::damper}, {109, p::spread}, {111, p::bead}, {113, p::endLoss}, {114, p::hand}};
 
 // The keyboard's tuning (forte/tuning.h): each key's frequency over equal temperament at A = 440 Hz.
 inline forte::Tuning tuningOf(const double *P) {

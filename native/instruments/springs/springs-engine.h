@@ -141,8 +141,8 @@ class SpringEngine : public Engine {
   void publish(const Params &g, uint64_t v);
   bool snapshot(uint64_t v, Params &g) const;
   bool hasParams = false;
-  // the live knobs, gliding: endLoss, eta, oil, hand (σ), bead
-  enum { kEndLoss, kEta, kOil, kHand, kBead, kCount };
+  // the live knobs, gliding: endLoss, eta, hand (σ), bead
+  enum { kEndLoss, kEta, kHand, kBead, kCount };
   std::array<double, kCount> S{}, T{};
   bool sustain = false, lossMoved = false;
   double dampSigma = 0;

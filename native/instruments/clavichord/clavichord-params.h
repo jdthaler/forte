@@ -17,7 +17,7 @@
 namespace forte::clavichord {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { press, bebung, rate, mass, fretting, octave, detune, listing, loss, fmax, soundboard, fullRange, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { press, bebung, rate, mass, fretting, octave, detune, listing, loss, soundboard, fullRange, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -31,7 +31,6 @@ namespace fretting_ { enum : int { unfretted, fretted }; }
 inline const FormatSegment kFormat_detune[] = {{kNoLimit, "", " ¢", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_listing[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_loss[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_fmax[] = {{kNoLimit, "", " kHz", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const char *const kChoices_venue[] = {"Studio", "Room", "Recital hall", "Concert hall", "Cathedral"};
 inline const char *const kKeys_venue[] = {"studio", "room", "recital", "hall", "cathedral"};
@@ -66,7 +65,6 @@ inline const ParamInfo kParams[p::count] = {
   {"detune", "Unison spread (the pair)", "Strings", ParamKind::continuous, 0, 8, 1.5, 0.1, false, false, nullptr, 0, kFormat_detune, 1},
   {"listing", "Listing cloth", "Strings", ParamKind::continuous, 0.02, 4, 1, 0, true, false, nullptr, 0, kFormat_listing, 1},
   {"loss", "String losses (air and wire)", "Strings", ParamKind::continuous, 0.25, 4, 1, 0, true, false, nullptr, 0, kFormat_loss, 1},
-  {"fmax", "Highest partial", "Strings", ParamKind::continuous, 4, 16, 10, 0.5, false, false, nullptr, 0, kFormat_fmax, 1},
   {"soundboard", "Soundboard", "Strings", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
   {"fullRange", "Full range (A0–C8)", "Strings", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.2, 0.01, false, false, nullptr, 0, kFormat_room, 1},
@@ -94,7 +92,7 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset1[] = {{p::bebung, 0.9}, {p::rate, 3}, {p::loss, 0.4}, {p::press, 2.6}};
-inline const PresetValue kPreset2[] = {{p::loss, 0.3}, {p::fmax, 15}, {p::detune, 0.5}};
+inline const PresetValue kPreset2[] = {{p::loss, 0.3}, {p::detune, 0.5}};
 inline const PresetValue kPreset3[] = {{p::mass, 28}, {p::loss, 0.3}, {p::bebung, 0.2}, {p::rate, 5.2}, {p::fullRange, 1}};
 inline const PresetValue kPreset4[] = {{p::listing, 0.02}, {p::detune, 4}, {p::octave, 1}, {p::loss, 0.25}};
 inline const PresetValue kPreset5[] = {{p::loss, 4}, {p::listing, 4}};
@@ -120,7 +118,7 @@ inline const PresetValue kPreset24[] = {{p::soundboard, 0}, {p::press, 1}, {p::m
 inline const Preset kPresets[] = {
   {"Unfretted: two strings to every key", nullptr, 0},
   {"Singing slow movement: long notes, wide bebung", kPreset1, 4},
-  {"Freshly strung: a long, clear ring", kPreset2, 3},
+  {"Freshly strung: a long, clear ring", kPreset2, 2},
   {"Fretless bass: heavy fingers, long strings", kPreset3, 5},
   {"Zither: nothing stops the strings", kPreset4, 4},
   {"Mandolin mutes: thick listing, dead strings", kPreset5, 2},

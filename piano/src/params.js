@@ -15,6 +15,8 @@ const x = (v) => `×${v < 1 ? v.toFixed(2) : v.toFixed(v < 10 ? 2 : 1)}`;
 export const hammerSpeed = (v) => 0.25 * 24 ** v;
 const touchOf = (speed) => Math.log(speed / 0.25) / Math.log(24);
 
+const ribbon = (P) => P.shape === 'ribbon';
+
 export const GROUPS = [
   {
     id: 'string', title: 'String / ribbon',
@@ -26,9 +28,9 @@ export const GROUPS = [
         options: Object.entries(SHAPES),
         hint: 'The shape of the section, at the same area: the same mass, tension and pitch. A square or triangular bar bends a little stiffer than round wire; a flat ribbon has a stiff and a soft bending axis, two sets of partials. A flat face struck off centre (Strike offset) also twists: torsion.' },
       { id: 'aspect', label: 'Ribbon width : thickness', kind: 'model', min: 1, max: 60, def: 12, log: true,
-        fmt: (v) => `${v.toFixed(v < 10 ? 1 : 0)} : 1`, showIf: (P) => P.shape === 'ribbon',
+        fmt: (v) => `${v.toFixed(v < 10 ? 1 : 0)} : 1`, showIf: ribbon,
         hint: 'Flatter bends more easily across its face: the overtones fall into line, and the twist comes down towards the note. The area, and so the mass, stays the same.' },
-      { id: 'roll', label: 'Roll angle ψ', kind: 'model', min: 0, max: 90, step: 1, def: 0, fmt: (v) => `${v.toFixed(0)}°`,
+      { id: 'roll', label: 'Roll angle ψ', kind: 'model', min: 0, max: 90, step: 1, def: 0, fmt: (v) => `${v.toFixed(0)}°`, mainIf: ribbon,
         hint: 'Turns the section under the hammer. A ribbon at 0° is struck on its flat face, nearly harmonic; at 90° on its edge, all bell; between, both at once. A round string rolled to 45° swings both ways alike, and beats with itself if Polarization detune sets them apart.' },
       { id: 'taper', label: 'Planform taper', kind: 'model', min: -0.95, max: 0.95, step: 0.01, def: 0,
         fmt: (v) => (Math.abs(v) < 0.005 ? 'uniform' : `${((1 + v) / (1 - v)).toFixed(2)} : 1`),
@@ -59,7 +61,8 @@ export const GROUPS = [
         fmt: (v) => `${v.toFixed(3)} L  (1/${(1 / v).toFixed(1)})`,
         hint: 'Distance from the agraffe end as a fraction of length. Partials with a node here vanish.' },
       { id: 'offset', label: 'Strike offset across width', kind: 'model', min: -1, max: 1, step: 0.01, def: 0,
-        fmt: (v) => `${(v * 100).toFixed(0)} %`, hint: 'Off-centre hits twist flat faces → torsional waves. (No effect on round wire.)' },
+        fmt: (v) => `${(v * 100).toFixed(0)} %`, showIf: (P) => P.shape !== 'round', mainIf: ribbon,
+        hint: 'Off-centre hits twist flat faces → torsional waves.' },
       { id: 'hardness', label: 'Felt hardness', kind: 'model', min: 0.1, max: 10, def: 1, log: true, fmt: x,
         hint: 'Scales the stiffness of every hammer’s felt. Harder felt leaves the string sooner: brighter and a little louder.' },
       { id: 'feltExp', label: 'Felt nonlinearity Δp', kind: 'model', min: -0.8, max: 1, step: 0.05, def: 0,
@@ -111,8 +114,6 @@ export const GROUPS = [
         hint: 'How much of the sound passes through the soundboard (a synthetic board of 700 damped modes, 40 Hz to 12 kHz) rather than straight from the bridge: warmer, with a short bloom after the attack. 0: the bridge alone.' },
       { id: 'width', label: 'Stereo spread', kind: 'engine', min: 0, max: 1, step: 0.01, def: 0.6, fmt: (v) => v.toFixed(2),
         hint: 'How far the keys spread across the stereo field, the bass to the left and the treble to the right, as the pianist hears them. 0: every key in the middle.' },
-      { id: 'maxFreq', label: 'Highest partial', kind: 'model', min: 2000, max: 20000, def: 12000, log: true,
-        fmt: (v) => `${(v / 1000).toFixed(1)} kHz`, hint: 'The highest partial the strings are given: lower is duller, and lighter on the computer if the CPU meter runs hot.' },
     ],
   },
   {

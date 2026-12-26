@@ -136,7 +136,7 @@ const lossless = { loss: 1e-9, bridgeScale: 0 };
 console.log('the strings');
 test('stiff string: fₙ = n f₁ √((1 + Bn²)/(1 + B)), B = π²EI/TL² = π³Ed⁴/64TL² (Fletcher 1964); at a fixed pitch and length B ∝ d², and ∝ 1/T at a fixed wire', () => {
   for (const [m, ch] of [[29, 'back'], [60, 'back'], [89, 'four']]) {
-    const p = P({ fmax: 16 }), S = stringDesign(m, ch, p), parts = stringPartials(S, p).partials;
+    const p = P(), S = stringDesign(m, ch, p), parts = stringPartials(S, p).partials;
     near(S.B, (Math.PI ** 3 * WIRE[S.mat.name].E * S.d ** 4) / (64 * S.T * S.L * S.L), 1e-12, 'B');
     near(parts[0].f, S.f0, 1e-12, 'f₁ on target');
     for (const { n, f } of parts.slice(1)) near(f, partialFreq(S, n), 1e-12, `f${n}`);

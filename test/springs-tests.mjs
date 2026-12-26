@@ -26,7 +26,7 @@ function test(name, fn) {
   try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
 }
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
-const DRY = { endLoss: 0.005, eta: 1e-5, oil: 0 };        // as little loss as the knobs allow
+const DRY = { endLoss: 0.005, eta: 1e-5 };        // as little loss as the knobs allow
 
 // Run the engine through events ([t, 'on', key, vel] | [t, 'off', key, vel?] | [t, 'sus', on] | [t, 'params', P] | [t, 'msg', m])
 // in 128-sample blocks like the AudioWorklet. Returns L + R (or [L, R, engine]).
@@ -418,21 +418,21 @@ test('springs in parallel: three springs cut a spread apart ring at ρf₀/(1 + 
   console.log(`         7th arrival against the first, at ${f.toFixed(0)} Hz: one spring ${one.toFixed(3)}, three springs ${three.toFixed(3)} (${(three / one).toFixed(2)} ×)`);
   assert.ok(three / one < 0.6, `${one}, ${three}`);
 });
-test('damping: each mode decays at the model\'s σ = σ_oil + πf(η + the wire\'s thermoelastic loss) + (loss per reflection)·|c_g|/L (within 4 %); per reflection the low modes lose more than those near F_C, where the waves crawl: the band below F_C rings longest', () => {
-  const key = 48, o = { springs: 1, endLoss: 0.2, eta: 3e-4, oil: 2 }, sp = playedSpring(key, P(o), FS), x = run(P(o), [[0, 'on', key, 0.9]], 1.2);
+test('damping: each mode decays at the model\'s σ = the hand\'s + πf(η + the wire\'s thermoelastic loss) + (loss per reflection)·|c_g|/L (within 4 %); per reflection the low modes lose more than those near F_C, where the waves crawl: the band below F_C rings longest', () => {
+  const key = 48, o = { springs: 1, endLoss: 0.2, eta: 3e-4, hand: 0.18 }, sp = playedSpring(key, P(o), FS), x = run(P(o), [[0, 'on', key, 0.9]], 1.2);
   // three modes of the low branch with no other mode within 25 Hz (a neighbour would beat with them)
   const all = modesOf(sp.s0).filter((m) => m.rel > 0.004), lonely = (m) => all.every((q) => q === m || Math.abs(q.f - m.f) > 25);
   const modes = sheetModes(all).filter((m) => m.k < sp.kc && m.rel > 0.2 && lonely(m));
   const pick = [modes[0], modes[Math.floor(modes.length * 0.5)], modes[modes.length - 1]], W = 9600;
   const rows = [];
   for (const m of pick) {
-    const model = modeSigma(m, sp.s0, P(o)), t1 = 0.2, t2 = 0.8;
+    const model = 60 * o.hand ** 2 + modeSigma(m, sp.s0, P(o)), t1 = 0.2, t2 = 0.8;
     const a1 = tone(x, m.f, Math.round(t1 * FS), Math.round(t1 * FS) + W), a2 = tone(x, m.f, Math.round(t2 * FS), Math.round(t2 * FS) + W), sig = Math.log(a1 / a2) / (t2 - t1);
     assert.ok(Math.abs(sig / model - 1) < 0.04, `mode ${m.n} (${m.f.toFixed(0)} Hz): σ ${sig.toFixed(3)} vs ${model.toFixed(3)}`);
     rows.push(`mode ${m.n} ${m.f.toFixed(0)} Hz T₆₀ ${(6.91 / model).toFixed(2)} s`);
   }
   // per reflection: endLoss alone, low mode vs near F_C
-  const D = { endLoss: 0.2, eta: 0, oil: 0 }, low = sheetModes(all).filter((m) => m.k < sp.kc), top = low[low.length - 1];
+  const D = { endLoss: 0.2, eta: 0 }, low = sheetModes(all).filter((m) => m.k < sp.kc), top = low[low.length - 1];
   const cold = { L: sp.s0.L, r: 0 }; // (a wire too thin to hold any heat: the mounts' loss alone)
   assert.ok(modeSigma(top, cold, D) < 0.2 * modeSigma(low[0], cold, D), `${top.f.toFixed(0)} Hz against ${low[0].f.toFixed(0)} Hz`);
   console.log(`         ${rows.join('; ')}`);
@@ -470,7 +470,7 @@ test('the wire\'s thermoelastic loss: with the other losses at their least, the 
     assert.ok(Math.abs(heat / want - 1) < 0.06, `key ${key}: ${heat.toFixed(4)} s⁻¹ against ${want.toFixed(4)}`);
     rows.push(`key ${key} (${(2000 * sp.s0.r).toFixed(2)} mm wire) ${heat.toFixed(3)}/${want.toFixed(3)} s⁻¹`);
   }
-  const ax = playedSpring(60, P({ springs: 1, drive: 'axial' }), FS), a = sheetModes(modesOf(ax.s0))[0], NONE = { endLoss: 0, eta: 0, oil: 0 };
+  const ax = playedSpring(60, P({ springs: 1, drive: 'axial' }), FS), a = sheetModes(modesOf(ax.s0))[0], NONE = { endLoss: 0, eta: 0 };
   assert.ok(modeSigma(a, ax.s0, NONE) < 0.05 * Math.PI * a.f * heatLoss(a.f, ax.s0.r), `driven along the axis: ${modeSigma(a, ax.s0, NONE)}`);
   console.log(`         ${rows.join('; ')} (engine/heat equation)`);
 });
@@ -623,14 +623,14 @@ test('stability: seeded random combinations of parameter extremes at 44.1 and 48
     const fs = trial % 2 ? 44100 : 48000, p = P();
     for (const q of sliders) if (!['volume', 'room', 'venue'].includes(q.id)) { const r = rnd(); p[q.id] = r < 0.4 ? q.min : r < 0.8 ? q.max : q.def; }
     p.family = trial % 4 === 3 ? 'slinky' : 'tuned'; p.drive = trial % 3 ? 'rotation' : 'axial';
-    const q = { ...p, endLoss: p.endLoss > 0.1 ? 0.005 : 1, eta: p.eta > 1e-3 ? 1e-5 : 3e-3, oil: 30 - p.oil, hand: 1 - p.hand, bead: p.bead > 1 ? 0.3 : 30 };
+    const q = { ...p, endLoss: p.endLoss > 0.1 ? 0.005 : 1, eta: p.eta > 1e-3 ? 1e-5 : 3e-3, hand: 1 - p.hand, bead: p.bead > 1 ? 0.3 : 30 };
     const x = run(p, [[0, 'on', KEY_LO, 1], [0, 'on', 61, 1], [0, 'on', KEY_HI, 1], [0.1, 'params', q], [0.12, 'on', 61, 1], [0.15, 'off', KEY_LO, 1], [0.16, 'on', KEY_LO, 0.05]], 0.3, { fs });
     for (const v of x) assert.ok(Number.isFinite(v), `trial ${trial}: NaN`);
     assert.ok(peakAbs(x) < 10, `trial ${trial}: peak ${peakAbs(x).toFixed(2)}`);
   }
 });
-test('knobs glide: mount loss, steel friction, oil, the hand and the bead moved mid-note do not click', () => {
-  for (const [id, to] of [['endLoss', 1], ['eta', 3e-3], ['oil', 30], ['hand', 1], ['bead', 30]]) {
+test('knobs glide: mount loss, steel friction, the hand and the bead moved mid-note do not click', () => {
+  for (const [id, to] of [['endLoss', 1], ['eta', 3e-3], ['hand', 1], ['bead', 30]]) {
     const p = P(), x = run(p, [[0, 'on', 57, 0.7], [0.3, 'params', { ...p, [id]: to }]], 0.45);
     let before = 0, after = 0;
     for (let i = Math.round(0.15 * FS); i < x.length; i++) { const d = Math.abs(x[i] - 2 * x[i - 1] + x[i - 2]); if (i < 0.3 * FS) before = Math.max(before, d); else after = Math.max(after, d); }

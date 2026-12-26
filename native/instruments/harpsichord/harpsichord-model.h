@@ -50,7 +50,7 @@ struct Params {
   double stiff = 1000, overlap = 0.6, stagger = 0.5;
   double xFront = 80, xBack = 105, xFour = 63, xLute = 24;
   Tuning tuning;                // the keyboard's (forte/tuning.h): pitch standard and temperament
-  double detune = 1.5, loss = 1, damper = 1, fmax = 10;
+  double detune = 1.5, loss = 1, damper = 1;
   bool soundboard = true;
   double mu = -1, taper = -1, lossScale = 1, bridgeScale = 1;
   bool foreshortening = true;
@@ -157,7 +157,7 @@ const BoardModel &boardModel(int board = 0); // built once each (the first engin
 std::array<double, 2> boardAdmittance(double x, double y, double f, const double *shapes = nullptr, int board = 0);
 
 // ---- one string
-constexpr double F_MAX = 10000;
+constexpr double F_MAX = 10000; // Hz: no partial of a string above this is kept
 void stringPartials(const StringDesign &S, const Params &P, double fs, Partials &out);
 inline double t60(double sigma) { return std::log(1000.0) / sigma; }
 inline double lateralStiffness(const StringDesign &S, double x) { return (S.T * S.L) / (x * (S.L - x)); }
