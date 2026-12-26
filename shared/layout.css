@@ -762,7 +762,7 @@ body[data-instrument] #toast .toast-action { pointer-events: auto; margin-left: 
   body[data-instrument] #views > .forte-view-levels { margin: 10px 0 2px; }
   body[data-instrument] :is(#controls > .forte-levels, #views > .forte-view-levels) button { flex: 1 1 0; min-height: 40px; font-size: 14px; }
   /* what is scrolled to or focused among them comes to rest between the bars, not under the keys */
-  body[data-instrument] #controls :is(button, input, select, summary) { scroll-margin: calc(var(--header-h, 0px) + 52px) 0 calc(var(--footer-h, 0px) + 8px); }
+  body[data-instrument] :is(#controls, #views > .forte-view-levels) :is(button, input, select, summary) { scroll-margin: calc(var(--header-h, 0px) + 52px) 0 calc(var(--footer-h, 0px) + 8px); }
   body[data-instrument] .forte-controls-bar { position: sticky; z-index: 15; top: var(--header-h, 0px); bottom: var(--footer-h, 0px); cursor: auto; touch-action: auto; }
 
   body[data-instrument] > header {
