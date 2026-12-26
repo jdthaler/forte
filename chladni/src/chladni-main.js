@@ -55,22 +55,23 @@ const MATERIAL = ['brass', 'glass', 'steel', 'aluminium'];
 function info() {
   if (!kp) return;
   const P = shell.P, st = state && state.key === focus && state.touch ? state : null;
-  const N = st ? st.N : kp.threshold * P.force * (0.5 + P.velocity);
+  const bow = st ?? phys.bow(focus, P, P.velocity), N = st ? st.N : P.force * bow.threshold;
   const rows = [
     ['plate', `${(kp.side * 100).toFixed(1)} cm square, ${P.thickness.toFixed(2)} mm of ${MATERIAL[P.material]} · ${(kp.mass * 1000).toFixed(0)} g`],
-    ['held', Number(P.hold) === 0 ? `by a clamp at the centre, ${(phys.CLAMP * 2 * kp.side * 50).toFixed(1)} mm across between leather pads` : 'free, by the fingers alone'],
+    ['held', Number(P.hold) === 0 ? `by a clamp at the centre, ${(phys.CLAMP * 2 * kp.side * 1000).toFixed(1)} mm across between leather pads` : 'free, by the fingers alone'],
     ['figure', `${FIGURES[P.figure]}: mode ${kp.target + 1}, on ${noteName(focus)} (${kp.f0.toFixed(1)} Hz)`],
-    ['speaks above', `${kp.threshold.toFixed(3)} N of bow (${((kp.threshold * 1000) / G).toFixed(1)} g) at ${(P.speed * 100).toFixed(0)} cm/s`],
-    [st ? 'bow now' : 'computer keys', `${N.toFixed(3)} N · ${(N / kp.threshold).toFixed(1)} × threshold${st ? ` · the hair sticks ${(100 * st.stick).toFixed(0)} % of the time` : ''}`],
+    ['speaks above', `${bow.threshold.toFixed(3)} N of bow (${((bow.threshold * 1000) / G).toFixed(1)} g) at ${(bow.speed * 100).toFixed(0)} cm/s`],
+    [st ? 'bow now' : 'computer keys', `${N.toFixed(3)} N · ${(N / bow.threshold).toFixed(1)} × threshold${st ? ` · the hair sticks ${(100 * st.stick).toFixed(0)} % of the time` : ''}`],
   ];
   $('#info').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
 }
 
 // ---- the sand ------------------------------------------------------------------------
 // Each key's plate keeps its own sand. A grain hops wherever the plate's acceleration beats
-// gravity: launched at about the plate's speed v there, it lands v²/g or so away in a random
-// direction, g/2v times a second, so it wanders (diffusion D ≈ v³/g, in real time) until it
-// reaches a place that shakes less than g: the nodal lines.
+// gravity: launched at about the plate's speed v there, it is taken to land v²/g or so away in a
+// random direction, g/2v times a second, so it wanders (diffusion D ≈ v³/g) until it reaches a
+// place that shakes less than g: the nodal lines. Real grains bounce steeply and go 6 to 30
+// times slower (README, The sand): this is the figure drawing itself, sped up.
 const sands = new Map();
 const plateSand = (key) => {
   if (!sands.has(key)) {
@@ -114,13 +115,13 @@ function shake(dt) {
     const x = s[2 * i], y = s[2 * i + 1];
     let v2 = 0, a2 = 0;
     for (const m of act) { const p = m.a * at(m.g, x, y); v2 += (p * m.w) ** 2; a2 += (p * m.w * m.w) ** 2; }
-    // amplitudes: the sum of the modes' squares (they ring at different frequencies), × √2 for the peak
-    const acc = Math.sqrt(2 * a2);
+    // (peak values, the modes' amplitudes added as squares: they ring at different frequencies)
+    const acc = Math.sqrt(a2);
     peak = Math.max(peak, acc);
     if (acc <= G) continue;
-    // it leaves the plate once the plate outruns gravity, and bouncing off it as it rises, at up to
-    // twice its speed
-    const v = 2 * Math.sqrt(2 * v2) * Math.sqrt(1 - G / acc);
+    // it leaves the plate where the plate falls away faster than gravity, a sin φ = g, with the plate
+    // rising at v cos φ, and bouncing off it as it rises, at up to twice that
+    const v = 2 * Math.sqrt(v2) * Math.sqrt(1 - (G / acc) ** 2);
     const step = Math.sqrt((2 * v * v * v * dt) / G) / half; // √(2 D dt), in the plate's units
     let nx = x + step * gauss(), ny = y + step * gauss();
     nx = nx > 1 ? 2 - nx : nx < -1 ? -2 - nx : nx; // grains that would fall off bounce back
