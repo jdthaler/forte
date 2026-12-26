@@ -32,7 +32,7 @@
 //   - the circle at R² = p/q and the orbifold there: 2dcft-keys.h's classes. At any other radius the circle's is its two currents'
 //     and every vertex operator is a primary; the orbifold's, the even polynomials in the current, with every cosine, σ, τ and ∂X∂̄X;
 //   - T, O and I: SU(2)_1's operators left alone by the rotations Γ of the tetrahedron, octahedron or icosahedron, whose
-//     representations number 21 (Dong and Jiang), 28 and 37 (Wu and Zhang), each paired with itself (h = h̄). Untwisted: one for each
+//     representations number 21 (Dong and Jiang), 28, and 37 (Wu and Zhang), each paired with itself (h = h̄). Untwisted: one for each
 //     representation ρ of Γ's double cover, at h = j² for the least spin j that holds ρ. Twisted by a turn of 2πa/N whose axis
 //     has M-fold turns in Γ: (n + a/2N)², n a multiple of ½ mod M, n and −n − a/N one where Γ turns the axis over;
 //   - Ising × a minimal model: the two factors' together; the theories past c = 1: the representations the model lists.
