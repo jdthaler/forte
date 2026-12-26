@@ -5,7 +5,8 @@
 // textbook modes, rigid-body motion and the slinky line; the thin-spring model against
 // Wittrick's; F_C against Parker & Bilbao's formula; the direction of the chirps; then the engine
 // against the model: tuning, arrival times and echo spacing measured from its impulse response,
-// springs in parallel, damping, the damper, voices, levels, stability and cost.
+// springs in parallel, damping (the wire's thermoelastic loss against heat flow across a round
+// section, solved here), the mallet's contact, the damper, voices, levels, stability and cost.
 
 import assert from 'node:assert/strict';
 import { fft } from '../tools/audio-util.mjs';
@@ -187,7 +188,7 @@ function playedSpring(key, p, fs = FS) {
 }
 // A spring's modes (from keySprings) as a list: n, k = nπ/L, f, c_g and the coupling rel (against a
 // pure wave's) of each.
-const modesOf = (s) => Array.from(s.f, (f, i) => ({ n: s.n[i], k: (s.n[i] * Math.PI) / s.L, f, cg: s.cg[i], rel: Math.abs(s.rel[i]) }));
+const modesOf = (s) => Array.from(s.f, (f, i) => ({ n: s.n[i], k: (s.n[i] * Math.PI) / s.L, f, cg: s.cg[i], rel: Math.abs(s.rel[i]), bend: s.bend[i] }));
 // The drive's sheet: for each n, the mode the beads couple to most.
 function sheetModes(ms) {
   const best = new Map();
@@ -358,7 +359,7 @@ test('the engine sounds every key on its note by ear: subharmonic summation on i
 console.log('echoes from the engine');
 // The C3 spring alone, nearly lossless, struck with a very short mallet.
 const ECHO = P({ springs: 1, ...DRY, mallet: 0.03 });
-const echoIR = run(ECHO, [[0, 'on', 48, 1]], 0.12), echoSp = playedSpring(48, ECHO, FS), echoHalf = pulseLength(ECHO, 1) / 2;
+const echoIR = run(ECHO, [[0, 'on', 48, 1]], 0.12), echoSp = playedSpring(48, ECHO, FS), echoHalf = pulseLength(ECHO, 1, 48) / 2;
 test('group delay from the impulse response: at 0.1–0.6 F_C the first arrival at the far bead comes at the model\'s L/c_g(f) (within 3 %), later for higher frequencies (a rising chirp); band-passed by complex demodulation', () => {
   const rows = [];
   let prev = 0;
@@ -387,7 +388,7 @@ test('the Slinky\'s whistles fall: on its upper branch the high frequencies arri
   let prev = Infinity;
   const rows = [];
   for (const f of [2500, 1500, 800, 500, 300]) {
-    const p = curve.reduce((a, b) => (Math.abs(b.f - f) < Math.abs(a.f - f) ? b : a)), model = sp.L / p.cg + pulseLength(S, 1) / 2;
+    const p = curve.reduce((a, b) => (Math.abs(b.f - f) < Math.abs(a.f - f) ? b : a)), model = sp.L / p.cg + pulseLength(S, 1, 60) / 2;
     const t1 = arrivals(envelope(x, f, 0.003), 0.25)[0];
     assert.ok(Math.abs(t1 / model - 1) < 0.05, `${f} Hz: ${(1000 * t1).toFixed(2)} vs ${(1000 * model).toFixed(2)} ms`);
     assert.ok(t1 > (prev === Infinity ? 0 : prev), `${f} Hz arrives after the higher frequencies`);
@@ -417,7 +418,7 @@ test('springs in parallel: three springs cut a spread apart ring at ρf₀/(1 + 
   console.log(`         7th arrival against the first, at ${f.toFixed(0)} Hz: one spring ${one.toFixed(3)}, three springs ${three.toFixed(3)} (${(three / one).toFixed(2)} ×)`);
   assert.ok(three / one < 0.6, `${one}, ${three}`);
 });
-test('damping: each mode decays at the model\'s σ = σ_oil + πfη + (loss per reflection)·|c_g|/L (within 4 %); per reflection the low modes lose more than those near F_C, where the waves crawl: the band below F_C rings longest', () => {
+test('damping: each mode decays at the model\'s σ = σ_oil + πf(η + the wire\'s thermoelastic loss) + (loss per reflection)·|c_g|/L (within 4 %); per reflection the low modes lose more than those near F_C, where the waves crawl: the band below F_C rings longest', () => {
   const key = 48, o = { springs: 1, endLoss: 0.2, eta: 3e-4, oil: 2 }, sp = playedSpring(key, P(o), FS), x = run(P(o), [[0, 'on', key, 0.9]], 1.2);
   // three modes of the low branch with no other mode within 25 Hz (a neighbour would beat with them)
   const all = modesOf(sp.s0).filter((m) => m.rel > 0.004), lonely = (m) => all.every((q) => q === m || Math.abs(q.f - m.f) > 25);
@@ -425,15 +426,53 @@ test('damping: each mode decays at the model\'s σ = σ_oil + πfη + (loss per 
   const pick = [modes[0], modes[Math.floor(modes.length * 0.5)], modes[modes.length - 1]], W = 9600;
   const rows = [];
   for (const m of pick) {
-    const model = modeSigma(m.f, m.cg, sp.L, P(o)), t1 = 0.2, t2 = 0.8;
+    const model = modeSigma(m, sp.s0, P(o)), t1 = 0.2, t2 = 0.8;
     const a1 = tone(x, m.f, Math.round(t1 * FS), Math.round(t1 * FS) + W), a2 = tone(x, m.f, Math.round(t2 * FS), Math.round(t2 * FS) + W), sig = Math.log(a1 / a2) / (t2 - t1);
     assert.ok(Math.abs(sig / model - 1) < 0.04, `mode ${m.n} (${m.f.toFixed(0)} Hz): σ ${sig.toFixed(3)} vs ${model.toFixed(3)}`);
     rows.push(`mode ${m.n} ${m.f.toFixed(0)} Hz T₆₀ ${(6.91 / model).toFixed(2)} s`);
   }
   // per reflection: endLoss alone, low mode vs near F_C
   const D = { endLoss: 0.2, eta: 0, oil: 0 }, low = sheetModes(all).filter((m) => m.k < sp.kc), top = low[low.length - 1];
-  assert.ok(modeSigma(top.f, top.cg, sp.L, D) < 0.2 * modeSigma(low[0].f, low[0].cg, sp.L, D), `${top.f.toFixed(0)} Hz against ${low[0].f.toFixed(0)} Hz`);
+  const cold = { L: sp.s0.L, r: 0 }; // (a wire too thin to hold any heat: the mounts' loss alone)
+  assert.ok(modeSigma(top, cold, D) < 0.2 * modeSigma(low[0], cold, D), `${top.f.toFixed(0)} Hz against ${low[0].f.toFixed(0)} Hz`);
   console.log(`         ${rows.join('; ')}`);
+});
+// Zener's thermoelastic loss, from the heat equation itself: a round wire of radius a, bent to and fro,
+// warms where it is squeezed and cools where it is stretched (a source ∝ the distance from the neutral
+// plane, ρ cos φ), and the heat flows across it (none leaves its surface). θ(ρ) of T = θ(ρ) cos φ e^(iωt)
+// solves iωθ = χ(θ″ + θ′/ρ − θ/ρ²) + iωρ; the loss factor is Δ·Im ∫θρ²dρ / ∫ρ³dρ, Δ = Eα²T/ρc.
+// Finite differences on rings, a complex tridiagonal system.
+const HEAT = { alpha: 11.5e-6, cp: 475, k: 48, T: 293 }, CHI = HEAT.k / (7850 * HEAT.cp), DELTA = (200e9 * HEAT.alpha ** 2 * HEAT.T) / (7850 * HEAT.cp);
+function heatLoss(f, a, n = 400) {
+  const h = 1 / n, q = (2 * Math.PI * f * a * a) / CHI, cr = new Float64Array(n), ci = new Float64Array(n), xr = new Float64Array(n), xi = new Float64Array(n); // (radius 1)
+  for (let i = 0; i < n; i++) { // ring i about ρ = (i + ½)h, by its heat balance: −(flux out) + θ/ρ·h + iqρhθ = iqρ²h
+    const p = (i + 0.5) * h, lo = i ? i : 0, up = i < n - 1 ? i + 1 : 0; // (faces at ih and (i+1)h: conductance ρ_face/h = i, i + 1)
+    let br = lo + up + h / p, bi = q * p * h, dr = 0, di = q * p * p * h;
+    if (i) { br += lo * cr[i - 1]; bi += lo * ci[i - 1]; dr += lo * xr[i - 1]; di += lo * xi[i - 1]; }
+    const m = br * br + bi * bi;
+    cr[i] = (-up * br) / m; ci[i] = (up * bi) / m;
+    xr[i] = (dr * br + di * bi) / m; xi[i] = (di * br - dr * bi) / m;
+  }
+  for (let i = n - 2; i >= 0; i--) { const r = xr[i] - (cr[i] * xr[i + 1] - ci[i] * xi[i + 1]), m = xi[i] - (cr[i] * xi[i + 1] + ci[i] * xr[i + 1]); xr[i] = r; xi[i] = m; }
+  let s = 0, t = 0;
+  for (let i = 0; i < n; i++) { const p = (i + 0.5) * h; s += xi[i] * p * p * h; t += p ** 3 * h; }
+  return (DELTA * s) / t;
+}
+test('the wire\'s thermoelastic loss: with the other losses at their least, the engine\'s lowest modes on C2, C4 and C6 die as the heat equation across a round steel wire says (within 6 %; the loss peaks at 0.539 χ/r², Zener\'s figure, within 2 %, at Eα²T/2ρc, within 2 %); a spring driven along its axis twists its wire, which warms nothing: its lowest modes lose under a twentieth as much', () => {
+  let fp = 0, top = 0;
+  for (let u = 0.45; u < 0.65; u += 0.001) { const v = heatLoss(u * CHI, 1); if (v > top) { top = v; fp = u; } }
+  assert.ok(Math.abs(fp / 0.539 - 1) < 0.02 && Math.abs(top / (DELTA / 2) - 1) < 0.02, `peak ${top / DELTA} Δ at ${fp} χ/r²`);
+  const rows = [], o = { springs: 1, endLoss: 0.005, eta: 1e-5, mallet: 1 };
+  for (const [key, t1, t2, W] of [[36, 0.5, 6, 48000], [60, 0.2, 2.2, 14400], [84, 0.1, 0.9, 4800]]) {
+    const sp = playedSpring(key, P(o), FS), m = sheetModes(modesOf(sp.s0)).filter((q) => q.rel > 0.5)[0], x = run(P(o), [[0, 'on', key, 0.9]], t2 + W / FS + 0.05);
+    const at = (t) => tone(x, m.f, Math.round(t * FS), Math.round(t * FS) + W), sig = Math.log(at(t1) / at(t2)) / (t2 - t1);
+    const mounts = ((0.005 * Math.LN10) / 20) * (m.cg / sp.L), heat = sig - mounts - Math.PI * m.f * 1e-5, want = Math.PI * m.f * heatLoss(m.f, sp.s0.r);
+    assert.ok(Math.abs(heat / want - 1) < 0.06, `key ${key}: ${heat.toFixed(4)} s⁻¹ against ${want.toFixed(4)}`);
+    rows.push(`key ${key} (${(2000 * sp.s0.r).toFixed(2)} mm wire) ${heat.toFixed(3)}/${want.toFixed(3)} s⁻¹`);
+  }
+  const ax = playedSpring(60, P({ springs: 1, drive: 'axial' }), FS), a = sheetModes(modesOf(ax.s0))[0], NONE = { endLoss: 0, eta: 0, oil: 0 };
+  assert.ok(modeSigma(a, ax.s0, NONE) < 0.05 * Math.PI * a.f * heatLoss(a.f, ax.s0.r), `driven along the axis: ${modeSigma(a, ax.s0, NONE)}`);
+  console.log(`         ${rows.join('; ')} (engine/heat equation)`);
 });
 test('the damper falls when the key comes up (T₆₀ as set, within 10 %, sooner for a faster release); the pedal holds it off; the hand on the spring damps every mode', () => {
   const key = 55, o = { springs: 1, ...DRY, damper: 0.4 }, f = keyFreq(key) * keySprings(key, P(o), FS).rho;
@@ -475,6 +514,24 @@ test('the mallet: a shorter contact reaches higher, bringing up the chirps near 
   for (let i = 0; i < both.length; i++) { err = Math.max(err, Math.abs(both[i] - a[i] - b[i])); pk = Math.max(pk, Math.abs(both[i])); }
   assert.ok(err < 3e-4 * pk, `superposition error ${err.toExponential(2)} against a peak of ${pk.toFixed(3)}`);
   assert.equal(both.engine.voiceCount(), 1);
+});
+test('one mallet for springs from 30 g to 1 mg: it leaves the small beads sooner, half an octave an octave (Hertz\'s contact would halve it an octave where the mallet outweighs the bead), read off the engine\'s spectrum: a mode\'s level under a 1 ms mallet against a 0.05 ms one is the half-sine\'s |cos πfτ/(1 − 4f²τ²)| at τ = 1 ms × 2^(−(key − 60)/24), within 5 %; so a soft mallet still speaks at the top (Spring harp and the singing bell within 6 dB from C2 to C7, where C7 was 36 dB down); on the Slinky, whose coil is the same on every key, the contact is too', () => {
+  const half = (f, tau) => Math.abs(Math.cos(Math.PI * f * tau) / (1 - (2 * f * tau) ** 2)), rows = [];
+  for (const [family, key] of [['tuned', 48], ['tuned', 72], ['tuned', 84], ['slinky', 84], ['slinky', 96]]) {
+    const o = (mallet) => P({ family, springs: 1, ...DRY, mallet }), vel = 0.7, tau = 1e-3 * (family === 'slinky' ? 1 : 2 ** (-(key - 60) / 24));
+    // the same spring struck by both: one mode, clear of its neighbours, on the way to the pulse's first zero (1.5/τ)
+    const amp = (mallet) => { const sp = playedSpring(key, o(mallet), FS), ms = modesOf(sp.s0), m = ms.filter((q) => q.rel > 0.02 && ms.every((r) => r === q || Math.abs(r.f - q.f) > 12)).reduce((a, b) => (Math.abs(b.f - 0.9 / tau) < Math.abs(a.f - 0.9 / tau) ? b : a)); return { f: m.f, n: m.n, a: tone(run(o(mallet), [[0, 'on', key, vel]], 0.25), m.f, 1440, 12000) }; };
+    const soft = amp(1), hard = amp(0.05), want = half(soft.f, tau) / half(hard.f, 0.05 * tau);
+    assert.equal(soft.n, hard.n);
+    assert.ok(Math.abs(soft.a / hard.a / want - 1) < 0.05, `${family} key ${key}: ${(soft.a / hard.a).toFixed(3)} against ${want.toFixed(3)} at ${soft.f.toFixed(0)} Hz`);
+    rows.push(`${family} ${key} ${soft.f.toFixed(0)} Hz ${(soft.a / hard.a).toFixed(3)}/${want.toFixed(3)}`);
+  }
+  for (const name of ['Spring harp', 'Small stiff coils']) {
+    const p = P(PRESETS.find((q) => q.name.startsWith(name)).p), db = [36, 48, 60, 72, 84, 96].map((k) => rmsDb(run(p, [[0, 'on', k, 0.7]], 0.3), 0, 0.3 * FS));
+    assert.ok(Math.max(...db) - Math.min(...db) < 6, `${name}: ${db.map((v) => v.toFixed(1)).join(' ')} dB`);
+    rows.push(`${name} ${db.map((v) => v.toFixed(0)).join(' ')} dB`);
+  }
+  console.log(`         ${rows.join('; ')}`);
 });
 test('voice stealing fades the quietest older voice, never one just struck; no clicks; a voice is dropped once every mode has died', () => {
   const ev = [];

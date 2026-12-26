@@ -19,7 +19,7 @@ FORTE_EXPORT void saw_modes(double *out) {
   for (int j = 0; j < NMODE; j++) { out[2 * j] = MODES[j].m; out[2 * j + 1] = MODES[j].n; }
   for (int q = 0; q < 3; q++) out[2 * NMODE + q] = NMODES_Q[q];
 }
-FORTE_EXPORT void saw_trapped(double eps, int n, double *out) { const Trap t = trapped(eps, n); out[0] = t.Omega; out[1] = t.rms; }
+FORTE_EXPORT void saw_trapped(double eps, int m, int n, double *out) { const Trap t = trapped(eps, m, n); out[0] = t.Omega; out[1] = t.rms; }
 FORTE_EXPORT double saw_hermite(int n, double xi) { return hermite(n, xi); }
 FORTE_EXPORT double saw_cross(int m, double u) { return crossShape(m, u); }
 FORTE_EXPORT double saw_plate_a(double h) { return plateA(h); }

@@ -1,6 +1,7 @@
 // bubbles-engine.h — the real-time bubble organ, on the engine contract (forte/engine.h).
 //
-//   key held ─▶ its nozzle releases bubbles (the first at once, then at the set rate, seeded random gaps;
+//   key held ─▶ its nozzle releases bubbles (the first at once, then at the set rate, seeded random gaps,
+//   but on average no faster than bubbles of its size get clear of it;
 //   with MPE, the key's own bend sizes its next bubbles to ring ×r, and its slide sets its own rate)
 //   each bubble: the neck snaps (a pressure kick, ramped over the snap time) ─▶ a damped oscillator for
 //   its wall, run as a rotating phasor (exact for constant ω₀ and b)
@@ -77,7 +78,8 @@ class BubbleEngine : public Engine {
   };
   struct Nozzle {
     int key = 0; bool held = false, owed = false, first = true; double vel = 0, due = 0, press = 0; int released = 0;
-    int shut = 0; double last = 0; // a lift's (forte/lift.h): samples a slowly shutting nozzle still lets bubbles go; a fast one's last bubble, × the radius
+    int shut = 0; double last = 0; // a lift's (forte/lift.h): samples a slowly shutting nozzle still lets bubbles go; a fast one's last bubble, its kick × the strike's
+    double R = 1e-3; // the size of its bubbles (m), before their scatter: how fast they can follow one another
   };
   struct LogEntry { int key; int64_t frame; double R, vel; bool first; };
 

@@ -19,7 +19,7 @@ const { keyReed, releaseCurve, workOfAdhesion, voicingT, PAD, unitReed, pluckSto
 const [KEY_LO, KEY_HI] = INSTRUMENT.range;
 // the C++'s design numbers (pianet-model.h): steel, the solder blob's length / the reed's, the
 // T pickup's equivalent air gap
-const STEEL = { E: 2.0e11, rho: 7850 }, BLOB = 0.12, EM_ELL = 1.5e-3;
+const STEEL = { E: 2.0e11, rho: 7850 }, BLOB = 0.12, EM_ELL = 1.1e-3;
 
 // The exact frequency equation of a clamped–free strip (L = EI = μ = 1) carrying a mass r at s
 // with rotary inertia j, as a two-span beam: each span w = A cos βx + B sin βx + C cosh βx + D sinh βx,
@@ -87,6 +87,16 @@ function pullOff(R, F0, n, dt = 1e-6) {
 }
 // from da/dt ≈ −v₀ (G/G₀)^(1/n):  F*/F₀ = [ (2+n)/(3+n) · a₀ R / (v₀ F₀) ]^(n/(2+n))
 const pullOffFast = (R, F0, n) => F0 * (((2 + n) / (3 + n)) * PAD.a0 * R / (PAD.v0 * F0)) ** (n / (2 + n));
+
+// A real Pianet T, as measured from four CC0 recordings (Freesound pack 26137, tarane468's "Hohner
+// Pianet T", key speed unknown): the seconds the fundamental takes to fall 60 dB; the 2nd harmonic
+// against it, dB, 0.05–0.3 s in; the one inharmonic partial, over the fundamental, and its own 60 dB.
+const RECORDED = [
+  { key: 45, T60: 14, H2: -3, f2: 10.46, T2: 1.4 },
+  { key: 57, T60: 10.7, H2: -9, f2: 6.68, T2: 1.7 },
+  { key: 69, T60: 4.8, H2: -15 },
+  { key: 81, T60: 3.9 },
+];
 
 const FS = 48000;
 let failures = 0;
@@ -172,6 +182,15 @@ test('every key: the reed is cut to its pitch; heavier solder → shorter reed, 
   console.log(`        reeds: C2 ${(c2.L * 1e3).toFixed(1)} mm, ${(c2.Msolder * 1e3).toFixed(2)} g solder, f₂/f₁ = ${c2.modes[1].ratio.toFixed(2)} · C7 ${(c7.L * 1e3).toFixed(1)} mm, f₂/f₁ = ${c7.modes[1].ratio.toFixed(2)}`);
 });
 
+test('the reeds against a recorded Pianet T: the solder puts the second partial where it was measured, and it dies as fast', () => {
+  for (const r of RECORDED) {
+    if (!r.f2) continue;
+    const [m1, m2] = keyReed(r.key, P()).modes;
+    assert.ok(Math.abs(m2.f / m1.f / r.f2 - 1) < 0.01, `${r.key}: f₂/f₁ ${(m2.f / m1.f).toFixed(2)}, recorded ${r.f2}`);
+    assert.ok(Math.abs(m2.T60 / r.T2 - 1) < 0.35, `${r.key}: the second partial's T60 ${m2.T60.toFixed(2)} s, recorded ${r.T2}`);
+  }
+});
+
 console.log('adhesion (Kendall flat punch + Gent–Schultz / Maugis–Barquins kinetics)');
 test('slow loading pulls off at Kendall\'s F₀ = √(8π a₀³ E* G₀)', () => {
   const F0 = 0.25, n = 0.6;
@@ -254,6 +273,36 @@ test('held note decays at the model\'s σ₁ (reed loss + thermoelastic + air)',
   const t60 = (m) => keyReed(m, P()).modes[0].T60;
   console.log(`        T60 while held: C2 ${t60(36).toFixed(1)} s · C4 ${t60(60).toFixed(1)} s · C6 ${t60(84).toFixed(2)} s · C7 ${t60(96).toFixed(2)} s`);
 });
+test('against a recorded Pianet T: a held note rings as long (within 40 %), and a hard one has its 2nd harmonic (within 5 dB)', () => {
+  const got = RECORDED.map((r) => {
+    const f = keyFreq(r.key), x = note(r.key, P({ tone: 20000 }), 1, 2), W = Math.round(0.3 * FS), a = Math.round(0.1 * FS), b = Math.round(1.7 * FS);
+    const T60 = (60 * 1.6) / dB(tone(x, f, a, a + W), tone(x, f, b, b + W)), c = Math.round(0.05 * FS), d = Math.round(0.3 * FS);
+    return { ...r, t: T60, h: dB(tone(x, 2 * f, c, d), tone(x, f, c, d)) };
+  });
+  console.log(`        ${got.map((g) => `${g.key}: T60 ${g.t.toFixed(1)} s (${g.T60}), H2 ${g.h.toFixed(0)} dB${g.H2 ? ` (${g.H2})` : ''}`).join(' · ')}`);
+  for (const g of got) {
+    assert.ok(Math.abs(g.t / g.T60 - 1) < 0.4, `${g.key}: T60 ${g.t.toFixed(1)} s, recorded ${g.T60}`);
+    if (g.H2) assert.ok(Math.abs(g.h - g.H2) < 5, `${g.key}: H2 ${g.h.toFixed(1)} dB, recorded ${g.H2}`);
+  }
+});
+test('the T is voiced from each reed\'s own swing: no default note strikes its pole at any velocity, and the keyboard is even', () => {
+  const gap = (m) => P().gap * 1e-3 * voicingT(m), widest = {};
+  // the swing the reed makes with no pole in its way, against the pole's place
+  for (let m = KEY_LO; m <= KEY_HI; m++) {
+    let y = 0;
+    for (let v = 0; v <= 1.0001; v += 0.05) y = Math.max(y, -pluckStop(m, P(), v, 1, { seconds: 0.12 }).lo);
+    widest[m] = y;
+    assert.ok(y < 0.96 * gap(m), `${m}: swings ${(y * 1e3).toFixed(2)} mm, pole at ${(gap(m) * 1e3).toFixed(2)}`);
+  }
+  // the coil's fundamental at that swing, from the flux itself: the same on every key of C2–C7
+  const fund = (m) => 2 * Math.PI * keyFreq(m) * harmonics((th) => (emFlux(widest[m] * Math.sin(th + 1e-5), gap(m)) - emFlux(widest[m] * Math.sin(th - 1e-5), gap(m))) / 2e-5, 1)[0];
+  for (let m = 36; m <= 96; m++) assert.ok(Math.abs(dB(fund(m), fund(60))) < 0.5, `${m}: ${dB(fund(m), fund(60)).toFixed(2)} dB from C4`);
+  // and as heard: hard notes, a quarter of a second of them, from E2 up (the top's shorter ring counts)
+  const lv = (m) => rms(note(m, P(), 1, 0.3), Math.round(0.05 * FS), Math.round(0.3 * FS)), c4 = lv(60);
+  const off = [40, 45, 48, 52, 57, 64, 69, 76, 84, 90, 96].map((m) => dB(lv(m), c4));
+  assert.ok(off.every((d) => Math.abs(d) < 4), `re C4: ${off.map((d) => d.toFixed(1)).join(', ')} dB`);
+  console.log(`        ff from E2 to C7: ${Math.min(...off).toFixed(1)} to ${Math.max(...off).toFixed(1)} dB re C4 · C2 swings ${(widest[36] * 1e3).toFixed(2)} mm, its pole at ${(gap(36) * 1e3).toFixed(2)}`);
+});
 test('a slow key: the reed is dragged quasi-statically and released where force = k·deflection', () => {
   for (const m of [72, 96]) {
     const kr = keyReed(m, P()), [r] = releaseCurve(m, P(), [0]);
@@ -311,13 +360,14 @@ test('re-tacking: a pad that lands on a moving reed must wait for it to stop bef
 });
 test('sustain: re-pressing a latched key drops its pad, which re-tacks and plucks again (≈ the first note\'s level)', () => {
   for (const m of [48, 60, 72]) {
+    const T = 2.5; // when it is pressed again: the held reed has rung down by then
     const pk = (x, a, b) => peak(x.subarray(Math.round(a * FS), Math.round(b * FS)));
     const ev = [[0, 'sus', true], [0, 'on', m, 0.7], [0.2, 'off', m]];
-    const once = render(P(), 0.65, ev).L, twice = render(P(), 0.65, [...ev, [0.5, 'on', m, 0.7], [0.55, 'off', m]]).L;
-    const first = pk(twice, 0, 0.1), again = pk(twice, 0.5, 0.62), ringing = pk(once, 0.5, 0.62);
+    const once = render(P(), T + 0.15, ev).L, twice = render(P(), T + 0.15, [...ev, [T, 'on', m, 0.7], [T + 0.05, 'off', m]]).L;
+    const first = pk(twice, 0, 0.1), again = pk(twice, T, T + 0.12), ringing = pk(once, T, T + 0.12);
     assert.ok(dB(again, first) > -2.5 && dB(again, ringing) > 5, `${m}: re-press ${dB(again, first).toFixed(1)} dB re the first note, ${dB(again, ringing).toFixed(1)} dB over the ringing note`);
     // it speaks once the pad has landed and re-tacked: 25–90 ms after the key
-    let t = 0; const thr = 0.5 * again; for (let i = Math.round(0.5 * FS); i < twice.length; i++) if (Math.abs(twice[i] - once[i]) > thr) { t = i / FS - 0.5; break; }
+    let t = 0; const thr = 0.5 * again; for (let i = Math.round(T * FS); i < twice.length; i++) if (Math.abs(twice[i] - once[i]) > thr) { t = i / FS - T; break; }
     assert.ok(t > 0.025 && t < 0.09, `${m}: re-press speaks after ${(t * 1e3).toFixed(0)} ms`);
   }
 });
@@ -329,14 +379,14 @@ test('magnetic pickup, fixed magnet: at small swings the output goes as 1/(ℓ +
   const m = 72, f = keyFreq(m), a = Math.round(0.1 * FS), b = Math.round(0.35 * FS);
   const lvl = (gap) => tone(note(m, P({ gap, tone: 20000 }), 0.1, 0.4), f, a, b);
   const g = (gap) => EM_ELL + gap * 1e-3 * voicingT(m);
-  for (const gap of [1, 2, 3]) {
-    const meas = dB(lvl(gap), lvl(0.5)), want = 40 * Math.log10(g(0.5) / g(gap));
+  for (const gap of [2.5, 4, 6]) {
+    const meas = dB(lvl(gap), lvl(1.5)), want = 40 * Math.log10(g(1.5) / g(gap));
     assert.ok(Math.abs(meas - want) < 0.5, `gap ${gap} mm: ${meas.toFixed(2)} dB vs ${want.toFixed(2)} dB`);
   }
 });
 test('magnetic pickup: a closer pole is louder and barks more', () => {
   const h = (gap) => { const x = note(57, P({ gap, tone: 20000 }), 0.7, 0.5), a = Math.round(0.1 * FS), b = a + 16384; return [tone(x, 220, a, b), dB(tone(x, 440, a, b), tone(x, 220, a, b))]; };
-  const [far, h2far] = h(2), [near, h2near] = h(0.4);
+  const [far, h2far] = h(6), [near, h2near] = h(2);
   assert.ok(near > 1.5 * far && h2near > h2far + 4, `far: H2 ${h2far.toFixed(1)} dB · near: H2 ${h2near.toFixed(1)} dB, ${dB(near, far).toFixed(1)} dB louder`);
 });
 test('electrostatic pickup: edge level → no 2nd harmonic in the output; raised edge → strong 2nd', () => {
@@ -366,8 +416,9 @@ test('every parameter at its limits: finite, bounded, silent after release', () 
     assert.ok(pk < 2.5, `${JSON.stringify(o)}: peak ${pk.toFixed(2)}`); // four ff notes; the defaults give ≈ 1
     const tail = peak(L.subarray(L.length - 4800));
     // limp foam is meant to let released notes ring on (its hint), the more so landing near the
-    // clamp, where the pad holds the reed's swing less (the grab's hint); everything else falls silent
-    assert.ok(tail < (o.padC <= 0.02 ? (o.grab < 0.6 ? 0.2 : 0.1) * pk : 3e-3), `${JSON.stringify(o)}: tail ${tail.toExponential(1)}`);
+    // clamp, where the pad holds the reed's swing less (the grab's hint), and on a reed with almost no
+    // loss of its own; everything else falls silent
+    assert.ok(tail < (o.padC <= 0.02 ? (o.grab < 0.6 ? 0.3 : 0.1) * pk : 3e-3), `${JSON.stringify(o)}: tail ${tail.toExponential(1)}`);
     assert.ok(e.voiceCount() <= 4);
   }
   console.log(`        ${cases.length} cases, loudest 4-note chord peak ${worst.toFixed(2)}`);
@@ -379,8 +430,9 @@ test('level: a forte note peaks between 0.1 and 0.5 on every register, both pick
   }
   // past C2–C7 (Full range): A0's long reed and C8's short one speak too
   for (const fs of [44100, 48000]) for (const pickup of ['em', 'es']) for (const m of [KEY_LO, KEY_HI]) {
-    const { L } = render(P({ pickup }), 0.4, [[0, 'on', m, 1]], [], fs), pk = peak(L);
-    assert.ok(pk > 0.05 && pk < 0.6 && L.every(Number.isFinite), `${fs} Hz ${pickup} ${m}: ${pk.toFixed(3)}`);
+    // (A0's reed is slow: a key at full speed lets it go early, so its loudest is a little below)
+    const [L, hard] = [0.9, 1].map((v) => render(P({ pickup }), 0.4, [[0, 'on', m, v]], [], fs).L), pk = Math.max(peak(L), peak(hard));
+    assert.ok(pk > 0.05 && pk < 0.6 && L.every(Number.isFinite) && hard.every(Number.isFinite), `${fs} Hz ${pickup} ${m}: ${pk.toFixed(3)}`);
   }
 });
 test('level does not depend on the sample rate (44.1, 48, 96 kHz), either pickup, with or without the combo', () => {
@@ -390,8 +442,8 @@ test('level does not depend on the sample rate (44.1, 48, 96 kHz), either pickup
   }
 });
 test('knobs glide: moving the pole gap, plate gap or edge, or switching the combo, mid-note does not click', () => {
-  const cases = [[{}, { gap: 0.4 }], [{}, { gap: 2.5 }], [{}, { amp: 'combo', drive: 0.8 }], [{ amp: 'combo' }, { amp: 'off' }], [{}, { pickup: 'es' }],
-    [{ pickup: 'es' }, { plateGap: 0.15 }], [{ pickup: 'es' }, { offset: 0 }]];
+  const cases = [[{}, { gap: 1.2 }], [{}, { gap: 6 }], [{}, { amp: 'combo', drive: 0.8 }], [{ amp: 'combo' }, { amp: 'off' }], [{}, { pickup: 'es' }],
+    [{ pickup: 'es' }, { plateGap: 0.35 }], [{ pickup: 'es' }, { offset: 0 }]];
   for (const [base, change] of cases) {
     const p0 = P(base), c = Math.round(0.3 * FS / 128) * 128;
     const { L } = render(p0, 0.55, [[0, 'on', 48, 0.7], [0.3, 'params', { ...p0, ...change }]]);

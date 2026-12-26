@@ -16,7 +16,7 @@ export const INSTRUMENT = {
   picks: [ // the eight its menu opens on, and its README's Where to start
     'The Sun’s track (1 M☉)',
     'The Sun as it is: side-on, nothing strikes it',
-    'Red giants with fast cores: play the low keys',
+    'Cores spun 30 times too fast: play the low keys',
     'Spinning fast, seen pole-on: no splitting',
     'Spinning fast, seen equator-on: modes split',
     'Echoes in a red giant: one flare, play low',

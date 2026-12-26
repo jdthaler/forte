@@ -54,7 +54,7 @@ const demos = [
     const ph = notes([[0.1, 45, 1.2, 0.8], [0.5, 52, 1, 0.75], [0.9, 57, 0.9, 0.75]]);
     return cat(play(P({ mallet: 2.5 }), 2.4, ph), play(P({ mallet: 0.08 }), 2.4, ph));
   }],
-  // 7. The Slinky: wide slack coils whose F_C is below hearing; every echo a falling whistle
+  // 7. The Slinky: wide slack coils whose F_C is at the bottom of hearing; every echo a falling whistle
   ['07-slinky-whistles', () => play(preset('Slinky'), 8, notes([[0.1, 48, 3, 0.9], [3.2, 60, 2.4, 0.9], [5.6, 67, 2.3, 0.9]]))],
 ];
 

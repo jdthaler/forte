@@ -77,7 +77,7 @@ test('the lamp: a period is R C ln[(S − V_e)/(S − V_s)], as the capacitor\'s
     assert.ok(Math.abs(M.periods(S) / g - 1) < 1e-6, `${S} V: ${M.periods(S)} against ${g}`);
   }
 });
-test('the wire: the resistance for each note is 1/(f C g), so an octave up halves it, as a string\'s length', () => {
+test('the wire: the resistance for each note is 1/(f C g), so an octave up halves it', () => {
   for (const S of [100, 150, 300]) for (const f of [27.5, 261.63, 4186]) {
     const R = M.wireR(f, S), T = R * CAP * chargeTime(S, VE, VS);
     assert.ok(Math.abs(T * f - 1) < 1e-6, `${S} V, ${f} Hz: ${R} Ω plays ${1 / T} Hz`);
@@ -190,23 +190,46 @@ test('the circuits stay put: a sharp circuit at 1.2 kHz picks the harmonic neare
     assert.ok(Math.abs(best * f - 1200) <= Math.abs(want * f - 1200) + 1e-9, `key ${k}: harmonic ${best} (${(best * f).toFixed(0)} Hz) loudest, not ${want}`);
   }
 });
-test('One wire: a held key slides to the next in the glide time, 1/f (the wire\'s resistance) moving evenly; letting go slides back', () => {
-  const glide = 0.2, e = engine(P({ mode: 'wire', glide }));
-  e.noteOn(60, 0.8); run(e, 0.1);
-  e.noteOn(72, 0.8);
-  const us = [], ts = [], step = 8; // blocks of 128 samples
-  for (let i = 0; i < 40; i++) { for (let b = 0; b < step; b++) e.process(bL, bR, bl); us.push(1 / e.voices[0].f); ts.push(((i + 1) * step * bl) / FS); }
-  assert.equal(e.voices.length, 1, 'one voice');
-  const u0 = 1 / keyFreq(60), u1 = 1 / keyFreq(72);
-  for (let i = 0; i < 40 && ts[i] < glide - 0.005; i++) {
-    const want = u0 + ((u1 - u0) * ts[i]) / glide;
-    assert.ok(Math.abs(us[i] - want) < 0.01 * (u0 - u1), `at ${ts[i].toFixed(3)} s: 1/f ${us[i]} not ${want}`);
+// The notes lie evenly along the wire (Trautwein, US 2,141,231: "the distance between the notes is
+// the same in all acoustic frequency ranges"), so a finger at a steady speed goes in a straight line in
+// cents: every semitone takes as long, up or down, high or low.
+test('One wire: a held key slides to the next in the glide time, evenly in semitones, up and down; letting go slides back', () => {
+  for (const [from, to, glide] of [[36, 72, 1.5], [60, 72, 0.2], [60, 67, 0.2], [67, 60, 0.2], [96, 33, 0.8]]) {
+    const e = engine(P({ mode: 'wire', glide })), at = () => cents(e.voices[0].f, keyFreq(from));
+    const follow = (c0, c1, what) => { // from c0 to c1 ¢ above `from`, read every 128 samples
+      for (let i = 1; (i * bl) / FS < glide - 0.003; i++) {
+        e.process(bL, bR, bl);
+        const x = (i * bl) / FS / glide, want = c0 + (c1 - c0) * x;
+        assert.ok(Math.abs(at() - want) < 0.5, `${what}, ${(100 * x).toFixed(0)} % of the way: ${at().toFixed(1)} ¢, not ${want.toFixed(1)}`);
+      }
+      run(e, 0.02);
+      assert.ok(Math.abs(at() - c1) < 0.01, `${what}: lands ${at() - c1} ¢ off`);
+    };
+    e.noteOn(from, 0.8); run(e, 0.1);
+    e.noteOn(to, 0.8); follow(0, 100 * (to - from), `${from} to ${to}`);
+    assert.equal(e.voices.length, 1, 'one voice');
+    e.noteOff(to); follow(100 * (to - from), 0, `${to} back to ${from}`);
+    assert.ok(e.voices[0].held, 'still held');
+    e.noteOff(from); run(e, 1);
+    assert.equal(e.voices.length, 0, 'lifted');
   }
-  assert.ok(Math.abs(cents(1 / us[39], keyFreq(72))) < 0.01, 'lands on C5');
-  e.noteOff(72); run(e, glide * 1.2);
-  assert.ok(Math.abs(cents(e.voices[0].f, keyFreq(60))) < 0.01 && e.voices[0].held, 'back on C4, still held');
-  e.noteOff(60); run(e, 1);
-  assert.equal(e.voices.length, 0, 'lifted');
+});
+test('and the sound slides so: C2 to C5 is at F♯3 halfway, an octave every third of the time', () => {
+  const glide = 3, e = engine(P({ mode: 'wire', glide, dry: 1, g1: 0, g2: 0 }));
+  e.noteOn(36, 0.8); run(e, 0.2); e.noteOn(72, 0.8);
+  const x = run(e, glide);
+  // the period between the sawtooth's falls, which are its largest steps down, around time t
+  const pitch = (t) => {
+    const a = Math.round((t - 0.03) * FS), b = Math.round((t + 0.03) * FS), falls = [];
+    let deep = 0;
+    for (let i = a; i < b; i++) deep = Math.max(deep, x[i - 1] - x[i + 1]);
+    for (let i = a; i < b; i++) if (x[i - 1] - x[i + 1] > 0.6 * deep) { falls.push(i); i += 20; }
+    return ((falls.length - 1) * FS) / (falls.at(-1) - falls[0]);
+  };
+  for (const [part, key] of [[1 / 3, 48], [1 / 2, 54], [2 / 3, 60]]) {
+    const c = cents(pitch(part * glide), keyFreq(key));
+    assert.ok(Math.abs(c) < 25, `${(100 * part).toFixed(0)} % of the way: ${c.toFixed(0)} ¢ from key ${key}`);
+  }
 });
 test('pitch bend and MPE: the wheel bends ±2 semitones, a note\'s own bend an octave, CC74 tunes its first circuit', () => {
   const e = engine(P());
@@ -219,6 +242,21 @@ test('pitch bend and MPE: the wheel bends ±2 semitones, a note\'s own bend an o
   assert.ok(Math.abs(cents(c4.f, keyFreq(60)) - 1200) < 0.5, `C4 bent: ${cents(c4.f, keyFreq(60))}`);
   assert.ok(Math.abs(cents(g4.f, keyFreq(67))) < 0.1, 'G4 left alone');
   assert.ok(Math.abs(c4.f1 - 2000) < 1 && Math.abs(g4.f1 - DEFAULTS.f1) < 1e-9, `circuits ${c4.f1}, ${g4.f1}`);
+});
+test('bends move evenly in pitch too: the wheel and a note\'s own bend trail a jump of 1 − e^(−t/20 ms) in cents, up as down', () => {
+  for (const [what, send, to] of [
+    ['wheel', (e, c) => e.handle({ type: 'bend', value: c / 200 }), 200],
+    ['a note\'s own', (e, c) => e.handle({ type: 'noteBend', key: 60, value: 2 ** (c / 1200) }), 2400]]) {
+    for (const sign of [1, -1]) {
+      const e = engine(P());
+      e.noteOn(60, 0.8); run(e, 0.1); send(e, sign * to);
+      for (let i = 1; i <= 30; i++) {
+        e.process(bL, bR, bl);
+        const c = cents(e.voices[0].f, keyFreq(60)), want = sign * to * (1 - Math.exp(-(i * bl) / FS / 0.02));
+        assert.ok(Math.abs(c - want) < 0.05, `${what}, ${sign * to} ¢: ${c.toFixed(2)} ¢ after ${((1000 * i * bl) / FS).toFixed(1)} ms, not ${want.toFixed(2)}`);
+      }
+    }
+  }
 });
 test('pressure: velocity sets the press, aftertouch presses fully down (louder by 1/velocity)', () => {
   const e = engine(P());
@@ -252,7 +290,7 @@ test('release: a lifted key goes silent within 10 lift times; pressed again it i
   const x = run(e, 0.1);
   assert.ok(x.every((v) => v === 0), 'silent');
 });
-test('lift: a slow lift slides the pitch down a semitone (f ∝ 1/R, 6 % more R); pressed again, the key lands back on its pitch', () => {
+test('lift: a slow lift slides the pitch down a semitone (6 % more R), evenly; pressed again, the key lands back on its pitch', () => {
   const held = (rel) => {
     const e = engine(P()), out = [];
     for (let i = 0; i < 5; i++) {
@@ -269,8 +307,12 @@ test('lift: a slow lift slides the pitch down a semitone (f ∝ 1/R, 6 % more R)
   }
   const e = engine(P());
   e.noteOn(60, 0.8); run(e, 0.15);
-  e.noteOff(60, 0); run(e, 3 * DEFAULTS.lift * 2 + 0.01); // the slowest lift slides over three of its (doubled) lift times
-  const c = cents(e.voices[0].f, keyFreq(60)), want = -1200 * Math.log2(1.06);
+  const slideT = 3 * DEFAULTS.lift * 2, want = -1200 * Math.log2(1.06); // the slowest lift slides over three of its (doubled) lift times
+  e.noteOff(60, 0); run(e, 128 * Math.round((slideT / 2) * FS / 128) / FS);
+  const half = cents(e.voices[0].f, keyFreq(60));
+  assert.ok(Math.abs(half - want / 2) < 1.5, `halfway: ${half.toFixed(2)} ¢, not ${(want / 2).toFixed(2)}`);
+  run(e, slideT / 2 + 0.01);
+  const c = cents(e.voices[0].f, keyFreq(60));
   assert.ok(Math.abs(c - want) < 0.1, `slowest lift: ${c.toFixed(2)} ¢, not ${want.toFixed(2)}`);
 });
 test('every key speaks within a period of its note and the press (the lamps start in step)', () => {

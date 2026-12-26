@@ -4,7 +4,7 @@ import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT, KEY_LO, KEY_HI } from './stars-instrument.js';
-import { wasmModel, starId } from './stars-wasm.js';
+import { wasmModel, starId, starNote } from './stars-wasm.js';
 
 const $ = (s) => document.querySelector(s);
 let focus = 60, amps = null, analyser = null, fbuf = null, selected = -1, shown = -1, shownAt = 0;
@@ -44,7 +44,7 @@ function prewarm() {
 
 const shell = createShell({
   ...INSTRUMENT,
-  noteData: (key, vel, P) => { const d = starFor(key, P); return { id: d.id, key: d.key, K: d.K, family: d.family, N: d.N, modes: d.modes }; }, // what the engine needs
+  noteData: (key, vel, P) => starNote(starFor(key, P)), // what the engine needs
   arrows: { param: 'velocity', step: 0.05 },
   onAudio: (a) => {
     // a finer analyser of our own for the spectrum view (the comb of a red giant is a few Hz apart)

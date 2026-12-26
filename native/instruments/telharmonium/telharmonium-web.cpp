@@ -32,7 +32,8 @@ FORTE_EXPORT double telharmonium_voicing(double f, double v) { return voicing(f,
 // complex responses as (re, im) in out
 FORTE_EXPORT void telharmonium_circuit(double f, double tau, double *out) { const cplx c = circuit(f, tau); out[0] = c.real(); out[1] = c.imag(); }
 FORTE_EXPORT void telharmonium_line_exact(double f, int kind, double km, double *out) { const cplx c = lineExact(f, kindOf(kind), km); out[0] = c.real(); out[1] = c.imag(); }
-FORTE_EXPORT void telharmonium_receiver(double f, int receiver, double *out) { const cplx c = receiverResponse(f, receiverF0(receiver)); out[0] = c.real(); out[1] = c.imag(); }
+FORTE_EXPORT double telharmonium_line_tap(int kind, double km) { return lineTap(kindOf(kind), km, 48000); }
+FORTE_EXPORT void telharmonium_receiver(double f, int receiver, int horn, double *out) { const cplx c = receiverResponse(f, receiverF0(receiver), receiverQ(horn != 0)); out[0] = c.real(); out[1] = c.imag(); }
 FORTE_EXPORT void telharmonium_horn(double f, double L, double *out) { const cplx c = hornResponse(f, L); out[0] = c.real(); out[1] = c.imag(); }
 
 // The tests' hooks, on the engine of a handle (forte_engine).

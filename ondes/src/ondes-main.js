@@ -49,7 +49,7 @@ function info() {
   const F = st ? st.F : model.keyForce(P.velocity);
   const rows = [
     ['note', `${noteName(focus)} · ${fmtHz(f)}${st ? ' (sounding)' : ''}`],
-    ['oscillators', `the variable one ${fmtHz(delta)} from the fixed one, near 100 kHz${st && st.drift ? ` (drifting ${st.drift >= 0 ? '+' : ''}${st.drift.toFixed(2)} Hz)` : ''}`],
+    ['oscillators', `the variable one ${fmtHz(delta)} from the fixed one, near 80 kHz${st && st.drift ? ` (drifting ${st.drift >= 0 ? '+' : ''}${st.drift.toFixed(2)} Hz)` : ''}`],
     ['pull', K > 0 ? `locks within ${fmtHz(K)}: the beat is √(Δ² − K²) = ${fmtHz(model.beat(delta, K))}, its harmonics falling as ${r.toFixed(4)}ⁿ` : 'none: the beat is Δ itself, a pure sine'],
     ['intensity key', `${F.toFixed(2)} N on the powder: ${model.levelDb(F).toFixed(1)} dB SPL${st ? '' : ' (the computer keys’ velocity)'}`],
   ];
@@ -73,18 +73,31 @@ function cycle(delta, K, n = 360) {
   }
   return phi;
 }
-// What the drawer makes of φ (as the engine's timbres, before their band-limiting).
-function timbre(phi, P) {
-  const x = Math.cos(phi), y = Math.sin(phi), a = P.balance;
+// What the drawer makes of a cycle of φ, phi's even steps in time, T s in all (as the engine's
+// timbres, before their band-limiting).
+function timbres(phi, P, T) {
+  const a = P.balance, { mean, fund } = model.detector(a), n = phi.length - 1;
   const on = ['tO', 'tC', 'tg', 'tG', 'tN'].filter((id) => P[id]), share = on.length ? 1 / Math.sqrt(on.length) : 0;
-  let v = 0;
-  if (P.tO) v += share * (Math.sqrt(1 + a * a + 2 * a * x) - 1);
-  if (P.tC) v += share * (2 * Math.max(x, 0) - 2 / Math.PI);
-  if (P.tg) v += share * (Math.PI / 4) * Math.atan2(x, Math.abs(y));
-  if (P.tG) v += share * (Math.PI / 4) * Math.sign(x);
-  if (P.tN) v += share * (Math.PI / 2) * ((x > Math.cos(Math.PI * P.width) ? 1 : 0) - P.width);
-  v += P.octave * (3 * Math.PI / 4) * (Math.abs(x) - 2 / Math.PI);
-  return v;
+  const wave = Array.from(phi, (p) => {
+    const x = Math.cos(p), y = Math.sin(p);
+    let v = 0;
+    if (P.tO) v += share * (Math.sqrt(1 + a * a + 2 * a * x) - mean) / fund;
+    if (P.tC) v += share * (2 * Math.max(x, 0) - 2 / Math.PI);
+    if (P.tg) v += share * (Math.PI / 4) * Math.atan2(x, Math.abs(y));
+    if (P.tG) v += share * (Math.PI / 4) * Math.sign(x);
+    v += P.octave * (3 * Math.PI / 4) * (Math.abs(x) - 2 / Math.PI);
+    return v;
+  });
+  if (P.tN) { // the nasillard's pulse through its high-pass: round the cycle twice to settle, then once more, drawn
+    const c = 1 - Math.exp((-2 * Math.PI * model.NASAL_HZ * T) / n);
+    let low = 0;
+    for (let i = 0; i <= 3 * n; i++) {
+      const x = share * model.NASAL_GAIN * ((Math.cos(phi[i % n]) > Math.cos(Math.PI * P.width) ? 1 : 0) - P.width);
+      low += c * (x - low);
+      if (i >= 2 * n) wave[i - 2 * n] += x - low;
+    }
+  }
+  return wave;
 }
 
 animate((t) => {
@@ -111,7 +124,7 @@ animate((t) => {
   ctx.fillStyle = muted; ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center';
   ctx.fillText('φ', cx, cy - R * 1.55 - 2 > 8 ? cy - R * 1.55 : 10);
   // two cycles of the wave, the phase now marked
-  const x0 = cx + R * 1.6 + 12, x1 = w - 8, A = h * 0.36, wave = Array.from(phi, (q) => timbre(q, P));
+  const x0 = cx + R * 1.6 + 12, x1 = w - 8, A = h * 0.36, wave = timbres(phi, P, 1 / Math.max(1, model.beat(delta, K)));
   const top = Math.max(1e-3, ...wave.map(Math.abs));
   ctx.strokeStyle = grid; ctx.beginPath(); ctx.moveTo(x0, cy); ctx.lineTo(x1, cy); ctx.stroke();
   if (x1 > x0 + 10) {
@@ -144,23 +157,30 @@ animate(() => {
   const rows = [
     { name: 'springs', id: 'dR', level: P.dR, lines: springLines() },
     { name: 'tam-tam', id: 'dM', level: P.dM, lines: gongLines(P.gongD / 100) },
-    { name: 'palme', id: 'dPalme', level: P.dPalme, lines: Array.from({ length: model.PALME }, (_, i) => ({ f: tunedFreq(P, 57 + i), a: 1 })) },
+    { name: 'palme', id: 'dPalme', level: P.dPalme, modes: 8, lines: Array.from({ length: model.PALME }, (_, i) => ({ f: tunedFreq(P, 57 + i), a: 1 })) },
   ];
   const rowH = (h - padB) / (rows.length + 1);
   const harm = [];
   for (let k = 1; k * f < F_HI && k <= 64; k++) harm.push(k * f);
+  // Does the note ring a line at fl? A spring's or the plate's line is one mode; a string has them at
+  // every multiple of its note, its first few rung by the note's first few.
+  const near = (r) => Math.abs(r - 1) < 0.006;
+  const rings = (fl, modes) => (modes
+    ? harm.slice(0, modes).some((x) => { const n = Math.round(x / fl); return n >= 1 && n <= modes && near(x / (n * fl)); })
+    : harm.some((x) => near(x / fl)));
   rows.forEach((r, j) => {
     const y0 = j * rowH + 4, y1 = (j + 1) * rowH - 2;
     ctx.fillStyle = r.level > 0 ? css('--text') : css('--muted'); ctx.textAlign = 'left';
     ctx.fillText(r.name, 4, (y0 + y1) / 2 + 3);
     for (const l of r.lines) {
       if (l.f < F_LO || l.f > F_HI) continue;
-      const hit = harm.some((x) => Math.abs(x / l.f - 1) < 0.006);
+      const hit = rings(l.f, r.modes);
       ctx.strokeStyle = hit ? css('--accent') : css('--accent-2');
-      ctx.globalAlpha = (r.level > 0 ? 0.35 + 0.65 * Math.min(1, r.level) : 0.15) * Math.min(1, 0.25 + l.a);
+      ctx.globalAlpha = (r.level > 0 ? (hit ? 1 : 0.35 + 0.4 * Math.min(1, r.level)) : 0.15) * Math.min(1, 0.25 + l.a);
+      ctx.lineWidth = hit ? 2.5 : 1;
       ctx.beginPath(); ctx.moveTo(X(l.f), y0); ctx.lineTo(X(l.f), y1); ctx.stroke();
     }
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = 1; ctx.lineWidth = 1;
     rowHands.choice({ box: [2, y0, w - padR, y1], params: [r.id], set: () => ({ [r.id]: r.level > 0 ? 0 : shell.DEFAULTS[r.id] || 0.5 }) });
   });
   const y0 = rows.length * rowH + 4, y1 = h - padB - 2;

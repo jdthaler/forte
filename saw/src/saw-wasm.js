@@ -59,7 +59,7 @@ export async function wasmModel() {
   return {
     YOUNG, RHO, NU, C, LEN, W_HEEL, W_TOE, S_LO, S_HI, GRIP_HEEL, GRIP_TIP, X_S, BETA: [BETA2, BETA3], Q_J, HAND_T60,
     MODES, NMODES_Q: mm.slice(2 * NMODE),
-    trapped(eps, n) { x.saw_trapped(eps, n, s.at); const a = s.f64(2); return { Omega: a[0], rms: a[1] }; },
+    trapped(eps, m, n) { x.saw_trapped(eps, m, n, s.at); const a = s.f64(2); return { Omega: a[0], rms: a[1] }; },
     hermite: (n, xi) => x.saw_hermite(n, xi),
     cross: (m, u) => x.saw_cross(m, u),
     plateA: (h) => x.saw_plate_a(h),

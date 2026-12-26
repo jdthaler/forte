@@ -14,7 +14,7 @@ import { wasmModel } from '../bubbles/src/bubbles-wasm.js';
 import { DEFAULTS, GROUPS, PRESETS } from '../bubbles/src/bubbles-params.js';
 
 const BubbleEngine = await loadEngine(INSTRUMENT);
-const { ambient, nozzleEnv, keyRadius, riseSpeed, riseDistance, peakPressure, snapGain, ...model } = await wasmModel();
+const { ambient, nozzleEnv, keyRadius, riseSpeed, riseDistance, fastestRate, peakPressure, snapGain, ...model } = await wasmModel();
 const acoustics = (R, env) => model.acoustics(R, env, {});
 
 const FS = 48000;
@@ -61,7 +61,7 @@ function glideAt(t, rel, pTank, out = {}) {
 const rHydro = (x, i) => Math.hypot(x - HYDRO.x[i], HYDRO.back), R_REF = rHydro(ROW / 2, 0);
 const hydrophoneGains = (key) => [R_REF / rHydro(nozzleX(key), 0), R_REF / rHydro(nozzleX(key), 1)];
 
-// Run the engine through events ([t, 'on', key, vel] | [t, 'off', key] | [t, 'params', P] | [t, 'press', key, v]),
+// Run the engine through events ([t, 'on', key, vel] | [t, 'off', key, lift] | [t, 'params', P] | [t, 'press', key, v]),
 // in 128-sample blocks like the AudioWorklet; tap(engine) after every block.
 function run(params, events, sec, { fs = FS, tap, seed, log, opts, quality } = {}) {
   const e = new BubbleEngine(fs, seed, opts);
@@ -74,7 +74,7 @@ function run(params, events, sec, { fs = FS, tap, seed, log, opts, quality } = {
   for (let s = 0; s < n; s += bl) {
     while (j < ev.length && ev[j][0] <= s) {
       const [, type, a, b] = ev[j++];
-      if (type === 'on') e.noteOn(a, b); else if (type === 'off') e.noteOff(a); else if (type === 'params') e.setParams(a);
+      if (type === 'on') e.noteOn(a, b); else if (type === 'off') e.noteOff(a, b); else if (type === 'params') e.setParams(a);
       else if (type === 'press') e.handle({ type: 'pressure', key: a, value: b });
     }
     e.process(bL, bR, bl);
@@ -116,6 +116,24 @@ const glideOver = (m, t0, t1, pTank) => {
 const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
 const meanGlide = (m, t0, t1, pTank = m.p0 - m.liq.rho * G * m.d0) => mean(glideOver(m, t0, t1, pTank).fd);
 const meanB = (m, t0, t1, pTank = m.p0 - m.liq.rho * G * m.d0) => mean(glideOver(m, t0, t1, pTank).b);
+
+// How long a bubble fed at a steady rate takes to rise by its final radius R, clear of its nozzle:
+// ½ρ d(Vv)/dt = ρgV − 4πμav for V = V₁t/T, a = R(t/T)^⅓, integrated here (backward Euler, 1000
+// steps) and solved for T by bisection. Seconds.
+function clearTime(R, { rho, mu }) {
+  const V1 = (4 / 3) * Math.PI * R ** 3, n = 1000;
+  const rises = (T) => {
+    let p = 0, v = 0, z = 0;
+    for (let i = 1; i <= n; i++) {
+      const V = V1 * (i / n), a = R * Math.cbrt(i / n), M = 0.5 * rho * V, dt = T / n, v0 = v;
+      p = (p + dt * rho * G * V) / (1 + (dt * 4 * Math.PI * mu * a) / M); v = p / M; z += 0.5 * dt * (v + v0);
+    }
+    return z;
+  };
+  let lo = 1e-4, hi = 20;
+  for (let i = 0; i < 40; i++) { const T = Math.sqrt(lo * hi); if (rises(T) < R) lo = T; else hi = T; }
+  return Math.sqrt(lo * hi);
+}
 
 console.log('the bubble');
 test('Minnaert: f₀R = √(3γp₀/ρ)/2π = 3.26 kHz·mm for air in water (1 bar, 1000 kg/m³, adiabatic); the model reproduces it with no heat flow, surface tension, losses or surface, and approaches it as real bubbles grow, short of it by exactly √(κ/γ) and the tension 2σ/R', () => {
@@ -297,6 +315,30 @@ test('rise: Hadamard–Rybczynski ρgR²/3μ for small bubbles in glycerol, 0.2�
   for (let t = 0; t < 0.2; t += dt) { const a = 2 * G * (1 - (v * v) / (Ut * Ut)); z += v * dt + 0.5 * a * dt * dt; v += a * dt; }
   assert.ok(Math.abs(z - riseDistance(0.2, Ut)) < 1e-5, `${z} vs ${riseDistance(0.2, Ut)}`);
 });
+test('how fast one nozzle can bubble: √(g/2R) a second in water (the flow where Oğuz and Prosperetti\'s bubbles stop coming faster, and their V ∝ Q^(6/5) beyond it), Wong\'s V = (500π/3)^¼(μQ/ρg)^¾ in glycerol\'s treble, and within 3.5 % of the growing bubble\'s equation between', () => {
+  const vol = (R) => (4 / 3) * Math.PI * R ** 3, w = LIQUIDS.water, g = LIQUIDS.glycerol;
+  for (const k of [KEY_LO, 60, 72, 84]) {
+    const R = nominalRadius(k), V = vol(R), f = fastestRate(R, w);
+    // a slow nozzle of radius r_c lets go V = 2πσr_c/ρg (Fritz); it does so up to the flow Q_cr = π(16/3g²)^(1/6)(σr_c/ρ)^(5/6)
+    const srho = (V * G) / (2 * Math.PI), Qcr = Math.PI * (16 / (3 * G * G)) ** (1 / 6) * srho ** (5 / 6);
+    assert.ok(rel(f, Qcr / V) < 0.005, `key ${k}: ${f.toFixed(2)}/s vs ${(Qcr / V).toFixed(2)} at the critical flow`);
+    // past it V = (4π/3)(9/8π²)^(3/5) Q^(6/5)/g^(3/5): bubbles of this size come at Q/V
+    const Q = ((V * G ** 0.6) / ((4 * Math.PI) / 3 * (9 / (8 * Math.PI ** 2)) ** 0.6)) ** (5 / 6);
+    assert.ok(rel(f, Q / V) < 0.005, `key ${k}: ${f.toFixed(2)}/s vs ${(Q / V).toFixed(2)} by V ∝ Q^(6/5)`);
+  }
+  assert.ok(Math.abs(fastestRate(nominalRadius(KEY_LO), w) - 17.9) < 0.1 && Math.abs(fastestRate(nominalRadius(84), w) - 39.3) < 0.2);
+  { // the smallest in glycerol
+    const R = nominalRadius(KEY_HI), V = vol(R), Q = ((g.rho * G) / g.mu) * (V / ((500 * Math.PI) / 3) ** 0.25) ** (4 / 3);
+    assert.ok(rel(fastestRate(R, g), Q / V) < 0.005, `C8 in glycerol: ${fastestRate(R, g).toFixed(3)}/s vs ${(Q / V).toFixed(3)}`);
+  }
+  let worst = 0;
+  for (const liq of Object.values(LIQUIDS)) for (const k of [KEY_LO, 66, 75, 84, 96, KEY_HI]) {
+    const R = nominalRadius(k), d = rel(fastestRate(R, liq), 1 / clearTime(R, liq));
+    worst = Math.max(worst, d);
+    assert.ok(d < 0.035, `${liq.name}, key ${k}: ${fastestRate(R, liq).toFixed(2)}/s vs ${(1 / clearTime(R, liq)).toFixed(2)}`);
+  }
+  console.log(`         at most ${(100 * worst).toFixed(1)} % from the equation; A3 ${fastestRate(nominalRadius(KEY_LO), w).toFixed(1)}, C5 ${fastestRate(nominalRadius(72), w).toFixed(1)}, C6 ${fastestRate(nominalRadius(84), w).toFixed(1)} a second`);
+});
 test('the glide is small: the brief\'s "bloop" — 1 m down the biggest bubble falls 4 ¢ in its first 0.1 s; 10 cm down the surface\'s image wins and it rises', () => {
   const at = (depth, k, t) => { const R = nominalRadius(k), b = bubbleModel(R, P({ depth })); return cents(glideAt(t, b, P_ATM), glideAt(0, b, P_ATM)); };
   const deep = at(1, KEY_LO, 0.1), shallow = at(0.1, KEY_LO, 0.1), small = at(1, 96, 0.03);
@@ -348,6 +390,20 @@ test('keep in tune with vapour: the nozzles cut smaller bubbles (less gas is a s
 });
 
 console.log('the engine');
+test('keep in tune, vapour switched on after the keys were played: the nozzles are cut again, and every key stays within 2 ¢ (dry-cut ones would sound 20 ¢ flat at 1 atm, 76 at a quarter)', () => {
+  for (const pressure of [1, 0.25]) {
+    const p = P({ keepInTune: true, pressure }), e = new BubbleEngine(FS), bL = new Float32Array(128), bR = new Float32Array(128);
+    e.log = [];
+    e.setParams(p);
+    const play = () => { for (const k of [57, 60, 72, 84, 96]) { e.noteOn(k, 0.8); e.noteOff(k); } for (let i = 0; i < 40; i++) e.process(bL, bR, 128); };
+    play();
+    const q = { ...p, vapour: true };
+    e.setParams(q); play();
+    const again = e.log.slice(5);
+    assert.equal(again.length, 5);
+    for (const r of again) { const c = cents(acoustics(r.R, nozzleEnv(q)).fd, keyFreq(r.key)); assert.ok(Math.abs(c) < 2, `${pressure} atm, key ${r.key}: ${c.toFixed(1)} ¢`); }
+  }
+});
 test('a single ping is the model\'s ring: frequency within 0.5 ¢ and decay rate b within 3 %, in water, helium and glycerol', () => {
   for (const o of [{}, { gas: 'helium' }, { liquid: 'glycerol' }, { depth: 10 }]) for (const k of [60, 79, 96]) {
     const p = P({ ...o, snap: 0.01 }), m = bubbleModel(nominalRadius(k), p);
@@ -440,6 +496,33 @@ test('held keys keep releasing at the set rate: exactly periodic at irregularity
   const pressed = count({ rate: 4, irregular: 0 }, 5, true).length;
   assert.ok(Math.abs(pressed - (5 * 12 + 1)) <= 1, `aftertouch: ${pressed} in 5 s at 4 × 3/s`);
 });
+test('a rate past what the nozzle can do (the knob, or aftertouch): bubbles as fast as each gets clear, A3 at 17.9 a second and C8 at the 40 set; in glycerol C7 under 3', () => {
+  const rate = (k, o, press) => {
+    const { e } = run(P({ irregular: 0, ...o }), [...(press ? [[0, 'press', k, 1]] : []), [0, 'on', k, 0.6]], 3, { log: true });
+    return FS / (e.log[2].frame - e.log[1].frame);
+  };
+  for (const [k, o, press, want] of [
+    [KEY_LO, { rate: 40 }, false, Math.sqrt(G / (2 * nominalRadius(KEY_LO)))],
+    [KEY_LO, { rate: 12 }, true, Math.sqrt(G / (2 * nominalRadius(KEY_LO)))],
+    [72, { rate: 40 }, false, Math.sqrt(G / (2 * nominalRadius(72)))],
+    [KEY_HI, { rate: 40 }, false, 40],
+    [KEY_LO, { rate: 12 }, false, 12],
+    [96, { rate: 40, liquid: 'glycerol' }, false, 1 / clearTime(nominalRadius(96), LIQUIDS.glycerol)],
+  ]) { const f = rate(k, o, press); assert.ok(rel(f, want) < 0.02, `key ${k} ${JSON.stringify(o)}${press ? ' pressed' : ''}: ${f.toFixed(2)}/s, not ${want.toFixed(2)}`); }
+});
+test('a fast lift lets one last bubble go, of the nozzle\'s own size (in tune, whatever the size spread), kicked the harder the faster the lift; a middling one or none adds nothing', () => {
+  const p = P({ rate: 0.5, spread: 15 }), after = (k, lift) => run(p, [[0, 'on', k, 0.7], [0.1, 'off', k, lift]], 0.4, { log: true }).e.log.slice(1);
+  for (const k of [60, 72, 84]) {
+    for (const lift of [undefined, 0.5, 0.6]) assert.equal(after(k, lift).length, 0, `key ${k}, lift ${lift}`);
+    const vel = [0.7, 0.85, 1].map((lift) => {
+      const log = after(k, lift);
+      assert.equal(log.length, 1, `key ${k}, lift ${lift}: ${log.length} more`);
+      assert.ok(rel(log[0].R, nominalRadius(k)) < 1e-12, `key ${k}, lift ${lift}: ${(1200 * Math.log2(nominalRadius(k) / log[0].R)).toFixed(0)} ¢ off`);
+      return log[0].vel;
+    });
+    assert.ok(vel[0] > 0 && vel[0] < vel[1] && vel[1] < vel[2] && rel(vel[2], 0.7) < 1e-9, `kicks ${vel.map((v) => v.toFixed(2)).join(', ')}`);
+  }
+});
 test('size spread: the first bubble of a press is the nozzle\'s own size; the rest scatter by the set spread', () => {
   const { e } = run(P({ rate: 20, spread: 5 }), [[0, 'on', 70, 0.6], [6, 'off', 70], [6.2, 'on', 70, 0.6]], 6.25, { log: true });
   const Rn = nominalRadius(70), first = e.log.filter((r) => r.first), rest = e.log.filter((r) => !r.first);
@@ -466,7 +549,7 @@ test('re-striking a held key releases its next bubble at once from the same nozz
   assert.ok(a.some((v, i) => v !== c[i]), 'another seed, another brook');
 });
 test('voice stealing: ten keys at 40 bubbles/s stay within the pool; the quietest old bubbles fade out without clicks; none under 12 ms is taken', () => {
-  const keys = [57, 59, 60, 62, 64, 65, 67, 69, 71, 72], ev = keys.map((k) => [0, 'on', k, 0.8]), p = P({ rate: 40 });
+  const keys = [57, 59, 60, 62, 64, 65, 67, 69, 71, 72], ev = keys.map((k) => [0, 'on', k, 0.8]), p = P({ rate: 40, gas: 'sf6' }); // SF₆ rings long: each nozzle keeps many ringing at the 18–28 a second it can do
   let maxLive = 0, young = 0;
   const a = run(p, ev, 2.5, {
     tap: (eng) => {
@@ -488,13 +571,13 @@ test('voice stealing: ten keys at 40 bubbles/s stay within the pool; the quietes
   assert.ok(dmax > 0 && d2 < 0.02 * dmax, `second difference ${(d2 / dmax).toFixed(4)} of the stolen tails' ${dmax.toFixed(3)}`);
 });
 test('Quality: Medium and Low keep at most 80 and 50 bubbles ringing (High 160), the quietest old ones faded out, and free a bubble 70 and 60 dB below its peak (High 80); a ping keeps its level (within 0.1 dB) and its pitch (within 0.1 ¢); ten brooks at 40 bubbles/s stay finite', () => {
-  const ev = [57, 59, 60, 62, 64, 65, 67, 69, 71, 72].map((k) => [0, 'on', k, 0.8]), p = P({ rate: 40 }), res = [];
+  const ev = [57, 59, 60, 62, 64, 65, 67, 69, 71, 72].map((k) => [0, 'on', k, 0.8]), p = P({ rate: 40, gas: 'sf6' }), res = [];
   const ref = ping(69, P()).L, f0 = zeroCrossFreq(ref, 0, 0.1 * FS);
   for (const [quality, cap] of [['high', 160], ['medium', 80], ['low', 50]]) {
     let most = 0;
     const { L, R } = run(p, ev, 1.5, { quality, tap: (eng) => { let live = 0; for (const b of eng.pool) if (b.on && b.fadeStep === 0) live++; most = Math.max(most, live); } });
     for (let i = 0; i < L.length; i++) assert.ok(Number.isFinite(L[i] + R[i]), `${quality}: not finite`);
-    assert.ok(most <= cap, `${quality}: ${most} ringing`);
+    assert.equal(most, cap, `${quality}: ${most} ringing`);
     const x = ping(69, P(), 0.8, 0.6, { quality }).L, dB = rmsDb(x) - rmsDb(ref), c = cents(zeroCrossFreq(x, 0, 0.1 * FS), f0);
     assert.ok(Math.abs(dB) < 0.1, `${quality}: ping ${dB.toFixed(3)} dB from High`);
     assert.ok(Math.abs(c) < 0.1, `${quality}: ping ${c.toFixed(3)} ¢ from High`);

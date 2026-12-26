@@ -15,7 +15,7 @@ namespace forte::stars {
 
 constexpr int KEY_LO = 21, KEY_HI = 108; // A0–C8: the keys it plays
 constexpr int PAN_LO = 36, PAN_HI = 96;  // C2–C7: the keyboard the pan is drawn across (the keys beyond sit at its ends)
-constexpr double K0 = 510800;           // the speed-up that puts the Sun on G6
+constexpr double K0 = 510700;           // the speed-up that puts the Sun on G6
 constexpr int MAX_MODES = 340;          // m components per star, at most
 constexpr double VIS[4] = {1, 1.5, 0.6, 0.05};
 
@@ -34,7 +34,7 @@ double cents(double a, double b);
 enum class Stage : int { dwarf, subgiant, giant, dscuti };
 struct StarState { double M = 0, R = 0, T = 0, L = 0, s = 0; Stage stage = Stage::dwarf; double track = 0; };
 // Seismic parameters (μHz, s).
-struct Seismic { double dnu = 0, numax = 0, eps = 0, d02 = 0, alpha = 0, fwhm = 0, gamma = 0, dPi = 0, q = 0; };
+struct Seismic { double dnu = 0, numax = 0, eps = 0, d02 = 0, d01 = 0, alpha = 0, fwhm = 0, gamma = 0, dPi = 0, q = 0; };
 // A multiplet (one n, l): its frequency, ζ, observed power and linewidth.
 struct Multiplet { int l = 0; double n = 0, nu = 0, zeta = 0, power = 0, gamma = 0; };
 
@@ -43,10 +43,14 @@ StarState starAt(double s, double M);
 Seismic seismic(const StarState &st);
 std::vector<Multiplet> multiplets(const Seismic &sz, double span = 4);
 double heardPitch(const std::vector<Multiplet> &ms);
-// How a star's linewidths grow with frequency, Γ ∝ (ν/ν_max)^α: α from the fit of Lund et al.
-// (2017) to Kepler's dwarfs and subgiants as Ball et al. (2018) give it, bilinear in T_eff and ν_max
-// (μHz), extrapolated beyond them (red giants, cool dwarfs) and held to [0, 5].
-double linewidthSlope(double T, double numax);
+// How a star's linewidths grow with frequency (stars/README.md, section 4):
+//   ln Γ(ν)/Γ(ν_max) = α ln(ν/ν_max) + δ·dipShape(ln(ν/ν_max)),
+// a power law with a plateau about ν_max, the form of Lund et al. (2017). α and δ fall with T_eff, as
+// in their 66 dwarfs (T_eff held to 5500–6650 K); from 2000 μHz down they go over to the red giants'
+// at 500 and below: no plateau, and α = 1.5, as Ball et al. (2018) have it for them.
+double linewidthSlope(double T, double numax); // α
+double linewidthDip(double T, double numax);   // δ
+double dipShape(double lnx);                   // 0 at ν_max, 1 far from it
 StarState starForPitch(double nuTarget, double M);
 double legendre(int l, int m, double x);
 double Elm(int l, int m, double incl);

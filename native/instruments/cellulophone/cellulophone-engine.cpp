@@ -25,9 +25,15 @@ static constexpr double STEAL_T = 0.005;    // s: a voice Medium or Low lets go 
 static constexpr double COUPLING_HZ = 5;    // the coupling capacitor's corner
 static constexpr double SEL_REF = 0.15;     // the light where the selenium cell's L^γ meets L (one note's mean)
 static constexpr double FULL = 1.0;         // the amplifier's soft limit, in cell current (about ten notes)
+// Where a triode rests on its curve, off its middle: one side of the wave is pressed more than the
+// other, so the second harmonic leads the third. Set by Western Electric's table for its 300B: where
+// the second harmonic is 26 dB under the note, the third is 37 to 38 dB under in most of its rows.
+static constexpr double BIAS = 0.25;
 
-CellulophoneEngine::CellulophoneEngine(double fs) : Engine(fs), coupling(COUPLING_HZ, fs) {
+CellulophoneEngine::CellulophoneEngine(double fs) : Engine(fs), coupling(COUPLING_HZ, fs), transformer(COUPLING_HZ, fs) {
   tables.assign((size_t)SCREENS * 2 * MIPS * (TABLE + 1), 0.0f);
+  for (int i = 0; i <= ARC; i++) arcs[i] = arcWidth((double)i / ARC);
+  arcs[ARC + 1] = 0;
   kFast = 1 - exp(-1 / (fs * SELENIUM_FAST));
   kSlow = 1 - exp(-1 / (fs * SELENIUM_SLOW));
 }
@@ -226,6 +232,7 @@ void CellulophoneEngine::process(float *L, float *R, int n) {
   for (Voice &v : voices) if (v.on) { v.hold.step(n / fs); if (v.hold.own) v.depth = depthOf(v); }
   const bool errors = wear > 0 && quality != Quality::low; // Low: every slot cut true
   const double g = 1 + 12 * drive * drive;
+  static const double rest = tanh(BIAS), slope = 1 - rest * rest;
   for (int i = 0; i < n; i++) {
     for (int o = 0; o < OCTAVES; o++) { theta[o] += dTheta[o]; theta[o] -= std::floor(theta[o]); }
     double cellL[OCTAVES] = {};
@@ -237,12 +244,19 @@ void CellulophoneEngine::process(float *L, float *R, int n) {
       v.pushNow += glide * (v.push - v.pushNow);
       if (v.held) v.mirror = std::min(1.0, v.mirror + v.rise);
       else v.mirror = std::max(0.0, v.mirror - v.fall);
-      if (v.arcStep > 0) v.arc = std::max(0.0, v.arc - v.arcStep);
+      double width = 1;
+      if (v.arcStep > 0) { // the damping screen's turn, and its slot's width there
+        v.arc = std::max(0.0, v.arc - v.arcStep);
+        const double q = (1 - v.arc) * ARC;
+        const int k = (int)q;
+        width = arcs[k] + (q - k) * (arcs[k + 1] - arcs[k]);
+      }
       const double pos = v.slots * theta[v.octave] + v.offset, fl = std::floor(pos);
       const int j = (int)((int64_t)fl % v.slots);
       if (j != v.slot) {
         v.slot = j;
-        if (errors) { v.eps = wear * slotNoise(v.octave, v.pc, j, 0); v.shift = wear * slotNoise(v.octave, v.pc, j, 1); }
+        // both errors are lengths, fractions of the pitch: the light goes as the slot's width
+        if (errors) { v.eps = std::max(-1.0, wear / slotW * slotNoise(v.octave, v.pc, j, 0)); v.shift = wear * slotNoise(v.octave, v.pc, j, 1); }
         else v.eps = v.shift = 0;
       }
       double x = pos - fl - v.shift;
@@ -256,7 +270,7 @@ void CellulophoneEngine::process(float *L, float *R, int n) {
         const float *b = a + (size_t)MIPS * (TABLE + 1);
         lv += v.pushNow * (b[i0] + fr * (b[i0 + 1] - b[i0]) - lv);
       }
-      cellL[v.octave] += (1 + v.eps) * lv * mirrorLight(v.mirror) * v.depthNow * v.arc;
+      cellL[v.octave] += (1 + v.eps) * lv * mirrorLight(v.mirror) * v.depthNow * width;
       if ((!v.held && v.mirror <= 0) || (v.arcStep > 0 && v.arc <= 0)) { v.on = v.held = v.dying = false; }
     }
     // the light on it all: the tremolo screen and the lamps' flicker
@@ -276,13 +290,14 @@ void CellulophoneEngine::process(float *L, float *R, int n) {
       }
     } else if (any) for (int o = 0; o < OCTAVES; o++) current += cellL[o] * common;
     double y = coupling.run(current);
-    y = FULL * tanh(g * y / FULL) / g;
+    y = transformer.run(FULL * (tanh(g * y / FULL + BIAS) - rest) / (g * slope));
     for (int k = 0; k < spkCount; k++) y = spk[k].run(y);
     const double out = tap == 1 ? current : OUT * y;
     L[i] = R[i] = (float)out;
     t++;
   }
   coupling.settle();
+  transformer.settle();
   for (Biquad &b : spk) b.settle();
 }
 
