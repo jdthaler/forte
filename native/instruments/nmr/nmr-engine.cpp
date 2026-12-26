@@ -18,7 +18,8 @@ constexpr double FADE_T = 0.004;  // s: a voice replaced by a new pulse on its k
 constexpr double BEND_T = 0.01;   // s: the field follows the pitch wheel with this time constant
 constexpr double SHIM_T = 0.1;    // s: a full press's shims take the spread's phase back this fast (Press)
 constexpr double SILENT = 1e-4;   // a refocusable signal under this (−80 dB of a full note) is over
-constexpr double FRAME_T = 1.0 / 30;
+constexpr double FRAME_T = 1.0 / 60; // s: often enough to draw the couplings' beat, 7 times a second
+constexpr double ONE_TONE = 15;   // Hz: chemical groups nearer than this beat rather than sound apart, and frames can draw it
 constexpr int FIRST = 21, LAST = 108;
 constexpr int CB = 32;            // samples per control step: π pulses fire on its edges
 
@@ -136,6 +137,19 @@ void NmrEngine::noteOn(int key, double velocity) {
     v->nl++;
   }
   for (int l = 0; l < k.lines; l++) v->slot[l] = group[l] >= 0 ? gslot[group[l]] : (int16_t)-1;
+  // the tone each line belongs to: its nearest chemical group, or the groups too close to tell apart
+  const Sample &smp = sample(sysSample[key]);
+  auto hz = [&](int g) { return smp.g[g].ppm * 1e-6 * k.f0; };
+  std::array<int, MAX_GROUPS> tone{};
+  for (int g = 0; g < smp.groups; g++) {
+    tone[g] = g;
+    for (int h = 0; h < g; h++) if (std::fabs(hz(g) - hz(h)) < ONE_TONE) tone[g] = tone[h];
+  }
+  for (int l = 0; l < v->nl; l++) {
+    int near = 0;
+    for (int g = 1; g < smp.groups; g++) if (std::fabs(v->w[l] / TAU - hz(g)) < std::fabs(v->w[l] / TAU - hz(near))) near = g;
+    v->tone[l] = (int8_t)tone[near];
+  }
   lines(*v);
   Message m;
   m.type = kStrike; m.key = (int16_t)key; m.count = 7;
@@ -171,7 +185,7 @@ void NmrEngine::setSustain(bool on) {
 // Ask for a π pulse. A spectrometer blanks its receiver for every pulse, which would otherwise
 // swamp it: the receivers listening close over BLANK_T, the pulse fires once they have, and they
 // open again as the probe rings down (GATE_T), as after a key's pulse. Heard open, the pulse would be
-// a click: it turns the real channel over (M_x → −M_x) in microseconds.
+// a click: it turns the imaginary channel over in microseconds.
 void NmrEngine::arm() {
   if (allAt < 0) allAt = clock + BLANK_T;
 }
@@ -286,9 +300,20 @@ void NmrEngine::play(Voice &v, float *L, float *R, int n) {
   }
 }
 
+// How the voice's lines stand to each other now, 1 at its start: each tone's lines added with their
+// phases, which is their beat (the J couplings, which a π pulse doesn't undo), then the tones' sizes,
+// which are heard apart. With the spread and T₂, it is how strong the note is.
+double NmrEngine::standing(const Voice &v) const {
+  std::array<std::complex<double>, MAX_GROUPS> z{};
+  for (int l = 0; l < v.nl; l++) z[v.tone[l]] += v.a[l] * std::polar(1.0, v.w[l] * (v.age - v.t0));
+  double sum = 0;
+  for (const auto &x : z) sum += std::abs(x);
+  return sum;
+}
+
 void NmrEngine::frame() {
   Message m;
-  m.type = kFrame; m.count = 0;
+  m.type = kFrame; m.count = 0; m.key = 0;
   int k = 0;
   const double t2 = t2of(P.data());
   const int profile = (int)P[p::profile];
@@ -296,11 +321,12 @@ void NmrEngine::frame() {
     if (!v.on || v.fading || !v.receiving) continue;
     const double Dk = sample(sysSample[v.key]).D / (COIL_M * COIL_M);
     const double bound = v.amp / OUT * std::exp(-v.age / t2 - Dk * v.D);
-    const double vals[6] = {(double)v.key, v.S, bound, bound * dephasing(profile, v.S), v.age, recovered(v.key)};
-    for (int i = 0; i < 6; i++) m.values[6 * k + i] = (float)vals[i];
-    if (++k == FRAME_VOICES) { m.count = 6 * k; post(m); k = 0; }
+    const double fan = bound * dephasing(profile, v.S);
+    const double vals[7] = {(double)v.key, v.S, bound, fan, v.age, recovered(v.key), fan * standing(v)};
+    for (int i = 0; i < 7; i++) m.values[7 * k + i] = (float)vals[i];
+    if (++k == FRAME_VOICES) { m.count = 7 * k; post(m); m.key += FRAME_VOICES; k = 0; }
   }
-  if (k > 0 || m.count == 0) { m.count = 6 * k; post(m); }
+  if (k > 0 || m.count == 0) { m.count = 7 * k; post(m); }
 }
 
 void NmrEngine::process(float *L, float *R, int n) {

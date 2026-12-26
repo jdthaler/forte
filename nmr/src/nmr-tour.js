@@ -17,7 +17,7 @@ Ethanol’s CH₃, CH₂ and OH protons sit at 1.06, 3.44 and 4.63 ppm, so each 
     views: ['NMR spectrum', 'Receiver'],
     preset: 'Perfect shim: the couplings beat',
     play: [note('A3', { dur: 6, vel: 0.8 })],
-    text: `Each group feels its neighbours’ spins through the bonds, the **J coupling**: the CH₃ line splits 1 : 2 : 1 by the two CH₂ protons, 7 Hz apart, and the CH₂ into a quartet of doublets. Lines a few hertz apart are not heard apart but as a beat, so the chord throbs.
+    text: `Each group feels its neighbours’ spins through the bonds, the **J coupling**: the CH₃ line splits 1 : 2 : 1 by the two CH₂ protons, 7 Hz apart, and the CH₂ into a quartet of doublets. Lines a few hertz apart are not heard apart but as a beat, so the chord throbs: the Receiver view draws it.
 
 The model solves the spins’ quantum mechanics exactly, so every line and its height come out of the Hamiltonian, not from a table of multiplets.`,
   },
@@ -29,7 +29,7 @@ The model solves the spins’ quantum mechanics exactly, so every line and its h
     play: [note('C4', { dur: 2.5, vel: 0.9 }), { at: 2.7, set: { shim: 80 } }, note('C4', { at: 3, dur: 2.5, vel: 0.9 })],
     text: `Water has one line. Its note fades because the magnet is not perfectly even: spins in slightly stronger field precess slightly faster, so they **fan out** (the Spins view) and their sum shrinks, in about 1/(π × width).
 
-First a well-shimmed magnet (5 parts per billion), then one 80 ppb uneven: the note dies in milliseconds. Nothing is lost yet, though: each spin still knows its own phase.`,
+First a well-shimmed magnet (5 parts per billion), then one 80 ppb uneven: the note dies in a fifth of a second. Nothing is lost yet, though: each spin still knows its own phase.`,
   },
   {
     title: 'Hahn’s echo',
@@ -44,8 +44,9 @@ The echo is weaker than the note by what T₂ took, the spins’ real loss of ph
     title: 'An echo train',
     views: ['Receiver', 'Spectrogram'],
     preset: 'Echo train: hold the pedal',
+    set: { sample: 'water' },
     play: [chord('C3 G3', { dur: 7, vel: 0.9 }), { at: 0.15, pedal: true }, { at: 6, pedal: false }],
-    text: `Hold the pedal with the echo train on and a π pulse fires every echo time (0.3 s), as Carr and Purcell did in 1954, with Meiboom and Gill’s choice of phase: each pulse calls the chord back again, every echo a little weaker, by T₂ alone.
+    text: `Hold the pedal with the echo train on and a π pulse fires every echo time (0.3 s), as Carr and Purcell did in 1954, with Meiboom and Gill’s choice of phase: each pulse calls the notes back again, every echo a little weaker, by T₂ alone. That is water, whose one line has no couplings. In ethanol each echo comes back in another colour, because the pulse does not undo the couplings’ beat: choose it and hear.
 
 This is how T₂ is measured, and how an MRI scanner makes its fast images: one pulse, many echoes.`,
   },
