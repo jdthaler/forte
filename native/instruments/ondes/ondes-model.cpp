@@ -42,6 +42,18 @@ double harmonicRatio(double delta, double K) {
   return (delta - beat(delta, K)) / K;
 }
 
+// ---- the detector -------------------------------------------------------------------------------
+
+Envelope detector(double a) {
+  const int n = 512;
+  double s0 = 0, s1 = 0;
+  for (int i = 0; i < n; i++) {
+    const double th = 2 * PI * (i + 0.5) / n, e = std::sqrt(1 + a * a + 2 * a * cos(th));
+    s0 += e; s1 += e * cos(th);
+  }
+  return {s0 / n, 2 * s1 / n};
+}
+
 // ---- the intensity key --------------------------------------------------------------------------
 
 double levelDb(double F) {

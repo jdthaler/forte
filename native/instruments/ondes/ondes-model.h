@@ -33,6 +33,17 @@ double trimFor(double f, double K);
 // How the beat's harmonics fall: the n-th of cos φ is rⁿ times the fundamental, r = (Δ − Ω)/K.
 double harmonicRatio(double delta, double K);
 
+// ---- the detector and the timbres ----------------------------------------------------------------
+// The envelope of the two oscillators' sum over a cycle, |1 + a e^{iφ}|: its mean, and the amplitude of
+// its fundamental, by which the onde is scaled to one.
+struct Envelope { double mean, fund; };
+Envelope detector(double a);
+// The nasillard: a pulse through a first-order high-pass, which takes most of the fundamental. The
+// drawer's component values were never published; with this corner a note at 480 Hz has its fundamental
+// 4 dB under its 2nd and 3rd harmonics, as Leipp's sonagram of one shows it fainter (GAM 60, 1972, fig. 5,
+// row 3). The gain keeps it about as loud, in the middle of the keyboard, as a pulse as tall as the gamba.
+inline constexpr double NASAL_HZ = 1200, NASAL_GAIN = 1.75 * PI / 2;
+
 // ---- the intensity key --------------------------------------------------------------------------
 // Quartier, Meurisse, Colmars, Frelat & Vaiedelich (2015), Table II: the mean force on the key (N)
 // at the boundaries of the seven nuances, and the sound level (dB SPL) there.
@@ -52,7 +63,9 @@ double keyForce(double velocity, double after);
 // ---- the Métallique's tam-tam -------------------------------------------------------------------
 inline constexpr double BRONZE_E = 110e9, BRONZE_RHO = 8600, BRONZE_NU = 0.33;
 inline constexpr double GONG_H = 1.5e-3;   // m: the plate's thickness
-inline constexpr double GONG_COIL = 0.3;   // where the voice coil meets it, as a fraction of the radius
+// Where the voice coil meets it, as a fraction of the radius. The real one is glued at the centre (François'
+// mémoire on ondes.net): this is about the rim of a 45 mm coil there, on a 55 cm tam-tam.
+inline constexpr double GONG_COIL = 0.08;
 inline constexpr double GONG_LAMBDA = 60;  // the modes are solved up to this λ (√(ω a² √(ρh/D)))
 // Bessel functions of the first kind and modified, orders 0..M at x (Miller's backward recurrence).
 void besselJ(int M, double x, double *J);
@@ -78,9 +91,10 @@ double springOmega(double k);
 double springFc();
 
 // ---- the Palme's strings ------------------------------------------------------------------------
-inline constexpr int PALME = 24;
-// The key each string is tuned to: twelve semitones on the front from A3 (220 Hz, the French La2),
-// and the back an octave higher.
-inline int palmeKey(int i) { return 57 + i; }
+// Twelve strings on each face, a chromatic octave from A3 (220 Hz, the French La2) to G♯4, and "the 12 back
+// and front strings have the same tuning" (Leipp, GAM 60, 1972). Driven alike, the two of a pair move
+// alike, so one loop rings for both.
+inline constexpr int PALME = 12, FACES = 2;
+inline int palmeKey(int i) { return 57 + i; } // the key each pair is tuned to
 
 } // namespace forte::ondes
