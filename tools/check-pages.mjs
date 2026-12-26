@@ -339,6 +339,13 @@ const CLEAR = (b) => {
   for (let y = innerHeight - 20; y > 0 && !clear(); y -= 15) window.scrollBy(0, b.getBoundingClientRect().y - y);
   return clear();
 };
+// Where things are, once they have settled: a view's picture takes its size at its next frame, which
+// on a busy machine comes well after the click or the scroll before this step, and moves what is under it.
+async function settled(tab) {
+  let last = null, now = await tab.evaluate(PLACES);
+  for (let n = 0; n < 30 && now !== last; n++) { await tab.waitForTimeout(150); last = now; now = await tab.evaluate(PLACES); }
+  return now;
+}
 async function infoWindows(tab) {
   const out = [];
   let last = null;
@@ -349,8 +356,7 @@ async function infoWindows(tab) {
       await tab.keyboard.press('Escape');
       if (!(await b.evaluate(CLEAR))) { out.push(`the ⓘ of ${where} is covered wherever the page is scrolled`); continue; }
     }
-    await tab.waitForTimeout(100);
-    const before = await tab.evaluate(PLACES), at = await b.boundingBox();
+    const before = await settled(tab), at = await b.boundingBox();
     await tab.mouse.click(at.x + at.width / 2, at.y + at.height / 2); // (not click(), which may scroll the page first)
     await tab.waitForTimeout(100);
     const s = await tab.evaluate(INFO);
