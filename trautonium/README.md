@@ -36,6 +36,23 @@ another is held slides the finger along the wire to it, in the *finger slide*
 time, and letting it go slides back to the key still down; a key pressed
 alone lands there.
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Trautonium (Trautwein, 1930) | a flickering neon lamp through tuned circuits: one of the first electronic instruments, from 1930 |
+| Cello on one wire | one wire and a slow finger: play a tune joined up, and it slides like a cello |
+| Mixtur: the undertones ÷2 ÷3 ÷4 ÷5 | four more tones under each note, at a half, a third, a quarter and a fifth of its pitch |
+| Undertones ÷4 ÷5 ÷6: every key a minor chord | the undertones alone: each key plays a minor chord |
+| Vowel "ah" (700 Hz and 1.1 kHz) | two circuits tuned to the resonances of a mouth: "ah" |
+| Bird screams, after Sala's for The Birds (1963) | press high keys fast: the birds of Hitchcock's film were played on an instrument like this |
+| Wing beats: slow pulses ring the circuits | play low: single flashes make the circuits ring, one by one |
+| Weak sync: the dividers slip | the undertones lose step with the note, and slip |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The lamp
 
 A capacitor C charges through the wire's resistance R toward the supply S.

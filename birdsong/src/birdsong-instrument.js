@@ -12,6 +12,16 @@ export const INSTRUMENT = {
   id: 'birdsong',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Canary whistle (Hopf onset)',
+    'Canary trill: a mini-breath a syllable',
+    'Zebra finch: born at zero frequency (SNILC)',
+    'Hermit thrush: flute tones, just intonation',
+    'A crow’s caw',
+    'Whistling lead: a slow breath and a vibrato',
+    'Dawn chorus: hold a high chord',
+    'Warble at 40 a second: a wobble becomes a colour',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'hold',                        // Space and CC64 hold the keys down: the bird keeps singing

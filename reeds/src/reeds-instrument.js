@@ -16,6 +16,16 @@ export const INSTRUMENT = {
   id: 'reeds',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    '200A as voiced',
+    'Slow ballad: soft hammers, lazy tremolo',
+    'Breaking up: small speakers, a loud night',
+    'Reed bass: long reeds, straight out',
+    'Heavy solder (short reeds, sweet, short sustain)',
+    'Reed centred in the slot: the octave alone',
+    'Struck at the clamp: a chime 6.3 times up',
+    'Square-wave reeds: hollow, hardly dying',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [KEY_MIN, KEY_MAX],            // MIDI keys: A0–C8, 21–108
   compass: { keys: [KEY_LO, KEY_HI], param: 'fullRange' }, // the 200A's A1–C7, 33–96, until Full range opens the rest

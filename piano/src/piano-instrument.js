@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'piano',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Concert grand (steel wire)',
+    'Felt piano: soft hammers, close and quiet',
+    'Hammered dulcimer: light, hard hammers, no damping',
+    'Ribbon struck face-on: nearly harmonic',
+    'Ribbon, twisted by an off-centre strike',
+    'Ribbon, edge-on (hard axis)',
+    'Hammer at the middle: odd partials only',
+    'Ribbons heard only by their twist',
+  ],
   keep: ['volume', 'room', 'venue', 'soundboard', 'velocity', 'maxFreq', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],      // MIDI keys: A0–C8
   lift: 'how fast the damper falls: a slow lift leaves a longer tail, a fast one stops the string sooner', // what a slow or a fast release does (release velocity: a Seaboard's Lift)

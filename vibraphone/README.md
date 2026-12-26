@@ -23,6 +23,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/vibraphone/
 | `Space` | damper pedal: lifts the felt off every bar |
 | MIDI | notes, velocity, sustain pedal (CC64); **mod wheel = shaft speed**; a firm press (aftertouch, past half way) bows the held note's bar at its end: it holds the note as loud as the press, however hard it was struck |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Vibraphone: motor on, medium yarn mallets | soft mallets on metal bars, and a motor turning discs in the tubes: the slow throb it is named for |
+| Motor off, discs open: no tremolo | the same bars with the discs open and still: a plain, steady ring |
+| Tidal pad: every bar swells in its own time | slow discs, each a little behind the last: a held chord ripples from note to note |
+| American gamelan, 1971: plain slabs in just D | flat bars that nobody has tuned inside, at just intervals from D: they clang |
+| No resonators: the bars alone | the tubes taken away: thin, glassy and much quieter |
+| Tubes pressed close: bar and tube trade energy | bars almost touching their tubes: each note throbs as bar and tube hand the energy back and forth |
+| Plain bars, 1 : 2.76 : 5.40 | bars with no hollow cut under them, struck near the end: a sour halo over each note |
+| Three-phase tremolo: C, E and G take turns | hold C, E and G: they take turns to swell |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The bar: a Timoshenko beam with an arch cut under it

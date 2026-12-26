@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'pulsars',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Millisecond pulsars at 1.4 GHz',
+    'PSR B1937+21 (DM 71): the first millisecond pulsar',
+    'Through the core: a triple pulse',
+    'Orthogonal rotator: main pulse and interpulse',
+    'Soft reed: a round pulse from high up',
+    'Flickering single pulses',
+    'No dedispersion: the pulses smear and sweep',
+    'LOFAR at 150 MHz: scattering tails',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8 (past the fastest known pulsar, and past break-up, the same design carries on)
   space: 'hold',                        // Space and CC64 latch the keys down: a pulsar keeps spinning; the host sends the noteOffs on release

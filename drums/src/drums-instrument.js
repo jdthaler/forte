@@ -12,6 +12,16 @@ export const INSTRUMENT = {
   id: 'drums',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Timpani, felt mallets',
+    'Loose heads for sliding: a wide pedal',
+    'Dayan: Na (rim, finger on the syahi edge)',
+    'Bayan: Ge (press for the swoop)',
+    'Tabla tarang: a melody on tuned dayans',
+    'Kick drum: dead centre, all thump',
+    'Timpani without its kettle',
+    'Timpani in a vacuum (bare Bessel ratios)',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: holds the hand off released heads (when they don't ring anyway)

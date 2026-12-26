@@ -77,7 +77,7 @@ export function attachPresets({ instrument: I, get, set, values = (P) => P, defa
   // the menu's value before a pick, so an action leaves it as it was
   let before = sel.value;
   const note = () => { if (!sel.value.startsWith('__')) before = sel.value; };
-  for (const ev of ['focus', 'pointerdown', 'keydown', 'change']) sel.addEventListener(ev, note);
+  for (const ev of ['focus', 'pointerdown', 'keydown', 'forte-open', 'change']) sel.addEventListener(ev, note);
 
   // ---- which preset the sound is -----------------------------------------------------------------
   // Each preset by a key: 'default' (Default settings), 'f:<index>' (the instrument's) or

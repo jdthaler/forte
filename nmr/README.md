@@ -19,6 +19,23 @@ with the echo train on, and the pulses repeat, as Carr, Purcell, Meiboom and Gil
 Nothing is slowed down or sped up: the notes fade, beat, echo and recover when the spins would.
 The physics is the spins' quantum mechanics, solved exactly for each key's magnet.
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Ethanol: a chord of three groups | the magnetic hum of the atoms in alcohol: each group of them has its own pitch, so it's a chord |
+| Water: one line | water: one tone |
+| Ethyl acetate: a triplet, a singlet and a quartet | another molecule, another chord |
+| Mallet chords: ethyl acetate, struck | the same molecule cut short: a mallet instrument |
+| Perfect shim: the couplings beat | a nearly perfect magnet: the tones ring on, and beat against each other |
+| Hahn's echo: hold a key, press the pedal | hold a key, let it fade, then press the pedal: the note comes back by itself |
+| Echo train: hold the pedal | hold a key and the pedal: it comes back again and again |
+| Upside down: play hard and it vanishes | play softly, then hard: the hardest stroke turns the atoms upside down, and there is no sound |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The magnet and the key

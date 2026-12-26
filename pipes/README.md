@@ -25,6 +25,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/pipes/>
 | `Space` | hold: keys stay down while it is held (an organ has no damper pedal) |
 | MIDI | notes, velocity (pallet speed), release velocity (how fast the pallet shuts), hold pedal (CC64); **mod wheel = more wind** (up to 3000 Pa) |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Principal 8′: the organ's own voice | one open pipe a key, the plain voice of an organ; listen for the chiff as each note starts |
+| Plenum: Principal 8′, Octave 4′ and Mixture | three stops together, with octaves and fifths above every note: bright enough to fill a church |
+| Gedackt 8′: stopped pipes, odd harmonics | pipes stopped at the top: only the odd harmonics, soft and hollow |
+| Full organ in a cathedral, the wind breathing | every stop in a long echo, on wind that gives a little under big chords |
+| Theatre organ: 10 inches of wind and a deep sob | high wind pressure and a deep tremulant: the sob of a cinema organ |
+| Ligeti's Harmonies: an organ starved of wind | an organ with too little wind: notes sag, breathe and half speak |
+| Slow pallet: the pipes swell in | the valve under each pipe opens slowly, so the notes swell in without a chiff |
+| Mod wheel up: note, octave, then the twelfth | hold a low key and raise the mod wheel: the pipe jumps to its octave, then to the twelfth |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The instrument: compass, stops and pipes

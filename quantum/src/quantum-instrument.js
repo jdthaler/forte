@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'quantum',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Square well, revivals on the beat',
+    'Morse molecule: octave echoes at T_rev/4',
+    'Rydberg atom: revivals and a super-revival (C3)',
+    'Bouncing atom on a mirror',
+    'Harmonic oscillator: never dephases',
+    'Dotted-eighth echoes at 120 BPM',
+    'Fixed n̄: chords revive in polyrhythm',
+    'Dephasing: no way back',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: A0–C8
   space: 'sustain',                     // Space and CC64: a damper pedal, sent to the engine

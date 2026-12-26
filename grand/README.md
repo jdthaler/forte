@@ -19,6 +19,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/grand/>
 | `Space` | sustain pedal (lifts the dampers) |
 | MIDI | notes, velocity, sustain pedal (CC64); a firm press (aftertouch, past half way) drives a sustainer over the held note's strings, as an EBow would: it holds the note as loud as the press, however hard it was struck |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| CP-70 | an electric grand: real strings and hammers, with a pickup under each string instead of a soundboard |
+| Ballad: soft felt, slow stereo tremolo | soft felt and a slow swing from ear to ear: play it with the pedal down |
+| Acoustic concert grand, through microphones | long strings on a spruce soundboard, heard through microphones: an ordinary grand, to compare |
+| Same strings on a soundboard, through the piezo | the electric's own strings on a soundboard: the wood takes their energy, and the notes die sooner |
+| Tour-worn CP-70: loose unisons, hard hammers | loose unisons and worn, hard hammers: after a year on the road |
+| Struck at the middle (odd partials) | struck half way along: hollow, almost like a clarinet |
+| One string, two decays: Weinreich's aftersound | one string that dies at two speeds: a quick fall, then a long quiet tail |
+| Glass organ: hollow notes without an end | strings with no stiffness and hardly any loss: past anything that could be built |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 **The instrument.** The CP-70 (1976) has 73 keys and a grand action. Its

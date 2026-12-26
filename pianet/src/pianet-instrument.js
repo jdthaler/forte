@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'pianet',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Pianet T: silicone pads, magnetic pickups',
+    'Pianet N: leather pads, electrostatic pickup',
+    'Through a valve combo',
+    'Reed vibes: limp pads, reeds that ring',
+    'Thumb piano: pads near the clamp, dead reeds',
+    'Aged pads: the tack has gone',
+    'Plate edge level with the reed (odd harmonics)',
+    'Poles set close: the reeds hit the magnets',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: A0–C8
   compass: { keys: [36, 96], param: 'fullRange' }, // the Pianet's 61, C2–C7, until Full range opens the rest

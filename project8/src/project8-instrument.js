@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'project8',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Krypton-83m in a Phase II trap',
+    'Tritium: each electron sharp by its neutrino’s energy',
+    'Tritium events: blips, each at its own pitch',
+    'Antenna ring: the harmonics',
+    'Breathy flute: a slow electron in the hiss',
+    'A deep trap: wide bounces, deep vibrato',
+    'Riser: a chord that climbs for six seconds',
+    'Relativistic: 300 keV electrons',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: keep the traps closed after the keys come up

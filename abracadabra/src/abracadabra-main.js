@@ -7,7 +7,7 @@ import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './abracadabra-instrument.js';
 import { sci } from './abracadabra-params.js';
 import { wasmModel } from './abracadabra-wasm.js';
-import { attachBacking } from '../../shared/backing.js';
+import { attachVibrations } from '../../shared/vibrations.js';
 
 // The views draw what the engine plays: its model, from the same C++, built as WebAssembly.
 const model = await wasmModel();
@@ -35,8 +35,8 @@ const shell = createShell({
   ...INSTRUMENT,
   arrows: { param: 'velocity', step: 0.05 },
   onAudio: (a) => spectrum.setAnalyser(a.analyser),
-  onNoteOn: (key) => { focus = key; update(); backing.noteOn(); },
-  onPanic: () => backing.stop(),
+  onNoteOn: (key) => { focus = key; update(); },
+  onPanic: () => vibrations.stop(),
   onParam: () => { update(); resetSearch(search.key); },
   onMessage: (m) => {
     if (m.type === 'frame') frame = { at: now(), voices: m.voices };
@@ -49,14 +49,10 @@ const shell = createShell({
   },
 });
 
-// PI Requests: a 1980s rhythm box, its own first beat the pulse-tube cooler of ABRACADABRA's
-// dilution refrigerator (shared/backing.js)
-const backing = attachBacking(shell, {
+// The pulse-tube cooler of ABRACADABRA's dilution refrigerator, whose thump shakes the detector
+const vibrations = attachVibrations(shell, {
   id: 'abracadabra',
-  styles: ['pulsetube'],
-  about: {
-    pulsetube: 'ABRACADABRA-10 cm hangs in a dilution refrigerator cooled by a pulse-tube cooler: a rotary valve lets helium at high pressure into the cold head and out again 1.4 times a second, and its thump is one of the experiment’s main sources of vibration (Ouellet et al. 2019, the design paper). Here the cooler keeps the beat, a cycle a beat at 84 BPM: the valve’s thunk, the gas’s hiss in and its sigh out, the valve’s motor ticking, and a hand clap on two and four.',
-  },
+  cooler: 'ABRACADABRA-10 cm hangs in a dilution refrigerator cooled by a pulse-tube cooler: a rotary valve lets helium at high pressure into the cold head and out again 1.4 times a second, and its thump is one of the experiment’s main sources of vibration (Ouellet et al. 2019, the design paper). You hear the valve’s thunk, the gas’s hiss in and its sigh out, and the valve’s motor ticking.',
 });
 
 // The bins the search shows: from a little below the axion's rest frequency to well past its

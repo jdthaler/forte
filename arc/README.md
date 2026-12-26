@@ -27,6 +27,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/arc/>
 | `Space` | hold: keys stay down while Space is held |
 | MIDI | notes, sustain pedal (= hold), **mod wheel = arc current**. velocity = how hard the key closes its contact (a soft key's note swells in later, a hard one's sounds at once) |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Duddell's singing arc | a street lamp that sings: a carbon arc with a coil and capacitors across it, from 1900 |
+| Arc strings: four lamps that swell in | four arcs that take their time: hold chords |
+| Six lamps: play chords, one arc a key | six arcs, a key each: six-note chords |
+| Poulsen's radio arc, slowed to sound: it snarls | an arc on a small coil that keeps breaking and catching again: it snarls |
+| Nine amperes: singing and hissing at once | more current: the arc sings and hisses together |
+| Buzzing: the arc goes out and re-strikes | the arc goes out in every cycle and strikes again: a buzz |
+| Slow column (τ 150 µs): the top keys fall silent | an arc that cools too slowly: play up the keyboard until it can't follow |
+| Simon's talking arc | a voice sent into the arc, and the arc sings it back |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. Duddell's arc

@@ -12,6 +12,16 @@ export const INSTRUMENT = {
   id: 'glass',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Franklin’s armonica',
+    'Glass choir in a cathedral',
+    'Musical glasses tuned with water, pre-Franklin',
+    'Lazy treadle: a slow warble',
+    'Bowls half full of water',
+    'Dry fingers: no grip',
+    'Finger lifted: the note circles round you',
+    'Pressing hard: the bass bowls squeal',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: A0–C8
   compass: { keys: [53, 93], param: 'fullRange' }, // F3–A6 (Franklin: 37 bowls, G3–G6), until Full range opens the rest

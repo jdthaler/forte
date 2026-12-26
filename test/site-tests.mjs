@@ -708,6 +708,14 @@ for (const { id, dir } of described) {
     assert.equal(I.id, id);
     const params = new Map(I.groups.flatMap((g) => g.params).map((p) => [p.id, p]));
     assert.ok(params.size && Array.isArray(I.presets), 'groups and presets');
+    // the eight presets its menu opens on (shared/dropdown.js), and its README's Where to start, in the same order
+    if (id !== 'template') {
+      assert.ok(I.picks?.length === 8 && new Set(I.picks).size === 8, 'picks: eight presets, each once');
+      for (const n of I.picks) assert.equal(I.presets.filter((p) => p.name === n).length, 1, `picks: "${n}" is one of its presets`);
+      const straight = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+      const start = read(`${dir}/README.md`).split('\n## Where to start\n')[1]?.split('\n## ')[0] ?? '';
+      assert.deepEqual([...start.matchAll(/^\| (.+?) \| .+\|$/gm)].map((m) => m[1]).slice(1), I.picks.map(straight), 'README, Where to start: its table is the picks');
+    }
     const [lo, hi] = I.range;
     assert.ok(Number.isInteger(lo) && Number.isInteger(hi) && lo >= 0 && hi <= 127 && lo < hi, `range ${I.range}`);
     // an 88-key keyboard plays every key, unless the physics stops short (said in RANGE_LIMITS)

@@ -34,6 +34,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/voice/>
 | MPE | each note bends alone (±48 semitones), **slide moves that singer's own vowel**, and its pressure pushes that singer's lungs |
 | Seaboard faders | lung pressure, breathiness, vibrato; the XY pad: larynx tube and vowel |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Baritone singing ah | two folds, a stream of air and a throat, singing "ah"; the mod wheel moves the mouth to other vowels |
+| Soprano, head voice | a shorter throat and thinner folds: a soprano |
+| Choir pad: soft, slow to open | soft and slow to open: hold chords |
+| Child: a short tract, no vibrato | a child's throat, with no vibrato |
+| Overtone singing: a whistle above the drone | move the mod wheel slowly on a low note: a whistle picks out the harmonics above it |
+| Straight and plain, as the computer sang in 1961 | no vibrato and no wavering, as when a computer first sang, in 1961 |
+| Whisper: folds too far apart to move | the folds too far apart to move: only breath |
+| As if on helium: formants up, the note the same | as after a breath of helium: the same notes from a mouth that sounds smaller |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The folds
 
 Each fold is Ishizaka and Flanagan's (1972) **two masses on springs**: a

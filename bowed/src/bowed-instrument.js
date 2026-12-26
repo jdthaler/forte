@@ -12,6 +12,16 @@ export const INSTRUMENT = {
   id: 'bowed',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Viola organista',
+    'Cathedral strings: every note lingers',
+    'Sul ponticello: wheel near the bridge',
+    'Sul tasto: far from the bridge, soft and flutey',
+    'Pulsing chords: three treadle strokes a second',
+    'Dampers lifted: sympathetic strings',
+    'Surface sound: too little force',
+    'Raucous: too much force',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: RANGE,                         // MIDI keys: A0–D7, 21–98
   space: 'hold',                        // Space and CC64 latch the keys down; the host sends the noteOffs on release

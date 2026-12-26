@@ -18,6 +18,16 @@ export const INSTRUMENT = {
   id: 'tubular',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Orchestral chimes: brass tubes, rawhide mallet',
+    'Pedal down: every tube rings',
+    'Leather-wrapped mallet: the strike note alone',
+    'Plastic mallet: a brighter clang',
+    'Garden wind chimes: thin aluminium',
+    'Far off: twelve metres away',
+    'Struck midway: the strike note vanishes',
+    'The real fundamental, two octaves down',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [KEY_MIN, KEY_MAX],            // MIDI keys: A0–C8, 21–108
   compass: { keys: [KEY_LO, KEY_HI], param: 'fullRange' }, // C4–F5, 60–77, until Full range opens the rest

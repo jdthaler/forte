@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'tess',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'A hot Jupiter round a Sun-like star',
+    'π Mensae c: TESS’s first planet (on A4)',
+    'HD 110067: play A4 D4 G3 C3 G2 D2, its six planets',
+    'WD 1856+534 b: a giant hides a white dwarf',
+    'Total eclipse: a synth’s pulse wave',
+    'Flute: a giant skims a red dwarf',
+    'Grazing: short V-shaped dips',
+    'A faint star (magnitude 13): dips in the hiss',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: TESS keeps watching after the keys come up

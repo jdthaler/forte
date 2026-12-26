@@ -13,6 +13,16 @@ export const INSTRUMENT = {
   id: 'windharp',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Aeolian harp: a steady wind',
+    'Kircher’s harp: one note’s harmonics',
+    'A gusty evening: the notes swell and fade',
+    'Wind rising: the treble leaps an octave',
+    'Cloister: low harmonics under stone vaults',
+    'A storm in the strings',
+    'Heavy wound strings: slow to wake',
+    'On the 7th harmonic: a third no piano has',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [KEY_MIN, KEY_MAX],            // MIDI keys
   space: 'sustain',                     // Space and CC64: a pedal that keeps the shutters open, sent to the engine

@@ -41,6 +41,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/abracadabra
 | MIDI | notes, velocity (the magnet's charge), sustain pedal (CC64), **mod wheel = the halo's speed**, MPE (each key's own halo, by CC74) |
 | Touch | as the keys |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| ABRACADABRA-10 cm and a strongly coupled axion | if dark matter is a field, it hums: hold a chord and hear each note swell and fade by chance |
+| A slow magnet: notes that charge up | a magnet that takes a second or two to charge: the notes charge up with it |
+| At the CAST limit: lost in the SQUID's noise | the strength real experiments still allow: there is a note in there, lost in the hiss |
+| A meter-scale toroid at 5 T hears it | the same weak signal in a much bigger magnet: it comes back |
+| The S1 stream: a second line over the swells | a stream of dark matter crossing ours: a second tone, and a beat |
+| The Coma cluster's halo: a band of noise | dark matter moving much faster, as in a cluster of galaxies: the note blurs into noise |
+| Glass harmonica: a cold halo, a slow magnet | slow-moving dark matter: steady tones, like glass |
+| Wind that knows the key | moving so fast that only wind is left, and it still follows the keys |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The axion and the effective current
@@ -180,24 +197,18 @@ heats each key's own. The axion's mass does not bend, so there is no pitch bend.
 - **A slow magnet** makes every note charge up, its timbre the field's of the
   moment.
 
-## PI Requests
+## Background vibrations
 
-Asked for by the experiment's PI: the backing of a 1980s home keyboard, in its own group of
-controls. *Rhythm* picks a preset rhythm, *Start* starts it (or *Synchro*, which waits for your
-first key), *Fill in* plays a drum fill at the end of the bar, and with *Drums, bass and chords* a
-bass line and chord stabs follow the chord your left hand holds below middle C (one key for its
-major chord), keeping it after you let go.
+The dilution refrigerator that cools the magnet is itself cooled by a pulse-tube cooler, whose
+rotary valve lets helium at high pressure into the cold head and out again 1.4 times a second, and
+its thump is one of the experiment's main sources of vibration (Ouellet et al. 2019). **Pulse-tube
+cooler**, last among the instrument's own controls, lets you hear it beside the axions: the
+valve's thunk, the gas's hiss in and its sigh out half a cycle later, and the valve's motor
+ticking. *Cooler's rate* slows it down or speeds it up.
 
-The first rhythm is ABRACADABRA's own: the **pulse tube**. The dilution refrigerator that cools
-the magnet is itself cooled by a pulse-tube cooler, whose rotary valve lets helium at high
-pressure into the cold head and out again 1.4 times a second, and its thump is one of the
-experiment's main sources of vibration (Ouellet et al. 2019). Here it keeps the beat at 84 BPM:
-the valve's thunk, the gas's hiss in and its sigh out, the valve's motor ticking, and a hand clap
-on two and four. The rest are the classics: Rock, Disco, 16 Beat, Swing, Slow Rock, Waltz, Bossa
-Nova and Samba.
-
-The rhythm box is the page's (`shared/backing.js`), drawn from Web Audio nodes like an analogue
-drum machine, and its settings stay in this browser, in no preset or link.
+It is a sound of the page's (`shared/vibrations.js`), drawn from Web Audio nodes, not part of the
+model: it does not shake the pickup you hear. It is off when the page opens, and its settings stay
+in this browser, in no preset or link.
 
 ## Files
 

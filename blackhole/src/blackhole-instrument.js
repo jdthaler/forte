@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'blackhole',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'GW150914-like remnant (a = 0.69, q = 1.2)',
+    'GW150914 whole: inspiral, merger, ringdown',
+    'GW190412: 30 + 8 Suns, two octaves of chirp',
+    'Schwarzschild (a = 0): two cycles and gone',
+    'A hammered bell: every mode at the peak',
+    'Near-extremal (a = 1 − 10⁻⁴): a harmonic bell',
+    'Seen edge-on (ι = 90°): the right channel falls silent',
+    'Horizon chord: the note, its fifth, its octave',
+  ],
   keep: ['volume', 'room', 'venue', 'tone', 'stereo', ...TUNING_KEEP], // kept when a preset is chosen
   range: [KEY_LO, KEY_HI],                    // MIDI keys: A0–C8, 21–108
   space: null,                                // a ringdown has no damper; nothing to hold

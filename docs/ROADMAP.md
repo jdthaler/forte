@@ -41,6 +41,12 @@ Set aside, not dropped: kept in the repository so it can come back if people wan
   played six pieces of Forte's own (`songs/`) or a `.mid` of yours live on the instrument, its keys going
   down, or left you a part and waited for you to play it. To bring it back, revert the commit "Stash
   Songs", then run `node test/songs-tests.mjs` and `node tools/check-pages.mjs`.
+- **The rhythm box** (Jesse, 2026-12-26: "generic things that aren't related to the science should be
+  moved elsewhere"). ABRACADABRA's and CUORE's *PI Requests*: a 1980s home keyboard's rhythms, with a
+  bass line and chords that followed the left hand, Synchro and Fill in. Its two sounds with physics
+  behind them, the pulse-tube cooler and the sea, stayed as those pages' *Background vibrations*
+  (`shared/vibrations.js`). To bring the rest back, take `shared/backing.js`, its test and its styles
+  from before the commit "Background vibrations in place of PI Requests".
 - **Four modes of the 2d CFTs** (Jesse, 2026-12-26: Fusion and Mirror were "too complicated to think
   about"), each in a commit of its own. *Arpeggio*: held keys climbing the theory's primaries step by
   step. *Fusion*: play two primaries, and the theory answers with what they fuse to. *Canon*: your

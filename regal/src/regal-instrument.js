@@ -16,6 +16,16 @@ export const INSTRUMENT = {
   id: 'regal',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Regal 8′: short brass resonators',
+    'Full regal: Sordun 16′, 8′ and 4′',
+    'Charon’s regal: a growl at Hades (Orfeo, 1607)',
+    'Vox humana: capped reeds and a slow tremulant',
+    'Funnel regal (Trichterregal): open and bright',
+    'Bare shallots: the tongues alone',
+    'Leathered shallots: soft and round',
+    'Tremulant: the wind shakes the pitch',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [KEY_MIN, KEY_MAX],            // MIDI keys: A0–C8
   compass: { keys: [KEY_LO, KEY_HI], param: 'fullRange' }, // C2–C6 until Full range opens the rest

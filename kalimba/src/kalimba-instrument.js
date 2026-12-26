@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'kalimba',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Box kalimba',
+    'Mbira in its gourd: bottle caps buzzing',
+    'The mbira played softly: the caps lie still',
+    'Wah: a small box with a big hole',
+    'Marimbula (bass box)',
+    'Music box: a steel comb, plucked at the tips',
+    'Clamped at the bridge: overtone at 6.27',
+    'Overtone two octaves and a third up (1 : 5)',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   lift: 'a fast lift brushes the thumb back over the tine; with the tines damped on release, a slow lift lets the fingertip settle gently', // what a slow or a fast release does (release velocity: a Seaboard's Lift)

@@ -22,6 +22,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/gongs/>
 | `Space` | sustain: keeps your hand off the gongs after key-up |
 | MIDI | notes, velocity, sustain pedal (CC64); **mod wheel = strike point**; a firm press (aftertouch, past half way) bows a held gong's strike tone, holding it as loud as the press (a full press as loud as the hardest strike), and strikes it no more (the hand goes on the gong when the key is let go) |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Bronze gong: bell when soft, crash when hard | play softly, then hard: a bell turns into a crash |
+| Tam-tam: thin, a big soft beater, off centre | a big, thin gong under a soft beater: a hum, then a wash |
+| Small opera gong: the pitch slides up | the small gong of Chinese opera: hit it hard and the pitch slides up |
+| Large opera gong: the pitch slides down | the large one: the pitch slides down |
+| Gangsa with a stick: bright, then stopped | a gangsa, a flat gong from the northern Philippines, struck with a stick and stopped by hand: play it fast |
+| Soft gong vibraphone: pure and in tune | soft, pure and in tune: gongs for chords |
+| Thunder sheet: thin steel, a big soft beater | a hanging sheet of steel: theatre thunder |
+| A gong with nothing to lose: it hardly fades | a gong that loses almost nothing: one stroke, and wait |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The plate and its modes

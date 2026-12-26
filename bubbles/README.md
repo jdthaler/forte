@@ -24,6 +24,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/bubbles/>
 | MIDI | notes, velocity, hold pedal (CC64); **mod wheel = bubbles per second**; aftertouch = more gas, more bubbles |
 | Touch | lean on a held key (slide the finger along it, either way, or press harder with an Apple Pencil) = aftertouch: more gas, more bubbles |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Brook: air bubbles 30 cm down in water | hold a key: a stream of bubbles, each ringing as it breaks off |
+| Water marimba: SF₆ bubbles, one a press | tap the keys: one long-ringing bubble at a time |
+| Drips in a cave | hold a key or two: drips in a cave |
+| Torrent: 30 bubbles a second, 6 % spread | thirty bubbles a second, no two the same size |
+| SF₆ (γ = 1.10): two semitones down | a heavy gas in the same bubbles: two semitones lower, and they ring longer |
+| Glycerol: viscosity kills the treble | thick glycerol instead of water: play up the keyboard until the ringing turns to thuds |
+| Nozzles 20 m down: everything a major sixth up | twenty metres down, the pressure stiffens the gas: everything a major sixth higher |
+| Shallow tank (10 cm): notes climb as they rise | just under the surface: hold a low key, and each bubble climbs in pitch as it rises |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. A bubble is a spring and a mass

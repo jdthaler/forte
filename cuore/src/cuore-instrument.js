@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'cuore',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'A CUORE crystal at 10 mK',
+    'As cold as it goes, 7 mK: thin and sharp',
+    'CUORE’s first data, at 15 mK: dark and round',
+    'A muon straight through: hard keys saturate',
+    'A choir’s “ah”: cold, on long wires',
+    'Overtone singing: a whistle over any drone',
+    'Vowel bass: big pulses close together',
+    'The real heater: a pulse every 300 s on A4',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: the heaters keep firing after the keys come up

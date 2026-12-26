@@ -12,6 +12,16 @@ export const INSTRUMENT = {
   id: '2dcft',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Golden radius: a bell',
+    'Self-dual point: SU(2) × SU(2)',
+    'Ising model: c = ½',
+    'Energy density on the vacuum: a missing fundamental',
+    'Quench: a brane on the circle',
+    'Generic c = 1000 just under Hawking–Page: thermal AdS, no note',
+    'Generic c = 1000 just over Hawking–Page: a black hole, the note comes in',
+    'Primaries: the Ising model’s three keys, 𝟙, σ and ε',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   pageOnly: PAGE_ONLY,                 // the page's alone: the computer keys' velocity, and the Named theory list
   range: [21, 108],                     // MIDI keys: all 88, A0–C8

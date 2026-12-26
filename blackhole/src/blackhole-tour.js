@@ -8,7 +8,7 @@ export const TOUR = tour('blackhole', [
     play: [run('C3 G3 C4', { step: 1.5, dur: 1.4 }), chord('C3 E3 G3', { at: 4.5, dur: 2 })],
     text: `When two black holes merge, the new one is born lopsided and settles to a smooth Kerr black hole by **ringing**: it radiates gravitational waves at a set of complex frequencies, its **quasinormal modes**, like a struck bell.
 
-Each key is such a ringdown: the remnant of a merger like GW150914 (spin a = 0.69). The pitch scales inversely with the mass, \`f ∝ 1/M\`: a lower key is a heavier hole. The trace is the wave reaching us.`,
+Each key is such a ringdown: the remnant of a merger like GW150914, spinning at about 70 % of the fastest a black hole can. A lower key is a heavier hole: twice the mass, an octave down. The trace is the wave reaching us.`,
   },
   {
     title: 'Two cycles and gone',

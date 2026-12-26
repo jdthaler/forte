@@ -18,6 +18,16 @@ export const INSTRUMENT = {
   id: 'celesta',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Celesta: felt hammers, steel bars, wooden boxes',
+    'Lullaby: slow soft hammers, notes that linger',
+    'Magic Flute glockenspiel: hard hammers, A = 430',
+    'Toy piano: little metal bars, wooden hammers',
+    'No resonators: the bars alone',
+    'Boxes pressed close: bar and box trade energy',
+    'Struck on the node: the fundamental drops out',
+    'The twist alone: play an octave, hear a fifth',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [KEY_MIN, KEY_MAX],            // MIDI keys: A0–C8, 21–108
   compass: { keys: [KEY_LO, KEY_HI], param: 'fullRange' }, // C4–C8, 60–108, until Full range opens the rest

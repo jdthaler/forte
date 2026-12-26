@@ -28,6 +28,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/stars/>
 | MIDI | notes, velocity, sustain pedal (CC64), aftertouch (the convection drives harder, up to twice the amplitude); the mod wheel (CC1) spins the stars up |
 | Touch | lean on a held key (slide the finger along it, either way, or press harder with an Apple Pencil) = aftertouch: the convection drives harder |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| The Sun's track (1 M☉) | the Sun's own tones, sped up; keys to the left are the Sun as it grows old. Hold them |
+| The Sun as it is: side-on, nothing strikes it | seen from the side, as we see the Sun, and struck by nothing: only a shimmer. The Sun today is G6 |
+| Red giants with fast cores: play the low keys | play low: red giants whose cores turn faster than their surfaces |
+| Spinning fast, seen pole-on: no splitting | a star spinning fast, seen from over its pole: single tones |
+| Spinning fast, seen equator-on: modes split | the same star seen from its equator: every tone splits, and beats |
+| Echoes in a red giant: one flare, play low | play low: one flare, and a red giant that goes on ringing |
+| High-amplitude δ Scuti: 1 : 1.29 : 1.61, steady | another kind of star, which drives itself: a fixed chord of three tones |
+| A glass organ: modes that hardly move | tones that hardly waver: an organ of glass |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. Stars that ring by themselves

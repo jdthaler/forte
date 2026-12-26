@@ -12,6 +12,16 @@ export const INSTRUMENT = {
   id: 'resonator',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: PRESETS,
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Grown from silence',
+    'Struck, then sustained',
+    'A lead that never dies',
+    'Eisenmann’s electric piano (1893)',
+    'Octave harmonic',
+    'Struck, then only its twelfth swells',
+    'Noise drive: a breath on the strings',
+    'Too close: the string slaps the coil',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8
   space: 'sustain',                     // Space and CC64: the damper pedal, sent to the engine

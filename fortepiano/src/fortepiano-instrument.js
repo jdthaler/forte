@@ -15,6 +15,16 @@ export const INSTRUMENT = {
   id: 'fortepiano',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
+  picks: [ // the eight its menu opens on, and its README's Where to start
+    'Viennese fortepiano, after Walter',
+    'Moderator: through the cloth',
+    'After Cristofori, 1726: brass, tiny hammers',
+    'After Graf, 1830s: three strings, big hammers',
+    'Tangent piano: bare wood on the strings',
+    'Pantalon: bare hammers, no dampers',
+    'Halo: hold the knee lever and strings answer',
+    'Struck at the middle (odd partials)',
+  ],
   keep: ['volume', 'room', 'venue', 'velocity', 'maxFreq', 'fullRange', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                                // MIDI keys: A0–C8, the Viennese scale carried on past its compass
   compass: { keys: [29, 91], param: 'fullRange' }, // Walter's five octaves and two notes, FF–g³, until Full range opens the rest

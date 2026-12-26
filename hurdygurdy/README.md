@@ -42,6 +42,23 @@ note on with no gap. The coups make the buzz: set *Coups per turn* for a
 steady rhythm of the hand (two a turn for a bourrée, three for a mazurka), or
 play them yourself with Space, the sustain pedal, aftertouch or hard keys.
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Vielle à roue: drones in G | a wheel bows all the strings at once: a tune over drones in G |
+| Chanterelles alone | the melody strings alone |
+| Drones alone, turning | the drones alone, still turning between notes |
+| Bourrée: two coups a turn | a jerk of the wrist twice a turn, and a loose bridge that buzzes in time |
+| Jig at 120: six coups a turn, a heavy chien | six jerks a turn: a jig |
+| Une traînée: crank fast, a long buzz | the crank turned fast and steadily: one long buzz |
+| Gras: a loose tirant buzzes at a touch | the loose bridge set to buzz at the slightest push |
+| Rock solo: a fast crank, the chien never lands | a crank faster than any hand could turn, and a buzz that never settles |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The strings and the tangents
 
 The six strings are gut (the three lowest drones wound), each tuned by

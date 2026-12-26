@@ -27,6 +27,23 @@ ferryman of the underworld, and Praetorius drew a whole family of them in
 | `Space` | hold: keys stay down while it is held (an organ has no dampers) |
 | MIDI | notes, velocity (pallet speed), hold pedal (CC64), soft pedal (CC67) = tremulant; **mod wheel = wind pressure**, key pressure leans on the bellows (up to a quarter more wind); pitch bend and MPE run each key's reeds faster or slower (±7 semitones per key) |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Regal 8′: short brass resonators | beating brass reeds with hardly any pipe above them: a small, fierce organ |
+| Full regal: Sordun 16′, 8′ and 4′ | an octave below and an octave above added: all it has |
+| Charon's regal: a growl at Hades (Orfeo, 1607) | the organ Monteverdi asks for when Charon sings at the gates of Hades |
+| Vox humana: capped reeds and a slow tremulant | capped reeds and a slow tremulant: an organ builder's idea of a human voice |
+| Funnel regal (Trichterregal): open and bright | open funnels on the reeds: brighter, nearer to brass |
+| Bare shallots: the tongues alone | no pipes at all, only the tongues: a bare buzz |
+| Leathered shallots: soft and round | leather where the tongue meets the brass: the buzz turns soft and round |
+| Tremulant: the wind shakes the pitch | the wind shaken several times a second: both the loudness and the pitch sway |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The instrument

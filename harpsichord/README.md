@@ -33,6 +33,23 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/harpsichord
 | `Space` | hold: keys stay down while it is held (a harpsichord has no damper pedal) |
 | MIDI | notes, velocity, **release velocity** (how fast the key comes up), hold pedal (CC64); a firm press (aftertouch, past half way) drives a sustainer over the held note's strings where they were plucked, as an EBow would: it holds the note as loud as the press, however hard it was struck |
 
+## Where to start
+
+Eight presets, each a different idea, in the order to try them. The Presets menu opens on them too.
+
+| Preset | What to hear |
+|---|---|
+| Two 8′ stops coupled: the usual sound | the instrument as it is usually heard: two sets of strings plucked together |
+| Full: 8′ 8′ 4′ coupled | a third set joins, an octave up: the full harpsichord |
+| Lute row: plucked 12 mm from the nut | one set plucked 12 mm from its end: thin and nasal |
+| Buff stop: leather on the back 8′ | leather against the strings: short and dull, like a lute stopped by hand |
+| Baroque pitch, ¼-comma meantone | play a C major chord: in this older tuning its major third stands still instead of beating |
+| Muselar with the arpichordium: buzzing bass | play low on the keyboard: metal hooks buzz against the bass strings |
+| Lute-harpsichord: two gut 8′s coupled | gut strings instead of wire, as in the lute-harpsichords Bach owned: round and short |
+| Back 8′ plucked at the middle: hollow | plucked half way along: every even partial gone, and a hollow tone |
+
+The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
+
 ## The physics
 
 ### 1. The instrument: compass, choirs and registers

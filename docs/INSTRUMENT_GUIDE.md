@@ -109,8 +109,9 @@ what a view draws) and for tools that make the C++'s data tables (`tools/*-nativ
 | `focus.js` | who gets a key press: a control reached with Tab keeps the keys it uses (Space ticks a stop, arrows move a slider); one last touched with the mouse or a finger hands them back to the instrument. Every page's key handler asks `controlOwns(e)` first. After a click or a change, `unfocus(el)` lets go of the focus only if the pointer gave it: a control reached with Tab keeps it, so Tab goes on to the next one and a screen reader keeps its place. |
 | `info.js` | what an ⓘ opens: `explains(button, { title, text, near })` shows a hint or a caption in a small window over the page, beside what it explains and off the keys, so nothing moves. One at a time; it stays while you play the keys or use what it explains, and goes with ✕, Escape, the ⓘ again or a press elsewhere. `text` can be elements (a view's `.caption` and `.details`): they move into the window while it is open, so the page goes on writing to them, and back when it closes. |
 | `tour.js` | the guided tour of an instrument's physics: *Tour* in the header, before How it works, and the card that steps through `<slug>-tour.js` ("The guided tour", below) |
-| `backing.js` | **PI Requests**: a 1980s home keyboard's rhythm box and auto-accompaniment (preset rhythms, Start, Synchro, Fill in, tempo, bass and chords from the left hand's chord below middle C), in a group of its own after the instrument's. Page only: Web Audio nodes into the output's limiter, settings kept in the browser, in no preset or link, nothing in the plugins. A page calls `attachBacking(shell, { id, styles, about })` and passes its `onNoteOn` and `onPanic` on (`noteOn()`, `stop()`); ABRACADABRA and CUORE have it, with their experiments' own rhythms (the pulse tube, the Mediterranean). |
-| `notes.js`, `markdown.js` | **How it works**: the page's README in a dialog (button by the title, or a link to `…/#about`). A README too long to read through gets a `## Where to start` section near its top: the page then folds every section after it under its heading, and turns that section's "§8" into a link to the heading "8. …" |
+| `vibrations.js` | **Background vibrations** on ABRACADABRA and CUORE: the pulse-tube cooler's thump and hiss and (CUORE) the sea, sounds of the page's own, in a group after the instrument's (`attachVibrations(shell, { id, cooler, sea })`, each what its ⓘ says) |
+| `notes.js`, `markdown.js` | **How it works**: the page's README in a dialog (button by the title, or a link to `…/#about`). Every README has a `## Where to start` section near its top, a table of the eight presets to try first (the descriptor's `picks`, in their order) and what to hear in each: the page folds every section after it under its heading, and turns that section's "§8" into a link to the heading "8. …" |
+| `dropdown.js` | the panel a dropdown opens. The Presets menu's opens on the descriptor's eight `picks` under *Start here*, its other headings folded, by mouse or by finger; every other dropdown keeps the system's picker for a finger |
 | `instrument.css`, `forte.css` | page layout; Forte nav and notes |
 | `themes/` | what an instrument's controls are made of: a stylesheet for each of the six themes, with their fonts and textures ("The themes", below) |
 
@@ -136,6 +137,8 @@ browser globals when it is imported.
 export const INSTRUMENT = {
   id: 'gongs',
   groups: [...GROUPS, expression(OFF)], presets: offInPresets(PRESETS, OFF), // the Expression switches last, OFF's off (shared/expression.js)
+  picks: ['Bronze gong: bell when soft, crash when hard', …], // the eight presets its menu opens on, by name, each a different idea in the
+                                        // order to try them, with a line on each in the README's Where to start (test/site-tests.mjs checks they agree)
   keep: ['volume', 'room', 'venue', 'velocity'], // kept when a preset is chosen
   range: [21, 108],                     // the MIDI keys it plays: all 88 (A0–C8), unless the physics stops short
   compass: { keys: [36, 84], param: 'fullRange' }, // a historical compass: only these play until the checkbox opens the range
@@ -704,6 +707,8 @@ export const TOUR = tour('gongs', [
 - Write three to eight steps, from the README's "What to listen for": one idea each, the first
   the instrument at its plainest, then one effect at a time, each heard by contrast (soft then
   hard, off then on: a `{ at, set }` partway through a step). End on something worth playing.
+- The first step is in words alone: what the instrument is and what to hear. A formula waits for a
+  later step, or stays in the README.
 - Keep the text to two short paragraphs (900 characters at most): the card is small, and on a
   phone it pushes the views down. Name what to look for in which view.
 - A step starts from its `preset` (or the defaults) plus its `set`, by contract id
