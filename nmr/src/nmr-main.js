@@ -80,6 +80,8 @@ const fmtHz = (f) => (f >= 1e9 ? `${(f / 1e9).toFixed(3)} GHz` : f >= 1e6 ? `${(
 const fmtT = (s) => (s < 0.1 ? `${(s * 1000).toFixed(1)} ms` : `${s.toFixed(2)} s`);
 let sys = model.keySystem(focus, shell.P), smp = model.sample(shell.P.sample);
 
+// where the receiver hears 0 ppm, Hz: 0, unless the key tunes the receiver
+const zero = (s) => s.fAnchor - s.anchor * 1e-6 * s.f0;
 // the field's spread at a key, as a line width (Hz, full width at half height), and with T₂
 const spreadOf = (P, f0) => P.shim * 1e-9 * f0;
 const widthOf = (P, f0) => spreadOf(P, f0) + 1 / (Math.PI * Math.min(P.t2, 2 * P.t1));
@@ -98,7 +100,7 @@ function update() {
     ['note', `${noteName(focus)}, ${f.toFixed(2)} Hz: the ${names[smp.groups.findIndex((g) => g.ppm === sys.anchor)] ?? 'lowest'} line, ${sys.anchor} ppm`],
     ['Larmor frequency', `${fmtHz(sys.f0)} (protons)`],
     ['field B₀', `${sys.B0.toFixed(2)} T${sys.B0 > model.STRONGEST_T ? ` · stronger than any magnet built (${model.STRONGEST_T} T)` : ''}`],
-    ...smp.groups.map((g, i) => [names[i] ?? `group ${i + 1}`, `${g.ppm} ppm → ${fmtHz(g.ppm * 1e-6 * sys.f0)} · ${g.n} H · ${multiplet(smp, i)}`]),
+    ...smp.groups.map((g, i) => [names[i] ?? `group ${i + 1}`, `${g.ppm} ppm → ${fmtHz(g.ppm * 1e-6 * sys.f0 + zero(sys))} · ${g.n} H · ${multiplet(smp, i)}`]),
     ['field spread', `${P.shim < 10 ? P.shim.toFixed(1) : P.shim.toFixed(0)} ppb = ${fmtHz(dv)}: dephased in T₂′ ≈ ${fmtT(1 / (Math.PI * Math.max(dv, 1e-9)))}`],
     ['T₂*', fmtT(1 / (Math.PI * w))],
     ['lines', `${sys.lines.length} (the spins’ transitions, exactly)`],
@@ -189,13 +191,13 @@ animate(() => {
   const ppms = smp.groups.map((g) => g.ppm);
   const lo = Math.min(...ppms) - 0.45, hi = Math.max(...ppms) + 0.45; // ppm
   const X = (ppm) => pad + ((hi - ppm) / (hi - lo)) * (w - 2 * pad);
-  const f0 = sys.f0, hzPerPx = ((hi - lo) * 1e-6 * f0) / Math.max(1, w - 2 * pad);
+  const f0 = sys.f0, f00 = zero(sys), hzPerPx = ((hi - lo) * 1e-6 * f0) / Math.max(1, w - 2 * pad);
   const width = Math.max(widthOf(P, f0), 1.5 * hzPerPx); // Hz: at least a pixel or two
   const n = Math.max(2, Math.floor(w - 2 * pad)), ys = new Float64Array(n + 1);
   const gauss = P.profile === 'gauss', box = P.profile === 'gradient';
   for (const l of sys.lines) {
     if (Math.abs(l.intensity) < 1e-5) continue;
-    const c = l.f / f0 * 1e6, i0 = Math.max(0, Math.floor((hi - c - 8 * width / (f0 * 1e-6)) / (hi - lo) * n)), i1 = Math.min(n, Math.ceil((hi - c + 8 * width / (f0 * 1e-6)) / (hi - lo) * n));
+    const c = (l.f - f00) / f0 * 1e6, i0 = Math.max(0, Math.floor((hi - c - 8 * width / (f0 * 1e-6)) / (hi - lo) * n)), i1 = Math.min(n, Math.ceil((hi - c + 8 * width / (f0 * 1e-6)) / (hi - lo) * n));
     for (let i = i0; i <= i1; i++) {
       const d = ((hi - (i / n) * (hi - lo)) - c) * 1e-6 * f0; // Hz from the line
       const x = d / width;
@@ -214,8 +216,9 @@ animate(() => {
   ctx.textAlign = 'center';
   for (let p = Math.ceil(lo / step) * step; p <= hi; p += step) {
     ctx.beginPath(); ctx.moveTo(X(p), base); ctx.lineTo(X(p), base + 3); ctx.stroke();
+    if (X(p) < pad + 40) continue; // (the units stand there)
     ctx.fillText(`${p}`, X(p), base + 12);
-    ctx.fillText(fmtHz(p * 1e-6 * f0).replace(' kHz', 'k').replace(' Hz', ''), X(p), base + 24);
+    ctx.fillText(fmtHz(p * 1e-6 * f0 + f00).replace(' kHz', 'k').replace(' Hz', ''), X(p), base + 24);
   }
   ctx.textAlign = 'left'; ctx.fillText('ppm', pad, base + 12); ctx.fillText('Hz', pad, base + 24);
   ctx.textAlign = 'center'; ctx.fillStyle = css('--text');
@@ -223,7 +226,7 @@ animate(() => {
   ctx.textAlign = 'left';
   // the strongest line's side, on whichever has more room, half its width off its middle: the field's spread, over
   // what T₂ leaves anyway (a field so poor that the line's side is off the picture leaves the ring at the edge)
-  const tall = sys.lines.reduce((a, b) => (b.intensity > a.intensity ? b : a)), mid = X((tall.f / f0) * 1e6), to = mid < w / 2 ? 1 : -1;
+  const tall = sys.lines.reduce((a, b) => (b.intensity > a.intensity ? b : a)), mid = X(((tall.f - f00) / f0) * 1e6), to = mid < w / 2 ? 1 : -1;
   const side = Math.max(pad, Math.min(w - pad, mid + (to * width) / 2 / hzPerPx)), at = Math.max(0, Math.min(n, Math.round(((side - pad) * n) / (w - 2 * pad))));
   specHands.handle({ x: side, y: base - (ys[at] / most) * (base - top - 10), params: ['shim'], cursor: 'ew-resize', set: (x) => {
     const W = 2 * to * (Math.max(pad, Math.min(w - pad, x)) - mid) * hzPerPx, shim = (W - (widthOf(P, f0) - spreadOf(P, f0))) / (1e-9 * f0);

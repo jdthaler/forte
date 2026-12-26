@@ -1481,8 +1481,94 @@
    }
   },
   {
-   "name": "preset: Perfect shim: the couplings beat",
+   "name": "preset: One 60 MHz magnet: the keys tune the receiver",
    "preset": 23,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -14.35,
+    "rms": -33.88,
+    "env": [
+     -26.73,
+     -26.55,
+     -30.53,
+     -34.77,
+     -32.46,
+     -36.13,
+     -41.81,
+     -41.29,
+     -44,
+     -50,
+     -61.03,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.401,
+    "centroid": 491,
+    "decay": -23.9
+   }
+  },
+  {
+   "name": "preset: One 400 MHz magnet: ethanol spread wide",
+   "preset": 24,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -13.26,
+    "rms": -35.53,
+    "env": [
+     -26.7,
+     -28.38,
+     -33.66,
+     -38.74,
+     -36.91,
+     -41.2,
+     -48.38,
+     -47.66,
+     -50.06,
+     -56.07,
+     -66.3,
+     -120,
+     -120,
+     -120,
+     -120,
+     -120
+    ],
+    "partial": 261.484,
+    "centroid": 1062,
+    "decay": -30.35
+   }
+  },
+  {
+   "name": "preset: Perfect shim: the couplings beat",
+   "preset": 25,
    "seconds": 1.6,
    "events": [
     [
@@ -1525,7 +1611,7 @@
   },
   {
    "name": "preset: 2-Propanol in a perfect magnet: it beats",
-   "preset": 24,
+   "preset": 26,
    "seconds": 1.6,
    "events": [
     [
@@ -1568,7 +1654,7 @@
   },
   {
    "name": "preset: A gradient: the note dies and comes back",
-   "preset": 25,
+   "preset": 27,
    "seconds": 1.6,
    "events": [
     [
@@ -1611,7 +1697,7 @@
   },
   {
    "name": "preset: Viscous: short T₂",
-   "preset": 26,
+   "preset": 28,
    "seconds": 1.6,
    "events": [
     [
@@ -1654,7 +1740,7 @@
   },
   {
    "name": "preset: Noisy probe: dilute sample",
-   "preset": 27,
+   "preset": 29,
    "seconds": 1.6,
    "events": [
     [
@@ -1697,7 +1783,7 @@
   },
   {
    "name": "preset: Upside down: play hard and it vanishes",
-   "preset": 28,
+   "preset": 30,
    "seconds": 1.6,
    "events": [
     [
@@ -1740,7 +1826,7 @@
   },
   {
    "name": "preset: Small tip angles: repeat notes freely",
-   "preset": 29,
+   "preset": 31,
    "seconds": 1.6,
    "events": [
     [
@@ -1783,7 +1869,7 @@
   },
   {
    "name": "preset: Saturated: repeated notes fade away",
-   "preset": 30,
+   "preset": 32,
    "seconds": 1.6,
    "events": [
     [

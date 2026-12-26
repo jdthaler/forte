@@ -177,6 +177,29 @@ test('the field\'s spread: the fade is the profile\'s Fourier transform (Lorentz
     }
   }
 });
+test('one magnet for every key (The key sets the receiver): 60 MHz is 1.41 T whatever the key, its lowest group on the note and the others (δ − δ_lowest) × 60 Hz above it', () => {
+  // Tr(F₊[H, F₋]) sees the shifts alone, since the couplings commute with the total spin: however
+  // the lines lean, each molecule's average frequency is its protons' mean shift
+  const GROUPS = { ethanol: [[3, 1.06], [2, 3.44], [1, 4.63]], water: [[1, 4.79]], ethylAcetate: [[3, 1.26], [3, 2.05], [2, 4.12]], propanol: [[6, 1.22], [1, 4.04]] };
+  for (const [sample, g] of Object.entries(GROUPS)) for (const magnet of [20, 60, 400, 1000]) for (const key of [21, 60, 96]) {
+    const s = model.keySystem(key, P({ sample, tunes: 'receiver', magnet })), f = keyFreq(key), lo = Math.min(...g.map((x) => x[1]));
+    assert.ok(s.ok && Math.abs(s.f0 - magnet * 1e6) < 1 && Math.abs(s.B0 - magnet / 42.577478518) < 1e-6 && Math.abs(s.fAnchor - f) < 1e-9, `${sample} ${magnet} ${key}: ${s.f0} ${s.B0} ${s.fAnchor}`);
+    const N = g.reduce((a, [n]) => a + n, 0), mean = f + g.reduce((a, [n, d]) => a + (n / N) * (d - lo) * magnet, 0);
+    const got = s.lines.reduce((a, l) => a + l.intensity * l.f, 0);
+    assert.ok(Math.abs(got - mean) < 1e-6 * magnet, `${sample} at ${magnet} MHz on ${key}: mean ${got} against ${mean}`);
+    if (magnet >= 400) for (const [n, d] of g) { // first order: each group's own lines average to its shift
+      const own = near(s.lines, f + (d - lo) * magnet, 25), at = own.reduce((a, l) => a + l.intensity * l.f, 0) / sum(own);
+      assert.ok(Math.abs(sum(own) - n / N) < 0.02 && Math.abs(at - (f + (d - lo) * magnet)) < 0.3, `${sample} ${d} ppm: ${at}, ${sum(own)}`);
+    }
+  }
+});
+test('the magnet alone shapes the spectrum: at the strength the key would have chosen, the receiver\'s lines are the same ones', () => {
+  for (const key of [33, 60, 81]) {
+    const a = model.keySystem(key, P()), b = model.keySystem(key, P({ tunes: 'receiver', magnet: a.f0 / 1e6 }));
+    assert.equal(a.lines.length, b.lines.length);
+    a.lines.forEach((l, i) => assert.ok(Math.abs(l.f - b.lines[i].f) < 1e-6 && Math.abs(l.intensity - b.lines[i].intensity) < 1e-9, `${key}, line ${i}: ${l.f} ${b.lines[i].f}`));
+  }
+});
 
 console.log('engine');
 test('a note sounds on its key (water, within 0.2 ¢), and follows the keyboard\'s tuning: A = 415 Hz, ¼-comma meantone (E4 −3.42 ¢, C4 +10.26 ¢)', () => {
@@ -194,6 +217,22 @@ test('a molecule is a chord: ethanol\'s CH₂ and OH sound at 3.44/1.06 and 4.63
     const a = tone(x, f * r, 1200, 1200 + 32768), off = tone(x, f * r + 30, 1200, 1200 + 32768); // (30 Hz off: past the multiplets)
     assert.ok(a > 10 * off, `${r.toFixed(3)}: ${a} against ${off}`);
   }
+});
+test('with one magnet, the chord keeps its hertz and not its ratios (ethanol at 200 MHz: +476 and +714 Hz on A2 and on A5), in tune with the keyboard, and a fade is as long on every key', () => {
+  const o = P({ tunes: 'receiver', magnet: 200, shim: 0.5, t2: 5, t1: 5 });
+  for (const key of [45, 81]) for (const q of [{}, { pitch: 415 }]) {
+    const p = { ...o, ...q }, x = note(key, p, 1).L, f = tunedFreq(p, key);
+    for (const d of [0, 2.38, 3.57]) {
+      const a = tone(x, f + d * 200, 1200, 1200 + 32768), off = tone(x, f + d * 200 + 30, 1200, 1200 + 32768);
+      assert.ok(a > 10 * off, `${key} +${d * 200} Hz: ${a} against ${off}`);
+    }
+  }
+  const e = new NmrEngine(FS), later = { ...o, sample: 'water', pitch: 415, shim: 0.2 }; // the key's spins are kept from strike to strike, but not past a new tuning
+  play({ ...later, pitch: 440 }, [{ at: 0, on: 69 }, { at: 0.02, off: 69 }], 0.1, { engine: e });
+  const x = play(later, [{ at: 0.02, on: 69 }], 1.2, { engine: e }).L;
+  assert.ok(Math.abs(cents(peak(x, 415, 3600, 3600 + 49152), 415)) < 0.2, 'a new pitch is heard on the next strike');
+  const w = P({ sample: 'water', tunes: 'receiver', magnet: 400, shim: 20, t2: 5, t1: 10, acquire: 'ring' }), want = Math.exp(-0.1 / 5 - Math.PI * 20e-9 * 400e6 * 0.1);
+  for (const key of [33, 69, 105]) { const r = note(key, w, 0.3), got = envAt(r, 0.15) / envAt(r, 0.05); assert.ok(Math.abs(got / want - 1) < 0.03, `${key}: ${got.toFixed(4)} vs ${want.toFixed(4)}`); }
 });
 test('the fade: water\'s note falls as e^(−t/T₂ − πΔν t), Δν the shim\'s share of the Larmor frequency', () => {
   const shim = 10, t2 = 2, key = 60, o = P({ sample: 'water', shim, t2, t1: 10, acquire: 'ring' });

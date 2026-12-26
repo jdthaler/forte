@@ -6,7 +6,7 @@ import { frame, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js
 import { handles } from '../../shared/handles.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './voice-instrument.js';
-import { VOWEL_NAMES, vowelLabel } from './voice-params.js';
+import { VOWEL_NAMES, vowelLabel, singerOf, tractLength } from './voice-params.js';
 import { wasmModel } from './voice-wasm.js';
 
 // The views draw what the engine plays: its model, from the same C++, built as WebAssembly.
@@ -37,7 +37,7 @@ const SECTIONS = model.SECTIONS;
 // The tract the focused key sings through: its vowel and jaw as the engine has them, or as the
 // controls would make them.
 function tract(P) {
-  const st = live(), length = (st ? st.length : P.length) / 100, f = tunedFreq(P, focus);
+  const st = live(), length = (st ? st.length : tractLength(P, focus)) / 100, f = tunedFreq(P, focus);
   const vowel = st ? st.vowel : P.vowel;
   const jaw = st ? st.jaw : P.tuning ? model.jawFor(vowel, P.larynx * 1e-4, f, length) : 0;
   const areas = model.areas(vowel, P.larynx * 1e-4, SECTIONS, jaw);
@@ -55,7 +55,7 @@ function update() {
   T = tract(P);
   $('#focus-name').textContent = noteName(focus);
   spectrum.set(T.f, T.formants.map((f, i) => ({ f, alpha: 0.9 - 0.15 * i })));
-  $('#tract-read').textContent = `${vowelLabel(T.vowel)}${mouth(T.jaw) ? ` · ${mouth(T.jaw)}` : ''} · ${cm(T)}`;
+  $('#tract-read').textContent = `${P.singer === 'choir' ? `${singerOf(focus)[0]} · ` : ''}${vowelLabel(T.vowel)}${mouth(T.jaw) ? ` · ${mouth(T.jaw)}` : ''} · ${cm(T)}`;
   info();
 }
 
@@ -65,7 +65,7 @@ function info() {
     ['note', `${noteName(focus)} · ${fmtHz(t.f)}${st && st.f > 0 ? ` · sung at ${fmtHz(st.f)}` : ''}`],
     ['folds', st ? `tension Q ${st.Q.toFixed(2)} (Ishizaka and Flanagan’s folds × ${st.Q.toFixed(2)} stiffer, ÷ ${st.Q.toFixed(2)} lighter) · the glottis ${Math.max(0, Math.min(st.a1, st.a2)).toFixed(1)} mm² open now` : `${P.gap.toFixed(1)} mm² apart at rest, ${(P.thick * 100).toFixed(0)} % thick`],
     ['lungs', st ? `${st.Ps.toFixed(1)} cm H₂O · flow ${st.U.toFixed(0)} cm³/s` : `${P.pressure.toFixed(1)} cm H₂O, more for higher notes and harder keys`],
-    ['tract', `${cm(t)}, ${vowelLabel(t.vowel)}${mouth(t.jaw) ? `, the ${mouth(t.jaw)}` : ''}`],
+    ['tract', `${P.singer === 'choir' ? `${singerOf(focus)[0]}, ` : ''}${cm(t)}, ${vowelLabel(t.vowel)}${mouth(t.jaw) ? `, the ${mouth(t.jaw)}` : ''}`],
     ['formants', t.formants.map((f, i) => `F${i + 1} ${fmtHz(f)}`).join(' · ')],
   ];
   $('#info').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
@@ -185,10 +185,10 @@ animate(() => {
   const X = (f2) => F.X(to(f2)), Y = (f1) => F.Y(to(f1)), { l, t, r, b } = F.box;
   // (the vowels named: at Peterson and Barney's averages)
   // the mod wheel's path at this length and larynx tube
-  const key = `${P.length}|${P.larynx}`;
+  const len = tractLength(P, focus), key = `${len}|${P.larynx}`;
   if (pathCache.key !== key) {
     const path = [];
-    for (let v = 0; v <= 4.0001; v += 0.1) { const F = model.formants(model.areas(v, P.larynx * 1e-4, SECTIONS), P.length / 100, 2); if (F.length === 2) path.push(F); }
+    for (let v = 0; v <= 4.0001; v += 0.1) { const F = model.formants(model.areas(v, P.larynx * 1e-4, SECTIONS), len / 100, 2); if (F.length === 2) path.push(F); }
     pathCache = { key, path };
   }
   ctx.strokeStyle = css('--accent-2'); ctx.lineWidth = 2; ctx.beginPath();

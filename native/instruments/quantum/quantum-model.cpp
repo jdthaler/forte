@@ -139,7 +139,9 @@ States packetStates(const WellModel &W, bool outer, double nbar, double sigma) {
 }
 
 // The pitch: the amplitude-weighted mean of the Δn = 1 Bohr frequencies, as the detector sees them.
+// (one wall weighs them as the antenna does: in the box both by mn, elsewhere it is the antenna)
 static double meanBohr(const WellModel &W, const States &S, int d) {
+  if (d == wall) d = antenna;
   double num = 0, den = 0;
   for (size_t i = 0; i + 1 < S.ns.size(); i++) {
     const double w = S.E[i + 1] - S.E[i], a = std::fabs(S.c[i] * S.c[i + 1] * W.x(S.ns[i], S.ns[i + 1])) * fd::pow(w, d);
@@ -199,12 +201,17 @@ Packet makePacket(int key, const PacketParams &P, double fMax, int maxPairs, dou
   const double s = locked ? 2 / (std::fabs(dv.d2) * ((P.beats * 60) / P.bpm)) : f0 / wbar;
   double cmax = 0;
   for (double v : S.c) cmax = jsMax(cmax, std::fabs(v));
+  // The push on one wall of the box is (ħ²/2m)|∂ψ|² there, and φₙ′ ∝ n at the wall, so its element is
+  // ∝ mn for every pair. The whole push of a well on the packet, m⟨ẍ⟩, is all there is to hear where
+  // it has no second wall (the bouncer's floor) or no wall at all: there it reads as the antenna.
+  const bool oneWall = d == wall && id == box;
   std::vector<Pair> all;
   for (int i = 0; i < N; i++) for (int j = i + 1; j < N; j++) {
     const double cc = 2 * S.c[i] * S.c[j];
     if (std::fabs(cc) < 1e-7 * cmax * cmax) continue;
     const double f = s * (S.E[j] - S.E[i]);
     if (f > fMax || f <= 0) continue;
+    if (oneWall) { all.push_back({i, j, S.ns[j] - S.ns[i], f, cc * (S.ns[i] / nbar) * (S.ns[j] / nbar)}); continue; }
     const double x = W.x(S.ns[i], S.ns[j]);
     if (!(x != 0) || std::isnan(x)) continue; // !x
     const double amp = cc * x, r = f / f0;

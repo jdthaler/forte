@@ -13,7 +13,7 @@ const BUILD = { id: 'cimbalom', name: 'CimbalomWasmEngine', groups: GROUPS, bina
 function views(m, e) {
   const s = (e.views ??= { type: 'state', key: -1, L: 0, Lfar: 0, xh: 0, gap: -1, F: 0, side: 0, strings: 0, damped: false, f0: 0, ffar: 0,
     a: new Float64Array(12), b: new Float64Array(8), level: -200, peak: 0, voices: 0, peakF: 0, onTime: 0, contacts: 0, sym: 0,
-    force: new Float64Array(84), forceDt: 0, forceN: 0, forceKey: -1, forceSeq: 0, shaped: false });
+    force: new Float64Array(84), forceDt: 0, forceN: 0, forceKey: -1, forceSeq: 0, shaped: false, ringing: [] });
   const v = m.values;
   switch (m.type) {
     case 1:
@@ -23,6 +23,10 @@ function views(m, e) {
     case 2:
       s.force.set(v.subarray(2, 30), 28 * m.key);
       if (m.key === 2) { s.forceDt = v[0]; s.forceN = v[1]; s.forceSeq++; }
+      return null;
+    case 4: // the courses ringing: { key, level (dB re 1 N) }, in pieces, the first with key 0
+      if (m.key === 0) s.ringing = [];
+      for (let i = 0; i < v.length; i += 2) s.ringing.push({ key: v[i], level: v[i + 1] });
       return null;
     case 3:
       Object.assign(s, { key: m.key, level: v[0], peak: v[1], voices: v[2], peakF: v[3], onTime: v[4], contacts: v[5], sym: v[6] });

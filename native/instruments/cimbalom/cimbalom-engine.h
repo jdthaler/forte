@@ -41,6 +41,8 @@ enum : uint16_t {
   contact = 2, // the last stroke's force against time: key = the chunk (0, 1, 2); dt, count, then 28 values
   state = 3,   // the focused key's level (dB), its peak, voices, the last stroke's peak force,
                // contact time and number of contacts, the sympathetic partials running
+  courses = 4, // the courses ringing, struck or along with others, 15 a message (key = the piece, from 0):
+               // each one's key and its force on the bridge (dB re 1 N)
 };
 }
 
@@ -142,6 +144,7 @@ class CimbalomEngine : public Engine {
   void render(Voice &v, int n, double *seg);
   void symRefresh();
   void report();
+  void reportCourses();
 
   std::array<double, p::count> P{};
   bool hasParams = false;
@@ -154,6 +157,7 @@ class CimbalomEngine : public Engine {
   void retune(Voice &v, double r);
   std::array<uint8_t, 128> down{};
   std::array<uint64_t, 128> symVer{};
+  std::array<double, 128> symPress{}; // a sympathetic course's force on the bridge for its partials' speed (reportCourses)
   uint64_t version = 1;
   int symNext = 0;
   Quality symQuality = Quality::high;
@@ -161,7 +165,7 @@ class CimbalomEngine : public Engine {
   std::array<double, BLOCK> bL{}, bR{}, Sall{}, zeros{};
   std::array<double *, NSEG> bus{};
   double dcx = 0, dcy = 0, dcL = 0, dcR = 0;
-  int focus = -1, tick = 0;
+  int focus = -1, tick = 0, reports = 0;
   uint32_t rng = 22222;
   double lastPeakF = 0, lastOn = 0;
   int lastContacts = 0;

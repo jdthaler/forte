@@ -24,6 +24,9 @@ FORTE_EXPORT double abracadabra_coupling_per_meter(double g, double rho) { retur
 FORTE_EXPORT double abracadabra_pickup_flux(double g, double rho, double B, double size) { return pickupFlux(g, rho, B, size); }
 FORTE_EXPORT double abracadabra_squid_flux(double g, double rho, double B, double size) { return squidFlux(g, rho, B, size); }
 FORTE_EXPORT double abracadabra_channel_noise(double noise, double f) { return channelNoise(noise, f); }
+FORTE_EXPORT double abracadabra_circuit_time(double Q, double f) { return circuitTime(Q, f); }
+FORTE_EXPORT double abracadabra_circuit_response(double Q, double v0, double vlab, double share, double vs) { return circuitResponse(Q, v0, vlab, share, vs); }
+FORTE_EXPORT double abracadabra_thermal_flux() { return thermalFlux(); }
 FORTE_EXPORT double abracadabra_geometry(double a, double R, double Ro, double h) { return geometryFactor(a, R, Ro, h); }
 FORTE_EXPORT double abracadabra_ellip_k(double k) { return ellipK(k); }
 FORTE_EXPORT double abracadabra_ellip_e(double k) { return ellipE(k); }

@@ -73,7 +73,7 @@ inline const ParamInfo kParams[p::count] = {
   {"detune", "Tube tuning", "Resonators", ParamKind::continuous, -200, 200, 0, 1, false, false, nullptr, 0, kFormat_detune, 3},
   {"motor", "Motor", "Motor", ParamKind::choice, 0, 2, 0, 1, false, true, kChoices_motor, 3, nullptr, 0, kKeys_motor},
   {"speed", "Shaft speed", "Motor", ParamKind::continuous, 0.5, 6, 2.25, 0.05, false, true, nullptr, 0, kFormat_speed, 1},
-  {"cd", "Disc size", "Motor", ParamKind::continuous, 0.3, 0.97, 0.7, 0.01, false, false, nullptr, 0, kFormat_cd, 1},
+  {"cd", "Disc size", "Motor", ParamKind::continuous, 0.3, 0.97, 0.4, 0.01, false, false, nullptr, 0, kFormat_cd, 1},
   {"twist", "Disc phase step", "Motor", ParamKind::continuous, 0, 90, 0, 1, false, false, nullptr, 0, kFormat_twist, 1},
   {"shaft2", "Accidentals’ shaft", "Motor", ParamKind::continuous, 0, 180, 0, 1, false, false, nullptr, 0, kFormat_shaft2, 1},
   {"hardness", "Mallet hardness", "Mallet", ParamKind::continuous, 30, 10000, 800, 0, true, false, nullptr, 0, kFormat_hardness, 5},
@@ -131,14 +131,14 @@ inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::har
 inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::strike, 0.5}, {p::hardness, 120}, {p::mass, 18}, {p::across, 0}, {p::motor, 1}, {p::speedMax, 2.4}};
 inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::across, 0.88}, {p::hardness, 5000}, {p::mass, 10}, {p::strike, 0.35}, {p::motor, 1}};
 inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::strike, 0.21}, {p::hardness, 700}, {p::motor, 1}, {p::across, 0}, {p::speedMax, 5}};
-inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::speed, 0.8}};
-inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::speed, 6}};
+inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::speed, 0.8}, {p::cd, 0.7}};
+inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::speed, 6}, {p::cd, 0.7}};
 inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::motor, 2}};
 inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::gap, 5}, {p::motor, 1}};
 inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::depth, 0}, {p::motor, 1}, {p::hardness, 5000}, {p::strike, 0.06}};
 inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::temp, 5}, {p::motor, 1}};
 inline const PresetValue kPreset31[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::cd, 0.95}, {p::detune, 120}, {p::speed, 1}};
-inline const PresetValue kPreset32[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::twist, 30}, {p::speed, 0.6}};
+inline const PresetValue kPreset32[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::twist, 30}, {p::speed, 0.6}, {p::cd, 0.7}};
 inline const PresetValue kPreset33[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::motor, 1}, {p::tubes, 0}, {p::eta, 0.00001}, {p::hardness, 300}, {p::mass, 25}, {p::speedMax, 5}};
 inline const PresetValue kPreset34[] = {{p::glideOn, 0}, {p::liftOn, 0}, {p::fullRange, 1}, {p::speed, 6}, {p::cd, 0.97}, {p::gap, 5}, {p::hardness, 2000}, {p::strike, 0.35}, {p::shaft2, 90}};
 inline const Preset kPresets[] = {
@@ -167,14 +167,14 @@ inline const Preset kPresets[] = {
   {"Soft and dead centre: almost a sine wave", kPreset22, 8},
   {"Struck near the long edge: the bars twist", kPreset23, 7},
   {"Struck on the node: a ghost two octaves up", kPreset24, 7},
-  {"Slow motor: a lazy 1.6 Hz tremolo", kPreset25, 3},
-  {"Fans at full tilt: 6 rev/s, a 12 Hz tremolo", kPreset26, 3},
+  {"Slow motor: a lazy 1.6 Hz tremolo", kPreset25, 4},
+  {"Fans at full tilt: 6 rev/s, a 12 Hz tremolo", kPreset26, 4},
   {"Motor off, discs closed: quieter, longer notes", kPreset27, 3},
   {"Tubes pressed close: bar and tube trade energy", kPreset28, 4},
   {"Plain bars, 1 : 2.76 : 5.40", kPreset29, 6},
   {"Cold hall (5 °C): tubes fall flat of their bars", kPreset30, 4},
   {"Tubes a little sharp: four pulses a turn", kPreset31, 5},
-  {"Three-phase tremolo: C, E and G take turns", kPreset32, 4},
+  {"Three-phase tremolo: C, E and G take turns", kPreset32, 5},
   {"Frozen: bare bars that hardly lose anything", kPreset33, 8},
   {"Engine-room bass: a 12 Hz flutter to A0", kPreset34, 9},
 };

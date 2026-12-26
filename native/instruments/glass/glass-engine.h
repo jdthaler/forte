@@ -43,6 +43,7 @@ enum : uint16_t {
   q = 2,      // the focused bowl's modes: qc, qs, qc1, qs1 for each family (4·nm values)
   traceS = 3, // the first index, then up to 29 samples of the slip speed (oldest first)
   traceF = 4, // the same for the friction force
+  bowls = 5,  // up to 10 of the bowls sounding: for each its key, its peak in the last block, and whether a finger is on it
 };
 }
 

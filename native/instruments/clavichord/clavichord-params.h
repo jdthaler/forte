@@ -17,7 +17,7 @@
 namespace forte::clavichord {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { press, bebung, rate, mass, fretting, octave, detune, listing, loss, soundboard, fullRange, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { press, bebung, rate, mass, fretting, wire, octave, detune, listing, loss, soundboard, fullRange, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -28,6 +28,9 @@ inline const FormatSegment kFormat_mass[] = {{kNoLimit, "", " g", 1, 0, 0, false
 inline const char *const kChoices_fretting[] = {"Unfretted (bundfrei): two strings to every key", "Double-fretted (gebunden): neighbours share, D and A free"};
 inline const char *const kKeys_fretting[] = {"unfretted", "fretted"};
 namespace fretting_ { enum : int { unfretted, fretted }; }
+inline const char *const kChoices_wire[] = {"Brass in the bass, iron from c up", "Brass throughout"};
+inline const char *const kKeys_wire[] = {"iron", "brass"};
+namespace wire_ { enum : int { iron, brass }; }
 inline const FormatSegment kFormat_detune[] = {{kNoLimit, "", " ¢", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_listing[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_loss[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
@@ -61,6 +64,7 @@ inline const ParamInfo kParams[p::count] = {
   {"rate", "Bebung rate", "Touch", ParamKind::continuous, 2, 9, 5, 0.1, false, true, nullptr, 0, kFormat_rate, 1},
   {"mass", "Key and finger (mass at the tangent)", "Touch", ParamKind::continuous, 4, 40, 12, 0, true, false, nullptr, 0, kFormat_mass, 1},
   {"fretting", "Fretting", "Strings", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_fretting, 2, nullptr, 0, kKeys_fretting},
+  {"wire", "Wire", "Strings", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_wire, 2, nullptr, 0, kKeys_wire},
   {"octave", "4′ strings in the bass", "Strings", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
   {"detune", "Unison spread (the pair)", "Strings", ParamKind::continuous, 0, 8, 1.5, 0.1, false, false, nullptr, 0, kFormat_detune, 1},
   {"listing", "Listing cloth", "Strings", ParamKind::continuous, 0.02, 4, 1, 0, true, false, nullptr, 0, kFormat_listing, 1},

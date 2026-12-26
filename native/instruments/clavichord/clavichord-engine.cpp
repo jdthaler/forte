@@ -30,8 +30,8 @@ void ClavichordEngine::setParams(const double *p) {
   const Params old = mp;
   for (int i = 0; i < p::count; i++) P[i] = p[i];
   mp = paramsOf(P.data());
-  // the courses change with the fretting and the 4′s: what sounds fades out
-  if (hasParams && (old.fretted != mp.fretted || old.octave != mp.octave))
+  // the courses change with the fretting, the 4′s and the wire: what sounds fades out
+  if (hasParams && (old.fretted != mp.fretted || old.octave != mp.octave || old.brass != mp.brass))
     for (int i = 0; i < nVoices; i++) if (voices[i]->fadeStep == 0) voices[i]->fadeStep = 1 / (0.02 * fs);
   hasParams = true;
 }

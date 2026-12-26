@@ -44,8 +44,12 @@ export const GROUPS = [
   {
     title: 'The readout',
     params: [
+      { id: 'readout', label: 'Readout', type: 'select', def: 'broadband', options: [['broadband', 'Broadband'], ['resonant', 'Resonant']],
+        hint: 'Broadband: the SQUID reads the pickup as it is, at every frequency at once, as ABRACADABRA-10 cm did. Resonant: a capacitor tunes the pickup’s circuit to the key’s axion, and it rings up. An axion lost in the SQUID’s noise comes out of it; notes speak slowly and ring on after the key; and the circuit, at the magnet’s 1.2 K, hums on the same note by itself.' },
+      { id: 'q', label: 'Circuit Q', min: 1e4, max: 1e6, def: 1e6, log: true, fmt: (v) => sci(v), showIf: (P) => P.readout === 'resonant',
+        hint: 'How sharply the circuit is tuned, and so how slowly it rings up and down. At 10⁶, about as narrow as the axion’s own line, a note at A4 fades by 9 dB in 0.7 s, and one two octaves lower takes four times as long; at 10⁵ a tenth of that. The axion grows with Q and the circuit’s hum does not, so a sharper circuit hears a fainter axion.' },
       { id: 'noise', label: 'SQUID noise', min: 0, max: 10, def: 1, step: 0.01, fmt: (v) => (v ? `${v.toFixed(2)} μΦ₀/√Hz` : 'off'),
-        hint: 'The SQUID’s flux noise, about 1 μΦ₀/√Hz in ABRACADABRA-10 cm, heard in a channel around each note while its magnet is charged. It is per Hz, as in the experiment, so a higher note’s wider channel hisses more.' },
+        hint: 'The SQUID’s flux noise, about 1 μΦ₀/√Hz in ABRACADABRA-10 cm, heard in a channel around each note while its magnet is charged. It is per Hz, as in the experiment, so a higher note’s wider channel hisses more. The resonant readout’s own hum is far louder.' },
     ],
   },
   {
@@ -70,6 +74,7 @@ export const PRESETS = [
     { name: 'A noiseless SQUID: the axion alone', p: { noise: 0 } },
     { name: 'The magnet snapped on: a clean organ', p: { halo: 92, noise: 0, ramp: 0.005 } },
     { name: 'A 3 m toroid finds a hidden axion', p: { coupling: 5e-12, size: 300, field: 4, ramp: 4 } },
+    { name: 'Resonant readout: the CAST limit’s axion heard', p: { coupling: 6.6e-11, readout: 'resonant' } },
   ]),
   ...under('Voices to play', [
     { name: 'Glass harmonica: a cold halo, a slow magnet', p: { halo: 90, noise: 0.1, ramp: 0.5 } },
@@ -81,6 +86,7 @@ export const PRESETS = [
     { name: 'A voice on the short wave', p: { halo: 120, coupling: 1.2e-7, ramp: 0.15 } },
     { name: 'The coldest halo, no hiss: a steady organ stop', p: { halo: 20, noise: 0, ramp: 0.03 } },
     { name: 'A cold halo and a noisy SQUID: a breathy flute', p: { halo: 20, noise: 2.5, ramp: 0.06 } },
+    { name: 'Tuned circuits: notes that ring on', p: { halo: 90, noise: 0, ramp: 0.02, readout: 'resonant', q: 6e5 } },
   ]),
   ...under('The dark matter’s wind', [
     { name: 'A cold stream beside a cool halo: slow beats', p: { halo: 60, stream: 0.4, noise: 0.5 } },

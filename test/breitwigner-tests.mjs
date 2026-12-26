@@ -209,7 +209,7 @@ test('the spectrum of a note is the Breit–Wigner line: a Z on A4 is 12.0 Hz wi
 });
 test('width times lifetime: for every preset, the line\'s width read from the sound times the time its |ψ|² takes to fall by e is 1/2π', () => {
   for (const preset of PRESETS) {
-    const params = P(preset.p), key = 69, f = keyFreq(key), k = M.key(key, params), sec = Math.min(1.5, Math.max(0.05, 14 * k.tau));
+    const params = P({ ...preset.p, heavier: false }), key = 69, f = keyFreq(key), k = M.key(key, params), sec = Math.min(1.5, Math.max(0.05, 14 * k.tau));
     // a formed state from where its source stops: the key let go with the pedal down, which keeps the key-up channel shut
     const t0 = params.formation ? at(Math.min(params.formation, 0.05)) : 0;
     const x = play(params, [[0, 'pedal', true], [0, 'on', key, 1], ...(t0 ? [[t0, 'off', key]] : [])], t0 + sec);
@@ -396,6 +396,43 @@ test('the keyboard\'s tuning: at A = 415 Hz, and in ¼-comma meantone (E4 −3.4
     near(got.fwhm / got.f, 1e-3, 1e-3, `${k}: its Γ/M`);
   }
 });
+// The heavier state against charmonium's measured numbers (Particle Data Group, 2026), and against its own equation
+const PSI = { M: [3096.900, 3686.097], G: [0.0926, 0.293], ee: [5.53, 2.33] }; // MeV, MeV, keV
+const heavyRatios = { mass: PSI.M[1] / PSI.M[0], share: (PSI.G[1] / PSI.M[1]) / (PSI.G[0] / PSI.M[0]), amp: Math.sqrt(PSI.ee[1] / PSI.ee[0]) * PSI.M[0] / PSI.M[1] };
+test('Heavier state: a strike makes ψ(2S) too, 301.5 cents up, 5.3 dB down, 2.66 times as wide for its mass; every sample is the sum of the two closed forms; off, nothing of it', () => {
+  near(M.HEAVY_MASS, heavyRatios.mass, 1e-9, 'mass'); near(M.HEAVY_SHARE, heavyRatios.share, 1e-9, 'Γ/M'); near(M.HEAVY_AMP, heavyRatios.amp, 1e-8, 'amplitude');
+  assert.ok(Math.abs(cents(heavyRatios.mass, 1) - 301.5) < 0.1 && Math.abs(20 * Math.log10(heavyRatios.amp) + 5.3) < 0.05);
+  for (const [key, width] of [[48, 0.004], [69, 0.0005], [84, 0.05]]) {
+    const f = keyFreq(key), x = note(key, P({ width, heavier: true }), 0.4), one = note(key, P({ width }), 0.4), G2 = width * heavyRatios.share * heavyRatios.mass * f;
+    let worst = 0, more = 0;
+    for (let i = 0; i < x.length; i++) {
+      const t = i / FS, y = Math.exp(-Math.PI * width * f * t) * Math.sin(TAU * f * t), z = heavyRatios.amp * Math.exp(-Math.PI * G2 * t) * Math.sin(TAU * f * heavyRatios.mass * t);
+      worst = Math.max(worst, Math.abs(x[i] - OUT * 0.7 * (y + z))); more = Math.max(more, Math.abs(one[i] - OUT * 0.7 * y));
+    }
+    assert.ok(worst < 1e-5 * OUT && more < 1e-5 * OUT, `key ${key}: ${worst}, off ${more}`);
+  }
+});
+test('Heavier state: a source tuned to the note makes it as its equation says, integrated step by step: 1 ms long almost as a strike does, 100 ms long some 30 dB less, and a press on A4 leaves it to die', () => {
+  const f = 440, width = 0.001, G = width * f, f2 = f * heavyRatios.mass, G2 = width * heavyRatios.share * f2, told = [];
+  for (const T of [0.001, 0.01, 0.1]) {
+    const e = new Engine(FS), L = new Float32Array(BL), Rr = new Float32Array(BL), frames = [], n = Math.round(T * FS);
+    e.post = (m) => frames.push(m); e.setParams(P({ width, formation: T, heavier: true })); e.noteOn(69, 1);
+    let i = 0; for (; i < n + 0.05 * FS; i += BL) e.process(L, Rr, BL);
+    frames.length = 0; while (!frames.length) { e.process(L, Rr, BL); i += BL; }
+    // dψ/dt = (2πi·f₂ − π·Γ₂)ψ + a·s·e^(2πi·f·t), in the frame that turns with f₂, by the midpoint rule
+    const s = Math.PI * G / (1 - Math.exp(-Math.PI * G * T)), steps = 20000, h = T / steps; let re = 0, im = 0;
+    for (let q = 0; q < steps; q++) { const u = (q + 0.5) * h, d = Math.exp(-Math.PI * G2 * (T - u)), a = TAU * (f - f2) * u; re += h * s * heavyRatios.amp * d * Math.cos(a); im += h * s * heavyRatios.amp * d * Math.sin(a); }
+    const got = frames[0].states.find((q) => q.heavy), want = Math.hypot(re, im) * Math.exp(-Math.PI * G2 * (i / FS - T));
+    near(got.amp, want, 0.002, `T = ${T}`); told.push(20 * Math.log10(Math.hypot(re, im) / heavyRatios.amp));
+  }
+  console.log(`         a source of 1, 10 and 100 ms makes it ${told.map((v) => v.toFixed(1)).join(', ')} dB against a strike`);
+  assert.ok(told[0] > -0.3 && told[2] < -27 && told[2] > -35, told.join(' '));
+  const e = new Engine(FS), L = new Float32Array(BL), Rr = new Float32Array(BL), frames = [];
+  e.post = (m) => frames.push(m); e.setParams(P({ width, heavier: true })); e.noteOn(69, 1); e.handle({ type: 'pressure', value: 1, key: 69 });
+  for (let i = 0; i < 2 * FS; i += BL) e.process(L, Rr, BL);
+  const last = frames[frames.length - 1].states, note1 = last.find((q) => !q.heavy), up = last.find((q) => q.heavy);
+  assert.ok(note1.amp > 0.95 && (!up || up.amp < 0.01), `pressed for 2 s: the note ${note1.amp.toFixed(3)}, its heavier state ${up?.amp}`);
+});
 test('the page\'s frames: every state ringing, with its |ψ|, frequency and width in the lab; a chord of ten comes whole; one empty frame once the last has gone', () => {
   const e = new Engine(FS), frames = [];
   e.post = (m) => frames.push(m);
@@ -418,12 +455,12 @@ test('the page\'s frames: every state ringing, with its |ψ|, frequency and widt
   const n = frames.length; run(0.3);
   assert.equal(frames.length, n, 'and nothing more');
 });
-test('level and silence: a full note peaks at 0.3, every key is finite, and a note let go is gone, to the last bit, within a second, or dies at the rate its preset\'s widths give (Panic: at once)', () => {
+test('level and silence: a full note peaks at 0.3 (with its heavier state, the two together), every key is finite, and a note let go is gone, to the last bit, within a second, or dies at the rate its preset\'s widths give (Panic: at once)', () => {
   for (const preset of PRESETS) for (const key of [21, 60, 108]) {
     const x = play(P(preset.p), [[0, 'on', key, 1], [at(0.2), 'off', key]], 1.3);
     let pk = 0;
     for (const v of x) { assert.ok(Number.isFinite(v)); pk = Math.max(pk, Math.abs(v)); }
-    assert.ok(pk <= OUT * 1.0001 && pk > 0.02, `${preset.name}, key ${key}: peak ${pk}`);
+    assert.ok(pk <= OUT * (preset.p.heavier ? 1 + M.HEAVY_AMP : 1) * 1.0001 && pk > 0.02, `${preset.name}, key ${key}: peak ${pk}`);
     // let go, its own width and the key-up channel's add: gone within the second, or, where a preset
     // keeps that channel narrow, dying at just that rate
     const p = P(preset.p), left = (t) => OUT * Math.exp(-Math.PI * (M.key(key, p).fwhm + p.release) * (t - 0.2));

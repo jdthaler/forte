@@ -879,8 +879,51 @@
    }
   },
   {
-   "name": "preset: Higgs boson: 24 ppm, swelling in",
+   "name": "preset: J/ψ with ψ(2S): a small bell, a minor third apart",
    "preset": 9,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -9.78,
+    "rms": -17.52,
+    "env": [
+     -15.49,
+     -15.46,
+     -15.53,
+     -15.59,
+     -15.56,
+     -15.61,
+     -15.68,
+     -15.66,
+     -15.69,
+     -15.76,
+     -21.18,
+     -37.6,
+     -54.08,
+     -70.44,
+     -86.87,
+     -103.42
+    ],
+    "partial": 261.672,
+    "centroid": 279,
+    "decay": -0.31
+   }
+  },
+  {
+   "name": "preset: Higgs boson: 24 ppm, swelling in",
+   "preset": 10,
    "seconds": 1.6,
    "events": [
     [
@@ -923,7 +966,7 @@
   },
   {
    "name": "preset: Υ(1S), 5.7 ppm: two strikes add or cancel",
-   "preset": 10,
+   "preset": 11,
    "seconds": 1.6,
    "events": [
     [
@@ -966,7 +1009,7 @@
   },
   {
    "name": "preset: Cadmium-113 and a neutron: a soft organ thump",
-   "preset": 11,
+   "preset": 12,
    "seconds": 1.6,
    "events": [
     [
@@ -1009,7 +1052,7 @@
   },
   {
    "name": "preset: Helium with both electrons raised: a bell",
-   "preset": 12,
+   "preset": 13,
    "seconds": 1.6,
    "events": [
     [
@@ -1052,7 +1095,7 @@
   },
   {
    "name": "preset: An atom’s light, Γ ∝ f³: the treble goes first",
-   "preset": 13,
+   "preset": 14,
    "seconds": 1.6,
    "events": [
     [
@@ -1095,7 +1138,7 @@
   },
   {
    "name": "preset: Sine vibraphone: rings, and stops with the key",
-   "preset": 14,
+   "preset": 15,
    "seconds": 1.6,
    "events": [
     [
@@ -1138,7 +1181,7 @@
   },
   {
    "name": "preset: Undamped harp: the key only plucks",
-   "preset": 15,
+   "preset": 16,
    "seconds": 1.6,
    "events": [
     [
@@ -1181,7 +1224,7 @@
   },
   {
    "name": "preset: Round sine bass, the same length on every key",
-   "preset": 16,
+   "preset": 17,
    "seconds": 1.6,
    "events": [
     [
@@ -1224,7 +1267,7 @@
   },
   {
    "name": "preset: Pad: seven tenths of a second to form",
-   "preset": 17,
+   "preset": 18,
    "seconds": 1.6,
    "events": [
     [
@@ -1267,7 +1310,7 @@
   },
   {
    "name": "preset: Soft tubes: a breath, then a long ring",
-   "preset": 18,
+   "preset": 19,
    "seconds": 1.6,
    "events": [
     [
@@ -1310,7 +1353,7 @@
   },
   {
    "name": "preset: Bowed: swells while held, then sighs",
-   "preset": 19,
+   "preset": 20,
    "seconds": 1.6,
    "events": [
     [
@@ -1353,7 +1396,7 @@
   },
   {
    "name": "preset: Backwards tape: swells, then snaps shut",
-   "preset": 20,
+   "preset": 21,
    "seconds": 1.6,
    "events": [
     [
@@ -1396,7 +1439,7 @@
   },
   {
    "name": "preset: Quarter-second gate: hold for a dotted groove",
-   "preset": 21,
+   "preset": 22,
    "seconds": 1.6,
    "events": [
     [
@@ -1439,7 +1482,7 @@
   },
   {
    "name": "preset: Bass under, wood blocks over",
-   "preset": 22,
+   "preset": 23,
    "seconds": 1.6,
    "events": [
     [
@@ -1482,7 +1525,7 @@
   },
   {
    "name": "preset: Kick to tick: a drum kit of one sine",
-   "preset": 23,
+   "preset": 24,
    "seconds": 1.6,
    "events": [
     [
@@ -1525,7 +1568,7 @@
   },
   {
    "name": "preset: Formed slowly: the η′ swells for 0.3 s, then rings",
-   "preset": 24,
+   "preset": 25,
    "seconds": 1.6,
    "events": [
     [
@@ -1568,7 +1611,7 @@
   },
   {
    "name": "preset: A ρ fed while held: a steady tone",
-   "preset": 25,
+   "preset": 26,
    "seconds": 1.6,
    "events": [
     [
@@ -1611,7 +1654,7 @@
   },
   {
    "name": "preset: Fed for a second: a flute that speaks slowly",
-   "preset": 26,
+   "preset": 27,
    "seconds": 1.6,
    "events": [
     [
@@ -1654,7 +1697,7 @@
   },
   {
    "name": "preset: 100 ppm, fed for most of a second: a rubbed glass",
-   "preset": 27,
+   "preset": 28,
    "seconds": 1.6,
    "events": [
     [
@@ -1697,7 +1740,7 @@
   },
   {
    "name": "preset: The Z fed for 80 ms: a soft, clear thump",
-   "preset": 28,
+   "preset": 29,
    "seconds": 1.6,
    "events": [
     [
@@ -1740,7 +1783,7 @@
   },
   {
    "name": "preset: Fed for an eighth of a second: a soft blip",
-   "preset": 29,
+   "preset": 30,
    "seconds": 1.6,
    "events": [
     [
@@ -1783,7 +1826,7 @@
   },
   {
    "name": "preset: Sargent’s rule, Γ ∝ M⁵: ringing bass, ticking top",
-   "preset": 30,
+   "preset": 31,
    "seconds": 1.6,
    "events": [
     [
@@ -1826,7 +1869,7 @@
   },
   {
    "name": "preset: One lifetime for every key: Γ the same in hertz",
-   "preset": 31,
+   "preset": 32,
    "seconds": 1.6,
    "events": [
     [
@@ -1869,7 +1912,7 @@
   },
   {
    "name": "preset: Γ ∝ M²: a mallet keyboard’s balance",
-   "preset": 32,
+   "preset": 33,
    "seconds": 1.6,
    "events": [
     [
@@ -1912,7 +1955,7 @@
   },
   {
    "name": "preset: 8 ms on every key: a thud below, a pitch above",
-   "preset": 33,
+   "preset": 34,
    "seconds": 1.6,
    "events": [
     [

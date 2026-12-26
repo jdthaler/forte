@@ -190,8 +190,14 @@ with: the source spectrum is sinc²(ωh/2). **Rupture time** scales h.
 
 The station is **Distance** degrees from the quake round the planet, in
 **Direction from the quake**; **Quake latitude** places both against the spin
-axis. Each singlet's motion there is its Yₗᵐ (and gradient) at the station: a
-station on a mode's nodal line hears none of it. 90° from an explosion every odd
+axis. It starts at 61° south: from there the strongest of the five singlets of
+the Earth's ₀S₂ is the one on the note, by 11 dB. From 61° north, with the
+station and the fault as they are, two tones a quarter of a semitone either side
+of the note are the strongest, with the note itself 4 dB below them, and from
+near the equator it is the outer pair, half a semitone below and above, with the
+note 12 dB below (tested). Each singlet's
+motion at the station is its Yₗᵐ (and gradient) there: a station on a mode's
+nodal line hears none of it. 90° from an explosion every odd
 degree is silent, on a planet that stands still (a spinning one turns the nodes
 off the station); at 180° the waves all come back together. **Listening to**
 chooses what is heard:

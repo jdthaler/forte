@@ -43,7 +43,6 @@ constexpr double BETA[2] = {4.730041, 7.853205};   // free–free beam across th
 constexpr double H_REF = 0.75e-3;                  // m: the thickness the bend's b′ is given for
 constexpr double RING_REF = 2.5;                   // s: the ring at A4 (or less) whose threshold is the bow pressure's unit
 constexpr double Q_J = 67;                         // a J's waves, unconfined: πfτ from Shankar et al.'s Fig. 3C (τ = 0.25 s at 85 Hz)
-constexpr double HAND_T60 = 0.3;                   // s: a hand laid on the blade after its key
 
 // The trapped modes a voice plays, the note first: (shape across the width, order along it). The
 // Quality keeps the first NMODES_Q of them.

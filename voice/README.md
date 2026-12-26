@@ -156,6 +156,16 @@ Between two vowels the tract takes the log-areas halfway. *Tract length*
 stretches every section: 17.5 cm for men, 14.5 for women, 11 for
 children, and every formant scales with its inverse.
 
+**Four singers.** With *Singer: one*, the default, one throat sings every key.
+*By key* gives each part of the keyboard its own: a bass up to A♭3 (18.5 cm), a
+tenor up to D4 (17 cm), an alto up to A♭4 (15.5 cm) and a soprano above (14.5
+cm). Each break is the middle of the keys its two voices share, taking them as
+E2–E4, C3–C5, F3–F5 and C4–C6. X-rays of 132 singers showed that the tract's
+length goes with the voice's class (Roers, Mürbe and Sundberg 2009); our four
+lengths spread the averages of men and women by our own estimate. From D4 to
+E♭4 the throat is 1.5 cm shorter, so ah's F1 goes up by about a tenth. A chord
+over the breaks has four sets of formants, as a choir's has.
+
 **The singer's formant.** The larynx tube, shut at the folds and opening into a
 throat several times wider, rings on its own near 3 kHz, with the ventricles'
 pocket at its foot: that is the voice's fourth formant, on ah near 3.3 kHz with
@@ -253,6 +263,8 @@ tools/render-voice.mjs                       node tools/render-voice.mjs → exa
   resonances and input reactance. A few notes above C6 can still waver, or
   come out fainter than their neighbours.
 * **The level balance** is a voicer's choice, so that a scale sounds even.
+* **The four singers differ in their tracts alone.** Their folds, vowels and
+  larynx tubes are alike, where a woman's folds are shorter and thinner.
 
 ## Quality
 
@@ -274,6 +286,11 @@ full at every level.
 
 ### The physics
 
+* Roers, F., Mürbe, D. and Sundberg, J. (2009). Voice classification and vocal
+  tract of singers: a study of x-ray images and morphology. *Journal of the
+  Acoustical Society of America* 125(1), 503–512
+  ([abstract](https://fis.tu-dresden.de/portal/en/publications/voice-classification-and-vocal-tract-of-singers(d381a0db-f999-4268-83e6-d1c5b4e0eb6f).html)):
+  the tract's length goes with the voice's class.
 * Ishizaka, K. and Flanagan, J. L. (1972). Synthesis of voiced sounds from
   a two-mass model of the vocal cords. *Bell System Technical Journal*
   51(6), 1233–1268, [doi:10.1002/j.1538-7305.1972.tb02651.x](https://doi.org/10.1002/j.1538-7305.1972.tb02651.x):

@@ -9,9 +9,9 @@ using namespace forte::saw;
 
 extern "C" {
 // constants: Y, ρ, ν, c, the blade's length, its width at the heel and the toe, where the
-// inflection can sit (lo, hi), where the hands hold it (heel, tip), half the S's turn, β₂, β₃, a J's Q, the hand's T60
+// inflection can sit (lo, hi), where the hands hold it (heel, tip), half the S's turn, β₂, β₃, a J's Q
 FORTE_EXPORT void saw_constants(double *out) {
-  const double c[] = {YOUNG, RHO, NU, waveSpeed(), LEN, W_HEEL, W_TOE, S_LO, S_HI, GRIP_HEEL, GRIP_TIP, X_S, BETA[0], BETA[1], Q_J, HAND_T60};
+  const double c[] = {YOUNG, RHO, NU, waveSpeed(), LEN, W_HEEL, W_TOE, S_LO, S_HI, GRIP_HEEL, GRIP_TIP, X_S, BETA[0], BETA[1], Q_J};
   for (int i = 0; i < 16; i++) out[i] = c[i];
 }
 // the modes: m and n of each, and how many each Quality plays

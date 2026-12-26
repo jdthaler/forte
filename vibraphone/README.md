@@ -222,13 +222,13 @@ which see half of each on average over 2πa_t·ℓ_e:
   πd·2a_t;
 * the disc's two faces, 2c_d·πa_t², take the flow edge-on when open. As
   the disc turns, the same volume squeezes through the open share s of
-  the mouth, so its loss grows as 1/s² (with c_d = 0.7, ten times more
-  when face-on);
+  the mouth, so its loss grows as 1/s² (with c_d = 0.4, nearly three times
+  more when face-on; with 0.7, eleven);
 * the bottom plug, πa_t², sits at the pressure antinode: thermal only.
 
-Open, the fittings add 11 % to the walls' loss at F3 and 71 % with the disc
-face-on (tested). The bass tubes are sharp resonators and the treble ones
-broad: σ = 6.3 s⁻¹ at F3 (Q ≈ 87), 28 s⁻¹ at A4 (Q ≈ 50), 370 s⁻¹ at F6
+Open, the fittings add 9 % to the walls' loss at F3 and 15 % with the disc
+face-on; with discs of 0.7, 11 and 71 % (tested). The bass tubes are sharp resonators and the treble ones
+broad: σ = 6.2 s⁻¹ at F3 (Q ≈ 88), 27 s⁻¹ at A4 (Q ≈ 51), 370 s⁻¹ at F6
 (Q ≈ 12), where (ka)² = 0.26 and the mouth radiates almost as well as it
 can.
 
@@ -328,7 +328,7 @@ the fundamental louder, swelling and the bar's ring shorter.
 
 A shaft runs along each row of tubes, through their mouths, with a
 butterfly disc in each. The disc covers c_d of the mouth when face-on
-(**Disc size**, 0.7 by default: a disc 84 % of the bore's diameter), so at
+(**Disc size**, 0.4 by default: a disc 63 % of the bore's diameter), so at
 angle θ (0 = edge-on) the mouth is open by
 
   s(θ) = 1 − c_d |sin θ|,
@@ -336,9 +336,9 @@ angle θ (0 = edge-on) the mouth is open by
 twice open per turn. The flow squeezing past a disc adds end correction:
 an inertance m_c = ρ₀ℓ_v(1/s − 1)/S with ℓ_v = a_t/4 (an estimate: the
 disc's thickness plus the end corrections of the gaps around it). That
-does two things: it weakens the coupling (κ falls by 3–14 %), and, more,
-it flattens the tube (by 58 ¢ at F3, 118 ¢ at A4, 264 ¢ at F6 with the
-disc closed), out of the band in which it can follow its bar. The
+does two things: it weakens the coupling (κ falls by 1–5 %, or 3–14 % with
+discs of 0.7), and, more, it flattens the tube (by 17 ¢ at F3, 35 ¢ at A4 and
+84 ¢ at F6 with the disc closed; 58, 118 and 264 ¢ with discs of 0.7), out of the band in which it can follow its bar. The
 fundamental's loudness then pulses at
 
   f_trem = (shaft revolutions per second) × 2 openings per turn,
@@ -354,21 +354,23 @@ up to 180° behind; **Disc phase step** sets each disc further round its
 shaft than its neighbour's. Two neighbouring naturals with the discs
 45° apart pulse a quarter of a cycle apart, 1/16 s at 2 rev/s (tested).
 
-At the default 4.5 Hz the fundamental pulses by about 8 dB at F3, 25 dB at A3,
-18 dB at A4, 14 dB at C5 and 6 dB at F6 (averaged over many cycles), deeper with
-bigger discs. That is deeper than the one recording we know the figures of: at
-440 Hz and about 4 pulses a second, Rossing's level swings by about 6 dB. (F3's
-tube is too sharp to follow the disc at this speed; slowed to 1.6 Hz it
-pulses by 25 dB.) Because the tube is a resonator being detuned and retuned,
-the phase of its sound swings as well as its level: a frequency
-modulation. In the loud half of each pulse it is about 3 ¢ rms at F6,
-12 ¢ at C5, 18 ¢ at C4 and 27 ¢ at F3, where the tubes are sharpest.
-From the middle up the tremolo is mostly amplitude; at the
-bottom it is partly a vibrato.
+At the default 4.5 Hz the fundamental pulses by about 7 dB at A4 and C5, close
+to the one recording we know the figures of: at 440 Hz and about 4 pulses a
+second, Rossing's level swings by about 6 dB. It pulses less at either end, by
+3 dB at C4 and 1 to 2 at A3 and F6, and at F3 hardly at all: a disc this size
+does not flatten the bass tubes out of their bars' reach. **Disc size** is the
+depth: at 0.7 the same notes pulse by 19 dB at A4, 14 at C5, 24 at C4, 27 at
+A3, 8 at F3 and 6 at F6 (averaged over many cycles), and slowed to 1.6 Hz F3
+pulses by more than 30, since its tube is too sharp to follow the disc any
+faster. Because the tube is a resonator being detuned and retuned, the phase
+of its sound swings as well as its level: a frequency modulation. In the loud
+half of each pulse it is about 6 to 7 ¢ rms at A4 and C5, and less either side
+(with discs of 0.7, 12 to 17 ¢ from A3 to C5). The tremolo is mostly
+amplitude; with big discs it is, at the bottom, partly a vibrato.
 
 The motor also lengthens the notes. A tube drains its bar only while its
 disc is near open, so with the motor at 2.5 rev/s a C4 loses energy at
-2.5 dB/s, against 6.4 dB/s with the discs open, 1.3 dB/s with them closed
+3.2 dB/s, against 7.0 dB/s with the discs open, 2.1 dB/s with them closed
 and 1.1 dB/s with no tubes at all.
 
 ### 7. The mallet

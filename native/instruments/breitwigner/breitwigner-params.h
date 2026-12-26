@@ -17,7 +17,7 @@
 namespace forte::breitwigner {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { width, power, formation, release, press, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { width, power, formation, heavier, release, press, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -54,6 +54,7 @@ inline const ParamInfo kParams[p::count] = {
   {"width", "Width Γ/M", "Resonance", ParamKind::continuous, 0.000001, 1, 0.00417, 0, true, true, nullptr, 0, kFormat_width, 6},
   {"power", "Width grows as Mⁿ", "Resonance", ParamKind::continuous, 0, 5, 1, 0.05, false, false, nullptr, 0, kFormat_power, 1},
   {"formation", "Formation time", "Resonance", ParamKind::continuous, 0, 1, 0, 0.001, false, true, nullptr, 0, kFormat_formation, 1},
+  {"heavier", "Heavier state ψ(2S)", "Resonance", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
   {"release", "Key-up channel Γ₂", "Decay and production", ParamKind::continuous, 0.05, 500, 6, 0, true, true, nullptr, 0, kFormat_release, 3},
   {"press", "Press production", "Decay and production", ParamKind::continuous, 0.1, 3, 1, 0.05, false, false, nullptr, 0, kFormat_press, 1},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.25, 0.01, false, true, nullptr, 0, kFormat_room, 1},
@@ -88,31 +89,32 @@ inline const PresetValue kPreset5[] = {{p::width, 0.0082}};
 inline const PresetValue kPreset6[] = {{p::width, 0.00194}};
 inline const PresetValue kPreset7[] = {{p::width, 0.000196}};
 inline const PresetValue kPreset8[] = {{p::width, 0.0000299}};
-inline const PresetValue kPreset9[] = {{p::width, 0.000024}, {p::formation, 0.6}};
-inline const PresetValue kPreset10[] = {{p::width, 0.00000571}, {p::release, 0.4}};
-inline const PresetValue kPreset11[] = {{p::width, 0.63}, {p::formation, 0.4}};
-inline const PresetValue kPreset12[] = {{p::width, 0.00062}};
-inline const PresetValue kPreset13[] = {{p::width, 0.001}, {p::power, 3}};
-inline const PresetValue kPreset14[] = {{p::width, 0.001}, {p::release, 1.5}};
-inline const PresetValue kPreset15[] = {{p::width, 0.0015}, {p::release, 0.05}};
-inline const PresetValue kPreset16[] = {{p::width, 0.004}, {p::power, 0}, {p::formation, 0.012}, {p::release, 60}};
-inline const PresetValue kPreset17[] = {{p::width, 0.0008}, {p::formation, 0.7}, {p::release, 0.6}};
-inline const PresetValue kPreset18[] = {{p::width, 0.0002}, {p::formation, 0.12}, {p::release, 0.15}};
-inline const PresetValue kPreset19[] = {{p::width, 0.003}, {p::power, 0}, {p::formation, 0.18}, {p::release, 3}};
-inline const PresetValue kPreset20[] = {{p::width, 0.0005}, {p::formation, 1}, {p::release, 500}};
-inline const PresetValue kPreset21[] = {{p::width, 0.15}, {p::formation, 0.25}, {p::release, 500}};
-inline const PresetValue kPreset22[] = {{p::width, 0.04}, {p::power, 3.5}, {p::release, 8}};
-inline const PresetValue kPreset23[] = {{p::width, 0.06}, {p::power, 0}, {p::release, 40}};
-inline const PresetValue kPreset24[] = {{p::width, 0.000196}, {p::formation, 0.3}};
-inline const PresetValue kPreset25[] = {{p::width, 0.19}, {p::formation, 1}};
-inline const PresetValue kPreset26[] = {{p::width, 0.011}, {p::formation, 1}, {p::release, 4}};
-inline const PresetValue kPreset27[] = {{p::width, 0.0001}, {p::formation, 0.9}, {p::release, 0.8}};
-inline const PresetValue kPreset28[] = {{p::width, 0.0274}, {p::formation, 0.08}};
-inline const PresetValue kPreset29[] = {{p::width, 0.02}, {p::formation, 0.12}, {p::power, 0}};
-inline const PresetValue kPreset30[] = {{p::width, 0.002}, {p::power, 5}};
-inline const PresetValue kPreset31[] = {{p::width, 0.002}, {p::power, 0}};
-inline const PresetValue kPreset32[] = {{p::width, 0.0025}, {p::power, 2}, {p::release, 2}};
-inline const PresetValue kPreset33[] = {{p::width, 0.045}, {p::power, 0}};
+inline const PresetValue kPreset9[] = {{p::width, 0.0000299}, {p::heavier, 1}};
+inline const PresetValue kPreset10[] = {{p::width, 0.000024}, {p::formation, 0.6}};
+inline const PresetValue kPreset11[] = {{p::width, 0.00000571}, {p::release, 0.4}};
+inline const PresetValue kPreset12[] = {{p::width, 0.63}, {p::formation, 0.4}};
+inline const PresetValue kPreset13[] = {{p::width, 0.00062}};
+inline const PresetValue kPreset14[] = {{p::width, 0.001}, {p::power, 3}};
+inline const PresetValue kPreset15[] = {{p::width, 0.001}, {p::release, 1.5}};
+inline const PresetValue kPreset16[] = {{p::width, 0.0015}, {p::release, 0.05}};
+inline const PresetValue kPreset17[] = {{p::width, 0.004}, {p::power, 0}, {p::formation, 0.012}, {p::release, 60}};
+inline const PresetValue kPreset18[] = {{p::width, 0.0008}, {p::formation, 0.7}, {p::release, 0.6}};
+inline const PresetValue kPreset19[] = {{p::width, 0.0002}, {p::formation, 0.12}, {p::release, 0.15}};
+inline const PresetValue kPreset20[] = {{p::width, 0.003}, {p::power, 0}, {p::formation, 0.18}, {p::release, 3}};
+inline const PresetValue kPreset21[] = {{p::width, 0.0005}, {p::formation, 1}, {p::release, 500}};
+inline const PresetValue kPreset22[] = {{p::width, 0.15}, {p::formation, 0.25}, {p::release, 500}};
+inline const PresetValue kPreset23[] = {{p::width, 0.04}, {p::power, 3.5}, {p::release, 8}};
+inline const PresetValue kPreset24[] = {{p::width, 0.06}, {p::power, 0}, {p::release, 40}};
+inline const PresetValue kPreset25[] = {{p::width, 0.000196}, {p::formation, 0.3}};
+inline const PresetValue kPreset26[] = {{p::width, 0.19}, {p::formation, 1}};
+inline const PresetValue kPreset27[] = {{p::width, 0.011}, {p::formation, 1}, {p::release, 4}};
+inline const PresetValue kPreset28[] = {{p::width, 0.0001}, {p::formation, 0.9}, {p::release, 0.8}};
+inline const PresetValue kPreset29[] = {{p::width, 0.0274}, {p::formation, 0.08}};
+inline const PresetValue kPreset30[] = {{p::width, 0.02}, {p::formation, 0.12}, {p::power, 0}};
+inline const PresetValue kPreset31[] = {{p::width, 0.002}, {p::power, 5}};
+inline const PresetValue kPreset32[] = {{p::width, 0.002}, {p::power, 0}};
+inline const PresetValue kPreset33[] = {{p::width, 0.0025}, {p::power, 2}, {p::release, 2}};
+inline const PresetValue kPreset34[] = {{p::width, 0.045}, {p::power, 0}};
 inline const Preset kPresets[] = {
   {"φ meson: 0.42 % wide, a soft mallet", nullptr, 0},
   {"ρ meson: 19 % wide, a thud with hardly a pitch", kPreset1, 1},
@@ -123,31 +125,32 @@ inline const Preset kPresets[] = {
   {"Υ(4S): 0.19 %, a B factory’s ringing bar", kPreset6, 1},
   {"η′ meson: 196 ppm, a bar that rings for seconds", kPreset7, 1},
   {"J/ψ: 30 ppm, a needle that rings for minutes", kPreset8, 1},
-  {"Higgs boson: 24 ppm, swelling in", kPreset9, 2},
-  {"Υ(1S), 5.7 ppm: two strikes add or cancel", kPreset10, 2},
-  {"Cadmium-113 and a neutron: a soft organ thump", kPreset11, 2},
-  {"Helium with both electrons raised: a bell", kPreset12, 1},
-  {"An atom’s light, Γ ∝ f³: the treble goes first", kPreset13, 2},
-  {"Sine vibraphone: rings, and stops with the key", kPreset14, 2},
-  {"Undamped harp: the key only plucks", kPreset15, 2},
-  {"Round sine bass, the same length on every key", kPreset16, 4},
-  {"Pad: seven tenths of a second to form", kPreset17, 3},
-  {"Soft tubes: a breath, then a long ring", kPreset18, 3},
-  {"Bowed: swells while held, then sighs", kPreset19, 4},
-  {"Backwards tape: swells, then snaps shut", kPreset20, 3},
-  {"Quarter-second gate: hold for a dotted groove", kPreset21, 3},
-  {"Bass under, wood blocks over", kPreset22, 3},
-  {"Kick to tick: a drum kit of one sine", kPreset23, 3},
-  {"Formed slowly: the η′ swells for 0.3 s, then rings", kPreset24, 2},
-  {"A ρ fed while held: a steady tone", kPreset25, 2},
-  {"Fed for a second: a flute that speaks slowly", kPreset26, 3},
-  {"100 ppm, fed for most of a second: a rubbed glass", kPreset27, 3},
-  {"The Z fed for 80 ms: a soft, clear thump", kPreset28, 2},
-  {"Fed for an eighth of a second: a soft blip", kPreset29, 3},
-  {"Sargent’s rule, Γ ∝ M⁵: ringing bass, ticking top", kPreset30, 2},
-  {"One lifetime for every key: Γ the same in hertz", kPreset31, 2},
-  {"Γ ∝ M²: a mallet keyboard’s balance", kPreset32, 3},
-  {"8 ms on every key: a thud below, a pitch above", kPreset33, 2},
+  {"J/ψ with ψ(2S): a small bell, a minor third apart", kPreset9, 2},
+  {"Higgs boson: 24 ppm, swelling in", kPreset10, 2},
+  {"Υ(1S), 5.7 ppm: two strikes add or cancel", kPreset11, 2},
+  {"Cadmium-113 and a neutron: a soft organ thump", kPreset12, 2},
+  {"Helium with both electrons raised: a bell", kPreset13, 1},
+  {"An atom’s light, Γ ∝ f³: the treble goes first", kPreset14, 2},
+  {"Sine vibraphone: rings, and stops with the key", kPreset15, 2},
+  {"Undamped harp: the key only plucks", kPreset16, 2},
+  {"Round sine bass, the same length on every key", kPreset17, 4},
+  {"Pad: seven tenths of a second to form", kPreset18, 3},
+  {"Soft tubes: a breath, then a long ring", kPreset19, 3},
+  {"Bowed: swells while held, then sighs", kPreset20, 4},
+  {"Backwards tape: swells, then snaps shut", kPreset21, 3},
+  {"Quarter-second gate: hold for a dotted groove", kPreset22, 3},
+  {"Bass under, wood blocks over", kPreset23, 3},
+  {"Kick to tick: a drum kit of one sine", kPreset24, 3},
+  {"Formed slowly: the η′ swells for 0.3 s, then rings", kPreset25, 2},
+  {"A ρ fed while held: a steady tone", kPreset26, 2},
+  {"Fed for a second: a flute that speaks slowly", kPreset27, 3},
+  {"100 ppm, fed for most of a second: a rubbed glass", kPreset28, 3},
+  {"The Z fed for 80 ms: a soft, clear thump", kPreset29, 2},
+  {"Fed for an eighth of a second: a soft blip", kPreset30, 3},
+  {"Sargent’s rule, Γ ∝ M⁵: ringing bass, ticking top", kPreset31, 2},
+  {"One lifetime for every key: Γ the same in hertz", kPreset32, 2},
+  {"Γ ∝ M²: a mallet keyboard’s balance", kPreset33, 3},
+  {"8 ms on every key: a thud below, a pitch above", kPreset34, 2},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::power}, {109, p::release}, {111, p::press}, {113, p::formation}, {114, p::width}};
@@ -166,7 +169,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .description = "Every key an unstable particle, the plainest resonance there is: one mass, the note, and one width. Struck, it rings at its mass and dies in its lifetime, so its spectrum is the Breit–Wigner line: a ρ meson’s thud, a Z boson’s knock, a J/ψ’s needle that rings for minutes.", .auSubtype = "Brei",
     .vst3Id = {0xe8, 0x1b, 0xea, 0x23, 0x9d, 0xfa, 0x9e, 0x36, 0x16, 0x39, 0xfd, 0x57, 0x19, 0x5a, 0xa2, 0xb2},
     .params = kParams, .paramCount = p::count,
-    .presets = kPresets, .presetCount = 34,
+    .presets = kPresets, .presetCount = 35,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::width, .modWheelMax = 0.2,

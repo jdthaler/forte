@@ -41,6 +41,8 @@ constexpr double ABRA_B = 1;                       // T: the field at the toroid
 constexpr double M_IN = 2.52e-9;                   // H: the SQUID's input coupling
 constexpr double L_T = 3.3e-6;                     // H: the pickup circuit's measured inductance
 constexpr double SQUID_NOISE = 1;                  // μΦ₀/√Hz: the SQUID's flux noise floor
+constexpr double K_B = 1.380649e-23;               // J/K
+constexpr double T_CIRCUIT = 1.2;                  // K: ABRACADABRA-10 cm's toroid, and so the pickup in it
 // The keyboard
 constexpr double SCALE = 1000;                     // the axion's frequency over the note's
 constexpr double CHANNEL_Q = 8;                    // each key's listening channel: f / 8 wide
@@ -58,6 +60,19 @@ double squidFlux(double g, double rho, double B, double size);
 // The SQUID's noise in a key's listening channel (μΦ₀ rms): noise × √(π f / 2Q), the channel's
 // noise bandwidth around frequency f (the note's, which is its real bandwidth in Hz too).
 double channelNoise(double noise, double f);
+
+// The resonant readout (Kahn, Safdi & Thaler 2016): a capacitor tunes the pickup circuit, of
+// inductance L_T, to the axion, and it rings up. At its resonance f the current is Q times what
+// the flux alone drives; δ away it is less by 1 / √(1 + (2Qδ/f)²); and it follows a change, up or
+// down, over τ = Q / πf. Its resistance is warm, so it hums by itself: ½ L_T ⟨I²⟩ = ½ k_B T,
+// whatever Q and f are, spread over the same resonance.
+// Its time constant (s), tuned to f (Hz: the axion's, not the note's):
+double circuitTime(double Q, double f);
+// The axion's rms through the circuit over what it would be all at resonance: its line's share under
+// the circuit's curve (each speed's wave is δ/f = v²/2c² off), the same for every key.
+double circuitResponse(double Q, double v0, double vlab, double share, double vs);
+// The circuit's thermal hum at the SQUID (μΦ₀ rms): M_in √(k_B T / L_T).
+double thermalFlux();
 
 // The geometric factor 𝒢 = V_B / V of a pickup loop of radius a in the mid-plane of a toroid of
 // rectangular cross section (inner radius R, outer Ro, height h), field B_max R / r: the flux of

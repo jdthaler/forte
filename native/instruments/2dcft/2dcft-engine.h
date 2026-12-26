@@ -224,7 +224,7 @@ struct ProbeSpectrum {
   uint64_t used = 0;
   int n = 0;
   std::vector<ProbeLine> lines;
-  // each pickup's weight on each line, over the line's own at the strike, pa + pe (pickupWeights), and what it would
+  // each pickup's weight on each line, over the line's own at the strike, pa − pe (pickupWeights), and what it would
   // hear there reading T + T̄'s own descendant, by which it is levelled (probeRingLines)
   std::vector<std::complex<double>> g[2], ref[2];
   ProbeSpectrum() : lines(PROBE_LINES) { for (int e = 0; e < 2; e++) { g[e].resize(PROBE_LINES); ref[e].resize(PROBE_LINES); } }
@@ -244,7 +244,7 @@ struct EarWork {
 };
 // S's pickups' weights (S.g, S.ref) on its lines, from S.ears (note: the Δ on the note, which a descendant's
 // weight is in units of). A line's weight at φ is X(φ) = xa + xe there, Σ_s P_s e^(isφ) over its states' spins s
-// (X(−φ) its conjugate, the weights being real; X(0) = pa + pe), made again at each angle needed: ∂ₜ takes it by
+// (X(−φ) its conjugate, the weights being real; X(0) = pa − pe), made again at each angle needed: ∂ₜ takes it by
 // i w, ∂_θ is dX/dφ. With T + T̄ at the strike each line at level k is T's (spin +k) and T̄'s (−k): X = c_T e^(ikφ) +
 // c_T̄ e^(−ikφ), ∂_θ taking the two apart, and an operator of its own hears each half by what it shares with T or
 // T̄ (2dcft-engine.cpp pickupWeights).
@@ -283,7 +283,7 @@ double probeBeta(Probe p, Theory t, double R, double kT, double omega = 0, const
 // operator's lines move with R: jΔ + N, Δ the gap, and a vertex operator's with R and the flux; the others' do not).
 double probeW(const ProbeSpectrum &S, const ProbeLine &l, double R, double a = 0);
 // A probe ring's lines as heard: the spectrum's lines at radius R (Δ = note on f0, Hz), each as loud as the energy
-// it carries (w·(pa + pe)), reached by a pulse of width tau (e^(−(2πfτ)²) in power), the strike's eps
+// the kick leaves in it (w·|pa − pe|), reached by a pulse of width tau (e^(−(2πfτ)²) in power), the strike's eps
 // quanta shared among them; then cooled, age e-folds of the note's line since: a line at f holds
 // e^(−max(f/f0, ½)·age) of its share (every line losing its energy at a rate in proportion to its
 // frequency, a constant Q, as a cold ring's lines do). Lines past fmax or under F_LOW are not heard;

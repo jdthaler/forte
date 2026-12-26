@@ -21,6 +21,7 @@ const fmtT = (t) => (t >= 120 ? `${(t / 60).toFixed(1)} min` : t >= 1 ? `${t.toF
 let focus = 69;                       // the last key struck
 let frame = { at: 0, states: [] };    // every ringing state, from the engine
 const SPAN = 6;                       // s of the decay law on screen
+const HEAVY = 128;                    // a key's heavier state is under its key + this
 const traces = new Map();             // key → [{ t, db, gap }]: its |ψ|² over the last SPAN seconds
 const births = new Map();             // key → { t, db, fwhm }: its last strike, as the frames saw it
 const TURNS = 1.5;                    // the Amplitude view's slow motion: turns a second
@@ -45,11 +46,12 @@ function onFrame(states) {
   const t = now();
   frame = { at: t, states };
   for (const s of states) {
-    let tr = traces.get(s.key);
-    if (!tr) traces.set(s.key, tr = []);
+    const id = s.heavy ? s.key + HEAVY : s.key;
+    let tr = traces.get(id);
+    if (!tr) traces.set(id, tr = []);
     const d = db(s.amp), last = tr[tr.length - 1];
     const gap = !last || t - last.t > 0.2, struck = gap || d > last.db + 0.2;
-    if (struck) births.set(s.key, { t, db: d, fwhm: s.fwhm });
+    if (struck) births.set(id, { t, db: d, fwhm: s.fwhm });
     tr.push({ t, db: d, gap });
   }
   for (const [key, tr] of traces) {
@@ -62,7 +64,7 @@ function onFrame(states) {
 // the spectrum's markers: the ringing keys' masses, or the last key's while nothing rings
 function marks() {
   const ringing = live();
-  spectrum.set(0, ringing.length ? ringing.map((s) => ({ f: s.f, alpha: 0.25 + 0.6 * Math.min(1, s.amp) })) : [{ f: model.key(focus, shell.P).mass, alpha: 0.35 }]);
+  spectrum.set(0, ringing.length ? ringing.map((s) => ({ f: s.f, alpha: 0.25 + 0.6 * Math.min(1, s.amp) })) : [1, ...(shell.P.heavier ? [model.HEAVY_MASS] : [])].map((up) => ({ f: up * model.key(focus, shell.P).mass, alpha: 0.35 })));
 }
 
 // the last key's state starts its slow-motion life again: made at once, or fed by its source for
@@ -140,10 +142,16 @@ animate(() => {
   };
   // the last key's line whole, dashed, as the engine has it now (or the controls, once it has gone);
   // within it, what is left of its state, and every other ringing key's
-  const ringing = live(), mine = ringing.find((s) => s.key === focus), k = model.key(focus, shell.P);
+  const ringing = live(), mine = ringing.find((s) => s.key === focus && !s.heavy), k = model.key(focus, shell.P);
   const f0 = mine ? mine.f : k.mass, G = mine ? mine.fwhm : k.fwhm, left = mine ? mine.amp * mine.amp : 0, seen = lineHands.steady('width', G);
   for (const s of ringing) if (s.key !== focus) draw(s.f, s.fwhm, s.amp * s.amp, css('--accent-2'));
   draw(f0, G, 1, css('--accent'), true);
+  const upper = ringing.find((s) => s.key === focus && s.heavy); // its heavier state's line, the same way
+  if (upper || shell.P.heavier) {
+    const f = f0 * model.HEAVY_MASS, wide = upper ? upper.fwhm : model.totalWidth(k.mass * model.HEAVY_MASS, k.share * model.HEAVY_SHARE, 0);
+    draw(upper ? upper.f : f, wide, model.HEAVY_AMP ** 2, css('--accent'), true);
+    if (upper) draw(upper.f, wide, upper.amp ** 2, css('--accent'));
+  }
   if (mine) draw(f0, G, left, css('--accent'));
   // the glass: its frame, a thread to the line it shows, the line, and its width at half its height
   ctx.strokeStyle = css('--grid');
@@ -199,8 +207,9 @@ animate(() => {
     ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke(); ctx.lineWidth = 1;
   };
   ctx.globalAlpha = 0.7;
-  for (const [key, tr] of traces) if (key !== focus) trace(tr, css('--accent-2'), 1.5);
+  for (const [key, tr] of traces) if (key % HEAVY !== focus) trace(tr, css('--accent-2'), 1.5);
   ctx.globalAlpha = 1;
+  if (traces.has(focus + HEAVY)) trace(traces.get(focus + HEAVY), css('--accent'), 1.2);
   const b = births.get(focus);
   if (b && b.fwhm > 0) { // the last key's own law: e^(−t/τ), a straight line of 4.34 dB a lifetime
     const slope = (10 / Math.LN10) / model.lifetime(b.fwhm), tEnd = Math.min(t1, b.t + (b.db - DB_LO) / slope);

@@ -7,12 +7,12 @@ import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './abracadabra-instrument.js';
 import { sci } from './abracadabra-params.js';
 import { wasmModel } from './abracadabra-wasm.js';
-import { SEG, segment, curve, sigmas } from './abracadabra-search.js';
+import { SEG, segment, curve, hum, sigmas } from './abracadabra-search.js';
 import { attachVibrations } from '../../shared/vibrations.js';
 
 // The views draw what the engine plays: its model, from the same C++, built as WebAssembly.
 const model = await wasmModel();
-const K = model.constants;
+const K = model.constants, THERMAL = model.thermalFlux(); // μΦ₀ rms
 
 const $ = (s) => document.querySelector(s);
 const spectrum = new SpectrumView($('#spectrum'));
@@ -29,6 +29,7 @@ const now = () => performance.now() / 1000;
 const faOf = (P, key) => K.SCALE * tunedFreq(P, key);
 const fmtHz = (f) => (f >= 1e6 ? `${(f / 1e6).toFixed(3)} MHz` : f >= 1000 ? `${(f / 1000).toFixed(1)} kHz` : `${f.toFixed(f < 10 ? 2 : 1)} Hz`);
 const fmtMass = (m) => (m >= 1e-9 ? `${(m * 1e9).toFixed(2)} neV` : `${(m * 1e12).toFixed(0)} peV`);
+const fmtFlux = (x) => (x >= 1e5 ? `${(x / 1e6).toFixed(x < 1e7 ? 2 : 1)} Φ₀` : `${x.toFixed(x < 1 ? 3 : x < 1000 ? 1 : 0)} μΦ₀`);
 const fmtT = (t) => (t >= 60 ? `${(t / 60).toFixed(1)} min` : t >= 1 ? `${t.toFixed(1)} s` : `${(t * 1000).toFixed(0)} ms`);
 
 const shell = createShell({
@@ -145,7 +146,7 @@ animate(() => {
   ctx.globalAlpha = 1; ctx.lineWidth = 1;
   ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted');
   ctx.fillText(`${(P.size < 100 ? `${P.size.toFixed(0)} cm` : `${(P.size / 100).toFixed(1)} m`)} · ${(P.field * charge).toFixed(2)} T of ${P.field.toFixed(P.field < 1 ? 2 : 1)} T`, 6, h - 6);
-  if (v) { ctx.textAlign = 'right'; ctx.fillText(`${(v.flux * v.field).toFixed(v.flux < 1 ? 3 : 1)} μΦ₀ at the SQUID · noise ${v.noise.toFixed(1)} μΦ₀`, w - 6, h - 6); ctx.textAlign = 'left'; }
+  if (v) { ctx.textAlign = 'right'; ctx.fillText(`${fmtFlux(v.flux * v.field)} at the SQUID · noise ${fmtFlux(v.noise)}`, w - 6, h - 6); ctx.textAlign = 'left'; }
 }, $('#toroid'));
 
 // The search: the averaged spectrum near the last key's axion, with the noise floor and the line
@@ -160,8 +161,11 @@ animate(() => {
   search.charge = Math.max(search.charge, frame.voices.find((x) => x.key === key)?.charge ?? 0);
   const sig = model.squidFlux(P.coupling, K.RHO_DM, P.field, P.size / 100) * (search.charge || 1);
   const floor = P.noise ** 2;
-  // what the halo predicts the bars average to: the line's power in each bin, per Hz, over the floor
-  const expect = lineIn(P, fa, bins, df).map((v) => floor + sig * sig * v);
+  // the noise in each bin: the SQUID's, and the resonant circuit's own hum
+  const circuit = P.readout === 'resonant' ? { Q: P.q, fa } : null, quiet = linesIn(P, fa, bins, df, circuit);
+  const still = quiet.hum.map((v) => floor + THERMAL ** 2 * v);
+  // what the halo predicts the bars average to: the line's power in each bin, per Hz, over the noise
+  const expect = quiet.line.map((v, b) => still[b] + sig * sig * v);
   const avg = search.sum ? Array.from(search.sum, (v) => v / search.n) : null;
   const all = [...expect, ...(avg ?? [])].filter((v) => v > 0);
   let lo = Math.log10(Math.max(1e-6, Math.min(...all, floor || 1e9) * 0.5)), hi = Math.log10(Math.max(...all) * 2);
@@ -179,7 +183,7 @@ animate(() => {
     avg.forEach((v, b) => { const x = X(bins[b] - df / 2), y = Y(v); ctx.fillRect(x + 0.5, y, Math.max(1, X(df) - X(0) - 1), h - padB - y); });
     ctx.globalAlpha = 1;
   }
-  if (floor > 0) { ctx.strokeStyle = css('--muted'); ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(padL, Y(floor)); ctx.lineTo(w - 6, Y(floor)); ctx.stroke(); ctx.setLineDash([]); }
+  if (floor > 0 || circuit) { ctx.strokeStyle = css('--muted'); ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(padL, Y(still[0])); still.forEach((v, b) => ctx.lineTo(X(bins[b]), Y(v))); ctx.lineTo(w - 6, Y(still[still.length - 1])); ctx.stroke(); ctx.setLineDash([]); }
   ctx.strokeStyle = css('--accent-2'); ctx.lineWidth = 1.5; ctx.beginPath();
   expect.forEach((v, b) => { const x0 = X(bins[b] - df / 2), x1 = X(bins[b] + df / 2), y = Y(v); if (b) ctx.lineTo(x0, y); else ctx.moveTo(x0, y); ctx.lineTo(x1, y); });
   ctx.stroke(); ctx.lineWidth = 1;
@@ -188,23 +192,26 @@ animate(() => {
   // the readout: how long it has averaged, and how far the axion's bins stand above the noise
   let read = `${noteName(key)}: hold a key to average`;
   if (avg && search.n > 0) {
-    const picked = expect.flatMap((v, b) => (v > floor * 1.05 ? [b] : []));
+    const picked = expect.flatMap((v, b) => (v > still[b] * 1.05 ? [b] : []));
     const T = (SEG / search.rate) * (search.n + 1) / 2;
     read = `${noteName(key)}: ${search.n} spectr${search.n === 1 ? 'um' : 'a'}, ${T.toFixed(0)} s`;
-    if (floor > 0 && picked.length) read += ` · the axion’s bins ${sigmas(avg, picked, floor, search.n).toFixed(1)} σ above the noise`;
+    if (still.every((v) => v > 0) && picked.length) read += ` · the axion’s bins ${sigmas(avg.map((v, b) => v / still[b]), picked, 1, search.n).toFixed(1)} σ above the noise`;
   }
   $('#search-read').textContent = read;
 }, $('#search'));
 
-// The line in the search's bins, worked out again only when something in it changes.
-let lineAt = '', line = [];
-function lineIn(P, fa, bins, df) {
-  const at = [fa, P.halo, P.stream, P.streamSpeed, bins[0], bins.length, df].join();
-  if (at !== lineAt) {
-    lineAt = at;
-    line = curve((d, v0, vlab) => model.lineBelow(d, fa, v0, vlab), bins, df, { v0: P.halo, vlab: K.V_LAB, share: P.stream, vs: P.streamSpeed, sigma: K.STREAM_SIGMA });
+// The line in the search's bins, and the resonant circuit's hum, worked out again only when something in them changes.
+let linesAt = '', lines = null;
+function linesIn(P, fa, bins, df, circuit) {
+  const at = [fa, P.halo, P.stream, P.streamSpeed, bins[0], bins.length, df, circuit?.Q].join();
+  if (at !== linesAt) {
+    linesAt = at;
+    lines = {
+      line: curve((d, v0, vlab) => model.lineBelow(d, fa, v0, vlab), bins, df, { v0: P.halo, vlab: K.V_LAB, share: P.stream, vs: P.streamSpeed, sigma: K.STREAM_SIGMA, circuit }),
+      hum: circuit ? hum(bins, df, circuit) : bins.map(() => 0),
+    };
   }
-  return line;
+  return lines;
 }
 
 // Where it sits: coupling against mass, log–log.

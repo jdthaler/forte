@@ -15,6 +15,12 @@ constexpr double BEND_T = 0.02;    // s: a note's own bend glides as the instrum
 constexpr double LAND = 0.012;     // s: the finger's force comes and goes this fast
 constexpr double T_TURN = 0.08;    // s: the finger turns round at a stroke's end
 constexpr double T_RETURN = 0.15;  // s: lifted, back to the rod's far end
+constexpr double T_STOP = 0.05;    // s: a finger that stops on the glass slows to rest in this
+// a fingertip's shear against the glass (Wiertlewski & Hayward 2012): a spring, N/m, and a dashpot, N·s/m, which a rod
+// held by a resting finger shakes
+constexpr double PAD_K = 2000, PAD_R = 3;
+constexpr double T_LEAVE = 0.06;   // s: … easily, so that the flesh it has sheared does not pluck the rod
+constexpr double T_STILL = 0.3;    // s: … and holds the rod still until this long after its key came up, then lifts
 // A finger lands firmly, LAND_PRESS more than it holds, and eases off over T_EASE: a quick start
 // without the flat, pressed tone of holding that hard (our choice, after players' strokes). The
 // extra is at most LAND_PRESS × LAND_FIRM thresholds: a finger already pressing hard lands no harder
@@ -168,16 +174,18 @@ void CristalEngine::noteOn(int key, double velocity) {
       if (q) q->dead = true;
     }
   }
-  v->touch = true; v->vel = velocity; v->lamOff = 0; v->hold.start();
+  v->touch = true; v->vel = velocity; v->lamOff = 0; v->still = v->pad = 0; v->stopped = false; v->hold.start();
   v->phase = 0; v->pos = 0; v->dir = 1; v->t = 0; v->firm = LAND_PRESS; // a new stroke, from the rod's far end, landing firmly
   focus = key;
 }
 
 // Lift: how fast the wet fingers leave the rods: a slow lift drags them off (over up to four times
-// the usual), quieting the rods as they go; a fast one leaves them ringing.
+// the usual), quieting the rods as they go; a fast one leaves them ringing. With Letting go on the
+// glass, the finger first stops there and holds the rod still.
 void CristalEngine::noteOff(int key, double velocity) {
   const double s = liftScale(velocity), lamOff = s == 1 ? 0 : 1 - std::exp(-k / (LAND * s * s));
-  for (int i = 0; i < count; i++) if (voices[i]->key == key) { voices[i]->touch = false; voices[i]->lamOff = lamOff; }
+  const bool stop = (int)P[p::letgo] == letgo_::stop;
+  for (int i = 0; i < count; i++) if (voices[i]->key == key && voices[i]->touch) { voices[i]->touch = false; voices[i]->lamOff = lamOff; voices[i]->stopped = stop; voices[i]->still = stop ? T_STILL : 0; }
 }
 
 void CristalEngine::allNotesOff() { count = 0; }
@@ -208,7 +216,7 @@ void CristalEngine::run(float *L, float *R, int n) {
     if (auto d = stems.get(v.key, version)) build(v, *d.data, version);
   }
   const int mode = (int)P[p::strokes]; // 0 back and forth, 1 toward you, 2 endless
-  const double lam = 1 - std::exp(-k / LAND), fsd = fs;
+  const double lam = 1 - std::exp(-k / LAND), leave = 1 - std::exp(-k / T_LEAVE), fsd = fs;
   const double mus = fr.mus, mud = fr.mud, v0 = fr.v0, noise = fr.noise;
   for (int vi = 0; vi < count; vi++) {
     Voice &v = *voices[vi];
@@ -242,8 +250,13 @@ void CristalEngine::run(float *L, float *R, int n) {
         v.t += k; on = false;
         if (v.t >= T_RETURN) { v.phase = 0; v.pos = 0; v.firm = LAND_PRESS; }
       }
+      if (v.stopped) { // let go of, stopping on the glass (or, from the air, landing there at rest), then lifting
+        uf = v.phase == 2 ? 0 : uf * std::max(0.0, 1 - (T_STILL - v.still) / T_STOP);
+        on = v.still > 0;
+        v.still = std::max(0.0, v.still - k);
+      }
       v.firm *= ease;
-      v.Nn += ((on ? Nhold + Nfirm * v.firm : 0) - v.Nn) * (!v.touch && v.lamOff ? v.lamOff : lam);
+      v.Nn += ((on ? Nhold + Nfirm * v.firm : 0) - v.Nn) * (v.stopped && !on ? leave : !v.touch && v.lamOff ? v.lamOff : lam);
       if (!on && v.Nn < 1e-6 * v.Nreg) v.Nn = 0;
       const double Nf = v.Nn;
       // the modes, free; the rod's velocity without friction this sample
@@ -255,13 +268,16 @@ void CristalEngine::run(float *L, float *R, int n) {
         v.nz += (noise * 1.7 * lcg(rng) - v.nz) * gr; // fingerprint ridges: friction noise, smoothed over a ridge's passage
         const double z = 1 + v.nz, ms = mus * z, md = mud * z;
         const double s0 = vfree - uf, c = Y * Nf;
-        if (std::fabs(s0) <= c * ms) { F = -s0 / Y; v.stick = true; }
+        const double hold = PAD_K * k + PAD_R, pad = v.stopped ? -(PAD_K * v.pad + hold * s0) / (1 + Y * hold) : 0;
+        if (v.stopped && std::fabs(pad) <= ms * Nf) { F = pad; v.stick = true; } // held: the glass shakes the flesh
+        else if (std::fabs(s0) <= c * ms) { F = -s0 / Y; v.stick = true; }
         else { // slip at u = |Δv| solving u = |s0| − c μ(u): u² + (V0 − |s0| + c μd) u − V0 (|s0| − c μs) = 0
           const double a = std::fabs(s0), B = v0 - a + c * md;
           const double u = 0.5 * (-B + std::sqrt(B * B + 4 * v0 * (a - c * ms)));
           F = -(s0 > 0 ? 1 : -1) * Nf * (md + (ms - md) / (1 + u / v0));
           v.stick = false;
         }
+        if (v.stopped) v.pad = (v.pad * PAD_R - F * k) / hold; // K x + R dx/dt = −F
       } else v.stick = false;
       double vr = 0, vc = 0;
       for (int j = 0; j < NM; j++) {

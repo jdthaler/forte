@@ -1463,13 +1463,13 @@ test('a probe\'s ring plays the model\'s lines, each at w/Δ_note × the note an
     { probe: 'primary', ...ISING_AT, primary: 2, ringTemp: 4 }, { probe: 'primary', momentum: 2, winding: 0, radius: 1, ringTemp: 1, pulse: 0.03 }]) {
     const params = P({ cooling: 20, energy: 6, ...o }), f = keyFreq(45);
     const x = o.dense ? null : mono(params, [[0, 'on', 45, 1]], 0.7), want = probeOf(params, 6 * Math.exp(-0.4 / 20), 0.4 / 20, f);
-    // and the model's lines from the spectrum by hand: w(pa + pe) e^(−(2π τ f)²), shared
+    // and the model's lines from the spectrum by hand: w|pa − pe| e^(−(2π τ f)²), shared
     // (the engine keeps the strongest 512 of a spectrum's lines: PROBE_LINES)
     // (Ring temperature in quanta of the note, a Primary strike's of the theory's lightest state, its gap)
     const q = opOf(params), note = M.probeNote(o.probe, theoryId(params), params.radius, q), unit = o.probe === 'primary' ? M.gapOf(theoryId(params), params.radius) : note;
     const S = M.probeSpectrum({ probe: o.probe, theory: theoryId(params), R: params.radius, beta: params.ringTemp > 0 ? 1 / (params.ringTemp * unit * (1 - Math.abs(params.rotation))) : 0, omega: params.rotation, max: 512, primary: q, pulse: params.pulse, flux: params.flux });
     const heard = S.lines.filter((l) => (f * l.w) / note >= 20 && (f * l.w) / note < 20000), tau = params.pulse / f, f0 = (f * heard[0].w) / note;
-    const share = heard.map((l) => l.w * (l.pa + l.pe) * Math.exp(-((TAU * tau) ** 2) * (((f * l.w) / note) ** 2 - f0 * f0)) * Math.min(1, Math.max(0, (64 - l.w) / 8)) ** 2), W = share.reduce((a, b) => a + b, 0);
+    const share = heard.map((l) => l.w * Math.abs(l.pa - l.pe) * Math.exp(-((TAU * tau) ** 2) * (((f * l.w) / note) ** 2 - f0 * f0)) * Math.min(1, Math.max(0, (64 - l.w) / 8)) ** 2), W = share.reduce((a, b) => a + b, 0);
     // each line's power cooled, and the strongest K = 96 of those over 1e−8 of them all played, their share theirs and the rest's
     const pow = heard.map((l, i) => (2 * 6 * Math.exp(-0.4 / 20) * share[i] * Math.exp(-(Math.max(l.w / note, 0.5) - 1) * (0.4 / 20))) / W), all = pow.reduce((a, b) => a + b, 0);
     const kept = pow.filter((x) => x > 1e-8 * all).sort((a, b) => b - a).slice(0, 96).reduce((a, b) => a + b, 0);
@@ -1638,7 +1638,29 @@ test('a key let go (under its damper) as the theory changes is made over at once
   const again = mono(P({ cooling: 20 }), [[0, 'on', 57, 0.7], [at(0.3), 'off', 57], [at(0.4), 'on', 57, 0.7]], 2.5);
   assert.ok(phasor(again, osc, 2, 2.5).amp > 0.1 * phasor(again, osc, 0.05, 0.25).amp, 'restruck: the golden ring rings on');
 });
-test('the pickups and a probe: a struck ring rings as a drum, T + T̄\'s line k reaching a pickup θ round as its two movers\' halves turned opposite ways, A e^(ikθ) + B e^(−ikθ) over A + B (A = W coth(β_L k/2), B = W̄ coth(β_R k/2): the Virasoro algebra and detailed balance), the left pickup its conjugate, as loud and as turned in the sound', () => {
+test('a warm strike\'s lines hold the energy a weak kick leaves: a quantum rotor kicked by e^(−iε cos θ), solved exactly (it goes from m to m + n with probability J_n(ε)²), gains ε²a/2 at every temperature, as Σ w(p_a − p_b)|⟨b|cos θ|a⟩|² does and Σ w(p_a + p_b) does not; and T + T̄\'s line k in the engine shares by k(W + W̄) e^(−(2πfτ)²), W = 2k⟨h⟩ + c(k³ − k)/12 from the partition function', () => {
+  const J = (n, x) => { let s = 0; for (let i = 0; i < 2000; i++) { const u = ((i + 0.5) * Math.PI) / 2000; s += Math.cos(n * u - x * Math.sin(u)); } return s / 2000; };
+  const a = 1, eps = 0.05, E = (m) => a * m * m, step = [-3, -2, -1, 0, 1, 2, 3].map((n) => [n, J(n, eps) ** 2]);
+  for (const kT of [0.2, 1.5, 6]) {
+    const M0 = 60, w = Array.from({ length: 2 * M0 + 1 }, (_, i) => Math.exp(-E(i - M0) / kT)), Z = w.reduce((x, y) => x + y, 0), pr = (m) => (w[m + M0] ?? 0) / Z;
+    let kick = 0, net = 0, both = 0;
+    for (let m = -M0; m <= M0; m++) {
+      for (const [n, q] of step) kick += pr(m) * q * (E(m + n) - E(m));
+      const dE = E(m + 1) - E(m); // m → m + 1 and back: |⟨m + 1|cos θ|m⟩|² = ¼
+      net += (dE * (pr(m) - pr(m + 1))) / 4; both += (Math.abs(dE) * (pr(m) + pr(m + 1))) / 4;
+    }
+    near(kick, (a * eps ** 2) / 2, 1e-3, `kT ${kT}: the kick`); near(eps ** 2 * net, kick, 1e-3, `kT ${kT}: what is taken less what is given`);
+    if (kT > 1) assert.ok(both > 1.5 * net, `kT ${kT}: the two added, ${(both / net).toFixed(2)} times it`);
+  }
+  const f = keyFreq(45);
+  for (const [o, c] of [[{ ringTemp: 1.5 }, 1], [{ ringTemp: 1.5, rotation: 0.4 }, 1], [{ ...controlsOf('A3'), ringTemp: 1 }, 0.5]]) {
+    const p = P({ probe: 'energy', cooling: 20, ...o }), beta = 1 / (p.ringTemp * (1 - Math.abs(p.rotation))), e = M.ensemble(theoryId(p), p.radius, beta, p.rotation);
+    const { lines } = probeOf(p, 6, 0, f), share = (k) => k * (2 * k * (e.h + e.hb) + (c * (k ** 3 - k)) / 6) * Math.exp(-((TAU * k * p.pulse) ** 2));
+    const at = (k) => lines.find((l) => Math.abs(l.f / f - k) < 1e-9).amp;
+    for (const k of [1, 3, 4, 5]) near((at(k) / at(2)) ** 2, share(k) / share(2), 1e-6, `${JSON.stringify(o)}: line ${k} over line 2`);
+  }
+});
+test('the pickups and a probe: a struck ring rings as a drum, T + T̄\'s line k reaching a pickup θ round as its two movers\' halves turned opposite ways, A e^(ikθ) + B e^(−ikθ) over A + B (A = W, B = W̄: the Virasoro algebra), the left pickup its conjugate, as loud and as turned in the sound', () => {
   const f = keyFreq(45);
   for (const omega of [0.5, -0.5]) {
     const o = { probe: 'energy', ringTemp: 1, rotation: omega, cooling: 20 };
@@ -1647,7 +1669,7 @@ test('the pickups and a probe: a struck ring rings as a drum, T + T̄\'s line k 
     // (X_k at the right pickup over the strike's, and its conjugate at the left; the two levelled by one gain, which line
     // 2 takes out)
     const X = (k) => {
-      const vir = (k ** 3 - k) / 12, W = 2 * k * e.h + vir, Wb = 2 * k * e.hb + vir, A = W / Math.tanh((beta * (1 - omega) * k) / 2), B = Wb / Math.tanh((beta * (1 + omega) * k) / 2);
+      const vir = (k ** 3 - k) / 12, W = 2 * k * e.h + vir, Wb = 2 * k * e.hb + vir, A = W, B = Wb;
       return [Math.cos(k * th), ((A - B) * Math.sin(k * th)) / (A + B)];
     };
     const over = (x, k) => phasor(x, k * f, 0.1, 0.7).amp / phasor(at0, k * f, 0.1, 0.7).amp;
@@ -1688,7 +1710,7 @@ test('the presets T + T̄ or Λ strikes sound the lines their names and the READ
   for (const e of heard('Generic c = 1000 just over')[1]) assert.ok(Math.abs(dB(e[1]) + 17) < 0.7, `the note ${dB(e[1]).toFixed(2)} dB`);
   for (const e of heard('Generic c = 1000 just under')[1]) assert.ok(dB(e[1]) < -100, `no note: ${dB(e[1]).toFixed(1)} dB`);
 });
-test('the pickups\' operator: at the strike T − T̄ and T hear (A − B)/(A + B) and √2 A/(A + B) of each line of T + T̄ (A = W coth(β_L k/2), B = W̄ coth(β_R k/2), W = 2k⟨h⟩ + c(k³ − k)/12 from the partition function), on the circle turning either way and the Ising and tricritical Ising models; T − T̄ is silent on a ring that does not turn', () => {
+test('the pickups\' operator: at the strike T − T̄ and T hear (W − W̄)/(W + W̄) and √2 W/(W + W̄) of each line of T + T̄ (W = 2k⟨h⟩ + c(k³ − k)/12 from the partition function), on the circle turning either way and the Ising and tricritical Ising models; T − T̄ is silent on a ring that does not turn', () => {
   const f = keyFreq(45);
   let worst = 0;
   for (const [o, c] of [[{ radius: 1.618034, rotation: 0.4, ringTemp: 0.5 }, 1], [{ radius: 2.5, rotation: -0.6, ringTemp: 1 }, 1], [{ ...controlsOf('A3'), rotation: 0.3, ringTemp: 0.6 }, 0.5], [{ ...controlsOf('A4'), rotation: 0.3, ringTemp: 0.6 }, 0.7]]) {
@@ -1696,7 +1718,7 @@ test('the pickups\' operator: at the strike T − T̄ and T hear (A − B)/(A + 
     const e = M.ensemble(t, p.radius, beta, p.rotation);
     for (const l of probeOf(p, 6, 0, f).lines.slice(0, 8)) {
       const k = Math.round(l.f / f), vir = (c * (k ** 3 - k)) / 12;
-      const A = (2 * k * e.h + vir) / Math.tanh((beta * (1 - p.rotation) * k) / 2), B = (2 * k * e.hb + vir) / Math.tanh((beta * (1 + p.rotation) * k) / 2);
+      const A = 2 * k * e.h + vir, B = 2 * k * e.hb + vir;
       worst = Math.max(worst, Math.abs(l.gl[0] - (A - B) / (A + B)), Math.abs(l.gr[0] - (Math.SQRT2 * A) / (A + B)), Math.abs(l.gl[1]), Math.abs(l.gr[1]));
     }
   }
@@ -1720,7 +1742,7 @@ test('the pickups\' operator on the circle: the modulus ∂X∂̄X hears a line 
   assert.ok(silent({ radius: 1, ringTemp: 1 }, 'mod') && silent({ radius: 2 }, 'mod'), 'the modulus: silent at R = 1, and on a cold ring');
   assert.ok(silent({ radius: 2, ringTemp: 1, rotation: 0.5 }, 'j') && silent({ radius: 2, ringTemp: 1 }, 'jb'), 'the currents: silent without a Flux');
   const fl = probeOf(P({ probe: 'energy', radius: 2, flux: 0.3, pickupR: 0, earL: 'mod', earR: 'j' }), 6, 0, f).lines;
-  const S = M.probeSpectrum({ probe: 'energy', R: 2, flux: 0.3, D: 8 }).lines, Pk = (l) => { const s = S.find((x) => x.key === l.key); return s.pa + s.pe; };
+  const S = M.probeSpectrum({ probe: 'energy', R: 2, flux: 0.3, D: 8 }).lines, Pk = (l) => { const s = S.find((x) => x.key === l.key); return s.pa - s.pe; };
   assert.ok(Math.abs(fl[0].f / f - 1) < 1e-9 && Math.abs(fl[0].gl[0] - 1) < 1e-6, `with a Flux, cold: the modulus hears all of T's line at k = 1 (p_L p_R = 2h = W): ${fl[0].gl[0]}`);
   fl.slice(0, 4).forEach((l, i) => near((l.gr[0] * Pk(l)) / (fl[0].gr[0] * Pk(fl[0])), i + 1, 1e-6, `∂X with a Flux, cold: k p_L at level ${i + 1}`));
 });
@@ -1729,11 +1751,10 @@ test('the pickups\' operator on the Ising model: ε hears a line of T + T̄ at l
   const prod = (q, fn) => { let p = 1; for (let n = 1; n < 400; n++) p *= fn(n); return p; };
   const chars = (q) => { const a = prod(q, (n) => 1 + q ** (n - 0.5)), b = prod(q, (n) => 1 - q ** (n - 0.5)), c = prod(q, (n) => 1 + q ** n), u = q ** (-1 / 48);
     return [(u * (a + b)) / 2, (u * (a - b)) / 2, q ** (1 / 16 - 1 / 48) * c]; };
-  const epsOf = (o) => { // ⟨ε⟩ from the ear's line at k = 2 over T + T̄'s: k ⟨ε⟩ √c (C_L + C_R)/2 over A + B, C = coth(βk/2) a side
+  const epsOf = (o) => { // ⟨ε⟩ from the ear's line at k = 2 over T + T̄'s: k ⟨ε⟩ √c over W + W̄
     const p = I(o), beta = 1 / (p.ringTemp * (1 - Math.abs(p.rotation))), e = M.ensemble('A3', 1, beta, p.rotation), k = 2;
     const l = probeOf(p, 6, 0, f).lines.find((x) => Math.abs(x.f / f - k) < 1e-9), vir = (0.5 * (k ** 3 - k)) / 12;
-    const cl = 1 / Math.tanh((beta * (1 - p.rotation) * k) / 2), cr = 1 / Math.tanh((beta * (1 + p.rotation) * k) / 2);
-    return ((l.gl[0] / l.gr[0]) * ((2 * k * e.h + vir) * cl + (2 * k * e.hb + vir) * cr)) / (Math.sqrt(0.5) * k * 0.5 * (cl + cr));
+    return ((l.gl[0] / l.gr[0]) * (2 * k * (e.h + e.hb) + 2 * vir)) / (Math.sqrt(0.5) * k);
   };
   for (const [beta, om] of [[10, 0], [10, 0.2]]) {
     const ql = Math.exp(-beta * (1 - om)), qr = Math.exp(-beta * (1 + om)), cl = chars(ql), cr = chars(qr), Z = cl[0] * cr[0] + cl[1] * cr[1] + cl[2] * cr[2];
@@ -1810,7 +1831,9 @@ test('the right pickup is the left\'s mirror image, at its angle the other way r
       differ = Math.max(differ, gap(l.gl, l.gr));
       checked++;
     }
-    if (c.read !== 'o' || c.ear !== 'same') assert.ok(differ > 1e-6 * top, `${JSON.stringify(c)}: a turning ring tells the pickups apart`);
+    // (the modulus hears T's half and T̄'s alike, k⟨p_L p_R⟩ of each, whichever way the ring turns)
+    if (c.ear === 'mod') assert.ok(differ < 1e-9 * top, `${JSON.stringify(c)}: the modulus takes no side`);
+    else if (c.read !== 'o' || c.ear !== 'same') assert.ok(differ > 1e-6 * top, `${JSON.stringify(c)}: a turning ring tells the pickups apart`);
   }
   assert.ok(checked > 100);
 });
@@ -3666,9 +3689,10 @@ test('Primaries keyboard, cold: one ring, each key its primary\'s family, lines 
   const low = mono({ ...ISING_KEYS, ringNote: 220 }, [[0, 'on', 61, 0.7]], 1);
   assert.ok(Math.abs(cents(peak(low, 27.5, 0.1, 0.9), 27.5)) < 1, 'σ at 27.5 Hz');
 });
-test('Primaries keyboard, warm (kT = 0.3 quanta of the Ring note): Ising\'s σ gains its line at ⅞ × 440 Hz within 3 dB of its note, σ × σ = 𝟙 + ε heard (σ taking ε\'s states to its own, Δ 1 − ⅛), over 130 dB under it cold; and each key\'s lines as the model\'s, its ring\'s temperature and pulse in the Ring note\'s quanta and periods (kT/Δ and τΔ in the key\'s own note), to 0.5 dB', () => {
+test('Primaries keyboard, warm (kT = 0.3 quanta of the Ring note): Ising\'s σ gains its line at ⅞ × 440 Hz, over its note by what the primaries alone give, ⅞(p_σ − p_ε)C² against ⅛(1 − p_σ), C_σσε = ½ (to 1.5 dB), σ × σ = 𝟙 + ε heard (σ taking ε\'s states to its own, Δ 1 − ⅛), over 130 dB under it cold; and each key\'s lines as the model\'s, its ring\'s temperature and pulse in the Ring note\'s quanta and periods (kT/Δ and τΔ in the key\'s own note), to 0.5 dB', () => {
   const cold = mono(ISING_KEYS, [[0, 'on', 61, 0.7]], 1), warm = mono({ ...ISING_KEYS, ringTemp: 0.3 }, [[0, 'on', 61, 0.7]], 1);
-  assert.ok(Math.abs(lineDb(warm, 385) - lineDb(warm, 55)) < 3 && lineDb(cold, 385) < lineDb(cold, 55) - 130, `⅞: warm ${(lineDb(warm, 385) - lineDb(warm, 55)).toFixed(1)}, cold ${(lineDb(cold, 385) - lineDb(cold, 55)).toFixed(1)} dB`);
+  const pS = Math.exp(-0.125 / 0.3), pE = Math.exp(-1 / 0.3), over = 10 * Math.log10((0.875 * (pS - pE) * 0.25) / (0.125 * (1 - pS)));
+  assert.ok(Math.abs(lineDb(warm, 385) - lineDb(warm, 55) - over) < 1.5 && lineDb(cold, 385) < lineDb(cold, 55) - 130, `⅞: warm ${(lineDb(warm, 385) - lineDb(warm, 55)).toFixed(1)}, cold ${(lineDb(cold, 385) - lineDb(cold, 55)).toFixed(1)} dB`);
   for (const [key, k] of [[61, M.keys('A3')[1]], [62, M.keys('A3')[2]]]) {
     const d = k.h + k.hb, kT = 0.3, pulse = DEFAULTS.pulse;
     const y = mono({ ...ISING_KEYS, ringTemp: kT, cooling: 20 }, [[0, 'on', key, 0.7]], 0.6);

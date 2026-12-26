@@ -14,17 +14,19 @@ export const TRACE = 1024;                                    // samples of cont
 export const MIC = [35, 55].map((d) => (d * Math.PI) / 180); // microphone azimuths, from the finger (glass-engine.cpp)
 
 // The C++ engine's messages (glass-engine.h, msg) into the views' 'state': the focused bowl's
-// modes and its contact trace come first, the state last.
+// modes, its contact trace and the bowls sounding come first, the state last.
 function views(m, e) {
   const s = (e.views ??= { type: 'state', key: -1, theta: 0, rot: 0, N: 0, V: 0, touch: false, nm: 0,
-    q: new Float64Array(4 * N_MAX), trS: new Float32Array(TRACE), trF: new Float32Array(TRACE) });
+    q: new Float64Array(4 * N_MAX), trS: new Float32Array(TRACE), trF: new Float32Array(TRACE), bowls: [] });
+  const sounding = (e.sounding ??= []); // { key, peak, touch } of each bowl, gathered until the state comes
   const v = m.values;
   switch (m.type) {
     case 2: s.q.set(v); return null; // qc, qs, qc1, qs1 for each family
     case 3: s.trS.set(v.subarray(1), v[0]); return null;
     case 4: s.trF.set(v.subarray(1), v[0]); return null;
+    case 5: for (let i = 0; i < v.length; i += 3) sounding.push({ key: v[i], peak: v[i + 1], touch: v[i + 2] > 0 }); return null;
     case 1: // key; theta, rot, N, V, touch, nm
-      Object.assign(s, { key: m.key, theta: v[0], rot: v[1], N: v[2], V: v[3], touch: v[4] > 0, nm: v[5] });
+      Object.assign(s, { key: m.key, theta: v[0], rot: v[1], N: v[2], V: v[3], touch: v[4] > 0, nm: v[5], bowls: sounding.splice(0) });
       return s;
     default: return null;
   }

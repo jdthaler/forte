@@ -16,6 +16,7 @@ Params paramsOf(const double *P) {
   Params q;
   q.fretted = (int)P[p::fretting] == fretting_::fretted;
   q.octave = P[p::octave] != 0;
+  q.brass = (int)P[p::wire] == wire_::brass;
   q.board = P[p::soundboard] != 0;
   q.press = P[p::press]; q.bebung = P[p::bebung]; q.rate = P[p::rate]; q.mass = P[p::mass];
   q.detune = P[p::detune]; q.listing = P[p::listing]; q.loss = P[p::loss];
@@ -44,7 +45,7 @@ double keyPitch(int m, const Params &P) { return 440 * std::pow(2.0, (m - 69) / 
 
 namespace SCALE {
 constexpr double c2 = 0.26, fold = 2.5, max = 1.3, min = 0.04;
-constexpr int brass = 47; // brass to B, iron from c
+constexpr int brass = 47; // brass to B, iron from c (unless the wire is brass throughout)
 } // namespace SCALE
 static double fold(double Lf, double Lmax) { const double p = SCALE::fold; return Lf / std::pow(1 + std::pow(Lf / Lmax, p), 1 / p); }
 double scaleLength(int m) {
@@ -52,14 +53,14 @@ double scaleLength(int m) {
   return std::max(SCALE::min, (fold(Lc * std::pow(2.0, (C2 - m) / 12.0), SCALE::max) * Lc) / fold(Lc, SCALE::max));
 }
 double afterLength(int m) { return 0.12 + 0.16 * keyT(m); }
-bool isBrass(int m, int /*choir*/) { return m <= SCALE::brass; }
+bool isBrass(int m, const Params &P) { return P.brass || m <= SCALE::brass; }
 static double logInterp(double m, double m0, double d0, double m1, double d1) { return d0 * std::pow(d1 / d0, (m - m0) / (m1 - m0)); }
 double wireDiameter(int m, int choir) {
   if (choir == 2) return clamp(logInterp(m, KEY_LO, 0.46e-3, OCTAVE_TOP, 0.26e-3), 0.20e-3, 0.46e-3);
   // below FF (the full range) the bass carries on thicker, so its strings stay taut enough to hold the tangent up
   // (and the tangent's give takes their fundamentals: from E₁ down they are mostly the 2nd partial and up)
   if (m < KEY_LO) return std::min(0.8e-3, 0.64e-3 * std::pow(1.5, (KEY_LO - m) / 8.0));
-  if (isBrass(m, choir)) return clamp(logInterp(m, KEY_LO, 0.64e-3, SCALE::brass, 0.38e-3), 0.36e-3, 0.64e-3);
+  if (m <= SCALE::brass) return clamp(logInterp(m, KEY_LO, 0.64e-3, SCALE::brass, 0.38e-3), 0.36e-3, 0.64e-3);
   return clamp(logInterp(m, SCALE::brass + 1, 0.36e-3, KEY_HI, 0.28e-3), 0.25e-3, 0.36e-3);
 }
 
@@ -225,7 +226,7 @@ void designCourse(int course, const Params &P, StringDesign *out, int n) {
     StringDesign &S = out[c];
     S = StringDesign{};
     S.course = course; S.choir = c;
-    S.mat = isBrass(course, c) ? &BRASS : &IRON;
+    S.mat = isBrass(course, P) ? &BRASS : &IRON;
     S.Lf = c == 2 ? 0.5 : 1;
     S.L = S.Lf * L; S.wire = S.L + after;
     S.d = wireDiameter(course, c);

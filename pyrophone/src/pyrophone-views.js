@@ -3,7 +3,7 @@
 
 import { fit, css } from '../../shared/views.js';
 import { frame, number, say, viewLevel, viewTools } from '../../shared/plot.js';
-import { betaOn } from './pyrophone-model.js';
+import { betaOn, flowShape, pressureShape } from './pyrophone-model.js';
 
 const roundTo = (v) => +v.toPrecision(2);
 const FONT = '10px system-ui, sans-serif';
@@ -113,12 +113,19 @@ export function drawTube(cv, s) {
     const x = i / M;
     let uu = 0, pp = 0, dd = 0;
     for (let j = 0; j < N; j++) {
-      const k = (j + 1) * Math.PI;
-      uu += s.eta[j] * Math.cos(k * x); pp -= (s.vel[j] / k) * Math.sin(k * x); dd -= (s.vel[j] / (k * k)) * Math.cos(k * x);
+      const f = flowShape(s.sys, j, x);
+      uu += s.eta[j] * f; pp -= s.vel[j] * pressureShape(s.sys, j, x); dd -= (s.vel[j] / s.sys.w[j] ** 2) * f;
     }
     u[i] = uu; p[i] = pp; xi[i] = dd; pm = Math.max(pm, Math.abs(pp)); um = Math.max(um, Math.abs(uu));
   }
   const sc = s.scale; // shared amplitude scale (smoothed by the caller)
+  // hot gas above the flame, cold air below it
+  const yf = Yx(s.xf);
+  ctx.fillStyle = 'rgba(255,122,69,0.10)'; ctx.fillRect(tx - tw / 2, top, tw, yf - top);
+  ctx.fillStyle = 'rgba(124,184,255,0.08)'; ctx.fillRect(tx - tw / 2, yf, tw, bot - yf);
+  const beside = { align: 'right', color: muted };
+  if (yf - top > 60) say(ctx, { basic: 'hot gas', advanced: 'hot gas' }, tx - tw / 2 - 6, (top + yf) / 2 + 3, beside);
+  if (bot - yf > 60) say(ctx, { basic: 'cold air', advanced: 'cold air' }, tx - tw / 2 - 6, (yf + 15 + bot) / 2 + 3, beside);
   // glass
   ctx.strokeStyle = 'rgba(200,225,255,0.55)'; ctx.lineWidth = 2;
   line(ctx, [[tx - tw / 2, top], [tx - tw / 2, bot]]); line(ctx, [[tx + tw / 2, top], [tx + tw / 2, bot]]);
@@ -131,7 +138,7 @@ export function drawTube(cv, s) {
     ctx.strokeStyle = c; line(ctx, [[tx - tw / 2 + 3, y], [tx + tw / 2 - 3, y]]);
   }
   // the flame: size follows the heat release
-  const yf = Yx(s.xf), q = Math.max(0, s.q ?? 0.3), fl = 6 + 22 * Math.min(1.4, q);
+  const q = Math.max(0, s.q ?? 0.3), fl = 6 + 22 * Math.min(1.4, q);
   const g = ctx.createRadialGradient(tx, yf - fl * 0.3, 1, tx, yf - fl * 0.3, fl);
   g.addColorStop(0, 'rgba(255,240,190,0.95)'); g.addColorStop(0.35, 'rgba(255,140,60,0.75)'); g.addColorStop(1, 'rgba(255,90,30,0)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(tx, yf - fl * 0.3, tw * 0.32, fl, 0, 0, 2 * Math.PI); ctx.fill();

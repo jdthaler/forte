@@ -133,6 +133,65 @@ function drawBowl() {
   MIC.forEach((a, i) => { const [x, y] = P(a, R + 30); ctx.fillStyle = css('--text'); ctx.beginPath(); ctx.arc(x, y, 3, 0, TAU); ctx.fill(); ctx.fillStyle = css('--muted'); ctx.fillText(i ? 'R' : 'L', x + 10, y + 3); });
 }
 
+// The whole instrument, from where its player sits: the bowls nested on the spindle, the biggest at the left,
+// each brim standing out of the next bigger bowl and turning away over the top. Franklin's colours
+// (his letter to Beccaria, 1762): the seven prismatic ones for the naturals, white for the semitones.
+const PAINT = { 0: '226 62 52', 2: '238 138 44', 4: '240 212 70', 5: '70 176 90', 7: '62 126 226', 9: '92 84 200', 11: '164 84 196' };
+const nestHands = handles(shell, $('#nest')), diameters = new Map(); // key → its bowl's diameter, m (the same whatever the settings)
+const diameter = (key) => { if (!diameters.has(key)) diameters.set(key, 2 * phys.bowl(key, shell.P).a); return diameters.get(key); };
+let turned = 0, nestT = 0; // the spindle's angle, rad
+loop($('#nest'), (t) => {
+  const { ctx, w, h } = fit($('#nest'));
+  ctx.clearRect(0, 0, w, h);
+  nestHands.begin(ctx);
+  const P = shell.P, [lo, hi] = P.fullRange ? INSTRUMENT.range : INSTRUMENT.compass.keys, n = hi - lo + 1;
+  turned = (turned + TAU * (state ? state.rot : P.speed) * Math.min(0.1, (t - nestT) / 1000)) % TAU; nestT = t;
+  const cy = h / 2 - 6, sy = (h - 34) / diameter(lo), pad = 14, lean = 0.07; // lean: how far round the bowls' mouths are seen
+  const s = (w - 2 * pad - lean * diameter(lo) * sy / 2) / n, x0 = pad + (lean * diameter(lo) * sy) / 2;
+  const bowls = Array.from({ length: n }, (_, i) => ({ key: lo + i, x: x0 + (i + 1) * s, a: (diameter(lo + i) * sy) / 2 }));
+  const sounding = new Map((state?.bowls ?? []).map((b) => [b.key, b]));
+  // the near side of a brim (its left, as the mouths face a little toward us), at height y from the spindle
+  const near = (b, y) => b.x - lean * b.a * Math.sqrt(Math.max(0, 1 - (y / b.a) ** 2));
+  ctx.fillStyle = '#8d8f96'; ctx.fillRect(2, cy - 5, w - 4, 10); // the spindle
+  const glow = (b) => { const o = sounding.get(b.key); return o ? Math.max(0, Math.min(1, (20 * Math.log10(o.peak + 1e-9) + 50) / 44)) : 0; };
+  for (const b of bowls) { // from the biggest, each inside the last
+    const paint = PAINT[b.key % 12] ?? '232 236 240', lit = glow(b), g = ctx.createLinearGradient(0, cy - b.a, 0, cy + b.a);
+    ctx.beginPath(); ctx.ellipse(b.x - s, cy, lean * b.a, b.a, 0, Math.PI / 2, 1.5 * Math.PI); ctx.lineTo(b.x, cy - b.a); ctx.ellipse(b.x, cy, lean * b.a, b.a, 0, -Math.PI / 2, Math.PI / 2); ctx.closePath();
+    ctx.fillStyle = '#10181d'; ctx.fill(); // (what is behind it)
+    const deep = 0.3 + 0.7 * lit;
+    g.addColorStop(0, `rgb(${paint} / ${0.55 * deep})`); g.addColorStop(0.3, `rgb(${paint} / ${deep})`); g.addColorStop(1, `rgb(${paint} / ${0.35 * deep})`);
+    ctx.fillStyle = g; ctx.fill();
+  }
+  const last = bowls[n - 1]; // the smallest one's mouth
+  ctx.fillStyle = 'rgb(8 12 15 / 0.6)'; ctx.beginPath(); ctx.ellipse(last.x, cy, lean * last.a, last.a, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#8d8f96'; ctx.fillRect(last.x, cy - 2.5, w - 2 - last.x, 5);
+  // the brims, and streaks along the glass that turn with it, up the near side and away over the top
+  for (const b of bowls) {
+    const lit = glow(b);
+    ctx.strokeStyle = `rgb(225 245 255 / ${0.35 + 0.65 * lit})`; ctx.lineWidth = 1 + lit;
+    ctx.beginPath(); ctx.ellipse(b.x, cy, lean * b.a, b.a, 0, Math.PI / 2, 1.5 * Math.PI); ctx.stroke();
+  }
+  ctx.lineWidth = 1; ctx.strokeStyle = 'rgb(255 255 255 / 0.4)';
+  for (let q = 0; q < 6; q++) {
+    const phi = ((((q * TAU) / 6 - turned) % TAU) + TAU) % TAU; // from the top, toward us
+    if (phi >= Math.PI) continue;
+    ctx.beginPath();
+    bowls.forEach((b, i) => { const y = -b.a * Math.cos(phi), x = near(b, y); if (i) ctx.lineTo(x, cy + y); else { ctx.moveTo(x - s, cy + y); ctx.lineTo(x, cy + y); } });
+    ctx.stroke();
+  }
+  // the fingers, on the near side of the brims toward the top
+  const tip = Math.max(3.5, Math.min(8, 0.6 * s));
+  for (const b of bowls) if (sounding.get(b.key)?.touch) { const y = -0.7 * b.a; ctx.fillStyle = '#e8b894'; ctx.beginPath(); ctx.ellipse(near(b, y) - s / 2, cy + y + 1.3 * tip, tip, 2.1 * tip, 0, 0, TAU); ctx.fill(); }
+  ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
+  for (const b of bowls) {
+    if (b.key % 12 === 0) ctx.fillText(noteName(b.key), b.x - s / 2, h - 4);
+    const x = b.x - 0.7 * lean * b.a;
+    nestHands.note({ box: [x - s, cy - b.a, x, cy + b.a], key: b.key });
+  }
+  const at = sounding.has(focus) ? focus : null;
+  $('#nest-read').textContent = at === null ? `${n} bowls` : `${noteName(at)}: ${(100 * diameter(at)).toFixed(0)} cm across`;
+}, $('#nest'));
+
 // Slip speed under the finger (glass minus skin), last TRACE samples.
 const slipHands = handles(shell, $('#contact'));
 function drawContact() {

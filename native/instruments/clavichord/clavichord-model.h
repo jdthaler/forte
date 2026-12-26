@@ -41,7 +41,7 @@ constexpr int OCTAVE_TOP = 52; // e (E3): the highest key with a 4′ string, wh
 
 // The model's parameters, in the page's units (its P).
 struct Params {
-  bool fretted = false, octave = false, board = true;
+  bool fretted = false, octave = false, board = true, brass = false;
   double press = 2, bebung = 0, rate = 5, mass = 12, detune = 1.5, listing = 1, loss = 1;
   double fmax = 10; // kHz: no partial above this is kept (Quality sets it lower)
   Tuning tuning; // the keyboard's (forte/tuning.h): pitch standard and temperament
@@ -62,7 +62,7 @@ inline const Wire BRASS = {"brass", 1.0e11, 8500, 1.2e-4};
 double keyPitch(int m, const Params &P);  // the key's pitch (Hz), in the keyboard's tuning
 double scaleLength(int m);                 // the speaking length the scale gives key m
 double afterLength(int m);                 // from that tangent to the hitchpin
-bool isBrass(int m, int choir);
+bool isBrass(int m, const Params &P);
 double wireDiameter(int m, int choir);
 double jitter(double m, double s = 0);     // a tuner's small errors, in [0, 1)
 double detuneCents(int m, int choir, const Params &P);

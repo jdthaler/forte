@@ -43,6 +43,7 @@ function update() {
   spectrum.set(r.frev, lines.map((l) => ({ f: l.f, alpha: 0.2 + 0.6 * l.amp, color: l.kind === 'sideband' ? css('--accent-2') : undefined })));
   $('#focus-name').textContent = noteName(focus);
   $('#focus-name2').textContent = noteName(focus);
+  $('#focus-name3').textContent = noteName(focus);
   const row = (k, v) => `<tr><td>${k}</td><td>${v}</td></tr>`;
   const left = (t) => Math.exp(-t / P.damping), pc = (v) => `${(100 * v).toPrecision(2)} %`; // what radiation leaves of the oscillation after t s
   $('#ringtab').innerHTML = [
@@ -69,7 +70,7 @@ const gauss = (() => {
   };
   return () => Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u());
 })();
-const parts = Array.from({ length: 360 }, () => ({ x: 0, p: 0, t: 0, e: 0 }));
+const parts = Array.from({ length: 800 }, () => ({ x: 0, p: 0, t: 0, e: 0 }));
 const fours = (f) => { // f(particle, its x, p, t and e numbers)
   for (let i = 0; i < parts.length; i += 4) {
     const x = gauss(), p = gauss(), t = gauss(), e = gauss();
@@ -126,6 +127,55 @@ animate(() => {
   ctx.fillText('x / σ', w - 34, cy - 4);
   phaseHands.handle({ x: cx + P.kick * sc, y: cy, params: ['kick'], cursor: 'ew-resize', set: (x) => ({ kick: (x - cx) / sc }) }); // where the next bunch is kicked to
 }, $('#phase'));
+
+// The same particles from the side: where each is along the bunch, its head (the first to arrive) on
+// the right, and its transverse place x in the frame turning with the tune, coloured by its energy.
+// Chromaticity turns each particle's phase by D times how far its arrival time has moved, so half a
+// synchrotron period after the kick, when each has crossed to the other end, the bunch is the wave
+// kick·cos(2D t): none of its wobble lost, all of it cancelled. A whole period on it is straight again.
+const sideHands = handles(shell, $('#side'));
+animate(() => {
+  const { ctx, w, h } = fit($('#side'));
+  ctx.clearRect(0, 0, w, h);
+  sideHands.begin(ctx);
+  const P = shell.P, r = model.ringOf(focus, P), now = performance.now();
+  track(now, r, P);
+  const cx = w / 2, cy = h / 2, sy = sideHands.steady('sigma', (h / 2 - 6) / (Math.max(kick, P.kick, 1) + 3)), sx = (w / 2 - 14) / 4;
+  ctx.strokeStyle = css('--grid');
+  ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy);
+  for (let t = -4; t <= 4; t++) { ctx.moveTo(cx - t * sx, cy - 4); ctx.lineTo(cx - t * sx, cy + 4); }
+  ctx.stroke();
+  let mean = 0;
+  const slices = Array.from({ length: 33 }, () => ({ n: 0, x: 0 })); // a quarter of a bunch length each, from −4 to 4
+  ctx.globalAlpha = 0.85;
+  for (const { x, t, e } of parts) {
+    mean += x / parts.length;
+    const s = slices[Math.round(4 * t) + 16];
+    if (s) { s.n++; s.x += x; }
+    const u = Math.max(-1, Math.min(1, e / 1.6)); // its energy, from 1.6 spreads below the bunch's to 1.6 above
+    ctx.fillStyle = `hsl(${u < 0 ? 210 : 20} 90% ${(u < 0 ? 66 : 62) + 26 * (1 - Math.abs(u))}%)`;
+    ctx.fillRect(cx - t * sx - 1.5, cy - x * sy - 1.5, 3, 3);
+  }
+  ctx.globalAlpha = 1;
+  // each slice's middle along the bunch, over it and its neighbours, where there are enough to say
+  ctx.strokeStyle = '#f0f0ec'; ctx.lineWidth = 2; ctx.beginPath();
+  for (let i = 1, on = false; i < 32; i++) {
+    const three = [slices[i - 1], slices[i], slices[i + 1]], n = three.reduce((a, s) => a + s.n, 0);
+    if (n < 24) { on = false; continue; }
+    const X = cx - ((i - 16) / 4) * sx, Y = cy - (three.reduce((a, s) => a + s.x, 0) / n) * sy;
+    if (on) ctx.lineTo(X, Y); else ctx.moveTo(X, Y);
+    on = true;
+  }
+  ctx.stroke();
+  ctx.strokeStyle = css('--accent-2'); ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(8, cy - mean * sy); ctx.lineTo(w - 8, cy - mean * sy); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
+  ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif';
+  ctx.fillText('tail', 8, h - 6); ctx.fillText('x / σ', 8, 14);
+  ctx.textAlign = 'right'; ctx.fillText('head →', w - 8, h - 6); ctx.textAlign = 'left';
+  const since = ((now - injected) / 1000) * r.fsyn;
+  $('#side-read').textContent = injected > 0 && since < 99.95 ? `${since.toFixed(1)} synchrotron periods` : '';
+  sideHands.handle({ x: cx - P.phase * sx, y: cy - P.kick * sy, params: ['kick', 'phase'], set: (x, y) => ({ kick: (cy - y) / sy, phase: (cx - x) / sx }) }); // where the next bunch goes in
+}, $('#side'));
 
 // The pickup's reading on every turn since the last note (the last two seconds of it), and the
 // model's envelope ±|x̄|.

@@ -13,7 +13,7 @@ namespace forte::pyrophone {
 namespace fd = forte::fdlibm;
 namespace {
 constexpr double TAU = 2 * std::numbers::pi;
-constexpr double OUT = 0.045;        // output scale: a forte note peaks ≈ 0.2–0.4
+constexpr double OUT = 0.024;        // output scale: a forte note peaks ≈ 0.2–0.4
 constexpr double F_TURB = 300;       // Hz, corner of the flame's turbulence spectrum
 constexpr double SEP = 0.012;        // s, time for the flames to part or rejoin
 constexpr double POST_EVERY = 0.016; // s, view updates
@@ -56,18 +56,20 @@ void PyrophoneEngine::Voice::tune(const PyrophoneEngine &eng, double b) {
 void PyrophoneEngine::Voice::coeffs(const PyrophoneEngine &eng) {
   const double *P = eng.P.data();
   const Tube &sys = eng.sys;
-  if (xf != P[p::xf]) {
+  const bool moved = xf != P[p::xf];
+  if (moved) {
     xf = P[p::xf];
-    const double a = P[p::listen], norm = 1 / (1 + a);
     for (int j = 0; j < N; j++) {
       cf[j] = sys.cf[j]; g[j] = sys.g[j];
       // radiated pressure ∝ d/dt[u(1) − a·u(0)]: top mouth plus (a ×) the bottom mouth
-      wo[j] = ((j % 2 ? 1 : -1) - a) * norm;
+      wo[j] = listenWeight(sys, j, P[p::listen]);
     }
   }
-  // gas temperature → sound speed → this tube's time step. The key's own bend (MPE) goes down
-  // only as far as the flame's lag fits its delay line
-  const double T = T_HOT - P[p::drift] * (1 - theta), hw = hHot * std::sqrt(T / T_HOT) * eng.bendNow;
+  // temperature of the gas above the flame → the tube's pitch → its time step. The key's own bend
+  // (MPE) goes down only as far as the flame's lag fits its delay line
+  const double T = T_HOT - P[p::drift] * (1 - theta);
+  if (T != gas || moved) { gas = T; warmth = tubeSpeed(xf, T_COLD, T) / sys.c; }
+  const double hw = hHot * warmth * eng.bendNow;
   double r = nb;
   if (r < 1) r = std::min(1.0, std::max(r, P[p::lag] / ((HIST - 4) * hw)));
   const double hNew = hw * r;
@@ -80,17 +82,8 @@ void PyrophoneEngine::Voice::coeffs(const PyrophoneEngine &eng) {
   if (hNew != h || dBore != eng.tp.bore || dDamp != eng.tp.damp) {
     h = hNew; dBore = eng.tp.bore; dDamp = eng.tp.damp;
     for (int j = 0; j < N; j++) {
-      // c = cos(ω_d h), sn = sin(ω_d h)/ω_d with ω_d² = ω² − (ζ/2)²; for an overdamped mode the
-      // same with cosh and sinh, and at the boundary their common limit (series in ω_d²h²)
-      const double w0 = sys.w[j], s = sys.zeta[j] / 2, d2 = w0 * w0 - s * s, x2 = d2 * h * h;
-      double c, sn;
-      if (x2 > 1e-4) { const double wd = std::sqrt(d2); c = fd::cos(wd * h); sn = fd::sin(wd * h) / wd; }
-      else if (x2 < -1e-4) { const double wd = std::sqrt(-d2); c = std::cosh(wd * h); sn = std::sinh(wd * h) / wd; }
-      else { c = 1 - (x2 / 2) * (1 - x2 / 12); sn = h * (1 - (x2 / 6) * (1 - x2 / 20)); }
-      const double e = fd::exp(-s * h);
-      m11[j] = e * (c + s * sn); m12[j] = e * sn;
-      m21[j] = -e * w0 * w0 * sn; m22[j] = e * (c - s * sn);
-      b1[j] = (1 - m11[j]) / (w0 * w0);
+      const Step q = stepOf(sys.w[j], sys.zeta[j], h);
+      m11[j] = q.m11; m12[j] = q.m12; m21[j] = q.m21; m22[j] = q.m22; b1[j] = q.b1;
     }
   }
   d = std::min((double)(HIST - 4), std::max(0.0, P[p::lag] / h - 0.5));
@@ -410,7 +403,7 @@ void PyrophoneEngine::report() {
     }
     const double T = T_HOT - P[p::drift] * (1 - f->theta);
     m.type = msg::focus; m.key = (int16_t)f->key; m.count = 9 + 2 * N_MODES;
-    const double x[9] = {f->W, f->beta, f->amp, f->theta, T, 1200 * std::log2(std::sqrt(T / T_HOT)), f->period / fs, (double)f->ti, f->snapped ? 1.0 : 0.0};
+    const double x[9] = {f->W, f->beta, f->amp, f->theta, T, 1200 * std::log2(f->warmth), f->period / fs, (double)f->ti, f->snapped ? 1.0 : 0.0};
     for (int j = 0; j < 9; j++) m.values[j] = (float)x[j];
     for (int j = 0; j < 2 * N_MODES; j++) m.values[9 + j] = f->snap[j];
     post(m);

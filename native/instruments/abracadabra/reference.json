@@ -793,8 +793,51 @@
    }
   },
   {
-   "name": "preset: Glass harmonica: a cold halo, a slow magnet",
+   "name": "preset: Resonant readout: the CAST limit’s axion heard",
    "preset": 7,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -19.01,
+    "rms": -29.34,
+    "env": [
+     -34.74,
+     -34.1,
+     -36.7,
+     -34.91,
+     -34.12,
+     -37.72,
+     -42.01,
+     -29.29,
+     -26.45,
+     -23.67,
+     -26.27,
+     -27.44,
+     -28.19,
+     -28.87,
+     -29.58,
+     -30.32
+    ],
+    "partial": 262.161,
+    "centroid": 2243,
+    "decay": 7.82
+   }
+  },
+  {
+   "name": "preset: Glass harmonica: a cold halo, a slow magnet",
+   "preset": 8,
    "seconds": 1.6,
    "events": [
     [
@@ -837,7 +880,7 @@
   },
   {
    "name": "preset: String section: every note swells on its own",
-   "preset": 8,
+   "preset": 9,
    "seconds": 1.6,
    "events": [
     [
@@ -880,7 +923,7 @@
   },
   {
    "name": "preset: Tremolo: two cold lines that beat",
-   "preset": 9,
+   "preset": 10,
    "seconds": 1.6,
    "events": [
     [
@@ -923,7 +966,7 @@
   },
   {
    "name": "preset: Blown bottles: a hot halo",
-   "preset": 10,
+   "preset": 11,
    "seconds": 1.6,
    "events": [
     [
@@ -966,7 +1009,7 @@
   },
   {
    "name": "preset: Film swell: a magnet that takes four seconds",
-   "preset": 11,
+   "preset": 12,
    "seconds": 1.6,
    "events": [
     [
@@ -1009,7 +1052,7 @@
   },
   {
    "name": "preset: Wind that knows the key",
-   "preset": 12,
+   "preset": 13,
    "seconds": 1.6,
    "events": [
     [
@@ -1052,7 +1095,7 @@
   },
   {
    "name": "preset: A voice on the short wave",
-   "preset": 13,
+   "preset": 14,
    "seconds": 1.6,
    "events": [
     [
@@ -1095,7 +1138,7 @@
   },
   {
    "name": "preset: The coldest halo, no hiss: a steady organ stop",
-   "preset": 14,
+   "preset": 15,
    "seconds": 1.6,
    "events": [
     [
@@ -1138,7 +1181,7 @@
   },
   {
    "name": "preset: A cold halo and a noisy SQUID: a breathy flute",
-   "preset": 15,
+   "preset": 16,
    "seconds": 1.6,
    "events": [
     [
@@ -1180,8 +1223,51 @@
    }
   },
   {
+   "name": "preset: Tuned circuits: notes that ring on",
+   "preset": 17,
+   "seconds": 1.6,
+   "events": [
+    [
+     0,
+     "on",
+     60,
+     0.7
+    ],
+    [
+     1,
+     "off",
+     60
+    ]
+   ],
+   "summary": {
+    "peak": -25.08,
+    "rms": -31.89,
+    "env": [
+     -48.64,
+     -40.23,
+     -36.35,
+     -33.98,
+     -32.44,
+     -31.3,
+     -30.43,
+     -29.84,
+     -29.34,
+     -28.97,
+     -29.35,
+     -30.5,
+     -31.69,
+     -32.91,
+     -34.08,
+     -35.25
+    ],
+    "partial": 261.75,
+    "centroid": 264,
+    "decay": 14.35
+   }
+  },
+  {
    "name": "preset: A cold stream beside a cool halo: slow beats",
-   "preset": 16,
+   "preset": 18,
    "seconds": 1.6,
    "events": [
     [
@@ -1224,7 +1310,7 @@
   },
   {
    "name": "preset: The S1 stream: a second line over the swells",
-   "preset": 17,
+   "preset": 19,
    "seconds": 1.6,
    "events": [
     [
@@ -1267,7 +1353,7 @@
   },
   {
    "name": "preset: A cold halo: long, slow swells",
-   "preset": 18,
+   "preset": 20,
    "seconds": 1.6,
    "events": [
     [
@@ -1310,7 +1396,7 @@
   },
   {
    "name": "preset: The Large Magellanic Cloud: slow swells",
-   "preset": 19,
+   "preset": 21,
    "seconds": 1.6,
    "events": [
     [
@@ -1353,7 +1439,7 @@
   },
   {
    "name": "preset: The Coma cluster’s halo: a band of noise",
-   "preset": 20,
+   "preset": 22,
    "seconds": 1.6,
    "events": [
     [
@@ -1396,7 +1482,7 @@
   },
   {
    "name": "preset: 3,000 km/s: the note becomes wind",
-   "preset": 21,
+   "preset": 23,
    "seconds": 1.6,
    "events": [
     [
@@ -1439,7 +1525,7 @@
   },
   {
    "name": "preset: A cold stream in a hot halo: a whistle in the wind",
-   "preset": 22,
+   "preset": 24,
    "seconds": 1.6,
    "events": [
     [

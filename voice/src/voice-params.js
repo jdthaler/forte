@@ -16,6 +16,12 @@ export function vowelLabel(v) {
   return `${VOWEL_NAMES[a][0]} → ${VOWEL_NAMES[a + 1][0]} ${(t * 100).toFixed(0)} %`;
 }
 
+// The four singers of Singer: by key (voice-model.h), from the lowest keys: the last key each sings, its tract in cm.
+// Each break is the middle of the keys its two voices share (bass E2–E4, tenor C3–C5, alto F3–F5, soprano C4–C6).
+export const SINGERS = [['bass', 56, 18.5], ['tenor', 62, 17], ['alto', 68, 15.5], ['soprano', 127, 14.5]];
+export const singerOf = (key) => SINGERS.find(([, last]) => key <= last);
+export const tractLength = (P, key) => (P.singer === 'choir' ? singerOf(key)[2] : P.length);
+
 export const GROUPS = [
   {
     title: 'Singing',
@@ -30,6 +36,9 @@ export const GROUPS = [
         hint: 'No singer holds a pitch perfectly still: the tension of the folds wanders a little, slowly and at random, differently for each voice of a chord, which is part of what makes a choir sound like many people. 0 holds every note dead still.' },
       { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2),
         hint: 'How hard the computer keys sing. A key’s velocity sets how hard the lungs push; pressure (aftertouch) pushes harder still.' },
+      { id: 'singer', label: 'Singer', type: 'select', def: 'one',
+        options: [['one', 'One singer, every key'], ['choir', 'By key: bass, tenor, alto, soprano']],
+        hint: 'Who sings. One singer: one throat for the whole keyboard, as long as Tract length says, so every note has the same formants. By key: a bass sings up to A♭3, a tenor up to D4, an alto up to A♭4 and a soprano above, each with a throat of their own (18.5, 17, 15.5 and 14.5 cm). The higher the voice, the shorter the throat and the higher its formants, so a chord sounds like four people, and a scale changes colour where one hands over to the next.' },
       { id: 'fullRange', label: 'Full range (A0–C8)', type: 'checkbox', def: false,
         hint: 'Opens the keys beyond C2–C6, the span from a low bass to a soprano’s top C. Below, the folds flap so slowly that each pulse is heard alone (vocal fry); above, they are stretched far past any singer’s, toward the whistle register.' },
     ],
@@ -52,7 +61,7 @@ export const GROUPS = [
   {
     title: 'Vocal tract',
     params: [
-      { id: 'length', label: 'Tract length (glottis to lips)', min: 10, max: 24, def: 17.5, step: 0.1, fmt: (v) => `${v.toFixed(1)} cm`,
+      { id: 'length', label: 'Tract length (glottis to lips)', min: 10, max: 24, def: 17.5, step: 0.1, fmt: (v) => `${v.toFixed(1)} cm`, showIf: (P) => P.singer !== 'choir',
         hint: 'How long the tube from the folds to the lips is: about 17.5 cm in men, 14.5 in women and 11 in children. Every formant scales with its inverse, so a shorter tract sounds younger and smaller, the same vowel higher; a longer one darker, like a bass.' },
       { id: 'larynx', label: 'Larynx tube (singer’s formant)', min: 0.3, max: 3, def: 0.6, step: 0.01, log: true, fmt: (v) => `${v.toFixed(2)} cm²`,
         hint: 'The width of the short tube just above the folds, about 0.6 cm² in a man (Story 2008). When the throat it opens into is several times wider, it rings on its own near 3 kHz. Narrower, as trained singers make it by lowering the larynx, its ring is stronger and comes down toward the third formant, and the two make one peak: the singer’s formant, which carries a voice over an orchestra (Sundberg 1974). Wide, the ring is gone.' },
@@ -91,6 +100,7 @@ export const PRESETS = [
   ]),
   ...under('Voices to play', [
     { name: 'Choir pad: soft, slow to open', p: { vowel: 0.7, thick: 0.95, gap: 2.5, vibrato: 15, jitter: 14, onset: 0.22, release: 0.6, pressure: 9.5, length: 16 } },
+    { name: 'Four-part choir: bass, tenor, alto, soprano', p: { singer: 'choir', vowel: 1.6, vibrato: 25, jitter: 8, onset: 0.08, release: 0.2, venue: 'cathedral', room: 0.4 } },
     { name: 'Crooner: close and breathy', p: { pressure: 6.5, gap: 4.5, thick: 1.2, length: 18.5, vowel: 1.4, vibrato: 28, vibRate: 5, onset: 0.07, release: 0.15 } },
     { name: 'Soul lead: raw, with a quick vibrato', p: { thick: 1.3, vowel: 2.6, pressure: 11, length: 15.5, vibrato: 50, vibRate: 6.5, gap: 5, larynx: 1, onset: 0.02, jitter: 10 } },
     { name: 'Voice bass: tight and dry, wah on the wheel', p: { thick: 1.4, vowel: 0.6, pressure: 13, length: 19, onset: 0.005, release: 0.04, vibrato: 0, jitter: 1, larynx: 0.45 } },

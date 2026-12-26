@@ -37,6 +37,8 @@ const demos = [
   ['07-a-slow-magnet', () => play(preset('A slow magnet'), 8, notes(0.1, 1.9, [55, 62, 67, 74], 0.9, 1.8))],
   // a low key (A1) holds its field for ten seconds; a high one (C7) flickers in a quarter of a second
   ['08-low-keys-steady-high-keys-flicker', () => cat(play(P(), 4, [[0.1, 'on', 33, 1], [3.7, 'off', 33]]), play(P(), 4, [[0.1, 'on', 96, 0.9], [3.7, 'off', 96]]))],
+  // the resonant readout: each key's tuned circuit rings up slowly and rings on after its key
+  ['09-tuned-circuits-ring-on', () => play(preset('Tuned circuits'), 10, notes(0.1, 0.45, [57, 64, 69, 72, 76, 81, 76, 72, 69, 64], 0.9, 0.4))],
 ];
 
 for (const [name, fn] of demos) saveExample(SLUG, name, await withRoom(fn(), 0.25, FS), FS);

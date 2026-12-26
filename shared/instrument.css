@@ -150,7 +150,8 @@ input[type=checkbox] { accent-color: var(--accent); }
   #controls { max-height: none; border-right: 0; border-bottom: 1px solid var(--line); }
   #views { max-height: none; grid-template-rows: auto auto; }
   .row { grid-template-columns: 1fr; }
-  canvas { min-height: 230px; }
+  /* (its own ratio, or a card that grew for a moment would leave it the taller for good, and the page scrolls) */
+  canvas { min-height: 230px; aspect-ratio: 2 / 1; }
 }
 @media (max-width: 600px) {
   header, footer { padding-left: 12px; padding-right: 12px; }

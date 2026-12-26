@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import { INSTRUMENT, DEFAULTS, PRESETS } from '../abracadabra/src/abracadabra-instrument.js';
 import { wasmModel } from '../abracadabra/src/abracadabra-wasm.js';
-import { SEG, segment, curve, sigmas } from '../abracadabra/src/abracadabra-search.js';
+import { SEG, segment, curve, hum, sigmas } from '../abracadabra/src/abracadabra-search.js';
 import { TOUR } from '../abracadabra/src/abracadabra-tour.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq, keyPan } from '../shared/dsp.js';
@@ -320,6 +320,46 @@ test('the SQUID\'s noise in the search: the mixed-down spectrum\'s floor is nois
   const ms = b2.slice(2).flatMap((m) => m.re.map((r, i) => r * r + m.im[i] ** 2));
   const mean = ms.reduce((a, b) => a + b, 0) / ms.length / (2 * flux * flux);
   assert.ok(mean > 0.05 && mean < 6, `|a|² ${mean}`); // one realisation of an exponential
+});
+test('the resonant readout: the circuit hums at 2.7 mΦ₀ whatever its Q (½ L ⟨I²⟩ = ½ k T at 1.2 K); its curve takes in half a Lorentzian line of its own width; at the CAST limit the axion comes from 65 dB under the noise to 2 dB over it', () => {
+  near(M.thermalFlux(), 2.52e-9 * Math.sqrt((1.380649e-23 * 1.2) / 3.3e-6) / 2.067833848e-15 * 1e6, 1e-6, 'equipartition');
+  // from Johnson's 4 k T R instead, R = ωL/Q, through the resonance's Q and its noise bandwidth πf/2Q
+  for (const [Q, f] of [[1e6, 440e3], [3e4, 2e6]]) near((2.52e-9 / 3.3e-6) * Q * Math.sqrt(((4 * 1.380649e-23 * 1.2 * 3.3e-6) / (2 * Math.PI * f * Q)) * ((Math.PI * f) / (2 * Q))) / 2.067833848e-15 * 1e6 / M.thermalFlux(), 1, 1e-9, 'Johnson');
+  // the response against the line itself: Σ over offsets of its density under the circuit's curve
+  for (const [Q, v0] of [[1e4, 220], [1e6, 220], [1e6, 1430], [3e5, 3000]]) {
+    const fa = 440e3, top = (fa * (232 + 6 * v0) ** 2) / (2 * K.C_KMS ** 2);
+    const want = Math.sqrt(integrate((u) => { const d = u * u; return 2 * u * M.linePdf(d, fa, v0, 232) / (1 + ((2 * Q * d) / fa) ** 2); }, 1e-9, Math.sqrt(top), 20000));
+    near(M.circuitResponse(Q, { v0 }) / want, 1, 1e-3, `Q ${Q}, v0 ${v0}`);
+  }
+  const sig = M.squidFlux(6.6e-11, 0.4, 1, 0.12), db = (x) => 20 * Math.log10(x);
+  near(db(sig / M.channelNoise(1, 440)), -65, 0.5, 'broadband');
+  near(db((sig * 1e6 * M.circuitResponse(1e6)) / Math.hypot(M.thermalFlux(), M.channelNoise(1, 440))), 2.3, 0.3, 'resonant');
+});
+test('the resonant readout rings on after the key: at Q = 10⁶ by e⁻¹ in Q/πf = 0.72 s at A4, at 10⁵ a tenth of it; then silence', () => {
+  for (const [q, key] of [[1e6, 69], [1e5, 57]]) {
+    const tau = q / (Math.PI * 1000 * keyFreq(key)), t0 = 2.5, [A, , e] = note(key, P({ readout: 'resonant', q, noise: 0, ramp: 0.005 }), t0 + 9 * tau + 0.2, 1, [[t0, (x) => x.noteOff(key)]]);
+    const at = (t) => rms(A, (t0 + 0.02 + t) * FS, (t0 + 0.02 + t + 0.1 * tau + 0.02) * FS);
+    near(Math.log(at(0) / at(2 * tau)) / 2, 1, 0.03, `Q ${q}: the fall`);
+    assert.equal(e.voiceCount(), 0);
+    assert.ok(rms(A, (t0 + 8 * tau) * FS, (t0 + 9 * tau) * FS) < 1e-6, 'silent in the end');
+  }
+});
+test('the resonant circuit hums on the key’s note by itself, at 0.1 rms where nothing is louder, and in the search as its curve says; its level holds through any change of coupling, Q and readout', () => {
+  const [gl] = keyPan(100), base = [];
+  const [L] = note(100, P({ coupling: 1e-12, readout: 'resonant', q: 1e5, noise: 0 }), 40, 1, [], (m) => { if (m.type === 'base') base.push(m); });
+  near(rms(L, FS, 40 * FS) / gl, 0.1, 0.012, 'the hum');
+  const re = base.flatMap((m) => m.re), im = base.flatMap((m) => m.im), rate = base[0].rate, df = rate / SEG, fa = 1000 * keyFreq(100), bins = Array.from({ length: 161 }, (_, i) => (i - 80) * df);
+  const sum = bins.map(() => 0); let n = 0;
+  for (let s = 0; s + SEG <= re.length; s += SEG / 2) { segment(re.slice(s, s + SEG), im.slice(s, s + SEG), rate, bins).forEach((p, b) => { sum[b] += p; }); n++; }
+  const want = hum(bins, df, { Q: 1e5, fa }).map((v) => v * M.thermalFlux() ** 2);
+  near(sum.reduce((a, b) => a + b, 0) / n / want.reduce((a, b) => a + b, 0), 1, 0.15, 'its power');
+  const mid = (a, r) => a.filter((_, b) => Math.abs(bins[b]) >= r && Math.abs(bins[b]) < r + 5).reduce((x, y) => x + y, 0);
+  near(mid(sum, 15) / mid(sum, 0) / (mid(want, 15) / mid(want, 0)), 0.79, 0.12, 'its shape'); // (the mix-down averages 1/64 s, which costs its edges a fifth)
+  // knobs that move the circuit's gain a hundredfold and more, mid-note
+  const all = [{ readout: 'resonant' }, { readout: 'resonant', q: 1e4 }, { readout: 'broadband' }, { readout: 'resonant', q: 1e6, coupling: 1e-6 }, { readout: 'resonant', q: 1e4, coupling: 1e-12 }, { readout: 'resonant', q: 1e6 }];
+  const [A] = note(76, P(all[0]), 7, 1, all.slice(1).map((o, i) => [i + 1, (x) => x.setParams(P(o))]));
+  let peak = 0; for (const v of A) peak = Math.max(peak, Math.abs(v));
+  assert.ok(peak < 0.5 && peak > 0.05, `peak ${peak}`);
 });
 test('the magnet charges linearly over the ramp time, and discharges when the key and pedal let go; then silence', () => {
   // A0: its coherence time is 20 s, so the field holds still while the magnet charges

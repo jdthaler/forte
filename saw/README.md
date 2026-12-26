@@ -180,8 +180,11 @@ over a band around the note: a third of a second at A4. (They print 10.6 for
 the J, 79 for the struck S and 153 for the bowed one: ωτ/2 with ω in Hz, so
 2π times less than the usual Q.)
 
-A key let go lays a hand on the blade (a T60 of 0.3 s); the pedal keeps it
-off, and the note rings on.
+A key let go lays a hand on the blade, and **Hand damping** is how long that
+hand alone would take to quiet it by 60 dB: 0.3 s at first, a firm hand that
+ends each note, up to 6 s, a light one that lets it sing on. The hand's rate
+adds to the steel's own, so a note with a 2.5 s ring under a 2.5 s hand is gone
+in 1.25 s. The pedal keeps the hand off, and the note rings on.
 
 ### 5. The bow
 

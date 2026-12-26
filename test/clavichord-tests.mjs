@@ -94,6 +94,20 @@ test('the scale: Pythagorean (L ∝ 1/f) in the treble, folded in the bass to at
     }
   }
 });
+test('Wire: brass throughout has the same lengths and gauges, pulled 8 % tighter (as hard as the Hubert copy\'s, 594 MPa at c¹), and a press bends it less than half as far as iron, in the model and in the sound; the bass is brass either way', () => {
+  const B = P({ wire: 'brass', octave: true }), F = P({ octave: true });
+  for (let k = KEY_LO; k <= KEY_HI; k++) M.course(k, B).strings.forEach((s, i) => {
+    const t = M.course(k, F).strings[i];
+    assert.ok(s.brass && s.stress < 660e6 && s.d === t.d, `${k}: ${(s.stress / 1e6).toFixed(0)} MPa`);
+    if (k >= 48) near(s.Tnom / t.Tnom, 8500 / 7850, 0.01, `${k}: its pull`); else assert.equal(s.Tnom, t.Tnom, `${k}: the same string`);
+  });
+  near(M.course(60, B).strings[0].stress / 1e6, 594, 25, 'c¹, MPa');
+  for (const k of [60, 72]) {
+    const bent = (wire) => { const f = (press) => peakFreq(hold(k, 0.6, 1.2, P({ detune: 0, press, wire })).L, 0.4 * FS, 1.2 * FS, keyFreq(k)); return cents(f(4), f(2)); };
+    const iron = bent('iron'), brass = bent('brass');
+    assert.ok(brass < 0.5 * iron && brass > 0.33 * iron, `${k}: ${brass.toFixed(1)} ¢ against ${iron.toFixed(1)}`);
+  }
+});
 function near(x, y, tol, what) { assert.ok(Math.abs(x - y) <= tol, `${what}: ${x} vs ${y}`); }
 test('each partial: Mersenne–Taylor with the wire\'s stiffness, f_n = (n/2L)√(T/μ)·√(1 + Bn²), B = π²EI/TL²', () => {
   for (const k of [29, 48, 60, 72, 89]) {
