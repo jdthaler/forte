@@ -32,10 +32,10 @@ const demos = [
   ['03-bow-moved-along-the-edge', () => cat(...[0, 0.7, 0, 0.7].map((shift) => play(P({ shift }), 1.6, notes(0.05, 1.3, [69], 0.7))))],
   // one key, C5, re-cut for figure after figure: same pitch, different plates and sounds
   ['04-five-figures-on-one-key', () => cat(...[1, 2, 4, 6, 8].map((figure) => play(P({ figure }), 1.6, notes(0.05, 1.3, [72], 0.6))))],
-  // at the threshold the note swells in slowly; well above it the bow speaks at once
+  // just over the threshold the note swells in slowly; well above it the bow speaks at once
   ['05-light-bow-then-firm', () => cat(
-    play(P({ force: 1.3 }), 3, notes(0.1, 2.6, [64], 0.4)),
-    play(P({ force: 4 }), 3, notes(0.1, 2.6, [64], 0.7)))],
+    play(P({ force: 1.5 }), 3, notes(0.1, 2.6, [64], 0.6)),
+    play(P({ force: 4 }), 3, notes(0.1, 2.6, [64], 0.6)))],
   // Chladni's glass plates, bowed in the bass and treble
   ['06-glass-plates', () => play(preset('Glass plate (Chladni’s)'), 8, [[0, 'sus', true], ...notes(0.1, 1.2, [45, 52, 57, 64, 69, 76], 0.6, 1.0), [7.5, 'sus', false]])],
 ];
