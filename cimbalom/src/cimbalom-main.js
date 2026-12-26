@@ -6,6 +6,7 @@ import { handles } from '../../shared/handles.js';
 import { TUNING_KEEP } from '../../shared/tuning.js';
 import { INSTRUMENT } from './cimbalom-instrument.js';
 import { wasmModel } from './cimbalom-wasm.js';
+import { courses } from './cimbalom-map.js';
 
 // The views draw what the engine plays: its model, from the same C++, built as WebAssembly.
 const M = await wasmModel();
@@ -160,5 +161,54 @@ animate(() => {
   const room = Math.max(2, Math.floor((w - padL) / 48)), step = [0.0002, 0.0005, 0.001, 0.002, 0.005].find((s) => T / s <= room) ?? 0.01;
   for (let t = 0; t <= T + 1e-9; t += step) if (X(t) + 20 <= w) ctx.fillText(`${(t * 1000).toFixed(step < 0.001 ? 1 : 0)} ms`, X(t), h - 4);
 }, ccv);
+
+// ---- view 4: every string, from the player's seat -------------------------------------------------
+const mcv = $('#map'), mapHands = handles(shell, mcv), MAPS = { cimbalom: courses('cimbalom'), dulcimer: courses('dulcimer') };
+for (const [build, map] of Object.entries(MAPS)) for (const c of map) for (const p of c.parts) p.wound = M.course(p.key, { ...shell.P, build }).wound;
+const COPPER = '208 138 78', PLAIN = '195 208 218';
+animate(() => {
+  const { ctx, w, h } = fit(mcv);
+  ctx.clearRect(0, 0, w, h);
+  mapHands.begin(ctx);
+  const P = shell.P, map = MAPS[P.build] ?? MAPS.cimbalom, padX = 6, top = 4, foot = 16;
+  const X = (x) => padX + x * (w - 2 * padX), Y = (y) => h - foot - y * (h - foot - top), row = (h - foot - top) / map.length;
+  // how brightly each key's course is lit: from 60 dB under a newton on the bridge to 20 dB over it
+  const ringing = state?.ringing ?? [], loudestNow = Math.max(-200, ...ringing.map((r) => r.level));
+  const named = new Set(ringing.filter((r) => r.level > Math.max(-30, loudestNow - 16)).map((r) => r.key)); // (not the ones that only ring along)
+  const lit = new Map(ringing.map((r) => [r.key, Math.max(0, Math.min(1, (r.level + 60) / 80))]));
+  // the soundboard, and the bridges the strings cross: a line through each one's caps
+  ctx.fillStyle = 'rgb(150 100 55 / 0.16)'; ctx.beginPath();
+  const near = map[0], far = map[map.length - 1];
+  ctx.moveTo(X(near.ends[0]), h - foot); ctx.lineTo(X(far.ends[0]), top); ctx.lineTo(X(far.ends[1]), top); ctx.lineTo(X(near.ends[1]), h - foot); ctx.closePath(); ctx.fill();
+  ctx.font = '9px system-ui, sans-serif'; ctx.textAlign = 'center';
+  const names = [];
+  let shared = null;
+  for (const c of map) {
+    const y = Y(c.y);
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgb(195 208 218 / 0.13)'; ctx.beginPath(); ctx.moveTo(X(c.ends[0]), y); ctx.lineTo(X(c.ends[1]), y); ctx.stroke(); // the whole wire, to its pins
+    const loudest = Math.max(0, ...c.parts.map((p) => (p.rest ? 0 : lit.get(p.key) ?? 0)));
+    for (const p of c.parts) {
+      const own = p.rest ? 0 : lit.get(p.key) ?? 0, u = P.build === 'dulcimer' ? Math.max(own, 0.6 * loudest) : own; // (the dulcimer's two parts share their bridge, and ring together)
+      const one = p.wound ? COPPER : PLAIN;
+      ctx.lineWidth = 1 + 2.2 * u; ctx.strokeStyle = u > 0 ? `color-mix(in srgb, rgb(${one}), white ${(60 * u).toFixed(0)}%)` : `rgb(${one})`;
+      ctx.globalAlpha = p.rest ? 0.3 + 0.7 * u : 0.5 + 0.5 * u;
+      ctx.beginPath(); ctx.moveTo(X(p.x0) + 1, y); ctx.lineTo(X(p.x1) - 1, y); ctx.stroke();
+      ctx.globalAlpha = 1;
+      if (p.rest) continue;
+      if (named.has(p.key)) names.push({ x: X(p.at), y, name: noteName(p.key), on: true });
+      else if (p.key % 12 === 0) names.push({ x: X(p.at), y, name: noteName(p.key) });
+      if (p.key === focus) shared = c.parts.filter((q) => q.key !== focus).map((q) => noteName(q.key));
+      mapHands.note({ box: [X(p.x0), y - row / 2, X(p.x1), y + row / 2], key: p.key });
+    }
+    ctx.fillStyle = '#b8894f'; for (const b of c.bridges) ctx.fillRect(X(b) - 1.5, y - Math.min(3, row / 2.4), 3, Math.min(6, row / 1.2));
+  }
+  for (const n of names.sort((a, b) => (a.on ? 1 : 0) - (b.on ? 1 : 0))) { // the sounding ones' names on top
+    const wide = ctx.measureText(n.name).width + 6;
+    ctx.fillStyle = n.on ? css('--accent') : 'rgb(20 22 26 / 0.85)'; ctx.beginPath(); ctx.roundRect(n.x - wide / 2, n.y - 6, wide, 12, 3); ctx.fill();
+    ctx.fillStyle = n.on ? '#14161a' : '#c9d2da'; ctx.fillText(n.name, n.x, n.y + 3);
+  }
+  ctx.fillStyle = css('--muted'); ctx.fillText('you sit here', w / 2, h - 4);
+  $('#map-read').textContent = !shared ? `${noteName(focus)} is past its compass` : shared.length ? `${noteName(focus)} · ${shared.join(' · ')}: one string` : `${noteName(focus)}: a string of its own`;
+}, mcv);
 
 update();
