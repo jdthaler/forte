@@ -55,17 +55,18 @@ export function logTicks(lo, hi, n = 8) {
   return out.length > 1 ? out : niceTicks(lo, hi, 4);
 }
 const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
-/** A number as an axis writes it: 0.05, −40, 2k, 10⁻⁶. */
+/** A number as an axis writes it: 0.05, −40, 10⁻⁶. */
 export function number(v, digits = null) {
   const m = Math.abs(v), e = m ? Math.floor(Math.log10(m) + 1e-9) : 0;
   let s;
   if (m && (e < -3 || e > 5)) {
     const k = Number((m / 10 ** e).toPrecision(2)), pow = `10${e < 0 ? '⁻' : ''}${[...String(Math.abs(e))].map((d) => SUP[d]).join('')}`;
     s = k === 1 ? pow : `${k}×${pow}`;
-  } else if (m >= 1000 && Number((m / 1000).toPrecision(3)) * 1000 === m) s = `${m / 1000}k`;
-  else s = digits === null ? String(Number(m.toPrecision(3))) : m.toFixed(digits);
+  } else s = digits === null ? String(Number(m.toPrecision(3))) : m.toFixed(digits);
   return v < 0 && Number(s) !== 0 ? `−${s}` : s;
 }
+
+const hertz = (v, digits) => (Math.abs(v) >= 1000 ? `${number(v / 1000)}k` : number(v, digits)); // 500, 1k, 2k: a frequency in Hz
 
 const SCALES = {
   linear: [(v) => v, (u) => u],
@@ -94,7 +95,7 @@ export function frame(ctx, w, h, { x, y, y2, lines = true, fill = null }) {
   };
   const [X, unX] = scale(x, box.l, box.r), [Y, unY] = scale(y, box.b, box.t), [Y2, unY2] = scale(y2, box.b, box.t);
   const ticksOf = (a, n) => a.ticks ?? (a.scale === 'log' ? logTicks(a.lo, a.hi, n) : niceTicks(a.lo, a.hi, n));
-  const write = (a, ticks) => a.format ?? ((v) => number(v, a.digits ?? ticks.digits ?? null));
+  const write = (a, ticks) => a.format ?? ((v) => (a.unit === 'Hz' ? hertz : number)(v, a.digits ?? ticks.digits ?? null));
   const muted = css('--muted');
   if (ctx.canvas?.dataset) { // what the axes are, for a check of every page to read
     const says = [x, y, y2].filter(Boolean).map(axisName).join(' | ');
