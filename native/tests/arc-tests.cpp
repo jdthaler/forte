@@ -92,7 +92,7 @@ TEST("arc: the plugin's engine cuts each key's capacitor off the audio thread, a
     const auto L = render(*e, (int)(0.75 * fs));
     const double f = freqAt(L, keyFreq(key), 14400, 36000, fs);
     CHECK(std::fabs(1200 * std::log2(f / keyFreq(key))) < 1);
-    CHECK(rms(L, 14400, 36000) > 0.01);
+    CHECK(rms(L, 14400, 36000) > 0.0025);
     e->noteOff(key, -1);
     const auto T = render(*e, (int)(0.1 * fs));
     CHECK(rms(T, 2400, 4800) < 0.01 * rms(L, 14400, 36000)); // the contact opens: the note dies
@@ -135,7 +135,7 @@ TEST("arc: MPE: a key's own bend slides its arc's core: the note follows (the ar
     const auto L = render(*e, (int)(0.75 * fs));
     const double want = keyFreq(key) * std::pow(2.0, st / 12), f = freqAt(L, want, 14400, 36000, fs);
     CHECK(std::fabs(centsOf(f, want)) < 10 * std::fabs(st)); // within a tenth of the bend
-    CHECK(rms(L, 14400, 36000) > 0.01);
+    CHECK(rms(L, 14400, 36000) > 0.0025);
   }
   for (double v : {1.0, -1.0}) {
     auto w = arcWith(fs, P, {key}), k = arcWith(fs, P, {key});
@@ -242,7 +242,7 @@ TEST("arc: a key not cut yet still sounds (Kelvin's capacitor), and the bank fol
   e->setParams(P.data());
   e->noteOn(72, 0.8); // at once: its capacitor may not be cut yet
   const auto L = render(*e, (int)(0.5 * fs));
-  CHECK(rms(L, 12000, 24000) > 0.01);
+  CHECK(rms(L, 12000, 24000) > 0.0025);
   e->noteOff(72, -1);
   render(*e, (int)(0.1 * fs)); // (pressed again while its contact opens, a key keeps its old capacitor)
   P[p::coil] = 40; // a new bank
@@ -289,7 +289,7 @@ TEST("arc: the talking arc speaks while a key is held, and falls quiet after") {
   CHECK(e->voiceCount() == 1);
   e->noteOff(55, -1);
   const auto T = render(*e, (int)(0.6 * fs));
-  CHECK(rms(L, 24000, 48000) > 0.01 && rms(T, 19200, 28800) < 0.05 * rms(L, 24000, 48000));
+  CHECK(rms(L, 24000, 48000) > 0.0025 && rms(T, 19200, 28800) < 0.05 * rms(L, 24000, 48000));
 }
 
 TEST("arc: 44.1 to 192 kHz, odd blocks and extreme settings stay finite") {

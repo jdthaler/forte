@@ -23,7 +23,7 @@ export const INSTRUMENT = {
     'Arc strings: four lamps that swell in',
     'Six lamps: play chords, one arc a key',
     'Poulsen’s radio arc, slowed to sound: it snarls',
-    'Nine amperes: singing and hissing at once',
+    'Eight amperes: a louder arc, a second to wake',
     'Buzzing: the arc goes out and re-strikes',
     'Slow column (τ 150 µs): the top keys fall silent',
     'Simon’s talking arc',
@@ -31,7 +31,7 @@ export const INSTRUMENT = {
   keep: ['volume', 'room', 'venue', 'dist', ...TUNING_KEEP],  // kept when a preset is chosen
   range: [KEY_LO, KEY_HI],           // MIDI keys: A0–C8, 21–108
   space: 'hold',                     // Space and CC64 latch the keys down; the host sends the noteOffs on release
-  modWheel: 'current',               // CC1: the arc current, from its default up to its maximum
+  modWheel: { param: 'current', max: 8 }, // CC1: the arc current, up to where a new note still speaks within about a second
   mpe: { bend: 12, slide: { param: 'gap', max: 6 } }, // MPE: a key's own bend slides its arc's core (one arc: the newest key's); the newest key's slide sets the electrode gap, its press the current (one supply)
   aftertouch: 'the arc current, from the newest note: up to twice the knob’s, a louder arc', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { press: { of: 'newest', at: (x, P) => ({ current: Math.min(20, P.current * (1 + x)) }) }, slide: { of: 'newest' } }, // what those come to on a control, for its mark (shared/moves.js)
