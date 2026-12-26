@@ -47,14 +47,14 @@ Cistern cistern(double size, double pRim) {
   const double s = std::max(0.05, size);
   c.Ain = WIND.Ain * s; c.Aout = WIND.Aout * s;
   const double Dbowl = std::sqrt((4 * c.Ain) / PI), Agap = WIND.gap * PI * Dbowl; // the gap under the rim, all round
-  c.Mw = RHO_W * (WIND.Lin / c.Ain + WIND.Lgap / Agap + WIND.Lout / c.Aout);
   c.Ch = 1 / (RHO_W * G * (1 / c.Ain + 1 / c.Aout));
   c.Ca = (WIND.Vair * (0.5 + 0.5 * s)) / (AIR.gamma * P0); // the air above the water in the bowl (∝ its area) and in the chest
   const double k = 1 / c.Ch + 1 / c.Ca;                    // the bounce's stiffness: the head and the air in series with the water
-  c.Rw = 2 * WIND.zeta * std::sqrt(c.Mw * k);              // the water's losses, as a damping ratio of the bounce
   c.pRim = pRim;
   c.xRim = pRim / (RHO_W * G * (1 + c.Ain / c.Aout));
   c.Vrim = c.Ain * c.xRim;
+  c.Mw = RHO_W * (1 / (8 * PI * WIND.gap) + WIND.Lturn / Agap + (c.xRim + c.Vrim / c.Aout) / c.Aout);
+  c.Rw = 2 * WIND.zeta * std::sqrt(c.Mw * k);              // the water's losses, as a damping ratio of the bounce
   c.fb = std::sqrt(k / c.Mw) / TAU;
   return c;
 }
