@@ -12,9 +12,9 @@ using Voice = PyrophoneEngine::Voice;
 // The views ask about the same tube again and again: keep its bifurcation analysis and tuning.
 namespace {
 struct Analysis { Bifurcation bif; Tuning tune; };
-const Analysis &analysis(double bore, double damp, double xf, double lag) {
+const Analysis &analysis(double bore, double damp, double xf, double lag, double below) {
   static std::unique_ptr<Analysis> last;
-  const TubeParams P = {bore, damp, xf, lag};
+  const TubeParams P = {bore, damp, xf, lag, below};
   if (!last || !(last->bif.P == P)) {
     last = std::make_unique<Analysis>();
     last->bif = bifurcation(P);
@@ -38,21 +38,21 @@ OrbitPt getPoint(double W, double beta, const double *Hq) {
 } // namespace
 
 extern "C" {
-// tube(P): N, then w, zeta, cf and g (N each), tau, xf, c1, c2.
-FORTE_EXPORT int pyrophone_tube(double bore, double damp, double xf, double lag, double *out) {
-  const Tube t = tube({bore, damp, xf, lag});
+// tube(P): N, then w, zeta, cf, g, k, kh and top (N each), tau, xf, c1, c2, c.
+FORTE_EXPORT int pyrophone_tube(double bore, double damp, double xf, double lag, double below, double *out) {
+  const Tube t = tube({bore, damp, xf, lag, below});
   int k = 0;
   out[k++] = t.N;
-  for (const auto *a : {&t.w, &t.zeta, &t.cf, &t.g}) for (double v : *a) out[k++] = v;
-  for (double v : {t.tau, t.xf, t.c1, t.c2}) out[k++] = v;
+  for (const auto *a : {&t.w, &t.zeta, &t.cf, &t.g, &t.k, &t.kh, &t.top}) for (double v : *a) out[k++] = v;
+  for (double v : {t.tau, t.xf, t.c1, t.c2, t.c}) out[k++] = v;
   return k;
 }
 // bifurcation(P) and tuning(P): the table (β_H, β_max, mode, fold or NaN, b0, db, β_⅓, the TUNE_N values
 // W), then the families of modes 1 and 2: found, mode, the Hopf point's β and W, the fold (found, β,
 // A, y), the number of points, and per point A, β, W, U₀, y, stable, x (HB_X) and Ĥ (HB_H + 1
 // complex). Returns the count.
-FORTE_EXPORT int pyrophone_bifurcation(double bore, double damp, double xf, double lag, double *out) {
-  const Analysis &a = analysis(bore, damp, xf, lag);
+FORTE_EXPORT int pyrophone_bifurcation(double bore, double damp, double xf, double lag, double below, double *out) {
+  const Analysis &a = analysis(bore, damp, xf, lag, below);
   const Tuning &t = a.tune;
   int k = 0;
   for (double v : {t.betaH, t.betaMax, (double)t.mode, t.fold, t.b0, t.db, t.betaRef}) out[k++] = v;
@@ -64,24 +64,24 @@ FORTE_EXPORT int pyrophone_bifurcation(double bore, double damp, double xf, doub
   return k;
 }
 // orbitAt(sys, fam[m], beta): found, then the point as above.
-FORTE_EXPORT int pyrophone_orbit_at(double bore, double damp, double xf, double lag, int m, double beta, double *out) {
-  const Analysis &a = analysis(bore, damp, xf, lag);
+FORTE_EXPORT int pyrophone_orbit_at(double bore, double damp, double xf, double lag, double below, int m, double beta, double *out) {
+  const Analysis &a = analysis(bore, damp, xf, lag, below);
   const Orbit o = orbitAt(a.bif.sys, a.bif.fam[m < 1 ? 0 : 1], beta);
   out[0] = o.found ? 1 : 0;
   return o.found ? 1 + putPoint(o.pt, out + 1) : 1;
 }
 // steadyY(bif, beta)
-FORTE_EXPORT double pyrophone_steady_y(double bore, double damp, double xf, double lag, double beta) {
-  return steadyY(analysis(bore, damp, xf, lag).bif.fam[0], beta);
+FORTE_EXPORT double pyrophone_steady_y(double bore, double damp, double xf, double lag, double below, double beta) {
+  return steadyY(analysis(bore, damp, xf, lag, below).bif.fam[0], beta);
 }
 // orbitSpectrum(sys, pt, listen) for an orbit's W, β and Ĥ (HB_H + 1 complex): HB_H levels.
-FORTE_EXPORT void pyrophone_orbit_spectrum(double bore, double damp, double xf, double lag, double W, double beta, const double *Hq, double listen, double *out) {
-  const auto s = orbitSpectrum(tube({bore, damp, xf, lag}), getPoint(W, beta, Hq), listen);
+FORTE_EXPORT void pyrophone_orbit_spectrum(double bore, double damp, double xf, double lag, double below, double W, double beta, const double *Hq, double listen, double *out) {
+  const auto s = orbitSpectrum(tube({bore, damp, xf, lag, below}), getPoint(W, beta, Hq), listen);
   for (int h = 0; h < HB_H; h++) out[h] = s[h];
 }
 // The views' orbitState(sys, pt, theta): the modes' η and η̇ at phase θ of the orbit (N each).
-FORTE_EXPORT void pyrophone_orbit_state(double bore, double damp, double xf, double lag, double W, double beta, const double *Hq, double theta, double *out) {
-  const Tube sys = tube({bore, damp, xf, lag});
+FORTE_EXPORT void pyrophone_orbit_state(double bore, double damp, double xf, double lag, double below, double W, double beta, const double *Hq, double theta, double *out) {
+  const Tube sys = tube({bore, damp, xf, lag, below});
   const OrbitPt pt = getPoint(W, beta, Hq);
   double *eta = out, *vel = out + sys.N;
   for (int j = 0; j < sys.N; j++) {
@@ -96,8 +96,8 @@ FORTE_EXPORT void pyrophone_orbit_state(double bore, double damp, double xf, dou
 }
 // root(sys, m, beta, taylor): growth rate and angular frequency (taylor ≠ 0: the delay
 // Taylor-expanded, e^{−sτ} → 1 − sτ, as Magri & Juniper have it).
-FORTE_EXPORT void pyrophone_root(double bore, double damp, double xf, double lag, int m, double beta, int taylor, double *out) {
-  const Cx s = root(tube({bore, damp, xf, lag}), m, beta, taylor != 0);
+FORTE_EXPORT void pyrophone_root(double bore, double damp, double xf, double lag, double below, int m, double beta, int taylor, double *out) {
+  const Cx s = root(tube({bore, damp, xf, lag, below}), m, beta, taylor != 0);
   out[0] = s.re; out[1] = s.im;
 }
 FORTE_EXPORT double pyrophone_heat(double u) { return heat(u); }

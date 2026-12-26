@@ -51,23 +51,23 @@ static double peak(const std::vector<float> &x, int a, int b) {
 }
 
 TEST("pyrophone model: Magri & Juniper's eigenvalues, and the default tube's Hopf point and fold") {
-  const Tube sys = tubeC(0.01, 0.004, 0.25, 0.01);
+  const Tube sys = tubeC(0.01, 0.004, 0.25, 0.01); // (one temperature throughout, as theirs)
   const Cx a = root(sys, 0, 0.1, true), b = root(sys, 0, 0.5, true);
   CHECK(std::fabs(a.re + 0.0056) < 5e-5 && std::fabs(a.im - 3.1848) < 5e-5);
   CHECK(std::fabs(b.re - 0.00023) < 5e-6 && std::fabs(b.im - 3.3570) < 5e-5);
   const pyrophone::Tuning t = tuning(TubeParams{});
   CHECK(t.mode == 1);
-  CHECK_NEAR(t.betaH, 0.0884, 5e-4);
-  CHECK_NEAR(t.fold, 0.0768, 5e-4);
-  CHECK(t.betaMax / t.betaH > 6 && t.betaMax / t.betaH < 6.3); // the scream's ceiling: 6.1 × threshold
+  CHECK_NEAR(t.betaH, 0.1103, 5e-4);
+  CHECK_NEAR(t.fold, 0.0928, 5e-4);
+  CHECK(t.betaMax / t.betaH > 5 && t.betaMax / t.betaH < 5.2); // the scream's ceiling: 5.1 × threshold
   // the flame power's unit is this threshold wherever the flames are; the threshold itself is lower
-  // with them at a quarter, by sin 2π/3 for one mode
+  // with them at a quarter: 0.706 of it for one mode (sin 2π/3 were the gas all at one temperature)
   CHECK(t.betaRef == t.betaH);
   const pyrophone::Tuning q = tuning(TubeParams{.xf = 0.25});
   CHECK(q.betaRef == t.betaRef);
-  CHECK_NEAR(q.betaH / q.betaRef, std::sin(2 * std::numbers::pi / 3), 0.02);
-  // the flame's reactance raises the pitch above π: 12.7 ¢ at the Hopf point
-  CHECK_NEAR(1200 * std::log2(t.W(t.betaH) / std::numbers::pi), 12.7, 0.5);
+  CHECK_NEAR(q.betaH / q.betaRef, 0.706, 0.02);
+  // the flame's reactance raises the pitch above π: 12.4 ¢ at the Hopf point
+  CHECK_NEAR(1200 * std::log2(t.W(t.betaH) / std::numbers::pi), 12.4, 0.5);
 }
 
 TEST("pyrophone: a note played before its tube's tuning is built waits for it, then sings in tune") {

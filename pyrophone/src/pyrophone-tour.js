@@ -31,7 +31,7 @@ Here a released key turns its flames down only into that band, so every tube tha
   {
     title: 'Where the flame sits: Rayleigh’s map',
     views: ['Tube', 'Spectrum'],
-    preset: 'Flame high (68 %): the octave sings',
+    preset: 'Flame high (65 %): the octave sings',
     play: [note('C3', { dur: 4 }), { at: 4, set: { xf: 0.3333333333333333, listen: 0.5 } }, note('C3', { at: 4.1, dur: 4 })],
     text: `A mode gains energy only if the flame sits where its pressure swings and the heat’s delay suits it. Move the flame and different modes win: here, two thirds of the way up, the **octave** sings instead of the fundamental.
 
