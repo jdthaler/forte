@@ -2,7 +2,9 @@
 // key's crystal (cuore-model.h): its heater fires a pulse of heat at the key's rate in the
 // crystal's own time, and the network is stepped at the sped-up time per sample (ROS2, split at
 // each pulse so it lands between samples where it falls). The sound is the thermistor's voltage
-// off its rest, through the amplifier, as a share of the digitiser's full scale.
+// off its rest, averaged about each sample (so that pulses shorter than a sample don't alias),
+// through the amplifier, less an offset that follows its mean, as a share of the digitiser's full
+// scale.
 #pragma once
 
 #include <array>
@@ -49,6 +51,9 @@ class CuoreEngine : public Engine {
     double inc = 0, E = 0; // this block's: the heater's phase a sample, and its pulse (J)
     double fade = 0, fadeLeft = 0, cut = 1, g = 1; // a lift's (forte/lift.h): a slow one's fading pulses (s), a fast one's cut (its gain's factor a sample, and the gain)
     Bolometer::State y{};
+    double acc[4] = {};    // the voltage off its rest, averaged about the next four samples, as far as it has come (Smooth)
+    double off = 0, offRate = 0; // the front end's offset, which follows the pulses' mean (its share a sample)
+    bool quick = false;    // a pulse has just landed that the crystal passes on within a step
     bool own = false;      // its own bias (a slide before its strike): its bolometer and rest
     double bias = 0;
     Bolometer bolo;

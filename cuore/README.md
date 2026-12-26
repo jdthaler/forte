@@ -16,11 +16,11 @@ the note. Each key's heater fires at the key's rate, and the crystal is
 played sped up (1,320 times at the defaults), so each pulse of heat is one
 cycle of the waveform: a sharp rise as the heat reaches the thermistor's
 electrons, and a fall as it leaves through the Teflon clips. Every key's
-pulses pass through the same bolometer, so its rise and fall are a filter
-that sits in one band on every key, like a voice's formant: the low keys'
-pulses stand apart and buzz, and the high keys' pile up and round off. The
-mod wheel warms the copper; velocity is the pulse's energy, and big pulses
-warm the crystal so far that the thermistor no longer answers in proportion.
+pulses pass through the same bolometer, so its rise and fall are one filter
+over the whole keyboard: the low keys' pulses stand apart and buzz, and the
+high keys' pile up and round off. Cold, on long wires, the bolometer rings,
+in the same band on every key, like a voice's formant. The mod wheel warms
+the copper; velocity is the pulse's energy.
 
 Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/cuore/>
 (or locally, see the [main README](../README.md)).
@@ -34,11 +34,11 @@ Eight presets, each a different idea, in the order to try them. The Presets menu
 | A CUORE crystal at 10 mK | a crystal at a hundredth of a degree above absolute zero, warmed by a pulse of heat in every cycle |
 | As cold as it goes, 7 mK: thin and sharp | colder still: thin and sharp |
 | CUORE's first data, at 15 mK: dark and round | a little warmer: dark and round |
-| A muon straight through: hard keys saturate | play softly, then hard: a hard key overloads the thermometer, and the tone changes |
+| 50 MeV in a small, warm crystal: hard keys saturate | play softly, then hard: a hard key overloads the thermometer, and the tone mellows |
 | A choir's "ah": cold, on long wires | the resonance of long wires: a choir's "ah" |
 | Overtone singing: a whistle over any drone | change notes and listen above them: a whistle stays where it is |
 | Vowel bass: big pulses close together | play low: big pulses close together |
-| The real heater: a pulse every 300 s on A4 | the real pace, a pulse every five minutes: too short to be a tone, so only clicks |
+| The real heater: a pulse every 570 s on A4 | the real pace, a pulse every nine and a half minutes: sped up to a note, each is over in an instant, a thin buzz |
 
 The Tour, in the header, plays through the physics step by step, and the rest of these notes explains it.
 
@@ -60,13 +60,19 @@ cc T⁴/4, so a pulse E takes it from T to (T⁴ + 4E/cc)^¼.
 ### 2. The thermistor
 
 The neutron-transmutation-doped (NTD) germanium chip conducts by electrons
-hopping between impurities, Efros and Shklovskii's variable-range hopping:
+hopping between impurities, Efros and Shklovskii's variable-range hopping,
+and the voltage V across it helps them hop (Hill's law):
 
-  R(T) = R₀ exp(√(T₀/T))
+  R(V, T) = R₀ exp(√(T₀/T) − bV/T^1.5),  b = eλ₀/(k_B W)
 
-with R₀ = 1.1 Ω and T₀ = 3.4 K (the values of CUORE's simulation,
-Carrettoni & Vignati 2011): 71 MΩ at the default's working point, and
-falling by about 9 % for every 1 % its electrons warm. The chip's electrons
+with R₀ = 0.474 Ω, T₀ = 7.04 K and λ₀ = 12.4 nm·K^½, the CUORE
+collaboration's fits to its commonest batch of chips (2022, Tables II and V,
+batch 39C). The paper leaves out W, the width the voltage falls across. Here
+it is 1 mm, about the chip's 0.9 mm, which gives the resistances the paper
+measured at its two working points within 15 % (its Table VI): 213 MΩ against
+250 at 15.3 mK and 4.71 V, and 836 MΩ against 906 at 11.9 mK and 1.79 V. At
+the default's working point R is 398 MΩ, and falls by 6.5 % for every 1 % its
+electrons warm and by 3.5 % for every 1 % more voltage. The chip's electrons
 are a node of their own, with a heat capacity γT (8.6 × 10⁻¹¹ J/K at
 10 mK), joined to the crystal by the electron–phonon coupling
 g(T_e⁵ − T_c⁵).
@@ -76,9 +82,9 @@ g(T_e⁵ − T_c⁵).
 The CUORE collaboration's model of its calorimeters (2022) has four nodes,
 the bias circuit and three thermal links:
 
-  C_p dV/dt = (V_b − V)/R_L − V/R(T_e)
+  C_p dV/dt = (V_b − V)/R_L − V/R(V, T_e)
 
-  C_e dT_e/dt = V²/R(T_e) − g (T_e⁵ − T_c⁵)
+  C_e dT_e/dt = V²/R(V, T_e) − g (T_e⁵ − T_c⁵)
 
   C_c dT_c/dt = g (T_e⁵ − T_c⁵) − G (T_c − T_t)
 
@@ -86,46 +92,64 @@ the bias circuit and three thermal links:
 
 The bias V_b (5 V) drives a current through the 60 GΩ load resistors and the
 thermistor; the wires' capacitance C_p (500 pF) has to be charged through
-the thermistor's tens of megohms. The current warms the electrons (half a
-picowatt), and as they warm their resistance falls and the heating with it:
+the thermistor's hundreds of megohms. The current warms the electrons (2.7
+picowatts), and as they warm their resistance falls and the heating with it:
 electrothermal feedback, which speeds the pulses and keeps a hot thermistor
 stable. The Teflon clips (C_t = 2.1 × 10⁻⁶ T J/K) and their link to the copper
 (G = 10 nW/K each way) carry the heat away to the sink at T_s = 10 mK.
 
-With these numbers, a 2,528 keV pulse is 370 μV (146 μV per MeV), rising in
-76 ms (10 to 90 %) and falling in 316 ms (90 to 30 %), against CUORE's
-measured 55 ms and 220 ms (Carrettoni & Vignati 2011): the published model
-with its published constants, not fitted to the pulse.
+With these numbers, a 2,528 keV pulse is 248 μV (98 μV per MeV), rising in
+74 ms (10 to 90 %) and falling in 308 ms (90 to 30 %). At 12 mK it falls in
+570 ms. CUORE's, at 11 to 15 mK, rise in 50 to 200 ms and fall in 500 ms to
+1 s, and are about 400 μV per MeV (the CUORE collaboration 2025); a test
+bolometer of 2011 rose in 55 ms and fell in 220 (Carrettoni & Vignati). So
+the times are CUORE's, and the voltage is a quarter of it: this is the
+published network with its published constants (and W), not fitted to the pulse.
 
 | | at rest | 2,528 keV pulse |
 |---|---|---|
 | sink (copper) | 10.000 mK | |
-| Teflon clips | 10.049 mK | |
-| crystal | 10.098 mK | +0.18 mK at once |
-| electrons | 10.515 mK | |
-| thermistor | 71 MΩ, 5.90 mV | −370 μV at the peak |
+| Teflon clips | 10.273 mK | |
+| crystal | 10.546 mK | +0.15 mK at once |
+| electrons | 12.117 mK | |
+| thermistor | 398 MΩ, 32.95 mV | −248 μV at the peak |
 
 ### 4. The sound
 
 The thermistor's voltage below its rest, times the amplifier's gain (5,000),
 over the digitiser's ±10.5 V, is the output, clipped there as the digitiser
-would. Each key's heater fires every
+would. On the high keys the pulses pile up into a steady voltage many times
+their own height, so, as CUORE's front end adds a programmable offset to keep
+the signal on the digitiser's scale (Carrettoni & Vignati 2011), an offset
+here follows each crystal's average (from a tenth of the note's frequency
+down) and takes it away before the clipping. Each key's heater fires every
 
   period = (heater period at A4) × 440 Hz / f
 
 of the crystal's time, and the crystal is played that much faster: a speed-up
-of 3 s × 440 = 1,320 at the defaults, so its 76 ms rise takes 58 μs. The note's
-harmonics are the pulse's spectrum at multiples of the heater's rate: below
-its fall's corner they grow with frequency, above its rise's they fall, so
-the band they swell in (within 6 dB of its top from about 450 Hz to 6.5 kHz, highest near 1.9 kHz, at the defaults) is the same on every key,
-and the note's own harmonics walk through it. The pulses' average, the heat
-the heater puts in, warms the crystal a little more on the high keys, which
-fire more often: their pulses are a little smaller and quicker.
+of 3 s × 440 = 1,320 at the defaults, so its 74 ms rise takes 56 μs. The note's
+harmonics are the pulse's spectrum at multiples of the heater's rate, the same
+curve on every key. At the defaults it only falls: 6 dB down at 520 Hz, 13 at
+1.9 kHz, 20 at 4 kHz, so the low keys, with many harmonics below that, buzz,
+and the high keys are round. Cold, with a strong bias and long wires, the
+electrothermal feedback comes late, by the time the wires' capacitance takes
+to charge, and the pulse rings: the "ah" preset's harmonics swell by 14 dB
+around 850 Hz on every key, and that is a formant. The pulses' average, the
+heat the heater puts in, warms the crystal a little more on the high keys,
+which fire more often: their pulses are a little smaller and quicker.
 
 The network is stepped at the sped-up time for every sample, in steps of at
 most 15 ms of the crystal's time, by ROS2, a second-order L-stable Rosenbrock
 method (Verwer et al. 1999) whose Jacobian is tridiagonal (each node touches
-only its neighbours), and a pulse lands between samples where it falls.
+only its neighbours), and a pulse lands between samples where it falls. After a
+pulse into a crystal so small that it passes the heat on within a step, the
+steps start short (at least 8 to the sample, the first 1/64 of it). Each
+sample of the sound is the voltage averaged under a smooth weight two samples
+wide each way (a cubic B-spline), the anti-aliasing filter: with a pulse every
+30 s or more, or a small crystal, a pulse is only a sample or two long, and
+read at one instant a sample it would come out as high as where it happened to
+land. What is left off the harmonics is 25 to 80 dB under them on every preset
+(the filter takes 0.6 dB at 5 kHz and 2.5 at 10 kHz).
 
 Two things keep the steps honest when the network is pushed far from rest.
 At a high T₀, a cold sink, long wires or a strong bias, or just after Doping
@@ -145,7 +169,7 @@ the shortest that still leaves it is brought back to its edge.
 
 - **Velocity** is the pulse's energy, the Pulse energy control (2,528 keV at
   full velocity) times the velocity; **aftertouch** adds up to as much again.
-- **The mod wheel** warms the heat sink from its setting up to 14 mK.
+- **The mod wheel** warms the heat sink from its setting up to 20 mK.
 - **Pitch bend** and MPE bend change the heater's rate (its pulser fires at
   any rate), up to 48 semitones a note.
 - **Space**, or the sustain pedal, keeps the heaters firing after the keys
@@ -154,22 +178,26 @@ the shortest that still leaves it is brought back to its edge.
 
 ## What to listen for
 
-- **The formant**: play a scale. The note moves while the band its harmonics
-  are loud in stays put; the low keys buzz, the high keys are round.
-- **The heat sink**: the mod wheel, from 10 to 14 mK. The crystal's heat
-  capacity grows as T³ and the thermistor's resistance falls steeply: the
-  note gets twenty times quieter, and the pulses linger (316 to 944 ms), so it
-  darkens.
-- **Colder**: at 8 mK the thermistor's electrons sit 1.7 mK above the
-  crystal, its resistance is 148 MΩ, and the feedback makes the pulses fall in
-  92 ms: brighter, and nearly twice as loud.
-- **Saturation**: at 50 MeV a pulse is 83 μV per MeV against 149 at 1 MeV;
-  play hard, then soft, and the hard notes are mellower as well as louder.
+- **The one filter**: play a scale. At the defaults every key's harmonics fall
+  away above about 500 Hz: the low keys buzz, the high keys are round.
+- **The formant**: the same scale on the "ah" preset. The bolometer rings, and
+  the note moves while the band its harmonics are loud in stays put.
+- **The heat sink**: the mod wheel, from 10 to 20 mK. The crystal's heat
+  capacity grows as T³, so the pulses linger (308 ms at 10 mK, 954 at 14) and
+  the tone darkens. Up to 15 mK the note is as loud: the same pulse warms the
+  crystal less, but the bias warms the electrons less above it (1.6 mK at 10,
+  0.25 at 15), so they feel more of it. Past that it fades, 13 dB down at 20.
+- **Colder**: at 8 mK the thermistor's electrons sit 2.8 mK above the
+  crystal, and the pulses fall in 132 ms: thinner and brighter.
+- **Saturation**: in a CUORE crystal at 10 mK a pulse of 50 MeV is as many
+  μV per MeV as one of 1 MeV, within 2 %. In a crystal of 1.5 cm at 20 mK
+  under a 15 V bias (the 50 MeV preset) it is 40 % of it, and the hard
+  notes are mellower as well as louder.
 - **A smaller crystal**: a 3 cm cube, half of one of Cuoricino's small ones,
-  has a fifth of the heat capacity: more than twice the signal, and pulses that fall in 108 ms.
-- **The real heater**: CUORE fires its heaters every 300 s; on A4 the
-  speed-up is 132,000, the pulses are a few samples long, and the notes are
-  clicks.
+  has a fifth of the heat capacity: two and a half times the signal, and pulses that fall in 82 ms.
+- **The real heater**: CUORE fires its heaters every 570 s (CUORE-0, before it,
+  every 300); on A4 the speed-up is 250,800, a pulse is over in a fraction of
+  a sample, and the notes are a thin buzz.
 
 ## Background vibrations
 
@@ -209,11 +237,12 @@ tools/render-cuore.mjs                    node tools/render-cuore.mjs → exampl
 * **One electron–phonon exponent.** The collaboration fits 5.05 ± 0.07 for
   the NTD batch used here; this model takes 5 and keeps the fit's
   conductance at 10 mK.
-* **The thermistor's constants** come from two papers: R₀ and T₀ from
-  CUORE's 2011 simulation, the network from the 2022 model, which fits a
-  higher T₀ with a field-dependent resistance (the electrons hop more easily
-  in the bias field). That correction, and the 2022 fit's empirical one at
-  large pulses, are left out, as is the NTD chip's own lattice (10⁻¹⁴ J/K).
+* **The thermistor's width** W is not in the paper: 1 mm is fitted here to the
+  two resistances it gives. The 2022 fit's empirical correction for large
+  pulses (its q) is left out, as is the NTD chip's own lattice (10⁻¹⁴ J/K).
+* **The vowel presets** use wires of 5 to 10 nF, ten to twenty times CUORE's,
+  and most a chip doped more than CUORE's,
+  T₀ of 5.3 to 5.9 K against 6.8 to 7.6: that is where the bolometer rings.
 * **The heater** puts its heat into the crystal at once, as a particle does.
   CUORE measures its heater pulses as slightly slower than a particle's
   (a fall of 187 ms against 158 in Carrettoni & Vignati's fit); here the two
@@ -225,7 +254,8 @@ tools/render-cuore.mjs                    node tools/render-cuore.mjs → exampl
   heater's pulses.
 * **The front end** is a gain and the digitiser's full scale. The
   anti-aliasing Bessel filter (120 Hz in CUORE) is far above the sound's
-  band at any speed-up here, and is left out.
+  band at any speed-up here, and is left out. The offset follows the signal by
+  itself, where CUORE's is set by hand or program for each crystal.
 * **Every crystal is the same**, and none touches another: in CUORE each
   has its own thermistor batch, gain and pulse shape.
 
@@ -259,13 +289,22 @@ of the crystal's time and its pulses come out a few per cent off.
 * CUORE Collaboration, "An Energy-dependent Electro-thermal Response Model
   of CUORE Cryogenic Calorimeter",
   [arXiv:2205.04549](https://arxiv.org/abs/2205.04549) (2022): the network
-  and its constants (the heat capacities, the electron–phonon coupling of
-  NTD batch 39C, the 60 GΩ loads and 500 pF wires).
+  and its constants (the heat capacities, the electron–phonon coupling, R₀,
+  T₀ and hopping length of NTD batch 39C, the 60 GΩ loads and 500 pF wires),
+  and the thermistor's resistance at two working points.
 * M. Carrettoni & M. Vignati, "Signal and noise simulation of CUORE
   bolometric detectors", *JINST* 6, P08007 (2011),
   [doi:10.1088/1748-0221/6/08/P08007](https://doi.org/10.1088/1748-0221/6/08/P08007):
-  the thermistor's R₀ and T₀, the heater's pulses, and the measured rise and
-  fall times the model is compared with.
+  the front end's gain, offset and digitiser, the heater's pulses, and the
+  rise and fall times of a test bolometer.
+* CUORE Collaboration, "End-to-End Data Analysis Methods for the CUORE
+  Experiment", [arXiv:2510.25720](https://arxiv.org/abs/2510.25720) (2025):
+  CUORE's own rise and fall times and its 400 μV per MeV.
+* CUORE Collaboration, "New direct limit on neutrinoless double beta decay
+  half-life of ¹²⁸Te with CUORE", *Phys. Rev. Lett.* 129, 222501 (2022),
+  [arXiv:2205.03132](https://arxiv.org/abs/2205.03132): a heater pulse every
+  570 s; and "CUORE-0 detector: design, construction and operation",
+  [arXiv:1604.05465](https://arxiv.org/abs/1604.05465) (2016): every 300 s.
 * M. Barucci, C. Brofferio, A. Giuliani, E. Gottardi, I. Peroni & G.
   Ventura, "Measurement of Low Temperature Specific Heat of Crystalline TeO₂
   for the Optimization of Bolometric Detectors", *J. Low Temp. Phys.* 123,
