@@ -111,7 +111,7 @@ std::vector<BoardMode> boardModes(double fMax, double eta, const Board &B) {
 
 // ---- friction -----------------------------------------------------------------------------------
 Friction friction(const Params &P) {
-  return {P.mus, std::min(P.mud, P.mus - 0.02), P.v0, P.memory / 1000, P.grain};
+  return {P.mus, std::min(P.mud, P.mus - 0.02), P.v0, rosinLag(P.memory, P.speed), P.grain};
 }
 
 static double slipRoot(int s, double dv, double c, const Friction &F) { // relative slip speed u > 0 on branch s, or −1

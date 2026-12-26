@@ -38,7 +38,8 @@ export class DrumWasmEngine extends Base {
     const x = Base.exports, s = scratch(x), out = s.f64(VOICE.length);
     return Array.from({ length: x.drums_voices(this.e) }, (_, i) => {
       x.drums_voice(this.e, i, s.at);
-      return Object.fromEntries(VOICE.map((k, j) => [k, FLAGS.has(k) ? out[j] > 0 : out[j]]));
+      const v = Object.fromEntries(VOICE.map((k, j) => [k, FLAGS.has(k) ? out[j] > 0 : out[j]]));
+      return { ...v, hz: Array.from({ length: v.modes }, (_, n) => x.drums_voice_hz(this.e, i, n)) }; // its modes' frequencies now
     });
   }
 }

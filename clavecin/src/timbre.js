@@ -7,6 +7,7 @@ export const T_D = 0.02;   // the wall, a fiftieth of the diameter (2.1 mm on th
 export const HOLE = 0.03;  // the crown's hole, for the brass wire or silk cord it hangs by
 export const NU = 0.33;    // bell bronze's Poisson's ratio (as the Carillon's)
 export const R_MAX = 24;   // modes tabulated up to this × the fundamental
+export const R_CONTACT = 40; // and up to this for the clapper's contact, which feels modes too high to be heard
 // heights above the lip, as fractions of the bell's height, where the clapper may strike
 export const STRIKE_GRID = [0, 0.03, 0.06, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5];
 

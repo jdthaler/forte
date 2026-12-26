@@ -158,28 +158,96 @@ test('motor off: pitch and level fall together as the generator coasts', () => {
   assert.ok(Math.abs(a1 / a0 - ratio) < 0.06, `level ${a1 / a0} vs pitch ${ratio}`);
   console.log(`        after 2.6 s coasting: pitch ×${ratio.toFixed(3)} (${(1200 * Math.log2(ratio)).toFixed(0)} ¢), level ×${(a1 / a0).toFixed(3)}`);
 });
-test('scanner vibrato V3: median pitch swing is the LC line’s ±2Nτ·f_scan (±5 %)', () => {
-  const params = P({ ...DRY, drawbars: [0, 0, 8, 0, 0, 0, 0, 0, 0], vib: 'V3' });
-  const expect = 2 * params.sections * params.sectionDelay * 1e-6 * params.scanRate;
-  const c = (x) => 1200 * Math.log2(1 + x);
-  // per-cycle frequency; the triangular scan makes it a square wave, so take the
-  // medians of its upper and lower halves, and the extremes
-  const swings = (key) => {
-    const e = engine(params);
+// The vibrato's line as the service manual's figure 9 draws it (Hammond, section 7), worked out by
+// complex impedances: 18 coils, 4 nF at each tap and 1 nF at the last, into 15 kΩ; the first six taps
+// through dividers; in the chorus settings 22 kΩ between the line's foot and earth. Its coils take 45 µs
+// a section with 4 nF: the manual's 1½ % of pitch, at the three sections a plate of V3's middle and
+// sixteen plates a turn at 412 rpm, asks 45.5 µs.
+const MANUAL = {
+  taps: { 1: [0, 1, 2, 3, 4, 5, 6, 7, 8], 2: [0, 1, 2, 4, 6, 8, 10, 11, 12], 3: [0, 1, 3, 6, 9, 12, 15, 17, 18] },
+  dividers: [[27e3, 68e3], [56e3, 150e3], [39e3, 150e3], [33e3, 180e3], [18e3, 180e3], [12e3, 180e3]],
+  C: 4e-9, last: 1e-9, end: 15e3, foot: 22e3, rps: 412 / 60,
+};
+const TAU_LINE = 45e-6, COIL = 400; // s a section; Ω a coil
+function lineTaps(f, chorus) { // the voltage at each tap, and the line's impedance, for 1 V in
+  const cx = (re, im = 0) => ({ re, im }), add = (a, b) => cx(a.re + b.re, a.im + b.im), mul = (a, b) => cx(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re);
+  const inv = (a) => { const d = a.re ** 2 + a.im ** 2; return cx(a.re / d, -a.im / d); };
+  const w = 2 * Math.PI * f, coil = cx(COIL, w * TAU_LINE ** 2 / MANUAL.C), foot = chorus ? MANUAL.foot : 0;
+  const Y = (k) => cx(k === 18 ? 1 / MANUAL.end : k < 6 ? 1 / (MANUAL.dividers[k][0] + MANUAL.dividers[k][1]) : 0, k === 18 ? w * MANUAL.last : k ? w * MANUAL.C : 0);
+  const V = []; V[18] = cx(1);
+  let i = Y(18);
+  for (let k = 18; k > 0; k--) { V[k - 1] = add(V[k], mul(i, coil)); i = add(i, mul(V[k - 1], Y(k - 1))); }
+  const g = inv(add(V[0], mul(i, cx(foot)))), under = mul(mul(i, cx(foot)), g), Z = mul(V[0], inv(i));
+  return { under, Z: Math.hypot(Z.re, Z.im), taps: V.map((v, k) => add(under, mul(mul(v, g), cx(k < 6 ? MANUAL.dividers[k][1] / (MANUAL.dividers[k][0] + MANUAL.dividers[k][1]) : 1)))) };
+}
+// the scanner's turn on them, slow beside the tone: its level's swing (dB) and its pitch's (cents, 95 % of the time)
+function lineSwing(f, set, chorus) {
+  const { taps } = lineTaps(f, chorus), T = MANUAL.taps[set], M = 100;
+  const amp = [], ph = [];
+  for (let n = 0; n <= 8 * M; n++) {
+    const p = n / M, j = Math.min(7, Math.floor(p)), a = taps[T[j]], b = taps[T[j + 1]], re = a.re + (b.re - a.re) * (p - j), im = a.im + (b.im - a.im) * (p - j);
+    amp.push(Math.hypot(re, im)); ph.push(Math.atan2(im, re));
+  }
+  const c = [];
+  for (let n = 1; n < ph.length; n++) { let d = ph[n] - ph[n - 1]; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI)); c.push(Math.abs(d) * M * 16 * MANUAL.rps / (2 * Math.PI) / f); }
+  c.sort((a, b) => a - b);
+  return { dB: 20 * Math.log10(Math.max(...amp) / Math.min(...amp)), cents: 1200 * Math.log2(1 + c[Math.floor(0.95 * c.length)]) };
+}
+// a steady tone's level and frequency (relative) as they swing, from its phase in windows of 1/bw s
+function track(x, f, bw = 60, hop = 24) {
+  const m = Math.round(FS / bw), w = Float64Array.from({ length: m }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * (i + 0.5)) / m));
+  const amp = [], bend = [], cs = Float64Array.from(x, (_, i) => Math.cos((2 * Math.PI * f * i) / FS)), sn = Float64Array.from(x, (_, i) => Math.sin((2 * Math.PI * f * i) / FS));
+  let last = null;
+  for (let s = 0; s + m <= x.length; s += hop) {
+    let re = 0, im = 0;
+    for (let i = 0; i < m; i++) { const v = w[i] * x[s + i]; re += v * cs[s + i]; im -= v * sn[s + i]; }
+    const p = Math.atan2(im, re);
+    if (last !== null) { let d = p - last; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI)); bend.push((d * FS) / (2 * Math.PI * hop * f)); }
+    last = p; amp.push((4 * Math.hypot(re, im)) / m);
+  }
+  return { amp, bend, dB: 20 * Math.log10(Math.max(...amp) / Math.min(...amp)) };
+}
+const EIGHT = { ...DRY, tuning: 'et', levels: 'flat', drawbars: [0, 0, 8, 0, 0, 0, 0, 0, 0] };
+test('scanner: the taps are the service manual’s (figure 9), unevenly spaced on V2 and V3, and V3 bends the pitch by its “about 1½ %” through the middle of each sweep', () => {
+  for (const s of [1, 2, 3]) assert.deepEqual(Array.from({ length: 9 }, (_, j) => M.scannerTap(s, j, 18)), MANUAL.taps[s], `V${s}`);
+  assert.equal(M.scannerTap(3, 3.5, 18), 7.5, 'between two plates');
+  assert.equal(M.scannerTap(3, 4, 36), 18, 'a longer line');
+  assert.ok(Math.abs(DEFAULTS.scanRate - MANUAL.rps) < 0.01);
+  // the line's ripple makes a note's swing a little more or less, so over two octaves of them
+  const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+  const swings = [60, 64, 68, 72, 76, 80, 84].map((key) => {
+    const e = engine(P({ ...EIGHT, vib: 'V3' })), f = 440 * 2 ** ((key - 69) / 12);
     e.noteOn(key);
-    const { L } = run(e, 1.5);
-    const t = zcTimes(L.subarray(9600)), f = [];
-    for (let i = 1; i < t.length; i++) f.push(FS / (t[i] - t[i - 1]));
-    const s = [...f].sort((a, b) => a - b), med = s[s.length >> 1];
-    const up = s.filter((x) => x > med), dn = s.filter((x) => x < med);
-    const hi = up[up.length >> 1], lo = dn[dn.length >> 1];
-    return { median: (hi - lo) / (hi + lo), extreme: (s[s.length - 1] - s[0]) / (s[s.length - 1] + s[0]) };
-  };
-  const a4 = swings(69), a5 = swings(81);
-  assert.ok(Math.abs(a4.median / expect - 1) < 0.05, `A4 median swing ±${c(a4.median).toFixed(2)} ¢ vs ±${c(expect).toFixed(2)} ¢`);
-  // the per-section phase steps ripple more at higher frequency, so the extremes grow
-  assert.ok(a5.extreme > a4.extreme && a4.extreme > a4.median, 'extremes should grow with frequency');
-  console.log(`        median ±${c(a4.median).toFixed(1)} ¢ (ideal line ±${c(expect).toFixed(1)} ¢); extremes ±${c(a4.extreme).toFixed(1)} ¢ at A4, ±${c(a5.extreme).toFixed(1)} ¢ at A5`);
+    const s = track(run(e, 0.8).L.subarray(9600), f, Math.min(110, f / 2)).bend.map(Math.abs).sort((a, b) => a - b);
+    return [mean(s.slice(s.length >> 1)), mean(s)];
+  });
+  const middle = mean(swings.map((x) => x[0])), all = mean(swings.map((x) => x[1]));
+  console.log(`        V3 from C4 to C6: ${(100 * middle).toFixed(2)} % (±${(1200 * Math.log2(1 + middle)).toFixed(0)} ¢) through the middle of each sweep, ${(100 * all).toFixed(2)} % on average`);
+  assert.ok(Math.abs(middle - 0.015) < 0.001, `${(100 * middle).toFixed(2)} %`);
+  // on average it crosses the whole line, 18 sections, twice a turn
+  assert.ok(Math.abs(all / (2 * 18 * TAU_LINE * MANUAL.rps) - 1) < 0.08, `mean ${(100 * all).toFixed(2)} %`);
+});
+test('vibrato and chorus against the circuit: level and pitch swing as the manual’s line does by complex impedances, 22 kΩ under it mixing in about three times as much dry sound as scanned', () => {
+  const { under, taps } = lineTaps(262, true), dry = Math.hypot(under.re, under.im);
+  assert.ok(dry > 0.6 && dry < 0.8, `the foot carries ${dry.toFixed(2)} of the input`);
+  assert.ok(taps.length === 19);
+  for (const [set, key] of [['V3', 60], ['V3', 72], ['V3', 84], ['V1', 72], ['C1', 84], ['C2', 84], ['C3', 72], ['C3', 84], ['C3', 96]]) {
+    const f = 440 * 2 ** ((key - 69) / 12), e = engine(P({ ...EIGHT, vib: set }));
+    e.noteOn(key);
+    const r = track(run(e, 0.8).L.subarray(9600), f, Math.min(200, f / 4)), want = lineSwing(f, +set[1], set[0] === 'C');
+    const b = r.bend.map(Math.abs).sort((x, y) => x - y), cents = 1200 * Math.log2(1 + b[Math.floor(0.95 * b.length)]);
+    console.log(`        ${set} at ${f.toFixed(0)} Hz: level ${r.dB.toFixed(1)} dB (circuit ${want.dB.toFixed(1)}), pitch ±${cents.toFixed(1)} ¢ (${want.cents.toFixed(1)})`);
+    assert.ok(Math.abs(r.dB - want.dB) < 0.6, `${set} at ${f.toFixed(0)} Hz: ${r.dB.toFixed(1)} dB, circuit ${want.dB.toFixed(1)}`);
+    assert.ok(Math.abs(cents - want.cents) < 0.12 * want.cents + 0.6, `${set} at ${f.toFixed(0)} Hz: ±${cents.toFixed(1)} ¢, circuit ±${want.cents.toFixed(1)}`);
+  }
+});
+test('percussion joins after the vibrato (service manual, page 8), so the scanner doesn’t move it; Fast starts half as loud again as Slow', () => {
+  const ping = (o) => { const e = engine(P({ ...DRY, drawbars: Array(9).fill(0), percOn: true, ...o })); e.noteOn(60); return run(e, 0.4).L; };
+  const plain = ping({ vib: 'off' });
+  assert.ok(rms(plain, 0, 9600) > 1e-3);
+  for (const vib of ['V3', 'C3']) assert.deepEqual(ping({ vib }), plain, vib);
+  const same = { vib: 'off', percFastTau: 0.4, percSlowTau: 0.4 }, r = rms(ping({ ...same, percFast: true })) / rms(ping({ ...same, percFast: false }));
+  assert.ok(Math.abs(r - 1.5) < 1e-3, `Fast ×${r.toFixed(3)}`);
 });
 test('Leslie horn: Doppler swing ≈ ±v/c', () => {
   const params = P({ ...DRY, drawbars: [0, 0, 0, 0, 0, 0, 0, 0, 8], leslieOn: true, leslie: 'fast', reflections: 0, crossover: 300, micDist: 3 });
@@ -194,6 +262,79 @@ test('Leslie horn: Doppler swing ≈ ±v/c', () => {
   const vc = (2 * Math.PI * params.hornRadius * params.hornFast) / 343;
   assert.ok(swing > 0.7 * vc && swing < 1.15 * vc, `swing ${swing} vs v/c ${vc}`);
   console.log(`        horn tip ${(vc * 343).toFixed(1)} m/s → ±${(1200 * Math.log2(1 + swing)).toFixed(1)} ¢ (v/c: ±${(1200 * Math.log2(1 + vc)).toFixed(1)} ¢)`);
+});
+test('Leslie horn: its loudness round the turn follows the pattern measured on one (Smith, Serafin, Abel & Berners 2002, figure 13)', () => {
+  // read off the figure, dB from straight ahead at every 30° (both sides, the mean of 0.9 to 4.3 kHz)
+  const FIG = [0, -2.9, -5.3, -5.2, -5.3, -5.2, -4.3];
+  const e = engine(P({ ...EIGHT, drawbars: [0, 0, 0, 0, 0, 0, 0, 0, 8], leslieOn: true, leslie: 'slow', hornSlow: 1, reflections: 0, crossover: 300, balance: 1, micDist: 3, micSpread: 0 }));
+  e.noteOn(60);
+  run(e, 0.3);
+  const at = FIG.map(() => []), L = new Float32Array(128), R = new Float32Array(128);
+  for (let i = 0; i < 400; i++) { // a turn, 128 samples (1°) at a time: 2093 Hz goes round 5½ times in each
+    let s2 = 0;
+    for (let q = 0; q < 2; q++) { e.process(L, R, 128); s2 += rms(L) ** 2; }
+    const a = e.state()[7], deg = Math.abs(((a * 180) / Math.PI + 180) % 360 - 180), j = Math.round(deg / 30);
+    if (Math.abs(deg - 30 * j) < 4) at[j].push(s2 * (1 + (0.18 / 3) ** 2 - 2 * (0.18 / 3) * Math.cos(a))); // the mouth nearer and farther: 1/r taken out
+  }
+  const dB = at.map((x) => 10 * Math.log10(x.reduce((a, b) => a + b, 0) / x.length)).map((x, _, a) => x - a[0]);
+  console.log(`        at 0°, 30° … 180°: ${dB.map((x) => x.toFixed(1)).join(', ')} dB (measured ${FIG.map((x) => x.toFixed(1)).join(', ')})`);
+  dB.forEach((x, j) => assert.ok(Math.abs(x - FIG[j]) < 1.5, `${30 * j}°: ${x.toFixed(1)} dB, measured ${FIG[j]}`));
+});
+test('Leslie drum: it throbs between about 200 Hz and the crossover and leaves the deep bass steady (Henricksen 1981)', () => {
+  const swing = (key) => {
+    const f = 440 * 2 ** ((key - 69) / 12), e = engine(P({ ...EIGHT, leslieOn: true, leslie: 'fast' }));
+    e.drumHz = e.p.drumFast; e.hornHz = e.p.hornFast;
+    e.noteOn(key);
+    const { dB, bend } = track(run(e, 1).L.subarray(9600), f, 25, 480);
+    const c = bend.map(Math.abs).sort((a, b) => a - b);
+    return { dB, cents: 1200 * Math.log2(1 + c[Math.floor(0.95 * c.length)]) };
+  };
+  const deep = swing(36), low = swing(48), mid = swing(64);
+  console.log(`        fast: C2 (65 Hz) ${deep.dB.toFixed(1)} dB ±${deep.cents.toFixed(0)} ¢, C3 (131 Hz) ${low.dB.toFixed(1)} dB, E4 (330 Hz) ${mid.dB.toFixed(1)} dB ±${mid.cents.toFixed(0)} ¢`);
+  assert.ok(deep.dB < 1.5 && deep.cents < 6 && low.dB < 4, `C2 ${deep.dB.toFixed(1)} dB ±${deep.cents.toFixed(1)} ¢, C3 ${low.dB.toFixed(1)} dB`);
+  assert.ok(mid.dB > 6, `E4 ${mid.dB.toFixed(1)} dB`);
+});
+test('Leslie rotors: up to speed and back in the times measured on a 122XB (Adam Sampson, 2021: horn 0.9 s up and 1.0 down, drum 5.5 and 4.8)', () => {
+  // there: 95 % of the way
+  const time = (from, to) => {
+    const e = engine(P({ leslie: from })), h = { slow: e.p.hornSlow, fast: e.p.hornFast }, d = { slow: e.p.drumSlow, fast: e.p.drumFast };
+    e.hornHz = h[from]; e.drumHz = d[from];
+    e.setParams({ leslie: to });
+    let horn = 0, drum = 0;
+    run(e, 9, (t) => {
+      if (!horn && Math.abs(e.hornHz - h[to]) < 0.05 * Math.abs(h[to] - h[from])) horn = t;
+      if (!drum && Math.abs(e.drumHz - d[to]) < 0.05 * Math.abs(d[to] - d[from])) drum = t;
+    });
+    return [horn, drum];
+  };
+  const up = time('slow', 'fast'), down = time('fast', 'slow');
+  console.log(`        horn ${up[0].toFixed(2)} s up, ${down[0].toFixed(2)} s down; drum ${up[1].toFixed(1)} s up, ${down[1].toFixed(1)} s down`);
+  for (const [got, want] of [[up[0], 0.9], [down[0], 1.0], [up[1], 5.5], [down[1], 4.8]]) assert.ok(Math.abs(got / want - 1) < 0.05, `${got.toFixed(2)} s, measured ${want} s`);
+});
+test('contacts: on every key the 1′ closes first and the 16′ last, over 1.5 mm of the travel (Moro, McPherson & Sandler 2017, a C-3’s upper manual), and they open the other way round', () => {
+  const flat = { ...DRY, levels: 'flat', loading: 0, contactTime: 0, expression: 1, spread: DEFAULTS.spread };
+  const change = (d, key, vel, up) => { // when drawbar d's contact closes, or opens
+    const e = engine(P({ ...flat, drawbars: Array.from({ length: 9 }, (_, i) => (i === d ? 8 : 0)) }));
+    e.noteOn(key, vel);
+    if (up) { run(e, 0.05); e.noteOff(key); }
+    const { L } = run(e, 0.05);
+    // (after it opens only the coupling capacitor's slow tail is left, which hardly curves)
+    const pk = Math.max(...L.map(Math.abs));
+    return (up ? L.findLastIndex((v, i) => i > 1 && Math.abs(v - 2 * L[i - 1] + L[i - 2]) > 1e-5 * pk) + 1 : L.findIndex((v) => v !== 0)) / FS;
+  };
+  for (const [vel, speed] of [[0, 0.2], [0.5, 0.53], [1, 1.4]]) {
+    const ms = 1000 * (change(0, 60, vel) - change(8, 60, vel));
+    assert.ok(Math.abs(ms / (1.5 / speed) - 1) < 0.1, `at ${speed} m/s the nine close over ${ms.toFixed(2)} ms, 1.5 mm takes ${(1.5 / speed).toFixed(2)}`);
+  }
+  for (const key of [36, 53, 60, 77, 96]) {
+    const t = Array.from({ length: 9 }, (_, d) => change(d, key, 0.2));
+    assert.ok(t.every((x, d) => (d === 8 || x > t[8]) && (d === 0 || x < t[0])), `key ${key}: ${t.map((x) => (1000 * x).toFixed(2))} ms`);
+    const u = Array.from({ length: 9 }, (_, d) => change(d, key, 0.2, true));
+    assert.ok(u.every((x, d) => (d === 8 || x < u[8]) && (d === 0 || x > u[0])), `key ${key} coming up: ${u.map((x) => (1000 * x).toFixed(2))} ms`);
+    // held part way down, the highest pitches
+    const e = (d, travel) => { const o = engine(P({ ...flat, travel, drawbars: Array.from({ length: 9 }, (_, i) => (i === d ? 8 : 0)) })); o.noteOn(key, 1); return rms(run(o, 0.05).L) > 0; };
+    assert.ok(e(8, 1 / 9) && !e(0, 1 / 9) && !e(0, 8 / 9) && e(1, 8 / 9), `key ${key} part way`);
+  }
 });
 test('busbar loading compresses chords', () => {
   const level = (loading, keys) => {
