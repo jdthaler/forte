@@ -190,5 +190,70 @@ function drawForce() {
   }
 }
 
+// ---- what the pickup hears: its curve, the swing on it, and the signal the two make ----
+const hearHands = handles(shell, $('#hears'));
+function drawHears() {
+  const { ctx, w, h } = fit($('#hears'));
+  ctx.clearRect(0, 0, w, h);
+  hearHands.begin(ctx);
+  if (!sim) return;
+  const P = shell.P, es = P.pickup === 'es', v = model.voicing(focus), vT = model.voicingT(focus);
+  const g = (es ? P.plateGap * v : P.gap * vT) * 1e-3, ye = P.offset * 1e-3 * v;
+  const curveAt = (y) => (es ? model.esCap(y, g, ye) : model.emFlux(y, g));
+  // the swing once the reed is free, as its fundamental: ± the most the tip reaches
+  const iRel = sim.rel ? sim.t.findIndex((t) => t >= sim.rel.t) : -1;
+  let A = 0;
+  if (iRel >= 0) for (let j = iRel; j < sim.y.length; j++) A = Math.max(A, Math.abs(sim.y[j]));
+  const reach = 1.35 * Math.max(A, 0.1e-3);
+  const lo = hearHands.steady('lo', es ? -reach : -Math.max(reach, 1.12 * g)), hi = hearHands.steady('hi', es ? Math.max(reach, 1.3 * ye) : reach);
+  const pad = 12, top = 18, mid = 0.6 * h, bot = h - 6, X = (y) => pad + ((w - 2 * pad) * (y - lo)) / (hi - lo);
+  // the curve, from the pole up (it has no value inside the pole)
+  const from = es ? lo : Math.max(lo, -g), n = 160, ys = Array.from({ length: n + 1 }, (_, i) => from + ((hi - from) * i) / n), cs = ys.map(curveAt);
+  let c0 = Math.min(...cs), c1 = Math.max(...cs);
+  if (!(c1 > c0)) c1 = c0 + 1e-30;
+  const Y = (c) => mid - 16 - ((mid - 16 - top) * (c - c0)) / (c1 - c0);
+  ctx.font = '10px system-ui, sans-serif';
+  const muted = css('--muted'), grid = css('--grid'), accent = css('--accent'), acc2 = css('--accent-2');
+  if (A > 0) { ctx.fillStyle = acc2; ctx.globalAlpha = 0.16; ctx.fillRect(X(-A), top, X(A) - X(-A), mid - 16 - top); ctx.globalAlpha = 1; }
+  const step = [0.05, 0.1, 0.2, 0.5, 1, 2, 5].find((s) => ((hi - lo) * 1e3) / s <= Math.max(4, w / 60)) ?? 5;
+  ctx.textAlign = 'center';
+  for (let m = Math.ceil((lo * 1e3) / step) * step; m <= hi * 1e3; m += step) {
+    const x = X(m * 1e-3);
+    ctx.strokeStyle = grid; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, mid - 16); ctx.stroke();
+    if (x > 16 && x < w - 16) { ctx.fillStyle = muted; ctx.fillText(`${+m.toFixed(2)}${Math.abs(m) < step / 2 ? ' mm' : ''}`, x, mid - 5); }
+  }
+  ctx.save(); ctx.beginPath(); ctx.rect(pad, top, w - 2 * pad, mid - 16 - top); ctx.clip();
+  // straight: the curve's own slope where the reed rests
+  const d = 1e-7, C0 = curveAt(0), slope = (curveAt(d) - curveAt(-d)) / (2 * d);
+  ctx.strokeStyle = muted; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(X(lo), Y(C0 + slope * lo)); ctx.lineTo(X(hi), Y(C0 + slope * hi)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.beginPath();
+  ys.forEach((y, i) => { if (i) ctx.lineTo(X(y), Y(cs[i])); else ctx.moveTo(X(y), Y(cs[i])); });
+  ctx.stroke(); ctx.lineWidth = 1;
+  ctx.restore();
+  // the pickup itself: the pole's face, or the plate's edge
+  const at = es ? ye : -g;
+  ctx.strokeStyle = muted; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(X(at), top); ctx.lineTo(X(at), mid - 16); ctx.stroke(); ctx.setLineDash([]);
+  hearHands.handle({ x: X(at), y: mid - 24, params: [es ? 'offset' : 'gap'], cursor: 'ew-resize', area: [pad, top, w - pad, mid - 16],
+    set: (x) => { const y = (lo + ((x - pad) * (hi - lo)) / (w - 2 * pad)) * 1e3; return es ? { offset: y / v } : { gap: -y / vT }; } });
+  // the tip now, as the slow motion has it
+  const yn = sim.y[frame];
+  if (Number.isFinite(yn) && yn > from && yn < hi) { ctx.fillStyle = css('--text'); ctx.beginPath(); ctx.arc(X(yn), Y(curveAt(yn)), 4, 0, 2 * Math.PI); ctx.fill(); }
+  ctx.fillStyle = muted; ctx.textAlign = 'left';
+  ctx.fillText(`${es ? 'plate capacitance' : 'flux through the coil'} against the tip’s height`, pad, 12);
+  // the signal over three swings: the T's coil hears how fast the flux changes, the N's rail the capacitance itself
+  if (!(A > 0)) return;
+  const N = 240, sig = (f) => { const c = Array.from({ length: N + 1 }, (_, i) => f(A * Math.sin((6 * Math.PI * i) / N))); if (es) { const m = c.reduce((s, x) => s + x, 0) / c.length; return c.map((x) => x - m); } return c.map((x, i) => (i < N ? c[i + 1] - x : c[1] - c[0])); };
+  const heard = sig((y) => curveAt(es ? y : Math.max(y, -0.98 * g))), pure = sig((y) => C0 + slope * y), m = Math.max(...heard.map(Math.abs), ...pure.map(Math.abs)) || 1;
+  const yz = (mid + 14 + bot) / 2, amp = (bot - mid - 16) / 2, plot = (a) => { ctx.beginPath(); a.forEach((x, i) => { const px = pad + ((w - 2 * pad) * i) / N, py = yz - (amp * x) / m; if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); }); ctx.stroke(); };
+  ctx.strokeStyle = grid; ctx.beginPath(); ctx.moveTo(pad, yz); ctx.lineTo(w - pad, yz); ctx.stroke();
+  ctx.strokeStyle = muted; ctx.setLineDash([4, 4]); plot(pure); ctx.setLineDash([]);
+  ctx.strokeStyle = accent; ctx.lineWidth = 1.5; plot(heard); ctx.lineWidth = 1;
+  ctx.fillStyle = muted; ctx.fillText('the signal, three swings', pad, mid + 9);
+  // its second harmonic, from the same samples (the engine's, without the rail's or the coils' own filter)
+  const bin = (k) => { let a = 0, b = 0; for (let i = 0; i < N; i++) { const p = (6 * Math.PI * k * i) / N; a += heard[i] * Math.cos(p); b += heard[i] * Math.sin(p); } return Math.hypot(a, b); };
+  const db = (k) => 20 * Math.log10(bin(k) / bin(1) + 1e-9), lab = (x) => (x < -60 ? 'none' : `${x.toFixed(0)} dB`);
+  $('#hears-read').textContent = `2nd harmonic ${lab(db(2))} · 3rd ${lab(db(3))}`;
+}
+
 const shown = (cv) => cv.offsetParent !== null; // views can be hidden from the Views menu
-animate(() => { if (dirty) update(); if (shown($('#reed'))) drawReed(); if (shown($('#force'))) drawForce(); });
+animate(() => { if (dirty) update(); if (shown($('#reed'))) drawReed(); if (shown($('#force'))) drawForce(); if (shown($('#hears'))) drawHears(); });
