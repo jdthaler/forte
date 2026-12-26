@@ -176,7 +176,34 @@ equation, SNR = (Φ² / S) √(T / Δf), its numbers reach 3.8×10⁻¹⁰ GeV�
 check this is within three times its published 1.4×10⁻¹⁰, whose analysis was a
 full likelihood).
 
-### 5. The magnet, and playing
+### 5. The resonant readout
+
+The R in the name stands for *resonant*: Kahn, Safdi and Thaler (2016) proposed two readouts,
+and ABRACADABRA-10 cm was built with the broadband one. Set **Readout** to *Resonant* and a capacitor
+tunes the pickup's circuit, of inductance L_T, to the key's axion. The flux Φ then drives a
+current not of Φ/L_T but of QΦ/L_T, at resonance; a wave δ off it gets less, by
+1/√(1 + (2Qδ/f)²); and the current takes τ = Q/πf to build up or to die away.
+
+The axion gains Q, a million at the default, but the circuit has a resistance R = ωL_T/Q, and at
+the 1.2 K of the magnet it is noisy. Johnson's 4k_BTR through the same resonance leaves
+
+  ½ L_T ⟨I²⟩ = ½ k_B T,
+
+whatever Q and f are: 2700 μΦ₀ at the SQUID, far above the SQUID's own 9. So the race is between
+Q and heat. At the CAST limit an axion at A4 is 65 dB under the noise of the broadband channel; in the
+circuit it is 14 dB under at Q = 10⁵ and 2 dB over at 10⁶ (at the 0.1 K the proposal assumed, it would be
+13 dB over). More Q would not help as much: 10⁶ is already as narrow as the axion's line, so part of the
+line falls outside the circuit's curve, and the response, 0.99 at 10⁵, is 0.68. A hot halo's line is far wider
+than the circuit, and mostly missed.
+
+What you hear is a key that rings. Notes speak slowly and ring on after the magnet is
+empty, by 1/e in 0.72 s at A4 and in four times that two octaves down. Between the
+axion's swells is the circuit's hum, which wanders like the axion does, in a band as narrow and on the same note: by
+ear the two can hardly be told apart. The search view shows the hum as a dashed hump under the axion's line, and
+the axion a little to its right, as heavy as its motion makes it. This is why the real experiment has to
+measure its noise so well.
+
+### 6. The magnet, and playing
 
 A key charges its toroid to its velocity's share of the field at a steady rate
 (a superconducting magnet charges at a fixed dI/dt), over the ramp time, and
@@ -213,6 +240,9 @@ nothing; with *Glide* on (off to start), an MPE note's own bend moves it by up t
 - **A stream** beats against the halo's line: a steady wobble, slow on low keys, and
   a second line in the search view from about C6 up, where the two stand far enough
   apart for it.
+- **The resonant readout.** Choose *Resonant readout: the CAST limit's axion heard*, and hold a key with the
+  search view open: a line rises over the hump of the circuit's hum. Lower the Circuit Q and the line
+  sinks into it.
 - **A slow magnet** makes every note charge up, its timbre the field's of the
   moment.
 
@@ -239,7 +269,7 @@ abracadabra/src/abracadabra-main.js          page wiring and views
 abracadabra/src/abracadabra-search.js        the search view's spectra and the curve through them
 abracadabra/src/abracadabra-wasm.js          the engine and model, the C++ as WebAssembly (abracadabra/wasm/abracadabra.wasm)
 native/instruments/abracadabra/              the physics in C++: model, engine, reference (plugins and WebAssembly)
-test/abracadabra-tests.mjs                   node test/abracadabra-tests.mjs (28 tests, about 5 s)
+test/abracadabra-tests.mjs                   node test/abracadabra-tests.mjs (31 tests, about 6 s)
 tools/render-abracadabra.mjs                 node tools/render-abracadabra.mjs → examples/abracadabra/
 ```
 
@@ -255,12 +285,14 @@ tools/render-abracadabra.mjs                 node tools/render-abracadabra.mjs �
   a real one would match its pickup's inductance to the SQUID.
 - The noise is the SQUID's white floor alone: no vibration below 100 kHz, no
   narrow interference lines above 1 MHz as the experiment saw, no thermal noise
-  of the magnet.
+  of the magnet (the resonant circuit's is in).
 - The field is 64 waves (and 16 for a stream) per key, not infinitely many:
   enough for its statistics, and redrawn for each key once, when the engine
   starts. The halo has no escape speed and no annual modulation.
-- Broadband readout only: no resonant LC circuit, which Kahn, Safdi and Thaler
-  also proposed and DMRadio is building.
+- The resonant circuit is tuned to each key's axion from the start, as if the search had already found
+  its mass; a real one steps slowly through the masses, a bandwidth at a time. The SQUID follows
+  any current without going out of its range, and adds no back-action. When the magnet is empty the hum stops being
+  renewed, so that the note can end.
 - Each listening channel is a second-order band-pass: its skirts let a little
   hiss through far from the note.
 

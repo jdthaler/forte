@@ -5,6 +5,7 @@
 #pragma once
 
 #include <array>
+#include <cmath>
 
 #include "forte/engine.h"
 #include "forte/lift.h"
@@ -63,12 +64,19 @@ class AbracadabraEngine : public Engine {
     double boost = 1;                 // its magnet's field over the knob's (Press: up to twice)
     Held hold;                        // its own pressure, once it comes, charges it in place of the strike (forte/press.h)
     double nx1 = 0, nx2 = 0, ny1 = 0, ny2 = 0; // the channel's band-pass
+    // the resonant readout: the circuit's ringing, mixed down to the carrier, in output units (so a
+    // knob that moves its gain a thousandfold never leaves it ringing a thousand times too loud)
+    bool tuned = false;
+    double qr = 0, qi = 0;
+    double resp = 0, respQ = 0, respV = 0, respS = 0, respVs = 0; // circuitResponse, and what it was worked out for
   };
   double faOf(int key) const;   // the key's axion frequency (Hz): SCALE × its tuned note
   void advance(KeyField &k, double t, const FieldShape &s, double fa); // carry the phases on to t
   void build(KeyField &k, const FieldShape &s, double fa); // the rotations for a control step
   void step(Voice &v, KeyField &k, const FieldShape &s, double fa); // z at the next control point
   FieldShape shapeOf(const Voice &v) const;
+  double responseOf(Voice &v, const FieldShape &s); // circuitResponse for its halo now
+  double left(const Voice &v) const { return v.tuned ? std::hypot(v.qr, v.qi) : v.frac; } // how much a let-go key still has to give
   void play(Voice &v, float *L, float *R, int n);
   void frame();
   std::array<double, p::count> P{};

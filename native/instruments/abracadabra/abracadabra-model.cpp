@@ -29,6 +29,23 @@ double squidFlux(double g, double rho, double B, double size) { return pickupFlu
 
 double channelNoise(double noise, double f) { return noise * std::sqrt(PI * f / (2 * CHANNEL_Q)); }
 
+double circuitTime(double Q, double f) { return Q / (PI * f); }
+double thermalFlux() { return M_IN * std::sqrt(K_B * T_CIRCUIT / L_T) / PHI0 * 1e6; }
+double circuitResponse(double Q, double v0, double vlab, double share, double vs) {
+  // Simpson's rule over the speeds of each line, 6 speed parameters either side of its middle
+  const auto part = [Q](double s, double about) {
+    constexpr int N = 128;
+    const double lo = std::max(0.0, about - 6 * s), h = (about + 6 * s - lo) / N;
+    double sum = 0;
+    for (int i = 0; i <= N; i++) {
+      const double v = lo + i * h, off = Q * (v / C_KMS) * (v / C_KMS);
+      sum += (i == 0 || i == N ? 1 : i % 2 ? 4 : 2) * labSpeedPdf(v, s, about) / (1 + off * off);
+    }
+    return sum * h / 3;
+  };
+  return std::sqrt((1 - share) * part(v0, vlab) + (share > 0 ? share * part(STREAM_SIGMA * std::sqrt(2.0), vs) : 0));
+}
+
 // K and E by the arithmetic-geometric mean (Abramowitz & Stegun 17.6).
 double ellipK(double k) {
   double a = 1, b = std::sqrt(1 - k * k);
