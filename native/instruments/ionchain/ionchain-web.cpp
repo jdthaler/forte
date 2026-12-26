@@ -19,6 +19,7 @@ extern "C" {
 FORTE_EXPORT void ionchain_constants(double *out) { out[0] = SLOW; out[1] = MAXN; out[2] = ION_U; }
 FORTE_EXPORT double ionchain_length_scale(double fz) { return lengthScale(fz); }
 FORTE_EXPORT double ionchain_pulse(double f, double tau) { return pulseSpectrum(f, tau); }
+FORTE_EXPORT double ionchain_sounding(double lam) { return sounding(lam); }
 FORTE_EXPORT void ionchain_linear_chain(int N, double *z) { linearChain(N, z); }
 FORTE_EXPORT double ionchain_zigzag_alpha(int N) { return zigzagAlpha(N); }
 

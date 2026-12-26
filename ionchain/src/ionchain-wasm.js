@@ -47,8 +47,8 @@ export class IonChainWasmEngine extends Base {
 export const ready = () => IonChainWasmEngine.ready();
 
 // The model (ionchain-model.h), computed by the WebAssembly: the constants; lengthScale(fz), ℓ in
-// metres for a ⁴⁰Ca⁺ trap at fz; pulse(f, τ), the half-sine pulse's spectrum; linearChain(N), the
-// line's equilibrium; zigzagAlpha(N), α_c; and modes(P): the crystal for the parameters P with its
+// metres for a ⁴⁰Ca⁺ trap at fz; pulse(f, τ), the half-sine pulse's spectrum; sounding(λ), how much
+// of a mode is heard (none of one with no pitch); linearChain(N), the line's equilibrium; zigzagAlpha(N), α_c; and modes(P): the crystal for the parameters P with its
 // modes and couplings, as the engine builds them.
 export async function wasmModel() {
   const x = await ready(), s = scratch(x);
@@ -60,6 +60,7 @@ export async function wasmModel() {
     SLOW, MAXN, ION_U,
     lengthScale: (fz) => x.ionchain_length_scale(fz),
     pulse: (f, tau) => x.ionchain_pulse(f, tau),
+    sounding: (lam) => x.ionchain_sounding(lam),
     linearChain(N) { x.ionchain_linear_chain(N, s.at); return Array.from(s.f64(N)); },
     zigzagAlpha: (N) => x.ionchain_zigzag_alpha(N),
     modes(P) {
