@@ -15,9 +15,9 @@ export const INSTRUMENT = {
   picks: [ // the eight its menu opens on, and its README's Where to start
     'Desert sand, very well sorted: in step',
     'Dune bass: a pure hum that stops at once',
-    'Al-Askharah, Oman: mixed sand, many notes',
+    'Al-Askharah, Oman: mixed sand, a smear of pitches',
     'Just under the threshold: it only mutters',
-    'Poorly sorted: it only roars',
+    'Poorly sorted: it only hisses',
     'Damp after rain: the song dies',
     'Short collisions: a buzzing boom',
     'Dumont Dunes’ layer: the waveguide sings',

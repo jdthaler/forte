@@ -19,10 +19,17 @@ static constexpr double PUSH_T = 0.1;    // s: pushing more sand changes its spe
 static constexpr double STEAL_T = 0.02;  // s: a voice Medium or Low lets go comes to rest this fast
 static constexpr double BEND_T = 0.02;  // s: a note's own bend glides this fast
 static constexpr double U_REF = 1;       // m/s: the speed whose song is at full level
+static constexpr double SOFT = 0.3;      // the softest key's share of the Avalanche speed: at the default 1 m/s, just past the threshold
 static constexpr double U_END = 0.002;   // m/s: an avalanche this slow has stopped
 static constexpr double LAYER_LEVEL = 0.5; // the rattle in the layer, against the song in step
 static constexpr double HISS_LEVEL = 0.6;
 static constexpr double NEAR = 0.75;     // a patch's share on its own side of the face
+// An avalanche has more patches than a voice follows, and the more there are, the better their pushes
+// cancel while they are out of step (as 1/√N). 250 put sand that doesn't sing 24 dB under a song at
+// the same speed, as Douady's team recorded it: 24 dB in the laboratory, 20 to 34 dB on the dune
+// (Douady et al. 2006, the inset of Fig. 4, and Fig. 3B).
+static constexpr double PATCHES = 250;
+static constexpr double STEP_CYCLES = 10; // how long, in cycles, an avalanche's share in step is averaged over
 
 DunesEngine::DunesEngine(double fs) : Engine(fs) {
   tables.assign((size_t)MIPS * (TABLE + 1), 0.0f);
@@ -75,8 +82,10 @@ void DunesEngine::setParams(const double *p) {
 }
 
 void DunesEngine::setTarget(Voice &v) {
-  const double h = v.hold.vel(v.vel, v.after), vv = h * h; // the strike's, or its own pressure once that comes
-  v.target = speed * (vv + (1 - vv) * std::max(v.push, v.after));
+  const double h = v.hold.vel(v.vel, v.after); // the strike's, or its own pressure once that comes
+  // (under 0.05, a finger's pressure leaving its key, it goes on down to rest)
+  const double share = SOFT * std::min(1.0, h / 0.05) + (1 - SOFT) * h * h * h;
+  v.target = speed * (share + (1 - share) * std::max(v.push, v.after));
 }
 
 // The grains' frequencies for the key's sand, and the waveguide's modes for its layer; phases kept.
@@ -114,6 +123,7 @@ void DunesEngine::retune(Voice &v) {
 void DunesEngine::start(Voice &v) {
   v.layer = theory;
   v.surge = v.surge0 = 0;
+  v.power = 0; v.gate = std::sqrt(patches() / PATCHES);
   v.seed = 0x2545f491u ^ (uint32_t)(v.key * 2654435761u) ^ (uint32_t)t;
   if (v.layer == theory_::grains) v.pop.init(patches(), keyFreq(v.key) * keyboard.ratio(v.key), spread, fs, v.seed);
   for (Voice::Mode &m : v.mode) m.y1 = m.y2 = 0;
@@ -184,6 +194,21 @@ int DunesEngine::voiceCount() const {
 static inline uint32_t xorshift(uint32_t &s) { s ^= s << 13; s ^= s >> 17; s ^= s << 5; return s; }
 static inline double white(uint32_t &s) { return ((int32_t)xorshift(s)) * (1.7320508075688772 / 2147483648.0); } // unit variance
 
+// The power R² the mean field of n patches has while they are out of step, K/K_c = x: 1/n, the
+// random sum of n, far below the threshold; near it a small nudge gathers many for a while, and at it
+// a mean field's fluctuations fall only as 1/√n.
+static inline double scattered(double n, double x) { return 1 / (n * (1 - (1 - 1 / std::sqrt(n)) * x)); }
+
+// The level PATCHES patches would have over these pop.n: c, the share in step, is what R² leaves
+// over the scattered patches' (over 1.5 times it, since that wanders), and has the same power however
+// many they are; the scattered ones' power falls with their number.
+double DunesEngine::level(Voice &v, double dt) {
+  const double R = v.pop.R(), n = v.pop.n, x = v.drive > 1 ? 1 / v.drive : v.drive;
+  v.power += (R * R - v.power) * (1 - exp(-dt * v.f0 / STEP_CYCLES));
+  const double F = scattered(n, x), c = std::clamp((v.power - 1.5 * F) / (1 - 1.5 * F), 0.0, 1.0);
+  return std::sqrt((c + (1 - c) * scattered(PATCHES, x)) / (c + (1 - c) * F));
+}
+
 void DunesEngine::process(float *L, float *R, int n) {
   for (int i = 0; i < n; i++) L[i] = R[i] = 0;
   if (!hasP) return;
@@ -206,9 +231,13 @@ void DunesEngine::process(float *L, float *R, int n) {
     v.surge += -ka * v.surge + SURGE * std::sqrt(2 * ka) * white(v.seed);
     const double K = coupling(v.U * (1 + v.surge), water);
     v.drive = K / kc;
-    const double a0 = OUT * U0 * (1 + v.surge0) / U_REF, a1 = OUT * v.U * (1 + v.surge) / U_REF, da = (a1 - a0) / n;
+    double a0 = OUT * U0 * (1 + v.surge0) / U_REF, a1 = OUT * v.U * (1 + v.surge) / U_REF;
     if (v.layer == theory_::grains) {
       Population &pop = v.pop;
+      a0 *= v.gate;
+      v.gate = level(v, dt);
+      a1 *= v.gate;
+      const double da = (a1 - a0) / n;
       const double kdt = K * v.f0 / fs, ndt = std::sqrt(2 * NOISE * TAU * v.f0 / fs) / TAU;
       const float *pulse = &tables[(size_t)v.mip * (TABLE + 1)];
       const double scale = 2.0 / pop.n;
@@ -220,8 +249,10 @@ void DunesEngine::process(float *L, float *R, int n) {
         R[i] = (float)(R[i] + g * (NEAR * b + (1 - NEAR) * a));
       }
     } else {
+      a0 *= wet * LAYER_LEVEL; a1 *= wet * LAYER_LEVEL; // damp grains stick, and rattle less
+      const double da = (a1 - a0) / n;
       for (int i = 0; i < n; i++) {
-        const double x = white(v.seed) * (a0 + da * (i + 1)) * LAYER_LEVEL;
+        const double x = white(v.seed) * (a0 + da * (i + 1));
         double s = 0;
         for (int k = 0; k < v.modes; k++) {
           Voice::Mode &m = v.mode[k];
