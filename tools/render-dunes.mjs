@@ -26,7 +26,7 @@ function chorus() {
 
 // One key at three speeds: a slide below the threshold only rumbles, one just past it finds its
 // step slowly, and a fast one sings at once.
-const threshold = () => cat(...[0.35, 0.53, 0.9].map((v) => play(P(), 4.6, note(0.05, 45, 3.6, v))));
+const threshold = () => cat(...[0.25, 0.32, 1].map((speed) => play(P({ speed }), 4.6, note(0.05, 45, 3.6, 0.9))));
 
 // The same sand down the keys: coarse to fine, each grain size its note (Sand Mountain's 340 µm
 // near C♯2, Tarfaya's 160 µm near G♯2).
@@ -38,18 +38,18 @@ const sorting = () => play(P(), 13, [...note(0.05, 45, 12.2), ...changes({}, [[4
 // One held avalanche as the sand takes up water: dry, 0.15 %, 0.3 %.
 const water = () => play(P(), 13, [...note(0.05, 43, 12.2), ...changes({}, [[4.2, { damp: 0.15 }], [8.4, { damp: 0.3 }]])]);
 
-// A soft avalanche that only hisses, pushed (the mod wheel) until it sings, then let go.
+// A soft avalanche of moderately sorted sand that only hisses, pushed (the mod wheel) until it sings, then let go.
 function push() {
   const ev = note(0.05, 41, 8.5, 0.4);
-  for (let i = 1; i <= 24; i++) ev.push([1.5 + i * 0.2, 'params', P({ push: Math.min(1, i / 16) })]);
-  return play(P(), 10.5, ev);
+  for (let i = 1; i <= 24; i++) ev.push([1.5 + i * 0.2, 'params', P({ sorting: 0.6, push: Math.min(1, i / 16) })]);
+  return play(P({ sorting: 0.6 }), 10.5, ev);
 }
 
 // Long collisions, then the usual, then short: a hum, a boom, a buzz.
 const collisions = () => cat(...[0.45, 0.25, 0.12].map((contact) => play(P({ contact }), 3.6, note(0.05, 40, 2.8))));
 
-// The same three avalanches through the other theory: a layered dune's waveguide, then a leaky one.
-const layer = () => cat(play(P({ theory: 'layer' }), 6, [...note(0.05, 43, 2.4), ...note(2.8, 43, 2.4, 0.4)]), play(preset('A leaky layer'), 3.4, note(0.05, 43, 2.4)));
+// The other theory: a layered dune's waveguide, a slide too slow to sing by the grains, then a leaky layer.
+const layer = () => cat(...[1, 0.25].map((speed) => play(P({ theory: 'layer', speed }), 3, note(0.05, 43, 2.4))), play(preset('A leaky layer'), 3.4, note(0.05, 43, 2.4)));
 
 // Let go: the song holds as the sand slows, breaks up, and stops; then a long avalanche, slow to stop.
 const stopping = () => cat(play(P(), 3.6, note(0.05, 42, 2)), play(preset('A long avalanche'), 6, note(0.05, 42, 2)));

@@ -129,7 +129,7 @@ animate((t) => {
     ctx.globalAlpha = 1;
     const wob = shake * depth * 0.5 * Math.sin((2 * Math.PI * t) / 90);
     for (const g of grains) {
-      g.u += (U * dt) / 6; // a hundredfold slower than the sand (the face drawn about 60 m long)
+      g.u += (U * dt) / 6; // the avalanche's own speed, on a face 6 m long
       if (g.u > 1) g.u -= 1;
       const [x, y] = face(g.u), off = depth * g.h + wob * (0.5 + g.h);
       ctx.globalAlpha = Math.min(1, 0.25 + 1.5 * U) * (1 - g.u * 0.4);
