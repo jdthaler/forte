@@ -66,7 +66,9 @@ class OrganistaEngine : public Engine {
   struct Key : BowedString {
     Key(int key, double fs) : BowedString(key, fs) {}
     bool down = false, active = false;
-    double vel = 0, after = 0, FN = 0, FT = 0, up = 0, dn = 0;
+    // press: the key's force as it would be at the default wheel speed, on its way to aim (up and
+    // dn its rates); FN: the force on the string, press times what the wheel's speed asks for (grip)
+    double vel = 0, after = 0, press = 0, aim = 0, up = 0, dn = 0, FN = 0;
     Held hold; // its own pressure, once it comes, stands in for the strike (forte/press.h)
     double nb = 1; // its key's own bend (MPE), where the glide is
     int idle = 0, seg = 0;
@@ -76,12 +78,14 @@ class OrganistaEngine : public Engine {
   // read by the tests (through the WebAssembly's hooks)
   int nAct = 0;
   double vB = 0;
+  double grip() const { return handSpeed(vB); } // the hand presses in proportion to the wheels' speed
   double bendTo = 1, bendNow = 1; // pitch bend: the ratio, and where the glide is
   NoteExpression expr{MPE_BEND};  // each key's own bend
 
  private:
   void run(float *L, float *R, int n);
-  void buildBody(double eta);
+  void buildBody(double eta, double mobility);
+  void setAim(Key &s) const; // the force a held key goes to: its strike, its press, its bow position
   bool damped(const Key &s) const { return !s.down && !Pm.lifted; }
   Params own(int key) const; // the instrument's parameters at a key's own bow position (its slide)
   // With the dampers lifted, the 49 strings of C2–C6 (the board is drawn on them) ring in sympathy;
@@ -118,7 +122,7 @@ class OrganistaEngine : public Engine {
   OnePole mass;
   std::array<double, 64> dl{};
   int dw = 0;
-  double etaBody = -1;
+  double etaBody = -1, mobBody = -1;
   int faults = 0;
   Quality applied = Quality::high; // the Quality the strings, the sympathy and the board follow
   const double fly;

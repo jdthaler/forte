@@ -46,7 +46,7 @@ const demos = [
     const ph = [[0, 'sus', true], ...notes(0.1, 0.4, [65, 69, 72, 77], 0.7, 0.35), [2.9, 'sus', false]];
     return cat(play(P({ motor: 'open', strike: 0.1 }), 3.4, ph), play(P({ motor: 'open', strike: 0.1, depth: 0 }), 3.4, ph));
   }],
-  // one low bar with its tube at the usual 30 mm, then pressed to 6 mm: bar and tube trade energy, beating at ~9 Hz
+  // one low bar with its tube at the usual 27 mm, then pressed to 6 mm: bar and tube trade energy, beating at ~5 Hz
   ['05-tube-close-bar-and-tube-beat', () => cat(
     play(P({ motor: 'open' }), 3.5, [[0, 'sus', true], [0.1, 'on', 53, 0.7], [0.3, 'off', 53], [3.0, 'sus', false]]),
     play(P({ motor: 'open', gap: 6 }), 3.5, [[0, 'sus', true], [0.1, 'on', 53, 0.7], [0.3, 'off', 53], [3.0, 'sus', false]]))],

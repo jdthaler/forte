@@ -112,10 +112,10 @@ ${body}
 }
 
 if (process.argv.includes('--check')) {
-  let worst = 0, silent = [];
+  let worst = 0, silent = [], tuned = 0;
   for (let s = 0; s < RESONATORS.length; s++) {
     const P = { ...DEFAULTS, resonator: RESONATORS[s][0] };
-    let w = 0;
+    let w = 0, t = 0;
     for (let key = 21; key <= 108; key++) for (let rank = 0; rank < 3; rank++) {
       const n = key + 12 * (rank - 1);
       if (n < LO || n >= LO + N) continue;
@@ -124,44 +124,49 @@ if (process.argv.includes('--check')) {
       const c = 1200 * Math.log2(f / (freq(key) * 2 ** (rank - 1)));
       if (Math.abs(c) > 3 && process.argv.includes("-v")) console.log(`  ${RESONATORS[s][0]} key ${key} rank ${rank}: ${c.toFixed(1)} ¢`);
       if (Math.abs(c) > Math.abs(w)) w = c;
+      const d = c - M.voicingCents(key, rank, P, P0);
+      if (Math.abs(d) > Math.abs(t)) t = d;
     }
-    console.log(`${RESONATORS[s][0].padEnd(8)} worst ${w.toFixed(3)} ¢`);
+    console.log(`${RESONATORS[s][0].padEnd(8)} worst ${w.toFixed(3)} ¢ as cut, ${t.toFixed(3)} ¢ retuned`);
     if (Math.abs(w) > Math.abs(worst)) worst = w;
+    if (Math.abs(t) > Math.abs(tuned)) tuned = t;
   }
-  console.log(`worst ${worst.toFixed(3)} ¢; silent: ${silent.length ? silent.join(', ') : 'none'}`);
+  console.log(`worst ${worst.toFixed(3)} ¢ as cut, ${tuned.toFixed(3)} ¢ retuned; silent: ${silent.length ? silent.join(', ') : 'none'}`);
   process.exit(0);
 }
 
-// A note's cut: the first offset whose reed comes within 0.05 ¢ and holds its regime when the wind
-// moves (a reed that falls off its beat when the chest dips, or jumps to another as the wind rises,
-// is no use), else the best of those that hold, else the best.
+// A note's cut: the first offset whose reed comes within 0.05 ¢ and holds its beat as the wind moves
+// (a reed that falls off it when the chest dips, or jumps to another lock as the wind rises, is no use),
+// else the nearest its note of those that hold, else the one that jumps least.
 const OFFSETS = [-0.25, -0.15, -0.35, -0.05, -0.45, -0.55, -0.65, -0.75, -0.85];
-// Whether a reed so cut holds its regime as the wind moves from 0.8 to 1.45 times P0 (no step of more
-// than 60 ¢ between neighbouring winds), and sounds within `tol` ¢ at P0 (0: any): its cents, or false.
-const WINDS = [0.8, 0.9, 1, 1.1, 1.25, 1.45];
-function holdsWind(f0, s, tune, o, tol) {
-  const c = WINDS.map((x) => { const f = M.measureCut(f0, s, tune, o, FS, x * P0); return f > 0 ? 1200 * Math.log2(f / f0) : NaN; });
-  for (let i = 1; i < c.length; i++) if (!(Math.abs(c[i] - c[i - 1]) < 60)) return false;
-  return tol && !(Math.abs(c[2]) < tol) ? false : c[2];
+// How a reed so cut (its ratio as the table writes it) follows the wind from 0.8 to 1.45 times P0 in
+// steps of 2 %: its largest step (cents; Infinity where it is silent) and how far off it sounds at P0. A
+// reed inside one lock moves by 2–8 ¢ a step; one that moves by more than HOLDS has changed locks.
+const HOLDS = 10, WINDS = Array.from({ length: 31 }, (_, i) => 0.8 * 1.02 ** i);
+const round6 = (x) => +x.toFixed(6);
+function follow(f0, s, tune, o, giveUp = Infinity) {
+  const at = (x) => { const f = M.measureCut(f0, s, tune, o, FS, x * P0); return f > 0 ? 1200 * Math.log2(f / f0) : NaN; };
+  const c0 = at(1);
+  let last = at(WINDS[0]), step = 0;
+  for (let i = 1; i < WINDS.length && step <= giveUp; i++) { const c = at(WINDS[i]), d = Math.abs(c - last); step = Math.max(step, Number.isFinite(d) ? d : Infinity); last = c; }
+  return { step, err: Number.isFinite(c0) ? Math.abs(c0) : Infinity, holds: step <= HOLDS };
 }
 function cutFor(s, f0) {
   let best = null;
-  for (const o of OFFSETS) {
-    const t = M.tune(f0, s, FS, P0, o);
+  const cuts = [], better = (c) => !best || (c.holds !== best.holds ? c.holds : c.holds ? c.err < best.err : c.step < best.step);
+  for (const off of OFFSETS) {
+    const t = M.tune(f0, s, FS, P0, off);
     if (!(t.tune > 0)) continue;
-    const holds = holdsWind(f0, s, t.tune, o, 0) !== false;
-    const c = { ...t, off: o, holds };
-    if (!best || (holds && !best.holds) || (holds === best.holds && t.err < best.err)) best = c;
-    if (best.holds && best.err < 0.05) break;
+    const tune = round6(t.tune), c = { tune, off, ...follow(f0, s, tune, off, best ? Math.max(best.step, HOLDS) : Infinity) };
+    cuts.push(c);
+    if (better(c)) best = c;
+    if (best.holds && best.err < 0.05) return best;
   }
-  // none holds: a tongue cut a little sharp or flat that does (the voicing table's cents put it right)
-  if (best && !best.holds) {
-    for (let k = 1; k <= 8 && !best.holds; k++) for (const sgn of [1, -1]) for (const o of OFFSETS) {
-      const t = M.tune(f0, s, FS, P0, o);
-      if (!(t.tune > 0)) continue;
-      const tune = t.tune * (1 + sgn * 0.004 * k), c0 = holdsWind(f0, s, tune, o, 40);
-      if (c0 !== false) { best = { tune, err: Math.abs(c0), off: o, holds: true }; break; }
-    }
+  // none holds on its note: a tongue cut a little sharp or flat that does (the voicing table's cents put
+  // it right)
+  if (best && !best.holds) for (let k = 1; k <= 8 && !best.holds; k++) for (const sgn of [1, -1]) for (const { tune: t, off } of cuts) {
+    const tune = round6(t * (1 + sgn * 0.004 * k)), c = { tune, off, ...follow(f0, s, tune, off, Math.max(best.step, HOLDS)) };
+    if (c.err < 40 && better(c)) best = c;
   }
   return best;
 }
@@ -171,7 +176,7 @@ if (tunePart > 0) {
   for (let i = 0; i < N; i++) {
     const best = cutFor(s, freq(LO + i));
     row.push(best ? best.tune : 0); off.push(best ? best.off : -0.25);
-    if (!best || best.err > 1 || !best.holds) notes.push(`  ${RESONATORS[s][0]} ${LO + i}: ${best ? `${best.err.toFixed(2)} ¢ off${best.holds ? '' : ', falls off its beat as the wind moves'}` : 'silent'}`);
+    if (!best || best.err > 1 || !best.holds) notes.push(`  ${RESONATORS[s][0]} ${LO + i}: ${best ? `${best.err.toFixed(2)} ¢ off${best.holds ? '' : `, jumps by up to ${best.step.toFixed(0)} ¢ as the wind moves`}` : 'silent'}`);
   }
   for (let i = 1; i < N; i++) if (!(row[i] > 0)) row[i] = row[i - 1];
   for (let i = N - 2; i >= 0; i--) if (!(row[i] > 0)) row[i] = row[i + 1];

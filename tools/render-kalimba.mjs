@@ -29,11 +29,12 @@ const demos = [
   ['02-nail-then-flesh', () => cat(
     play(preset('Thumbnail ping'), 2.6, notes(0.1, 0.5, [60, 64, 67, 72], 0.8, 0.45)),
     play(P({ thumb: 3 }), 2.6, notes(0.1, 0.5, [60, 64, 67, 72], 0.8, 0.45)))],
-  // the back segment sets the overtone: clamped at the bridge (6.27), the default (5.6), equal lengths (9th harmonic)
+  // the back segment sets the overtone: clamped at the bridge (6.27), a long back (5: two octaves and a third up),
+  // as long as the front (the 9th harmonic, the mode under it silent at its node)
   ['03-overtone-set-by-the-back-length', () => cat(
-    play(P({ back: 0, thumb: 0.1 }), 2.2, notes(0.1, 0.6, [60, 67, 72], 0.8, 0.5)),
-    play(P({ thumb: 0.1 }), 2.2, notes(0.1, 0.6, [60, 67, 72], 0.8, 0.5)),
-    play(P({ back: 1, thumb: 0.1 }), 2.2, notes(0.1, 0.6, [60, 67, 72], 0.8, 0.5)))],
+    play(preset('Clamped at the bridge'), 2.2, notes(0.1, 0.6, [60, 67, 72], 0.8, 0.5)),
+    play(preset('Overtone two octaves'), 2.2, notes(0.1, 0.6, [60, 67, 72], 0.8, 0.5)),
+    play(preset('Back as long'), 2.2, notes(0.1, 0.6, [60, 67, 72], 0.8, 0.5)))],
   // a finger slides over the sound hole and off again while the low tines ring: the wah
   ['04-wah-over-the-sound-hole', () => {
     const P = DEFAULTS, ev = [...notes(0.1, 1.2, [60, 62, 64, 60], 0.85, 1.1)];
@@ -42,8 +43,8 @@ const demos = [
   }],
   // the same phrase on an mbira with bottle caps, soft (they lie still) then loud (they rattle)
   ['05-bottle-caps-soft-then-loud', () => cat(
-    play(P({ buzz: 5, box: 6, hole: 90, thick: 1.4, t60: 8 }), 2.6, notes(0.1, 0.3, [60, 64, 67, 72, 67, 64, 60], 0.1, 0.28)),
-    play(P({ buzz: 5, box: 6, hole: 90, thick: 1.4, t60: 8 }), 2.6, notes(0.1, 0.3, [60, 64, 67, 72, 67, 64, 60], 1, 0.28)))],
+    play(preset('The mbira played softly'), 2.6, notes(0.1, 0.3, [60, 64, 67, 72, 67, 64, 60], 0.1, 0.28)),
+    play(preset('The mbira played softly'), 2.6, notes(0.1, 0.3, [60, 64, 67, 72, 67, 64, 60], 1, 0.28)))],
   // a bass box: long thick tongues and a big box
   ['06-marimbula-bass', () => play(preset('Marimbula (bass box)'), 6, thumbs(0.1, 0.38, [36, 43, 40, 43, 38, 43, 41, 45, 36, 43, 40, 43, 31, 0, 36], 0.9))],
 ];

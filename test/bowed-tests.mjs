@@ -325,7 +325,7 @@ test('attacks (Guettler): a quick key settles within 30 periods; a lazy one take
   const quick = [], lazy = [];
   for (const key of [44, 52, 60, 68, 76]) {
     const pp = P(), L = attackLoop(key, pp); // the key's string bowed alone, at its oversampled rate
-    const FN = keyForce(key, 0.7, 1);
+    const FN = keyForce(key, 0.7, pp);
     quick.push(settleTime(key, pp, L.vB, FN, riseTime(0.7, 8), 1) * L.f0);
     lazy.push(settleTime(key, pp, L.vB, FN, 0.15, 1) * L.f0);
     assert.equal(settleTime(key, pp, L.vB, 1.5 * schelleng(L, pp).Fmax, 0.005, 0.6), Infinity, `key ${key} raucous`);
@@ -340,17 +340,79 @@ test('aftertouch raises the bow force of its key (poly) or of all held keys (cha
   const f0 = e.S[48].FN, g0 = e.S[55].FN;
   e.handle({ type: 'pressure', value: 1, key: 48 });
   renderEngine(e, 0.2, [], FS);
-  assert.ok(Math.abs(e.S[48].FN / f0 - 2.5) < 0.01 && e.S[55].FN === g0, 'poly');
+  assert.ok(Math.abs(e.S[48].FN / f0 - 1.4) < 0.01 && e.S[55].FN === g0, 'poly');
   e.handle({ type: 'pressure', value: 0.5, key: null });
   renderEngine(e, 0.2, [], FS);
-  assert.ok(Math.abs(e.S[48].FN / f0 - 1.75) < 0.01 && Math.abs(e.S[55].FN / g0 - 1.75) < 0.01, 'channel');
+  assert.ok(Math.abs(e.S[48].FN / f0 - 1.2) < 0.01 && Math.abs(e.S[55].FN / g0 - 1.2) < 0.01, 'channel');
   // a note's own: as if struck as hard as it is pressed (touch(v) = 0.75 + 0.36 v, bowed-model.h)
   const touch = (v) => 0.75 + 0.36 * v, x = new OrganistaEngine(FS); x.setParams(P());
   renderEngine(x, 0.3, [[0, 'on', 48, 0.7]], FS);
   x.handle({ type: 'pressure', value: 0.5, key: 48, own: true });
   renderEngine(x, 1, [], FS);
-  const own = (touch(0.5) / touch(0.7)) * 1.75;
+  const own = (touch(0.5) / touch(0.7)) * 1.2;
   assert.ok(Math.abs(x.S[48].FN / f0 / own - 1) < 0.01, `its own: ${(x.S[48].FN / f0).toFixed(3)}× (${own.toFixed(3)}×)`);
+});
+// Every third key of the 78, started or moved with other settings: how many are in Helmholtz motion
+// (one slip a period), and what the change did to the level (dB, RMS over the last 0.4 s of each part).
+const THIRDS = Array.from({ length: 26 }, (_, i) => RANGE[0] + 3 * i);
+function keysAt(o, then = null, act = null, vel = 0.7) {
+  const stray = [], dB = [];
+  const rms = (x) => { let s = 0; for (let i = x.length - 0.4 * FS; i < x.length; i++) s += x[i] * x[i]; return s; };
+  for (const k of THIRDS) {
+    const e = new OrganistaEngine(FS); e.setParams(P(o));
+    const [a] = renderEngine(e, 1.3, [[0, 'on', k, vel]], FS);
+    if (then) e.setParams(P({ ...o, ...then }));
+    if (act) act(e, k);
+    const [b] = then || act ? renderEngine(e, 3.5, [], FS) : [a]; // (3 s: six time constants of the flywheel)
+    if (e.S[k].motion(16).kind !== 'helmholtz') stray.push(k); else dB.push(10 * Math.log10(rms(b) / rms(a)));
+    e.destroy();
+  }
+  return { stray, dB: dB.sort((x, y) => x - y)[dB.length >> 1] };
+}
+test('the hand follows the wheel: a note started at any wheel speed, or with the wheel anywhere from β 0.06 to a third along, settles into Helmholtz motion', () => {
+  for (const o of [{ speed: 0.05 }, { speed: 0.1 }, { speed: 0.5 }, { speed: 1 }, { beta: 0.06 }, { beta: 0.26 }, { beta: 0.3333 }]) {
+    const { stray } = keysAt(o);
+    assert.ok(stray.length <= 2, `${JSON.stringify(o)}: keys ${stray.join(', ')} did not, of ${THIRDS.length}`);
+    console.log(`        ${JSON.stringify(o)}: ${THIRDS.length - stray.length} of ${THIRDS.length} keys`);
+  }
+});
+test('the swell: held while the wheels go from slow to fast, every key stays in Helmholtz motion and grows as v_B (Helmholtz: amplitude ∝ v_B), 20 log₁₀ of the change', () => {
+  for (const [from, to] of [[0.25, 1], [0.08, 0.6]]) {
+    const { stray, dB } = keysAt({ speed: from }, { speed: to }), want = 20 * Math.log10(to / from);
+    assert.ok(stray.length <= 1, `${from} → ${to} m/s: keys ${stray.join(', ')} fell out of it`);
+    assert.ok(Math.abs(dB - want) < 1, `${from} → ${to} m/s: ${dB.toFixed(1)} dB (${want.toFixed(1)})`);
+    console.log(`        ${from} → ${to} m/s: ${THIRDS.length - stray.length} of ${THIRDS.length} keys, ${dB.toFixed(1)} dB (${want.toFixed(1)})`);
+  }
+});
+test('a full aftertouch presses hard and the string still sings; pressed three times too hard it does not', () => {
+  const { stray, dB } = keysAt({}, null, (e, k) => e.handle({ type: 'pressure', value: 1, key: k }));
+  assert.ok(stray.length <= 3, `keys ${stray.join(', ')} broke up`);
+  assert.ok(Math.abs(dB) < 1, `${dB.toFixed(1)} dB: the wheel sets the level, not the key (Helmholtz)`);
+  assert.ok(keysAt({ force: 3 }).stray.length > 20, 'raucous');
+});
+test('the wheel a third along: the third harmonic, with a node under it, is gone from the force on the bridge (Helmholtz, Raman), its neighbours are not', () => {
+  const key = 60, pp = P({ beta: 1 / 3 }), F = keyForce(key, 0.7, pp), s = bowedString(key, pp);
+  const { fbr } = s.bow(2, (t) => F * Math.min(1, t / 0.011), s.L.vB), f = pitchOf(fbr, FS, 2 * FS, keyFreq(key));
+  assert.equal(s.motion(16).kind, 'helmholtz');
+  s.free();
+  const a = [1, 2, 3, 4].map((n) => n * tone(fbr, n * f, FS, 2 * FS)), dB = a.map((x) => 20 * Math.log10(x / a[0])); // against the sawtooth's 1/n
+  assert.ok(Math.abs(dB[1]) < 1 && dB[2] < -20 && Math.abs(dB[3]) < 1.5, `harmonics 2, 3, 4: ${dB.slice(1).map((x) => x.toFixed(1)).join(', ')} dB off 1/n`);
+});
+test('bridge mobility: the same bowed string on a board m times as mobile is 20 log₁₀ m louder while the wood, not the strings, damps the board; past that the strings\' load takes some back', () => {
+  const lv = (mobility, boardEta) => {
+    const all = [];
+    for (const k of [40, 48, 55, 60, 67, 74, 81]) {
+      const e = new OrganistaEngine(FS); e.setParams(P({ mobility, boardEta })); e.noteOn(k, 0.7);
+      const s = e.S[k]; s.FN = s.FT; s.initHelmholtz(s.L.vB);
+      const [x] = renderEngine(e, 1.2, [], FS); let sum = 0; for (let i = 0.6 * FS; i < x.length; i++) sum += x[i] * x[i];
+      all.push(10 * Math.log10(sum)); e.destroy();
+    }
+    return all.reduce((a, b) => a + b) / all.length;
+  };
+  const soft = lv(0.4, 0.1) - lv(0.2, 0.1), hard = lv(5, 0.005) - lv(2.5, 0.005);
+  assert.ok(Math.abs(soft - 6.02) < 0.7, `0.2 → 0.4 on lossy wood: ${soft.toFixed(2)} dB`);
+  assert.ok(hard > 2 && hard < 6.02 - 0.5, `2.5 → 5 on resonant wood: ${hard.toFixed(2)} dB`);
+  console.log(`        twice the mobility: +${soft.toFixed(1)} dB on lossy wood, +${hard.toFixed(1)} dB on resonant wood`);
 });
 test('sympathy: with the dampers lifted, C3 sets its octave ringing, not its neighbour', () => {
   // The attack's transient rings every string a little, so compare one string
@@ -458,14 +520,16 @@ test(`MPE: a key's own bend reaches the WebAssembly as far as the descriptor's �
     assert.deepEqual(bent(2 * s * max)[0], r[0]);
   }
 });
-test('every parameter at its min and max: finite output, no blow-up', () => {
+test('every parameter at its min and max: finite output, no blow-up (five fortissimo notes at once; the wheels\' speed and the board\'s mobility scale the sound, 4 and 5 times the default)', () => {
   const ev = [[0, 'on', RANGE[0], 1], [0, 'on', 36, 1], [0, 'on', 60, 1], [0, 'on', 84, 1], [0, 'on', RANGE[1], 1], [0.35, 'off', 60]];
+  const peak = (o) => { const { e, out } = play(ev, 0.5, P(o)); e.destroy(); return Math.max(...out.map((ch) => ch.reduce((m, x) => Math.max(m, Math.abs(x)), 0))); };
+  const usual = peak({}), scales = (p) => (p.id === 'speed' || p.id === 'mobility' ? 1.25 * usual * p.max / p.def : 0);
   for (const p of GROUPS.flatMap((g) => g.params)) {
     for (const v of p.type === 'checkbox' ? [false, true] : [p.min, p.max]) {
       const { e, out } = play(ev, 0.5, P({ [p.id]: v }));
       e.destroy(); // its WebAssembly memory: the suite's engines (each string's rings) would exhaust it
       let pk = 0; for (const ch of out) for (const x of ch) { assert.ok(Number.isFinite(x), `${p.id} = ${v}: NaN`); pk = Math.max(pk, Math.abs(x)); }
-      assert.ok(pk < (p.id === 'volume' ? 2 : 1.5), `${p.id} = ${v}: peak ${pk.toFixed(2)}`);
+      assert.ok(pk < (p.id === 'volume' ? 2 : Math.max(1.5, scales(p))), `${p.id} = ${v}: peak ${pk.toFixed(2)}`);
     }
   }
 });

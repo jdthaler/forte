@@ -239,12 +239,12 @@ TEST("bowed: the key action ramps the force in its travel time; aftertouch press
   const double g0 = e.string(55)->FN;
   e.pressure(1, 48);
   render(e, (int)(0.2 * fs));
-  CHECK_NEAR(e.string(48)->FN / FT, 2.5, 1e-9);
+  CHECK_NEAR(e.string(48)->FN / FT, 1.4, 1e-9);
   CHECK(e.string(55)->FN == g0);
   e.pressure(0.5, -1);
   render(e, (int)(0.2 * fs));
-  CHECK_NEAR(e.string(48)->FN / FT, 1.75, 1e-9);
-  CHECK_NEAR(e.string(55)->FN / g0, 1.75, 1e-9);
+  CHECK_NEAR(e.string(48)->FN / FT, 1.2, 1e-9);
+  CHECK_NEAR(e.string(55)->FN / g0, 1.2, 1e-9);
   // a note's own: as if struck as hard as it is pressed (the strike gives way over ATTACK_T, a
   // tenth of a second: 2 s is e^−20 of it)
   e.noteOn(60, 0.7);

@@ -92,11 +92,10 @@ export async function wasmModel() {
     const a = s.f64(3);
     return { R: a[0], Fmax: a[1], Fmin: a[2] };
   };
-  const touch = (vel) => 0.75 + 0.36 * vel;
   const b = (x.bowed_board(s.at), s.f64(7));
   const BOARD = { a: b[0], b: b[1], rhoH: b[2], Dx: b[3], Dy: b[4] }, Yinf = b[5], density = b[6];
   const friction = (P) => {
-    x.bowed_friction(P.mus, P.mud, P.v0, P.memory ?? 0, P.grain ?? 0, s.at);
+    x.bowed_friction(P.mus, P.mud, P.v0, P.memory ?? 0, P.grain ?? 0, P.speed, s.at);
     const a = s.f64(5);
     return { mus: a[0], mud: a[1], v0: a[2], tau: a[3], grain: a[4] };
   };
@@ -133,7 +132,8 @@ export async function wasmModel() {
   };
   return {
     loopDesign, schelleng, VOICED,
-    keyForce: (key, vel, force, after = 0) => VOICED[key] * force * touch(vel) * (1 + 1.5 * after),
+    // the force (N) a key's touch comes to: the hand presses as the wheels' speed and place in P ask
+    keyForce: (key, vel, P, after = 0) => x.bowed_key_force(key, vel, P.force, after, P.speed, P.beta),
     riseTime: (vel, attackMs) => attackMs / 1000 / (0.15 + 0.85 * vel),
     helmholtz: (beta, vB) => ({ stick: 1 - beta, vSlip: (-vB * (1 - beta)) / beta, Fpp: (2 * vB) / beta }),
     helmholtzEnvelope: (xx, L, beta, vB, f0) => (vB * xx * (L - xx)) / (f0 * beta * L * L),

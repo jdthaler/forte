@@ -17,11 +17,11 @@ static Voicing voicingOf(const double *P) {
   return v;
 }
 
-// A reed as flat numbers (regal-wasm.js, reedOf): f0, fNat, L, b, h, M, m, k, S, c, h0, bs, Ls,
-// Ks, zc, Vb, ds, the tube's segment count, then its lengths and areas (MAX_SEG each).
+// A reed as flat numbers (regal-wasm.js, reedOf): f0 and fNat (at the rate it is run), L, b, h, M, m, k,
+// S, c, h0, bs, Ls, Ks, zc, Vb, ds, the tube's segment count, then its lengths and areas (MAX_SEG each).
 constexpr int HEAD = 18, FLAT_N = HEAD + 2 * MAX_SEG;
 static void flatten(const Reed &R, double *o) {
-  const double head[HEAD] = {R.f0, R.fNat, R.L, R.b, R.h, R.M, R.m, R.k, R.S, R.c, R.h0, R.bs, R.Ls, R.Ks, R.zc, R.Vb, R.ds, (double)R.tube.n};
+  const double head[HEAD] = {R.f0 * R.rate, R.fNat * R.rate, R.L, R.b, R.h, R.M, R.m, R.k, R.S, R.c, R.h0, R.bs, R.Ls, R.Ks, R.zc, R.Vb, R.ds, (double)R.tube.n};
   for (int i = 0; i < HEAD; i++) o[i] = head[i];
   for (int i = 0; i < MAX_SEG; i++) { o[HEAD + i] = R.tube.len[i]; o[HEAD + MAX_SEG + i] = R.tube.area[i]; }
 }
@@ -72,13 +72,14 @@ FORTE_EXPORT void regal_reed(int key, int rank, const double *P, double *out) {
 // The same reed's tube's input impedance at f: |Z| and its phase in out (lossless = 1: no losses).
 FORTE_EXPORT void regal_impedance(int key, int rank, const double *P, double f, int lossless, double *out) {
   designKey(key, rank, voicingOf(P), tuningOf(P), scratchReed);
-  const auto Z = inputImpedance(scratchReed.tube, f, lossless != 0);
+  const auto Z = inputImpedance(scratchReed.tube, f / scratchReed.rate, lossless != 0);
   out[0] = std::abs(Z); out[1] = std::arg(Z);
 }
 // Its first impedance peak (Hz) between fLo and fHi.
 FORTE_EXPORT double regal_first_peak(int key, int rank, const double *P, double fLo, double fHi) {
   designKey(key, rank, voicingOf(P), tuningOf(P), scratchReed);
-  return firstPeak(scratchReed.tube, fLo, fHi);
+  const double r = scratchReed.rate;
+  return r * firstPeak(scratchReed.tube, fLo / r, fHi / r);
 }
 // A tube of one cylinder (length, area): its input impedance and first peak, for the tests.
 FORTE_EXPORT void regal_cylinder_impedance(double len, double area, double f, int lossless, double *out) {
@@ -88,6 +89,39 @@ FORTE_EXPORT void regal_cylinder_impedance(double len, double area, double f, in
 }
 FORTE_EXPORT double regal_cylinder_peak(double len, double area, double fLo, double fHi) { Tube t; t.add(len, area); return firstPeak(t, fLo, fHi); }
 FORTE_EXPORT double regal_end_correction(double area) { Tube t; t.add(1, area); return endCorrection(t); }
+// The open end at ka: its reflection in the model's impedance (x = 0), or, with x = a/(c h), the
+// engine's own in steps of h, from what it sends back of a single pulse. out: |R|, its end correction
+// over a, and the flow out of the mouth for a wave of 1 over the flow that wave carries.
+FORTE_EXPORT void regal_open_end(double ka, double x, double *out) {
+  std::complex<double> R = openEnd(ka), U = 1.0 - R;
+  if (x > 0) {
+    static RegalEngine::Sim s; // big: not on the stack
+    s.ap = false; s.Zend = 1; s.end.design(x); s.end.reset();
+    R = U = 0;
+    for (int i = 0; i < 4096; i++) { const auto e = std::polar(1.0, -ka / x * i); R += s.openEndTick(i ? 0 : 1) * e; U += s.uEnd * e; }
+  }
+  out[0] = std::abs(R); out[1] = -std::arg(-R) / (2 * ka); out[2] = std::abs(U);
+}
+// The most the engine's end sends back of any frequency, delaying the wave by `extra` steps besides.
+FORTE_EXPORT double regal_end_max(double x, double extra) {
+  double most = 0;
+  for (int k = 0; k <= 200; k++) {
+    EndFilter e; e.design(x, extra);
+    std::complex<double> R = 0;
+    for (int i = 0; i < 1024; i++) R += e.tick(i ? 0 : 1) * std::polar(1.0, -PI * k / 200 * i);
+    most = std::max(most, std::abs(R));
+  }
+  return most;
+}
+// A key's rank's tube as the engine steps it, the reed shut: |Z| at n frequencies f, in their place.
+FORTE_EXPORT void regal_tube(int key, int rank, const double *P, int n, double *f) {
+  designKey(key, rank, voicingOf(P), tuningOf(P), scratchReed);
+  static std::array<double, 512> re, im;
+  n = std::min(n, 512);
+  for (int i = 0; i < n; i++) f[i] /= scratchReed.rate;
+  tubeImpedance(scratchReed, std::clamp(40 / scratchReed.f0, 0.05, 1.0), n, f, re.data(), im.data());
+  for (int i = 0; i < n; i++) f[i] = std::hypot(re[i], im[i]);
+}
 FORTE_EXPORT void regal_contact(double q, double h0, double *out) { contact(q, h0, out[0], out[1]); }
 FORTE_EXPORT double regal_gap_area(double q, double h0, double bs, double Ls) { return gapArea(q, h0, bs, Ls); }
 FORTE_EXPORT double regal_cantilever(double L, double h, double b, double M) { return cantileverFreq(L, h, b, M); }
@@ -103,7 +137,7 @@ FORTE_EXPORT double regal_bellows_pressure(double P0, double fill) { return bell
 FORTE_EXPORT double regal_measure(int key, int rank, const double *P, double fs, double P0, double t0, double t1, unsigned seed) {
   designKey(key, rank, voicingOf(P), tuningOf(P), scratchReed);
   const double f0 = scratchReed.f0;
-  return measureReed(scratchReed, fs, P0, t0 < 0 ? T0(f0) : t0, t1 < 0 ? T1(f0) : t1, seed ? seed : 12345);
+  return scratchReed.rate * measureReed(scratchReed, fs, P0, t0 < 0 ? T0(f0) : t0, t1 < 0 ? T1(f0) : t1, seed ? seed : 12345);
 }
 // The tuning tool: the ratio that cuts a tongue of shape `shape` (default voicing), its resonator cut
 // `off` harmonics from one of the note's, to sound f0 at P0 and fs; out[0] how many cents off it

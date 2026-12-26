@@ -11,7 +11,7 @@
 namespace forte::bowed {
 
 constexpr double OUT = 13;
-constexpr double G_DIRECT = 0.0057; // matches the modes' mean radiation (≈ −45 dB per newton) where they overlap
+constexpr double G_DIRECT = 0.0057; // matches the modes' mean radiation (≈ −45 dB per newton) where they overlap (× mobility)
 constexpr double F_BODY = 2400;     // plate modes are modelled up to here
 constexpr int POST_EVERY = 2048;    // samples between view updates (≈ 23 per second)
 constexpr double STROBE = 1.0 / 48; // the shape is sampled stroboscopically: the corner advances 1/48 period per frame
@@ -56,7 +56,7 @@ void OrganistaEngine::applyQuality() {
   if (hasParams && Pm.lifted) liftAll();
   const bool h = applied != Quality::high;
   if (h == half) return;
-  for (int m = 0; m < M; m++)
+  if (etaBody >= 0) for (int m = 0; m < M; m++) // (a board not built yet is at rest)
     if (h) q2[m] = (a1[m] * q2[m] - q1[m]) / a2[m]; // q[n−2] from q[n] and q[n−1]
     else q2[m] = (q1[m] + a2[m] * q2[m]) / a1[m];   // q[n−1] from q[n] and q[n−2]
   half = h; pair = 0; segH.fill(0);
@@ -77,24 +77,31 @@ void OrganistaEngine::setParams(const double *P) {
   }
   const Loop &L0 = S[0]->L;
   kB = (2 * L0.G) / (1 + L0.G * L0.Zall);
-  if (Pm.boardEta != etaBody) buildBody(Pm.boardEta);
+  if (Pm.boardEta != etaBody || Pm.mobility != mobBody) buildBody(Pm.boardEta, Pm.mobility);
   if (Pm.lifted && !(!first && old.lifted)) liftAll();
-  if (!first && old.force != Pm.force) for (int i = 0; i < nAct; i++) { Key &s = *act[i]; if (s.down) s.FT = keyForce(s.key, s.hold.vel(s.vel, s.after), Pm.force, s.after); }
+  for (int i = 0; i < nAct; i++) if (act[i]->down) setAim(*act[i]);
 }
 
-// The soundboard: plate modes driven at NSEG points along the bridge.
-void OrganistaEngine::buildBody(double eta) {
-  etaBody = eta;
+void OrganistaEngine::setAim(Key &s) const {
+  s.aim = keyForce(s.key, s.hold.vel(s.vel, s.after), Pm.force, s.after) * handPlace(expr.slideOr(s.key, Pm.beta));
+}
+
+// The soundboard: plate modes driven at NSEG points along the bridge. A board of `mobility` times
+// the admittance has its mass and stiffness (ρh, D) divided by it: Y∞ = 1/(8√(ρh)(DxDy)^¼) and each
+// mode's 1/M are × mobility and its frequencies stay, so the strings' force moves it that much more
+// and the strings load it that much more. What rings now rings on.
+void OrganistaEngine::buildBody(double eta, double mobility) {
+  etaBody = eta; mobBody = mobility;
   for (int i = 0; i < M; i++) {
     const BoardMode &m = modes[i];
-    const double sigma = std::numbers::pi * m.f * eta + m.load; // as boardModes(F_BODY, eta)
+    const double sigma = std::numbers::pi * m.f * eta + m.load * mobility; // as boardModes(F_BODY, eta), × 1
     const ModeCoeffs c = modeCoeffs(m.f, sigma, fs);
     const double om = TAU * m.f;
-    a1[i] = c.a1; a2[i] = c.a2; q1[i] = 0; q2[i] = 0;
+    a1[i] = c.a1; a2[i] = c.a2;
     for (int g = 0; g < NSEG; g++) {
       double xy[2];
       bridgePoint(KEY_LO + ((double)(KEY_HI - KEY_LO) * g) / (NSEG - 1), xy);
-      drive[i * NSEG + g] = (c.b * plateShape(m.m, m.n, xy[0], xy[1])) / m.M;
+      drive[i * NSEG + g] = mobility * (c.b * plateShape(m.m, m.n, xy[0], xy[1])) / m.M;
     }
     // mic j hears Re[w_j V]: w_r·v − w_i·(ω q) for a mode ringing at ω, written as w_r·v + w_i·a/ω
     cLr[i] = (m.w[0][0] * fs) / 2; cLi[i] = (m.w[0][1] * fs * fs) / om;
@@ -137,6 +144,7 @@ void OrganistaEngine::slide(double value, int key) {
   s->design(loopDesign(key, own(key), s->fs)); // the wheel meets the string elsewhere: its delays split anew
   if (bendNow * s->nb != 1) s->bend(bendNow * s->nb);
   s->setDamper(damped(*s), 6.91 / Pm.damper);
+  if (s->down) setAim(*s); // and the finger presses as it asks there
 }
 
 void OrganistaEngine::noteOn(int key, double velocity) {
@@ -145,9 +153,9 @@ void OrganistaEngine::noteOn(int key, double velocity) {
   activate(*s);
   if (s->nb != expr.bendOf(key)) { s->nb = expr.bendOf(key); s->bend(bendNow * s->nb); } // its own bend, at once
   s->down = true; s->vel = velocity; s->after = 0; s->hold.start();
-  s->FT = keyForce(key, velocity, Pm.force);
+  setAim(*s);
   const double rise = riseTime(velocity, Pm.attack);
-  s->up = s->FT / std::max(1.0, rise * fs);
+  s->up = s->aim / std::max(1.0, rise * fs);
   s->setDamper(false, 0);
   focus = key;
 }
@@ -157,13 +165,13 @@ void OrganistaEngine::noteOn(int key, double velocity) {
 void OrganistaEngine::noteOff(int key, double velocity) {
   Key *s = string(key);
   if (!s || !s->down) return;
-  s->down = false; s->FT = 0;
+  s->down = false; s->aim = 0;
   const double t = liftScale(velocity);
-  s->dn = std::max(s->FN, 1e-6) / (0.015 * t * t * fs);
+  s->dn = std::max(s->press, 1e-6) / (0.015 * t * t * fs);
 }
 
 void OrganistaEngine::allNotesOff() { // Panic: every string and the board to rest
-  for (int i = 0; i < nAct; i++) { Key &s = *act[i]; s.down = false; s.FT = 0; s.FN = 0; s.clear(); s.active = false; act[i] = nullptr; }
+  for (int i = 0; i < nAct; i++) { Key &s = *act[i]; s.down = false; s.aim = s.press = s.FN = 0; s.clear(); s.active = false; act[i] = nullptr; }
   nAct = 0;
   if (M) { q1.fill(0); q2.fill(0); bodyE = 0; }
   hp[0].reset(); hp[1].reset(); mass.y = 0; dl.fill(0);
@@ -173,7 +181,7 @@ void OrganistaEngine::allNotesOff() { // Panic: every string and the board to re
 void OrganistaEngine::pressure(double value, int key) { // MIDI aftertouch: one key (poly) or every held key (channel, −1)
   for (int i = 0; i < nAct; i++) {
     Key &s = *act[i];
-    if (s.down && (key < 0 || key == s.key)) { s.after = value; s.hold.pressed(key, s.key, ownPressure); s.FT = keyForce(s.key, s.hold.vel(s.vel, s.after), Pm.force, s.after); }
+    if (s.down && (key < 0 || key == s.key)) { s.after = value; s.hold.pressed(key, s.key, ownPressure); setAim(s); }
   }
 }
 
@@ -201,7 +209,7 @@ void OrganistaEngine::process(float *L, float *R, int n) {
       Key &s = *act[i];
       if (!s.down) continue;
       s.hold.step(m / fs);
-      if (s.hold.own) s.FT = keyForce(s.key, s.hold.vel(s.vel, s.after), Pm.force, s.after);
+      if (s.hold.own) setAim(s);
     }
     run(L + at, R + at, m);
   }
@@ -221,12 +229,14 @@ void OrganistaEngine::run(float *Lo, float *Ro, int n) {
   const double *dsrc = half ? driveH.data() : drive.data();
   for (int m = 0; m < M; m++) for (int k = 0; k < nSeg; k++) driveOn[m * nSeg + k] = dsrc[m * NSEG + segOn[k]];
   const double dph = (TAU * Pm.treadleRate) / fs, swing = Pm.treadle;
-  const double sDamp = 6.91 / Pm.damper;
+  const double sDamp = 6.91 / Pm.damper, direct = G_DIRECT * Pm.mobility;
   Key &fo = *S[focus - KEY_MIN];
   double vBm = vB;
+  Fr.tau = rosinLag(Pm.memory, vB);
   for (int i = 0; i < n; i++) {
     vBm += (vBt - vBm) * fly;
     const double vb = vBm * (1 + swing * fdlibm::sin(ph)); // V8's sine, to the last bit (fdlibm.h)
+    const double hand = handSpeed(vBm); // (the treadle's strokes pass under it)
     ph += dph; if (ph > TAU) ph -= TAU;
     double za = 0;
     for (int j = 0; j < nAct; j++) { const Key &s = *act[j]; za += s.Z * s.ob; }
@@ -235,10 +245,11 @@ void OrganistaEngine::run(float *Lo, float *Ro, int n) {
     double ftot = 0;
     for (int j = 0; j < nAct; j++) {
       Key &s = *act[j];
-      if (s.FN != s.FT) { // the key action: force ramps at the key's speed
-        if (s.FN < s.FT) s.FN = std::min(s.FT, s.FN + s.up);
-        else if (s.FN > s.FT) { s.FN = std::max(s.FT, s.FN - (s.down ? s.up : s.dn)); if (s.FN == 0 && damped(s)) s.setDamper(true, sDamp); }
+      if (s.press != s.aim) { // the key action: force ramps at the key's speed
+        if (s.press < s.aim) s.press = std::min(s.aim, s.press + s.up);
+        else if (s.press > s.aim) { s.press = std::max(s.aim, s.press - (s.down ? s.up : s.dn)); if (s.press == 0 && damped(s)) s.setDamper(true, sDamp); }
       }
+      s.FN = s.press * hand;
       double f = s.tick(Vt - s.kself * s.ob, vb * s.wheel, s.FN, Fr);
       const double chk = f + s.ob; // a NaN or ∞ here would reach every string through the shared bridge
       if (chk - chk != 0) { fault(s); f = 0; }
@@ -280,7 +291,7 @@ void OrganistaEngine::run(float *Lo, float *Ro, int n) {
       pair ^= 1;
       l = holdL; r = holdR;
     }
-    const double hf = G_DIRECT * mass.run(hp[1].run(hp[0].run(ftot)));
+    const double hf = direct * mass.run(hp[1].run(hp[0].run(ftot)));
     dl[dw] = hf; dw = (dw + 1) & 63;
     Lo[i] = (float)(OUT * (l + hf));
     Ro[i] = (float)(OUT * (r + dl[(dw - 23) & 63]));
@@ -305,7 +316,7 @@ void OrganistaEngine::run(float *Lo, float *Ro, int n) {
 // A string that has gone non-finite (or blown up) is silenced and stopped, alone: the others play
 // on. Its key has to be pressed again.
 void OrganistaEngine::fault(Key &s) {
-  s.clear(); s.down = false; s.FT = 0; s.FN = 0; s.after = 0;
+  s.clear(); s.down = false; s.aim = s.press = s.FN = 0; s.after = 0;
   s.setDamper(!Pm.lifted, 6.91 / Pm.damper);
   faults++;
 }
@@ -349,7 +360,7 @@ void OrganistaEngine::report() {
     }
   }
   m.type = msg::state; m.count = 10;
-  const double v[10] = {s.FN, s.FT, vB * s.wheel, s.L.beta, s.down ? 1.0 : 0.0, s.active ? 1.0 : 0.0, (double)motion.kind, motion.spp, Pact, fs / Pact};
+  const double v[10] = {s.FN, s.aim * grip(), vB * s.wheel, s.L.beta, s.down ? 1.0 : 0.0, s.active ? 1.0 : 0.0, (double)motion.kind, motion.spp, Pact, fs / Pact};
   for (int q = 0; q < 10; q++) m.values[q] = (float)v[q];
   post(m);
   lastPost = t;

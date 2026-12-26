@@ -75,7 +75,7 @@ const visible = (cv) => cv.offsetParent !== null;
 let infoT = 0;
 animate((t) => { if (t - infoT > 250) { infoT = t; if (live()) update(); else if (visible($('#info'))) info(); } });
 
-// One cycle, periodic, read at phase u in [0, 1) (linear between its ten samples).
+// One cycle, periodic, read at phase u in [0, 1) (linear between its samples).
 const at = (a, u) => { const x = u * a.length, i = Math.floor(x) % a.length, j = (i + 1) % a.length, f = x - Math.floor(x); return a[i] + (a[j] - a[i]) * f; };
 
 // The folds in cross-section, slowed down: one cycle every 1.5 s.

@@ -16,7 +16,7 @@ export const INSTRUMENT = {
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
   picks: [ // the eight its menu opens on, and its README's Where to start
-    'Chladni’s clavicylinder (1800)',
+    'Chladni’s clavicylinder',
     'Iron that rings on, in a cathedral',
     'Quick and dry: trills and runs',
     'Thick iron, four cloths: a bassoon’s bass',
