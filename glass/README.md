@@ -59,6 +59,11 @@ F3–A6. The wall thickness is solved so that the (2,0) mode is on pitch. It
 comes out at 1.75–2.8 mm, mean 2.49 mm, which matches Franklin's tenth of an
 inch (2.54 mm) without being fitted to it (tested).
 
+The view *The bowls on their spindle* draws them as the player sees them, widths to scale, in the
+colours the same letter gives: inside the brims, C red, D orange, E yellow, F green, G blue, A indigo
+and B purple, and "every semitone white". They turn up and away from the fingers, as Franklin found
+best, and each lights with the level its own bowl sounds at. Pressing one plays it.
+
 **Full range** (under Glass) opens the keys past the compass for an 88-key
 keyboard. Below F3 the same straight line carries on, to a 14.7-inch bowl at
 A0 with a 0.83 mm wall: its (2,0) mode at 27.5 Hz radiates feebly (ε₂ ≈ 10⁻⁴),
