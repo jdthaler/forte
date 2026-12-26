@@ -86,7 +86,7 @@ Tree treeOf(const double *P) {
   const Branch b = t.branch = branchOf(P);
   const auto is = [b](auto... of) { return ((b == of) || ...); };
   const int mode = at(P, p::mode);
-  t.byPrimary = mode == mode_::primaries;
+  t.byPrimary = mode == mode_::virasoro || mode == mode_::extended;
   const bool rings = !t.byPrimary;
   // off criticality, gauged, or cut open where boundary states with a choice of two are built: heated
   t.massive = rings && is(Branch::ising, Branch::dirac) && at(P, p::criticality) != criticality_::critical;
@@ -113,7 +113,7 @@ Tree treeOf(const double *P) {
 
 double warmShare(double h, double hb) { return std::clamp((WARM_H - std::max(h, hb)) / (WARM_H - COOLER), 0.0, 1.0); }
 
-double Tree::warmth(Probe p, const Primary &q, double R) const {
+double Tree::warmth(Probe p, const Operator &q, double R) const {
   if (p == ENERGY || p == LAMBDA) return 1;
   switch (branch) {
     case Branch::circle: case Branch::gauged: case Branch::dirac: case Branch::ising: return 1;
@@ -140,7 +140,7 @@ Strike struckBy(const double *P, const Tree &t, const Member &m) {
   if (t.asked != PRIMARY) return s;
   if (m.theory == ORBIFOLD && t.branch == Branch::series) {
     KeyField keys[KEY_PRIMARIES + 1];
-    const int n = keyFields(m.theory, m.R, keys, KEY_PRIMARIES + 1);
+    const int n = keyFields(Algebra::extended, m.theory, m.R, keys, KEY_PRIMARIES + 1);
     if (n < 2) return {ENERGY, {}};
     const KeyField &k = keys[std::clamp(at(P, p::primary), 1, n - 1)];
     s.probe = k.probe;

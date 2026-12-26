@@ -221,7 +221,7 @@ the control where `shows` puts it, and compares them. Leave it out where a press
 slider does.
 
 Page-only settings (`base`, `arrows`, `holdHint`, `noteData`, `keyNames` and the `on…` hooks)
-stay in the page. `keyNames(P)` is for keys that are not all notes (2d CFTs' Primaries keyboard,
+stay in the page. `keyNames(P)` is for keys that are not all notes (2d CFTs' primaries modes,
 a primary on each key): it returns the keys that play with the settings P, a Map from key to the
 name the key shows, and every other key is dimmed and plays nothing, a press on one toasting
 `silentKey(P, key)` (`shared/shell.js`, `shared/keyboard.js` names); the engine must stay silent

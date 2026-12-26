@@ -83,9 +83,10 @@ FORTE_EXPORT int cft_probe_spectrum(int p, int t, double R, double beta, double 
                               : lambda::coldLines(centralCharge(theoryOf(t)), g.h, g.hb, std::min(D, D_MAX), theta, ls.data()));
   } else if (probeOf(p) == PRIMARY && !generic && q.pair) {
     PairWork pw(max);
-    n = pairLines(theoryOf(t), R, bt, omega, theta, D, ls.data(), max, work(), pw, dc, q, reachOf(pulse, probeNote(PRIMARY, theoryOf(t), R, q)));
+    n = pairLines(theoryOf(t), R, bt, omega, theta, D, ls.data(), max, work(), pw, dc, q, reachOf(pulse, noteOf(PRIMARY, theoryOf(t), R, q)));
   } else n = generic ? std::min(max, generic::energyLines(c, bt * (1 - om), bt * (1 + om), std::min(D, D_MAX), theta, ls.data()))
-                     : probeLines(probeOf(p), theoryOf(t), R, beta, omega, theta, D, ls.data(), max, work(), dc, q, reachOf(pulse, probeNote(probeOf(p), theoryOf(t), R, q)), flux);
+    : probeOf(p) == PRIMARY ? operatorLines(theoryOf(t), R, beta, omega, theta, D, ls.data(), max, work(), dc, q, reachOf(pulse, noteOf(PRIMARY, theoryOf(t), R, q)), flux)
+                     : probeLines(probeOf(p), theoryOf(t), R, beta, omega, theta, D, ls.data(), max, work(), dc, q, reachOf(pulse, noteOf(probeOf(p), theoryOf(t), R, q)), flux);
   for (int i = 0; i < n; i++) {
     const ProbeLine &l = ls[i];
     double *o = out + 8 * i;
@@ -94,7 +95,7 @@ FORTE_EXPORT int cft_probe_spectrum(int p, int t, double R, double beta, double 
   out[8 * max] = dc[0]; out[8 * max + 1] = dc[1];
   return n;
 }
-FORTE_EXPORT double cft_probe_note(int p, int t, double R, int qm, int qn, int qs, int qi) { return probeNote(modelProbe(probeOf(p)), theoryOf(t), R, primaryArg(qm, qn, qs, qi)); }
+FORTE_EXPORT double cft_probe_note(int p, int t, double R, int qm, int qn, int qs, int qi) { return noteOf(modelProbe(probeOf(p)), theoryOf(t), R, primaryArg(qm, qn, qs, qi)); }
 // the Δ whose quanta Ring temperature counts for the probe (2dcft-engine.h kTUnit)
 FORTE_EXPORT double cft_kt_unit(int p, int t, double R, int qm, int qn, int qs, int qi) { return kTUnit(probeOf(p), theoryOf(t), R, primaryArg(qm, qn, qs, qi)); }
 // Λ (2dcft-lambda.h), for the tests and the views: ⟨[A_k, A₋ₖ]⟩ over the vacuum's family at β (≤ 0: cold), over its S
@@ -106,7 +107,7 @@ FORTE_EXPORT double cft_lambda_closed(double c, double k) { return lambda::cold(
 // PRIMARY's operators: the (h, h̄) one names (out[0], out[1]); a theory's list of them (h, h̄ pairs, returns
 // how many); and, for the tests, a c = 1 theory's Virasoro primaries up to D (h, h̄, multiplicity)
 FORTE_EXPORT void cft_primary(int t, double R, int qm, int qn, int qs, int qi, double *out) {
-  const Field f = primaryOf(theoryOf(t), R, primaryArg(qm, qn, qs, qi));
+  const Field f = fieldOf(theoryOf(t), R, primaryArg(qm, qn, qs, qi));
   out[0] = f.h; out[1] = f.hb;
 }
 FORTE_EXPORT int cft_primaries(int t, double *out, int max) {
@@ -118,12 +119,12 @@ FORTE_EXPORT int cft_primaries(int t, double *out, int max) {
 // The Primaries keyboard (2dcft-keys.h): theory t's keys at radius R, the identity's first, each (probe, m, n,
 // sector's code (sectorCode), index, h, h̄) (returns how many); the circle's 2pq classes at R² = p/q, (h, h̄) each; and whether R² is such a
 // fraction, p and q in out
-FORTE_EXPORT int cft_keys(int t, double R, double *out, int max) {
+FORTE_EXPORT int cft_keys(int a, int t, double R, double *out, int max) {
   KeyField k[KEY_PRIMARIES + 1];
-  const int n = keyFields(theoryOrGeneric(t), R, k, std::min(max, KEY_PRIMARIES + 1));
+  const int n = keyFields(a ? Algebra::extended : Algebra::virasoro, theoryOrGeneric(t), R, k, std::min(max, KEY_PRIMARIES + 1));
   for (int i = 0; i < n; i++) {
     double *o = out + 7 * i;
-    o[0] = k[i].probe; o[1] = k[i].primary.m; o[2] = k[i].primary.n; o[3] = sectorCode(k[i].primary); o[4] = k[i].primary.index; o[5] = k[i].h; o[6] = k[i].hb;
+    o[0] = k[i].probe; o[1] = k[i].primary.m; o[2] = k[i].primary.n; o[3] = sectorCode(k[i].primary); o[4] = placeCode(k[i].primary); o[5] = k[i].h; o[6] = k[i].hb;
   }
   return n;
 }
@@ -175,14 +176,14 @@ FORTE_EXPORT int cft_probe_lines(int p, int t, double R, double kT, double omega
   S->tau = (S->beta > 0 && (pr == PRIMARY || (pr == LIGHTEST && th == ORBIFOLD))) || (a != 0 && (pr == PRIMARY || pr == LIGHTEST)) ? tau * f : 0; // (in periods of the note, as the engine's)
   S->ears[0] = {-thetaL, readL, opL}; S->ears[1] = {theta, readR, opR, flipR != 0};
   S->theta = theta != 0 ? std::abs(theta) : std::abs(thetaL);
-  const double note = probeNote(modelProbe(pr), th, Rm, q);
+  const double note = noteOf(modelProbe(pr), th, Rm, q);
   S->D = S->beta > 0 && th != CIRCLE && pr != MODULUS ? reachedD(reachOf(S->tau, note), note, f) : D_MAX; // (as the engine's)
   S->n = spectrumLines(*S, S->theta, S->lines.data(), work(), ew->pair, reachOf(S->tau, note));
   pickupWeights(*S, note, work(), *ew);
   std::vector<uint32_t> keys(K);
   std::vector<double> freqs(K), amps(K), cpsi(K), spsi(K), lre(K), lim(K);
   double total = 0;
-  const int n = probeRingLines(*S, R, probeNote(modelProbe(pr), th, R, q), f, fmax, eps, age, tau, K, *scratch, {keys.data(), freqs.data(), amps.data(), cpsi.data(), spsi.data(), lre.data(), lim.data()}, &total, a);
+  const int n = probeRingLines(*S, R, noteOf(modelProbe(pr), th, R, q), f, fmax, eps, age, tau, K, *scratch, {keys.data(), freqs.data(), amps.data(), cpsi.data(), spsi.data(), lre.data(), lim.data()}, &total, a);
   for (int i = 0; i < n; i++) { double *o = out + 7 * i; o[0] = keys[i]; o[1] = freqs[i]; o[2] = amps[i]; o[3] = cpsi[i]; o[4] = spsi[i]; o[5] = lre[i]; o[6] = lim[i]; }
   out[7 * K] = total;
   return n;
@@ -200,7 +201,7 @@ FORTE_EXPORT int cft_probe_hot(int p, int t, double R, int qm, int qn, int qs, i
   const Probe pr = probeOf(p);
   return ringHot(pr, th, keptPrimary(th, pr, primaryArg(qm, qn, qs, qi), KEY_CHARGE), th == CIRCLE || th == ORBIFOLD ? R : 1); // (Λ: cold, but on the generic theory)
 }
-FORTE_EXPORT int cft_probe_exists(int p, int t, int qm, int qn, int qs, int qi) { return probeOf(p) == LAMBDA || probeExists(probeOf(p), theoryOf(t), keptPrimary(theoryOf(t), probeOf(p), primaryArg(qm, qn, qs, qi), KEY_CHARGE)); }
+FORTE_EXPORT int cft_probe_exists(int p, int t, int qm, int qn, int qs, int qi) { return probeOf(p) == LAMBDA || strikes(probeOf(p), theoryOf(t), keptPrimary(theoryOf(t), probeOf(p), primaryArg(qm, qn, qs, qi), KEY_CHARGE)); }
 // the minimal models (2dcft-minimal.h): c, m, the series ('A', 'D', 'E' as a char code; 0 on c = 1), the Kac
 // table's labels and their h, the S-matrix, the vacuum's label and each label's (r, s) as 64r + s, the lightest
 // scalar's label
@@ -517,7 +518,7 @@ FORTE_EXPORT void cft_tree(const double *P, double R, double *out) {
   const strip::Ends e = t.open ? strip::kept(m.theory, endsOf(P, t)) : strip::Ends{};
   const double v[] = {(double)m.theory, m.R, (double)t.branch, (double)t.asked, (double)t.open, (double)t.dual, (double)t.massive, (double)t.gauged, (double)t.slides,
                       t.mass(P[p::mass]), t.flux(P[p::flux]), t.gauge(P[p::gauge]), (double)t.ear((int)P[p::ear]), (double)lockOf(P),
-                      (double)s.probe, primaryCode(s.primary), t.warmth(s.probe, s.primary, R), boundaryCode(keptBoundary(m.theory, s.probe == QUENCH, quenchOf(P, t))), strip::endCode(e.a), strip::endCode(e.b)};
+                      (double)s.probe, primaryCode(s.primary), (double)placeCode(s.primary), t.warmth(s.probe, s.primary, R), boundaryCode(keptBoundary(m.theory, s.probe == QUENCH, quenchOf(P, t))), strip::endCode(e.a), strip::endCode(e.b)};
   std::copy(std::begin(v), std::end(v), out);
 }
 // The lines an engine sounds now, every ring's: (its key, the line's frequency in Hz, its amplitude, and each pickup's

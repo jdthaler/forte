@@ -47,7 +47,7 @@ struct Tree {
   // the others 1 where the branch computes them warm and 0 where they strike a cold ring, and on the orbifold a cosine's
   // coming down from 1 at h, h̄ = COOLER to 0 at the model's WARM_H, past which its warm ring is not computed: so that
   // a Radius taking it past there cools it on the way, and it never goes cold all at once
-  double warmth(Probe p, const Primary &q, double R) const;
+  double warmth(Probe p, const Operator &q, double R) const;
   // a pickup's own operator: under the Probe T + T̄, the boson's on the circle, ε on the Ising model; else EAR_SAME (0)
   int ear(int op) const;
 };
