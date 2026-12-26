@@ -4,7 +4,8 @@
 //   each normal mode an exact damped oscillator, kept as a phasor c (displacement Re c), so a
 //   change of the trap's frequency, its losses or its crystal keeps the motion where it is
 //   a key's press: a laser pulse, a kick to each mode's velocity; a restrike adds to what rings
-//   the sound: the image current each mode's velocity drives in the two electrodes, left and right
+//   the sound: the image current each mode's velocity drives in the two electrodes, left and right,
+//   what they hear oppositely a quarter of a cycle apart, so that mono keeps it
 //   held, a mode loses energy only to the electrodes' resistor; a key let go turns on the cooling
 //   laser (Space and CC64 keep it off)
 //   the mod wheel's radial pull, moved while keys sound: the crystal is solved again, and each
@@ -50,7 +51,7 @@ struct Voice {
   double fNow = 0; // its axial frequency as last tuned: the note × the wheel's bend × its own
   double lam[MAXM] = {}, wl[MAXM] = {}, wr[MAXM] = {}, sR[MAXM] = {}, sD[MAXM] = {};
   bool on[MAXM] = {}; // modes it plays (Quality)
-  // per mode: the phasor, its step per sample, its output weights, and the σ and ω_d they were made for
+  // per mode: the phasor, its step per sample, its output weights (Re and Im), and the σ and ω_d they were made for
   double cr[MAXM] = {}, ci[MAXM] = {}, rr[MAXM] = {}, ri[MAXM] = {};
   double lr[MAXM] = {}, li[MAXM] = {}, gr[MAXM] = {}, gi[MAXM] = {};
   double sig[MAXM] = {}, wd[MAXM] = {};

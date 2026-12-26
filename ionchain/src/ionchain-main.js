@@ -30,13 +30,13 @@ const fmtHz = (f) => (f >= 1e6 ? `${(f / 1e6).toFixed(2)} MHz` : f >= 1000 ? `${
 const dB = (a) => 20 * Math.log10(Math.max(a, 1e-9));
 
 // What each mode sounds like for the focused key: its frequency, and how loud the pulse and the
-// electrodes make it (the kick through the pulse's spectrum, times the louder electrode).
+// electrodes make it (the kick through the pulse's spectrum, times what the two electrodes hear).
 function heard(P) {
   const st = live(), f = st ? st.f : tunedFreq(P, focus);
   const tau = P.pulse * 1e-6;
   const modes = crystal.lam.map((l, m) => {
     const fm = f * Math.sqrt(l);
-    const a = Math.abs(crystal.kick[m] * model.pulse(SLOW * fm, tau)) * Math.max(Math.abs(crystal.wl[m]), Math.abs(crystal.wr[m]));
+    const a = Math.abs(crystal.kick[m] * model.pulse(SLOW * fm, tau)) * Math.hypot(crystal.wl[m], crystal.wr[m]) * model.sounding(l);
     return { m, f: fm, ratio: Math.sqrt(l), a, axial: axialShare(m) > 0.5 };
   });
   const top = Math.max(1e-12, ...modes.map((x) => x.a));
@@ -51,10 +51,11 @@ function axialShare(m) {
 }
 
 // The trap's radial pull ω_x/ω_z for the focused note: the wheel's, or the note's own where its
-// Slide has moved its trap (the engine reports it in single precision).
+// Slide has moved its trap (the engine reports it in single precision). A note of another number of
+// ions, still ringing as a preset changes it, says nothing of this crystal.
 function pull(P) {
   const st = live();
-  return st && Math.abs(st.alpha - P.aniso) > 1e-5 * P.aniso ? st.alpha : P.aniso;
+  return st && st.z.length === P.ions && Math.abs(st.alpha - P.aniso) > 1e-5 * P.aniso ? st.alpha : P.aniso;
 }
 let pulled = NaN;
 
@@ -90,9 +91,10 @@ animate((t) => { if (t - infoT > 250 && visible($('#info'))) { infoT = t; info()
 animate((t) => { if (t - pullT > 120) { pullT = t; if (pull(shell.P) !== pulled) update(); } });
 
 // The crystal, as a camera on the trap sees it: each ion's fluorescence, smeared along the
-// motion the engine reports (its RMS displacement, exaggerated to fit), the electrodes beside it,
-// and the laser's line flashing when a key is struck.
-let scale = 0;
+// motion the engine reports (its RMS displacement, exaggerated to fit when the key is struck or its
+// trap's radial pull changes, and by as much from then on, so the smear shrinks as the note dies
+// away), the electrodes beside it, and the laser's line flashing when a key is struck.
+let scale = 0, scaledFor = '';
 // how far off the axis the chain is at z: on the straight line between the ions either side (as the
 // engine aims its beam, ionchain-model.cpp)
 function chainAt(c, z) {
@@ -149,7 +151,9 @@ animate((t) => {
   // the ions: a glow each, smeared over its motion
   const zs = st?.z ?? [], xs = st?.x ?? [];
   const most = Math.max(1e-12, ...zs, ...xs);
-  scale = most > 1e-12 ? Math.max(scale * 0.98, most) : scale * 0.98; // the exaggeration: the loudest ion's motion, slowly let go
+  const fitFor = `${kickAt} ${st?.alpha}`;
+  if (fitFor !== scaledFor) { scaledFor = fitFor; scale = 0; }
+  scale = Math.max(scale, most); // the exaggeration: the loudest ion's motion since then
   const room = 0.2 * Math.min(c.N > 1 ? c.spacing : 1, 1);
   const r0 = Math.max(2.5, Math.min(9, 0.12 * c.spacing * k));
   const cooled = st?.cooled;

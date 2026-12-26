@@ -19,13 +19,14 @@ double crystalCapacity(double side, double T) {
   return 12 * PI4 / 5 * atoms * KB * x * x * x;
 }
 
-double resistance(double t0, double T) { return R0 * fdlibm::exp(std::sqrt(t0 / T)); }
+double resistance(double t0, double V, double T) { return R0 * fdlibm::exp(std::sqrt(t0 / T) - B_FIELD * V / (T * std::sqrt(T))); }
 
 void Bolometer::set(const double *P) {
   Vb = P[p::bias];
   Cp = P[p::wire] * 1e-12;
   iCp = 1 / Cp;
   T0 = P[p::t0];
+  sT0 = std::sqrt(T0);
   Ts = P[p::tbase] * 1e-3;
   Gct = Gts = P[p::clamp] * 1e-9;
   cc = crystalCapacity(P[p::side], 1);
@@ -34,14 +35,15 @@ void Bolometer::set(const double *P) {
 // (Divisions are slow next to the rest: one each for 1/T_e, 1/C_c and 1/C_t, the others multiply.)
 Bolometer::State Bolometer::deriv(const State &y, double *sub, double *dia, double *sup) const {
   const double V = y[0], Te = y[1], Tc = y[2], Tt = y[3];
-  const double iTe = 1 / Te, s = std::sqrt(T0 * iTe), iR = fdlibm::exp(-s) * (1 / R0); // 1/R(T_e)
+  const double iTe = 1 / Te, rTe = std::sqrt(iTe), s = sT0 * rTe, u = B_FIELD * V * iTe * rTe; // ln R = ln R₀ + s − u
+  const double iR = fdlibm::exp(u - s) * (1 / R0); // 1/R(V, T_e)
   const double Te2 = Te * Te, Tc2 = Tc * Tc, Tea = Te2 * Te2 * Te, Tca = Tc2 * Tc2 * Tc;
   const double Pec = G_EP * (Tea - Tca), Pct = Gct * (Tc - Tt), Pts = Gts * (Tt - Ts);
   const double iCe = iTe * (1 / GAMMA_E), iCc = 1 / (cc * Tc2 * Tc), iCt = 1 / (C_PTFE * Tt), J = V * V * iR;
   if (dia) {
-    const double Ge = A_EP * G_EP * Te2 * Te2, Gc = A_EP * G_EP * Tc2 * Tc2, dlnR = -0.5 * s * iTe; // d ln R / dT_e
-    dia[0] = -(1 / RL + iR) * iCp;      sup[0] = V * iR * dlnR * iCp;
-    sub[1] = 2 * V * iR * iCe;          dia[1] = (-J * dlnR - Ge) * iCe;  sup[1] = Gc * iCe;
+    const double Ge = A_EP * G_EP * Te2 * Te2, Gc = A_EP * G_EP * Tc2 * Tc2, dlnR = (1.5 * u - 0.5 * s) * iTe; // ∂ ln R / ∂T_e (and ∂ ln R / ∂V = −u/V)
+    dia[0] = -(1 / RL + iR * (1 + u)) * iCp; sup[0] = V * iR * dlnR * iCp;
+    sub[1] = V * iR * (2 + u) * iCe;    dia[1] = (-J * dlnR - Ge) * iCe;  sup[1] = Gc * iCe;
     sub[2] = Ge * iCc;                  dia[2] = (-Gc - Gct) * iCc;       sup[2] = Gct * iCc;
     sub[3] = Gct * iCt;                 dia[3] = (-Gct - Gts) * iCt;
   }
@@ -171,11 +173,26 @@ void Bolometer::kick(State &y, double E) const {
   y[2] = std::sqrt(std::sqrt(T2 * T2 + 4 * E / cc));
 }
 
-// At rest every link carries the Joule heat P = V²/R(T_e) on to the sink, so T_t, T_c and V follow
+// The voltage across the thermistor with its electrons at T_e and the bias steady: the divider
+// (V_b − V)/R_L = V/R(V, T_e), whose R falls as V grows. In x = ln V it is x + cV − s + ln(R_L/R₀) −
+// ln(V_b − V) = 0, growing and convex in x, so Newton's steps from the divider without the field
+// (which is above the root) come down to it without passing it.
+double Bolometer::divider(double Te) const {
+  const double s = std::sqrt(T0 / Te), c = B_FIELD / (Te * std::sqrt(Te)), k = fdlibm::log(RL / R0) - s;
+  double V = Vb / (1 + fdlibm::exp(k));
+  for (int i = 0; i < 40; i++) {
+    const double f = fdlibm::log(V / (Vb - V)) + c * V + k, d = f / (1 + c * V + V / (Vb - V)); // the step in ln V
+    V *= fdlibm::exp(-d);
+    if (std::fabs(d) < 1e-14) break;
+  }
+  return V;
+}
+
+// At rest every link carries the Joule heat P = V²/R on to the sink, so T_t, T_c and V follow
 // from T_e, and T_e solves g(T_e⁵ − T_c⁵) = P: bisected on T_e.
 Bolometer::State Bolometer::equilibrium() const {
   auto at = [&](double Te, State &y) {
-    const double R = resistance(T0, Te), V = Vb * R / (R + RL), P = V * V / R;
+    const double V = divider(Te), P = V * (Vb - V) / RL;
     const double Tt = Ts + P / Gts, Tc = Tt + P / Gct;
     y = {V, Te, Tc, Tt};
     return fdlibm::pow(Tc * Tc * Tc * Tc * Tc + P / G_EP, 1 / A_EP) - Te; // > 0: T_e is too cold
@@ -183,7 +200,7 @@ Bolometer::State Bolometer::equilibrium() const {
   State y{};
   double lo = Ts, hi = Ts;
   while (at(hi, y) > 0 && hi < 10) hi *= 1.5;
-  for (int i = 0; i < 80; i++) {
+  for (int i = 0; i < 54; i++) {
     const double mid = 0.5 * (lo + hi);
     (at(mid, y) > 0 ? lo : hi) = mid;
   }
