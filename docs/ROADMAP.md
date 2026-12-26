@@ -28,7 +28,7 @@ Set aside, not dropped: kept in the repository so it can come back if people wan
   (`node test/combine-tests.mjs`, `node tools/check-pages.mjs combine`). What only it used in `shared/`
   is still there (`kb.zones`, `SUM_LIMITER`), and so are the combinations people saved in their
   browsers.
-- **Morph** (Jesse, 2026-12-26). A slider from one preset to another, the last group under All controls,
+- **Morph** (Jesse, 2026-12-26). A slider from one preset to another, the last group under More controls,
   which an FC-300's EXP 2 moved: numbers glide, choices and switches change halfway, and the volume,
   the room and the tuning stay. To bring it back, revert the commit "Stash Morph". The plugins'
   code still has it.

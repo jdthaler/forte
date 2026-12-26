@@ -7,25 +7,26 @@
 //             The bar has a toggle for each view (a tap turns it on or off: at first the
 //             main views, cards marked data-perform, are on and the rest off), then a
 //             button that folds the views away;
-//   controls  a bar, then the Controls panel (#controls), which opens on the instrument's main
-//             controls: any control surface a page marks data-control, such as the organ's
+//   controls  a bar, with the presets (and "Default settings", which stands in for the page's
+//             Reset button) and the volume at its left, then the Controls panel (#controls),
+//             which opens on the instrument's main controls: any control surface a page marks data-control, such as the organ's
 //             drawbars, then those its descriptor lists (main), a real instrument's own and the
-//             few that most change its physics. The bar's All controls brings every control
-//             instead, the groups side by side; then come its tools (the presets, with "Default
-//             settings", which stands in for the page's Reset button) and a button that folds the
-//             panel away. The main controls take the height they need and the views the rest;
-//             with every control on show the bar's top edge is a handle: dragged, it shares the
-//             height between the views and the controls, down to nothing for either (the bars stay);
+//             few that most change its physics. More controls, at the bar's end, opens the panel
+//             on every control, the groups side by side, and back. The main controls take the
+//             height they need and the views the rest. The bar's top edge is a handle: dragged up
+//             from the main controls it brings every control, and then shares the height between
+//             the views and the controls, down to nothing for either (the bars stay);
 //   footer    the keyboard bar (⌨ for the page's computer-keyboard and MIDI hints, key size, ◀ an
 //             overview of the whole range ▶, the few small controls you reach for mid-phrase,
-//             marked `strip: true` (which the page gives data-perform): the volume, a pedal;
+//             marked `strip: true` (which the page gives data-perform): a pedal, a mute;
 //             then the pedal button) and the
 //             keys: as many as fit the width at the chosen key size.
 // A phone has no room to share: there the page scrolls, the views above the controls, and
-// the controls' bar sticks above the keys; its chevron scrolls the controls up into view.
+// the controls' bar sticks above the keys; its chevron scrolls the controls up into view and
+// back, and More controls is at the end of the main ones.
 // Explanations wait behind ⓘ buttons: a parameter's hint, a view's caption. Each opens in a
 // small window over the page (shared/info.js), one at a time, and nothing moves for it.
-// All controls and how the height is shared are the same on every page; everything else, what's
+// More controls and how the height is shared are the same on every page; everything else, what's
 // turned on among it, is remembered per instrument. Also handles iOS audio quirks. Imported by
 // shared/nav.js, so it runs before the page's own scripts. Other code can add its own
 // tools to either bar: barTools('views') or barTools('controls').
@@ -72,6 +73,10 @@ const split = (() => {
 // The Controls panel's main controls, or every control: the same on every page.
 const CONTROLS = 'forte/controls/v1';
 let every = (() => { try { return localStorage.getItem(CONTROLS) === 'all'; } catch { return false; } })();
+function setEvery(on) {
+  every = on;
+  try { localStorage.setItem(CONTROLS, on ? 'all' : 'main'); } catch { /* storage unavailable */ }
+}
 const saveSplit = () => { try { localStorage.setItem(SPLIT, JSON.stringify(split)); } catch { /* storage unavailable */ } };
 
 const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
@@ -99,24 +104,29 @@ const footer = document.querySelector('body > footer');
 const viewsEl = document.querySelector('#views');
 
 // ---------------------------------------------------------------------------
-// the bars: one heads the views and one the controls. Each has its toggles (which take what
-// room is left, wrapping, or on a phone sliding sideways), then its tools, then a button
-// that folds its panel away.
+// the bars: one heads the views and one the controls. The views' has a toggle for each (they take
+// what room is left, wrapping, or on a phone sliding sideways); then come the bar's tools, and a
+// button that folds the panel away, or for the controls opens it further.
 
 const CHEVRON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6"/></svg>';
 function makeBar(kind, label, aria, panel) {
   const bar = el('div', `forte-bar forte-${kind}-bar`);
-  const toggles = el('div', 'forte-toggles'), row = el('div', `forte-${kind === 'views' ? 'view' : 'control'}-toggles`);
-  row.setAttribute('role', 'group');
-  row.setAttribute('aria-label', aria);
-  row.appendChild(el('span', 'forte-toggles-label', label));
-  toggles.appendChild(row);
+  let row = null;
+  if (label) {
+    const toggles = el('div', 'forte-toggles');
+    row = el('div', 'forte-view-toggles');
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', aria);
+    row.appendChild(el('span', 'forte-toggles-label', label));
+    toggles.appendChild(row);
+    bar.append(toggles);
+  }
   const tools = el('div', 'forte-bar-tools');
   const fold = button('');
   fold.className = 'forte-fold';
   fold.innerHTML = CHEVRON;
   fold.setAttribute('aria-controls', panel.id);
-  bar.append(toggles, tools, fold);
+  bar.append(tools, fold);
   panel.before(bar);
   return { bar, row, tools, fold };
 }
@@ -222,25 +232,25 @@ function arrange() {
 // The controls: the Controls panel, and the groups the page builds in it (maybe after this runs).
 // A group whose parameters have all moved above the keys has none.
 const groups = [];
-let mainBox = null, mainHome = null, allButton = null, controlsLabel = null;
+let mainBox = null, moreBelow = null, hasMain = false;
 if (sidebar && mainEl) {
-  bars.controls = makeBar('controls', 'Controls', 'Controls to show', sidebar);
+  bars.controls = makeBar('controls', '', '', sidebar);
+  bars.controls.fold.classList.add('forte-more');
+  bars.controls.fold.prepend(el('span'));
   // the views first in the page's order too, as on screen: Tab and screen readers reach them before the controls
   if (bars.views && viewsEl.parentElement === bars.controls.bar.parentElement) bars.controls.bar.before(bars.views.bar, viewsEl);
-  controlsLabel = bars.controls.row.querySelector('.forte-toggles-label');
-  allButton = button('All controls', 'Show every control of the instrument');
-  allButton.className = 'forte-all';
-  allButton.hidden = true; // until the page has main controls (placeMain)
-  allButton.addEventListener('click', () => {
-    every = !every;
-    try { localStorage.setItem(CONTROLS, every ? 'all' : 'main'); } catch { /* storage unavailable */ }
-    apply(); unfocus(allButton);
-  });
-  bars.controls.row.appendChild(allButton);
   mainBox = el('div', 'forte-main');
   mainBox.setAttribute('role', 'group');
   mainBox.setAttribute('aria-label', 'Main controls');
   sidebar.prepend(mainBox);
+  // on a phone, where the bar's button brings the controls into sight, More controls ends them
+  moreBelow = button('More controls');
+  moreBelow.className = 'forte-more-below';
+  moreBelow.addEventListener('click', () => {
+    setEvery(!every); apply(); unfocus(moreBelow);
+    if (!every) toControls(); // the page is shorter: back to the main ones
+  });
+  sidebar.append(moreBelow);
 }
 // A control surface (the organ's drawbars) comes first among the groups, two columns wide.
 if (bars.controls && surfaces.length) {
@@ -268,7 +278,7 @@ function addGroups() {
 }
 // The main controls: the surfaces, then what the page marks data-main (the descriptor's main,
 // shared/shell.js; the organ's switches), in that order. While they alone are on show they stand in
-// a box of their own, each leaving a mark where it came from, to go back to with All controls: the
+// a box of their own, each leaving a mark where it came from, to go back to with More controls: the
 // ones drawn as the instrument has them (stops, tabs, knobs: shared/faces.js) by their groups, and
 // so is a long run of sliders (the Telharmonium's stops); the rest side by side.
 const homes = new Map(); // a main control → the mark where it came from
@@ -278,13 +288,12 @@ const LONG = 6; // sliders of one group, or more, stand together
 function placeMain() {
   if (!mainBox) return;
   const own = [...sidebar.querySelectorAll('[data-main]')].sort((a, b) => a.dataset.main - b.dataset.main);
-  const some = own.length > 0 || homes.size > 0;
-  const showing = some && !every;
+  hasMain = own.length > 0 || homes.size > 0;
+  const showing = hasMain && !every;
   body.classList.toggle('main-controls', showing);
-  allButton.hidden = !some;
-  allButton.setAttribute('aria-pressed', String(every));
-  allButton.title = every ? 'Show only the main controls' : 'Show every control of the instrument';
-  controlsLabel.textContent = showing ? 'Main controls' : 'Controls';
+  if (moreBelow.parentNode.lastElementChild !== moreBelow) moreBelow.parentNode.append(moreBelow);
+  moreBelow.hidden = !hasMain;
+  moreBelow.textContent = every ? 'Fewer controls' : 'More controls';
   const also = [...marked].filter((p) => !p.hasAttribute('data-main') && !p.hasAttribute('data-twin') && (homes.has(p) || p.closest('#groups')));
   const want = showing ? [...surfaces, ...own, ...also] : [];
   if (want.length === laid.length && want.every((p, i) => p === laid[i])) return;
@@ -337,10 +346,9 @@ function share() {
 function chosenShare() {
   if (!bars.controls || inPlugin) return 1; // in a plugin's window, the views alone: the window has the controls
   if (!bars.views) return 0;
+  if (phoneQuery.matches && split.views === 1) return split.open; // a phone's page scrolls: its controls never fold
   return groups.length ? split.views : 1;
 }
-// what the handle does: only with both bars
-const sharing = () => !!bars.views && !!bars.controls && !body.classList.contains('main-controls');
 function setShare(v, keep = true) {
   split.views = clamp(v, 0, 1);
   if (keep) {
@@ -353,7 +361,8 @@ let handle = null;
 if (bars.views && bars.controls) {
   // the handle on the controls' bar's top edge: drag it, or the bar itself where it has
   // nothing to tap; arrows, Home and End move it from the keyboard; a double click goes back
-  // to the usual share
+  // to the usual share. The main controls have the height they need, so from them it goes up to
+  // every control, or down to none.
   handle = el('div', 'forte-split');
   handle.tabIndex = 0;
   handle.setAttribute('role', 'separator');
@@ -365,14 +374,15 @@ if (bars.views && bars.controls) {
   handle.title = 'Drag to share the height between the views and the controls (double-click: as it was)';
   bars.controls.bar.prepend(handle);
   const SNAP = 56; // px: a panel smaller than this folds away
-  let drag = null, tapped = 0;
+  let drag = null, tapped = 0, mainHigh = 180; // px: the main controls' height, as last seen
   const grab = (e) => {
-    if (!sharing() || phoneQuery.matches || e.button > 0) return;
+    if (phoneQuery.matches || e.button > 0) return;
     if (e.target !== handle && e.target.closest('button, select, input, a, label')) return;
     e.preventDefault();
     try { bars.controls.bar.setPointerCapture(e.pointerId); } catch { /* gone */ }
     const v = viewsEl.getBoundingClientRect().height, c = sidebar.getBoundingClientRect().height;
-    drag = { id: e.pointerId, y: e.clientY, v, total: v + c, moved: false, onHandle: e.target === handle };
+    if (c && !every) mainHigh = c;
+    drag = { id: e.pointerId, y: e.clientY, v, total: v + c, main: hasMain && !every ? mainHigh : 0, moved: false, onHandle: e.target === handle };
     body.classList.add('sharing');
   };
   bars.controls.bar.addEventListener('pointerdown', grab);
@@ -381,6 +391,11 @@ if (bars.views && bars.controls) {
     if (Math.abs(e.clientY - drag.y) > 3) drag.moved = true;
     if (!drag.moved) return;
     let v = clamp(drag.v + e.clientY - drag.y, 0, drag.total);
+    if (drag.main) {
+      const high = drag.total - v; // what the controls are given
+      setEvery(high > drag.main + SNAP);
+      if (!every) { setShare(high < drag.main / 2 ? 1 : split.open, false); return; }
+    }
     if (v < SNAP) v = 0; else if (drag.total - v < SNAP) v = drag.total;
     setShare(v / drag.total, false);
   });
@@ -396,51 +411,61 @@ if (bars.views && bars.controls) {
   }
   handle.addEventListener('keydown', (e) => {
     const to = { ArrowUp: split.views - 0.05, ArrowDown: split.views + 0.05, Home: 0, End: 1 }[e.key];
-    if (to === undefined || !sharing()) return;
+    if (to === undefined) return;
     e.preventDefault();
+    if (hasMain && !every) { // from the main controls, or from none
+      if (to > split.views || e.key === 'End') { setShare(1); return; }
+      if (split.views === 1) { setShare(split.open); return; }
+      setEvery(true);
+      setShare(e.key === 'Home' ? 0 : split.views);
+      return;
+    }
     setShare(Math.round(to * 20) / 20);
   });
 }
-// Each bar's fold button folds its panel away, and brings it back at the share it had.
+// The views' button folds them away, and brings them back at the share they had. The controls' opens
+// their panel like a drawer: from none to the main controls, from those to every control, and back to
+// the main ones. A phone scrolls instead: up to the controls, and back to the views.
 function fold(kind) {
-  const end = kind === 'views' ? 0 : 1;
-  if (kind === 'controls' && phoneQuery.matches) {
-    // a phone scrolls instead: controls out of sight below come up, rather than fold away unseen,
-    // and controls opened are scrolled to
+  if (kind === 'views') { setShare(split.views === 0 ? split.open : 0); return; }
+  if (phoneQuery.matches) {
     if (controlsBelow()) { toControls(); return; }
-    if (split.views === end) { setShare(split.open); toControls(); return; }
+    if (split.views === 0) setShare(split.open);
+    scrollTo({ top: 0, behavior: smoothly() });
+    return;
   }
-  setShare(split.views === end ? split.open : end);
+  if (split.views === 1) { setShare(split.open); return; }
+  if (!hasMain) { setShare(1); return; }
+  setEvery(!every);
+  apply();
 }
+const smoothly = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 for (const kind of ['views', 'controls']) {
   const b = bars[kind]?.fold;
   b?.addEventListener('click', () => { fold(kind); unfocus(b); });
 }
 // On a phone the controls' bar sticks above the keys with the controls out of sight below it
-// until the page scrolls them up: so long as it does, its chevron points up and brings them up.
+// until the page scrolls them up: so long as it does, its chevron points up.
 function controlsBelow() {
-  if (!bars.controls || !phoneQuery.matches || body.classList.contains('controls-folded')) return false;
+  if (!bars.controls || !phoneQuery.matches) return false;
   const kb = footer?.getBoundingClientRect().top ?? innerHeight;
   return sidebar.getBoundingClientRect().top > Math.min(kb, innerHeight) - 48; // less than a row of them shows
 }
 function toControls() {
-  const bar = bars.controls.bar, stuck = parseFloat(getComputedStyle(bar).top) || 0; // under the status bar
-  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  scrollTo({ top: scrollY + sidebar.getBoundingClientRect().top - bar.offsetHeight - stuck, behavior: smooth ? 'smooth' : 'auto' });
+  const bar = bars.controls.bar, stuck = header?.offsetHeight ?? 0; // the bar under the header, which sticks
+  scrollTo({ top: scrollY + sidebar.getBoundingClientRect().top - bar.offsetHeight - stuck, behavior: smoothly() });
 }
 // the fold buttons' labels, and which way they point
 function labelFolds() {
   const v = share();
-  for (const [kind, folded, name] of [['views', v === 0, 'views'], ['controls', v === 1, 'controls']]) {
-    const b = bars[kind]?.fold;
-    if (!b) continue;
-    const below = kind === 'controls' && controlsBelow();
-    bars[kind].bar.classList.toggle('below', below);
-    b.setAttribute('aria-expanded', String(!folded));
-    b.title = below ? 'Show the controls'
-      : folded ? `Show the ${name}` : `Hide the ${name}: the ${name === 'views' ? 'controls' : 'views'} take their room`;
-    b.setAttribute('aria-label', b.title);
-  }
+  const say = (b, open, title) => { b.setAttribute('aria-expanded', String(open)); b.title = title; b.setAttribute('aria-label', title); };
+  if (bars.views) say(bars.views.fold, v !== 0, v === 0 ? 'Show the views' : 'Hide the views: the controls take their room');
+  if (!bars.controls) return;
+  const b = bars.controls.fold;
+  if (phoneQuery.matches) { const below = controlsBelow(); say(b, !below, below ? 'Show the controls' : 'Back to the views'); return; }
+  const open = v < 1 && (every || !hasMain);
+  b.firstElementChild.textContent = v === 1 ? 'Show controls' : open ? 'Fewer controls' : 'More controls';
+  say(b, open, v === 1 ? 'Show the controls' : !hasMain ? 'Hide the controls' : open ? 'Fewer controls: only the main ones' : 'More controls: every control of the instrument');
 }
 if (bars.controls) {
   let queued = false;
@@ -704,6 +729,7 @@ function placeControls() {
     const group = p.closest('details.group'), keysVelocity = velocityBox && p.querySelector('#p-velocity');
     if (keysVelocity) { group?.setAttribute('data-velocity', ''); p.removeAttribute('data-perform'); }
     if (p.hasAttribute('data-perform')) {
+      const volume = bars.controls && p.querySelector('#p-volume');
       // its twin stays in the panel, in its group; the volume (the Output group's) has none
       const t = group?.querySelector('summary')?.textContent.trim() === 'Output' ? null : twin(p);
       if (t) {
@@ -727,7 +753,7 @@ function placeControls() {
       }
       titled(p, label);
       if (p.hasAttribute('data-pedal') && lab) lab.prepend(pedalGlyph());
-      strip.appendChild(p);
+      (volume ? volumeBox : strip).appendChild(p);
     } else {
       if (keysVelocity) velocityBox.append(p);
       if (info) explains(info, { title: label, text: hint, near: p });
@@ -735,6 +761,9 @@ function placeControls() {
   }
   placeController();
 }
+
+// The volume, at the left of the controls' bar beside the presets, whatever the panel shows
+const volumeBox = el('div', 'forte-perform forte-volume');
 
 // The presets menu offers "Default settings", which presses the page's Reset.
 function addDefaults() {
@@ -745,7 +774,7 @@ function addDefaults() {
 }
 
 // ---------------------------------------------------------------------------
-// the controls' bar's tools: the presets; and in the header MIDI
+// the controls' bar's tools, at its left: the presets, then the volume; and in the header MIDI
 
 const presets = sidebar?.querySelector('.preset-row');
 if (presets) {
@@ -760,6 +789,7 @@ if (presets) {
     unfocus(e.target);
   }, true);
 }
+bars.controls?.tools.appendChild(volumeBox);
 // ---------------------------------------------------------------------------
 // the MIDI devices drawer, at the right of every instrument page once MIDI is on (Enable MIDI in the
 // header, and from then on every page by itself), where the browser has Web MIDI. It

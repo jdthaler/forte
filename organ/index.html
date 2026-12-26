@@ -81,13 +81,12 @@
               <button class="tilt dark" id="vib-on" aria-label="Vibrato on"><span>Vib on</span><span>Off</span></button>
               <div id="vib" role="slider" tabindex="0" aria-label="Vibrato and chorus" title="Click to step, drag, or ← →"></div>
             </div>
-            <canvas id="scanner" role="img" aria-label="The vibrato scanner"></canvas>
           </div>
           <div class="sw-group" data-group="leslie">
             <span class="sw-title">Rotors <kbd>Space</kbd></span>
             <div class="leslie-console">
               <div class="moon" id="leslie">
-                <div class="moon-base"></div><div class="moon-body"></div>
+                <div class="moon-body"></div><div class="moon-lever"></div>
                 <button data-v="slow">Slow</button><button data-v="stop">Stop</button><button data-v="fast">Fast</button>
               </div>
               <button class="tilt dark" id="leslie-on" aria-label="Leslie on (off: bypassed)"><span>Leslie</span><span>Bypass</span></button>
@@ -117,6 +116,11 @@
       </div>
 
       <div class="row">
+        <div class="card" id="scan-card">
+          <div class="card-head"><h2>Vibrato scanner</h2><span class="muted" id="scan-read"></span></div>
+          <canvas id="scanner"></canvas>
+          <div class="caption">The vibrato is a delay that swings. The organ’s signal comes in at the left and runs down a line of coils and capacitors, each section holding it back a little (Delay per LC section), and a scanner turned by the generator’s motor picks it up further and further along, then back. The numbers are the delay there. Below, where the scanner has been in the last half second: blue as it moves away, when every wave reaches it later than the one before and the pitch falls, and amber as it comes back, when the pitch rises by as much. V1, V2 and V3 sweep more and more of the line: tap one to choose it. The C settings are the chorus: the same sweep, mixed with the signal as it came in.</div>
+        </div>
         <div class="card" id="out-card">
           <div class="card-head"><h2>Output</h2><span class="muted">live spectrum · markers: the nine tones of <b id="focus-name">C4</b></span></div>
           <canvas id="output"></canvas>

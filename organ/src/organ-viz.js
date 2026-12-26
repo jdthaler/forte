@@ -1,4 +1,4 @@
-// organ-viz.js — generator map, Leslie top view, output spectrum/scope, scanner.
+// organ-viz.js — generator map, Leslie top view, the vibrato's scanner, output spectrum/scope.
 
 import { NUM_WHEELS, PC_NAMES } from './tonewheels.js';
 
@@ -253,28 +253,101 @@ export class OutputView {
 }
 
 // ---------------------------------------------------------------------------
-export function drawScanner(canvas, st, P) {
-  const { ctx, w, h } = fit(canvas);
-  ctx.clearRect(0, 0, w, h);
-  const N = st?.lcN ?? P.sections;
-  const on = P.vib !== 'off';
-  const x0 = 8, x1 = w - 8, y = h * 0.66;
-  ctx.strokeStyle = 'rgba(255,255,255,0.15)';
-  ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
-  for (let k = 0; k <= N; k++) {
-    const x = x0 + ((x1 - x0) * k) / N;
-    ctx.fillStyle = on ? 'rgba(236,230,216,0.6)' : 'rgba(236,230,216,0.2)';
-    ctx.fillRect(x - 1, y - 4, 2, 8);
+
+// The vibrato's delay line, from the preamp at its left to its last section, and the scanner on it: how
+// far along each setting sweeps, where the scanner is, and below, where it has been in the last half second,
+// blue as it moves away (later and later, so flat) and amber as it comes back (sharp).
+const SWEEP = { 1: 0.33, 2: 0.62, 3: 1 }; // the share of the line V1, V2 and V3 sweep (VIB_DEPTH, organ-engine.cpp)
+export class ScannerView {
+  constructor(canvas, hands) {
+    this.cv = canvas; this.hands = hands;
+    this.st = null;
+    this.phase = 0; this.t = 0; // of the sweep, out and back, 0 to 1; at time t, ms
+    this.path = []; // where it has been: [t, tap, moving away]
   }
-  if (on && st) {
-    const x = x0 + ((x1 - x0) * st.scanPos) / N;
-    ctx.fillStyle = css('--accent');
-    ctx.beginPath(); ctx.arc(x, y, 5, 0, 2 * Math.PI); ctx.fill();
+  set(st) { this.st = st; }
+  // cents: how far the moving tap bends the pitch, either way, on an ideal line
+  swing(P) { return (1200 / Math.LN2) * 2 * this.depth(P) * P.sectionDelay * 1e-6 * P.scanRate * (this.st?.shaft ?? 1); }
+  depth(P) { return P.vib === 'off' ? 0 : SWEEP[P.vib[1]] * P.sections; }
+  draw(P) {
+    const { ctx, w, h } = fit(this.cv);
+    ctx.clearRect(0, 0, w, h);
+    this.hands.begin(ctx);
+    const muted = css('--muted'), text = css('--text'), away = css('--accent-2'), back = css('--accent'), grid = css('--grid');
+    const N = P.sections, on = P.vib !== 'off', depth = this.depth(P), now = performance.now();
+    // the sweep turns at its rate, held to where the engine says the scanner is
+    const dt = Math.min(0.1, (now - this.t) / 1000), turning = on && this.st ? P.scanRate * this.st.shaft : 0;
+    const t0ms = this.t, from = this.phase;
+    this.t = now;
+    this.phase = (from + turning * dt) % 1;
+    // the ends of the sweep it passed since the last frame, which fall between frames
+    if (turning && dt < 0.1) for (const end of [0.5, 1, 1.5]) if (end > from && end < from + turning * dt) this.path.push([t0ms + ((end - from) / turning) * 1000, end === 1 ? 0 : depth, end !== 1]);
+    if (turning && depth) {
+      const half = Math.min(1, this.st.scanPos / depth) / 2;
+      const off = [half, 1 - half].map((p) => ((p - this.phase + 1.5) % 1) - 0.5).sort((a, b) => Math.abs(a) - Math.abs(b))[0];
+      this.phase = (this.phase + 0.2 * off + 1) % 1;
+    }
+    const tap = depth * (1 - Math.abs(2 * this.phase - 1));
+    if (turning) this.path.push([now, tap, this.phase < 0.5]);
+    while (this.path.length && now - this.path[0][0] > 500) this.path.shift();
+
+    const x0 = 40, x1 = w - 24, y = Math.max(44, h * 0.3), step = (x1 - x0) / N, X = (k) => x0 + k * step;
+    const coil = Math.min(9, step * 0.32), low = y + Math.min(30, h * 0.13);
+    ctx.font = '11px system-ui, sans-serif';
+    // the ladder: a coil from each tap to the next, a capacitor from each to earth
+    ctx.lineWidth = 1.4;
+    for (let k = 0; k <= N; k++) {
+      ctx.strokeStyle = ctx.fillStyle = on && k <= depth + 0.01 ? 'rgba(236,230,216,0.75)' : 'rgba(236,230,216,0.24)';
+      if (k < N) {
+        const a = X(k), m = step / 2 - 1.5 * coil;
+        ctx.beginPath(); ctx.moveTo(a, y); ctx.lineTo(a + m, y);
+        for (let q = 0; q < 3; q++) ctx.arc(a + m + (q + 0.5) * coil, y, coil / 2, Math.PI, 0);
+        ctx.lineTo(X(k + 1), y); ctx.stroke();
+      }
+      if (k) {
+        const r = Math.min(5, step * 0.3), c = (y + low) / 2;
+        ctx.beginPath(); ctx.moveTo(X(k), y); ctx.lineTo(X(k), c - 2); ctx.moveTo(X(k), c + 2); ctx.lineTo(X(k), low);
+        ctx.moveTo(X(k) - r, c - 2); ctx.lineTo(X(k) + r, c - 2); ctx.moveTo(X(k) - r, c + 2); ctx.lineTo(X(k) + r, c + 2); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.arc(X(k), y, 2, 0, 2 * Math.PI); ctx.fill();
+    }
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(236,230,216,0.3)';
+    ctx.beginPath(); ctx.moveTo(X(1), low); ctx.lineTo(x1, low); ctx.stroke();
+    ctx.fillStyle = muted; ctx.textAlign = 'right'; ctx.fillText('in', x0 - 8, y + 4);
+    // how far each setting sweeps: tap one to choose it
+    ctx.textAlign = 'center';
+    for (const n of [1, 2, 3]) {
+      const x = X(SWEEP[n] * N), its = on && +P.vib[1] === n;
+      ctx.fillStyle = its ? back : muted;
+      ctx.fillText(`${P.vib[0] === 'C' ? 'C' : 'V'}${n}`, x, y - 22);
+      ctx.beginPath(); ctx.moveTo(x - 4, y - 17); ctx.lineTo(x + 4, y - 17); ctx.lineTo(x, y - 11); ctx.fill();
+      this.hands.choice({ box: [x - 16, y - 36, x + 16, y - 8], params: ['vib'], set: () => ({ vib: `${P.vib[0] === 'C' ? 'C' : 'V'}${n}` }) });
+    }
+    // where it has been, the latest at the top
+    const t0 = low + 14, t1 = h - 22;
+    ctx.strokeStyle = grid; ctx.fillStyle = muted; ctx.textAlign = 'center';
+    const every = [5, 10, 20].find((q) => q * step >= 44) ?? N;
+    for (let k = 0; k <= N; k += every) {
+      ctx.beginPath(); ctx.moveTo(X(k), t0); ctx.lineTo(X(k), t1); ctx.stroke();
+      ctx.fillText(`${((k * P.sectionDelay) / 1000).toFixed(2)}${k ? '' : ' ms'}`, X(k), h - 7);
+    }
+    const Y = (t) => t0 + ((now - t) / 500) * (t1 - t0);
+    ctx.lineWidth = 2;
+    for (let i = 1; i < this.path.length; i++) {
+      const [ta, a] = this.path[i - 1], [tb, b, out] = this.path[i];
+      if (tb - ta > 200 || Math.abs(b - a) > depth / 2 + 1) continue; // the page asleep, or the setting changed
+      ctx.strokeStyle = out ? away : back;
+      ctx.beginPath(); ctx.moveTo(X(a), Y(ta)); ctx.lineTo(X(b), Y(tb)); ctx.stroke();
+    }
+    ctx.lineWidth = 1;
+    if (on) {
+      ctx.strokeStyle = this.phase < 0.5 ? away : back;
+      ctx.beginPath(); ctx.moveTo(X(tap), y); ctx.lineTo(X(tap), t0); ctx.stroke();
+      ctx.fillStyle = this.phase < 0.5 ? away : back;
+      ctx.beginPath(); ctx.arc(X(tap), y, 6, 0, 2 * Math.PI); ctx.fill();
+    } else { ctx.fillStyle = text; ctx.fillText('switched off: the signal goes round the line', (x0 + x1) / 2, (t0 + t1) / 2); }
   }
-  ctx.fillStyle = css('--muted');
-  ctx.font = '10px system-ui, sans-serif';
-  ctx.textAlign = 'left';
-  ctx.fillText(on ? `scanner on an ${N}-section LC line` : 'scanner bypassed', x0, 10);
 }
 
 export { PC_NAMES };

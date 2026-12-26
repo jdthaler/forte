@@ -165,7 +165,7 @@ export const INSTRUMENT = {
                                         // { of: 'hardest' | 'newest', at: (x, P) => … } when one finger's is every note's
   controllers: { 67: 'unaCorda' },      // other MIDI controllers → parameters (a toggle is on at 64);
                                         // { param, values: [a, b] } picks b from 64 up, { param, toggle: [a, b] } flips on each press
-  main: ['material', 'taper', 'strike', 'hardness', 'listen'], // the controls the page opens on, in this order; All controls shows the rest
+  main: ['material', 'taper', 'strike', 'hardness', 'listen'], // the controls the page opens on, in this order; More controls shows the rest
   faders: ['hardness', 'mass', 'listen', 'strikeAngle', 'strike'], // a Seaboard RISE's faders 1–3 (CC 107, 109, 111), then
                                         // its XY pad's X and Y (113, 114): five controls a player moves (shared/midi.js FADERS)
   console: { groups, defaults, get },   // state the page keeps beside its groups (the organ's drawbars): plugin parameters too
@@ -391,10 +391,11 @@ plugin window's keyboard.
 
 The page's strip is smaller: only what matters mid-phrase, marked
 `strip: true` as well, and small enough to sit in the keyboard bar, right
-above the keys. That is `volume` and a pedal or what stands in for one (the vibraphone's and
+above the keys. That is a pedal or what stands in for one (the vibraphone's and
 celesta's held pedal, the piano's una corda, the clavier's mute, the viola
 organista's lifted dampers, the kalimba's and steel pan's let-ring);
-`test/site-tests.mjs` allows three at most, `volume` among them. Every other
+`test/site-tests.mjs` allows three at most with `volume`, which is marked so too and
+goes to the controls' bar, beside the Presets menu. Every other
 control stays in its group in the Controls panel, which is never far from the
 keys, and a strip control stays there too: `shared/layout.js` leaves a twin of
 it in its group (ids ending `-panel`), and the two move together, whichever is
@@ -485,21 +486,24 @@ and say which in the footer help.
   audio, so *Start audio* (`#start`) is hidden but while a MIDI keyboard is plugged in
   and nothing on the page has been clicked yet, which a browser waits for.
 - **The views and the Controls panel**, one above the other, each headed
-  by a bar. A bar has its toggles, then its tools, then a button (a
-  chevron) that folds its panel away. The views' bar has a toggle for
+  by a bar. The views' bar ends in a chevron that folds them away, and has a toggle for
   each view, named by its `data-view` (or its `<h2>`); a tap on a toggle turns that view on or off, and the page
-  remembers which are on. The controls' bar has one button, **All controls**:
+  remembers which are on. The controls' bar has the Presets menu and Volume at its left
+  and one button at its right, **More controls**:
   off, as every page opens, the panel holds the descriptor's `main` controls,
   moved out of their groups into one panel (`.forte-main`; six or more sliders of one
   group stay together under its name, and what the page marks `data-main` itself
   comes first); on, every group (each `details.group`) with
-  everything in its place. The browser remembers it for every page
-  (`forte/controls/v1`), and a tour step's controls join the main ones while it
+  everything in its place, and the button says *Fewer controls*. The handle between the
+  panels does the same by dragging: up past the main controls it brings every control, and
+  all the way down it hides them (the button then says *Show controls*). On a phone the
+  bar's button scrolls to the controls and back, and More controls ends the main ones.
+  The browser remembers it for every page (`forte/controls/v1`), and a tour step's controls join the main ones while it
   shows them. Other code can add
   its own tools to either bar: `barTools('views')` or
   `barTools('controls')` from `layout.js` is the element to append to.
 - **What every instrument has alike.** The page's Presets menu (`.preset-row`)
-  sits on the controls' bar, beside All controls, its Reset hidden (the menu gains
+  sits at the left of the controls' bar, Volume beside it, its Reset hidden (the menu gains
   "Default settings", which presses the page's `#reset`, and its blank says
   "Custom configuration"). `placeShared` keeps the groups every instrument has last
   in the panel, in one order: Output, Velocity (which it builds: the `velocity`
@@ -529,9 +533,11 @@ and say which in the footer help.
   `{ section }`.
 - **Sharing the height.** The handle on the controls' bar's top edge (or
   the bar itself, where it has nothing to tap) drags the line between the
-  views and the controls, down to nothing for either: a panel dragged
-  under 56px, or folded by its chevron, folds away and leaves its bar,
-  and its chevron brings it back at the share it had. Arrows, Home and End
+  views and every control, down to nothing for either: a panel dragged
+  under 56px, or the views folded by their chevron, folds away and leaves its bar,
+  whose button brings it back at the share it had. With the main controls
+  alone, which take only the height they need, dragging up brings every control
+  and dragging down hides them. Arrows, Home and End
   move the handle from the keyboard, and two taps on it go back to the
   usual share (60 % for the views). The share is the same on every page.
 - **The views: pictures only.** The views that are
