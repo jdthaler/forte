@@ -66,8 +66,6 @@ constexpr uint32_t GROUP_KEY = 1u << 25, PATTERN_KEY = 1u << 26; // (a massive r
 // DUAL_HOT quanta of temperature (its lines then reach some 1500 notes up, past the ear on every key), where its Z
 // does (a cold ring's dual on a theory of a small gap would be hotter without end as it cools).
 constexpr double DUAL_COLD = 40, DUAL_HOT = 64;
-// and a Mirror's answer (its own energy, in quanta) held over this: colder, its lightest line is all there is to hear
-constexpr double SHARE_LEAST = 1e-7;
 static double dualBeta(double beta, double gap) { return std::clamp(beta, 1 / (DUAL_HOT * gap), DUAL_COLD / gap); }
 constexpr double TWO_PI2 = TAU * TAU / 2; // 2π²
 
@@ -1166,7 +1164,7 @@ void CftEngine::Voice::clear() {
   on = down = damped = false;
   count = 0; freeCount = SLOTS; stale = 0; madeOver = -1;
   for (int i = 0; i < SLOTS; i++) free[i] = SLOTS - 1 - i;
-  eps = 0; press = {}; lift = 1; probe = HEAT; keyed = silent = false; rung = -1; octave = 0; fNote = gate = 0; reply = false; note = 0; speed = 1; climb = until = sounded = 0; turn = -1; twist = 0; share = ratio = 1; cooled = 0; tau = 0; specTau = 0; holds = 0; held = false; specR = -1; fixedR = 0; flux = 0; specA = 0; mass = 0; gauge = 0; since = 0; coneBeta = 0; charge = 0; specC = 0;
+  eps = 0; press = {}; lift = 1; probe = HEAT; keyed = silent = false; rung = -1; octave = 0; fNote = gate = 0; reply = false; note = 0; speed = 1; climb = until = sounded = 0; cooled = 0; tau = 0; specTau = 0; holds = 0; held = false; specR = -1; fixedR = 0; flux = 0; specA = 0; mass = 0; gauge = 0; since = 0; coneBeta = 0; charge = 0; specC = 0;
   for (int i = 0; i < SLOTS; i++) wAt[i] = NAN; // no turn taken yet
 }
 
@@ -1182,14 +1180,14 @@ void CftEngine::setParams(const double *p) {
   tree = treeOf(P.data());
   hasParams = true;
   const Tuning tuning = tuningOf(P.data());
-  // the tuning may have moved (a Canon's or a Mirror's answer, on no key, keeps the pitch it was given)
+  // the tuning may have moved (a Canon's answer, on no key, keeps the pitch it was given)
   for (Voice &v : voices) if (v.on && (!v.reply || v.keyed)) v.fKey = v.fNote = keyFreq(v.key) * tuning.ratio(v.key);
 }
 
 int CftEngine::voiceCount() const {
   int n = 0;
   for (const Voice &v : voices) n += v.on;
-  return n == 0 && (stepping || asked > 0 || echoing > 0 || faced > 0) ? 1 : n; // (an arpeggio between two steps still plays, and a ring about to answer)
+  return n == 0 && (stepping || asked > 0 || echoing > 0) ? 1 : n; // (an arpeggio between two steps still plays, and a ring about to answer)
 }
 
 void CftEngine::setSustain(bool on) {
@@ -1206,7 +1204,6 @@ void CftEngine::allNotesOff() {
   stepping = false;
   empty();
   if (canons()) quiet();
-  faced = 0;
 }
 
 // A probe's spectrum for these, from the cache or computed (and kept, in place of the one used
@@ -1249,7 +1246,7 @@ constexpr double SLIDE_MAX = 0.6;
 // half a quantum more or less)
 constexpr double MASS_SLIDE = 2;
 // What it moves is the tree's (Tree::slides): A slide moves' choice, where the ring has it, else its rotation.
-double CftEngine::spinOf(int key, bool reply) const { return tree.rotation(std::clamp(P[p::rotation] + (tree.slides == slideTo_::spin && !reply ? expr.slideOr(key, 0) : 0), -OMEGA_MAX, OMEGA_MAX)); }
+double CftEngine::spinOf(int key, bool reply) const { return std::clamp(P[p::rotation] + (tree.slides == slideTo_::spin && !reply ? expr.slideOr(key, 0) : 0), -OMEGA_MAX, OMEGA_MAX); }
 double CftEngine::fluxOn(int key, bool reply) const { return tree.flux(P[p::flux] + (tree.slides == slideTo_::flux && !reply ? 0.5 * expr.slideOr(key, 0) / SLIDE_MAX : 0)); }
 double CftEngine::massOn(int key, bool reply) const { return tree.mass(P[p::mass] + (tree.slides == slideTo_::mass && !reply ? MASS_SLIDE * expr.slideOr(key, 0) / SLIDE_MAX : 0)); }
 // The ring a strike on key makes now, as the controls name it.
@@ -1363,9 +1360,8 @@ void CftEngine::noteOn(int key, double velocity) {
   presses.reset(key);
   heldVel[key] = velocity; heldDown[key] = true;
   if (!arpeggio()) {
-    const Voice *v = strike(key, velocity);
+    strike(key, velocity);
     if (canons()) listen(key, velocity);
-    if (tree.mirrors && v) face(*v, P[p::energy] * velocity * velocity);
     if (!fuses()) return;
     // Mode: Fusion: the ring will answer (a key past the theory's last primary strikes nothing)
     converse(0); // (its theory now, if it has changed since the last chunk)
@@ -1383,16 +1379,15 @@ void CftEngine::noteOn(int key, double velocity) {
 // A strike on key's ring, by its own operator or (rung ≥ 0) as a step of the Arpeggio: a ring for each primary a key's
 // steps strike, so that the one before rings on (operators' strikes add up, on one ring or on several of one size).
 // said: the ring's answer (Mode: Fusion), that primary's, on a ring of its own. echo: its answer (Mode: Canon), the image
-// of a note, on a ring sized to it. face: its answer (Mode: Mirror), the torus turned. Returns the ring (none: a silent key).
-CftEngine::Voice *CftEngine::strike(int key, double velocity, int rung, const KeyField *said, const Echo *echo, const Facing *face) {
+// of a note, on a ring sized to it.
+void CftEngine::strike(int key, double velocity, int rung, const KeyField *said, const Echo *echo) {
   lock.set(lockOf(P.data()));
-  const bool reply = said || echo || face;
-  Named n = named(said ? KEY_FIRST : echo || face ? -1 : key, rung);
-  if (face && face->turn == mirror::T_DUAL) n.primary = mirror::swapped(n.primary);
+  const bool reply = said || echo;
+  Named n = named(said ? KEY_FIRST : echo ? -1 : key, rung);
   if (said) { n.probe = said->probe; n.primary = keptPrimary(n.theory, said->probe, said->primary, KEY_CHARGE); }
   Voice *v = nullptr;
-  for (Voice &x : voices) if (x.on && x.key == key && x.rung == rung && x.reply == reply && (!face || (x.turn == face->turn && std::fabs(x.fNote / face->f - 1) < 1e-9)) && (!echo || (!x.keyed && x.climb == 0 && echo->m.climb == 0 && std::fabs(x.fKey / echo->f - 1) < 1e-9)) && (!said || (x.probe == n.probe && x.primary == n.primary && x.ring.theory == n.theory))) { v = &x; break; }
-  if (n.silent) { if (v) follow(*v, n, INFINITY); return nullptr; } // (a key past the theory's last primary plays nothing)
+  for (Voice &x : voices) if (x.on && x.key == key && x.rung == rung && x.reply == reply && (!echo || (!x.keyed && x.climb == 0 && echo->m.climb == 0 && std::fabs(x.fKey / echo->f - 1) < 1e-9)) && (!said || (x.probe == n.probe && x.primary == n.primary && x.ring.theory == n.theory))) { v = &x; break; }
+  if (n.silent) { if (v) follow(*v, n, INFINITY); return; } // (a key past the theory's last primary plays nothing)
   if (v) follow(*v, n, INFINITY);
   else {
     for (Voice &x : voices) if (!x.on) { v = &x; break; }
@@ -1404,7 +1399,7 @@ CftEngine::Voice *CftEngine::strike(int key, double velocity, int rung, const Ke
     v->on = true; v->key = key; v->rung = rung; v->reply = reply;
     v->K = pick(MAX_LINES, MAX_LINES / 2, MAX_LINES / 4);
     v->seed = mix(0x6366740000000000ull + 1000003ull * (uint64_t)key + strikes);
-    v->fKey = v->fNote = echo ? echo->f : face ? face->f : keyFreq(key) * tuningOf(P.data()).ratio(key);
+    v->fKey = v->fNote = echo ? echo->f : keyFreq(key) * tuningOf(P.data()).ratio(key);
     const double w = fd::pow(2.0, wheel * kBendSemitones / 12);
     v->bend = w * (reply ? 1 : expr.bendOf(key));
     v->fixedR = n.fixedR;
@@ -1431,9 +1426,7 @@ CftEngine::Voice *CftEngine::strike(int key, double velocity, int rung, const Ke
     v->gate = P[p::answerLength];
   }
   if (echo) { v->note = echo->id; v->speed = echo->m.speed; v->climb = echo->m.climb; v->until = echo->m.until; v->sounded = 0; v->gate = echo->m.length < 0 ? INFINITY : echo->m.length; }
-  if (face) { v->turn = face->turn; v->twist = face->twist; v->share = face->share; v->ratio = face->ratio; v->omega = face->omega; v->gate = P[p::answerLength]; }
-  else if (tree.still) v->omega = 0;
-  const double add = face ? face->eps : P[p::energy] * velocity * velocity;
+  const double add = P[p::energy] * velocity * velocity;
   if (v->probe != HEAT && v->probe != QUENCH) {
     // an operator's strike: its lines start afresh, mixed with what still rings by the energy its lines hold (by eps, which
     // outlasts the overtones, a soft strike on a ring whose overtones had gone took that ring's age, and was barely heard)
@@ -1456,7 +1449,6 @@ CftEngine::Voice *CftEngine::strike(int key, double velocity, int rung, const Ke
       if (old) old->damped = true;
     }
   }
-  return v;
 }
 
 // ---- Mode: Arpeggio (2dcft-engine.h) ----
@@ -1718,45 +1710,6 @@ void CftEngine::repeat(double dt) {
   echoing = left;
 }
 
-// ---- Mode: Mirror (2dcft-engine.h, 2dcft-mirror.h) ----
-
-void CftEngine::face(const Voice &v, double add) {
-  if (faced == NOTES || v.ring.theory == GENERIC) return; // (the generic theory is not heated here: no torus of its own to turn)
-  const Theory t = v.ring.theory;
-  const double R = onLine(t) ? std::clamp(fd::exp(v.lnR), R_MIN, R_MAX) : 1, gap = gapOf(t, R);
-  Facing a;
-  a.key = v.key; a.turn = tree.turn; a.in = P[p::answerAfter]; a.eps = add; a.omega = tree.rotation(v.omega);
-  mirror::Image m;
-  if (a.turn == mirror::T_DUAL) m.ratio = v.probe != PRIMARY ? 1 : probeNote(PRIMARY, t, R, mirror::swapped(v.primary)) / probeNote(PRIMARY, t, R, v.primary);
-  else { // the ring as the strike leaves it, and turned: its loudness, but the energy of its own temperature
-    m = mirror::image(a.turn, solveBeta(t, R, v.eps * gap, a.omega), a.omega);
-    a.eps = v.eps; a.omega = m.omega; a.twist = m.twist;
-    a.share = std::max(ensemble(t, R, dualBeta(m.beta, gap), m.omega).mean / gap, SHARE_LEAST) / v.eps;
-  }
-  a.f = v.fKey * m.ratio; a.ratio = m.ratio;
-  while (a.f > ANSWER_TOP) a.f /= 2;
-  while (a.f < ANSWER_LOW) a.f *= 2;
-  facing[faced++] = a;
-  if (!messages) return;
-  Message out;
-  out.type = kTurned; out.key = (int16_t)v.key; out.count = TURNED_VALUES;
-  const double vals[TURNED_VALUES] = {(double)a.turn, a.turn == mirror::T_DUAL ? 0 : solveBeta(t, R, v.eps * gap, tree.rotation(v.omega)) / TAU, v.fKey, a.f, a.twist, a.in};
-  for (int i = 0; i < TURNED_VALUES; i++) out.values[i] = (float)vals[i];
-  post(out);
-}
-
-void CftEngine::reflect(double dt) {
-  if (!tree.mirrors) { faced = 0; return; }
-  int left = 0;
-  for (int i = 0; i < faced; i++) {
-    Facing a = facing[i];
-    a.in -= dt;
-    if (a.in > 0) { facing[left++] = a; continue; }
-    if (a.turn == tree.turn) strike(a.key, 1, -1, nullptr, nullptr, &a);
-  }
-  faced = left;
-}
-
 // Key up: the damper comes down on the ring, unless the pedal holds it off. Lift: a slow lift lets
 // it down twice as slowly, a fast one twice as fast.
 void CftEngine::noteOff(int key, double velocity) {
@@ -1794,7 +1747,7 @@ void CftEngine::frame() {
     const Voice &v = *order[r];
     // (a Canon's answer is on no key: the one nearest its pitch)
     const double key = v.reply && !v.keyed ? std::round(69 + 12 * fd::log(v.ring.f / keyFreq(69)) / fd::log(2.0)) : v.key;
-    const double vals[FRAME_VALUES] = {key, v.eps * v.share, v.probe == HEAT || v.probe == QUENCH ? v.ring.kT() : v.cooled, v.ring.R, v.ring.f, (double)(v.ring.theory + 256 * v.probe), v.ring.crossed ? -v.ring.omega : v.ring.omega,
+    const double vals[FRAME_VALUES] = {key, v.eps, v.probe == HEAT || v.probe == QUENCH ? v.ring.kT() : v.cooled, v.ring.R, v.ring.f, (double)(v.ring.theory + 256 * v.probe), v.ring.crossed ? -v.ring.omega : v.ring.omega,
                                        v.ring.open ? strip::endCode(v.ring.ends.a) : boundaryCode(v.ring.bound), primaryCode(v.primary), v.ring.flux, v.ring.open ? strip::endCode(v.ring.ends.b) : 0};
     for (int i = 0; i < FRAME_VALUES; i++) m.values[FRAME_VALUES * c + i] = (float)vals[i];
     left--;
@@ -1830,7 +1783,6 @@ void CftEngine::chunk(float *L, float *R, int n) {
   arpeggiate(dt);
   converse(dt);
   repeat(dt);
-  reflect(dt);
   const bool arp = arpeggio();
   const Named asNamed = arp ? Named{} : named(-1); // (what the controls name for every key: named)
   for (Voice &v : voices) {
@@ -1848,16 +1800,12 @@ void CftEngine::chunk(float *L, float *R, int n) {
         n.probe = v.probe; n.primary = v.primary;
       } else if (v.closed() && !v.silent && n.theory == v.ring.theory && n.fixedR == v.fixedR && onLine(n.theory)) { n.probe = v.probe; n.primary = v.primary; n.silent = false; }
       follow(v, n, dt);
-    } else if (v.turn == mirror::T_DUAL) { // (the partner of what the controls name now)
-      Named n = asNamed;
-      n.primary = mirror::swapped(n.primary);
-      follow(v, n, dt);
     } else follow(v, asNamed, dt);
     // the radius, the rim speed (Rotation, or the note's own slide) and the size, gliding; the
     // energy: cooling, the damper, the heater
     const double lnTarget = v.fixedR > 0 ? fd::log(v.fixedR) : lock.lnR(fd::log(std::clamp(P[p::radius], R_MIN, R_MAX)));
     v.lnR = glideTo(v.lnR, lnTarget, dt, R_GLIDE);
-    v.omega = glideTo(v.omega, (v.turn == mirror::S ? -1 : 1) * spinOf(v.key, v.reply), dt, R_GLIDE);
+    v.omega = glideTo(v.omega, spinOf(v.key, v.reply), dt, R_GLIDE);
     const double fluxTo = v.closed() ? 0 : fluxOn(v.key, v.reply);
     v.flux = glideTo(v.flux, fluxTo, dt, R_GLIDE);
     if (std::fabs(v.flux - fluxTo) < FLUX_LAND) v.flux = fluxTo;
@@ -1885,12 +1833,11 @@ void CftEngine::chunk(float *L, float *R, int n) {
       if (v.eps < heat) v.eps = heat + (v.eps - heat) * fd::exp(-dt / ATTACK_T);
       else v.eps = std::max(heat, v.eps * fd::exp(-rate * dt));
       if (!(v.eps > EPS_END)) { v.clear(); continue; }
-      v.ring.update(fd::exp(v.lnR), omega, v.fKey * v.bend * climbed, std::max(v.eps * v.share, v.share == 1 ? 0 : EPS_END), fmax, 4, v.flux, v.mass, tree.dual, v.gauge);
+      v.ring.update(fd::exp(v.lnR), omega, v.fKey * v.bend * climbed, v.eps, fmax, 4, v.flux, v.mass, tree.dual, v.gauge);
       // (its states each ring at a phase of their own, so only how far apart the pickups are matters)
-      k = v.ring.lines(v.K, thetaL + thetaR + v.twist, scratch, {keys, freqs, amps, cpsi, spsi});
-      if (v.share != 1) { const double loud = std::sqrt(v.eps / v.ring.eps); for (int j = 0; j < k; j++) amps[j] *= loud; }
+      k = v.ring.lines(v.K, thetaL + thetaR, scratch, {keys, freqs, amps, cpsi, spsi});
       for (int j = 0; j < k; j++) { lre[j] = 1; lim[j] = 0; }
-      if (thetaL + thetaR + v.twist == 0) for (int j = 0; j < k; j++) { cpsi[j] = 1; spsi[j] = 0; }
+      if (thetaL + thetaR == 0) for (int j = 0; j < k; j++) { cpsi[j] = 1; spsi[j] = 0; }
       // a quench, with the pickups apart, as its front reaches them (Light cone: quenchCorrelation): each line at
       // ±φ/2 at the two, φ its own phase times 1 − η (not in its S-dual channel: that is a strip, with no light cone)
       if (v.since == 0 || v.coneBeta < 0) v.coneBeta = v.ring.beta;
@@ -1916,7 +1863,6 @@ void CftEngine::chunk(float *L, float *R, int n) {
       const double R = onLine(t) ? std::clamp(fd::exp(v.lnR), R_MIN, R_MAX) : 1;
       const double note = probeNote(modelProbe(v.probe), t, R, v.primary);
       if (v.keyed) v.fKey = note * P[p::ringNote] * std::ldexp(1.0, -v.octave); // (an answer, brought down)
-      if (v.turn == mirror::T_DUAL && v.probe == PRIMARY) v.fKey = v.fNote * note / probeNote(PRIMARY, t, R, mirror::swapped(v.primary)) / v.ratio; // (its Δ′ moving with the radius, its strike's staying put)
       // (a step of the Arpeggio: its primary's Δ over the lightest's on the key's note)
       if (v.rung >= 0) v.fKey = v.fNote * note / arpNote(v.probe, t, R) * std::ldexp(1.0, -v.octave);
       const double f0 = v.fKey * v.bend * climbed, tauTo = v.keyed ? P[p::pulse] * note : P[p::pulse];

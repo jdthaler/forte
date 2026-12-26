@@ -545,8 +545,7 @@ FORTE_EXPORT int cft_massive_states(int k, double mu, double Emax, double *out, 
 // it at, the branch, what a strike does (the probe the menus ask for), whether it is a strip, S-dual, with a mass, gauged,
 // what a slide moves, the mass, the flux and the gauge the ring has, each pickup's operator, and the Rational lock's N; then
 // what strikes, the probe and its operator (primaryCode), the share of the Ring temperature it finds at radius R, a quench's
-// boundary state and a strip's ends (strip::endCode); and Mode: Mirror's answer (its mirror::Turn, or −1) and the Rotation the
-// ring has, into out: 23 numbers
+// boundary state and a strip's ends (strip::endCode), into out: 21 numbers
 FORTE_EXPORT void cft_tree(const double *P, double R, double *out) {
   const Tree t = treeOf(P);
   const Member m = memberOf(P);
@@ -554,7 +553,7 @@ FORTE_EXPORT void cft_tree(const double *P, double R, double *out) {
   const strip::Ends e = t.open ? strip::kept(m.theory, endsOf(P, t)) : strip::Ends{};
   const double v[] = {(double)m.theory, m.R, (double)t.branch, (double)t.asked, (double)t.open, (double)t.dual, (double)t.massive, (double)t.gauged, (double)t.slides,
                       t.mass(P[p::mass]), t.flux(P[p::flux]), t.gauge(P[p::gauge]), (double)t.ear((int)P[p::earL]), (double)t.ear((int)P[p::earR]), (double)lockOf(P),
-                      (double)s.probe, primaryCode(s.primary), t.warmth(s.probe, s.primary, R), boundaryCode(keptBoundary(m.theory, s.probe == QUENCH, quenchOf(P, t))), strip::endCode(e.a), strip::endCode(e.b), t.mirrors ? (double)t.turn : -1, t.rotation(P[p::rotation])};
+                      (double)s.probe, primaryCode(s.primary), t.warmth(s.probe, s.primary, R), boundaryCode(keptBoundary(m.theory, s.probe == QUENCH, quenchOf(P, t))), strip::endCode(e.a), strip::endCode(e.b)};
   std::copy(std::begin(v), std::end(v), out);
 }
 // The lines an engine sounds now, every ring's: (its key, the line's frequency in Hz, its amplitude, and each pickup's

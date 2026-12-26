@@ -19,7 +19,6 @@
 #include "2dcft-generic.h"
 #include "2dcft-keys.h"
 #include "2dcft-lambda.h"
-#include "2dcft-mirror.h"
 #include "2dcft-massive.h"
 #include "2dcft-model.h"
 #include "2dcft-params.h"
@@ -313,10 +312,7 @@ int probeRingLines(const ProbeSpectrum &S, double R, double note, double f0, dou
 // In Mode: Canon, the phrase and its answer, a note at a time: kNote, ROLL_VALUES numbers: which, Roll; the note's number (its
 // answer's the same); then, a strike's (yours, or the answer's when it is known), how long until it sounds, its length (−1:
 // not yet known), its frequency, and how that climbs (canon::Image climb, until); a release's, its length.
-// And in Mode: Mirror, a strike's torus: kTurned, TURNED_VALUES numbers: which answer (mirror::Turn), the ring's y = β/2π, its
-// frequency and its answer's (as heard: brought within reach by octaves), the answer's twist (radians), and how long until it sounds.
-enum MessageType : uint16_t { kFrame = 0, kSaid = 1, kNote = 2, kTurned = 3 };
-constexpr int TURNED_VALUES = 6;
+enum MessageType : uint16_t { kFrame = 0, kSaid = 1, kNote = 2 };
 enum Roll : int { kYours = 0, kYoursEnds = 1, kAnswer = 2, kAnswerEnds = 3, kCleared = 4 };
 constexpr int ROLL_VALUES = 7;
 enum Said : int { kAsked = 0, kAnswered = 1, kEmptied = 2 };
@@ -336,7 +332,6 @@ double primaryCode(const Operator &q);
 double boundaryCode(const Boundary &b);
 constexpr double FRAME_T = 1.0 / 30;
 constexpr double ANSWER_TOP = 4000; // Hz: an answer that would sound higher comes down by octaves
-constexpr double ANSWER_LOW = 27.5; // Hz: and one that would sound lower comes up by them (Mode: Mirror)
 
 class CftEngine : public Engine {
  public:
@@ -381,12 +376,6 @@ class CftEngine : public Engine {
     bool reply = false;
     int note = 0;
     double speed = 1, climb = 0, until = 0, sounded = 0;
-    // in Mode: Mirror, the ring turned: which way (−1: no such answer), its twist (radians: how far its right pickup is moved
-    // round), and its energy in its own quanta over the strike's, share, whose loudness it has: eps the loudness, eps·share the
-    // energy it is as warm as
-    int turn = -1;
-    // (by T, the primary's partner: its pitch over its strike's at that strike, ratio, which the radius moves)
-    double twist = 0, share = 1, ratio = 1;
     bool closed() const { return keyed || rung >= 0; } // struck by a primary of its own: a closed conformal ring, no flux, mass or gauge
     double cooled = 0;   // a probe ring: e-folds its note's line has lost since the strike (2dcft-model.h)
     double tau = 0;      // and the pulse that struck it, in periods of its note (Probe time, followed as it rings)
@@ -471,8 +460,7 @@ class CftEngine : public Engine {
   bool byPrimary() const { return keyed() || arpeggio(); } // (the mode picks the operator: one closed conformal ring, no strip, mass, gauge or flux)
   int rungs() const;             // how many primaries it climbs now
   struct Echo;
-  struct Facing;
-  Voice *strike(int key, double velocity, int rung = -1, const KeyField *said = nullptr, const Echo *echo = nullptr, const Facing *face = nullptr);
+  void strike(int key, double velocity, int rung = -1, const KeyField *said = nullptr, const Echo *echo = nullptr);
   void step();                   // the next step: a strike
   void arpeggiate(double dt);    // the steps' clock, once a chunk; and a change of the Mode under held keys
   bool holding() const;          // whether any key is held (or was, under the pedal)
@@ -507,7 +495,7 @@ class CftEngine : public Engine {
   // the phrase, which would catch up with it, starts again as far behind when it does. The controls are the answer's as
   // they are the phrase's; bends, slides and presses are not repeated.
   bool canons() const { return std::lround(P[p::mode]) == mode_::canon; }
-  bool answering(const Voice &v) const { return v.keyed ? fuses() : v.turn >= 0 ? tree.mirrors && v.turn == tree.turn : canons(); } // whether an answer's own mode is still on
+  bool answering(const Voice &v) const { return v.keyed ? fuses() : canons(); } // whether an answer's own mode is still on
   struct Note { int id = 0, key = 0; double velocity = 0, on = 0, off = 0, speed = 1; bool down = false, echoed = false; };
   struct Echo { int id = 0, key = 0; double velocity = 0, f = 0, in = 0; canon::Image m; }; // (m.length < 0: not known yet, its key still down)
   static constexpr int NOTES = 256;
@@ -522,16 +510,6 @@ class CftEngine : public Engine {
   void repeat(double dt);                // the phrase's clock and its images', once a chunk
   void quiet();                          // the phrase and its images forgotten
   void roll(Roll what, int id, double in = 0, double length = 0, double f = 0, double climb = 0, double until = 0);
-  // Mode: Mirror (2dcft-mirror.h). The keyboard is Ring sizes', each ring closed and conformal (no strip, mass, gauge or flux)
-  // and struck with heat, or by T a primary; and Answer after each strike the torus the ring sweeps then is played turned, by
-  // the loop the Duality names, for Answer length. The answer is a ring of its own, at the temperature the turn gives it, with
-  // the strike's loudness (its own energy may be next to none, or many times more), and it cools as every ring does.
-  // What it is struck with, and which way its answer is turned, are the tree's (Tree::mirrors, turn, still).
-  struct Facing { int key = 0; mirror::Turn turn = mirror::S; double f = 0, in = 0, eps = 0, share = 1, omega = 0, twist = 0, ratio = 1; };
-  Facing facing[NOTES];            // the answers still to sound
-  int faced = 0;
-  void face(const Voice &v, double add); // v, just struck with so much energy, will be answered
-  void reflect(double dt);               // the answers' clock, once a chunk
   void say(Said what, const KeyField &b, int bKey, const KeyField &c, int cKey, double odds);
   uint64_t dice = 0x6172706567670000ull; // Random's and By heat's
   // A ringing ring follows the controls (held notes change as the settings do): a brane's place glides, over dt s, and

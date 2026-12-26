@@ -3437,8 +3437,8 @@ test('CPU: changing Pickups apart and Ring temperature under ten hot vertex oper
 test('output level is sane (peak 0.02 – 1 at full velocity, every preset)', () => {
   PRESETS.forEach((pr, i) => {
     let pk = 0;
-    // (on the Primaries keyboard its first keys: the Ising model has three; in Fusion and Mirror for long enough to hear the answer too, and in Canon a short note and its image)
-    for (const k of ['primaries', 'fusion'].includes(pr.p.mode) ? [60, 61, 62] : [21, 45, 69, 96, 108]) for (const v of mono(P(pr.p), [[0, 'on', k, 1], ...(pr.p.mode === 'canon' ? [[0.1, 'off', k]] : [])], ['fusion', 'mirror'].includes(pr.p.mode) ? 0.9 : pr.p.mode === 'canon' ? 0.4 + P(pr.p).answerAfter : 0.3)) pk = Math.max(pk, Math.abs(v));
+    // (on the Primaries keyboard its first keys: the Ising model has three; in Fusion for long enough to hear the answer too, and in Canon a short note and its image)
+    for (const k of ['primaries', 'fusion'].includes(pr.p.mode) ? [60, 61, 62] : [21, 45, 69, 96, 108]) for (const v of mono(P(pr.p), [[0, 'on', k, 1], ...(pr.p.mode === 'canon' ? [[0.1, 'off', k]] : [])], pr.p.mode === 'fusion' ? 0.9 : pr.p.mode === 'canon' ? 0.4 + P(pr.p).answerAfter : 0.3)) pk = Math.max(pk, Math.abs(v));
     assert.ok(pk > 0.02 && pk < 1, `${pr.name}: peak ${pk}`);
   });
 });
@@ -4084,103 +4084,6 @@ test('Mode: Canon: a setting its Answer hides does nothing (Climb and the Mirror
   same({ canonMap: 'reverse' }, { canonClimb: -5, canonMirror: 70, canonWhen: 'along' });
   same({ canonMap: 'climb' }, { canonInterval: -5, canonMirror: 70, canonWhen: 'along' });
   same({ canonMap: 'invert' }, { canonInterval: -5, canonClimb: 5 });
-});
-
-// ---- Mode: Mirror (2dcft-mirror.h): each strike answered by its ring's torus turned (S, ST, ST⁻¹), or by T-duality ------------
-const MP = (o = {}) => P({ mode: 'mirror', answerAfter: 0.3, answerLength: 0.4, damper: 0.02, cooling: 20, ...o });
-// what each strike was told to become, the frames, and the sound of both pickups
-function turns(p, ev, sec) {
-  const pl = new Player(INSTRUMENT, Engine, FS, p, {}), told = [], frames = [], n = Math.round(sec * FS), x = new Float32Array(n + BL), y = new Float32Array(n + BL), q = [...ev].sort((a, b) => a[0] - b[0]);
-  let t = 0;
-  pl.engine.post = (m) => { if (m.type === 'turned') told.push({ ...m, t }); else if (m.type === 'frame') frames.push({ t, rings: m.rings }); };
-  for (let i = 0; i * BL < n; i++) { t = (i * BL) / FS; while (q.length && q[0][0] <= t) pl.event(q.shift().slice(1)); pl.engine.process(x.subarray(i * BL, (i + 1) * BL), y.subarray(i * BL, (i + 1) * BL), BL); }
-  pl.engine.destroy?.();
-  return { told, frames, x, y, at: (s) => frames.findLast((f) => f.t <= s)?.rings ?? [] };
-}
-const hit = (k, v, t = 0) => [[at(t), 'on', k, v], [at(t + 0.1), 'off', k]];
-test('Mirror: S, ST and ST⁻¹ are the same torus: with the answer\'s own circumference, temperature and twist its partition function, summed here from the circle\'s momenta and windings over |η|², is the struck ring\'s, at every strength', () => {
-  const R = 1.37, k = 57, f = keyFreq(k), gap = 1 / (2 * R * R);
-  // Z at β′ with e^(isθ) on spin s, from the lattice and the partitions of integers (N, N̄ ≤ 60)
-  const p = [1]; for (let n = 1; n <= 60; n++) { let s = 0; for (let j = 1; j <= n; j++) for (const g of [(j * (3 * j - 1)) / 2, (j * (3 * j + 1)) / 2]) if (g <= n) s += (j % 2 ? 1 : -1) * p[n - g]; p.push(s); }
-  const Z = (b, th) => {
-    let osc = [0, 0], lat = 0; // Σ_N p(N) e^(−bN + iNθ), and its square modulus; the lattice's spins mn come in pairs
-    p.forEach((c, N) => { osc[0] += c * Math.exp(-b * N) * Math.cos(N * th); osc[1] += c * Math.exp(-b * N) * Math.sin(N * th); });
-    for (let m = -40; m <= 40; m++) for (let n = -40; n <= 40; n++) lat += Math.exp(-b * ((m / R) ** 2 + (n * R) ** 2) / 2) * Math.cos(m * n * th);
-    return Math.exp(b / 12) * lat * (osc[0] ** 2 + osc[1] ** 2);
-  };
-  for (const [duality, v] of [['s', 0.35], ['s', 0.6], ['st', 0.3], ['st', 0.6], ['sti', 0.6]]) {
-    const { told, at: ringsAt } = turns(MP({ duality, radius: R }), hit(k, v), 0.5), [m] = told, ring = ringsAt(0.45)[0];
-    assert.equal(told.length, 1); assert.equal(m.turn, duality);
-    const y = m.y, own = Z(TAU * y, 0);
-    // the ring: ⟨Δ⟩ = 6 v² gaps at its own β, from ln Z's slope
-    const h = 1e-4, mean = 1 / 12 - (Math.log(Z(TAU * y + h, 0)) - Math.log(Z(TAU * y - h, 0))) / (2 * h);
-    near(mean, DEFAULTS.energy * v * v * gap, 1e-4, `${duality} ${v}: the struck ring's energy`);
-    // the answer: L′/L = f/f′, and its y′ from the torus's area, y L² = y′ L′²; kT′ in quanta of its own note
-    const long = f / m.to, y2 = y / long ** 2;
-    near(Z(TAU * y2, m.twist), own, 2e-5, `${duality} ${v}: Z`);
-    near(long, duality === 's' ? y : Math.hypot(1, y), 1e-6, `${duality} ${v}: its loop`);
-    near(ring.f, m.to, 1e-5, 'as it sounds');
-    near(ring.kT, 1 / (TAU * y2 * gap), 2e-2, `${duality} ${v}: its temperature`);
-  }
-});
-test('Mirror, the twist: the answer by ST or ST⁻¹ is heard with its right pickup turned by it: on the line of the spinning primaries (1, ±1) the two pickups are as far out of phase as their angle, plus the twist one way or the other', () => {
-  const R = 1.618034, D = (1 / R ** 2 + R ** 2) / 2, k = 69;
-  for (const duality of ['st', 'sti']) for (const pickupR of [0, 40]) {
-    const { told: [m], x, y } = turns(MP({ duality, radius: R, pickupR, answerLength: 1 }), hit(k, 0.5), 1.2), f = m.to * D * 2 * R * R;
-    const a = phasor(x, f, 0.5, 1.2), b = phasor(y, f, 0.5, 1.2);
-    near(Math.cos(a.phase - b.phase), Math.cos(pickupR * DEG + m.twist), 0.03, `${duality}, pickup at ${pickupR}°`);
-    near(Math.abs(m.twist), TAU / (1 + m.y ** 2), 1e-5, 'the twist');
-  }
-});
-test('Mirror: the harder a key is struck the higher S answers, one ring at the self-dual strike; the answer is as loud as the strike (within 1 dB), comes Answer after it, for Answer length, and between 27.5 Hz and 4 kHz by octaves; the pedal holds it; Rotation turns it the other way', () => {
-  const k = 57, V = [0.15, 0.3, 0.5, 0.75, 1], up = V.map((v) => turns(MP(), hit(k, v), 0.1).told[0].to);
-  up.forEach((f, i) => assert.ok(i === 0 || f > up[i - 1], `${up}`));
-  assert.ok(up[0] < keyFreq(k) && up[4] > 2 * keyFreq(k), `${up}`);
-  // the self-dual energy: ⟨Δ⟩ = c/12 at β = 2π, where Z(β) = Z(4π²/β) has its turning point
-  for (const [o, gap, c] of [[{ radius: 1.618034 }, 1 / (2 * 1.618034 ** 2), 1], [theoryP('A3'), 1 / 8, 0.5]]) near(turns(MP({ ...o, energy: c / 12 / gap }), hit(k, 1), 0.1).told[0].to, keyFreq(k), 1e-5, 'self-dual');
-  const rms = (x, a, b) => { let s = 0; for (let i = Math.round(a * FS); i < b * FS; i++) s += x[i] ** 2; return dB(s / ((b - a) * FS) + 1e-30); };
-  for (const duality of ['s', 'st', 't']) for (const v of [0.3, 1]) {
-    const { x } = turns(MP({ duality, answerAfter: 0.4 }), hit(k, v), 1.2);
-    assert.ok(Math.abs(rms(x, 0.02, 0.09) - rms(x, 0.45, 0.75)) < 1.5, `${duality} ${v}: ${rms(x, 0.02, 0.09).toFixed(1)}, ${rms(x, 0.45, 0.75).toFixed(1)} dB`);
-    assert.ok(rms(x, 0.3, 0.39) < rms(x, 0.45, 0.75) - 40 && rms(x, 1.05, 1.2) < rms(x, 0.45, 0.75) - 40, `${duality} ${v}: before and after`);
-  }
-  for (const [o, key] of [[{}, 100], [{ theory: 'isolated', isolated: 'icosahedral' }, 24], [{ duality: 't', radius: 5 }, 57], [{ duality: 't', radius: 5, momentum: 0, winding: 1 }, 57]]) {
-    const f = turns(MP(o), hit(key, 0.7), 0.1).told[0].to;
-    assert.ok(f >= 27.5 && f <= 4000, `${f} Hz`);
-  }
-  const held = turns(MP(), [[0, 'pedal', true], ...hit(k, 0.7)], 1.2).x, let_ = turns(MP(), hit(k, 0.7), 1.2).x;
-  assert.ok(rms(held, 1.05, 1.2) > rms(let_, 1.05, 1.2) + 40, 'under the pedal');
-  const spun = turns(MP({ rotation: 0.4 }), [[0, 'on', k, 0.7]], 0.5).at(0.45);
-  assert.ok(spun.length === 2 && Math.abs(spun.find((r) => r.key === k).omega - 0.4) < 1e-3 && Math.abs(spun.find((r) => r.key !== k).omega + 0.4) < 1e-3, JSON.stringify(spun.map((r) => [r.key, r.omega])));
-});
-test('Mirror by T-duality: (m, n) is answered by (n, m), Δ′/Δ times as high (R⁴ for a momentum); the radius moves the answer as it sounds and leaves the note; a twist field and 𝟙 (its T + T̄) are answered as they are; off the two lines T is S', () => {
-  const k = 57, f = keyFreq(k), D = (m, n, R) => ((m / R) ** 2 + (n * R) ** 2) / 2, T = (o) => turns(MP({ duality: 't', ...o }), hit(k, 0.7), 0.6);
-  for (const [m, n, radius] of [[1, 0, 2 ** 0.25], [1, 0, 1.3], [0, 1, 1.3], [2, 1, 1.4], [1, -1, 1.7]]) for (const theory of ['circle', 'orbifold']) {
-    const { told: [a], x } = T({ theory, radius, momentum: m, winding: n }), to = (f * D(n, m, radius)) / D(m, n, radius);
-    near(a.to, to, 1e-5, `${theory} (${m}, ${n}) at ${radius}`);
-    // heard: each of its first four lines, Δ′ + N, as loud as a key's own struck by (n, m) in Ring sizes
-    const own = turns(P({ probe: 'primary', theory, radius, momentum: n, winding: m, damper: 0.02, cooling: 20 }), [[0, 'on', k, 0.7]], 0.4).x, d = D(n, m, radius);
-    for (let N = 0; N < 4; N++) { const was = lineDb(own, (f * (d + N)) / d, 0.05, 0.3), is = lineDb(x, (to * (d + N)) / d, 0.35, 0.6); if (was > -60) assert.ok(Math.abs(is - was) < 0.3, `${theory} (${m}, ${n}) at ${radius}, line ${N}: ${is} vs ${was}`); }
-  }
-  // from an octave to two, the key held
-  const swept = turns(MP({ duality: 't', radius: 2 ** 0.25, answerLength: 1.5 }), [[0, 'on', k, 0.7], [at(0.5), 'param', 'radius', Math.SQRT2]], 1.5).at(1.45);
-  assert.deepEqual(swept.map((r) => Math.round(1200 * Math.log2(r.f / f))).sort((a, b) => a - b), [0, 2400], 'swept');
-  near(T({ theory: 'orbifold', twist: 'sigma' }).told[0].to, f, 1e-6, 'σ');
-  near(T({ momentum: 0, winding: 0 }).told[0].to, f, 1e-6, '𝟙');
-  for (const id of ['A3', 'icosahedral']) assert.deepEqual(T(theoryP(id)).told.map((m) => [m.turn, m.to]), turns(MP(theoryP(id)), hit(k, 0.7), 0.6).told.map((m) => [m.turn, m.to]), id);
-  assert.equal(T(theoryP('generic')).told.length, 0, 'the generic theory: none');
-});
-test('Mirror: the settings it hides do nothing (Shape, Mass, Gauge, Flux, Channel, the Probe; Rotation under ST), and another Mode ends an answer', () => {
-  const sound = (o, ev = hit(57, 0.7)) => turns(MP(o), ev, 0.6).x, same = (o, hidden) => assert.deepEqual(sound({ ...o, ...hidden }), sound(o), JSON.stringify({ ...o, ...hidden }));
-  same({}, { flux: 0.3, gauge: 0.5, channel: 'dual', probe: 'energy' });
-  same({}, { shape: 'strip', braneAtB: 40 });
-  same({ theory: 'fermions', fermion: 'dirac' }, { criticality: 'massFlux', mass: 1, flux: 0.3 });
-  same({ theory: 'fermions', fermion: 'ising', duality: 'st' }, { criticality: 'mass', mass: 1 });
-  same({ theory: 'gauged' }, { gauge: 0.7 });
-  same({ duality: 'st' }, { rotation: 0.5 });
-  same({ duality: 't' }, { probe: 'quench', flux: 0.3 });
-  const cut = sound({}, [...hit(57, 0.7), [at(0.32), 'param', 'mode', 'rings']]), whole = sound({}), end = (x) => { let s = 0; for (let i = Math.round(0.5 * FS); i < 0.58 * FS; i++) s += x[i] ** 2; return dB(s + 1e-30); };
-  assert.ok(end(cut) < end(whole) - 40, `${end(cut)} vs ${end(whole)}`);
 });
 
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');
