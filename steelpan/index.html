@@ -60,13 +60,13 @@
         <div class="card" data-perform data-view="The pan">
           <div class="card-head"><h2>The pan around <b id="pan-key">C4</b></h2><span class="muted" id="pan-read"></span></div>
           <canvas id="pan"></canvas>
-          <div class="caption">The playing surface seen from above: three rings of note areas, each an octave above the ring outside it, laid out round the rim in fourths and fifths (or chromatically). A note glows as it rings; the ones you did not strike are ringing along through the steel. Press a note to play it.</div>
+          <div class="caption">The playing surface seen from above: three rings of note areas, each an octave above the ring outside it, laid out round the rim in fourths and fifths (or chromatically), with C nearest you. A note glows as it rings; the ones you did not strike are ringing along through the steel. Press a note to play it.</div>
         </div>
         <div class="card" data-perform data-view="Energy flow">
           <div class="card-head"><h2>Inside the struck note</h2><span class="muted" id="flow-read">strike a key</span></div>
           <canvas id="flow"></canvas>
-          <div class="legend"><span><i style="background:var(--accent)"></i>fundamental</span><span><i style="background:var(--accent-2)"></i>octave</span><span><i style="background:var(--third)"></i>third partial</span></div>
-          <div class="caption">The amplitudes of the note’s three tuned modes over the last two seconds. Struck hard, the dome pumps energy from the fundamental into the octave and twelfth and back again; struck softly, or with no dome, each mode simply decays.</div>
+          <div class="legend"><span><i style="background:var(--accent)"></i>fundamental</span><span><i style="background:var(--accent-2)"></i>octave</span><span><i style="background:var(--third)"></i>third partial</span><span><i style="background:var(--fourth)"></i>double octave</span></div>
+          <div class="caption">The amplitudes of the note’s three tuned modes, and of the untuned pair at its double octave, over the last two seconds. Struck hard, the dome pumps energy from the fundamental up into the others and back again; with no dome, no mode feeds another.</div>
         </div>
       </div>
       <div class="row">

@@ -103,6 +103,8 @@ class ClavichordEngine : public Engine {
     int quiet = 0;
     std::array<double, NSEG> w{};
     double pl = 0, pr = 0;
+    std::array<double, N_MAX> CB{};  // the pair's partials on the bridge they share: 2√(σ_B σ_B′) dt,
+    int nPair = 0;                   // for as many of them as it tells on
     std::array<Str, CHOIRS> s;
   };
 

@@ -9,15 +9,15 @@ export const TOUR = tour('clavichord', [
     title: 'A tangent that stays',
     views: ['Strings and tangent', 'Spectrum'],
     play: [phrase(0), note('D3', { dur: 4.9, vel: 0.45 })],
-    text: `Each key ends in a brass **tangent**. It strikes the pair of strings and **stays on them**: it is the end of the speaking length, from the bridge to the tangent, for as long as the key is down. The rest of the string, beyond it, is muffled by the **listing** cloth.
+    text: `Each key ends in a brass **tangent**. It strikes the pair of strings and **stays on them**: it is the end of the speaking length, from the bridge to the tangent, for as long as the key is down. The rest of the string, beyond it, is held and muffled by the **listing** cloth.
 
 Because the tangent strikes at the very end of the speaking length, it starts every partial at once (the markers in the spectrum). Watch the tangent hold the string up while a key is held.`,
   },
   {
     title: 'Press harder, play sharper',
     views: ['Strings and tangent', 'Pitch and pressure'],
-    play: [note('G4', { dur: 9 }), { at: 2.5, set: { press: 1.6 } }, { at: 4.5, set: { press: 2.8 } }, { at: 6.5, set: { press: 0.35 } }],
-    text: `The tangent rests where the strings’ pull balances the finger: press harder and it lifts them further, **stretching** them, and the note goes **sharp**. Lighter, it goes flat and thin.
+    play: [note('G4', { dur: 9 }), { at: 2.5, set: { press: 3.5 } }, { at: 4.5, set: { press: 6 } }, { at: 6.5, set: { press: 0.7 } }],
+    text: `The tangent rests where the strings’ pull balances the finger: press harder and it lifts them further, **stretching** them, and the note goes **sharp**. Lighter, it goes a little flat.
 
 Here the finger presses ever harder, then barely at all: watch the tangent rise and the pitch follow (about ½·ΔT/T). With aftertouch on a MIDI keyboard you do it yourself.`,
   },

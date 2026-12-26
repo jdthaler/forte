@@ -54,7 +54,7 @@ export class ClavichordWasmEngine extends Base {
 export const ready = () => ClavichordWasmEngine.ready();
 
 // The model (clavichord-model.h), computed by the WebAssembly.
-const COURSE = ['course', 'strings', 'keys', 'key0', 'key1', 'L', 'a', 'l', 'z', 'cents', 'centsNominal', 'listingWidth'];
+const COURSE = ['course', 'strings', 'keys', 'key0', 'key1', 'L', 'a', 'l', 'z', 'cents', 'centsNominal', 'listingWidth', 'wire'];
 const STRING = ['choir', 'brass', 'd', 'mu', 'EA', 'T0', 'Tnom', 'hnom', 'f0', 'stress', 'B', 'Z'];
 export async function wasmModel() {
   const x = await ready(), s = scratch(x);
@@ -95,7 +95,8 @@ export async function wasmModel() {
     tangentPoint(key, P) { put(P); return x.clavichord_tangent_point(key, s.at); },
     scaleLength: (key) => x.clavichord_scale_length(key),
     afterLength: (key) => x.clavichord_after_length(key),
-    listingSigma: (beta, w, listing) => x.clavichord_listing_sigma(beta, w, listing),
+    listingSigma: (f, len, l, listing) => x.clavichord_listing_sigma(f, len, l, listing),
+    heldLength: (after, T, listing) => x.clavichord_held_length(after, T, listing),
     sinSin: (a, phi, b, psi, x0, x1) => x.clavichord_sin_sin(a, phi, b, psi, x0, x1),
     linSin: (p, r, b, psi, x0, x1) => x.clavichord_lin_sin(p, r, b, psi, x0, x1),
     boardModes() { const n = x.clavichord_board_modes(s.at), m = s.f64(2 * n); return Array.from({ length: n }, (_, i) => ({ f: m[2 * i], sigma: m[2 * i + 1] })); },

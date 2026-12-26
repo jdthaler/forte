@@ -103,7 +103,7 @@ void BrassEngine::start(Voice &v, double velocity) {
   v.ra = v.rb = v.Uo = v.out = 0; v.env = 0;
   v.vel = velocity; v.age = 0; v.hold.start();
   v.attack = 1e-3 * P[p::tongue];
-  v.ym = 0; v.yPrev = 0; v.yl1 = 0; v.yl2 = 0; v.tCross = -1; v.low = false; v.fm = 0; v.crossings = 0; v.yAmp = 0; v.yMax = -1; v.yMin = 1;
+  v.ym = 0; v.yPrev = 0; v.yl1 = 0; v.yl2 = 0; v.tCross = -1; v.low = false; v.fm = 0; v.crossings = 0; v.reach = 0; v.yAmp = 0; v.yMax = -1; v.yMin = 1;
   v.slideNow = v.plan.ext;
   v.bendNow = expr.bendOf(v.key) * bendNow;
   v.plunger = v.plungerTo = expr.slideOr(v.key, P[p::plunger]);
@@ -136,6 +136,10 @@ void BrassEngine::retune(Voice &v, bool reset) {
   v.lips = lipsFor(cut.horn, v.fl, v.plan.scale, v.plan.partial, P[p::lipTension] + v.lipTrim, P[p::lipQ], v.lipR);
 }
 
+// Whether two breaths (Pa) are near enough for what the ear learned at one to serve the other: a
+// loud note's slide and lips are not a soft one's.
+static bool likeAsLoud(double a, double b) { return a < 1.6 * b && b < 1.6 * a; }
+
 void BrassEngine::noteOn(int key, double velocity) {
   if (!hasParams || key < 0 || key > 127) return;
   if (!cutValid) { cut = cutHorn((int)P[p::horn], P[p::bellSize], fs); cutValid = true; }
@@ -143,6 +147,12 @@ void BrassEngine::noteOn(int key, double velocity) {
   Voice *v = nullptr;
   for (Voice &x : pool) if (x.active && x.key == key) { v = &x; break; }
   if (v) {
+    if (!v->down) { // (it rang on: the ear listens afresh)
+      v->crossings = 0; v->fm = 0; v->tCross = -1;
+      if (v->pm < 10) v->y = v->v = 0; // (the breath has stopped: the tongue holds the lips shut, as at a first stroke)
+    }
+    if (!v->down || !likeAsLoud(blow(*v, velocity), v->pm)) recall(*v, velocity);
+    v->reach = 0;
     v->down = true; v->vel = velocity; v->age = 0; v->hold.start();
     v->attack = 1e-3 * P[p::tongue];
     focus = v;
@@ -181,13 +191,22 @@ void BrassEngine::noteOn(int key, double velocity) {
   nv.fsV = fs * nv.os;
   nv.plan = planKey(cut, f, nv.fsV, true);
   nv.gain = regulation(cut.horn, key);
-  const bool known = learnedVersion[key] == planVersion && learnedPlan[key].partial == nv.plan.partial;
-  const double habit = std::pow(2.0, hornDesign(cut.horn).habit / 1200);
-  nv.trim = known ? learned[key] : habit;
-  nv.lipTrim = known ? learnedLip[key] : 0;
+  recall(nv, velocity);
   start(nv, velocity);
   started[pickI] = ++order;
   focus = &nv;
+}
+
+// The breath a key asks for (Pa).
+double BrassEngine::blow(const Voice &v, double velocity) const { return mouthPressure(velocity, v.plan.f * v.plan.scale, P[p::breath]); }
+
+// The slide's and the lips' trims a note starts from: what the ear learned the last time the key
+// played about as loud, else the plan's.
+void BrassEngine::recall(Voice &v, double velocity) const {
+  const int k = v.key;
+  const bool known = learnedVersion[k] == planVersion && learnedPlan[k].partial == v.plan.partial && likeAsLoud(blow(v, velocity), learnedAt[k]);
+  v.trim = known ? learned[k] : std::pow(2.0, hornDesign(cut.horn).habit / 1200);
+  v.lipTrim = known ? learnedLip[k] : 0;
 }
 
 // Lift: how the breath stops: a slow lift tapers the note (the mouth pressure falls over up to four
@@ -196,7 +215,10 @@ void BrassEngine::noteOff(int key, double velocity) {
   for (Voice &v : pool) if (v.active && v.key == key && v.down) {
     const double s = liftScale(velocity);
     v.down = false; v.liftK = s * s;
-    if (v.crossings > 12) { learned[key] = v.trim; learnedLip[key] = v.lipTrim; learnedPlan[key] = v.plan; learnedVersion[key] = planVersion; }
+    // (what the ear keeps: a note in tune, on the lips that follow its slide, not ones that had to
+    // reach for it at this loudness)
+    const double off = 1200 * std::log2(std::max(1.0, v.fm) / (v.plan.f * v.bendNow));
+    if (v.crossings > 12 && std::abs(off) < 15 && std::abs(v.lipTrim + 1200 * std::log2(v.trim)) < 60) { learned[key] = v.trim; learnedLip[key] = v.lipTrim; learnedAt[key] = v.pTarget; learnedPlan[key] = v.plan; learnedVersion[key] = planVersion; }
   }
 }
 
@@ -238,8 +260,11 @@ void BrassEngine::listen(Voice &v) {
             v.lipTrim = std::clamp(v.lipTrim - gl * 1200 / std::log(2.0) * e, -400.0, 400.0);
           } else if (v.crossings > 24 && v.age > v.attack + 0.12) {
             // (not while the note is still speaking: its first periods wander)
-            // on the partial below (above): the player reaches for the note with tighter (looser) lips
-            v.lipTrim = std::clamp(v.lipTrim + (e < 0 ? 12.0 : -12.0), -400.0, 400.0);
+            // on the partial below (above): the player reaches for the note with tighter (looser) lips,
+            // in smaller steps each time they go past it
+            const double up = e < 0 ? 1 : -1;
+            v.reach = v.reach == 0 ? 12 * up : v.reach * up < 0 ? up * std::max(1.0, 0.5 * std::abs(v.reach)) : v.reach;
+            v.lipTrim = std::clamp(v.lipTrim + v.reach, -400.0, 400.0);
           }
         }
       }
@@ -286,8 +311,14 @@ void BrassEngine::step(Voice &v, double &outL, double &outR) {
   const double fs = v.fsV, T = 1 / fs;
   {
     const Lips &L = v.lips;
-    double F = -L.k * (v.y - L.H0) - v.lipR * v.v + L.S * (v.pm - v.pc);
-    if (v.y < 0) F -= 4 * L.k * v.y; // the lips pressed together
+    double r = v.lipR, F = -L.k * (v.y - L.H0) + L.S * (v.pm - v.pc);
+    if (v.y < 0) { // the lips pressed together
+      F -= SHUT * L.k * v.y;
+      // (the damping comes on as they are squeezed: a step in it at the touch would fall on a sample,
+      // up to one late, and the jitter would hiss between the partials)
+      r += (L.rShut - r) * std::min(1.0, -v.y / L.H0);
+    }
+    F -= r * v.v;
     v.v += F / L.m * T;
     v.y += v.v * T;
     const double h = std::max(0.0, v.y);

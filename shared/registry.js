@@ -185,7 +185,7 @@ export const INSTRUMENTS = [
     accent: '#c8784a',
   },
   {
-    id: 'gamelan', name: 'Gamelan', section: 'traditional', theme: 'foundry', ready: true, version: '0.5.0', trim: 2,
+    id: 'gamelan', name: 'Gamelan', section: 'traditional', theme: 'foundry', ready: true, version: '0.5.0', trim: 1.5,
     plugin: { code: 'Gmln', ready: true },
     after: 'the gamelan of Java and Bali',
     tagline: 'Bronze bars over bamboo tubes and bossed gongs, in pélog and sléndro; in Bali every bar has a partner tuned a few hertz away, so each note shimmers as the pair beats.',
