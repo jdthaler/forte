@@ -26,6 +26,7 @@ FORTE_EXPORT double hydrogen_radial(int n, int l, int m, int k) { return radial(
 FORTE_EXPORT double hydrogen_einstein_a(int n, int l, int m, int k) { return einsteinA(n, l, m, k); }
 FORTE_EXPORT double hydrogen_oscillator_1s(int n) { return oscillator1s(n); }
 FORTE_EXPORT double hydrogen_recombination(int n, int l, double T) { return recombination(n, l, T); }
+FORTE_EXPORT double hydrogen_collision_strength(int n, int l, double T) { return collisionStrength(n, l, T); }
 FORTE_EXPORT double hydrogen_sixj(int a, int b, int c, int d, int e, int f) { return sixj(a, b, c, d, e, f); }
 FORTE_EXPORT double hydrogen_dirac_shift(int n, double j, double scale) { return diracShift(n, j, scale); }
 FORTE_EXPORT double hydrogen_stark_width(int n, int m, double N) { return starkWidth(n, m, N); }

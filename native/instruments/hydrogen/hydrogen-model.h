@@ -9,8 +9,8 @@
 //    quadrature of the right order integrates them exactly);
 //  * the cascade: the populations Nₙₗ obey dN/dt = p + Σ A N(above) − Γ N, which only feeds
 //    downward, so it is solved from the top level down;
-//  * the excitation p: electron impact from 1s into the np levels (van Regemorter's rate with the
-//    exact oscillator strengths), recombination into every nl (hydrogen-recombination.h, made by
+//  * the excitation p: electron impact from 1s into every nl (Anderson et al.'s effective collision
+//    strengths), recombination into every nl (hydrogen-recombination.h, made by
 //    tools/hydrogen-native-table.mjs from numerical Coulomb functions), or a laser into one np.
 //
 // Every gas is a Gas: its levels (states), the transitions between them grouped into the lines the
@@ -46,7 +46,7 @@ constexpr double KB_HARTREE = 3.166811563e-6;        // Boltzmann's constant, ha
 constexpr double MH_C2 = 938.783e6 / 27.211386245988; // the hydrogen atom's rest energy, hartree
 constexpr double A_2S = 8.2291;                      // 2s → 1s by two photons, s⁻¹ (Drake 1986)
 constexpr double HALPHA = 5.0 / 36;                  // Hα in Rydbergs: the key's note
-constexpr double STARK = 4.25;                       // Stark FWHM / (F₀ e a₀ [n(n−1) + m(m−1)]): see starkWidth
+constexpr double STARK = 4.25;                       // Stark FWHM / (F₀ e a₀ starkSize(n, m)): see starkWidth
 
 // The line n → m: its frequency (Hz), vacuum wavelength (nm), and frequency over Hα's.
 double lineHz(int n, int m);
@@ -60,11 +60,16 @@ double einsteinA(int n, int l, int m, int k);
 double oscillator1s(int n);
 // The recombination coefficient into nl at electron temperature T (cm³ s⁻¹; T from 10³ to 10⁵ K).
 double recombination(int n, int l, double T);
+// The effective collision strength Υ(1s → nl) for electrons at temperature T (hydrogen-model.cpp):
+// the rate into nl goes as Υ e^(−ΔE/kT).
+double collisionStrength(int n, int l, double T);
 // Wigner's 6-j symbol, its arguments doubled ({j1 j2 j3; j4 j5 j6} with 2j each).
 double sixj(int a, int b, int c, int d, int e, int f);
 // The level n, j by Dirac's formula with α × alphaScale, over the Bohr level (hartree × reduced mass).
 double diracShift(int n, double j, double alphaScale);
-// A line's Stark width (FWHM) in a plasma of ion density N (cm⁻³), as a share of its frequency.
+// A line's Stark width (FWHM) in a plasma of ion density N (cm⁻³), as a share of its frequency:
+// STARK F₀ starkSize(n, m) over the line's energy.
+double starkSize(int n, int m);
 double starkWidth(int n, int m, double N);
 // The thermal Doppler width (FWHM) at temperature T, as a share of a line's frequency, for a
 // particle of `mass` hydrogen atoms.
@@ -154,11 +159,13 @@ int components(GasKind gas, int line, const double *N, double alphaScale, Compon
 inline int components(int line, const double *N, double alphaScale, Component *out) { return components(GasKind::hydrogen, line, N, alphaScale, out); }
 constexpr int MAX_COMPONENTS = 3 * NMAX;
 
-// The pieces the gases share: hydrogen's rates for every nl → mk between two shells; van
+// The pieces the gases share: hydrogen's rates for every nl → mk between two shells; its excitation
+// by electron impact, into p[stateOf(n, l)] for n ≤ top; van
 // Regemorter's thermal average of a dipole excitation's Gaunt factor at y = ΔE/kT; the thermal
 // average of an exchange excitation whose cross-section falls as E⁻³ from threshold (its collision
 // strength as (ΔE/E)²), over its threshold value, at u = kT/ΔE.
 void hydrogenShell(int n, int m, std::vector<Transition> &out);
+void hydrogenDischarge(double T, int top, double *p);
 double vanRegemorter(double y);
 double exchangeShape(double u);
 // The other gases (hydrogen-helium.cpp).
@@ -179,6 +186,7 @@ int hydrogenComponents(const Gas &a, int line, int hline, const double *N, doubl
 class Glow {
  public:
   static constexpr int ROWS = 400;
+  static constexpr double KEPT = 1e-16;   // a line weaker than this beside the strongest is dropped
   static constexpr int BAND_KEPT = 400;   // past hydrogen's lines, at most this many kept a band (UV, visible, IR)
   Glow();
   void build(const Lamp &lamp);           // the rates, the steady state and the kept lines; no rows yet
@@ -202,7 +210,7 @@ class Glow {
   bool slow() const { return grids[1].on; }
   Lamp lamp;
   const Gas *gas = nullptr;
-  std::vector<int> kept;                  // the lines kept (their power ≥ 10⁻¹⁰ of the strongest)
+  std::vector<int> kept;                  // the lines kept (their power over KEPT of the strongest's)
   std::vector<uint8_t> clockOf;           // per kept line: its grid
   std::vector<double> steadyPower;        // per kept line
   std::vector<double> width;              // natural FWHM per kept line (Hz, its clock's time)
