@@ -5,8 +5,8 @@
 // losing energy or being knocked off course, often out of the trap.
 //
 // Every key is such a cell. The frequencies are moved down to the key's note, every one by the same
-// factor (the carrier, its harmonics, the axial bounce's sidebands); times are not touched: the
-// electron cools, bounces, collides and escapes as fast as it would in the real trap.
+// factor (the carrier, its harmonics, the axial bounce and its sidebands). The cooling, the
+// collisions and the escape keep their real time.
 #pragma once
 
 #include <cstdint>
@@ -40,6 +40,7 @@ constexpr double TF_SCREEN = 0.885;           // Thomas–Fermi screening radius
 // Phase II's waveguide: a circular copper guide 10.03 mm across, its TE₁₁ mode
 constexpr double GUIDE_A = 5.015e-3;          // m
 constexpr double TE11 = 1.8411837813406593;   // the first zero of J₁′
+constexpr double GUIDE_RUN = 0.1;             // m: from the traps to the end of the cell (5 to 12 cm in Phase II)
 
 // The electron's cyclotron frequency at rest in 1 T, e / 2πm: 27.99 GHz.
 double gyro();
@@ -51,14 +52,19 @@ double coolingTime(double B);
 // Relativistic Larmor power (eV/s) of an electron of kinetic energy K (eV) at pitch angle θ (cos θ).
 double power(double B, double K, double cosTheta);
 
-// The electron as the radiation reaction moves it in a uniform field (Landau–Lifshitz): in the frame
+// The electron as the radiation reaction moves it (Landau–Lifshitz). In a uniform field, in the frame
 // that moves along the field with it, it circles and spirals in; there γ′ falls as
 // dγ′/dt′ = −(γ′² − 1) / 2τ, γ′ = coth(t′/2τ + c), and its velocity along the field never changes.
+// In a bottle the velocity along the field swings back and forth, and radiation, which lowers p⊥, also
+// lowers the hill (μB) the electron climbs, as a pendulum's weight growing lighter: z″ = −(v⊥/L)² z with
+// v⊥ falling slowly, which keeps the action ω_a z_max². So z_max / L = cot θ ∝ β⊥^(−1/2), and the
+// velocity along the field at the centre falls as β⊥^(1/2).
 struct Electron {
   double gpar = 1, bpar = 0;  // γ∥ and β∥ (the guiding centre's motion along the field)
   double w = 0;               // γ′ − 1 in the guiding centre's frame
   static Electron of(double K, double cosTheta);
-  void cool(double dt, double tau);     // dt in the lab, τ for the field there
+  void cool(double dt, double tau);     // in a uniform field: dt in the lab, τ for the field there
+  void coolTrapped(double dt, double tau); // in a bottle, over many bounces; gpar, bpar at its centre
   double gamma() const { return gpar * (1 + w); }
   double kinetic() const { return (gamma() - 1) * ME_EV; }
   double uPerp() const;                 // p⊥ / mc
@@ -82,6 +88,9 @@ double axialFrequency(const Trap &t, const Electron &e);
 // h = k_g z_max = (2π f / v_φ) L cot θ, which is Project 8's h = βc f cos θ / v_φ f_a.
 double guideCutoff();
 double guideIndex(double f, double L, double cot);
+// How much of a wave at f reaches the end of the cell: all of it above the cutoff; below it the guide
+// carries nothing along, and the field dies away as e^(−2π √(f_c² − f²) z / c).
+double guideCarries(double f);
 
 // Bessel functions of the first kind and their derivatives, by their power series (x up to ~20).
 double besselJ(int n, double x);

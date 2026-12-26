@@ -3,9 +3,10 @@
 // The model (the C++, through project8-wasm.js) is checked against independent physics: the
 // electron's cyclotron frequency from CODATA and Project 8's own krypton line, the cooling time
 // from the classical electron radius, the closed-form radiation reaction against the Larmor energy
-// loss integrated here, the harmonics' powers summed against Larmor's total and their small-β
-// limit (Landau and Lifshitz), Bessel functions from their integral, the bottle's bounce from its
-// mirror force integrated here, Project 8's modulation index, the TE₁₁ cutoff, tritium's β
+// loss integrated here, in a uniform field and (with the mirror force) in a bottle, the harmonics'
+// powers summed against Larmor's total and their small-β limit (Landau and Lifshitz), Bessel
+// functions from their integral, the bottle's bounce from its mirror force integrated here,
+// Project 8's modulation index and the pitch angles it gives for its traps, the TE₁₁ cutoff, tritium's β
 // spectrum (its mean energy, 5.69 keV) and the gas's collisions. Then the engine against the model:
 // every key's note, the chirp, the fading, the escape, the receivers' harmonics and Doppler
 // vibrato, the gas, tritium, the pedal, pitch bend, level and Quality.
@@ -82,7 +83,7 @@ function peak(x, lo, hi, a, b) {
 const rms = (x, a, b) => { a = Math.round(a); b = Math.round(b); let s = 0; for (let i = a; i < b; i++) s += x[i] * x[i]; return Math.sqrt(s / Math.max(1, b - a)); };
 // The model's prediction of a note's frequency t s in: the key × γ₀/γ(t) × (1 + cot²θ/2), the bottle's mean field.
 function predicted(key, p, Kev, cos0, t, Kref = K.KR_K) {
-  const e = M.cool(Kev, cos0, p.field, t, 64), g = gammaOf(e.K), cot2 = (e.cos * e.cos) / (1 - e.cos * e.cos);
+  const e = M.cool(Kev, cos0, p.field, t, 64, true), g = gammaOf(e.K), cot2 = (e.cos * e.cos) / (1 - e.cos * e.cos);
   return tunedFreq(p, key) * (gammaOf(Kref) / g) * (1 + cot2 / 2);
 }
 // Bessel Jₙ from its integral, (1/π) ∫₀^π cos(nτ − x sin τ) dτ.
@@ -109,6 +110,29 @@ test('the closed-form radiation reaction (coth in the guiding centre\'s frame) s
     near(e.K, (g - 1) * ME, 1e-6 * Kev, `K after ${T} s from ${Kev} eV`);
     // and its velocity along the field is unchanged: cos θ = β∥ / β
     near(e.cos, bpar / Math.sqrt(1 - 1 / g ** 2), 1e-9, 'cos θ');
+  }
+});
+test('in the bottle, cooling: z″ = −(v⊥/L)² z (the mirror force on a radiating electron) with Larmor\'s dγ/dt = −γ²β⊥²/2τ, integrated here over some 60 bounces, widens the bounce as the model does, z_max/L = cot θ ∝ β⊥^(−1/2)', () => {
+  // τ is shortened to a few dozen bounces so that it can be run; the real one is a hundred million
+  for (const [Kev, cot0, T] of [[17824, 0.02, 1.5], [300e3, 0.05, 1], [3000, 0.01, 2]]) {
+    const g0 = gammaOf(Kev), bp0 = Math.sqrt((1 - 1 / g0 ** 2) / (1 + cot0 ** 2)), tau = 1, L = (bp0 * tau * T) / (2 * Math.PI * 80); // c = 1
+    // the state at the centre: z, v∥, γ; β⊥² = 1 − 1/γ² − v∥² where it is
+    const d = ([z, v, g]) => { const b2 = 1 - 1 / (g * g) - v * v, at0 = b2 / (1 + (z * z) / (L * L)); return [v, (-at0 * z) / (L * L), (-g * g * b2) / (2 * tau)]; };
+    let s = [0, bp0 * cot0, g0], t = 0, zmax = 0, first = 0, last = null;
+    const h = T / 80 / 400, step = (a, k, m) => a.map((x, i) => x + m * k[i]);
+    while (t < T) {
+      const k1 = d(s), k2 = d(step(s, k1, h / 2)), k3 = d(step(s, k2, h / 2)), k4 = d(step(s, k3, h)), z0 = s[0];
+      s = s.map((x, i) => x + (h * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i])) / 6); t += h;
+      zmax = Math.max(zmax, Math.abs(s[0]));
+      if (z0 < 0 && s[0] >= 0) { first ||= zmax; last = { t, zmax, v: s[1], g: s[2] }; zmax = 0; } // a bounce done, at the centre
+    }
+    const B = Math.sqrt(M.coolingTime(1)), e = M.cool(Kev, cot0 / Math.sqrt(1 + cot0 ** 2), B, last.t, 4000, true); // B: τ = 1 s
+    near(e.K / ((last.g - 1) * ME), 1, 2e-3, `K after ${last.t.toFixed(2)} τ from ${Kev} eV`);
+    const cot = e.cos / Math.sqrt(1 - e.cos ** 2), bp = (e2) => Math.sqrt(1 - 1 / gammaOf(e2) ** 2);
+    near(cot / (last.v / Math.sqrt(1 - 1 / last.g ** 2 - last.v ** 2)), 1, 5e-3, 'cot θ at the centre');
+    near(cot / (last.zmax / L), 1, 0.012, 'z_max / L');
+    near((last.zmax / first) / Math.sqrt(bp(Kev) / bp(e.K)), 1, 0.012, 'the bounce widens as 1 / √β⊥');
+    assert.ok(last.zmax / first < 0.85 * (bp(Kev) / bp(e.K)), 'and not as 1 / β⊥, as if v∥ were kept');
   }
 });
 test('the chirp: an electron of the krypton line at 89.5° in 0.959 T rises 317 MHz/s, as Larmor\'s power over γmc² says, inside Phase II\'s measured 352 ± 55 MHz/s (its waveguide radiates a little more than free space)', () => {
@@ -161,15 +185,21 @@ test('the bottle: an electron bounces at v⊥ / 2πL (its mirror force integrate
 });
 test('the waveguide: TE₁₁\'s cutoff in Phase II\'s 10.03 mm guide is 1.8412 c / 2πa = 17.5 GHz, and the bounce\'s modulation index is Project 8\'s h = βc f cos θ / v_φ f_a', () => {
   near(M.guideCutoff(), (1.8411837813 * C) / (2 * Math.PI * 0.010030 / 2), 1e3, 'cutoff');
-  const Kev = K.KR_K, g = gammaOf(Kev), beta = Math.sqrt(1 - 1 / g ** 2), f = M.cyclotron(0.959, Kev), L = 0.1;
+  const Kev = K.KR_K, g = gammaOf(Kev), beta = Math.sqrt(1 - 1 / g ** 2), f = M.cyclotron(0.959, Kev), L = DEFAULTS.length / 100;
   for (const cos of [0.005, 0.02]) {
     const fa = M.axial(Kev, cos, L), vphi = C / Math.sqrt(1 - (M.guideCutoff() / f) ** 2);
     const h = (beta * C * f * cos) / (vphi * fa);
     near(M.guideIndex(f, L, cos / Math.sqrt(1 - cos * cos)), h, 1e-9 * h, `h at cos θ = ${cos}`);
   }
-  // Phase II's deep traps held θ > 88.4°; here 0.5 mT, θ > 88.7°, and h ≤ 0.92 at the walls
+  // Phase II's deep traps held θ > 88.4°; here 0.5 mT, θ > 88.7°, and h ≤ 1.83 at the walls
   near((Math.acos(M.trap(DEFAULTS, Kev).cosMax) * 180) / Math.PI, 88.69, 0.01, 'θ_min');
-  near(M.trap(DEFAULTS, Kev).hWall, 0.92, 0.01, 'h at the walls');
+  near(M.trap(DEFAULTS, Kev).hWall, 1.835, 0.005, 'h at the walls');
+  // the length: Phase II's Table I gives each deep trap's pitch angle at h = 1, 89.30° to 89.47°, so its
+  // bounce, f_a = βc f cos θ / v_φ, is 46 to 60 MHz and L = v⊥ / 2πf_a is 20 to 27 cm
+  const vphi = C / Math.sqrt(1 - (M.guideCutoff() / f) ** 2), fa1 = [89.47, 89.37, 89.33, 89.30].map((d) => (beta * C * f * Math.cos((d * Math.PI) / 180)) / vphi);
+  near(Math.min(...fa1) / 1e6, 45.6, 0.5, 'the slowest (MHz)'); near(Math.max(...fa1) / 1e6, 60.2, 0.5, 'the quickest (MHz)');
+  const Ls = fa1.map((fa) => (beta * C) / (2 * Math.PI * fa));
+  assert.ok(L > 0.97 * Math.min(...Ls) && L < Math.max(...Ls), `the default length ${L} m among ${Ls.map((x) => x.toFixed(3))}`);
 });
 test('tritium\'s β spectrum F(2, E) p E (E₀ − K)²: normalised, zero at E₀ = 18 573.7 eV and falling there as (E₀ − K)², its mean energy 5.69 keV; the engine\'s draws follow it', () => {
   let s = 0; const N = 20000;
@@ -211,20 +241,20 @@ test('every key starts on its note (and on its tuning): the krypton line\'s carr
     near(cents(predicted(key, p, n.birth.K, n.birth.cos, 0), f0), 0, 0.5, `key ${key} starts on its note`);
   }
 });
-test('the chirp: a held note climbs as the electron cools, by what the model gives (21 ¢ a second at first, slowing as the energy falls)', () => {
-  const p = P(QUIET), key = 69, n = note(key, p, 3.2), x = mono(n.L, n.R), T = course(n);
+test('the chirp: a held note climbs as the electron cools, by what the model gives (21 ¢ a second at first, 18 ¢ over the first second)', () => {
+  const p = P(QUIET), key = 69, n = note(key, p, 3.2), x = mono(n.L, n.R), T = Math.min(3.2, course(n));
   assert.ok(T > 2, `this electron runs ${T.toFixed(2)} s`);
   for (const t of [0.5, 1.5, T - 0.3]) {
     const want = predicted(key, p, n.birth.K, n.birth.cos, t), got = peak(x, 430, 460, (t - 0.2) * FS, (t + 0.2) * FS);
     near(cents(got, want), 0, 0.3, `at ${t} s`);
   }
   const rise = cents(predicted(key, p, n.birth.K, n.birth.cos, 1), tunedFreq(p, key));
-  assert.ok(rise > 16 && rise < 20, `${rise.toFixed(1)} ¢ in the first second`);
+  assert.ok(rise > 17 && rise < 18.5, `${rise.toFixed(1)} ¢ in the first second`);
 });
-test('the note fades as the radiated field, ∝ u⊥ (the waveguide\'s carrier): the energy e-folds in τ, the amplitude in 2τ', () => {
+test('the note fades as the electron\'s velocity across the guide, ∝ β⊥ (the field its current drives in TE₁₁): the energy e-folds in τ, the amplitude in 2τ', () => {
   const p = P({ depth: 0.01 }), n = note(69, p, 3), x = mono(n.L, n.R), T = Math.min(2.6, course(n) - 0.2);
   assert.ok(T > 1.5, `this electron runs ${course(n).toFixed(2)} s`);
-  const u = (t) => M.cool(n.birth.K, n.birth.cos, p.field, t, 64).uPerp;
+  const u = (t) => { const e = M.cool(n.birth.K, n.birth.cos, p.field, t, 64, true); return Math.sqrt((1 - 1 / gammaOf(e.K) ** 2) * (1 - e.cos ** 2)); }; // β⊥
   const a = (t) => tone(x, peak(x, 430, 460, (t - 0.1) * FS, (t + 0.1) * FS), (t - 0.1) * FS, (t + 0.1) * FS);
   near(a(T) / a(0.5), u(T) / u(0.5), 0.01, 'amplitude ratio');
 });
@@ -236,7 +266,7 @@ test('Press: a firm press deepens the key\'s trap up to four times, so its elect
     return { birth: msgs.filter((m) => m.type === 'birth').at(-1), end: msgs.find((m) => m.type === 'end' && m.key === 64), cols: msgs.filter((m) => m.type === 'collision' && m.key === 64) };
   };
   const escape = (b, d) => {
-    const cot2 = (t) => { const e = M.cool(b.K, b.cos, p.field, t, 32); return (e.cos * e.cos) / (1 - e.cos * e.cos); };
+    const cot2 = (t) => { const e = M.cool(b.K, b.cos, p.field, t, 64, true); return (e.cos * e.cos) / (1 - e.cos * e.cos); };
     let lo = 0, hi = 14;
     for (let k = 0; k < 50; k++) { const m = (lo + hi) / 2; if (cot2(m) < d) lo = m; else hi = m; }
     return lo;
@@ -256,7 +286,7 @@ test('Press: a firm press deepens the key\'s trap up to four times, so its elect
   }
   assert.equal(found, 2, 'two escapes');
 });
-test('an electron radiates itself out of the trap: its note ends when cot²θ reaches ΔB / B₀, as the model has it, and with no gas that takes 2τ on average', () => {
+test('an electron radiates itself out of the trap: its note ends when cot²θ reaches ΔB / B₀, as the model has it, and with no gas that takes 4τ on average', () => {
   const p = P({ noise: 0 });
   let found = 0;
   for (let i = 0; i < 10 && found < 4; i++) {
@@ -268,34 +298,50 @@ test('an electron radiates itself out of the trap: its note ends when cot²θ re
     assert.ok(end && end.reason === 'radiated out', `note ${i}: ${end?.reason}`);
     // from its birth, or from its last collision (rare at 10⁻¹¹ mbar, but it happens)
     const col = msgs.filter((m) => m.type === 'collision' && m.key === 64).at(-1), from = col ?? { ...birth, age: 0 };
-    const delta = M.trap(p, K.KR_K).delta, cot2 = (t) => { const e = M.cool(from.K, from.cos, p.field, t, 32); return (e.cos * e.cos) / (1 - e.cos * e.cos); };
+    const delta = M.trap(p, K.KR_K).delta, cot2 = (t) => { const e = M.cool(from.K, from.cos, p.field, t, 64, true); return (e.cos * e.cos) / (1 - e.cos * e.cos); };
     let lo = 0, hi = 14;
     for (let k = 0; k < 50; k++) { const m = (lo + hi) / 2; if (cot2(m) < delta) lo = m; else hi = m; }
     near(end.age, from.age + lo, 2 * 32 / FS, `note ${i}'s escape`);
   }
   assert.equal(found, 4, 'four escapes');
-  // with cos θ₀ uniform over what the trap holds, tan θ ∝ e^(−t/2τ) makes the escape time exponential, mean 2τ
+  // with cos θ₀ uniform over what the trap holds, tan θ ∝ e^(−t/4τ) makes the escape time exponential, mean 4τ
   const tau = M.coolingTime(0.959);
   let s = 0; const N = 4000;
   for (let i = 0; i < N; i++) {
     const c0 = M.trap(p, K.KR_K).cosMax * ((i + 0.5) / N), delta = M.trap(p, K.KR_K).delta;
-    let lo = 0, hi = 60;
-    for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2, e = M.cool(K.KR_K, c0, 0.959, m, 16); if ((e.cos * e.cos) / (1 - e.cos * e.cos) < delta) lo = m; else hi = m; }
+    let lo = 0, hi = 120;
+    for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2, e = M.cool(K.KR_K, c0, 0.959, m, 64, true); if ((e.cos * e.cos) / (1 - e.cos * e.cos) < delta) lo = m; else hi = m; }
     s += lo;
   }
-  near(s / N / (2 * tau), 1, 0.05, 'mean escape time / 2τ');
+  near(s / N / (4 * tau), 1, 0.05, 'mean escape time / 4τ');
 });
 test('the antenna ring hears the harmonics n β⊥ J′ₙ(nβ⊥) of the electron\'s orbit; the waveguide only the carrier', () => {
   const key = 57, f = tunedFreq(P(), key);
   const a = note(key, P(QUIET), 0.3), xa = mono(a.L, a.R);
-  const e = M.cool(a.birth.K, a.birth.cos, 0.959, 0.1, 8), b = Math.sqrt(1 - 1 / gammaOf(e.K) ** 2) * Math.sqrt(1 - e.cos ** 2); // β⊥ mid-window
+  const e = M.cool(a.birth.K, a.birth.cos, 0.959, 0.1, 8, true), b = Math.sqrt(1 - 1 / gammaOf(e.K) ** 2) * Math.sqrt(1 - e.cos ** 2); // β⊥ mid-window
   for (const n of [2, 3, 4]) near(20 * Math.log10(tone(xa, n * f, 0, 0.2 * FS) / tone(xa, f, 0, 0.2 * FS)), 20 * Math.log10(M.sideOn(n, b) / M.sideOn(1, b)), 0.3, `harmonic ${n} (dB)`);
   const g = note(key, P({ depth: 0.01 }), 0.3), xg = mono(g.L, g.R);
   assert.ok(tone(xg, 2 * f, 0, 0.2 * FS) < 1e-4 * tone(xg, f, 0, 0.2 * FS), 'the waveguide: no second harmonic');
 });
-test('in the waveguide, the bounce\'s Doppler shift is a vibrato at the bounce frequency (f/211 here), its depth h f_a', () => {
+test('the waveguide carries nothing below its cutoff: a 300 keV electron at 0.959 T (16.9 GHz) is silent until γ has fallen to eB/2πm f_c, then sounds; a pitch bend below the cutoff leaves a krypton note sounding', () => {
+  const p = P({ source: 'energy', energy: 300, depth: 0.5 }), n = note(57, p, 0.6), x = mono(n.L, n.R), fc = (1.8411837813 * C) / (2 * Math.PI * 0.010030 / 2);
+  // Larmor's loss at 90°, dγ/dt = −(γ² − 1)/2τ, from γ₀ to the cutoff's γ: arcoth's difference
+  const acoth = (g) => 0.5 * Math.log((g + 1) / (g - 1)), g0 = gammaOf(300e3), gc = (QE * 0.959) / (2 * Math.PI * MKG) / fc;
+  const at = 2 * M.coolingTime(0.959) * (acoth(gc) - acoth(g0));
+  assert.ok(at > 0.15 && at < 0.3, `the cutoff at ${at.toFixed(3)} s`);
+  const loud = rms(x, (at + 0.05) * FS, 0.55 * FS);
+  assert.ok(rms(x, 0, 0.05 * FS) < 1e-3 * loud, 'silent at first (−60 dB)');
+  assert.ok(rms(x, (at - 0.12) * FS, (at - 0.08) * FS) < 0.01 * loud, 'and until just before it');
+  // the last of the wave below the cutoff: e^(−2π √(f_c² − f²) d / c), d = 10 cm
+  const f = 0.99 * fc;
+  near(M.guideCarries(f), Math.exp((-2 * Math.PI / C) * Math.sqrt(fc * fc - f * f) * 0.1), 1e-9, 'just below the cutoff');
+  assert.equal(M.guideCarries(1.001 * fc), 1);
+  const down = note(69, P(), 0.6, 0.8, [[0.2, (e) => e.handle({ type: 'noteBend', key: 69, value: 0.5 })]]), y = mono(down.L, down.R);
+  assert.ok(rms(y, 0.4 * FS, 0.6 * FS) > 0.7 * rms(y, 0.05 * FS, 0.2 * FS), 'an octave down, still sounding');
+});
+test('in the waveguide, the bounce\'s Doppler shift is a vibrato at the bounce frequency (f/211 in a 10 cm trap), its depth h f_a; it slows as v⊥ and, a share of the note, grows shallower as √v⊥ as the electron cools', () => {
   // the instantaneous frequency from zero crossings, high on the keyboard where the bounce is quick
-  const key = 96, p = P({ depth: 2 }), n = note(key, p, 1.2), x = mono(n.L, n.R);
+  const key = 96, p = P({ depth: 2, length: 10 }), n = note(key, p, 1.2), x = mono(n.L, n.R);
   const cross = [];
   for (let i = 1; i < x.length; i++) if (x[i - 1] < 0 && x[i] >= 0) cross.push(i - 1 + -x[i - 1] / (x[i] - x[i - 1]));
   const fi = [], ti = [];
@@ -308,6 +354,12 @@ test('in the waveguide, the bounce\'s Doppler shift is a vibrato at the bounce f
   const amp = Math.sqrt(2) * Math.sqrt(res.reduce((a, r) => a + r * r, 0) / res.length);
   near(amp / (n.birth.h * n.birth.fa), 1, 0.12, `the vibrato's depth (h = ${n.birth.h.toFixed(3)}, f_a = ${n.birth.fa.toFixed(2)} Hz)`);
   near(n.birth.fa / tunedFreq(p, key), M.axial(n.birth.K, n.birth.cos, 0.1) / M.cyclotron(0.959, K.KR_K), 1e-5, 'f_a in the note\'s scale');
+  // the bounce as the electron cools, from the frames the page draws: its rate falls as β⊥, and its reach,
+  // as a share of the walls', grows as 1 / √β⊥, so v∥ / v (the swing of the pitch) falls as √β⊥
+  const run = note(60, P({ field: 2, length: 10 }), 4), mine = run.msgs.filter((m) => m.type === 'frame').map((m) => m.voices.find((v) => v.key === 60)).filter(Boolean);
+  const a = mine[1], b = mine.at(-2), q = b.fa / a.fa; // fa ∝ v⊥
+  assert.ok(q < 0.8, `the electron slowed: ${q.toFixed(2)}`);
+  near(b.depth / a.depth, 1 / Math.sqrt(q), 5e-3, 'the bounce widens as 1 / √v⊥');
 });
 test('the gas: at Phase II\'s pressure collisions come at the model\'s rate, they knock electrons out, and each note lasts milliseconds', () => {
   const p = P({ gas: 2e-6 }), msgs = [];

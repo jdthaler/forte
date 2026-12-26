@@ -62,7 +62,7 @@ inline const ParamInfo kParams[p::count] = {
   {"energy", "Energy", "The electrons", ParamKind::continuous, 1, 300, 30, 0, true, false, nullptr, 0, kFormat_energy, 2},
   {"field", "Magnetic field", "The trap", ParamKind::continuous, 0.75, 3, 0.959, 0.001, false, false, nullptr, 0, kFormat_field, 1},
   {"depth", "Trap depth", "The trap", ParamKind::continuous, 0.01, 20, 0.5, 0, true, true, nullptr, 0, kFormat_depth, 3},
-  {"length", "Trap length", "The trap", ParamKind::continuous, 1, 100, 10, 0, true, false, nullptr, 0, kFormat_length, 2},
+  {"length", "Trap length", "The trap", ParamKind::continuous, 1, 100, 20, 0, true, false, nullptr, 0, kFormat_length, 2},
   {"gas", "Gas pressure", "The trap", ParamKind::continuous, 1e-11, 0.00001, 1e-10, 0, true, true, nullptr, 0, kFormat_gas, 2},
   {"receiver", "Receiver", "The receiver", ParamKind::choice, 0, 1, 0, 1, false, true, kChoices_receiver, 2, nullptr, 0, kKeys_receiver},
   {"noise", "Receiver noise", "The receiver", ParamKind::continuous, 0, 1, 0.1, 0.01, false, false, nullptr, 0, kFormat_noise, 2},
@@ -98,15 +98,15 @@ inline const PresetValue kPreset4[] = {{p::liftOn, 0}, {p::source, 2}, {p::energ
 inline const PresetValue kPreset5[] = {{p::liftOn, 0}, {p::noise, 1}, {p::field, 1.5}};
 inline const PresetValue kPreset6[] = {{p::liftOn, 0}, {p::source, 1}, {p::gas, 3e-8}, {p::depth, 2}, {p::noise, 0.3}};
 inline const PresetValue kPreset7[] = {{p::liftOn, 0}, {p::gas, 0.000002}, {p::noise, 0.8}};
-inline const PresetValue kPreset8[] = {{p::liftOn, 0}, {p::source, 2}, {p::energy, 300}, {p::field, 1.05}, {p::depth, 2}};
+inline const PresetValue kPreset8[] = {{p::liftOn, 0}, {p::source, 2}, {p::energy, 300}, {p::field, 1.05}, {p::depth, 2}, {p::length, 10}};
 inline const PresetValue kPreset9[] = {{p::liftOn, 0}, {p::source, 2}, {p::energy, 3}, {p::noise, 0.45}, {p::gas, 1e-11}, {p::field, 0.75}};
 inline const PresetValue kPreset10[] = {{p::liftOn, 0}, {p::depth, 20}, {p::length, 5}, {p::noise, 0.02}, {p::gas, 1e-11}, {p::field, 0.75}};
 inline const PresetValue kPreset11[] = {{p::liftOn, 0}, {p::source, 2}, {p::energy, 60}, {p::receiver, 1}, {p::field, 0.75}, {p::depth, 0.1}, {p::gas, 1e-11}, {p::noise, 0.05}};
-inline const PresetValue kPreset12[] = {{p::liftOn, 0}, {p::source, 2}, {p::energy, 300}, {p::receiver, 1}, {p::field, 0.75}, {p::depth, 20}, {p::gas, 1e-11}, {p::noise, 0.05}};
-inline const PresetValue kPreset13[] = {{p::liftOn, 0}, {p::source, 2}, {p::energy, 300}, {p::receiver, 1}, {p::field, 3}, {p::depth, 20}, {p::gas, 1e-11}, {p::noise, 0}};
+inline const PresetValue kPreset12[] = {{p::liftOn, 0}, {p::source, 2}, {p::energy, 300}, {p::receiver, 1}, {p::field, 1}, {p::depth, 20}, {p::length, 10}, {p::gas, 1e-11}, {p::noise, 0.05}};
+inline const PresetValue kPreset13[] = {{p::liftOn, 0}, {p::source, 2}, {p::energy, 300}, {p::receiver, 1}, {p::field, 3}, {p::depth, 20}, {p::length, 10}, {p::gas, 1e-11}, {p::noise, 0}};
 inline const PresetValue kPreset14[] = {{p::liftOn, 0}, {p::gas, 3e-9}, {p::depth, 0.01}, {p::noise, 0.03}};
 inline const PresetValue kPreset15[] = {{p::liftOn, 0}, {p::source, 1}, {p::field, 3}, {p::receiver, 1}, {p::noise, 0}, {p::gas, 1e-11}};
-inline const PresetValue kPreset16[] = {{p::liftOn, 0}, {p::depth, 8}};
+inline const PresetValue kPreset16[] = {{p::liftOn, 0}, {p::depth, 8}, {p::length, 10}};
 inline const PresetValue kPreset17[] = {{p::liftOn, 0}, {p::length, 100}, {p::depth, 4}, {p::gas, 1e-11}, {p::noise, 0.03}};
 inline const PresetValue kPreset18[] = {{p::liftOn, 0}, {p::length, 1}, {p::depth, 20}, {p::gas, 1e-11}, {p::noise, 0.03}};
 inline const PresetValue kPreset19[] = {{p::liftOn, 0}, {p::gas, 1e-11}, {p::noise, 0}};
@@ -124,15 +124,15 @@ inline const Preset kPresets[] = {
   {"A chirp in the amplifier’s hiss", kPreset5, 3},
   {"Tritium events: blips, each at its own pitch", kPreset6, 5},
   {"Phase II’s gas: a click lost in tuned hiss", kPreset7, 3},
-  {"Seattle’s helium-6 magnet: a 300 keV beta", kPreset8, 5},
+  {"Seattle’s helium-6 magnet: a 300 keV beta", kPreset8, 6},
   {"Breathy flute: a slow electron in the hiss", kPreset9, 6},
   {"Theremin: a deep trap bounced at five a second", kPreset10, 6},
   {"Mellow reed: 60 keV in the antenna ring", kPreset11, 8},
-  {"Riser: a chord that climbs for six seconds", kPreset12, 8},
-  {"Zap: 300 keV at 3 tesla", kPreset13, 8},
+  {"Riser: a chord that climbs for six seconds", kPreset12, 9},
+  {"Zap: 300 keV at 3 tesla", kPreset13, 9},
   {"Chance staccato: a collision ends each note", kPreset14, 4},
   {"Broken music box: tritium at 3 tesla", kPreset15, 6},
-  {"A deep trap: wide bounces, deep vibrato", kPreset16, 2},
+  {"A deep trap: wide bounces, deep vibrato", kPreset16, 3},
   {"A meter-long trap: every note drifts on its own", kPreset17, 5},
   {"A 1 cm trap: the bounce becomes a growl", kPreset18, 5},
   {"Perfect vacuum, quiet amplifier", kPreset19, 3},
