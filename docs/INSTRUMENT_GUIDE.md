@@ -113,6 +113,7 @@ what a view draws) and for tools that make the C++'s data tables (`tools/*-nativ
 | `notes.js`, `markdown.js` | **How it works**: the page's README in a dialog (button by the title, or a link to `…/#about`). Every README has a `## Where to start` section near its top, a table of the eight presets to try first (the descriptor's `picks`, in their order) and what to hear in each: the page folds every section after it under its heading, and turns that section's "§8" into a link to the heading "8. …" |
 | `dropdown.js` | the panel a dropdown opens. The Presets menu's opens on the descriptor's eight `picks` under *Start here*, its other headings folded, by mouse or by finger; every other dropdown keeps the system's picker for a finger |
 | `instrument.css`, `forte.css` | page layout; Forte nav and notes |
+| `themes/` | what an instrument's controls are made of: a stylesheet for each of the six themes, with their fonts and textures ("The themes", below) |
 
 Every page uses the shell. The five oldest (the Ribbon Piano, Tonewheel Organ, Tine Piano, and
 Black-Hole and Huygens Keyboards) predate it and moved onto it later; the organ's drawbars and
@@ -480,8 +481,43 @@ pedal lifts takes it as it is, through `forte/damper.h`'s `DamperPedal`, whose
 holds both kinds to it). Pick whichever makes physical sense,
 and say which in the footer help.
 
+### The themes
+
+What the controls are made of follows what the instrument is made of. There are six themes, each
+a stylesheet in `shared/themes/`, and an instrument's is its `theme` in `shared/registry.js`:
+
+| theme | made of | for |
+|---|---|---|
+| `wood` | walnut, brass, ivory and ebony | strings, pipes, reeds, bars, bowed glass, the voice |
+| `foundry` | verdigris copper, cast iron, rivets, sight glasses and handwheels | bells, metal bars, brass, steam and flame |
+| `electric` | a black crinkle panel, moulded knobs, lit displays (the plain look of `shared/layout.css`) | pickups, valves, neon lamps, loudspeakers |
+| `lab` | enamelled rack panels, engraved legends, lit readouts | the devices built to study physics |
+| `paper` | ink on cream, as an engraved plate, the views printed in ink | sand, soap, springs, wind, birds |
+| `sky` | lines of light on a dark sky, no hardware | black holes, stars, atoms, fields |
+
+The page says it twice, and `test/site-tests.mjs` checks both against the registry: `data-theme` on its
+`<body>`, and the theme's stylesheet as the last `<link>`, after `shared/layout.css`. A theme comes with
+its instrument and is never a setting. It changes materials, shapes and lettering, and **never where a
+control sits or how it works**, so that learning one instrument teaches the rest. What to know before
+changing one:
+
+- `shared/layout.css` draws buttons and sliders from variables, and a theme sets those: `--btn`,
+  `--btn-hover`, `--btn-down` and their ink, edge and shadows; on a slider `--slot` (with the fill, which
+  must reach `--fill`), `--cap`, `--scale` and their sizes, and on the body `--cap-w`, by which
+  `shared/moves.js` places its marks. So a slider is written once for Chrome, Safari and Firefox.
+  `--sheet` and its shades are the menus and windows that open over the page.
+- Set colours on the body or below it, never on `:root`: the views read `:root` (`css()` in
+  `shared/views.js`), and draw as they always do. `paper` turns them to ink with a filter, and `sky`
+  blends them with the sky.
+- On the two pale themes the instrument's `--accent` is too light to read, so everything in the page gets
+  a dark shade of it; what is lit takes the true one (`--lamp` in `lab`).
+- No capitals: `text-transform` turns σ into Σ and ms into MS.
+- On a phone the header, the controls' bar and the keys stick, so they need a solid ground.
+- The fonts are under the SIL Open Font License (`shared/themes/fonts/OFL.txt`), and
+  `node tools/make-textures.mjs` draws the textures, none of them a photograph.
+
 **Tablets, phones and layout.** `shared/layout.js` and `shared/layout.css`
-(loaded last in `<head>`) give every page the same layout, top to bottom:
+(loaded last in `<head>` but for the theme) give every page the same layout, top to bottom:
 - **The header.** The instrument's name is also the menu (Forte's home
   page and every instrument, from `shared/nav.js`; the page's `<h1>`
   moves into it). Then How it works, MIDI and Panic. The first key starts the
@@ -849,7 +885,8 @@ AU code from its descriptor (`plugin: { code }`, which then leaves the descripto
 in one of the five sections (`phenomena` for physical phenomena, `devices` for the apparatus
 physicists build to study them, `experimental`, `electric` or `traditional`), after the other
 ready ones in it, with `version: '0.1.0'`. Put the words people might look for it by, such as what sounds in it,
-in `ALSO` (`shared/search.js`). Then add a note to `changes/` with a
+in `ALSO` (`shared/search.js`). Give it the `theme` of what it is made of ("The themes", above), and its page
+the same: the template's is `electric`, in its `<body>` and its last stylesheet. Then add a note to `changes/` with a
 `### <Name> (new)` section, which becomes its `CHANGELOG.md` entry when it is released. The landing page (its tabs and search) and
 every menu pick it up, and `test/site-tests.mjs` checks that all of this
 agrees. Then make its picture and tags for shared links (`node tools/make-previews.mjs <slug>`,

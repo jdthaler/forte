@@ -14,18 +14,18 @@ const CSS = `
 .forte-dropdown {
   position: fixed; z-index: 2147483000; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain;
   padding: 5px; border-radius: 9px; border: 1px solid #060608;
-  background: linear-gradient(180deg, #24242a, #18181c 90px);
+  background: var(--sheet, linear-gradient(180deg, #24242a, #18181c 90px));
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), 0 12px 34px rgb(0 0 0 / 0.65), 0 2px 6px rgb(0 0 0 / 0.5);
-  font: 13px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; color: #ebebef;
+  font: 13px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text, #ebebef);
   -webkit-user-select: none; user-select: none;
 }
 .forte-dropdown:focus { outline: none; }
 .forte-dropdown-group {
-  margin: 7px 8px 3px; color: #8a8a96; font: 600 10.5px/1.2 "Arial Narrow", "Roboto Condensed", "Helvetica Neue", system-ui, sans-serif;
+  margin: 7px 8px 3px; color: var(--sheet-muted, #8a8a96); font: 600 10.5px/1.2 "Arial Narrow", "Roboto Condensed", "Helvetica Neue", system-ui, sans-serif;
   letter-spacing: 0.7px; text-transform: uppercase;
 }
 .forte-dropdown.long .forte-dropdown-group { /* a long list keeps in sight the heading its rows are under */
-  position: sticky; top: -5px; z-index: 1; margin: 5px 0 1px; padding: 6px 8px 4px; background: #1b1b20;
+  position: sticky; top: -5px; z-index: 1; margin: 5px 0 1px; padding: 6px 8px 4px; background: var(--sheet-solid, #1b1b20);
 }
 .forte-dropdown-group:first-child { margin-top: 3px; }
 .forte-dropdown-option {
@@ -40,9 +40,9 @@ const CSS = `
   background: radial-gradient(circle at 40% 35%, #fff, var(--accent, #f0b35a) 55%);
   box-shadow: 0 0 7px var(--accent, #f0b35a);
 }
-.forte-dropdown-option[aria-selected="true"] { color: #fff; }
+.forte-dropdown-option[aria-selected="true"] { color: var(--sheet-lit, #fff); }
 .forte-dropdown-option.active { /* the row the pointer or the arrows are on: pressed into the panel */
-  background: linear-gradient(180deg, #111114, #1b1b20); border-color: #060608;
+  background: var(--sheet-press, linear-gradient(180deg, #111114, #1b1b20)); border-color: #060608;
   box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.7), 0 1px 0 rgb(255 255 255 / 0.05);
 }
 .forte-dropdown-option[aria-disabled="true"] { opacity: 0.45; cursor: default; }
