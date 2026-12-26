@@ -52,11 +52,11 @@ export const GROUPS = [
     title: 'Pulses',
     params: [
       { id: 'flip', label: 'Pulse angle at full velocity', min: 10, max: 180, def: 90, step: 1, fmt: (v) => `${v.toFixed(0)}°`,
-        hint: 'How far a key’s pulse tips the spins when struck hardest; softer keys tip them less. The note’s loudness goes as the sine of the angle, so 90° is loudest, and 180° turns the spins upside down and gives no signal at all; what the pulse leaves along the field (its cosine) is what the next strike of the key can use.' },
+        hint: 'How far a key’s pulse tips the spins when struck hardest (the computer keys, with Velocity at 1); softer keys tip them less. The note’s loudness goes as the sine of the angle, so 90° is loudest, and 180° turns the spins upside down and gives no signal at all; what the pulse leaves along the field (its cosine) is what the next strike of the key can use.' },
       { id: 'train', label: 'Echo train (CPMG)', perform: true, strip: true, type: 'checkbox', def: false,
-        hint: 'Off: the pedal fires one π pulse when it goes down, and every sounding note comes back as an echo, as Hahn found in 1950. On: while the pedal is held a π pulse fires every echo time (Carr and Purcell 1954, with Meiboom and Gill’s phase): the notes pulse back again and again, each echo weaker by T₂ alone, even in a field that diffusion would spoil.' },
+        hint: 'Off: the pedal fires one π pulse when it goes down, and every sounding note comes back as an echo, as Hahn found in 1950. On: while the pedal is held a π pulse fires every echo time (Carr and Purcell 1954, with Meiboom and Gill’s phase): the notes pulse back again and again. Water’s echoes weaken only by T₂ and, in a poor magnet, diffusion. In a molecule with couplings each echo also has its own colour, since a π pulse does not undo the couplings’ beat: ethanol’s three notes come back each at its own strength, and now and then hardly at all.' },
       { id: 'spacing', label: 'Echo time (pulse spacing)', perform: true, min: 0.02, max: 2, def: 0.3, log: true, fmt: sec, showIf: (P) => P.train,
-        hint: 'The time between the π pulses of the echo train while the pedal is held. Shorter spacing refocuses the spins before diffusion carries them to a different field, so the train lasts longer in a bad magnet; each note’s echoes fall halfway between its pulses when they are spaced twice as far as the first pulse came after the note.' },
+        hint: 'The time between the π pulses while the pedal is held, and so how often the notes swell back: 0.3 s is about three times a second, 0.08 s a tremolo, and 0.02 s a buzz at 50 Hz, since the receiver shuts for every pulse. Shorter spacing refocuses the spins before diffusion carries them to a different field, so the train lasts longer in a bad magnet; each note’s echoes fall halfway between its pulses when they are spaced twice as far as the first pulse came after the note.' },
     ],
   },
   {

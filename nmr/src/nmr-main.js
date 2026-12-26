@@ -33,12 +33,23 @@ function multiplet(s, i) {
 }
 
 const WINDOW = 4;       // s of the receiver's record on screen
-const traces = [];      // { t, key, heard, bound } from the engine's frames
+const traces = [];      // { t, key, heard, bound } from the engine's frames (heard: the couplings' beat with it)
 const pulses = [];      // π pulse times
 const strikes = [];     // { t, key }
+const began = new Map(); // key → { at, age }: when its note began on the page's clock, by its frames (when), and its last frame's age
 const mzOf = new Map(); // key → { mz, t }: each sample's magnetisation along the field when last set
 let frame = { at: 0, voices: [] };
 const now = () => performance.now() / 1000;
+// When a voice's frame was: a frame comes late by however busy the page is, never early, so its note
+// began when the earliest of them says, creeping later by a tenth to follow the sound when it is held
+// up (at once, past a quarter of a second).
+function when(v, t) {
+  const b = began.get(v.key), at = t - v.age;
+  let s = b && v.age >= b.age ? Math.min(at, b.at + 0.1 * (v.age - b.age)) : at;
+  if (at > s + 0.25) s = at;
+  began.set(v.key, { at: s, age: v.age });
+  return s + v.age;
+}
 const hue = (key) => `hsl(${(((key - 21) * 47) % 360 + 360) % 360} 80% 68%)`;
 
 const shell = createShell({
@@ -50,8 +61,8 @@ const shell = createShell({
   onMessage: (m) => {
     const t = now();
     if (m.type === 'frame') {
-      frame = { at: t, voices: m.voices };
-      for (const v of m.voices) { traces.push({ t, key: v.key, heard: v.heard, bound: v.bound }); mzOf.set(v.key, { mz: v.mz, t }); }
+      frame = { at: t, voices: m.from ? [...frame.voices, ...m.voices] : m.voices };
+      for (const v of m.voices) { traces.push({ t: when(v, t), key: v.key, heard: v.heard, bound: v.bound }); mzOf.set(v.key, { mz: v.mz, t }); }
       while (traces.length && traces[0].t < t - WINDOW) traces.shift();
     } else if (m.type === 'strike') {
       strikes.push({ t, key: m.key });
@@ -134,10 +145,10 @@ animate(() => {
     ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + len * Math.cos(a), cy + len * Math.sin(a)); ctx.stroke();
   }
   ctx.globalAlpha = 1; ctx.lineWidth = 3; ctx.strokeStyle = css('--text');
-  const net = r * v.heard; // the sum, along the axis (negative: a gradient's sinc past its zero)
+  const net = r * v.fan; // the sum, along the axis (negative: a gradient's sinc past its zero)
   ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - net); ctx.stroke(); ctx.lineWidth = 1;
   ctx.fillStyle = css('--muted');
-  $('#spins-read').textContent = `${noteName(v.key)} · ${fmtT(v.age)} after its pulse · ${(100 * Math.abs(v.heard) / Math.max(1e-9, Math.abs(v.bound))).toFixed(0)} % in step`;
+  $('#spins-read').textContent = `${noteName(v.key)} · ${fmtT(v.age)} after its pulse · ${(100 * Math.abs(v.fan) / Math.max(1e-9, Math.abs(v.bound))).toFixed(0)} % in step`;
 }, $('#spins'));
 
 // The receiver: each sample's signal over the last few seconds, with what an echo could bring back.
