@@ -49,7 +49,7 @@ function update() {
   spectrum.set(geo.f, markers);
   for (const id of ['#focus-name', '#focus-name2', '#focus-name3']) $(id).textContent = noteName(focus);
   const fast = geo.f > K.BREAK_UP ? ' · faster than the star can hold together' : geo.f > K.FASTEST ? ' · faster than any pulsar known' : '';
-  $('#psr-read').textContent = `${fmtF(geo.f)}, a turn every ${fmtT(1 / geo.f)} · light cylinder ${geo.rlc.toFixed(0)} km · beam ${(geo.rho * DEG).toFixed(0)}° wide${fast}`;
+  $('#psr-read').textContent = `${fmtF(geo.f)}, a turn every ${fmtT(1 / geo.f)} · light cylinder ${geo.rlc.toFixed(0)} km · beam ${(2 * geo.rho * DEG).toFixed(0)}° wide${fast}`;
   $('#way-read').textContent = `delays across the band ${fmtT(geo.sweep)}`;
   $('#way-info').innerHTML = [`DM ${P.dm.toFixed(1)} pc/cm³`, `band ${fmtMHz(P.freq * (1 - P.bandwidth / 2))}–${fmtMHz(P.freq * (1 + P.bandwidth / 2))}`, `smear left ${fmtT(Math.max(geo.smearL, geo.smearR))}`, `scattering ${fmtT(geo.tauS)}`].map((s) => `<span>${s}</span>`).join('');
 }
