@@ -353,7 +353,7 @@ export function fc300Panel() {
   document.querySelector('#preset')?.addEventListener('change', () => setTimeout(() => { show(); request(); }, 0));
 
   const showSection = () => {
-    if (det.isConnected || !document.querySelector('#forte-drawer')) return; // in a plugin's window: nothing
+    if (det.isConnected || !document.querySelector('#forte-midi')) return; // in a plugin's window: nothing
     document.dispatchEvent(new CustomEvent('forte-drawer', { detail: { section: 'fc300', element: det } }));
   };
   say('As it comes: it plays Forte as it is (Standard mode, channel 1).');

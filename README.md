@@ -14,65 +14,9 @@ lands, the pickup's offset, how fast the black hole spins.
 ## Instruments
 
 The front page sorts them into five kinds, as here, and finds them by a search
-(name, origins, tagline, physics, or another word people know it by) and by filters: what sounds (strings, bars and
-bells, air, circuits, space, particles) and whether the notes ring out or sustain. **Start here** at its top holds six to begin with, and an
+(name, origins, tagline, physics, or another word people know it by). A press on a card opens the
+instrument, and Listen plays a demo. **Start here** at its top holds six to begin with, and an
 instrument is marked **New** for the six weeks after its first release.
-
-### Traditional instruments
-
-| | Instrument | after | the physics |
-|---|---|---|---|
-| ✅ | [Ribbon Piano](piano/) | the concert grand | modal stiff strings, nonlinear felt hammers, a shared bridge; strings swappable for square/triangular bars and twisting ribbons |
-| ✅ | [Harpsichord](harpsichord/) | Flemish double-manual (Ruckers); also their muselar and spinett virginals and a gut-strung lute-harpsichord | plectra as tapered cantilevers that catch, bend and slip off stiff strings (implicit contacts with friction); three choirs, coupler, buff and lute stops, a modal soundboard; virginals with both bridges on the board and a buzzing arpichordium; gut's bending losses |
-| ✅ | [Pipe Organ](pipes/) | Baroque organ | flue pipes as tubes in modal form driven by a delayed, amplified jet that splits on the labium (jet drive with vortex shedding; speaking windows from a linear analysis): chiff with the pallet's speed, overblowing with hysteresis; Principal, Octave, stopped Gedackt and Mixture; a wind chest that sags and breathes, tremulant |
-| ✅ | [Free-Reed Organ](harmonium/) | harmonium and accordion | brass reeds driven through their slots by the inertia of the air that feeds them (implicit reed–air coupling, thresholds from a linear analysis); musette, 16′ and 4′ ranks, reservoir and expression stop, cassotto |
-| ✅ | [Vibraphone](vibraphone/) | Deagan vibraharp (1927) | undercut bars tuned 1 : 4 : 10 by finite elements, each coupled to a stopped tube; motor-driven discs open and close the tubes (tremolo) |
-| ✅ | [Carillon](carillon/) | Flemish carillon (Hemony) | bronze bells solved by axisymmetric finite elements and tuned by their profile (minor- or major-third), struck by a Hertzian clapper; doublets that warble with asymmetry and strike angle; air absorption over distance; the strike note found by subharmonic summation |
-| ✅ | [Celesta](celesta/) | Mustel celesta (1886) | plain steel bars solved as Timoshenko beams, each coupled through the air in the gap to a stopped wooden box tuned to it; felt hammers (Hertzian, implicit), felt dampers and a damper pedal |
-| ✅ | [Kalimba](kalimba/) | Hugh Tracey's kalimba and the mbira | spring-steel tines as clamped–supported–free beams (the length behind the bridge sets the overtones), plucked from their static deflection by a thumb that lets go slowly or fast; a box whose top and sound-hole air are two coupled oscillators (cover the hole for a wah); bottle caps that rattle once the top outruns gravity |
-| ✅ | [Steel Pan](steelpan/) | Trinidad steelpan (1940s) | note areas as plates tuned by hammering to octave and twelfth, whose domes couple their modes (a 1 : 2 : 3 internal resonance: the octave blooms on hard strokes); neighbours coupled through the steel in a fourths-and-fifths layout; the skirt's radiation; rolls |
-| ✅ | [Hydraulis](hydraulis/) | Ctesibius's water organ (3rd century BC), the organs of Dion and Aquincum | hand pumps push air through their valves into a bowl standing in water: the hydrostatic head is the wind, capped at the rim where it bubbles out (Minnaert bubbles), the water bouncing on the air shut in the bowl; slides whose holes open as overlapping circles, sprung back; the Pipe Organ's flue pipes on an ancient, nearly constant bore in four ranks, one open and three stopped |
-| ✅ | [Regal](regal/) | the Renaissance reed organ (Praetorius, 1619; Monteverdi's *Orfeo*) | brass tongues as curved cantilevers that roll shut on their shallots (Bernoulli jets, a penalty contact), each reed in its own boot, shallot and short resonator (Kelly–Lochbaum tubes: cylinders, funnels, capped balls); two weighted wedge bellows raised in turn, a tremulant; every reed retuned for its voicing |
-| ✅ | [Clavichord](clavichord/) | the German clavichord of C. P. E. Bach's day (18th century) | a brass tangent strikes the strings and stays on them as the end of the speaking length (a moving boundary driving every partial), held up by the finger's force against the strings' pull: pressure tuning and the Bebung from the stretch, the tangent's give tuned for; the listing damps the afterlengths and stops the string at key-up; double-fretted pairs where the higher tangent wins, 4′ strings in the bass, a modal soundboard |
-| ✅ | [Brass](brass/) | the tenor trombone, the B♭ trumpet and the flugelhorn | an outward-striking lip (a mass on a spring) blowing Bernoulli flow into the mouthpiece's cup; the bore as travelling waves (Kelly–Lochbaum, fractional delays, wall losses) and a radiating bell; loud waves steepening into shocks in the narrow tubing (a delay read where the pressure carries each sample); a player who picks the partial and moves the slide or valves and the lips by ear; a plunger |
-| ✅ | [Timpani and Tabla](drums/) | orchestral pedal timpani and the tabla's dayan and bayan | circular membranes solved per azimuthal order (Rayleigh–Ritz on the Bessel modes) with the air on them as a mass and its radiation as their loss, the kettle's air as a spring (Christian et al.), the dayan's loaded syahi that puts nine modes on five harmonics (Raman); felt, wood and fingertip strokes, a resting finger, the heel pressing the bayan's head sharp, the pedal on the pitch-bend wheel |
-| ✅ | [Marimba and Xylophone](marimba/) | the five-octave concert marimba (Yamaha, Keiko Abe, 1984) and the orchestral xylophone (Deagan) | rosewood bars solved as Timoshenko beams and undercut by finite elements to 1 : 4 : 10 (marimba) or 1 : 3 (xylophone); a stopped tube under each bar whose two resonances share the gap's air with bar modes 1 and 2 (the twelfth speaks through an off-centre tube); wood, cord and radiation losses; yarn to plastic mallets (power-law contact), rolls |
-| ✅ | [Gamelan](gamelan/) | the gamelan of Java and Bali: gangsa, saron, bonang, kempul and gong ageng | thick bronze bars as Timoshenko beams that bend and twist (Huang's frequency equation), a gangsa's bar and its bamboo tube as two coupled oscillators; bossed gongs ringing the modes measured by laser vibrometry (Perrin et al.; Krueger et al.), whose curved face makes the note's second harmonic beat with the second round mode (a gong ageng's ombak); pélog and sléndro on the white and black keys; Balinese pairs tuned a few hertz apart that beat (ombak); the player's damping hand |
-| ✅ | [Cimbalom](cimbalom/) | Schunda's concert cimbalom (Budapest, 1874) and the hammered dulcimer | hand-held hammers thrown at the strings, a light head on a flexible stick (Hunt–Crossley contact with cotton, leather or bare wood faces); courses of stiff strings slightly out of tune, coupled at the bridge (Weinreich's two-stage decay and beats); the dulcimer's strings divided 2 : 3 by its treble bridge, both sides ringing; a damper bar and sympathetic strings; a hand tremolo; a modal soundboard |
-| ✅ | [Musical Saw](saw/) | the singing saw of vaudeville and folk players (Mussehl's, 1920s) | a tapered steel blade bent into an S, as a thin shallow shell (Donnell): bending a curved sheet stretches it, so the curvature raises the band edge on either side of the inflection and traps a mode there (Shankar, Bryde and Mahadevan, 2022), solved across the width and along it; the trap tunnels to the hands (WKB, Gamow's rate) when the bend is loose, and a J with no inflection traps nothing; the player slides the S along the taper for each note, bowed on the edge (implicit stick–slip, its threshold from the trapped mode) or struck with felt; the knee's vibrato, and one saw sliding from note to note |
-| ✅ | [Tubular Bells](tubular/) | orchestral chimes | brass tubes as free Timoshenko beams with the cap at the struck end as a mass, each cut so that modes 4, 5 and 6 sound the strike note, a virtual pitch no mode plays; a Hertzian mallet, the air taking the high modes (a line of dipoles above coincidence), heard at two microphones in front of the frame; the damper bar and its pedal |
-| ✅ | [Fortepiano](fortepiano/) | Anton Walter's Viennese fortepiano, Mozart's piano (about 1790) | light hammers covered in leather (hysteretic, about a gram) thrown at thin brass and iron strings two to a note, coupled at the bridge (Weinreich), on a thin soundboard heard at two microphones; the moderator's cloth in series with the leather, and the knee levers |
-
-### Electric instruments
-
-| | Instrument | after | the physics |
-|---|---|---|---|
-| ✅ | [Electric Grand](grand/) | Yamaha CP-70 | short stiff strings in two polarisations, a piezo under the bridge (or a soundboard, for comparison) |
-| ✅ | [Tonewheel Organ](organ/) | Hammond B-3 + Leslie 122 | gear ratios and shared wheels, contact bounce, LC-ladder scanner vibrato, rotating Doppler horn and drum |
-| ✅ | [Tine Piano](tines/) | Fender Rhodes | finite-element tine + tone bar as an asymmetric tuning fork, nonlinear electromagnetic pickup |
-| ✅ | [Reed Piano](reeds/) | Wurlitzer 200A | solder-tuned steel reeds, an electrostatic pickup whose capacitance comes from Laplace's equation, photocell tremolo |
-| ✅ | [Tangent Clavier](clavier/) | Hohner Clavinet D6 | tangent strikes and clamps the string on an anvil (Hertzian contacts), pressure bends the pitch, four pickup combinations, tone tabs, mute bar |
-| ✅ | [Sticky-Pad Piano](pianet/) | Hohner Pianet | reeds plucked by rate-dependent adhesion (fracture mechanics of the pad), magnetic or electrostatic pickup |
-| ✅ | [Trautonium](trautonium/) | Trautwein's Trautonium (1930), Sala's Mixtur-Trautonium (1952) | a neon lamp's relaxation sawtooth, its capacitor charged through a resistance wire (exact firing times, polyBLEP); four dividers, lamps ganged to the wire and fired by the master's sync pulse on every n-th flash, whose capture window gives where they divide true, slip or fire a flash early; four fixed resonant circuits rung by every flash (formants); one wire that slides between keys or a manual per key; finger pressure, a volume pedal, pitch bend and MPE |
-| ✅ | [Telharmonium](telharmonium/) | Cahill's Telharmonium (1906) | inductor alternators on twelve (or the eight built) geared pitch-shafts, each key's harmonics on its own shaft so shared alternators sound in phase; each winding's L/R and the relays' contacts (the switching thump); harmonic buses whose notes rob one another; the motor sagging under the load; the telegrapher's line solved exactly (city cable or open wire); a magnetic receiver pulled by the flux squared (growl, a phantom ground tone) and a paper horn; Pierce's just thirds and sevenths |
-| ✅ | [Magnetic Resonator Piano](resonator/) | Andrew McPherson's MRP (2009) | a grand's stiff strings and coupled unisons, an electromagnet over each note pulling ∝ i²/g² on a biased current, driven from one soundboard pickup through a band-pass, a phase-locked loop and a calibrated phase: notes grow out of silence, sustain, sing one harmonic or two at once; nodes under the coil, fifteen channels, hammers if you want them |
-| ✅ | [Ondes Martenot](ondes/) | Martenot's ondes musicales (1928) | two radio-frequency oscillators beating, pulling on each other through Adler's equation (stepped exactly each sample as a Möbius map, each key trimmed so the pulled beat is its note); a keyboard or a ribbon sliding evenly in semitones, the keyboard's vibrato; an intensity key following measured force and level; the drawer's timbres band-limited where the phase crosses them; the diffuseurs: springs and a tam-tam from their modes, and the palme's 24 strings; drift, pitch bend and MPE |
-| ✅ | [Cellulophone](cellulophone/) | Toulon's Cellulophone (1927) | a lamp's beam through discs of slots, one ring a semitone, rounded to whole slots (Toulon's 54-slot disc is a few cents out); screens drawn with each wave, averaged by the slot's width (its sinc); key mirrors sweeping a round spot; a depth screen and a push slit for touch, the tremolo screen and the damping arcs; lamps on the mains (a 100 Hz hum); potassium or selenium cells; a valve amplifier and loudspeaker |
-
-### Experiments from history
-
-| | Instrument | after | the physics |
-|---|---|---|---|
-| ✅ | [Viola Organista](bowed/) | Leonardo da Vinci (1488) | strings bowed by a rosined wheel: implicit stick–slip friction, Helmholtz motion, live Schelleng diagram, sympathetic strings on a shared soundboard |
-| ✅ | [Clavecin électrique](clavecin/) | Jean-Baptiste Delaborde (1759) | pairs of bells rung by electricity: a clapper on silk shuttling charge between a bell on the charged rod and one its key puts to earth, sparking at every stroke (the charge a sphere takes from a plane, Kuffel's breakdown law), a tremolo for as long as the key is held; a 60 pF conductor kept up by the turning globe and run down by the clappers, corona at its limit, a Leyden jar; hemispherical bells by the Carillon's finite elements, tending to Rayleigh's thin shell |
-| ✅ | [Glass Armonica](glass/) | Benjamin Franklin (1761) | wet-finger stick–slip on Rayleigh shell modes; split doublets warble as the bowls turn (Bryan effect); water loading |
-| ✅ | [Clavicylinder](clavicylinder/) | Ernst Chladni (1800) | iron free–free bars pressed by their keys against a turning wet glass cylinder, from Chladni's own account (1821): implicit stick–slip of a cloth pad on the glass, posts and bent ends rubbed along the lowest mode, keys regulated to the threshold linear stability gives, soaked cloth silencing the treble, cords off the nodes freeing an overtone |
-| ✅ | [Hurdy-Gurdy](hurdygurdy/) | the French vielle à roue (18th century) | a cranked, rosined wheel bowing every string (implicit stick–slip, as the Viola Organista's): two chanterelles stopped by tangents tuned as the bowed notes sound, four drones on bridges of their own; the trompette's chien, a mass on a one-sided contact with the soundboard lifted by the string once the wheel's drag beats the tirant: a buzz from a threshold worked out from the string, set off by coups of the wrist on the crank |
-| ✅ | [Steam Calliope](calliope/) | Joshua Stoddard (1855) and the Delta Queen's (Thomas J. Nichol, 1923) | steam whistles as stopped flue pipes in the gas their bells hold (cold, full of air, a bell sounds three semitones flat until the steam warms its copper); isentropic steam jets; a boiler whose water stores steam, a reducing valve and a line that sag under chords; ISO 9613-1 absorption and the river's reflection far off |
-| ✅ | [Pyrophone](pyrophone/) | Frédéric Kastner (1873) | flame-driven Rijke tubes on a subcritical Hopf bifurcation: slow self-excited onsets, hysteresis, warm-up drift |
-| ✅ | [Singing Arc](arc/) | William Duddell (1900) | Ayrton's falling arc characteristic with a Mayr-type thermal column driving Duddell's tuned circuit: each note grows at the rate a linear analysis gives and sounds about 1 % below Kelvin's formula; a floor from the hot carbons holds the first kind, a higher re-strike voltage the second; capacitors in parallel on one arc, several lamps, hiss, Simon's talking arc; the arc radiates as a thermophone, ∝ dP/dt |
-| ✅ | [Singing Voice](voice/) | the human voice; Bell Labs' Voder (1939) | Ishizaka and Flanagan's two-mass vocal folds, set flapping by the breath (Bernoulli flow, contact, turbulent breath noise), into a 44-section Kelly–Lochbaum tract whose vowels are fitted to Peterson and Barney's formants, radiating from the lips; each singer tunes their folds' tension by ear and opens the jaw for high notes (formant tuning); the larynx tube's singer's formant |
-| ✅ | [Cristal Baschet](cristal/) | Bernard and François Baschet (Paris, 1952) | glass rods stroked by wet fingers (Couineaux, Ablitzer and Gautier's measured finger-on-glass friction, solved in closed form each sample), each clamped on a steel stem whose bending mode is the note (Euler–Bernoulli beam elements, the rod's mass and rocking): a threshold pressure from the stability analysis, Schelleng's rough limit, strokes back and forth; the stems' pull on a heavy collector, fibreglass cones as pistons, a cut-steel flame's bending modes, and steel whiskers ringing in sympathy and swaying (Couineaux 2025) |
 
 ### Physical phenomena
 
@@ -111,6 +55,62 @@ instrument is marked **New** for the six weeks after its first release.
 | ✅ | [Ion Chain](ionchain/) | a string of trapped ions, the crystal of a trapped-ion quantum computer: every key a Paul trap whose axial frequency is the note, slowed a thousand times; the crystal solved from the trap's pull against Coulomb's law (James 1998's equilibria), a line or past the transition a zigzag, and its normal modes (1, √3, √(29/5) … of the note); a laser pulse whose place, width, angle and length choose which modes ring (Kohn's theorem for a uniform push); two electrodes that hear the image current (Shockley–Ramo) and cool what they hear; the cooling laser on key-up, on every ion or only the end one; the radial pull on the mod wheel, through the zigzag while notes ring |
 | ✅ | [NMR Spin Echo](nmr/) | a liquid's protons in an NMR magnet as a keyboard: every key a tube whose field puts the sample's lowest line on the note (A4 is 9.75 T), the receiver mixed down against the 0 ppm reference so each molecule is a chord of its chemical shifts; the spins' Hamiltonian with every J coupling solved exactly for each key's field (composite spins), so the multiplets beat and weak magnets on the low keys turn second order; notes fade as the field's spread fans the spins out (Lorentzian, Gaussian, a gradient's sinc), and the pedal's π pulse brings them back as Hahn's echo, or a Carr–Purcell–Meiboom–Gill train; T₂, diffusion in a gradient, T₁ saturation and the pulse angle; ethanol, water, ethyl acetate, 2-propanol |
 
+### Experiments from history
+
+| | Instrument | after | the physics |
+|---|---|---|---|
+| ✅ | [Viola Organista](bowed/) | Leonardo da Vinci (1488) | strings bowed by a rosined wheel: implicit stick–slip friction, Helmholtz motion, live Schelleng diagram, sympathetic strings on a shared soundboard |
+| ✅ | [Clavecin électrique](clavecin/) | Jean-Baptiste Delaborde (1759) | pairs of bells rung by electricity: a clapper on silk shuttling charge between a bell on the charged rod and one its key puts to earth, sparking at every stroke (the charge a sphere takes from a plane, Kuffel's breakdown law), a tremolo for as long as the key is held; a 60 pF conductor kept up by the turning globe and run down by the clappers, corona at its limit, a Leyden jar; hemispherical bells by the Carillon's finite elements, tending to Rayleigh's thin shell |
+| ✅ | [Glass Armonica](glass/) | Benjamin Franklin (1761) | wet-finger stick–slip on Rayleigh shell modes; split doublets warble as the bowls turn (Bryan effect); water loading |
+| ✅ | [Clavicylinder](clavicylinder/) | Ernst Chladni (1800) | iron free–free bars pressed by their keys against a turning wet glass cylinder, from Chladni's own account (1821): implicit stick–slip of a cloth pad on the glass, posts and bent ends rubbed along the lowest mode, keys regulated to the threshold linear stability gives, soaked cloth silencing the treble, cords off the nodes freeing an overtone |
+| ✅ | [Hurdy-Gurdy](hurdygurdy/) | the French vielle à roue (18th century) | a cranked, rosined wheel bowing every string (implicit stick–slip, as the Viola Organista's): two chanterelles stopped by tangents tuned as the bowed notes sound, four drones on bridges of their own; the trompette's chien, a mass on a one-sided contact with the soundboard lifted by the string once the wheel's drag beats the tirant: a buzz from a threshold worked out from the string, set off by coups of the wrist on the crank |
+| ✅ | [Steam Calliope](calliope/) | Joshua Stoddard (1855) and the Delta Queen's (Thomas J. Nichol, 1923) | steam whistles as stopped flue pipes in the gas their bells hold (cold, full of air, a bell sounds three semitones flat until the steam warms its copper); isentropic steam jets; a boiler whose water stores steam, a reducing valve and a line that sag under chords; ISO 9613-1 absorption and the river's reflection far off |
+| ✅ | [Pyrophone](pyrophone/) | Frédéric Kastner (1873) | flame-driven Rijke tubes on a subcritical Hopf bifurcation: slow self-excited onsets, hysteresis, warm-up drift |
+| ✅ | [Singing Arc](arc/) | William Duddell (1900) | Ayrton's falling arc characteristic with a Mayr-type thermal column driving Duddell's tuned circuit: each note grows at the rate a linear analysis gives and sounds about 1 % below Kelvin's formula; a floor from the hot carbons holds the first kind, a higher re-strike voltage the second; capacitors in parallel on one arc, several lamps, hiss, Simon's talking arc; the arc radiates as a thermophone, ∝ dP/dt |
+| ✅ | [Singing Voice](voice/) | the human voice; Bell Labs' Voder (1939) | Ishizaka and Flanagan's two-mass vocal folds, set flapping by the breath (Bernoulli flow, contact, turbulent breath noise), into a 44-section Kelly–Lochbaum tract whose vowels are fitted to Peterson and Barney's formants, radiating from the lips; each singer tunes their folds' tension by ear and opens the jaw for high notes (formant tuning); the larynx tube's singer's formant |
+| ✅ | [Cristal Baschet](cristal/) | Bernard and François Baschet (Paris, 1952) | glass rods stroked by wet fingers (Couineaux, Ablitzer and Gautier's measured finger-on-glass friction, solved in closed form each sample), each clamped on a steel stem whose bending mode is the note (Euler–Bernoulli beam elements, the rod's mass and rocking): a threshold pressure from the stability analysis, Schelleng's rough limit, strokes back and forth; the stems' pull on a heavy collector, fibreglass cones as pistons, a cut-steel flame's bending modes, and steel whiskers ringing in sympathy and swaying (Couineaux 2025) |
+
+### Electric instruments
+
+| | Instrument | after | the physics |
+|---|---|---|---|
+| ✅ | [Electric Grand](grand/) | Yamaha CP-70 | short stiff strings in two polarisations, a piezo under the bridge (or a soundboard, for comparison) |
+| ✅ | [Tonewheel Organ](organ/) | Hammond B-3 + Leslie 122 | gear ratios and shared wheels, contact bounce, LC-ladder scanner vibrato, rotating Doppler horn and drum |
+| ✅ | [Tine Piano](tines/) | Fender Rhodes | finite-element tine + tone bar as an asymmetric tuning fork, nonlinear electromagnetic pickup |
+| ✅ | [Reed Piano](reeds/) | Wurlitzer 200A | solder-tuned steel reeds, an electrostatic pickup whose capacitance comes from Laplace's equation, photocell tremolo |
+| ✅ | [Tangent Clavier](clavier/) | Hohner Clavinet D6 | tangent strikes and clamps the string on an anvil (Hertzian contacts), pressure bends the pitch, four pickup combinations, tone tabs, mute bar |
+| ✅ | [Sticky-Pad Piano](pianet/) | Hohner Pianet | reeds plucked by rate-dependent adhesion (fracture mechanics of the pad), magnetic or electrostatic pickup |
+| ✅ | [Trautonium](trautonium/) | Trautwein's Trautonium (1930), Sala's Mixtur-Trautonium (1952) | a neon lamp's relaxation sawtooth, its capacitor charged through a resistance wire (exact firing times, polyBLEP); four dividers, lamps ganged to the wire and fired by the master's sync pulse on every n-th flash, whose capture window gives where they divide true, slip or fire a flash early; four fixed resonant circuits rung by every flash (formants); one wire that slides between keys or a manual per key; finger pressure, a volume pedal, pitch bend and MPE |
+| ✅ | [Telharmonium](telharmonium/) | Cahill's Telharmonium (1906) | inductor alternators on twelve (or the eight built) geared pitch-shafts, each key's harmonics on its own shaft so shared alternators sound in phase; each winding's L/R and the relays' contacts (the switching thump); harmonic buses whose notes rob one another; the motor sagging under the load; the telegrapher's line solved exactly (city cable or open wire); a magnetic receiver pulled by the flux squared (growl, a phantom ground tone) and a paper horn; Pierce's just thirds and sevenths |
+| ✅ | [Magnetic Resonator Piano](resonator/) | Andrew McPherson's MRP (2009) | a grand's stiff strings and coupled unisons, an electromagnet over each note pulling ∝ i²/g² on a biased current, driven from one soundboard pickup through a band-pass, a phase-locked loop and a calibrated phase: notes grow out of silence, sustain, sing one harmonic or two at once; nodes under the coil, fifteen channels, hammers if you want them |
+| ✅ | [Ondes Martenot](ondes/) | Martenot's ondes musicales (1928) | two radio-frequency oscillators beating, pulling on each other through Adler's equation (stepped exactly each sample as a Möbius map, each key trimmed so the pulled beat is its note); a keyboard or a ribbon sliding evenly in semitones, the keyboard's vibrato; an intensity key following measured force and level; the drawer's timbres band-limited where the phase crosses them; the diffuseurs: springs and a tam-tam from their modes, and the palme's 24 strings; drift, pitch bend and MPE |
+| ✅ | [Cellulophone](cellulophone/) | Toulon's Cellulophone (1927) | a lamp's beam through discs of slots, one ring a semitone, rounded to whole slots (Toulon's 54-slot disc is a few cents out); screens drawn with each wave, averaged by the slot's width (its sinc); key mirrors sweeping a round spot; a depth screen and a push slit for touch, the tremolo screen and the damping arcs; lamps on the mains (a 100 Hz hum); potassium or selenium cells; a valve amplifier and loudspeaker |
+
+### Traditional instruments
+
+| | Instrument | after | the physics |
+|---|---|---|---|
+| ✅ | [Ribbon Piano](piano/) | the concert grand | modal stiff strings, nonlinear felt hammers, a shared bridge; strings swappable for square/triangular bars and twisting ribbons |
+| ✅ | [Harpsichord](harpsichord/) | Flemish double-manual (Ruckers); also their muselar and spinett virginals and a gut-strung lute-harpsichord | plectra as tapered cantilevers that catch, bend and slip off stiff strings (implicit contacts with friction); three choirs, coupler, buff and lute stops, a modal soundboard; virginals with both bridges on the board and a buzzing arpichordium; gut's bending losses |
+| ✅ | [Pipe Organ](pipes/) | Baroque organ | flue pipes as tubes in modal form driven by a delayed, amplified jet that splits on the labium (jet drive with vortex shedding; speaking windows from a linear analysis): chiff with the pallet's speed, overblowing with hysteresis; Principal, Octave, stopped Gedackt and Mixture; a wind chest that sags and breathes, tremulant |
+| ✅ | [Free-Reed Organ](harmonium/) | harmonium and accordion | brass reeds driven through their slots by the inertia of the air that feeds them (implicit reed–air coupling, thresholds from a linear analysis); musette, 16′ and 4′ ranks, reservoir and expression stop, cassotto |
+| ✅ | [Vibraphone](vibraphone/) | Deagan vibraharp (1927) | undercut bars tuned 1 : 4 : 10 by finite elements, each coupled to a stopped tube; motor-driven discs open and close the tubes (tremolo) |
+| ✅ | [Carillon](carillon/) | Flemish carillon (Hemony) | bronze bells solved by axisymmetric finite elements and tuned by their profile (minor- or major-third), struck by a Hertzian clapper; doublets that warble with asymmetry and strike angle; air absorption over distance; the strike note found by subharmonic summation |
+| ✅ | [Celesta](celesta/) | Mustel celesta (1886) | plain steel bars solved as Timoshenko beams, each coupled through the air in the gap to a stopped wooden box tuned to it; felt hammers (Hertzian, implicit), felt dampers and a damper pedal |
+| ✅ | [Kalimba](kalimba/) | Hugh Tracey's kalimba and the mbira | spring-steel tines as clamped–supported–free beams (the length behind the bridge sets the overtones), plucked from their static deflection by a thumb that lets go slowly or fast; a box whose top and sound-hole air are two coupled oscillators (cover the hole for a wah); bottle caps that rattle once the top outruns gravity |
+| ✅ | [Steel Pan](steelpan/) | Trinidad steelpan (1940s) | note areas as plates tuned by hammering to octave and twelfth, whose domes couple their modes (a 1 : 2 : 3 internal resonance: the octave blooms on hard strokes); neighbours coupled through the steel in a fourths-and-fifths layout; the skirt's radiation; rolls |
+| ✅ | [Hydraulis](hydraulis/) | Ctesibius's water organ (3rd century BC), the organs of Dion and Aquincum | hand pumps push air through their valves into a bowl standing in water: the hydrostatic head is the wind, capped at the rim where it bubbles out (Minnaert bubbles), the water bouncing on the air shut in the bowl; slides whose holes open as overlapping circles, sprung back; the Pipe Organ's flue pipes on an ancient, nearly constant bore in four ranks, one open and three stopped |
+| ✅ | [Regal](regal/) | the Renaissance reed organ (Praetorius, 1619; Monteverdi's *Orfeo*) | brass tongues as curved cantilevers that roll shut on their shallots (Bernoulli jets, a penalty contact), each reed in its own boot, shallot and short resonator (Kelly–Lochbaum tubes: cylinders, funnels, capped balls); two weighted wedge bellows raised in turn, a tremulant; every reed retuned for its voicing |
+| ✅ | [Clavichord](clavichord/) | the German clavichord of C. P. E. Bach's day (18th century) | a brass tangent strikes the strings and stays on them as the end of the speaking length (a moving boundary driving every partial), held up by the finger's force against the strings' pull: pressure tuning and the Bebung from the stretch, the tangent's give tuned for; the listing damps the afterlengths and stops the string at key-up; double-fretted pairs where the higher tangent wins, 4′ strings in the bass, a modal soundboard |
+| ✅ | [Brass](brass/) | the tenor trombone, the B♭ trumpet and the flugelhorn | an outward-striking lip (a mass on a spring) blowing Bernoulli flow into the mouthpiece's cup; the bore as travelling waves (Kelly–Lochbaum, fractional delays, wall losses) and a radiating bell; loud waves steepening into shocks in the narrow tubing (a delay read where the pressure carries each sample); a player who picks the partial and moves the slide or valves and the lips by ear; a plunger |
+| ✅ | [Timpani and Tabla](drums/) | orchestral pedal timpani and the tabla's dayan and bayan | circular membranes solved per azimuthal order (Rayleigh–Ritz on the Bessel modes) with the air on them as a mass and its radiation as their loss, the kettle's air as a spring (Christian et al.), the dayan's loaded syahi that puts nine modes on five harmonics (Raman); felt, wood and fingertip strokes, a resting finger, the heel pressing the bayan's head sharp, the pedal on the pitch-bend wheel |
+| ✅ | [Marimba and Xylophone](marimba/) | the five-octave concert marimba (Yamaha, Keiko Abe, 1984) and the orchestral xylophone (Deagan) | rosewood bars solved as Timoshenko beams and undercut by finite elements to 1 : 4 : 10 (marimba) or 1 : 3 (xylophone); a stopped tube under each bar whose two resonances share the gap's air with bar modes 1 and 2 (the twelfth speaks through an off-centre tube); wood, cord and radiation losses; yarn to plastic mallets (power-law contact), rolls |
+| ✅ | [Gamelan](gamelan/) | the gamelan of Java and Bali: gangsa, saron, bonang, kempul and gong ageng | thick bronze bars as Timoshenko beams that bend and twist (Huang's frequency equation), a gangsa's bar and its bamboo tube as two coupled oscillators; bossed gongs ringing the modes measured by laser vibrometry (Perrin et al.; Krueger et al.), whose curved face makes the note's second harmonic beat with the second round mode (a gong ageng's ombak); pélog and sléndro on the white and black keys; Balinese pairs tuned a few hertz apart that beat (ombak); the player's damping hand |
+| ✅ | [Cimbalom](cimbalom/) | Schunda's concert cimbalom (Budapest, 1874) and the hammered dulcimer | hand-held hammers thrown at the strings, a light head on a flexible stick (Hunt–Crossley contact with cotton, leather or bare wood faces); courses of stiff strings slightly out of tune, coupled at the bridge (Weinreich's two-stage decay and beats); the dulcimer's strings divided 2 : 3 by its treble bridge, both sides ringing; a damper bar and sympathetic strings; a hand tremolo; a modal soundboard |
+| ✅ | [Musical Saw](saw/) | the singing saw of vaudeville and folk players (Mussehl's, 1920s) | a tapered steel blade bent into an S, as a thin shallow shell (Donnell): bending a curved sheet stretches it, so the curvature raises the band edge on either side of the inflection and traps a mode there (Shankar, Bryde and Mahadevan, 2022), solved across the width and along it; the trap tunnels to the hands (WKB, Gamow's rate) when the bend is loose, and a J with no inflection traps nothing; the player slides the S along the taper for each note, bowed on the edge (implicit stick–slip, its threshold from the trapped mode) or struck with felt; the knee's vibrato, and one saw sliding from note to note |
+| ✅ | [Tubular Bells](tubular/) | orchestral chimes | brass tubes as free Timoshenko beams with the cap at the struck end as a mass, each cut so that modes 4, 5 and 6 sound the strike note, a virtual pitch no mode plays; a Hertzian mallet, the air taking the high modes (a line of dipoles above coincidence), heard at two microphones in front of the frame; the damper bar and its pedal |
+| ✅ | [Fortepiano](fortepiano/) | Anton Walter's Viennese fortepiano, Mozart's piano (about 1790) | light hammers covered in leather (hysteretic, about a gram) thrown at thin brass and iron strings two to a note, coupled at the bridge (Weinreich), on a thin soundboard heard at two microphones; the moderator's cloth in series with the leather, and the knee levers |
+
 ✅ playable · 🛠 in the workshop ([build briefs](docs/WORKSHOP.md)). Each instrument's README has its equations,
 numbers, sources, and a list of what is simplified. The same notes open on
 the instrument's page under **How it works**, next to its name.
@@ -128,8 +128,8 @@ the sound.
 **Enable MIDI** connects a MIDI keyboard (Chrome, Edge and Firefox;
 Safari, and every browser on iPhone or iPad, has no Web MIDI, so the button
 is hidden there),
-including velocity (with a Soft, Normal or Hard curve, in Global settings'
-Velocity section), the sustain,
+including velocity (with a Soft, Normal or Hard curve, in the Velocity
+group under All controls), the sustain,
 sostenuto and soft pedals, aftertouch and, where it means something, the
 mod wheel and pitch bend. A sustain pedal that sends how far down it is can
 be half pressed on the pianos, electric pianos, bars, tubes and cimbalom: the
@@ -146,7 +146,7 @@ device plays. Before MIDI is on, *Enable MIDI* in the header and in the
 drawer turns it on; after, the header has nothing of MIDI's. On a phone it
 opens as a sheet from the MIDI button at the right of the header. On a
 desktop it stays as you leave it, open at first once a device is plugged
-in, and folds to a rail like the drawer at the left. Octave and
+in, and folds to a rail. Octave and
 Transpose move the MIDI keys up to four octaves and twelve semitones either
 way, so a 25-key controller reaches all 88 keys, or a piece fingered in C
 sounds in D. Every page keeps what you set there, and while the keys are
@@ -172,7 +172,7 @@ page. On, MPE is on when the controller announces it (its MPE
 Configuration Message), and any other keyboard plays as it was. Off, a
 controller that sends MPE plays notes alone, each as hard as it was
 struck: its glide, slide and press move nothing, neither its own note nor
-all of them. (The instrument's Expression switches, in Global settings,
+all of them. (The instrument's Expression switches, under All controls,
 turn each of those off for one instrument and its presets.) The plugins
 have it as their MPE parameter, Auto, On or Off, where On reads channels
 2–16 as MPE without the announcement (a host may not pass it on: in
@@ -478,14 +478,13 @@ the plugins in a DAW with a small buffer.
 
 Each instrument page reads top to bottom. At the top, the instrument's
 name opens the menu of every instrument (and Forte's home page), next to
-**How it works**. At the left is the drawer of **Global settings**, with
-the presets and what every instrument has alike (below), and at the right,
-where the browser has Web MIDI, the MIDI devices drawer. In the middle are the views, pictures
+**How it works**. At the right, where the browser has Web MIDI, is the MIDI
+devices drawer. In the middle are the views, pictures
 of the physics as it plays, and below them the instrument's main controls:
 what a player works by hand on the real one (an organ's drawbars, a
 harpsichord's stops) and the few settings that are its own physics. **All
 controls**, on their bar, brings every other one, in groups, and the browser
-remembers it. The views' bar turns each view on or off and holds the mode; the
+remembers it. The **Presets** menu is on the same bar. The views' bar turns each view on or off and holds the mode; the
 main views are on at first, and the page remembers your choice. On most instruments you can play with the pictures too: a view
 with a hand beside its title can be changed where it is drawn. Drag a white
 ring (where the hammer strikes, how far off the pickup sits, how the star
@@ -503,14 +502,10 @@ you close it (✕, Escape or the same ⓘ) or press somewhere else. The button a
 folds the keys away when a MIDI keyboard is doing the playing (the computer
 keys still play), and brings them back.
 
-**Global settings**, the drawer at the left, holds, from the top, the **Presets**
-menu with its Morph switch, then what every instrument has: Output (the room, the
-venue), **Velocity** (the computer keys' velocity, and with Web MIDI the MIDI keys' velocity curve, Soft, Normal or Hard,
-which every instrument shares), Tuning and Expression. Each folds away, and the page remembers which. On a desktop it is a column at the left, which its
-chevron folds to a thin rail (a tap on the rail opens it again); in a
-narrower window or on an iPad held upright it opens over the views from that
-rail, and on a phone from the button at the left of the header. Over the
-page it leaves the keys uncovered, so you can try presets as you play.
+Last among the groups under **All controls** comes what every instrument has:
+Output (the room and the venue), **Velocity** (the computer keys' velocity, and
+with Web MIDI the MIDI keys' velocity curve, Soft, Normal or Hard, which every
+instrument shares), Tuning, Expression, with Web MIDI *MPE and faders*, and Morph.
 
 The presets come under headings: the instrument's own first (its stops, its
 makers, its real machines), then voices to play, other ways to play and to
@@ -518,15 +513,15 @@ build it, physics to hear, and what could never be built. The menu names the pre
 once a control has moved away from every preset it says **Custom
 configuration**.
 
-**Your own presets** live in the drawer too. *Save these settings…* keeps
+**Your own presets** live in the menu too. *Save these settings…* keeps
 the page's settings under a name in your browser, and *Copy a link to
 these settings* makes a link that opens the page playing them, to send
 to someone. *Your presets and files…* lists yours, and saves them to a
 file or opens one: the plugins read and write the same files.
 
-**Morph**, the switch beside the Presets heading, slides from one preset to
-another. Switched on, the Presets menu is the top of the morph, and under it
-a slider runs down to a second menu, the bottom (Default settings, the
+**Morph**, the last group under All controls, slides from one preset to
+another. Switched on, the preset in the Presets menu is the top of the morph,
+and a slider runs down to a second menu, the bottom (Default settings, the
 instrument's presets or your own). Every control the two set moves part of
 the way as you slide down, a number smoothly and a choice or a switch
 halfway; volume, the room and the tuning stay as you have them. Choosing a
@@ -539,7 +534,7 @@ so the sound stays as it is. Switching Morph off goes back to the top;
 put them, a new mix to change or save. A Roland FC-300's EXP 2 pedal moves
 the slider (toe down the top, heel down the bottom), switching Morph on.
 
-**Tuning**, in the drawer, is the same on every instrument: the
+**Tuning**, under All controls, is the same on every instrument: the
 **pitch** standard (A = 440 Hz, or 415 for baroque pitch, 392, 422.5, 430,
 435, 442, 443 or 466), the **temperament** (equal, ¼- and ⅙-comma
 meantone, Werckmeister III, Kirnberger III, Vallotti, Young, Pythagorean
@@ -567,8 +562,8 @@ the views you turned on, filling the screen, with no toggles and no text
 in them: for playing,
 or for a projector (**Full screen** fills it). The controls in the
 keyboard's bar stay where they are, the presets menu joins them, and the
-chevron beside it (**More controls**) brings back the rest; the drawers
-start folded to their rails.
+chevron beside it (**More controls**) brings back the rest; the MIDI devices
+drawer starts folded to its rail.
 Once the audio is on, Perform keeps the screen from dimming and locking
 (where the browser can: Chrome, Edge, and Safari from iOS 16.4).
 
@@ -620,7 +615,7 @@ so the same keys layer them and keys apart split the keyboard, with its
 own octave, preset and level ([combine/](combine/README.md)). Its Presets menu saves a
 combination as one of yours, as a file or as a link, as an instrument's saves your presets. On a
 phone the page scrolls between the header and the keys, which stay put, with the
-controls' bar just above the keys, and the drawer opens from the header; turn it sideways
+controls' bar just above the keys; turn it sideways
 for wider keys. Use
 *Share → Add to Home Screen* to run Forte as a full-screen app.
 
@@ -660,7 +655,7 @@ the pedal, and they draw what the plugin plays, whether the notes come from the 
 keyboard or the window's keys. What can be dragged, tapped or pressed on the page can be there
 too: it moves the plugin's own parameters, so the project keeps them and the DAW can record them.
 
-In a plugin's window (and the Forte app's) Global settings, the drawer at the left, holds Presets (the Morph switch, with the top's and the bottom's menus, the slider between them, Swap and Keep this mix; the Presets menu itself stays at the top of the window, naming the preset the controls are set to, or Custom configuration), Output, Velocity (the computer keys' and the MIDI keys' velocity curve), Tuning, Expression, MIDI (MPE, One-way slide, Transpose, Octave) and CPU, as a page's two do (the host has the MIDI devices, so there is no drawer of them), and the keys fold away from the button at the left of their bar. Its Presets menu has your own presets too: *Save these settings…* writes
+In a plugin's window (and the Forte app's) Global settings, the drawer at the left, holds Presets (the Morph switch, with the top's and the bottom's menus, the slider between them, Swap and Keep this mix; the Presets menu itself stays at the top of the window, naming the preset the controls are set to, or Custom configuration), Output, Velocity (the computer keys' and the MIDI keys' velocity curve), Tuning, Expression, MIDI (MPE, One-way slide, Transpose, Octave) and CPU (the host has the MIDI devices, so there is no drawer of them), and the keys fold away from the button at the left of their bar. Its Presets menu has your own presets too: *Save these settings…* writes
 one as a file in a presets folder for that instrument (`~/Library/Audio/Presets/Forte/<id>` on a
 Mac, `%APPDATA%\Forte\Presets\<id>` on Windows, `~/.local/share/forte/presets/<id>` on
 Linux), and *Open the presets folder* shows it, so a file saved on the site can go there too.

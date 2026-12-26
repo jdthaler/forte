@@ -41,8 +41,6 @@
         <button type="button" class="button" data-sheet="about">About Forte</button>
         <a class="button" href="combine/">Combinations</a>
         <a class="button" href="#plugins" data-sheet="plugins">All Plugins</a>
-        <a class="button" href="credits/" data-sheet="credits">Credits</a>
-        <a class="button" href="https://github.com/jdthaler/forte">GitHub</a>
       </nav>
     </div>
   </header>
@@ -55,14 +53,17 @@
       </div>
     </div>
   </div>
-  <div class="filters-wrap">
-    <div class="filters" id="filters"></div>
+  <div class="found-wrap">
     <p class="found" id="found" aria-live="polite" hidden></p>
   </div>
   <main id="instruments"></main>
 
   <footer class="foot">
-    <span>Vibe coded by Jesse Thaler · Forte <a href="https://github.com/jdthaler/forte/blob/live/CHANGELOG.md" id="forte-version">0.1.0</a> · <a href="credits/" data-sheet="credits">Prior art and credits</a> · <a href="https://github.com/jdthaler/forte/blob/live/LICENSE">MIT License</a> · <a href="https://github.com/jdthaler/forte">GitHub</a></span>
+    <nav class="foot-links" aria-label="Credits and source">
+      <a class="button" href="credits/" data-sheet="credits">Credits</a>
+      <a class="button" href="https://github.com/jdthaler/forte">GitHub</a>
+    </nav>
+    <span>Vibe coded by Jesse Thaler · Forte <a href="https://github.com/jdthaler/forte/blob/live/CHANGELOG.md" id="forte-version">0.1.0</a> · <a href="https://github.com/jdthaler/forte/blob/live/LICENSE">MIT License</a></span>
     <span class="muted">Instrument names like Hammond, Rhodes and Wurlitzer belong to their owners; Forte’s instruments are physical models inspired by them.</span>
   </footer>
 
@@ -85,7 +86,7 @@
         <h2>Physics, not samples</h2>
         <p>Each instrument is reduced to its vibrating parts (modes of strings, beams, plates, pipes, circuits or spacetime) and integrated sample by sample, in C++ run as WebAssembly in an AudioWorklet (the plugins run the same code). Nonlinear parts (hammers, pickups, friction, flames) are solved implicitly at every step. Each page explains its equations in <em>How it works</em> and shows the physics as you play.</p>
         <h2>Discover and perform</h2>
-        <p>Every instrument page has two modes. In both, the few controls you reach for while playing (the volume, the pedal) sit in the bar above the keys. <strong>Discover</strong> adds every other control, every view of the physics, and what each one means, with the presets in <em>Global settings</em>, the drawer at the left. <strong>Perform</strong> fills the screen with the views you choose, with no text in them, and brings the presets down beside the keys: for playing, or for a projector.</p>
+        <p>Every instrument page has two modes. In both, the few controls you reach for while playing (the volume, the pedal) sit in the bar above the keys. <strong>Discover</strong> adds the views of the physics, the presets and the instrument’s main controls, each with what it means; <em>All controls</em> brings the rest. <strong>Perform</strong> fills the screen with the views you choose, with no text in them, and brings the presets down beside the keys: for playing, or for a projector.</p>
         <h2>Play it</h2>
         <p>The letter rows of your keyboard are the keys: <kbd>Z</kbd>–<kbd>/</kbd> the white keys from C, with the black keys on the row above, and <kbd>Q</kbd>–<kbd>]</kbd> the same an octave up; arrow keys shift the octave and adjust each instrument’s main control, and <kbd>Space</kbd> is the pedal. On a phone or tablet, play the on-screen keys with as many fingers as you like. A MIDI keyboard works in Chrome, Edge and Firefox, on a computer or an Android tablet; Safari, and every browser on an iPhone or iPad, has no Web MIDI, so there the pages offer no MIDI button (the plugins take MIDI anywhere). Headphones help: some instruments are in stereo for physical reasons. Use wired ones: Bluetooth headphones and speakers delay every note by 100–200 ms, enough to make any instrument feel sluggish.</p>
         <h2>Open and tested</h2>
