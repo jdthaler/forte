@@ -77,52 +77,48 @@ void RegalEngine::Sim::init(const Reed &model, double fs, double fOSv, double kr
   Kp = CDP * PALLET * A0 * std::sqrt(2 / Air::rho);
   noiseAmp = NOISE;
   rng = seed ? seed : 1;
-  // the tube: cylinders of whole steps (rounded cumulatively), the last with a first-order
-  // all-pass for the fraction of its round trip, so the tube's length is kept
-  const Tube &t = model.tube;
-  const double cs = Air::c * h, ec = endCorrection(t);
-  double need = 0;
-  for (int i = 0; i < t.n; i++) need += t.len[i];
-  need = (need + ec) / cs;
+  // the tube: cylinders of whole steps, their ends rounded cumulatively so that it keeps its length (a
+  // funnel's steps finer than the engine's put together first). The last one is a single line of its
+  // round trip, N whole steps and a first-order all-pass for the fraction (half a step to one and a
+  // half; under half a step, and with no line, the end filter's); the open end's own correction is in
+  // its filter's phase
+  const Tube t = onGrid(model.tube, Air::c * h);
+  const double cs = Air::c * h, need = t.total() / cs;
   const double shrink = need * 2 > DL - 8 ? (DL - 8) / (need * 2) : 1; // past the memory: shorter
   nseg = t.n;
-  double X = 0;
+  double X = 0, extra = 0;
   int Xr = 0, at = 0;
   const double f = model.f0;
   ap = false;
-  for (int i = 0; i < t.n; i++) {
-    const bool last = i == t.n - 1;
-    const double l = (t.len[i] + (last ? ec : 0)) * shrink, D = l / cs;
-    const double a = std::sqrt(t.area[i] / PI);
+  for (int i = 0; i < nseg; i++) {
+    const double l = t.len[i] * shrink, D = l / cs, a = std::sqrt(t.area[i] / PI);
     gl[i] = std::exp(-((3e-5 * std::sqrt(f)) / a) * l);
     int nR, nLn;
-    if (!last) {
+    if (i < nseg - 1) {
       X += D;
-      const int r = (int)std::lround(X);
+      int r = (int)std::lround(X);
+      if (i == nseg - 2 && X + t.len[i + 1] * shrink / cs < r) r--; // room for the last
       nR = nLn = std::max(1, r - Xr); Xr += nR;
     } else {
-      const double Drt = 2 * (X + D - Xr); // the round trip it has to make up
-      if (Drt >= 2.5) {
-        const int nt = (int)std::lround(Drt) - 1;
-        nR = nt / 2; nLn = nt - nR;
-        const double d = Drt - nt; // what the all-pass delays, in [0.5, 1.5]
-        eta = (1 - d) / (1 + d); ap = true;
-      } else nR = nLn = 1;
+      const double T = std::max(0.0, 2 * (X + D - Xr)); // the round trip it has to make up
+      nR = std::max(nseg == 1 ? 1 : 0, (int)std::lround(T) - 1); nLn = 0;
+      const double d = T - nR; // what is left, in [0, 1.5]
+      if (d >= 0.5) { eta = (1 - d) / (1 + d); ap = true; } else extra = std::max(d, -0.2);
     }
     lenR[i] = nR; lenL[i] = nLn; offR[i] = at; at += nR; offL[i] = at; at += nLn;
   }
   for (int i = 0; i + 1 < nseg; i++) rj[i] = (t.area[i] - t.area[i + 1]) / (t.area[i] + t.area[i + 1]);
   Z0 = (Air::rho * Air::c) / t.area[0];
   Zend = (Air::rho * Air::c) / t.area[nseg - 1];
-  const double aEnd = std::sqrt(t.area[nseg - 1] / PI), fc = std::min(Air::c / (TAU * aEnd * std::sqrt(3.0)), 0.45 / h);
-  beta = std::exp(-TAU * fc * h);
+  end.design(std::sqrt(t.area[nseg - 1] / PI) / cs, extra);
   reset();
 }
 
 void RegalEngine::Sim::reset() {
-  q = v = Pb = pd = U = Uin = lp = Um = out = apx = apy = env = energy = 0;
+  q = v = Pb = pd = U = Uin = Um = uEnd = out = apx = apy = env = energy = 0;
   ph = prev = y = uIn = shutT = 0;
   nStep = nPress = yc = 0; tFirst = tLast = -1; nCross = 0;
+  end.reset();
   for (int i = 0; i < DL; i++) buf[i] = 0;
   for (int i = 0; i < nseg; i++) posR[i] = posL[i] = 0;
 }
@@ -136,10 +132,49 @@ static inline double flow(double K, double Z, double X) {
   return X < 0 ? -u : u;
 }
 
+// The mouth: the wave reaching it (its tube's fraction of a step first), what the open end sends back, and
+// the flow out of it, the two waves' difference over the tube's impedance.
+double RegalEngine::Sim::openEndTick(double x) {
+  if (ap) { const double y = eta * x + apx - eta * apy; apx = x; apy = y; x = y; }
+  const double refl = end.tick(x);
+  uEnd = (x - refl) / Zend;
+  return refl;
+}
+
+inline void RegalEngine::Sim::arrive(double *aR, double *aL) {
+  const int e = nseg - 1;
+  for (int i = 0; i < e; i++) { aR[i] = gl[i] * buf[offR[i] + posR[i]]; aL[i] = gl[i] * buf[offL[i] + posL[i]]; }
+  // the last segment's line holds the whole round trip, so what the mouth sends back is at its start at once
+  if (lenR[e] > 0) aL[e] = gl[e] * openEndTick(gl[e] * buf[offR[e] + posR[e]]);
+}
+
+inline void RegalEngine::Sim::travel(double in0, double *aR, double *aL) {
+  double inR[MAX_SEG], inL[MAX_SEG];
+  const int e = nseg - 1;
+  inR[0] = in0;
+  if (lenR[e] == 0) {
+    // no whole step to the mouth and back: the wave into the last segment, w = (1 + r) a − r b, and what
+    // comes back of it in the same step, b = B w + b₀, solved together
+    const double k = gl[e] * gl[e], r = rj[e - 1], B = -k * end.b0 * (ap ? eta : 1);
+    const double b0 = -k * (end.b0 * (ap ? apx - eta * apy : 0) + end.s1);
+    const double w = ((1 + r) * aR[e - 1] - r * b0) / (1 + r * B);
+    aL[e] = gl[e] * openEndTick(gl[e] * w);
+  }
+  for (int i = 0; i < e; i++) {
+    const double r = rj[i], a = aR[i], b = aL[i + 1];
+    inL[i] = r * a + (1 - r) * b;
+    inR[i + 1] = (1 + r) * a - r * b;
+  }
+  for (int i = 0; i < e; i++) {
+    buf[offR[i] + posR[i]] = (float)inR[i]; if (++posR[i] == lenR[i]) posR[i] = 0;
+    buf[offL[i] + posL[i]] = (float)inL[i]; if (++posL[i] == lenL[i]) posL[i] = 0;
+  }
+  if (lenR[e] > 0) { buf[offR[e] + posR[e]] = (float)inR[e]; if (++posR[e] == lenR[e]) posR[e] = 0; }
+}
+
 void RegalEngine::Sim::step(double Pw, double open) {
-  // the waves arriving at each segment's ends
   double aR[MAX_SEG], aL[MAX_SEG];
-  for (int i = 0; i < nseg; i++) { aR[i] = gl[i] * buf[offR[i] + posR[i]]; aL[i] = gl[i] * buf[offL[i] + posL[i]]; }
+  arrive(aR, aL);
   // the tongue: pressure across it, its spring and losses, and the shallot pushing back
   double I, dI;
   contact(q, h0, I, dI);
@@ -169,28 +204,10 @@ void RegalEngine::Sim::step(double Pw, double open) {
     else { const double s = (-2 * Rr) / (Kpo + std::sqrt(Kpo * Kpo - 4 * A * Rr)); D = -s * s; Uin = -Kpo * s; }
     Pb = Pw - D;
   }
-  // the junctions, then the open end
-  double inR[MAX_SEG], inL[MAX_SEG];
-  inR[0] = in0;
-  for (int i = 0; i + 1 < nseg; i++) {
-    const double r = rj[i], a = aR[i], b = aL[i + 1];
-    inL[i] = r * a + (1 - r) * b;
-    inR[i + 1] = (1 + r) * a - r * b;
-  }
-  {
-    double x = aR[nseg - 1];
-    if (ap) { const double y = eta * x + apx - eta * apy; apx = x; apy = y; x = y; }
-    lp = (1 - beta) * x + beta * lp;
-    const double refl = -lp;
-    inL[nseg - 1] = refl;
-    const double um = (x - refl) / Zend;
-    out = (um - Um) / h;
-    Um = um;
-  }
-  for (int i = 0; i < nseg; i++) {
-    buf[offR[i] + posR[i]] = (float)inR[i]; if (++posR[i] == lenR[i]) posR[i] = 0;
-    buf[offL[i] + posL[i]] = (float)inL[i]; if (++posL[i] == lenL[i]) posL[i] = 0;
-  }
+  // the junctions and the open end, which sounds as its flow's rate of change
+  travel(in0, aR, aL);
+  out = (uEnd - Um) / h;
+  Um = uEnd;
   const double ao = out < 0 ? -out : out;
   env = ao > env ? ao : env * envK;
   energy = 0.5 * m * v * v + 0.5 * k * q * q;
@@ -261,7 +278,7 @@ void RegalEngine::allNotesOff() {
 }
 
 double RegalEngine::rateOf(const Voice &v, int r) const {
-  return (SIM_FS / fs) * bendNow * v.nb * std::exp2(-(voicingCents(v.model[r].f0, v.voicing, P0s * (1 + 0.25 * afterS)) + v.learn[r]) / 1200);
+  return (SIM_FS / fs) * v.model[r].rate * bendNow * v.nb * std::exp2(-(voicingCents(v.model[r].f0, v.voicing, P0s * (1 + 0.25 * afterS)) + v.learn[r]) / 1200);
 }
 
 void RegalEngine::listen(Voice &v) {
@@ -505,7 +522,7 @@ void RegalEngine::postView() {
     const Sim &s = f->sim[fr];
     const Reed &R = *s.R;
     // the trace's step: TRACE points over two periods
-    const double per = period > 0 ? period : 1 / R.f0;
+    const double per = period > 0 ? period : 1 / (R.f0 * R.rate);
     const int dec = std::max(1, (int)std::lround((2 * per) / (TRACE * s.h)));
     if (dec != trace.dec) { trace.dec = dec; trace.n = 0; }
     trace.dt = trace.dec * s.h;
@@ -522,7 +539,7 @@ void RegalEngine::postView() {
       }
     }
     m = Message{}; m.type = msg::reed; m.key = (int16_t)f->key;
-    const float vals[] = {(float)fr, (float)R.f0, (float)R.fNat, (float)R.L, (float)R.b, (float)R.h, (float)R.h0, (float)R.Ls, (float)R.bs,
+    const float vals[] = {(float)fr, (float)(R.f0 * R.rate), (float)(R.fNat * R.rate), (float)R.L, (float)R.b, (float)R.h, (float)R.h0, (float)R.Ls, (float)R.bs,
                           (float)trace.dt, (float)trace.n, (float)trace.qAmp, (float)(period > 0 ? 1 / period : 0), (float)voicing.shape};
     for (int i = 0; i < (int)std::size(vals); i++) m.values[i] = vals[i];
     m.count = (uint16_t)std::size(vals);
@@ -539,6 +556,20 @@ void RegalEngine::postView() {
 }
 
 // ---- the tuning tool's and the tests' measure ----------------------------------------------
+
+void tubeImpedance(const Reed &R, double seconds, int n, const double *f, double *re, double *im) {
+  static RegalEngine::Sim s;
+  s.init(R, SIM_FS, 250, 1, 1);
+  double aR[MAX_SEG], aL[MAX_SEG];
+  for (int k = 0; k < n; k++) re[k] = im[k] = 0;
+  const int steps = (int)(seconds / s.h);
+  for (int i = 0; i < steps; i++) {
+    s.arrive(aR, aL);
+    const double U = i ? 0 : 1, p = 2 * aL[0] + s.Z0 * U;
+    s.travel(aL[0] + s.Z0 * U, aR, aL);
+    for (int k = 0; k < n; k++) { const double w = TAU * f[k] * s.h * i; re[k] += p * std::cos(w); im[k] -= p * std::sin(w); }
+  }
+}
 
 double measureReed(const Reed &R, double fs, double P0, double t0, double t1, uint32_t seed) {
   static RegalEngine::Sim s; // big: not on the stack
