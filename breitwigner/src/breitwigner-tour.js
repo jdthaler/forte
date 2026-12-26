@@ -8,7 +8,7 @@ export const TOUR = tour('breitwigner', [
     play: [run('A3 C4 E4 A4', { step: 1.2, dur: 1.1 }), chord('A3 E4 A4', { at: 5.2, dur: 2.5 })],
     text: `Every key makes one unstable state, the plainest resonance there is. It has a **mass**, which is the note, and a **width** Γ, and nothing else. Its amplitude turns at its mass and dies at half its width, so each note is a single decaying sine.
 
-The spectrum of that sound is the **Breit–Wigner line**: a peak at the mass, Γ wide at half its height. In Lines each ringing key’s line stands as high as the chance that its state is still there, and sinks without changing its shape.`,
+The spectrum of that sound is the **Breit–Wigner line**: a peak at the mass, Γ wide at half its height. In Lines each ringing key’s line stands as high as |ψ|², how much of its state is left, and sinks without changing its shape.`,
   },
   {
     title: 'Wide is short, narrow is long',
@@ -24,7 +24,7 @@ Then the J/ψ, 30 parts per million wide. Its line is a needle and it would ring
     views: ['Decay law', 'Lines'],
     set: { width: 0.002 },
     play: [note('A2', { dur: 5 }), note('A3', { at: 0.6, dur: 5 }), note('A4', { at: 1.2, dur: 5 }), note('A5', { at: 1.8, dur: 5 })],
-    text: `An unstable state has no memory: in every moment the same share of what is left decays. So the chance that it is still there falls exponentially, a **straight line** on the Decay law’s logarithmic scale, down by a factor e each lifetime.
+    text: `An unstable state has no memory: in every moment the same share of what is left decays. So the chance that it is still there falls exponentially, and |ψ|², which the Decay law plots, falls with it: a **straight line** on its logarithmic scale, down by a factor e each lifetime.
 
 All four notes have the same Γ/M, so each lives the same number of turns: the bass, turning slower, lasts longer, and each octave doubles the slope.`,
   },
