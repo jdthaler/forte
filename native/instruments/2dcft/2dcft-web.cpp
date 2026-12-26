@@ -7,7 +7,6 @@
 
 #include "forte/web.h"
 #include "2dcft-engine.h"
-#include "2dcft-fusion.h"
 #include "2dcft-gauge.h"
 #include "2dcft-model.h"
 #include "2dcft-minimal.h"
@@ -127,41 +126,6 @@ FORTE_EXPORT int cft_keys(int t, double R, double *out, int max) {
     o[0] = k[i].probe; o[1] = k[i].primary.m; o[2] = k[i].primary.n; o[3] = sectorCode(k[i].primary); o[4] = k[i].primary.index; o[5] = k[i].h; o[6] = k[i].hb;
   }
   return n;
-}
-FORTE_EXPORT int cft_fuses(int t) { return fusion::has(theoryOrGeneric(t)); }
-// What key a's primary and key b's fuse into (2dcft-fusion.h), a strike tau periods of the Ring note long: each outcome
-// (its key's place in the list, or −1; probe, m, n, sector's code, index, h, h̄; its odds), a primary once (returns how many; 0
-// where the theory's fusion is not known here). The two keys come in out, each (probe, m, n, sector's code, index, h, h̄), as
-// cft_keys gives it. fused: the odds of the primaries listed, before they are shared out among them (1 where all are).
-static double fused = 0;
-FORTE_EXPORT double cft_fused() { return fused; }
-FORTE_EXPORT int cft_fuse(int t, double R, double tau, double *out, int max) {
-  static fusion::Channel *ch = new fusion::Channel[fusion::CHANNELS];
-  const Theory th = theoryOrGeneric(t);
-  if (!fusion::has(th)) return 0;
-  const auto keyAt = [](const double *v) { KeyField k; k.probe = probeOf((int)v[0]); k.primary = operatorOf((int)v[1], (int)v[2], (int)v[3], (int)v[4]); k.h = v[5]; k.hb = v[6]; return k; };
-  const KeyField a = keyAt(out), b = keyAt(out + 7);
-  KeyField keys[KEY_PRIMARIES + 1];
-  const int n = keyFields(th, R, keys, KEY_PRIMARIES + 1);
-  fusion::Op ops[fusion::OPS];
-  const int na = fusion::opsOf(th, R, a, ops, fusion::OPS);
-  int count = 0, heard = 0; // (the operators of a with an outcome among the primaries listed)
-  fused = 0;
-  for (int i = 0; i < na; i++) {
-    double listed = 0;
-    const int c = fusion::channels(th, R, ops[i], b, tau, keys, n, ch, &listed);
-    heard += c > 0; fused += listed / na;
-    for (int j = 0; j < c; j++) {
-      const KeyField &f = ch[j].field;
-      const double v[8] = {(double)ch[j].key, (double)f.probe, (double)f.primary.m, (double)f.primary.n, (double)sectorCode(f.primary), (double)f.primary.index, f.h, f.hb};
-      int at = 0;
-      while (at < count && !std::equal(v, v + 8, out + 9 * at)) at++;
-      if (at == count) { if (count == max) continue; std::copy(v, v + 8, out + 9 * count); out[9 * count + 8] = 0; count++; }
-      out[9 * at + 8] += ch[j].p;
-    }
-  }
-  for (int i = 0; i < count; i++) out[9 * i + 8] /= heard;
-  return count;
 }
 FORTE_EXPORT int cft_circle_classes(int p, int q, double *out, int max) {
   std::vector<double> h(max), hb(max);
@@ -543,18 +507,17 @@ FORTE_EXPORT int cft_massive_states(int k, double mu, double Emax, double *out, 
 // ---- The tests' hooks ----
 // What the menus have chosen, as the engine reads the controls P (2dcft-tree.h): the theory and the radius its family pins
 // it at, the branch, what a strike does (the probe the menus ask for), whether it is a strip, S-dual, with a mass, gauged,
-// what a slide moves, the mass, the flux and the gauge the ring has, each pickup's operator, and the Rational lock's N; then
+// what a slide moves, the mass, the flux and the gauge the ring has, the pickups' operator (the left's), and the Rational lock's N; then
 // what strikes, the probe and its operator (primaryCode), the share of the Ring temperature it finds at radius R, a quench's
-// boundary state and a strip's ends (strip::endCode); and Mode: Mirror's answer (its mirror::Turn, or −1) and the Rotation the
-// ring has, into out: 23 numbers
+// boundary state and a strip's ends (strip::endCode), into out: 20 numbers
 FORTE_EXPORT void cft_tree(const double *P, double R, double *out) {
   const Tree t = treeOf(P);
   const Member m = memberOf(P);
   const Strike s = t.byPrimary ? Strike{} : struckBy(P, t, m);
   const strip::Ends e = t.open ? strip::kept(m.theory, endsOf(P, t)) : strip::Ends{};
   const double v[] = {(double)m.theory, m.R, (double)t.branch, (double)t.asked, (double)t.open, (double)t.dual, (double)t.massive, (double)t.gauged, (double)t.slides,
-                      t.mass(P[p::mass]), t.flux(P[p::flux]), t.gauge(P[p::gauge]), (double)t.ear((int)P[p::earL]), (double)t.ear((int)P[p::earR]), (double)lockOf(P),
-                      (double)s.probe, primaryCode(s.primary), t.warmth(s.probe, s.primary, R), boundaryCode(keptBoundary(m.theory, s.probe == QUENCH, quenchOf(P, t))), strip::endCode(e.a), strip::endCode(e.b), t.mirrors ? (double)t.turn : -1, t.rotation(P[p::rotation])};
+                      t.mass(P[p::mass]), t.flux(P[p::flux]), t.gauge(P[p::gauge]), (double)t.ear((int)P[p::ear]), (double)lockOf(P),
+                      (double)s.probe, primaryCode(s.primary), t.warmth(s.probe, s.primary, R), boundaryCode(keptBoundary(m.theory, s.probe == QUENCH, quenchOf(P, t))), strip::endCode(e.a), strip::endCode(e.b)};
   std::copy(std::begin(v), std::end(v), out);
 }
 // The lines an engine sounds now, every ring's: (its key, the line's frequency in Hz, its amplitude, and each pickup's
