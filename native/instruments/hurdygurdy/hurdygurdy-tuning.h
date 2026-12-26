@@ -7,7 +7,7 @@
 
 namespace forte::hurdygurdy {
 
-inline constexpr double TANGENTS[] = {2.31, 2.29, 2.86, 2.88, 3.51, 3.78, 4.21, 5, 5.41, 5.97, 7.09, 8.18, 8.49, 10.44, 11.82, 13.71, 13.19, 17.76, 22.34, 22.59, 24.84, 22.75, 37.74, 43.45, 47.28};
-inline constexpr double DRONES[] = {10.34, 12.04, 8.32, 9.55, 10.62};
+inline constexpr double TANGENTS[] = {1.73, 1.71, 2.3, 2.29, 2.93, 3.21, 3.65, 4.42, 4.8, 5.39, 6.43, 7.51, 7.85, 9.81, 11.2, 13.16, 12.53, 17.14, 20.14, 22, 24.3, 22.12, 37.09, 42.93, 46.97};
+inline constexpr double DRONES[] = {10.33, 12.09, 6.97, 9.53, 10.41};
 
 } // namespace forte::hurdygurdy

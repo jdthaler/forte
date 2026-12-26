@@ -20,7 +20,7 @@ function views(m, e) {
     case 2: s.lift.set(v.subarray(1), v[0]); return null;
     case 3: s.pull.set(v.subarray(1), v[0]); return null;
     case 1:
-      Object.assign(s, { key: m.key, rate: v[0], phase: v[1], vB: v[2], threshold: v[3], Ls: v[4], beta: v[5], hits: v[6], tirant: v[7],
+      Object.assign(s, { key: m.key, rate: v[0], phase: v[1], vB: v[2], threshold: v[3], Ls: v[4], beta: v[5], hits: v[6], hold: v[7],
         running: v[8] > 0, on: v[9], sounding: v[10], liftMax: v[11], surge: v[12] });
       return s;
     default: return null;
@@ -80,6 +80,7 @@ export async function wasmModel() {
     // to try a correction in every engine made after
     tune: (i) => x.hurdygurdy_tune(i),
     setTune: (i, cents) => x.hurdygurdy_set_tune(i, cents),
+    hold: (P) => x.hurdygurdy_hold(setP(P, PAT())), // the chien's hold on the board, N
     threshold: (P) => x.hurdygurdy_threshold(setP(P, PAT())),
     oversample: (id, fs) => x.hurdygurdy_oversample(id, fs),
     coupShape: (u, N, r) => x.hurdygurdy_coup_shape(u, N, r),
@@ -90,7 +91,7 @@ export async function wasmModel() {
       return Array.from({ length: n }, (_, i) => ({ m: a[3 * i], n: a[3 * i + 1], f: a[3 * i + 2] }));
     },
     // The chien alone: pulled by force(t) (N, a function of the time, or a number) for sec seconds
-    // in steps of dt, against the tirant Ft, of mass m and restitution e, from lift y0 at speed v0.
+    // in steps of dt, against its hold Ft, of mass m and restitution e, from lift y0 at speed v0.
     chien({ force, Ft, m, e, dt = 1 / 192000, sec, y0 = 0, v0 = 0 }) {
       const n = Math.round(sec / dt), y = new Float64Array(n), c = new Float64Array(n), F = typeof force === 'function' ? force : () => force;
       const st = s.f64(4, 24 * B);
