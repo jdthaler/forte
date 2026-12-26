@@ -17,6 +17,8 @@
 - “Two ions, ω_x = 6⁄5 ω_z” is not a minor chord: its name now says what it is, a fifth with a minor
   third on top. “A hungry amplifier: the note is eaten first” has its electrodes farther out, so that
   the note does go first.
+- **The ring that turns the pulse stays in the crystal's picture** when the picture is narrow and tall, as with
+  every view open on a computer. It could stand past the picture's edge, out of reach.
 - The hints for the beam, the pulse and the electrodes, the tour’s zigzag step and the README say what
   the chain does. A held note fades sooner with the electrodes far away, not later.
 - The demos are played again.
