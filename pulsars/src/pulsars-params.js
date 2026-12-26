@@ -44,7 +44,7 @@ export const GROUPS = [
   {
     title: 'The way here',
     params: [
-      { id: 'dm', label: 'Dispersion measure (DM)', perform: true, strip: true, min: 0.5, max: 1000, def: 20, log: true, fmt: (v) => `${v.toFixed(1)} pc/cm³`,
+      { id: 'dm', label: 'Dispersion measure (DM)', perform: true, min: 0.5, max: 1000, def: 20, log: true, fmt: (v) => `${v.toFixed(1)} pc/cm³`,
         hint: 'The electrons between the pulsar and us, which delay low frequencies more than high ones (by 4.15 ms × DM / f², f in GHz) and scatter the pulses. A nearby pulsar is a few, one across the Galaxy hundreds. More smears each pulse and dulls the tone; the scattering grows fastest of all. The mod wheel moves it.' },
       { id: 'scatter', label: 'Scattering (× the typical)', min: 0.01, max: 100, def: 1, log: true, fmt: (v) => `× ${v < 0.1 ? v.toFixed(3) : v.toFixed(2)}`,
         hint: 'The turbulence along the way, as a multiple of what pulsars at this DM typically have (Bhat et al. 2004; real ones scatter ten times more or less). Each pulse gets a tail, longer at low frequencies, that no dedispersion takes away: the tone loses its top, and at low frequencies and high DM the pulses melt into one another. At the default settings it is too short to hear. With a DM of 100 or more, or at 300 MHz and below, this changes the tone.' },

@@ -27,7 +27,7 @@ export const GROUPS = [
   {
     title: 'Pumps and water',
     params: [
-      { id: 'effort', label: 'Pumping effort', perform: true, strip: true, min: 0, max: 1, def: 0.5, step: 0.01,
+      { id: 'effort', label: 'Pumping effort', perform: true, min: 0, max: 1, def: 0.5, step: 0.01,
         fmt: (v) => `up to ${(60 / strokeTime(v)).toFixed(0)} strokes/min`,
         hint: 'How fast and how hard the pumpers work the levers (strokes a minute from each pump): each stroke of a piston pushes 2 litres of air through its valve into the bowl under the water, faster the more the wind has sagged. They rest while the bowl is full, and near full effort they fall a little short of the pace. Too slow for the pipes and the wind sags under chords (all four ranks need hard pumping); fast, and the bowl stays full, air gurgling out under its rim. Mod wheel and key pressure: harder pumping.' },
       { id: 'pumps', label: 'Pumps', type: 'select', def: 'two', options: [['one', 'One pump (Hero)'], ['two', 'Two pumps, in turn (Vitruvius)']],

@@ -19,9 +19,9 @@
 //             shares the height between the views and the controls, down to nothing for either (the
 //             bars stay);
 //   footer    the keyboard bar (⌨ for the page's computer-keyboard and MIDI hints, key size, ◀ an
-//             overview of the whole range ▶, the few small controls you reach for mid-phrase,
-//             marked `strip: true` (which the page gives data-perform): a pedal, a mute;
-//             then the pedal button) and the
+//             overview of the whole range ▶, the pedals and what stands in for one (a mute, a
+//             let-ring), switches marked `strip: true` (which the page gives data-perform), never a
+//             slider or a menu; then the pedal button) and the
 //             keys: as many as fit the width at the chosen key size.
 // A phone has no room to share: there the page scrolls, the views above the controls, and
 // the controls' bar sticks above the keys, and its chevron scrolls the controls up into view and
@@ -34,7 +34,6 @@
 // tools to either bar: barTools('views') or barTools('controls').
 
 import { VIEW_LEVELS, viewLevel, setViewLevel } from './plot.js';
-import { rotaryKnob, fillOf } from './faces.js';
 import { focusedByPointer, unfocus } from './focus.js';
 import { explains } from './info.js';
 import { installDropdowns } from './dropdown.js';
@@ -531,8 +530,8 @@ if (bars.controls) {
 }
 
 // ---------------------------------------------------------------------------
-// the strip: the few small controls you play with, in the keyboard bar (shared/keyboard.js has it
-// call attachKeyboard; until then, at the top of the footer)
+// the strip: the instrument's own pedals, in the keyboard bar (shared/keyboard.js has it call
+// attachKeyboard; until then, at the top of the footer)
 
 const strip = el('div', 'forte-perform');
 strip.setAttribute('role', 'group');
@@ -549,14 +548,16 @@ function onAssign(el, prop, fn) {
   Object.defineProperty(el, prop, { configurable: true, get() { return d.get.call(this); }, set(x) { d.set.call(this, x); fn(); } });
 }
 
-// A control in the strip above the keys stays in its group in the Controls panel too: a twin,
+// A switch in the strip above the keys stays in its group in the Controls panel too: a twin,
 // left where the page built it, that moves with it both ways. The page keeps the one it built
-// (in the strip) and never sees the twin: the twin's moves are made on the page's control, as
+// (in the strip) and never sees the twin: the twin's moves are made on the page's switch, as
 // if the player had made them there, and the page's own changes (presets, Reset, MIDI) show on
 // the twin as they happen. Its ids end in -panel.
-const TWIN = '-panel', MARKS = ['--marks', '--trail', '--ring'];
+const TWIN = '-panel';
 function twin(p) {
-  const t = p.cloneNode(true);
+  const a = p.querySelector('input[type=checkbox]');
+  if (!a) return null;
+  const t = p.cloneNode(true), b = t.querySelector('input');
   t.removeAttribute('data-perform');
   t.removeAttribute('title');
   t.dataset.placed = '';
@@ -564,98 +565,27 @@ function twin(p) {
   for (const n of t.querySelectorAll('[id]')) n.id += TWIN;
   for (const n of t.querySelectorAll('[aria-describedby]')) n.setAttribute('aria-describedby', n.getAttribute('aria-describedby') + TWIN);
   for (const l of t.querySelectorAll('label[for]')) l.htmlFor += TWIN;
-  const a = p.querySelector('input, select'), b = t.querySelector('input, select');
-  if (!a || !b) return null;
-  const range = a.type === 'range', check = a.type === 'checkbox';
-  const knob = t.querySelector('.forte-knob');
-  let turn = null;
-  if (knob) { // a knob's face needs its own hands (shared/faces.js)
-    const k = rotaryKnob(b, () => b.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })), 0, knob.classList.contains('forte-dial') ? 'dial' : 'knob');
-    knob.replaceWith(k.el); turn = k.show;
-  }
-  for (const f of t.querySelectorAll('.forte-selector, .forte-rockers')) { f.remove(); t.removeAttribute('data-face'); } // a plain dropdown
-  const valA = p.querySelector('.val'), valB = t.querySelector('.val');
-  // the page's control → the twin
+  // the page's switch → the twin
   const pull = () => {
-    if (range && b.max !== a.max) b.max = a.max; // (a slider whose stops follow the settings)
-    if (check) b.checked = a.checked;
-    else b.value = a.value;
+    b.checked = a.checked;
     b.disabled = a.disabled;
-    if (range) {
-      b.style.setProperty('--fill', a.style.getPropertyValue('--fill') || fillOf(a));
-      if (a.style.getPropertyValue('--stops') !== b.style.getPropertyValue('--stops')) b.style.setProperty('--stops', a.style.getPropertyValue('--stops'));
-      const vt = a.getAttribute('aria-valuetext');
-      if (vt !== null) b.setAttribute('aria-valuetext', vt);
-      turn?.();
-    }
-    if (valA && valB && valB.textContent !== valA.textContent) valB.textContent = valA.textContent;
     if (t.hidden !== p.hidden) t.hidden = p.hidden;
-    for (const v of MARKS) if (t.style.getPropertyValue(v) !== p.style.getPropertyValue(v)) t.style.setProperty(v, p.style.getPropertyValue(v)); // where MPE has moved it (shared/moves.js)
-    if ('moved' in p.dataset) t.dataset.moved = ''; else delete t.dataset.moved;
   };
-  onAssign(a, check ? 'checked' : 'value', pull);
-  if (a.tagName === 'SELECT') onAssign(a, 'selectedIndex', pull);
+  onAssign(a, 'checked', pull);
   for (const ev of ['input', 'change']) a.addEventListener(ev, pull);
-  new MutationObserver(pull).observe(p, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'disabled', 'style', 'aria-valuetext', 'max', 'data-moved'] });
-  // the twin → the page's control, then its own event there
+  new MutationObserver(pull).observe(p, { subtree: true, attributes: true, attributeFilter: ['hidden', 'disabled'] });
+  // the twin → the page's switch, then its own event there
   const push = (type) => () => {
-    if (check) a.checked = b.checked;
-    else a.value = b.value;
+    a.checked = b.checked;
     a.dispatchEvent(new Event(type, { bubbles: true }));
     if (type === 'change' && focusedByPointer(b)) b.blur(); // the keys go back to the instrument
   };
   b.addEventListener('input', push('input'));
   b.addEventListener('change', push('change'));
-  if (range) b.addEventListener('dblclick', () => a.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })));
-  if (range) b.addEventListener('input', () => b.style.setProperty('--fill', fillOf(b)));
   pull();
   return t;
 }
 
-// A dropdown above the keys with a few short choices becomes a row of buttons: one tap.
-function shortLabels(texts) {
-  for (const cut of [/\s*[(:,].*$/, /\s*\(.*$/, null]) {
-    const s = texts.map((t) => (cut ? t.replace(cut, '') : t).trim());
-    if (new Set(s).size === s.length && s.every((x) => x && x.length <= 18)) return s;
-  }
-  return null;
-}
-function segment(p, label) {
-  const sel = p.querySelector('select');
-  if (!sel || sel.options.length < 2 || sel.options.length > 4) return;
-  const opts = [...sel.options], names = shortLabels(opts.map((o) => o.text));
-  if (!names) return;
-  const seg = el('div', 'forte-seg');
-  seg.setAttribute('role', 'group');
-  seg.setAttribute('aria-label', label);
-  const btns = opts.map((o, i) => {
-    const b = button(names[i], o.text);
-    b.addEventListener('click', () => {
-      if (sel.value !== o.value) { sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); }
-      unfocus(b);
-    });
-    return b;
-  });
-  const sync = () => btns.forEach((b, i) => b.setAttribute('aria-pressed', String(opts[i].selected)));
-  // the page sets the dropdown's value itself (presets, Reset): follow it
-  onAssign(sel, 'value', sync);
-  onAssign(sel, 'selectedIndex', sync);
-  sel.addEventListener('change', sync);
-  seg.append(...btns);
-  sel.hidden = true; sel.after(seg);
-  p.classList.add('segmented');
-  sync();
-}
-
-// A tile above the keys shows its label, slider and value on one line; its tooltip has the
-// whole name and the value.
-function titled(p, name) {
-  const val = p.querySelector('.val');
-  if (!val) return;
-  const title = () => { p.title = `${name}: ${val.textContent}`; };
-  new MutationObserver(title).observe(val, { childList: true, characterData: true, subtree: true });
-  title();
-}
 // A pedal, drawn: a brass shoe that goes down when it's on (shared/layout.css), for the pedal button
 // and a checkbox marked `pedal` above the keys. Its brass is defined once, in a hidden <svg>.
 const SVG = 'http://www.w3.org/2000/svg';
@@ -760,7 +690,7 @@ function dropController() {
 }
 
 // Once the page has built its parameters: each gets its ⓘ, and the ones marked
-// data-perform move to the strip in the keyboard bar (the page keeps its references to them),
+// data-perform (switches) move to the strip in the keyboard bar (the page keeps its references to them),
 // leaving a twin in their place in the Controls panel.
 function placeControls() {
   if (!sidebar) return;
@@ -799,13 +729,11 @@ function placeControls() {
         p.removeAttribute('data-face');
         lab.textContent = label;
       }
-      segment(p, label);
       const short = shortLabel(label);
       if (lab && short !== label) {
         lab.textContent = short;
         p.querySelector('input, select')?.setAttribute('aria-label', label);
       }
-      titled(p, label);
       if (p.hasAttribute('data-pedal') && lab) lab.prepend(pedalGlyph());
       strip.appendChild(p);
     } else {

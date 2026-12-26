@@ -26,7 +26,7 @@ export const GROUPS = [
   {
     title: 'Singing',
     params: [
-      { id: 'vowel', label: 'Vowel (oo, aw, ah, eh, ee)', perform: true, strip: true, min: 0, max: 4, def: 2, step: 0.01, fmt: vowelLabel,
+      { id: 'vowel', label: 'Vowel (oo, aw, ah, eh, ee)', perform: true, min: 0, max: 4, def: 2, step: 0.01, fmt: vowelLabel,
         hint: 'The shape of the tube from the folds to the lips, which sets its resonances (the formants), and so the vowel: from oo (lips rounded, tongue back) through aw and ah (jaw open, the throat narrowed) to eh and ee (tongue forward, the throat wide). Between two vowels the shape is halfway between theirs. The mod wheel moves it from here.' },
       { id: 'vibrato', label: 'Vibrato depth', perform: true, min: 0, max: 100, def: 30, step: 1, fmt: (v) => (v === 0 ? 'straight tone' : `±${v.toFixed(0)} ¢`),
         hint: 'A trained singer’s voice wavers in pitch, about five or six times a second: the muscle that stretches the folds (the cricothyroid) pulses. It sets in a moment after the note starts. 0 is a straight tone, as a boy treble or an early-music singer, or the computer that sang in 1961.' },

@@ -274,7 +274,7 @@ body.main-controls .forte-main .more-only { display: none; } /* not among these 
 .forte-main-row > .param.check > label { min-width: 0; }
 body.main-controls #controls .forte-surface { flex: 0 1 auto; min-width: 0; margin: 0; }
 body.main-controls .forte-main > :not(.forte-surface, .forte-main-set, .forte-main-row) { flex: 0 1 auto; margin: 0; }
-.forte-main-set:has(> [data-face=lever]:nth-of-type(n+4)) { display: grid; grid-template-columns: repeat(2, auto); gap: 0 26px; } /* a long row of levers, in two */
+.forte-main-set:has(> [data-face=lever]:nth-of-type(n+4)) { display: grid; grid-template-columns: repeat(2, minmax(0, auto)); gap: 0 min(26px, 4vw); } /* a long row of levers, in two */
 .forte-main-set:has(> [data-face=lever]:nth-of-type(n+4)) > h3 { grid-column: 1 / -1; }
 /* the handle on the controls' bar's top edge shares the height; so does the bar itself, where
    it has nothing to tap */
@@ -350,8 +350,8 @@ body[data-instrument] #controls .forte-surface { margin: 0 0 12px; grid-column: 
 #controls .forte-surface[hidden] { display: none; }
 details.group:not(:has(.param)) { display: none; } /* every control in it is in the strip */
 
-/* ---- the strip: the few small controls you play with, in the keyboard bar: a label, the
-   slider and its value on one line; a checkbox is a stop that lights up when on ---------- */
+/* ---- the strip: the instrument's own pedals and what stands in for one, in the keyboard bar:
+   switches that light up when on, never a slider or a menu ---------- */
 .forte-perform { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; }
 .forte-perform:empty { display: none; }
 .forte-perform .param {
@@ -364,26 +364,12 @@ details.group:not(:has(.param)) { display: none; } /* every control in it is in 
 .param .val[data-widest]::after { content: attr(data-widest); display: block; height: 0; overflow: hidden; visibility: hidden; white-space: pre; }
 .forte-perform .param[hidden] { display: none; }
 .forte-perform .param .hint { display: none; }
-.forte-perform .param :is(.row, .forte-param-head) { display: contents; }
 .forte-perform .param label { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; }
-.forte-perform .param input[type=range] { order: 1; flex: 0 1 auto; width: clamp(70px, 8vw, 120px); min-width: 50px; margin: 0; }
-.forte-perform .param .val { order: 2; flex: none; min-width: 3.5em; font-size: 11.5px; text-align: right; }
-.forte-perform .param select { order: 1; width: auto; margin: 0; padding: 2px 28px 2px 8px; }
 .forte-perform .forte-info { order: -1; }
 .forte-perform .param.check { cursor: pointer; flex-wrap: nowrap; } /* never its name under its box */
 .forte-perform .param.check > label { cursor: pointer; }
 .forte-perform .param.check:has(input:checked) { border-color: color-mix(in srgb, var(--accent) 70%, transparent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
 .forte-perform .param.check:has(input:checked) > label { color: var(--text); }
-/* a few short choices: a row of buttons instead of a dropdown */
-.forte-perform .forte-seg { order: 1; }
-.forte-seg { display: flex; gap: 2px; padding: 2px; border-radius: 7px; background: rgba(0, 0, 0, 0.28); }
-body[data-instrument] .forte-seg button {
-  flex: 1 1 auto; min-height: 0; padding: 2px 9px; border: 0; border-radius: 5px; background: transparent;
-  color: var(--muted); font-size: 12px; white-space: nowrap;
-}
-body[data-instrument] .forte-seg button:hover { color: var(--text); }
-body[data-instrument] .forte-seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink, #111); font-weight: 600; }
-
 /* the Scala file button under Temperament (shared/tuning-ui.js), as wide as the dropdown above it */
 body[data-instrument] .param.scala button { width: 100%; }
 
@@ -459,8 +445,8 @@ body[data-instrument] .param[data-face=drawknob]:has(> input:checked) > label {
 }
 
 /* a harpsichord's hand stop: a brass knob in a slot, slid across to bring the row on */
-body[data-instrument] .param[data-face=lever] { display: flex; flex-direction: row; align-items: center; margin: 0 0 9px; }
-body[data-instrument] .param[data-face=lever] > label { position: relative; display: flex; align-items: center; gap: 12px; }
+body[data-instrument] .param[data-face=lever] { display: flex; flex-flow: row nowrap; align-items: center; margin: 0 0 9px; } /* its ⓘ beside its name, however narrow */
+body[data-instrument] .param[data-face=lever] > label { position: relative; flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; }
 body[data-instrument] .param[data-face=lever] > label::before { content: ""; flex: none; width: 56px; height: 12px; border-radius: 6px; background: linear-gradient(#0c0906, #2b2117); box-shadow: inset 0 1px 3px #000, 0 1px 0 rgba(255, 255, 255, 0.06); }
 body[data-instrument] .param[data-face=lever] > label::after {
   content: ""; position: absolute; left: -2px; top: 50%; width: 22px; height: 22px; border-radius: 50%;
@@ -703,7 +689,6 @@ body.kb-xl { --kb-h: 230px; }
   body[data-instrument] button, body[data-instrument] select { min-height: 36px; touch-action: manipulation; }
   body[data-instrument] .forte-kbbar button { min-height: 44px; } /* the pedal, ◀ ▶, − +: hit mid-phrase */
   .forte-perform .param { height: 44px; }
-  body[data-instrument] .forte-perform .forte-seg button { min-height: 34px; }
   body[data-instrument] .forte-kbbar .forte-info { min-height: 0; }
   .forte-kbmap { height: 34px; }
 }
@@ -786,7 +771,6 @@ body[data-instrument] #toast .toast-action { pointer-events: auto; margin-left: 
     padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
   }
   .forte-perform .param { flex: 1 1 auto; padding: 0 8px; }
-  .forte-perform .param input[type=range] { flex: 1 1 auto; height: 26px; }
   .forte-pedal { min-width: 0; }
   body[data-instrument] .forte-kbsize button { width: 30px; }
   body[data-instrument] #keyboard { height: min(var(--kb-h, 115px), 38vh); height: min(var(--kb-h, 115px), 38svh); }
@@ -799,9 +783,6 @@ body[data-instrument] #toast .toast-action { pointer-events: auto; margin-left: 
   .forte-kbbar:has(.forte-perform:not(:empty)) .forte-kbplay { justify-self: stretch; }
   .forte-kbbar .forte-perform { flex: 1 1 auto; }
   .forte-perform .param { height: 40px; }
-  /* no room for a value's gloss, "600 Pa (61 mm of water)" (shared/shell.js): the Controls show it */
-  .forte-perform .param .val .gloss { display: none; }
-  .forte-perform .param .val[data-widest-short]::after { content: attr(data-widest-short); }
   .forte-kbbar:has(.forte-perform:not(:empty)) .forte-kbmap { flex: none; width: 60px; min-width: 0; }
   body[data-instrument] #keyboard { height: min(var(--kb-h, 115px), 24svh); } /* a third shorter than 36svh, for the views */
   .forte-controls-bar .forte-bar-tools { flex: 1 1 auto; } /* the presets take what the rest of the bar leaves */

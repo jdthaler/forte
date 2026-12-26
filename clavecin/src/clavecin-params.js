@@ -15,7 +15,7 @@ export const GROUPS = [
   {
     title: 'Electricity',
     params: [
-      { id: 'globe', label: 'The globe', perform: true, strip: true, min: 0, max: 2e-6, def: 1.5e-6, step: 1e-8, fmt: (v) => (v > 0 ? `${(v * 1e6).toFixed(2)} µA` : 'not turning'),
+      { id: 'globe', label: 'The globe', perform: true, min: 0, max: 2e-6, def: 1.5e-6, step: 1e-8, fmt: (v) => (v > 0 ? `${(v * 1e6).toFixed(2)} µA` : 'not turning'),
         hint: 'How fast the glass globe is turned, as the current its rubbing gives the conductor (1.5 µA is a guess at a globe turned by hand). It keeps the charge up as you play. Holding a key costs little; letting one go costs about a tenth of the whole charge at once, more than seconds of holding it, because its bell has to be filled again: quick chords need a faster globe. Stop it and the charge runs down: the strokes slow, soften and stop. The mod wheel turns it.' },
       { id: 'limit', label: 'Conductor’s limit', perform: true, min: 3000, max: 20000, def: 14000, step: 100, fmt: kv,
         hint: 'How high the conductor’s charge rises before it brushes off into the air as corona (in the dark, a violet glow at its ends); the globe turned hard pushes it a little past. Below about 4 kV (5 for the bigger clappers at c²) they will not start; more, and they strike quicker and harder and each spark cracks louder. Past about 19 kV the sparks jump the whole gap before the clappers can touch, and the bells fall silent under a crackle, the smallest last.' },

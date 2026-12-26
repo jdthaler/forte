@@ -16,9 +16,9 @@
 //   groups        parameter groups: [{ title, open?, empty?, bank?, params: [{ id, label, min, max, def, step?, log?,
 //                 fmt?(v, P?), hint?, type?: 'select' | 'checkbox', options?: [[value, name]…], showIf?(P),
 //                 mainIf?(P), perform?, strip?, stops? }] }]   perform: true marks a control you'd play with (the plugins'
-//                 window shows those first); strip: true puts it in the page's strip right above the
-//                 keys, which keeps to the few that matter mid-phrase (a pedal, a mute): the rest stay in the
-//                 Controls panel, in their groups; empty: what the group says while showIf hides every one of its
+//                 window shows those first); strip: true puts a switch that is a pedal, or stands in for one
+//                 (a mute, a let-ring), in the page's strip right above the keys: sliders, menus and every other
+//                 switch stay in the Controls panel; empty: what the group says while showIf hides every one of its
 //                 controls; bank: true, a row of like sliders (a manual's stops), which stand together in Minimal
 //                 and Basic too; stops: true (or stops(P), the values the settings allow) on a slider that picks
 //                 one of a few values clicks it into each, on a scale that marks them
@@ -517,19 +517,7 @@ export function createShell(cfg) {
     const longest = [...new Map([...seen].map((x) => [shape(x), x])).values()].sort((x, y) => y.length - x.length);
     return longest.slice(0, 12).join('\n');
   };
-  // A readout's gloss, the brackets that end "600 Pa (61 mm of water)": above the keys of a phone
-  // held sideways there is no room for it (shared/layout.css leaves it to the control's twin in
-  // the Controls), so a strip control's value keeps it in a span of its own, with the room the
-  // widest value takes without it (data-widest-short).
-  const GLOSS = /^(.*\S)(\s+\([^()]*\))$/;
-  const unglossed = (list) => list.split('\n').map((x) => x.replace(GLOSS, '$1')).join('\n');
-  const readout = (c, text) => {
-    const m = c.p.strip ? GLOSS.exec(text) : null;
-    if (!m) { c.val.textContent = text; return; }
-    const gloss = document.createElement('span');
-    gloss.className = 'gloss'; gloss.textContent = m[2];
-    c.val.replaceChildren(m[1], gloss);
-  };
+  const GLOSS = /^(.*\S)(\s+\([^()]*\))$/; // the brackets that end a name
   // A slider that picks one of a few values (stops: true, every step from min to max; or stops(P), the values the
   // other settings allow, in order): a position for each, one apart, which its cap clicks into and its scale marks
   // (data-stops, --stops: shared/layout.css). A value between them shows at the nearest; the value stays as it is.
@@ -579,7 +567,6 @@ export function createShell(cfg) {
         wrap.innerHTML = `<div class="row"><label for="p-${p.id}">${p.label}</label><span class="val"></span></div>`;
         val = wrap.querySelector('.val');
         val.dataset.widest = widest(p); // its room for the widest value it shows (shared/layout.css)
-        if (p.strip && unglossed(val.dataset.widest) !== val.dataset.widest) val.dataset.widestShort = unglossed(val.dataset.widest);
         input = document.createElement('input');
         input.type = 'range'; input.min = 0; input.max = 1000; input.step = 1; input.id = `p-${p.id}`;
         if (p.stops) input.dataset.stops = '';
@@ -626,7 +613,7 @@ export function createShell(cfg) {
     else {
       if (!dragging) c.input.value = c.stops ? nearest(c.stops, v) : toSlider(c.p, v);
       c.face?.show();
-      readout(c, c.p.fmt ? c.p.fmt(v, shell.P) : String(v)); // a format may read the other settings (fmt(v, P))
+      c.val.textContent = c.p.fmt ? c.p.fmt(v, shell.P) : String(v); // a format may read the other settings (fmt(v, P))
       c.input.setAttribute('aria-valuetext', c.val.textContent);
       if (marked.has(id)) showMarks(); // (its readout is where it is moved to)
     }
@@ -648,7 +635,7 @@ export function createShell(cfg) {
       if (c?.input.type !== 'range' || !c.val) continue;
       marked.add(id);
       markSlider(c.wrap, m.at, sliderAt(c.p, shell.P[id]));
-      readout(c, c.p.fmt ? c.p.fmt(m.value, { ...shell.P, [id]: m.value }) : String(m.value));
+      c.val.textContent = c.p.fmt ? c.p.fmt(m.value, { ...shell.P, [id]: m.value }) : String(m.value);
     }
   }
   // a dropdown's list, a shortcut's or a parameter's that offers(value, P): the options it offers with the settings as
