@@ -36,11 +36,11 @@ export const noteName = (m) => NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12)
 export const AIR = { rho: 1.204, nu: 1.516e-5, c: 343 };          // 20 °C, sea level
 export const WAKE = { eps: 0.3, A: 12, CL0: 0.3, gamma: 0.8 };     // Facchinetti, de Langre & Biolley (2004a)
 export const RE_C = 47;                                            // no shedding below this
-export const U_REF = 4.0;                                          // m/s: the wind every string is cut for
+export const U_REF = 4.0;                                          // m/s: the wind each key’s own string is cut for
 export const U_MAX = 8;                                            // m/s: the wind slider’s top (2 U_REF)
 
 // Williamson & Brown (1998), two-term fit to two-dimensional laminar shedding: St = 0.2698 − 1.0271/√Re
-// (the tests check the C++'s strings and shedding against it).
+// (the tests check the C++'s shedding against it up to Re 150, and above that against measurements).
 export const strouhal = (Re) => 0.2698 - 1.0271 / Math.sqrt(Math.max(Re, RE_C));
 
 // ---- the linear analysis (de Langre 2006) --------------------------------------------------------

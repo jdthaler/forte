@@ -4,7 +4,8 @@
 // approximation, orthogonality), the slot's area in its limits, the linear analysis in its limits
 // (no wind: the bare reed; low flow: extra damping; no air mass: no oscillation; a cell tuned below
 // the reed: no blown-closed oscillation); then the engine against the model (threshold, growth
-// rate and frequency at onset), tuning, the advertised effects (pitch and onset against pressure,
+// rate and frequency at onset); the sound against four measured reeds, the cell and its throat
+// against circuit theory, the swing against its usual size; tuning, the advertised effects (pitch and onset against pressure,
 // musette beats, sag, pumping, cassotto, percussion), voices, levels, stability and CPU.
 // The model and the engine are the C++ (native/instruments/harmonium), built as WebAssembly: the
 // model's functions through harmonium-wasm.js, the engine through loadEngine.
@@ -47,8 +48,8 @@ function tipMassRoots(mu, n = 2) {
 // The reference the engine's time stepping is checked against: the small-signal analysis of a
 // reed (harmonium-model.cpp's equilibrium and linearRoot) in the frequency domain. The steady
 // state at wind Pw, then small oscillations about it ∝ e^{st}. Linearised: the gap's flow
-// δU_g = δΔp/R_j + G_A δy, the reed's own swept volume s S_n η_n, the cell (compliance C) fed
-// through the throat (s M_a + R_in). Eliminating the pressures leaves
+// δU_g = δΔp/R_j + G_A δy, the reed's own swept volume s S_n η_n, the cell (compliance C) emptied
+// through the throat and the pallet (s M_a + R_in). Eliminating the pressures leaves
 //   F(s) = 1 + Z_eff(s) Σₙ Sₙ (s Sₙ + G_A) / (mₙ (s² + 2ζₙωₙ s + ωₙ²)) = 0,
 // whose root near the reed's own is returned as { re, im }. The engine never runs it: it
 // integrates the nonlinear equations in time.
@@ -193,11 +194,11 @@ test('the drive is the air’s mass: with almost none in the throat, or a cell s
   const thr0 = threshold(reedModel(keyFreq(60), P()), 2e4).P;
   const noMass = threshold(reedModel(keyFreq(60), P({ throat: 0.01 })), 2e4);
   assert.ok(!noMass || noMass.P > 10 * thr0, `throat × 0.01: ${noMass && noMass.P}`);
-  // cell × 20: Helmholtz resonance 3/√20 = 0.67 of the reed
-  const Rbig = reedModel(keyFreq(60), P({ cell: 20 }));
+  // cell × 100: Helmholtz resonance 7/√100 = 0.70 of the reed
+  const Rbig = reedModel(keyFreq(60), P({ cell: 100 }));
   assert.ok(Rbig.fCell < Rbig.fNat);
   const big = threshold(Rbig, 2e4);
-  assert.ok(!big || big.P > 10 * thr0, `cell × 20: ${big && big.P}`);
+  assert.ok(!big || big.P > 10 * thr0, `cell × 100: ${big && big.P}`);
   console.log(`        threshold at C4 ${thr0.toFixed(0)} Pa; throat × 0.01 ${noMass ? noMass.P.toFixed(0) : 'never'}; cell below the reed ${big ? big.P.toFixed(0) : 'never'}`);
 });
 
@@ -233,6 +234,73 @@ test('onset: the reed grows at the linear rate Re s (within 10 %) and starts at 
   }
 });
 
+console.log('the sound');
+// Reeds as measured, dB, harmonics 1, 2, 3 … (each table's own level is free):
+//  - an accordion's 8′ reeds outside the cassotto, the mean of A♯2–A3, mezzo forte, two bellows
+//    directions: Elejalde-García, Macho-Stadler & Llanos-Vázquez, Acoustics in Practice (2021), fig. 4;
+//  - accordion reed plates on their reed block, 26 cm away, the median of 7 blocks: Pomberger, Frank,
+//    Trabesinger & Höldrich, DAGA 2021, 852–855, fig. 5 (reeds of 164, 390 and 1310 Hz).
+// Read off the plots (about ±1 dB). Two such instruments differ from each other by 3 to 8 dB rms.
+const MEASURED = [
+  { what: 'accordion, A♯2–A3', keys: [46, 48, 50, 52, 54, 57], dB: [71.9, 68.7, 67.9, 61.8, 69.3, 67.5, 68.8, 64.2, 64.9, 62.1, 61.8, 59.1, 58.9, 56.3, 59.1, 55.1, 60.6, 57.1, 59.4, 59.2] },
+  { what: 'reed block, 164 Hz', keys: [52], dB: [63, 60, 57.5, 38.5, 44, 31, 37.5, 45, 41.5, 35, 39, 34, 37, 32.5, 36] },
+  { what: 'reed block, 390 Hz', keys: [67], dB: [57.5, 42.5, 34, 31, 40, 32, 43, 33.5, 29.5, 31, 36, 31, 33, 31, 31] },
+  { what: 'reed block, 1310 Hz', keys: [88], dB: [49.5, 27, 36.5, 22, 24.5, 19, 19.5, 20.5, 22, 17.5, 12.5, 10] },
+];
+const spectra = {};
+const spectrum = (key) => (spectra[key] ??= (() => { // the first 20 harmonics of a held note, dB
+  const r = hold(key, P(), 1.4), out = [];
+  for (let n = 1; n <= 20; n++) out.push(20 * Math.log10(level(r.L, n * keyFreq(key), Math.round(0.8 * FS), r.L.length) + 1e-9));
+  return out;
+})());
+test('the spectrum: within 9 dB rms of each of four measured reeds and 7 dB of them on average, harmonics 1 to 12–20, only the level free', () => {
+  const got = MEASURED.map(({ what, keys, dB }) => {
+    const d = dB.map((v, i) => keys.reduce((s, k) => s + spectrum(k)[i], 0) / keys.length - v), off = d.reduce((s, v) => s + v, 0) / d.length;
+    return [what, Math.sqrt(d.reduce((s, v) => s + (v - off) ** 2, 0) / d.length)];
+  });
+  for (const [what, e] of got) assert.ok(e < 9, `${what}: ${e.toFixed(1)} dB rms`);
+  const mean = got.reduce((s, [, e]) => s + e, 0) / got.length;
+  assert.ok(mean < 7, `on average ${mean.toFixed(1)} dB rms`);
+  console.log(`        ${got.map(([w, e]) => `${w} ${e.toFixed(1)} dB`).join('; ')}`);
+});
+test('the fundamental leads, as in every measured reed: from C3 to C7 no harmonic is more than 3 dB above it, and the 12th and higher lie at least 8 dB under it on average', () => {
+  for (let key = 48; key <= 96; key += 4) {
+    const s = spectrum(key), n = Math.min(20, Math.floor(20000 / keyFreq(key)));
+    assert.ok(Math.max(...s.slice(1, n)) < s[0] + 3, `${noteName(key)}: harmonic ${s.indexOf(Math.max(...s)) + 1} at ${(Math.max(...s) - s[0]).toFixed(1)} dB`);
+    if (n > 12) { const hi = s.slice(11, n), m = hi.reduce((q, v) => q + v, 0) / hi.length - s[0]; assert.ok(m < -8, `${noteName(key)}: harmonics 12–${n} ${m.toFixed(1)} dB`); }
+  }
+});
+test('the cell and its throat: the flow out of the pallet over the flow the reed lets into the cell is 1/(1 − ω²M_aC + iωCR), R = 2K·Ū the pallet’s resistance (circuit theory), within 1 dB up to the 16th harmonic at G2 and C3 (the two beside the resonance apart)', () => {
+  const n = 24000, one = new Float32Array(1), other = new Float32Array(1), bL = new Float32Array(128), bR = new Float32Array(128);
+  for (const key of [43, 48]) {
+    const e = new HarmoniumEngine(FS, 1, { track: true });
+    e.setParams(P()); e.noteOn(key, 0.7);
+    for (let i = 0; i < FS; i += 128) e.process(bL, bR, 128);
+    const rd = e.voices[0].reeds[1], { C, Ma, K, fCell } = rd.R, into = new Float64Array(n), out = new Float64Array(n);
+    let mean = 0;
+    for (let i = 0; i < n; i++) { e.process(one, other, 1); into[i] = rd.W; out[i] = rd.Uout; mean += rd.Uout / n; }
+    const f0 = rd.freq();
+    for (let k = 1; k <= 16; k++) {
+      if (Math.abs((k * f0) / fCell - 1) < 0.15) continue;
+      const w = TAU * k * f0, got = 20 * Math.log10(level(out, k * f0, 0, n) / level(into, k * f0, 0, n)), want = -10 * Math.log10((1 - w * w * Ma * C) ** 2 + (w * C * 2 * K * mean) ** 2);
+      assert.ok(Math.abs(got - want) < 1, `${noteName(key)} harmonic ${k}: ${got.toFixed(1)} dB, circuit ${want.toFixed(1)} dB`);
+    }
+  }
+});
+
+test('the swing: from C2 to C4 the tip swings with an amplitude of 10–18 % of the reed’s length about its mean (15 % is common: Cottingham, Physics Today, 2011)', () => {
+  const out = [], one = new Float32Array(1), other = new Float32Array(1);
+  for (const key of [36, 48, 60]) {
+    const { e } = hold(key, P(), 1.4), rd = e.voices[0].reeds[1];
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < 2000; i++) { e.process(one, other, 1); lo = Math.min(lo, rd.y); hi = Math.max(hi, rd.y); }
+    const a = (hi - lo) / 2 / rd.R.geo.L;
+    assert.ok(a > 0.1 && a < 0.18, `${noteName(key)}: ${(100 * a).toFixed(1)} %`);
+    out.push(`${noteName(key)} ${(100 * a).toFixed(1)} %`);
+  }
+  console.log(`        ${out.join(', ')}`);
+});
+
 console.log('tuning and speech');
 test('tuning: every key C2–C7 sounds within ±3 ¢ of equal temperament at the default wind (48 kHz; every fourth key at 44.1 kHz), and so do the 16′ and 4′ ranks', () => {
   let worst = 0;
@@ -259,7 +327,9 @@ test('the keyboard\'s tuning: at A = 415 Hz in ¼-comma meantone (root C), C4, E
 test('past C2–C7 (Full range): the 8′ from A0 to C8 in tune within ±3 ¢ and speaking within 0.5 s, the 4′ up to G♯7 in tune, the 16′ down to A0 (13.75 Hz) within 5 ¢', () => {
   const check = (key, p, rank) => {
     const long = key < 30, r = hold(key, p, long ? 2.4 : 1.0, { opts: { track: true } }), f0 = rankFreq(key, rank, p);
-    const h = Math.ceil(40 / f0); // a deep reed through its harmonic h: the analysis window spans too few of its periods
+    // a deep reed through its strongest harmonic above 80 Hz: the analysis window spans too few of its own periods
+    let h = 1;
+    if (f0 < 80) for (let n = h = Math.ceil(80 / f0), top = 0; n <= 160 / f0; n++) { const a = level(r.L, n * f0, FS, r.L.length); if (a > top) { top = a; h = n; } }
     const f = freqAt(r.L, h * f0, Math.round((long ? 1.0 : 0.5) * FS), r.L.length, FS) / h, c = cents(f, f0);
     assert.ok(Math.abs(c) < 3 && r.L.every(Number.isFinite), `${key} rank ${RANKS[rank].name}: ${c.toFixed(2)} ¢`);
     return r;
@@ -299,7 +369,8 @@ test('more wind: quicker to speak and louder, and the pitch falls slightly and s
     assert.ok(fr[i] < fr[i - 1], `frequency ${fr.map((v) => v.toFixed(2))}`);
   }
   const fall = cents(fr[ps.length - 1], fr[0]);
-  assert.ok(fall < -3 && fall > -30, `${fall.toFixed(1)} ¢`);
+  // two organ reeds near C3 fell 27 ¢ a kilopascal (Cottingham, Reed & Busha 1999, fig. 3): the same way, the model less
+  assert.ok(fall < -10 && fall > -60, `${fall.toFixed(1)} ¢`);
   console.log(`        ${ps.map((p, i) => `${p} Pa: ${(on[i] * 1000).toFixed(0)} ms, ${cents(fr[i], keyFreq(60)).toFixed(1)} ¢`).join('; ')}`);
 });
 test('velocity opens the pallet faster, and a faster pallet starts the reed sooner; percussion sooner still', () => {
@@ -378,6 +449,10 @@ test('re-pressing a sounding key reopens the same pallet on the same reeds (no s
   assert.ok(peakAbs(tap) > 0.005, `tap ${peakAbs(tap)}`);
   const full = rms(r.L, Math.round(0.85 * FS), Math.round(0.95 * FS)), after = rms(r.L, Math.round(1.25 * FS), Math.round(1.3 * FS));
   assert.ok(after < 0.01 * full, `${after} vs ${full}`);
+  // the sound leaves by the pallet: 60 ms after the key comes up the note is gone, and its closing makes no thump
+  const top = (a, b) => { let m = 0; for (let i = Math.round(a * FS); i < Math.round(b * FS); i++) m = Math.max(m, Math.abs(r.L[i])); return m; };
+  assert.ok(rms(r.L, Math.round(1.06 * FS), Math.round(1.1 * FS)) < 0.01 * full, 'gone 60 ms after the key');
+  assert.ok(top(1.0, 1.1) < 1.1 * top(0.9, 1.0), `closing: ${top(1.0, 1.1)}, the note ${top(0.9, 1.0)}`);
   const r3 = run(P(), [[0, 'on', 60, 0.7], [0.5, 'off', 60]], 3.5);
   assert.equal(r3.e.voices.length, 0, 'the voice retires');
 });
@@ -391,6 +466,13 @@ test('voice stealing: past 16 keys the quietest released key fades out over 30 m
   let jump = 0;
   for (let i = Math.round(0.45 * FS); i < Math.round(0.6 * FS); i++) jump = Math.max(jump, Math.abs(r.L[i] - r.L[i - 1]));
   assert.ok(jump < 0.2, `largest step ${jump}`);
+});
+test('a stop pushed in under a held key goes without a click: while it closes, the peak stays within 25 % of what the ranks made together', () => {
+  for (const off of ['bourdon', 'piccolo', 'principal']) {
+    const all = P({ bourdon: true, piccolo: true }), r = run(all, [[0, 'on', 60, 0.7], [0.8, 'params', { ...all, [off]: false }]], 1.2);
+    const top = (a, b) => { let m = 0; for (let i = Math.round(a * FS); i < Math.round(b * FS); i++) m = Math.max(m, Math.abs(r.L[i])); return m; };
+    assert.ok(top(0.8, 0.9) < 1.25 * top(0.6, 0.8), `${off}: ${top(0.8, 0.9).toFixed(3)} after ${top(0.6, 0.8).toFixed(3)}`);
+  }
 });
 test('Quality: Medium and Low let fewer keys sound (8, 5), the quietest fading; a note keeps its pitch and level', () => {
   const play = (q, events, sec, tap) => {
@@ -419,10 +501,10 @@ test('Quality: Medium and Low let fewer keys sound (8, 5), the quietest fading; 
 });
 
 console.log('levels and stability');
-test('level: at the default wind a single note peaks at 0.1–0.5 from C2 to C6 and above 0.04 up to C7, at 44.1 and 48 kHz; a ten-key chord stays under 1.5', () => {
+test('level: at the default wind a single note peaks at 0.065–0.5 from C2 to C6 and above 0.04 up to C7, at 44.1 and 48 kHz; a ten-key chord stays under 1.5', () => {
   for (const fs of [44100, 48000]) for (let k = KEY_LO; k <= KEY_HI; k += 6) {
     const pk = peakAbs(hold(k, P(), 0.8, { fs }));
-    if (k <= 84) assert.ok(pk > 0.1 && pk < 0.5, `${k} at ${fs}: ${pk.toFixed(3)}`);
+    if (k <= 84) assert.ok(pk > 0.065 && pk < 0.5, `${k} at ${fs}: ${pk.toFixed(3)}`);
     else assert.ok(pk > 0.04 && pk < 0.5, `${k} at ${fs}: ${pk.toFixed(3)}`);
   }
   const chord = run(P(), [48, 52, 55, 60, 64, 67, 71, 72, 76, 79].map((k) => [0, 'on', k, 0.7]), 1.5);

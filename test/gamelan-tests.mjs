@@ -2,7 +2,7 @@
 //
 // The physics against independent results (Euler–Bernoulli's free–free roots, a finite-element
 // Timoshenko beam, Saint-Venant torsion, a stopped pipe's losses, the measured gongs of Perrin et
-// al. and Krueger et al., the laras as defined), then the engine against the model: pitch, the
+// al. and Krueger et al., the measured bars of Jones et al., the laras as defined), then the engine against the model: pitch, the
 // pairs' beat, the gong's own beat from its curvature, the damping hand, decay, level, Quality.
 // Both are the C++ (native/instruments/gamelan), built as WebAssembly: the model's functions
 // through gamelan-wasm.js.
@@ -104,7 +104,7 @@ test('free–free bar: with neither shear nor rotary inertia, Huang\'s determina
   b.forEach((x, n) => near(Math.sqrt(x), EB[n], 1e-5, `mode ${n + 1}`));
   for (const x of EB) assert.ok(Math.abs(Math.cos(x) * Math.cosh(x) - 1) < 1e-8 * Math.cosh(x));
 });
-test('a thick bar is a Timoshenko beam: Huang\'s roots agree with a finite-element beam within 0.05 % (h/L = 0.03, 0.06, 0.1), and the second partial falls from 2.756 to 2.60 at h/L = 0.1 (a Balinese ugal bar\'s measured 2.61, Jones et al. 2010)', () => {
+test('a thick bar is a Timoshenko beam: Huang\'s roots agree with a finite-element beam within 0.05 % (h/L = 0.03, 0.06, 0.1), and the second partial falls from 2.756 to 2.60 at h/L = 0.1', () => {
   for (const hL of [0.03, 0.06, 0.1]) {
     const b = M.timoshenko(hL, 3), fe = feTimoshenko(hL);
     b.forEach((x, n) => assert.ok(Math.abs(x / fe[n] - 1) < 5e-4, `h/L ${hL}, mode ${n + 1}: ${x} vs ${fe[n]}`));
@@ -120,10 +120,19 @@ test('each bar is cut so its first bending mode is its note: f₁ = b₁ √(EI/
     const bar = M.bar(family, f), b1 = M.timoshenko(bar.h / bar.L, 1)[0], c = Math.sqrt(E / rho) * bar.h / Math.sqrt(12);
     near((b1 * c) / (2 * Math.PI * bar.L ** 2), f, 1e-6 * f, `${family} ${f}`);
   }
-  near(M.bar('gangsa', 261.6).h, 0.007, 1e-12, 'a gangsa\'s 7 mm'); near(M.bar('saron', 261.6).h, 0.012, 1e-12, 'a saron\'s 12 mm');
-  assert.ok(M.bar('gangsa', 523.3).L < M.bar('gangsa', 261.6).L && M.bar('gangsa', 261.6).L > 0.25 && M.bar('gangsa', 261.6).L < 0.4, 'a C4 gangsa bar ~31 cm');
-  // the width grown with the length as Jones et al.'s bars (6.4 cm at 17 cm, 9.3 cm at 40 cm)
-  for (const [L, w] of [[0.17, 0.064], [0.398, 0.093]]) near(0.064 * (L / 0.17) ** 0.45, w, 0.002, `${L} m`);
+  near(M.bar('saron', 261.6).h, 0.012, 1e-12, 'a saron\'s 12 mm');
+  assert.ok(M.bar('gangsa', 523.3).L < M.bar('gangsa', 261.6).L && M.bar('gangsa', 261.6).L > 0.25 && M.bar('gangsa', 261.6).L < 0.4, 'a C4 gangsa bar ~33 cm');
+});
+test('a gangsa\'s bars are the ones Jones, Gee and Grimshaw (2010) measured on a Balinese gamelan: over its four octaves 39.8 × 9.3 cm down to 17 × 6.4 cm; the lowest “a few mm” thick and the highest “around 2 cm”, as a thin free–free bar of those lengths must be to sound those notes; the first twisting mode always under the second bending one', () => {
+  // their lowest bar's note: the highest of its overtones, 5.6 kHz, is over 40 times it, so about 136 Hz
+  const { E, rho } = M.bronze, lo = 136.4, hi = 16 * lo;
+  for (const [f, L, w, h] of [[lo, 0.398, 0.093, [0.003, 0.008]], [hi, 0.17, 0.064, [0.015, 0.021]]]) {
+    const b = M.bar('gangsa', f), thin = (f * L * L) / (((4.730040745 ** 2) / (2 * Math.PI * Math.sqrt(12))) * Math.sqrt(E / rho));
+    near(b.L / L, 1, 0.03, `${f.toFixed(0)} Hz: length`); near(b.w, w, 0.002, `${f.toFixed(0)} Hz: width`);
+    near(b.h / thin, 1, 0.03, `${f.toFixed(0)} Hz: thickness, ${(1000 * b.h).toFixed(1)} mm against ${(1000 * thin).toFixed(1)}`);
+    assert.ok(b.h > h[0] && b.h < h[1], `${f.toFixed(0)} Hz: ${(1000 * b.h).toFixed(1)} mm`);
+  }
+  for (let f = lo; f < 1.01 * hi; f *= 2 ** 0.25) { const b = M.bar('gangsa', f), r = M.timoshenko(b.h / b.L, 2); assert.ok(M.torsionFreq(b.L, b.w, b.h, 1) / f < r[1] / r[0], `${f.toFixed(0)} Hz: the first twist under the second bending mode`); }
 });
 test('torsion: Saint-Venant\'s constant for a rectangle (Roark: 0.1406 w⁴ for a square, w h³/3 for a thin strip), and f_n = (n/2L) √(GK/ρJ)', () => {
   near(M.torsionK(1, 1), 0.1406, 0.0005, 'square');
@@ -176,7 +185,9 @@ test('the laras: pélog\'s seven on the white keys are ninths of an octave (0 1 
   assert.deepEqual([60, 62, 64, 65, 67, 69, 71].map((k) => M.larasDegree(k, 'gamelan')), [1, 2, 3, 4, 5, 6, 7]);
   assert.deepEqual([61, 63, 66, 68, 70].map((k) => M.larasDegree(k, 'gamelan')), [-2, -3, -5, -6, -1]);
   for (let k = 21; k <= 108; k++) assert.equal(M.larasCents(k, 'keyboard'), 0);
-  for (let k = 21; k <= 108; k++) assert.ok(Math.abs(M.larasCents(k, 'gamelan')) < 170, `${k}: within a semitone and a half of its key`);
+  // how far a key lies from its equal-tempered pitch, as the README says: 40 ¢ at most on the black keys, 167 ¢ on the white
+  const off = (black) => { let c = 0; for (let k = 21; k <= 108; k++) if ([1, 3, 6, 8, 10].includes(k % 12) === black) c = Math.max(c, Math.abs(M.larasCents(k, 'gamelan'))); return c; };
+  near(off(true), 40, 1e-9, 'the black keys'); near(off(false), 500 / 3, 1e-9, 'the white keys');
 });
 test('Hertz contact: a mallet\'s contact goes as v^(−1/5) and f^(−1/2) (a gong\'s 1/f) from its family\'s at C4 (0.3, 0.3, 1, 2.5 ms); a half-sine pulse has its first zero at 1.5/τ', () => {
   for (const [fam, ms] of [['gangsa', 0.3], ['saron', 0.3], ['bonang', 1], ['gong', 2.5]]) near(M.contact(fam, 1, 261.6256, 1) * 1000, ms, 1e-9, fam);
@@ -211,6 +222,9 @@ test('the sound is at the model\'s modes: a saron\'s bending and torsion lines, 
     assert.ok(Math.abs(c) < 3, `${m.kind} ${m.order} at ${m.f.toFixed(1)} Hz: ${c.toFixed(2)} ¢`);
   }
 });
+test('the default ombak is a gong kebyar\'s: 6–10 Hz in the 49 Andrew Toth measured, typically 8 (Vitale & Sethares 2021)', () => {
+  assert.ok(DEFAULTS.ombak >= 6 && DEFAULTS.ombak <= 10, `${DEFAULTS.ombak} Hz`);
+});
 test('paired tuning (ombak): the pengumbang beat/2 under the note and the pengisep beat/2 over it, panned apart; the beat is the same number of hertz up the keyboard, so the partners\' cents shrink', () => {
   const beats = [];
   for (const key of [55, 72, 88]) {
@@ -242,6 +256,19 @@ test('the tubes: a gangsa\'s note louder at first and shorter, its energy handed
   assert.ok(b1 / a1 < 0.7 * (b0 / a0), `shorter: ${dB(b1 / a1).toFixed(1)} vs ${dB(b0 / a0).toFixed(1)} dB at 1.5 s`);
   assert.ok(b2 / a2 > b1 / a1, `a mistuned tube takes less: ${dB(b2 / a2).toFixed(1)} dB`);
 });
+test('each bar of a pair has its own tube: both partners\' notes die at the rate of two oscillators coupled at one frequency, (σ₁ + σ₂)/2 − √((σ₂ − σ₁)² − k²)/2, as a single bar\'s does', () => {
+  const key = 48, f = keyFreq(key), Q = (o) => P({ laras: 'keyboard', damping: 'ring', along: 0, across: 0, ...o });
+  const d = M.design(key, Q()), s1 = d.modes[0].sigma, s2 = d.tube.sigma, k = d.tube.k;
+  const slow = (s1 + s2) / 2 - Math.sqrt((s2 - s1) ** 2 - k * k) / 2, T = Math.log(1000) / slow, bare = Math.log(1000) / s1;
+  assert.ok(T < 0.65 * bare, `the tube takes the note's energy: ${T.toFixed(1)} s, ${bare.toFixed(1)} without it`);
+  for (const ombak of [0, 7.5]) {
+    const x = render(key, Q({ ombak }), 0.6, 5);
+    for (const p of ombak ? [f - ombak / 2, f + ombak / 2] : [f]) {
+      const a = tone(x, p, 2 * FS, 3 * FS), b = tone(x, p, 4 * FS, 5 * FS);
+      near(120 / -dB(b / a), T, 0.05 * T, `${ombak} Hz apart, ${p.toFixed(1)} Hz: T60`);
+    }
+  }
+});
 test('decay: one bar\'s note falls 60 dB in its ring time (t60 × 0.8 for a saron, ∝ 1/√f), its overtones faster (σ ∝ f^rolloff)', () => {
   for (const key of [48, 67]) {
     const Q = P({ ...NOTIE, instrument: 'saron', laras: 'keyboard', along: 0, across: 0 }), f = keyFreq(key), x = render(key, Q, 0.6, 2.5);
@@ -261,11 +288,31 @@ test('the gong\'s curvature: its note makes its own second harmonic, as the squa
   assert.ok(h(0.8, { curvature: 0 }) < 0.05 * h(0.8), `flat: ${h(0.8, { curvature: 0 })} vs ${h(0.8)}`);
   near(h(0.8, { curvature: 2 }) / h(0.8), 2, 0.2, '∝ the curvature');
   const key = 33, Q = (o) => P({ instrument: 'gong', laras: 'keyboard', gongStrike: 0, ...o }), f1 = keyFreq(key), f2 = f1 * (2 - 2.25 / 61.75);
-  const beat = (o) => beatRate(render(key, Q(o), 1, 6), (2 * f1 + f2) / 2, 0.3, 5.5, { win: 0.15, lo: 0.6, hi: 6 });
+  // a medium stroke: a hard one's note starts a little sharp, and its beat faster (below)
+  const beat = (o, v = 0.5) => beatRate(render(key, Q(o), v, 6), (2 * f1 + f2) / 2, 0.3, 5.5, { win: 0.15, lo: 0.6, hi: 6 });
   const b = beat({});
   near(b.rate, (2.25 * f1) / 61.75, 0.15, 'the beat');
   assert.ok(beat({ curvature: 0 }).depth < 0.3 * b.depth, 'flat: no beat');
   near(beat({ gongBeat: 4 }).rate, (4 * f1) / 61.75, 0.2, 'the smith\'s other ombak');
+  // struck hard, the coupling holds the note a few cents sharp until it dies down: the beat starts faster and slows, as Harwood (2025) saw on the gong
+  const hard = render(key, Q(), 1, 8), over = (a, b) => beatRate(hard, (2 * f1 + f2) / 2, a, b, { win: 0.15, lo: 0.6, hi: 6 }).rate * (61.75 / f1);
+  const early = over(0.2, 2.5), late = over(5, 8);
+  assert.ok(early > late + 0.1 && early < 3 && late > 2.2 && late < 2.5, `a hard stroke, scaled to 61.75 Hz: ${early.toFixed(2)} Hz, then ${late.toFixed(2)}`);
+});
+test('a gong ageng struck on its boss is the one Krueger, Gee and Grimshaw (2010) recorded: its modes ring as long as in their spectrogram (Fig. 2b: T60 32 s at 61.75 Hz, 36 s at 92, 26 s near 150), and over 10 s its lines stand as far under the note as in their spectrum (Fig. 2a), the four between 150 and 163 Hz among them', () => {
+  const key = 35, f = keyFreq(key), q = f / 61.75, x = render(key, P({ instrument: 'gong', laras: 'keyboard' }), 0.85, 10);
+  for (const [hz, T] of [[61.75, 32], [92, 36], [150.25, 26]]) {
+    const a = tone(x, hz * q, 2 * FS, 4 * FS), b = tone(x, hz * q, 7 * FS, 9 * FS);
+    near(300 / -dB(b / a), T, 0.15 * T, `${hz} Hz: T60`);
+  }
+  // each line at its strongest within 0.4 Hz (a hard stroke's note starts a little sharp)
+  const top = (hz) => { let m = 0; for (let d = -0.4; d <= 0.4; d += 0.05) m = Math.max(m, tone(x, hz * q + d, 0, 10 * FS)); return m; };
+  const note = top(61.75);
+  for (const [hz, under] of [[92, 29], [121.25, 19], [123.5, 20], [150.25, 35], [153.25, 43], [160, 45], [162.5, 46]]) near(-dB(top(hz) / note), under, 6, `${hz} Hz: dB under the note`);
+  assert.ok(-dB(top(101.75) / note) > 45, 'the other (1,1) mode hardly speaks (61 dB under)');
+});
+test('gongs of one shape and one bronze lose the same share of their energy each cycle: a hanging gong\'s T60 goes as 1/f', () => {
+  for (const f of [55, 110, 220, 440]) near(M.ringTime('gong', DEFAULTS.t60, f) * f, 32 * 61.75, 0.03 * 32 * 61.75, `${f} Hz: T60 × f`);
 });
 test('the damping hand: each stroke stops the player\'s last bar (a chord rings on), Space lifts the hand, and in the ensemble each player stops only their own; gongs ring on', () => {
   const state = (o, events, at, keys) => { const out = {}; play(P(o), at + 0.01, events, { watch: (e, t) => { if (Math.abs(t - at) < 0.002) for (const k of keys) out[k] = e.damped(k); } }); return out; };

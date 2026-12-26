@@ -6,13 +6,14 @@
 
 using namespace forte::clavichord;
 
-static constexpr int COURSE_FIELDS = 12, STRING_FIELDS = 12;
+static constexpr int COURSE_FIELDS = 13, STRING_FIELDS = 12;
 
 extern "C" {
 // A key's course for parameters P (indexed as in clavichord-params.h), flat in out: course,
-// strings, keys, key0, key1, L (this key's tangent, the 8′'s speaking length), a, l, the tangent's rest
+// strings, keys, key0, key1, L (this key's tangent, the 8′'s speaking length), a, l (to where the listing holds the string), the tangent's rest
 // height and the note's cents from its tuned pitch at the touch P gives, the rigid nut's cents from the
-// note (what the tuner allowed for the tangent's give, as it is heard), the listing's width; then
+// note (what the tuner allowed for the tangent's give, as it is heard), the listing's width, the wire's
+// length (bridge to hitchpin); then
 // per string: choir, brass, d, μ, EA, T₀, T at nominal, its rest height, f₀, stress, B, Z.
 FORTE_EXPORT void clavichord_course(int key, const double *P, double *out) {
   const Params q = paramsOf(P);
@@ -26,7 +27,7 @@ FORTE_EXPORT void clavichord_course(int key, const double *P, double *out) {
   const double fnom = partialFreq(S[0], L, tensionAt(S[0], zn, L), 1);
   const double c = 1200 * std::log2(partialFreq(S[0], L, tensionAt(S[0], z, L), 1) / fnom);
   const double cn = 1200 * std::log2(fnom / (keyPitch(key, q) * std::pow(2.0, detuneCents(course, 0, q) / 1200)));
-  const double v[COURSE_FIELDS] = {(double)course, (double)n, (double)nk, (double)keys[0], (double)keys[nk - 1], L, S[0].l - L, S[0].l, z, c, cn, listingWidth(S[0].a)};
+  const double v[COURSE_FIELDS] = {(double)course, (double)n, (double)nk, (double)keys[0], (double)keys[nk - 1], L, S[0].l - L, S[0].l, z, c, cn, listingWidth(S[0].wire - S[0].L), S[0].wire};
   for (int i = 0; i < COURSE_FIELDS; i++) out[i] = v[i];
   for (int s = 0; s < n; s++) {
     const StringDesign &d = S[s];
@@ -34,7 +35,7 @@ FORTE_EXPORT void clavichord_course(int key, const double *P, double *out) {
     for (int i = 0; i < STRING_FIELDS; i++) out[COURSE_FIELDS + STRING_FIELDS * s + i] = w[i];
   }
 }
-// The cents key's fundamental moves by with the finger pressing at F (N), held still, from the
+// The cents key's fundamental moves by with the finger pressing the key at F (N), held still, from the
 // nominal touch it was tuned at.
 FORTE_EXPORT double clavichord_cents(int key, const double *P, double F) {
   const Params q = paramsOf(P);
@@ -83,7 +84,8 @@ FORTE_EXPORT int clavichord_course_of(int key, int fretted) { return courseOf(ke
 FORTE_EXPORT double clavichord_tangent_point(int key, const double *P) { return tangentPoint(key, paramsOf(P)); }
 FORTE_EXPORT double clavichord_scale_length(int key) { return scaleLength(key); }
 FORTE_EXPORT double clavichord_after_length(int key) { return afterLength(key); }
-FORTE_EXPORT double clavichord_listing_sigma(double beta, double w, double listing) { return listingSigma(beta, w, listing); }
+FORTE_EXPORT double clavichord_listing_sigma(double f, double len, double l, double listing) { return listingSigma(f, len, l, listing); }
+FORTE_EXPORT double clavichord_held_length(double after, double T, double listing) { return heldLength(after, T, listing); }
 FORTE_EXPORT double clavichord_sin_sin(double a, double phi, double b, double psi, double x0, double x1) { return sinSin(a, phi, b, psi, x0, x1); }
 FORTE_EXPORT double clavichord_lin_sin(double p, double r, double b, double psi, double x0, double x1) { return linSin(p, r, b, psi, x0, x1); }
 // The board: its modes (count; f, σ in out), and its admittance at key's bridge point (Re, Im).

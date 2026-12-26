@@ -60,7 +60,7 @@
         <div class="card" data-perform data-view="Reed in its slot">
           <div class="card-head"><h2>The reed in its slot, slowed down <b id="slot-key">C4</b></h2><span class="muted" id="slot-read">play a key</span></div>
           <canvas id="slot"></canvas>
-          <div class="caption">A cut along the reed, to scale: the brass tongue (riveted at the left) swings down through its slot in the plate and out the other side, one cycle stretched over two seconds. The wind presses from above; the air escapes through the gap round the tongue, whose open area (bar, right) is choked to the clearance while the tongue is inside the slot. Drag the ring at the tongue’s tip to set it higher off the plate or nearer.</div>
+          <div class="caption">A cut along the reed, to scale: the brass tongue (riveted at the left) swings down through its slot in the plate and out the other side, one cycle stretched over two seconds. The wind presses from above; the air goes through the gap round the tongue, whose open area (bar, right) is choked to the clearance while the tongue is inside the slot, into the reed’s cell below and out by the pallet’s hole to the room. Drag the ring at the tongue’s tip to set it higher off the plate or nearer.</div>
           <div class="details">
             <h3>The reed</h3>
             <div class="facts" id="slot-info"></div>
@@ -70,7 +70,7 @@
           <div class="card-head"><h2>Flow against displacement</h2><span class="muted" id="loop-read"></span></div>
           <canvas id="loop"></canvas>
           <div class="legend"><span><i style="background:var(--accent)"></i>flow through the gap, this cycle</span><span><i style="background:#9fb4c8"></i>the gap at steady wind (quasi-steady)</span><span><i style="background:#3a3f4a"></i>inside the slot</span></div>
-          <div class="caption">The flow through the gap against the tongue’s tip position (into the slot →). Dashed: what the reservoir’s pressure would push through each opening if the air had no mass. The live loop leans off it because the air feeding the reed must speed up and slow down: that lag is what drives the reed. Drag the ring on the set line to bend the tongue’s rest nearer the plate or farther off.</div>
+          <div class="caption">The flow through the gap against the tongue’s tip position (into the slot →). Dashed: what the reservoir’s pressure would push through each opening if the air had no mass and the pallet no size. The live loop runs under it where the gap is wider than the pallet’s hole, and its way in and way out differ because the air must speed up and slow down: that lag is what drives the reed. Drag the ring on the set line to bend the tongue’s rest nearer the plate or farther off.</div>
         </div>
       </div>
       <div class="row">
@@ -83,12 +83,12 @@
         <div class="card" data-view="Spectrum">
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the last key on each rank that speaks</span></div>
           <canvas id="spectrum"></canvas>
-          <div class="caption">The tongue chops the wind into pulses, so a free reed is rich in harmonics, with no gaps in the comb. The 16′ and 4′ ranks add an octave below and above; the musette’s reeds sit a few cents either side of the 8′.</div>
+          <div class="caption">The tongue chops the wind into pulses, so a free reed sounds every harmonic; the cell it blows into softens the high ones on their way out. The 16′ and 4′ ranks add an octave below and above; the musette’s reeds sit a few cents either side of the 8′.</div>
         </div>
         <div class="card" data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
           <canvas id="spectrogram"></canvas>
-          <div class="caption">Each note grows out of the turbulence in about a tenth of a second, all its harmonics at once. With the musette on, its lines swell and fade at the beat; on a weak wind the treble is slow to speak, or does not speak at all.</div>
+          <div class="caption">Each note grows out of the turbulence in about a tenth of a second, all its harmonics at once. With the musette on, its lines swell and fade at the beat; on a weak wind it takes much longer.</div>
         </div>
         <div class="card" data-view="The wind">
           <div class="card-head"><h2>The wind</h2><span class="muted" id="wind-read"></span></div>

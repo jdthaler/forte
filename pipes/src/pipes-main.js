@@ -5,7 +5,7 @@ import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/v
 import { handles } from '../../shared/handles.js';
 import { keyFreq } from '../../shared/dsp.js';
 import { INSTRUMENT } from './pipes-instrument.js';
-import { RANKS, STOPS, CP, AIR, engaged, organName, footage } from './pipes-data.js';
+import { RANKS, STOPS, CP, SPREAD, OFFSET_STOPPED, AIR, engaged, organName, footage } from './pipes-data.js';
 import { wasmModel } from './pipes-wasm.js';
 import { TUNING_KEEP, tuningCents, tuningRatio } from '../../shared/tuning.js';
 
@@ -87,7 +87,7 @@ function updateModel() {
   $('#jet-read').textContent = `${name}, ${f.toFixed(1)} Hz`;
   const g = model.geo, mk = model.modes.map((m) => ({ f: m.f, alpha: 0.35 + 0.5 * Math.min(1, 40 / m.Q) }));
   spectrum.set(stopped ? 0 : f, mk);
-  $('#spec-read').textContent = `${organName(focus)} ${name}: ${stopped ? 'stopped, odd modes 1 : 3 : 5' : 'open, modes 1 : 2 : 3'} · Q₁ ${model.Q1.toFixed(0)}`;
+  $('#spec-read').textContent = `${organName(focus)} ${name}: ${stopped ? 'stopped' : 'open'}, modes ${model.modes.slice(0, 3).map((m, i) => (i ? (m.f / model.modes[0].f).toFixed(2) : 1)).join(' : ')} · Q₁ ${model.Q1.toFixed(0)}`;
   info();
   void g;
 }
@@ -155,19 +155,19 @@ animate(() => {
       t = a + ((((t - a) % Tp) + Tp) % Tp);
       shape[i] = lerp(fr.eta, t) * A ** (xx / g.W - 1);
     }
-    q = Math.max(0, Math.min(1, lerp(fr.qin, tNow) / (2 * g.b * g.H * fr.Uj)));
+    q = Math.max(0, Math.min(1, lerp(fr.qin, tNow) / (2 * g.b * g.H * g.ul * fr.Uj)));
     vNow = lerp(fr.v, tNow);
     for (let i = 0; i < fr.v.length; i++) vmax = Math.max(vmax, Math.abs(fr.v[i]));
   }
-  const lip = Math.max(4, 0.06 * (bot - top));
+  const lip = Math.max(4, 0.06 * (bot - top)), b0 = g.b - SPREAD * g.W, half = (i) => b0 + (SPREAD * g.W * i) / NX; // the jet widens on its way
   // the flue: the lower lip above the jet and the languid below, ending at x = 0
   ctx.fillStyle = '#5b6170';
-  ctx.fillRect(x0 - 40, Y(-g.b) - lip, 40, lip);
+  ctx.fillRect(x0 - 40, Y(-b0) - lip, 40, lip);
   ctx.fillStyle = '#4a4f5c';
-  ctx.fillRect(x0 - 40, Y(g.b), 40, Math.min(bot - Y(g.b), 3 * lip));
+  ctx.fillRect(x0 - 40, Y(b0), 40, Math.min(bot - Y(b0), 3 * lip));
   ctx.fillStyle = css('--muted'); ctx.textAlign = 'right';
-  ctx.fillText('lower lip', x0 - 4, Y(-g.b) - lip - 3);
-  ctx.fillText('languid', x0 - 4, Math.min(bot - 2, Y(g.b) + 3 * lip + 11));
+  ctx.fillText('lower lip', x0 - 4, Y(-b0) - lip - 3);
+  ctx.fillText('languid', x0 - 4, Math.min(bot - 2, Y(b0) + 3 * lip + 11));
   // the upper lip, bevelled to its edge (the labium) y₀ off the jet's axis, into the pipe's side
   const xl = X(g.W), yl = Y(g.y0);
   ctx.fillStyle = '#5b6170';
@@ -179,11 +179,11 @@ animate(() => {
   ctx.beginPath(); ctx.moveTo(X(0), top + 14); ctx.lineTo(X(0), bot); ctx.moveTo(xl, top + 14); ctx.lineTo(xl, bot); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
   ctx.fillText(`cut-up W = ${mm(g.W)}`, (X(0) + xl) / 2, bot - 4);
-  // the jet: ±b about its centre line
+  // the jet about its centre line
   ctx.fillStyle = css('--accent'); ctx.globalAlpha = 0.85;
   ctx.beginPath();
-  for (let i = 0; i <= NX; i++) { const x = X((g.W * i) / NX), y = Y(shape[i] - g.b); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
-  for (let i = NX; i >= 0; i--) ctx.lineTo(X((g.W * i) / NX), Y(shape[i] + g.b));
+  for (let i = 0; i <= NX; i++) { const x = X((g.W * i) / NX), y = Y(shape[i] - half(i)); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+  for (let i = NX; i >= 0; i--) ctx.lineTo(X((g.W * i) / NX), Y(shape[i] + half(i)));
   ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
   // past the labium: the share of the jet that goes into the pipe, and the share that goes out
   const ye = Y(shape[NX]);
@@ -205,7 +205,7 @@ animate(() => {
     ctx.fillText(`${(1 / T).toFixed(1)} Hz, ${(2 / T).toFixed(0)}× slower · ${(100 * q).toFixed(0)} % of the jet into the pipe · across ×${exag.toFixed(0)}`, 4, 11);
   } else { ctx.fillStyle = css('--muted'); ctx.textAlign = 'left'; ctx.fillText('at rest: play a key', 4, 11); }
   const W0 = g.W / shell.P.cutup; // the mouth as it is cut to begin with
-  jetHands.handle({ x: xl, y: yl, params: ['cutup', 'offset'], set: (x, y) => ({ cutup: (x - x0) / sxA / W0, offset: (y - ym) / sy / g.b }) });
+  jetHands.handle({ x: xl, y: yl, params: ['cutup', 'offset'], set: (x, y) => ({ cutup: (x - x0) / sxA / W0, offset: (y - ym) / sy / g.b / (model.stopped ? OFFSET_STOPPED : 1) }) });
 }, jcv);
 
 // ---- view 2: pressure against flow at the mouth ------------------------------------------------------

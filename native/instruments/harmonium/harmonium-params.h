@@ -27,10 +27,10 @@ namespace musette_ { enum : int { off, two, three }; }
 inline const FormatSegment kFormat_detune[] = {{kNoLimit, "±", " ¢", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_pressure[] = {{kNoLimit, "", " Pa", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_pump[] = {{0, "steady (a blower)", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " strokes/s per foot", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_pallet[] = {{0.09999999999999999, "", " %", 100, 0, 1, false, false, false, false}, {kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_pallet[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_set[] = {{kNoLimit, "", " mm at C4", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_clearance[] = {{kNoLimit, "", " µm at C4", 1, 0, 0, false, false, false, false}};
-inline const FormatSegment kFormat_q[] = {{kNoLimit, "", "", 1, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_q[] = {{kNoLimit, "", " at C4", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_throat[] = {{0.9999999999999999, "× ", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "× ", "", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_cell[] = {{0.9999999999999999, "× ", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "× ", "", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_cassF[] = {{kNoLimit, "", " Hz", 1, 0, 0, false, false, false, false}};
@@ -68,11 +68,11 @@ inline const ParamInfo kParams[p::count] = {
   {"pressure", "Bellows pressure", "Wind", ParamKind::continuous, 100, 2500, 800, 0, true, true, nullptr, 0, kFormat_pressure, 1},
   {"expression", "Expression stop", "Wind", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
   {"pump", "Pumping", "Wind", ParamKind::continuous, 0, 3, 0, 0.05, false, false, nullptr, 0, kFormat_pump, 2},
-  {"pallet", "Pallet: how far it opens", "Wind", ParamKind::continuous, 0.01, 1, 1, 0, true, false, nullptr, 0, kFormat_pallet, 2},
+  {"pallet", "Pallet: how far it opens", "Wind", ParamKind::continuous, 0.5, 1, 1, 0, true, false, nullptr, 0, kFormat_pallet, 1},
   {"set", "Set: tip above the slot", "Reeds (voicing)", ParamKind::continuous, 0.3, 2.5, 0.9, 0.05, false, false, nullptr, 0, kFormat_set, 1},
   {"clearance", "Slot clearance", "Reeds (voicing)", ParamKind::continuous, 10, 200, 40, 1, false, false, nullptr, 0, kFormat_clearance, 1},
-  {"q", "Reed Q (mechanical)", "Reeds (voicing)", ParamKind::continuous, 50, 800, 500, 0, true, false, nullptr, 0, kFormat_q, 1},
-  {"throat", "Air mass feeding the reed", "Reeds (voicing)", ParamKind::continuous, 0.2, 3, 1, 0, true, false, nullptr, 0, kFormat_throat, 2},
+  {"q", "Reed Q (mechanical)", "Reeds (voicing)", ParamKind::continuous, 50, 800, 170, 0, true, false, nullptr, 0, kFormat_q, 1},
+  {"throat", "Air mass past the reed", "Reeds (voicing)", ParamKind::continuous, 0.2, 3, 1, 0, true, false, nullptr, 0, kFormat_throat, 2},
   {"cell", "Reed cell volume", "Reeds (voicing)", ParamKind::continuous, 0.2, 4, 1, 0, true, false, nullptr, 0, kFormat_cell, 2},
   {"fullRange", "Full range (A0–C8)", "Reeds (voicing)", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
   {"cassotto", "Cassotto (tone chamber)", "Cassotto", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
@@ -103,23 +103,23 @@ inline const ParamInfo kParams[p::count] = {
 
 inline const PresetValue kPreset1[] = {{p::musette, 1}, {p::detune, 4}};
 inline const PresetValue kPreset2[] = {{p::bourdon, 1}, {p::piccolo, 1}};
-inline const PresetValue kPreset3[] = {{p::musette, 2}, {p::detune, 1.5}, {p::bourdon, 1}, {p::piccolo, 1}, {p::pressure, 600}, {p::pallet, 0.4}, {p::set, 1.4}};
+inline const PresetValue kPreset3[] = {{p::musette, 2}, {p::detune, 1.5}, {p::bourdon, 1}, {p::piccolo, 1}, {p::pressure, 600}, {p::pallet, 0.6}, {p::set, 1.4}};
 inline const PresetValue kPreset4[] = {{p::bourdon, 1}};
 inline const PresetValue kPreset5[] = {{p::bourdon, 1}, {p::musette, 1}, {p::detune, 2}, {p::pump, 0.8}, {p::pressure, 900}, {p::clearance, 70}};
-inline const PresetValue kPreset6[] = {{p::bourdon, 1}, {p::percussion, 1}, {p::pressure, 1600}, {p::cassotto, 1}, {p::cassF, 700}, {p::expression, 1}};
+inline const PresetValue kPreset6[] = {{p::bourdon, 1}, {p::percussion, 1}, {p::pressure, 1100}, {p::cassotto, 1}, {p::cassF, 700}, {p::expression, 1}};
 inline const PresetValue kPreset7[] = {{p::piccolo, 1}, {p::expression, 1}, {p::pressure, 1100}, {p::set, 0.7}};
 inline const PresetValue kPreset8[] = {{p::expression, 1}, {p::pressure, 1500}, {p::set, 0.6}, {p::cell, 2.2}, {p::clearance, 60}};
-inline const PresetValue kPreset9[] = {{p::musette, 2}, {p::detune, 38}, {p::clearance, 130}, {p::q, 150}, {p::expression, 1}, {p::pump, 2.5}, {p::pressure, 500}};
+inline const PresetValue kPreset9[] = {{p::musette, 2}, {p::detune, 38}, {p::clearance, 110}, {p::q, 100}, {p::expression, 1}, {p::pump, 2.5}, {p::pressure, 500}};
 inline const PresetValue kPreset10[] = {{p::bourdon, 1}, {p::piccolo, 1}, {p::musette, 1}, {p::detune, 5}, {p::percussion, 1}, {p::expression, 1}, {p::pressure, 900}, {p::pitch, 5}};
 inline const PresetValue kPreset11[] = {{p::expression, 1}, {p::pressure, 350}, {p::throat, 1.5}, {p::pitch, 5}};
-inline const PresetValue kPreset12[] = {{p::bourdon, 1}, {p::pressure, 450}, {p::cell, 2.5}, {p::set, 0.6}, {p::q, 300}};
+inline const PresetValue kPreset12[] = {{p::bourdon, 1}, {p::pressure, 450}, {p::cell, 2.5}, {p::set, 0.6}, {p::q, 100}};
 inline const PresetValue kPreset13[] = {{p::bourdon, 1}, {p::musette, 1}, {p::detune, 3}, {p::expression, 1}, {p::pump, 0.5}, {p::pressure, 650}, {p::clearance, 70}};
 inline const PresetValue kPreset14[] = {{p::bourdon, 1}, {p::expression, 1}, {p::pump, 1}, {p::pressure, 400}, {p::temperament, 8}};
 inline const PresetValue kPreset15[] = {{p::expression, 1}, {p::pump, 1.2}, {p::musette, 1}, {p::detune, 4}, {p::pressure, 600}};
 inline const PresetValue kPreset16[] = {{p::musette, 2}};
 inline const PresetValue kPreset17[] = {{p::musette, 2}, {p::detune, 22}, {p::expression, 1}, {p::pressure, 1500}, {p::set, 0.7}};
-inline const PresetValue kPreset18[] = {{p::bourdon, 1}, {p::cassotto, 1}, {p::cassF, 900}, {p::expression, 1}, {p::pressure, 900}};
-inline const PresetValue kPreset19[] = {{p::bourdon, 1}, {p::cassotto, 1}, {p::cassF, 800}, {p::expression, 1}, {p::pressure, 1000}};
+inline const PresetValue kPreset18[] = {{p::bourdon, 1}, {p::cassotto, 1}, {p::cassF, 900}, {p::expression, 1}, {p::pressure, 750}};
+inline const PresetValue kPreset19[] = {{p::bourdon, 1}, {p::cassotto, 1}, {p::cassF, 800}, {p::expression, 1}, {p::pressure, 800}};
 inline const PresetValue kPreset20[] = {{p::bourdon, 1}, {p::musette, 2}, {p::detune, 16}, {p::piccolo, 1}, {p::expression, 1}, {p::pressure, 1050}};
 inline const PresetValue kPreset21[] = {{p::principal, 0}, {p::bourdon, 1}, {p::cassotto, 1}, {p::cassF, 900}, {p::expression, 1}};
 inline const PresetValue kPreset22[] = {{p::musette, 1}, {p::cassotto, 1}, {p::cassF, 1000}, {p::expression, 1}, {p::pressure, 700}};
@@ -128,8 +128,8 @@ inline const PresetValue kPreset24[] = {{p::expression, 1}, {p::pressure, 1100},
 inline const PresetValue kPreset25[] = {{p::principal, 0}, {p::piccolo, 1}, {p::expression, 1}, {p::set, 0.55}, {p::pressure, 1000}};
 inline const PresetValue kPreset26[] = {{p::pressure, 250}};
 inline const PresetValue kPreset27[] = {{p::pressure, 1800}};
-inline const PresetValue kPreset28[] = {{p::pressure, 140}};
-inline const PresetValue kPreset29[] = {{p::pressure, 200}, {p::piccolo, 1}, {p::musette, 1}, {p::detune, 5}};
+inline const PresetValue kPreset28[] = {{p::pressure, 140}, {p::q, 500}};
+inline const PresetValue kPreset29[] = {{p::pressure, 200}, {p::piccolo, 1}, {p::musette, 1}, {p::detune, 5}, {p::q, 300}};
 inline const PresetValue kPreset30[] = {{p::percussion, 1}, {p::pressure, 300}, {p::set, 1.4}};
 inline const PresetValue kPreset31[] = {{p::q, 80}};
 inline const PresetValue kPreset32[] = {{p::set, 0.4}};
@@ -137,14 +137,14 @@ inline const PresetValue kPreset33[] = {{p::set, 2.2}};
 inline const PresetValue kPreset34[] = {{p::clearance, 150}};
 inline const PresetValue kPreset35[] = {{p::cell, 4}};
 inline const PresetValue kPreset36[] = {{p::throat, 0.3}};
-inline const PresetValue kPreset37[] = {{p::throat, 3}, {p::cell, 0.2}};
-inline const PresetValue kPreset38[] = {{p::clearance, 200}, {p::set, 1.8}, {p::throat, 0.4}, {p::pressure, 500}};
+inline const PresetValue kPreset37[] = {{p::cell, 0.2}, {p::clearance, 12}, {p::set, 0.7}};
+inline const PresetValue kPreset38[] = {{p::clearance, 160}, {p::set, 1.4}, {p::throat, 0.6}, {p::pressure, 500}};
 inline const PresetValue kPreset39[] = {{p::principal, 0}, {p::bourdon, 1}, {p::fullRange, 1}, {p::set, 2.4}, {p::pressure, 1000}, {p::clearance, 80}};
-inline const PresetValue kPreset40[] = {{p::bourdon, 1}, {p::musette, 1}, {p::detune, 9}, {p::cassotto, 1}, {p::cassF, 300}, {p::expression, 1}};
+inline const PresetValue kPreset40[] = {{p::bourdon, 1}, {p::musette, 1}, {p::detune, 9}, {p::cassotto, 1}, {p::cassF, 300}, {p::expression, 1}, {p::pressure, 450}};
 inline const PresetValue kPreset41[] = {{p::musette, 1}, {p::detune, 40}};
 inline const PresetValue kPreset42[] = {{p::principal, 0}, {p::bourdon, 1}, {p::fullRange, 1}, {p::pressure, 1200}};
-inline const PresetValue kPreset43[] = {{p::cell, 2.25}};
-inline const PresetValue kPreset44[] = {{p::throat, 2.25}, {p::cell, 4}};
+inline const PresetValue kPreset43[] = {{p::throat, 2}};
+inline const PresetValue kPreset44[] = {{p::throat, 1.6}, {p::cell, 4}};
 inline const PresetValue kPreset45[] = {{p::temperament, 8}, {p::piccolo, 1}};
 inline const PresetValue kPreset46[] = {{p::temperament, 7}, {p::piccolo, 1}};
 inline const Preset kPresets[] = {
@@ -175,24 +175,24 @@ inline const Preset kPresets[] = {
   {"Concertina: one close-fitted reed, meantone", kPreset24, 5},
   {"Toy accordion: the small 4′ reeds alone", kPreset25, 5},
   {"Gentle wind: near threshold, slow to speak", kPreset26, 1},
-  {"Strong wind: loud, bright and a few cents flat", kPreset27, 1},
-  {"140 Pa: reeds that grow out of nothing", kPreset28, 1},
-  {"Reeds on a breath: 8′, 4′ and céleste at 200 Pa", kPreset29, 4},
+  {"Strong wind: loud, prompt and a few cents flat", kPreset27, 1},
+  {"140 Pa: reeds that grow out of nothing", kPreset28, 2},
+  {"Reeds on a breath: 8′, 4′ and céleste at 200 Pa", kPreset29, 5},
   {"Percussion: a hammer starts each reed", kPreset30, 3},
-  {"Lossy reeds (Q 80): they need more wind to start", kPreset31, 1},
-  {"Little set: prompt, soft and bright", kPreset32, 1},
-  {"Much set: slow to speak, loud and round", kPreset33, 1},
+  {"Reeds as lossy as measured ones (Q 80)", kPreset31, 1},
+  {"Little set: prompt, soft and a little flat", kPreset32, 1},
+  {"Much set: slow to speak and loud", kPreset33, 1},
   {"Loose slot: a leaky, duller reed", kPreset34, 1},
   {"Big reed cells: darker and a little flatter", kPreset35, 1},
-  {"Little air mass: slow, dark speech", kPreset36, 1},
-  {"Long throats, tiny cells: a thin, piercing reed", kPreset37, 2},
+  {"Little air mass: slow to speak", kPreset36, 1},
+  {"Tiny cells, close slots: a thin, piercing reed", kPreset37, 3},
   {"A worn-out harmonium: loose slots, little wind", kPreset38, 4},
   {"Foghorn: the big reeds alone, bent far up", kPreset39, 6},
-  {"Behind a closed door: a 300 Hz tone chamber", kPreset40, 6},
+  {"Behind a closed door: a 300 Hz tone chamber", kPreset40, 7},
   {"Two reeds 40 ¢ apart: beats low, rough high", kPreset41, 2},
   {"Low reeds you can count: the 16′ down to 14 Hz", kPreset42, 4},
-  {"Cell tuned to the octave: no 2nd harmonic", kPreset43, 1},
-  {"Cell resonance brought down onto the reed", kPreset44, 2},
+  {"Long throats: quick to speak, dark and a little flat", kPreset43, 1},
+  {"Cell resonance brought down towards the reed", kPreset44, 2},
   {"Just intonation: chords without beats", kPreset45, 2},
   {"Pythagorean tuning: pure fifths, beating thirds", kPreset46, 2},
 };
@@ -217,9 +217,9 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .compassLo = 36, .compassHi = 96, .compass = p::fullRange, .space = Space::hold,
     .modWheel = p::pressure, .modWheelMax = 2500,
-    .slide = p::pallet, .slideMax = 0.4, .slideMin = 0.4,
+    .slide = p::pallet, .slideMax = 0.5, .slideMin = 0.5,
     .controllers = kControllers, .controllerCount = 5,
-    .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2, .roomGain = 0.6, .venue = p::venue, .tone = -1, .trimDb = -7},
+    .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2, .roomGain = 0.6, .venue = p::venue, .tone = -1, .trimDb = -1.5},
     .midiVelocity = midiVelocity, .create = create,
   };
 }

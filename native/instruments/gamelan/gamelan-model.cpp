@@ -97,7 +97,7 @@ double torsionFreq(double L, double w, double h, int n) {
 }
 
 Bar barFor(int family, double f1, double thick) {
-  const double h = (family == saron ? 0.012 : 0.007) * thick;
+  const double h = (family == saron ? 0.012 : 0.0078 * std::pow(f1 / 261.6256, 0.386)) * thick;
   const double c = std::sqrt(kE / kRho) * h / std::sqrt(12.0); // √(EI/ρA)
   // ω₁ = b₁(h/L) c / L²: start from Euler–Bernoulli's b₁, then let the length and b₁ agree
   double L = std::sqrt((betaL(0) * betaL(0) * c) / (TAU * f1));
@@ -124,7 +124,7 @@ const GongMode BONANG[kBonangModes] = {
   {240.0 / 458, 2, rim}, {244.0 / 458, 2, rim}, // (2,0)
   {527.0 / 458, 3, rim}, {556.0 / 458, 3, rim}, // (3,0)
   {697.0 / 458, 1, diameters}, {734.0 / 458, 1, diameters}, // (1,1)
-  {1284.0 / 458, 0, round},                // (0,2)
+  {1284.0 / 458, 0, round, 0.4},              // (0,2)
   {2005.0 / 458, 2, diameters}, {2093.0 / 458, 2, diameters}, // (2,1)
   {2529.0 / 458, 3, diameters}, {2606.0 / 458, 3, diameters}, // (3,1)
   {3044.0 / 458, 4, diameters}, {3089.0 / 458, 4, diameters}, // (4,1)
@@ -132,11 +132,11 @@ const GongMode BONANG[kBonangModes] = {
 };
 const GongMode GONG[kGongModes] = {
   {1.0, 0, round},
-  {92.0 / 61.75, 1, diameters}, {101.75 / 61.75, 1, diameters},
-  {121.25 / 61.75, 0, round},
-  {150.25 / 61.75, 2, diameters}, {153.25 / 61.75, 2, diameters},
-  {160.0 / 61.75, 2, diameters}, {162.5 / 61.75, 2, diameters},
-  {236.0 / 61.75, 3, diameters},
+  {92.0 / 61.75, 1, diameters, 0, 1, 0.9}, {101.75 / 61.75, 1, diameters, 0, 0.05, 0.9},
+  {121.25 / 61.75, 0, round, 0.4, 1, 2.5},
+  {150.25 / 61.75, 2, diameters, 0.28, 1, 1.2}, {153.25 / 61.75, 2, diameters, 0.1, 1, 1.2},
+  {160.0 / 61.75, 2, diameters, 0.065, 1, 1.2}, {162.5 / 61.75, 2, diameters, 0.06, 1, 1.2},
+  {236.0 / 61.75, 3, diameters, 0.03, 1, 1.2},
 };
 
 // ---- a key ----------------------------------------------------------------------------------
@@ -153,8 +153,9 @@ double contactTime(int family, double softness, double f, double v) {
 }
 
 double ringTime(int family, double t60C4, double f) {
-  static constexpr double FACTOR[] = {1.0, 0.8, 0.5, 1.5};
-  return std::min(60.0, t60C4 * FACTOR[std::clamp(family, 0, 3)] * std::sqrt(261.6256 / f));
+  static constexpr double FACTOR[] = {1.0, 0.8, 0.5, 1.27};
+  const double size = family == gong ? 261.6256 / f : std::sqrt(261.6256 / f);
+  return std::min(60.0, t60C4 * FACTOR[std::clamp(family, 0, 3)] * size);
 }
 
 KeyDesign keyDesign(int key, const double *P, double v, double f1) {
@@ -166,9 +167,9 @@ KeyDesign keyDesign(int key, const double *P, double v, double f1) {
   d.tau = contactTime(fam, P[p::mallet], f1, v);
   const double sigma1 = std::log(1000.0) / ringTime(fam, P[p::t60], f1), roll = P[p::rolloff];
   const double fmax = 18000;
-  auto add = [&](double f, double amp, double out, int kind, int order) {
+  auto add = [&](double f, double amp, double out, int kind, int order, double loss = 0) {
     if (d.count >= kModes || f > fmax) return;
-    const double sigma = sigma1 * std::pow(f / f1, roll);
+    const double sigma = sigma1 * std::pow(loss > 0 ? loss : f / f1, roll);
     d.m[d.count++] = {f, sigma, amp * pulseSpectrum(f, d.tau), out, kind, order};
   };
   if (fam == gangsa || fam == saron) {
@@ -201,10 +202,10 @@ KeyDesign keyDesign(int key, const double *P, double v, double f1) {
       double ratio = T[i].ratio;
       if (big && i == kGongRound2) ratio = 2 - P[p::gongBeat] / kGongF1; // the smith's ombak
       double amp;
-      if (T[i].kind == round) amp = i == 0 ? 1 - 0.4 * s * s : 0.4 + 0.3 * s;
+      if (T[i].kind == round) amp = i == 0 ? 1 - 0.4 * s * s : T[i].boss + 0.3 * s;
       else if (T[i].kind == rim) amp = 0.04;
-      else amp = 0.03 + 0.9 * std::pow(s, T[i].m) / std::sqrt((double)T[i].m); // J_m(kr) ∝ r^m near the boss
-      add(f1 * ratio, amp, T[i].kind == rim ? 0.3 : 1, T[i].kind, T[i].m);
+      else amp = T[i].boss + T[i].face * 0.9 * std::pow(s, T[i].m) / std::sqrt((double)T[i].m); // J_m(kr) ∝ r^m near the boss
+      add(f1 * ratio, amp, T[i].kind == rim ? 0.3 : 1, T[i].kind, T[i].m, T[i].loss);
     }
     // the round modes, in the table's order: the note first, its partner where the table has it
     d.round2 = -1;

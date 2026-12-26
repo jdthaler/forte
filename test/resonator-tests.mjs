@@ -78,7 +78,7 @@ test('a resistive bridge takes a string\'s energy at σ = GT/L whatever the part
     s.partials.forEach((p, i) => assert.ok(Math.abs((p.beta * p.beta * (1 + s.B * (i + 1) ** 2)) / (2 * s.sigmaBridge) - 1) < 1e-9, `${k}: β²(1 + Bn²) = 2σ`));
   }
 });
-test('the coil: its pull on partial n is sin(nπx) averaged over its width; McPherson\'s nodes (5th partial at C2 and C3, 4th at C4, 3rd at C5)', () => {
+test('the coil: its pull on partial n is sin(nπx) averaged over its width; McPherson\'s nodes (5th partial at C2 and C3, 4th at C4, 3rd at C5), and at C6 the 3rd reached', () => {
   for (const [n, x, w] of [[1, 0.2, 0.05], [7, 0.31, 0.1], [12, 0.25, 0.02]]) {
     let s = 0; const N = 20000;
     for (let i = 0; i < N; i++) s += Math.sin(n * Math.PI * (x - w / 2 + (w * (i + 0.5)) / N));
@@ -88,6 +88,9 @@ test('the coil: its pull on partial n is sin(nπx) averaged over its width; McPh
     const s = M.strings(k, P()), node = Math.abs(s.partials[n - 1].psiA), most = Math.max(...s.partials.slice(0, 8).map((p) => Math.abs(p.psiA)));
     assert.ok(node < 0.08 * most, `key ${k}: partial ${n} under the coil at ${(s.xa * 100).toFixed(1)} %: ${(node / most).toFixed(3)} of the most`);
   }
+  // "less than 1/3 of the length in the treble"; at C6 he drove the 3rd to 4.5 dB under the fundamental (Fig. 7)
+  const s = M.strings(84, P()), [a, , c] = s.partials.map((p) => Math.abs(p.psiA));
+  assert.ok(s.xa < 0.3 && c > 0.5 * a, `C6: the coil at ${s.xa.toFixed(2)}, the 3rd partial ${(c / a).toFixed(2)} of the fundamental`);
 });
 
 console.log('engine');
@@ -117,10 +120,10 @@ test('the keyboard\'s tuning: at A = 415 Hz and in ¼-comma meantone the strings
     assert.ok(Math.abs(cents(peak(x, f, sec(3), sec(4)), f)) < 2, `${k}: sounds ${cents(peak(x, f, sec(3), sec(4)), f).toFixed(2)} ¢ off`);
   }
 });
-test('as loud as a struck note (McPherson: C4 "comparable to a hammer-struck note"), within 6 dB', () => {
-  const drive = rms(note(60, P(), 4).x, sec(3), sec(4));
-  const struck = rms(note(60, P({ hammer: 0.6, drive: 0 }), 0.5).x, 0, sec(0.5));
-  assert.ok(Math.abs(dB(drive) - dB(struck)) < 6, `driven ${dB(drive).toFixed(1)} dB, struck ${dB(struck).toFixed(1)} dB`);
+test('at the default Drive and full velocity a held C4 settles about 7 dB under the peak of a forte blow, as McPherson measured (Fig. 6), within 4 dB', () => {
+  const held = rms(note(60, P(), 5, 1).x, sec(4.5), sec(5)), { x } = note(60, P({ hammer: 0.75, drive: 0 }), 0.5, 1); // 3 m/s
+  const blow = Math.max(...Array.from({ length: 10 }, (_, i) => rms(x, sec(i * 0.05), sec((i + 1) * 0.05))));
+  assert.ok(Math.abs(dB(held) - dB(blow) + 7) < 4, `held ${dB(held).toFixed(1)} dB, the blow's peak ${dB(blow).toFixed(1)} dB`);
 });
 test('the bass takes seconds to swell, the treble a fraction of one: rise time ∝ 1/σ (C2 short of full after 5 s)', () => {
   const rise = (k) => {
@@ -133,7 +136,18 @@ test('the bass takes seconds to swell, the treble a fraction of one: rise time �
   const { x } = note(36, P({ attack: 0.01 }), 12);
   assert.ok(rms(x, sec(4.5), sec(5)) < 0.95 * rms(x, sec(11.5), sec(12)), 'C2 still growing at 5 s');
 });
-test('the calibrated phase is the loudest (within 45°); ±90° puts in little, 180° nothing', () => {
+test('the calibrated phase is the loudest from C2 to C8, for a gentle current and a strong one (40° either way is weaker)', () => {
+  for (const k of [36, 60, 84, 96, 108]) for (const drive of [0.1, 1]) {
+    const lv = [-40, 0, 40].map((phase) => dB(rms(note(k, P({ phase, drive, wave: 'sine', attack: 0.01, unison: 0 }), 2.5).x, sec(2), sec(2.5))));
+    assert.ok(lv[1] > lv[0] && lv[1] > lv[2], `${k} at drive ${drive}: ${lv.map((v) => v.toFixed(1)).join(', ')} dB at −40°, 0, 40°`);
+  }
+});
+test('at 180° a struck note loses its fundamental and leaves its octave (C4, 3 s in, against the coil off)', () => {
+  const s = M.strings(60, P()), at = (o) => { const { x } = note(60, P({ hammer: 0.45, attack: 0.01, ...o }), 3.5, 0.7); return [1, 2].map((n) => dB(tone(x, s.partial(n), sec(2.5), sec(3.5)))); };
+  const off = at({ drive: 0 }), against = at({ phase: 180 });
+  assert.ok(against[0] < off[0] - 8 && against[1] > off[1] + 5, `fundamental ${(against[0] - off[0]).toFixed(1)} dB, octave ${(against[1] - off[1]).toFixed(1)} dB`);
+});
+test('the calibrated phase: ±90° puts in little, 180° nothing', () => {
   const level = (phase) => rms(note(55, P({ phase, attack: 0.01 }), 3).x, sec(2.5), sec(3));
   const scan = [-90, -60, -30, 0, 30, 60, 90].map((ph) => [ph, level(ph)]);
   const best = scan.reduce((a, b) => (b[1] > a[1] ? b : a));
@@ -158,15 +172,70 @@ test('Glide: a note\'s own bend moves its loop to the harmonic nearest the bent 
   const at = (x, n, a, b) => dB(tone(x, s.partial(n), sec(a), sec(b)));
   const up = play(P({ wave: 'sine', attack: 0.01 }), 4, [[0, (e) => { bend(e, 2 ** (13 / 12)); e.noteOn(48, 0.8); }]]).x; // a semitone past the octave: still the 2nd
   assert.ok(at(up, 2, 3, 4) - at(up, 1, 3, 4) > 20, `bent +13: the 2nd partial ${at(up, 2, 3, 4).toFixed(1)} dB, the fundamental ${at(up, 1, 3, 4).toFixed(1)} dB`);
-  // (at C5, whose notes swell in quickly: its coil sits on the 3rd partial's node, so to the octave)
-  const t = M.strings(72, P()), atT = (x, n, a, b) => dB(tone(x, t.partial(n), sec(a), sec(b)));
-  const glide = play(P({ wave: 'sine', attack: 0.01 }), 6, [[0, (e) => e.noteOn(72, 0.8)], [2, (e) => e.handle({ type: 'noteBend', key: 72, value: 2 })], [4, (e) => e.handle({ type: 'noteBend', key: 72, value: 1 })]]).x;
+  // (at C5, whose notes swell in quickly: its coil sits on the 3rd partial's node, so to the octave; one pitch for its
+  // strings, whose aftersound would otherwise ring on for seconds in the partial left behind)
+  const t = M.strings(72, P({ unison: 0 })), atT = (x, n, a, b) => dB(tone(x, t.partial(n), sec(a), sec(b)));
+  const glide = play(P({ wave: 'sine', attack: 0.01, unison: 0 }), 6, [[0, (e) => e.noteOn(72, 0.8)], [2, (e) => e.handle({ type: 'noteBend', key: 72, value: 2 })], [4, (e) => e.handle({ type: 'noteBend', key: 72, value: 1 })]]).x;
   assert.ok(atT(glide, 2, 3.5, 4) - atT(glide, 1, 3.5, 4) > 10, `bent an octave while it sings: the 2nd ${atT(glide, 2, 3.5, 4).toFixed(1)} dB, the fundamental ${atT(glide, 1, 3.5, 4).toFixed(1)} dB`);
   assert.ok(atT(glide, 1, 5.5, 6) - atT(glide, 2, 5.5, 6) > 10, `and back: the fundamental ${atT(glide, 1, 5.5, 6).toFixed(1)} dB, the 2nd ${atT(glide, 2, 5.5, 6).toFixed(1)} dB`);
 });
 test('the loop finds stretched partials that an open loop at the tuned pitch misses (the 2nd at C6)', () => {
   const lv = (loop) => rms(note(84, P({ loop, harmonic: '2', wave: 'sine', attack: 0.01, unison: 0 }), 3).x, sec(2), sec(3));
   assert.ok(dB(lv('pll')) - dB(lv('open')) > 6, `locked ${dB(lv('pll')).toFixed(1)} dB, open ${dB(lv('open')).toFixed(1)} dB`);
+});
+test('open loop, the drive\'s harmonics are exact multiples, which the string\'s partials answer as 1/√(1 + (Δω/σ)²)', () => {
+  const s = M.strings(60, P({ unison: 0 })), x = (loop) => note(60, P({ loop, unison: 0, attack: 0.01, bias: 3, drive: 0.3 }), 6).x, open = x('open'), pll = x('pll');
+  for (const n of [2, 3]) {
+    const p = s.partials[n - 1], sigma = p.sigma + (s.nu * p.beta ** 2) / 2, dw = 2 * Math.PI * (p.f - n * s.f1);
+    const want = -10 * Math.log10(1 + (dw / sigma) ** 2), got = dB(tone(open, n * s.f1, sec(5), sec(6))) - dB(tone(pll, p.f, sec(5), sec(6)));
+    assert.ok(Math.abs(got - want) < 2, `partial ${n}: ${got.toFixed(1)} dB weaker, ${want.toFixed(1)} expected`);
+  }
+});
+// Fig. 7 of McPherson (2010), read off the plot: the most each partial could be made to sing, driven alone (dB); 0 where his coil sat on its node.
+const FIG7 = { 36: [-33.5, -35, -32, -35, 0, -34.5, -41, -38], 48: [-19, -17.5, -17.5, -22, 0, -36, -35, -38.5], 60: [-14.5, -16.5, -22.5, 0, -36, -28.5, -36.5, 0], 72: [-11, -21, 0, -25.5, -40, 0, -47.5], 84: [-24, -32.5, -28.5] };
+test('each partial driven alone at full current comes out as McPherson measured, C2 to C6 (within 6 dB rms, each key\'s level left free)', () => {
+  const all = [];
+  for (const [key, fig] of Object.entries(FIG7)) {
+    const d = fig.flatMap((v, i) => (v ? [dB(rms(note(+key, P({ harmonic: String(i + 1), wave: 'sine', drive: 1 }), 5, 1).x, sec(4), sec(5))) - v] : [])), m = d.reduce((a, b) => a + b) / d.length;
+    all.push(...d.map((v) => v - m));
+  }
+  const r = Math.sqrt(all.reduce((a, b) => a + b * b, 0) / all.length);
+  assert.ok(r < 6, `${r.toFixed(1)} dB rms over ${all.length} partials`);
+});
+test('the coil\'s current follows L di/dt = V − Ri with |V| ≤ 25 V: how much louder C7 is at full current than at a gentle one, against the equation in steps of 1 µs', () => {
+  // the pull's fundamental for a signal of I amperes on a bias of 1.1 I, through a 3 kHz corner no faster than the volts allow
+  const f = keyFreq(96), pull = (I) => {
+    const h = 1e-6, w = 2 * Math.PI * f, n = Math.round(1 / f / h); let i = 1.1 * I, c = 0, s = 0;
+    for (let j = 0; j < 60 * n; j++) {
+      const want = 2 * Math.PI * 3000 * (I * (1.1 + Math.sin(w * j * h)) - i);
+      i += h * Math.min((25 - 5.3 * i) / 0.019, Math.max((-25 - 5.3 * i) / 0.019, want));
+      if (j >= 40 * n) { c += i * i * Math.cos(w * j * h); s += i * i * Math.sin(w * j * h); }
+    }
+    return Math.hypot(c, s);
+  };
+  const lv = (drive) => dB(rms(note(96, P({ drive, wave: 'sine', unison: 0, attack: 0.01 }), 2, 1).x, sec(1.5), sec(2)));
+  // at full Drive the signal and its bias reach the amplifier's 2.5 A; at 20 mA nothing limits it
+  const got = lv(1) - lv(0.02), want = dB(pull(2.5 / 2.1)) - dB(pull(0.02 * M.voicing(96)));
+  assert.ok(Math.abs(got - want) < 1.5, `${got.toFixed(1)} dB, ${want.toFixed(1)} expected (${(2 * dB(2.5 / 2.1 / 0.02 / M.voicing(96))).toFixed(1)} with no limit)`);
+});
+test('the hammer: Chaigne and Askenfelt\'s mass and felt for each string it strikes, against one string and its share of the hammer in steps of 1 µs; on the string 2 ms at C4 and 3 ms at C2 (at 3 m/s)', () => {
+  for (const [key, m, K, p, ms] of [[36, 4.9e-3, 4e8, 2.3, 3], [60, 2.97e-3, 4.5e9, 2.5, 2]]) {
+    const s = M.strings(key, P({ unison: 0 })), h = 1e-6, q = s.partials.map(() => 0), v = q.slice(), w2 = s.partials.map((a) => (2 * Math.PI * a.f) ** 2);
+    let y = 0, vy = 3, last = 0;
+    for (let i = 0; i < 0.008 / h; i++) {
+      let u = 0; for (let j = 0; j < q.length; j++) u += s.partials[j].psiH * q[j];
+      const F = y > u ? K * (y - u) ** p : 0;
+      if (F > 0) last = i * h;
+      vy -= (F / m) * h; y += vy * h;
+      for (let j = 0; j < q.length; j++) { v[j] += h * (s.partials[j].psiH * F - w2[j] * q[j]); q[j] += h * v[j]; }
+    }
+    assert.ok(Math.abs(1e3 * last - ms) < 0.5, `${key}: on the string ${(1e3 * last).toFixed(2)} ms`);
+    // heard: the bridge's velocity √G Σ β q̇ (× 80, panned), all its strings alike, dying at the unison's rate
+    const a = s.partials[0], sigma = a.sigma + (s.nu * a.beta ** 2) / 2, pan = Math.cos(((0.5 * ((2 * (key - 21)) / 87 - 1) + 1) * Math.PI) / 4);
+    const want = dB(80 * pan * Math.sqrt(s.G) * s.nu * Math.abs(a.beta) * Math.hypot(v[0], Math.sqrt(w2[0]) * q[0])) - 8.686 * sigma * 0.15;
+    const got = dB(tone(note(key, P({ hammer: 0.75, drive: 0, unison: 0 }), 0.3, 1).x, a.f));
+    assert.ok(Math.abs(got - want) < 1, `${key}: the fundamental ${got.toFixed(1)} dB, ${want.toFixed(1)} expected`);
+  }
 });
 test('a coil only pulls: with little bias the troughs clip and the pull doubles the frequency (the octave grows)', () => {
   const ratio = (bias) => { const { x } = note(60, P({ bias, wave: 'sine', attack: 0.01, drive: 0.25 }), 3), s = M.strings(60, P()); return dB(tone(x, s.partial(2), sec(2), sec(3))) - dB(tone(x, s.partial(1), sec(2), sec(3))); };

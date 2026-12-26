@@ -27,7 +27,7 @@ const Base = wasmEngine(BUILD, { messages: views });
 // The engine's state (the tests read some of it), over the C++ engine's memory.
 const WIND = { pc: 0, dV: 1, Qw: 2, Qdraw: 3, Qpump: 4, Qesc: 5, effort: 6, strokes: 7, bubbles: 8, cycling: 9 };
 const VOICE = { key: 0, down: 1, fading: 2, s: 3, open: 4, env: 5, fade: 6 };
-const PIPE = { freq: 0, foot: 1, Uj: 2, asleep: 3, os: 4, modes: 5, f: 6 };
+const PIPE = { freq: 0, foot: 1, Uj: 2, asleep: 3, os: 4, modes: 5, f: 6, Q: 7 };
 
 const freed = typeof FinalizationRegistry === 'function' ? new FinalizationRegistry((h) => Base.exports.forte_destroy(h)) : null;
 

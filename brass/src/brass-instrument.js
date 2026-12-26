@@ -21,7 +21,7 @@ export const INSTRUMENT = {
     'Trombone chorale in a cathedral',
     'Trombone fortissimo: shock waves',
     'The same fortissimo, linear air: never brassy',
-    'As brassy as it gets: narrow bell, double shocks',
+    'As brassy as it gets: wide bell, double shocks',
   ],
   keep: ['volume', 'room', 'venue', 'velocity', ...TUNING_KEEP], // kept when a preset is chosen
   range: [21, 108],                     // MIDI keys: all 88, A0–C8 (past each horn's compass, the same horn built bigger or smaller by octaves)

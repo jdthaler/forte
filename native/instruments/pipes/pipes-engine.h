@@ -2,7 +2,7 @@
 //
 //   reservoir ─▶ trunk ─▶ chest P_c ─▶ pallet ─▶ groove ─▶ slider ─▶ foot p ─▶ jet U_j = √(2p/ρ)
 //                                                                              │
-//        modes of the pipe ◀── Δp = (ρδ_d/S_m) dQ_in/dt − ½ρ(v/α)²sgn v ◀── Q_in = bHU_j(1 + tanh((η − y₀)/b))
+//        modes of the pipe ◀── Δp = (ρδ_d/S_m) dQ_in/dt − ½ρ(v/α)²sgn v ◀── Q_in = bHU_l(1 + tanh((η − y₀)/b))
 //              │                                                                 ▲
 //              └── mouth flow v ── delay τ = W/c_pU_j ── low-pass ── η = (hA/U_j)·v(t − τ) + turbulence
 //
@@ -57,11 +57,12 @@ struct KeyModels {
   std::array<PipeModel, RANKS> pipes{};
 };
 KeyModels keyModels(int key, const Voicing &design, double ratio = 1);
-// Packed as numbers: key, cutup, gain, offset, ratio, then per pipe f, stopped, M, A, W, b, H, y0,
-// h, dd, Sm, D, the number of modes and each mode's ω and σ (all the engine reads of a pipe).
+// Packed as numbers: key, cutup, gain, offset, ratio, then per pipe f, stopped, A, W, b, H, y0, h,
+// dd, Sm, D, ul, the number of modes and each mode's ω, σ, M and top (all the engine reads of a
+// pipe).
 int packKeyModels(const KeyModels &k, double *out);
 bool unpackKeyModels(const double *in, int n, KeyModels &k);
-constexpr int PACKED_MAX = 5 + RANKS * (13 + 2 * MODES_OPEN);
+constexpr int PACKED_MAX = 5 + RANKS * (13 + 4 * MODES_OPEN);
 // The keyboard's tuning moves a key at most this far from equal temperament at A = 440 Hz (the
 // lowest and highest pitch standards, a custom temperament's ±100 ¢ less A's own): the delay lines
 // a voice keeps ready are sized for it.

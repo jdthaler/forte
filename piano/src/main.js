@@ -139,10 +139,11 @@ function runSim(key, velocity) {
   for (const g of groups.values()) maxA = Math.max(maxA, g.pow);
   const list = [...groups.values()].map((g) => ({ f: g.f, fam: g.fam, n: g.n, db: 10 * Math.log10(g.pow / maxA + 1e-30) }));
   const present = [...new Set(data.famId)].sort();
-  const families = present.map((fam) => ({ fam, f: Array.from(model.families[fam].omega, (w) => w / (2 * Math.PI)) }));
+  // (a round string's sideways swing has the other's partials: one curve of them)
+  const families = present.filter((fam) => !(data.side && fam === 1)).map((fam) => ({ fam, f: Array.from(model.families[fam].omega, (w) => w / (2 * Math.PI)) }));
   spectrum.set({ f0: model.info.f0, list, families });
   spectro.set(model.info.f0, list.filter((p) => p.db > -50).map((p) => ({ f: p.f, color: FAMILY[p.fam].color, alpha: 0.25 + 0.6 * (1 + p.db / 50) })));
-  $('#legend').innerHTML = present.map((f) => `<span><i style="background:${FAMILY[f].color}"></i>${legendName(f)}</span>`).join('')
+  $('#legend').innerHTML = present.map((f) => `<span><i style="background:${FAMILY[f].color}"></i>${legendName(f)}${data.side && f === 1 ? ': the same partials' : ''}</span>`).join('')
     + `<span>hammer contact ${contactMs.toFixed(2)} ms · peak force ${Fmax.toFixed(1)} N</span>`;
 }
 

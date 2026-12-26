@@ -85,8 +85,8 @@ below Rayleigh's for an infinitely thin hemisphere, 1 : 2.810 : 5.432
 (*The Theory of Sound*, §235 h), towards which they tend as the wall thins
 (the FEM's (2,0) is 0.892, 0.932, 0.956 and 0.972 of Rayleigh's at t/D =
 0.04, 0.02, 0.01 and 0.005; the test checks it). Each mode decays by the
-bronze's internal loss η (2.5 × 10⁻⁴, as the Carillon's) and by radiation,
-taken as the Carillon's: a sphere's order-ℓ harmonic of the bell's size
+bronze's internal loss η (2.5 × 10⁻⁴) and by radiation, taken as that of a
+sphere's order-ℓ harmonic of the bell's size
 (ℓ = m). At c³ the (2,0) mode rings for 1.2 s (its 1/e time), (4,0) for
 0.23 s.
 
@@ -255,7 +255,7 @@ charge.
 
 ### 7. What is heard
 
-Each bell's modes radiate as the Carillon's do, panned along the rod, the
+Each bell's modes radiate as a sphere's harmonics do, panned along the rod, the
 bass at the left, each pair's bells a little apart. A spark's crack is a
 pressure pulse two samples long carrying `crack` of its energy (0.05 %):
 how much a spark this small gives the air is a choice for the ear here, not

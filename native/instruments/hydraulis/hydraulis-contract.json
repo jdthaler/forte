@@ -64,7 +64,7 @@
     {"name":"Small cistern: the wind wobbles","values":{"cistern":0.45,"stopped":true}},
     {"name":"Wide cistern: a steady wind","values":{"cistern":2.4,"stopped":true}},
     {"name":"One pump (Hero): a stroke at a time","values":{"pumps":"one","effort":0.4,"stopped":true,"low":true,"cistern":0.45}},
-    {"name":"Tired pumpers: chords sag, single notes hold","values":{"effort":0.12,"stopped":true,"low":true}},
+    {"name":"Tired pumpers: chords sag, single notes hold","values":{"effort":0.25,"stopped":true,"low":true}},
     {"name":"Pumpers nearly asleep: a chord runs out of wind","values":{"effort":0,"stopped":true,"low":true,"high":true,"cistern":0.7}},
     {"name":"Eager pumpers: a full bowl, gurgling","values":{"open":false,"stopped":true,"effort":1,"gurgle":2,"rim":350}},
     {"name":"Shallow water: a gentle wind","values":{"rim":350,"open":false,"stopped":true}},
@@ -77,8 +77,8 @@
     {"name":"Modern bore: narrowing as Töpfer’s scale","values":{"bore":0.75}},
     {"name":"Lips off centre: a buzzing, nasal rank","values":{"offset":1.5,"gain":0.8}},
     {"name":"Lips on centre: bronze pipes lose their octaves","values":{"offset":0}},
-    {"name":"Half the jet’s gain: a second to wake each pipe","values":{"gain":0.5,"push":40}},
+    {"name":"Half the jet’s gain: pipes slow to wake","values":{"gain":0.5,"push":40}},
     {"name":"Open pipes overblown: the octave","values":{"cutup":0.65,"rim":1000}},
-    {"name":"Stopped pipes overblown: a flat twelfth","values":{"open":false,"stopped":true,"cutup":0.5,"rim":900,"gain":0.6}}
+    {"name":"Stopped pipes overblown: a flat twelfth","values":{"open":false,"stopped":true,"cutup":0.5,"rim":1300}}
   ]
 }

@@ -55,12 +55,12 @@ double afterLength(int m) { return 0.12 + 0.16 * keyT(m); }
 bool isBrass(int m, int /*choir*/) { return m <= SCALE::brass; }
 static double logInterp(double m, double m0, double d0, double m1, double d1) { return d0 * std::pow(d1 / d0, (m - m0) / (m1 - m0)); }
 double wireDiameter(int m, int choir) {
-  if (choir == 2) return clamp(logInterp(m, KEY_LO, 0.36e-3, OCTAVE_TOP, 0.26e-3), 0.20e-3, 0.42e-3);
+  if (choir == 2) return clamp(logInterp(m, KEY_LO, 0.46e-3, OCTAVE_TOP, 0.26e-3), 0.20e-3, 0.46e-3);
   // below FF (the full range) the bass carries on thicker, so its strings stay taut enough to hold the tangent up
   // (and the tangent's give takes their fundamentals: from E₁ down they are mostly the 2nd partial and up)
-  if (m < KEY_LO) return std::min(0.8e-3, 0.50e-3 * std::pow(1.5, (KEY_LO - m) / 8.0));
-  if (isBrass(m, choir)) return clamp(logInterp(m, KEY_LO, 0.50e-3, SCALE::brass, 0.38e-3), 0.36e-3, 0.62e-3);
-  return clamp(logInterp(m, SCALE::brass + 1, 0.36e-3, KEY_HI, 0.20e-3), 0.15e-3, 0.36e-3);
+  if (m < KEY_LO) return std::min(0.8e-3, 0.64e-3 * std::pow(1.5, (KEY_LO - m) / 8.0));
+  if (isBrass(m, choir)) return clamp(logInterp(m, KEY_LO, 0.64e-3, SCALE::brass, 0.38e-3), 0.36e-3, 0.64e-3);
+  return clamp(logInterp(m, SCALE::brass + 1, 0.36e-3, KEY_HI, 0.28e-3), 0.25e-3, 0.36e-3);
 }
 
 double jitter(double m, double s) { const double x = std::sin(m * 12.9898 + s * 78.233) * 43758.5453; return x - std::floor(x); }
@@ -79,14 +79,15 @@ double tangentPoint(int key, const Params &P) {
 }
 
 double stretchOf(double z, double L, double a) { return 0.5 * z * z * (1 / L + 1 / a); }
-double tensionAt(const StringDesign &S, double z, double L) { const double Ls = S.Lf * L; return S.T0 + (S.EA / S.l) * stretchOf(z, Ls, S.l - Ls); }
+double tensionAt(const StringDesign &S, double z, double L) { const double Ls = S.Lf * L; return S.T0 + (S.EA / S.wire) * stretchOf(z, Ls, S.l - Ls); }
 double restHeight(const StringDesign *S, int n, double L, double F) {
   if (!(F > 0)) return 0;
-  // F = Σ gᵢz(T₀ᵢ + Eᵢgᵢz²/2), gᵢ = 1/Lᵢ + 1/aᵢ, Eᵢ = EAᵢ/lᵢ: Newton from the linear guess (monotonic, convex)
+  F /= ACTION::lever; // at the tangent
+  // F = Σ gᵢz(T₀ᵢ + Eᵢgᵢz²/2), gᵢ = 1/Lᵢ + 1/aᵢ, Eᵢ = EAᵢ/l_wᵢ: Newton from the linear guess (monotonic, convex)
   double A = 0, C = 0;
   for (int i = 0; i < n; i++) {
     const double Ls = S[i].Lf * L, g = 1 / Ls + 1 / (S[i].l - Ls);
-    A += g * S[i].T0; C += 0.5 * (S[i].EA / S[i].l) * g * g;
+    A += g * S[i].T0; C += 0.5 * (S[i].EA / S[i].wire) * g * g;
   }
   double z = F / A;
   for (int it = 0; it < 30; it++) {
@@ -190,7 +191,7 @@ double tangentShift(const StringDesign *S, int nStr, int c, double L, double M, 
 // answers a force on the bridge at its frequency with boardResponse. The first GIVE_ROOTS shifts
 // are solved for; the rest follow the last of their own kind as 1/n², the massive end's law (odd
 // and even apart: a 4′ rides on the even ones).
-constexpr int GIVE_ROOTS = 4, GIVE_HEARD = 32, GIVE_PASSES = 3;
+constexpr int GIVE_ROOTS = 6, GIVE_HEARD = 32, GIVE_PASSES = 3;
 static double heardOf(const StringDesign &S, const Modes &m, const double *cents) {
   const int nr = std::min(GIVE_ROOTS, m.N), nh = std::min(GIVE_HEARD, m.N);
   double sum = 0, wsum = 0;
@@ -216,21 +217,22 @@ double heardShift(const StringDesign *S, int nStr, int c, double L, double M, do
 // above it are on pitch and the fundamental is left sharp. The 4′ is tuned to the pair, a beatless
 // octave: its fundamental where the pair's second partial is on a rigid nut, so that the tangent
 // they share moves the two as one (and then its own little bit off). The tangent then rests where
-// the pair's (or three's) pull balances the touch, z = F/(ΣT·(1/L + 1/a)); with no key down the
-// strings are that much slacker, T₀ = T − EA·Δl(z)/l.
+// the pair's (or three's) pull balances the touch, z = F/(lever·ΣT·(1/L + 1/a)); with no key down the
+// strings are that much slacker, T₀ = T − EA·Δl(z)/l_w.
 void designCourse(int course, const Params &P, StringDesign *out, int n) {
-  const double L = scaleLength(course), a = afterLength(course);
+  const double L = scaleLength(course), after = afterLength(course);
   for (int c = 0; c < n; c++) {
     StringDesign &S = out[c];
     S = StringDesign{};
     S.course = course; S.choir = c;
     S.mat = isBrass(course, c) ? &BRASS : &IRON;
     S.Lf = c == 2 ? 0.5 : 1;
-    S.L = S.Lf * L; S.a = a; S.l = S.L + a;
+    S.L = S.Lf * L; S.wire = S.L + after;
     S.d = wireDiameter(course, c);
     S.A = pi * S.d * S.d / 4; S.mu = S.mat->rho * S.A; S.EI = S.mat->E * pi * std::pow(S.d, 4) / 64; S.EA = S.mat->E * S.A;
     S.f0 = keyPitch(course, P) * (c == 2 ? 2 : 1) * std::pow(2.0, detuneCents(course, c, P) / 1200);
     S.Tnom = 4 * S.L * S.L * S.f0 * S.f0 * S.mu - S.EI * pi * pi / (S.L * S.L);
+    S.a = heldLength(after, out[0].Tnom, P.listing); S.l = S.L + S.a;
   }
   const auto tune = [](StringDesign &S, double f) { S.Tnom = 4 * S.L * S.L * f * f * S.mu - S.EI * pi * pi / (S.L * S.L); };
   for (int pass = 0; pass < GIVE_PASSES; pass++) {
@@ -245,12 +247,12 @@ void designCourse(int course, const Params &P, StringDesign *out, int n) {
     if (n > 2) tune(out[2], partialFreq(out[0], out[0].L, out[0].Tnom, 2) * out[2].f0 / (2 * out[0].f0));
   }
   double pull = 0;
-  for (int c = 0; c < n; c++) pull += out[c].Tnom * (1 / out[c].L + 1 / a);
-  const double z = PRESS_NOM / pull;
+  for (int c = 0; c < n; c++) pull += out[c].Tnom * (1 / out[c].L + 1 / out[c].a);
+  const double z = PRESS_NOM / ACTION::lever / pull;
   for (int c = 0; c < n; c++) {
     StringDesign &S = out[c];
     S.hnom = z;
-    S.T0 = S.Tnom - (S.EA / S.l) * stretchOf(z, S.L, a);
+    S.T0 = S.Tnom - (S.EA / S.wire) * stretchOf(z, S.L, S.a);
     S.stress = S.Tnom / S.A; S.c = std::sqrt(S.Tnom / S.mu); S.Z = std::sqrt(S.Tnom * S.mu);
     S.B = pi * pi * S.EI / (S.Tnom * S.L * S.L);
   }
@@ -267,11 +269,12 @@ double sigmaString(const StringDesign &S, double f, double loss) {
   return (R / (2 * S.mu) + pi * f * S.mat->eta) * loss;
 }
 
-double listingWidth(double after) { return std::min(0.7 * after, 0.10); }
-double listingSigma(double beta, double w, double listing) {
-  const double x = 2 * beta * w;
-  return SIG_LIST * listing * (x < 1e-4 ? x * x / 6 : 1 - std::sin(x) / x);
+double listingWidth(double after) { return std::min((1 - CLOTH::free) * after, CLOTH::width); }
+double heldLength(double after, double T, double listing) {
+  const double lam = std::sqrt(T / (CLOTH::K * std::max(listing, 1e-3)));
+  return CLOTH::free * after + lam * std::tanh((1 - CLOTH::free) * after / lam);
 }
+double listingSigma(double f, double len, double l, double listing) { return listing * (pi * f / CLOTH::Q) * (l / len); }
 
 // ---- partials: mass-normalised shapes √(2/μℓ) sin(kX); a partial meeting the bridge drains into
 // it at σ_B = Re Y(f)·b²/2ω², b = √(2/μℓ)(Tk + EIk³) its force on the bridge per unit amplitude.
@@ -294,17 +297,17 @@ void speakingModes(const StringDesign &S, double L8, double T, const Params &P, 
 }
 
 void afterModes(const StringDesign &S, double L8, double T, const Params &P, int mmax, Modes &out) {
-  const double a = S.l - S.Lf * L8, w = std::min(listingWidth(S.a), a);
+  const double a = S.l - S.Lf * L8;
   out.N = 0; out.len = a; out.T = T;
   for (int m = 1; m <= std::min(M_AFTER, mmax); m++) {
     const double k = m * pi / a, f = partialFreq(S, a, T, m);
     const int i = out.N++;
-    out.f[i] = f; out.k[i] = k; out.sigB[i] = 0; out.sigma[i] = sigmaString(S, f, P.loss) + listingSigma(k, w, P.listing);
+    out.f[i] = f; out.k[i] = k; out.sigB[i] = 0; out.sigma[i] = sigmaString(S, f, P.loss) + listingSigma(f, a, S.l, P.listing);
   }
 }
 
 void openModes(const StringDesign &S, double T, const Params &P, double fs, int jmax, Modes &out) {
-  const double l = S.l, w = listingWidth(S.a), nrm = std::sqrt(2 / (S.mu * l));
+  const double l = S.l, nrm = std::sqrt(2 / (S.mu * l));
   const auto [bx, by] = bridgePoint(S.course);
   out.N = 0; out.len = l; out.T = T;
   for (int j = 1; j <= std::min(J_OPEN, jmax); j++) {
@@ -313,7 +316,7 @@ void openModes(const StringDesign &S, double T, const Params &P, double fs, int 
     const double k = j * pi / l, ww = TAU * f, b = nrm * (T * k + S.EI * k * k * k);
     const double sigB = boardAdmittance(bx, by, f)[0] * b * b / (2 * ww * ww);
     const int i = out.N++;
-    out.f[i] = f; out.k[i] = k; out.sigB[i] = sigB; out.sigma[i] = sigmaString(S, f, P.loss) + listingSigma(k, w, P.listing) + sigB;
+    out.f[i] = f; out.k[i] = k; out.sigB[i] = sigB; out.sigma[i] = sigmaString(S, f, P.loss) + listingSigma(f, l, l, P.listing) + sigB;
   }
 }
 
@@ -470,7 +473,7 @@ double boardResponse(int m, double f) {
 
 // ---- the action
 
-double tangentSpeed(double vel) { return 0.04 * std::pow(10.0, clamp(vel, 0, 1)); }
+double tangentSpeed(double vel) { return 0.12 * std::pow(10.0, clamp(vel, 0, 1)); }
 double liftSpeed(double r) { return 0.015 * std::pow(10.0, clamp(r, 0, 1)); }
 
 // ---- projections

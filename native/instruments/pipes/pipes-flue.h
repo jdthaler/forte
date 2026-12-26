@@ -3,14 +3,18 @@
 // oversampled pipes down. The Pipe Organ's engine plays six of them a key; the Hydraulis plays its
 // ancient ranks on the same jets.
 //
-//   foot p ─▶ jet U_j = √(2p/ρ) ─▶ Q_in = bHU_j(1 + tanh((η − y₀)/b)) ─▶ Δp = (ρδ_d/S_m) dQ_in/dt − ½ρ(v/α)²sgn v
+//   foot p ─▶ jet U_j = √(2p/ρ) ─▶ Q_in = bHU_l(1 + tanh((η − y₀)/b)) ─▶ Δp = (ρδ_d/S_m) dQ_in/dt − ½ρ(v/α)²sgn v
 //                                         ▲                                        │
 //      η = (hA/U_j)·v(t − τ) + turbulence ┘◀── low-pass ◀── delay τ = W/c_pU_j ◀── mouth flow v ◀── modes
 //
 // Per step, the pipe reads the flow through its mouth a jet transit earlier from a delay line
 // (Catmull–Rom), passes it through the jet's low-pass, splits the jet on the labium (tanh), and
 // drives its modes with the time derivative of the flow it puts into the pipe plus the
-// vortex-shedding loss. Nothing here allocates: the delay line's memory is the caller's.
+// vortex-shedding loss. What it radiates is the rate of change of the flow through the mouth and of
+// that out of the open top, which are two sources with two spectra. In a church their powers add,
+// not their pressures, so the top's is taken a quarter period away from the mouth's: a mode's
+// d/dt(flow) shifted so is its flow times ω. Nothing here allocates: the delay line's memory is the
+// caller's.
 #pragma once
 
 #include <array>
@@ -40,7 +44,7 @@ struct FluePipe {
   bool stopped = false;
   double fsI = 0, h = 0, fsS = 0, rt = 1; // fsS: steps per second of its own time (fsI/rt); rt: pitch bend's ratio
   std::array<double, 6 * MODES_OPEN> c{};
-  std::array<double, MODES_OPEN> x{}, v{}, om{};
+  std::array<double, MODES_OPEN> x{}, v{}, om{}, wt{}; // wt: what the open top radiates for each mode's flow at the mouth
   double cv = 0, W = 0, b = 0, H = 0, y0 = 0, ib = 0, bH = 0, hA = 0, Ks = 0, Kl = 0, iSm = 0, tauK = 0, kxc = 0, flue = 0;
   double *buf = nullptr;
   int N = 0, mask = 0, maxD = 0, w = 0, ni = 0;
@@ -60,7 +64,7 @@ struct FluePipe {
   void reset();
   double energy() const;
   // One step at this pipe's own rate with jet speed Uj (m/s), 1/Uj, and noise scaled by nz. Leaves
-  // the radiated d/dt(mouth flow) in out.
+  // the radiated d/dt(flow), of the mouth and the open top, in out.
   void step(double Uj, double iU, double nz);
 };
 
