@@ -14,16 +14,16 @@ That sudden heat makes the crystal **expand** where it was deposited, and it rin
     title: 'Where the heat lands sets the tone',
     views: ['The shower', 'Spectrum'],
     preset: 'Low energy: shallow and bright',
-    play: [run('C4 E4 G4 C5', { step: 0.6, dur: 0.6 }), { at: 2.4, set: { energy: 3000 } }, run('C4 E4 G4 C5', { at: 2.5, step: 0.6, dur: 0.6 })],
+    play: [{ at: 0, set: { piezo: 0.17 } }, run('C4 E4 G4 C5', { step: 0.6, dur: 0.6 }), { at: 2.4, set: { energy: 3000 } }, run('C4 E4 G4 C5', { at: 2.5, step: 0.6, dur: 0.6 })],
     text: `A shower’s depth grows only with the **logarithm** of its energy. At 2 GeV it peaks near the front face; at 3 TeV, near the middle of the crystal.
 
-Heat rings a stretching mode in proportion to the mode’s strain under it. At the middle, the even modes’ strain changes sign under the peak and cancels: the **even harmonics drop out** and the note goes hollow, like a clarinet.`,
+Heat rings a stretching mode in proportion to the mode’s strain under it. At the middle, the even modes’ strain changes sign under the peak and nearly cancels: the **second harmonic sinks below the third** and the note goes hollow, a little like a clarinet.`,
   },
   {
     title: 'Electrons, photons, pions',
     views: ['The event', 'Spectrogram'],
     play: [run('A3 A3 A3', { step: 1, dur: 0.8 }), { at: 3, set: { particle: 'photon' } }, run('A3 A3 A3', { at: 3.1, step: 1, dur: 0.8 }), { at: 6.1, set: { particle: 'pion', energy: 100 } }, run('A3 A3 A3', { at: 6.2, step: 1, dur: 0.8 })],
-    text: `The same note, three times for each particle. **Electrons** shower the same way every time: identical notes. **Photons** must first convert into a pair, somewhere new each time, so their notes vary a little.
+    text: `The same note, three times for each particle. **Electrons** shower in nearly the same way every time: the notes differ only in their overtones, by a few decibels. **Photons** must first convert into a pair, somewhere new each time, so their notes vary a little more.
 
 **Pions** interact through the strong force, deeper and far more erratically: no two hadronic showers alike, in level and in colour. The calorimeter’s resolution for them is much worse, for the same reason.`,
   },

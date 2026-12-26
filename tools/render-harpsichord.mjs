@@ -49,8 +49,8 @@ const demos = [
   ['04-plucking-point-from-nut-to-middle', () => cat(...[12, 30, 60, 120, 178].map((x) => play(P({ coupler: false, front8: false, xBack: x }), 1.5, [[0.05, 'on', 72, 0.7], [1.3, 'off', 72]])))],
   // the same arpeggio with light Delrin, heavy Delrin and quill plectra
   ['05-light-heavy-and-quill-voicing', () => cat(
-    play(P({ coupler: false, front8: false, stiff: 1000, overlap: 0.35 }), 2.0, notes(0.05, 0.2, arp, 0.7, 0.18)),
-    play(P({ coupler: false, front8: false, stiff: 4000, overlap: 0.9 }), 2.0, notes(0.05, 0.2, arp, 0.7, 0.18)),
+    play(P({ coupler: false, front8: false, stiff: 400, overlap: 0.35 }), 2.0, notes(0.05, 0.2, arp, 0.7, 0.18)),
+    play(P({ coupler: false, front8: false, stiff: 1600, overlap: 0.9 }), 2.0, notes(0.05, 0.2, arp, 0.7, 0.18)),
     play(P({ coupler: false, front8: false, material: 'quill' }), 2.0, notes(0.05, 0.2, arp, 0.7, 0.18)))],
   // touch: G3 pp, mf, ff (almost the same), then let up slowly and quickly (the release thump)
   ['06-touch-pp-ff-then-slow-and-quick-release', () => play(P({ coupler: false, front8: false }), 6.4, [

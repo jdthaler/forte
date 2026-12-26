@@ -26,9 +26,10 @@ const SCENES = {
 // Those that took release velocity before every instrument did, each with a release of its own for
 // none (the harpsichord's jack as at 0.6, a pipe's pallet closing in 8 ms): not a middling one's.
 const OWN_NONE = ['harpsichord', 'pipes', 'harmonium', 'regal', 'windharp'];
-// Those where a slow lift damps more: the clavichord's tangent letting the strings down gently, and a
-// bow dragged off the saw's blade or the Chladni plate (a fast lift springs it clear and rings on).
-const SLOW_DAMPS = ['clavichord', 'saw', 'chladni'];
+// Those where a slow lift damps more: the clavichord's and the clavier's tangents letting the strings down
+// gently (a quick one plucks them as it leaves), and a bow dragged off the saw's blade or the Chladni plate
+// (a fast lift springs it clear and rings on).
+const SLOW_DAMPS = ['clavichord', 'clavier', 'saw', 'chladni'];
 // Those whose neighbouring notes, tied and in tune, hand the sound to and fro 2 to 4 times a second
 // (the steel pan): how loud one tail is depends on where in that beat the hand lands, so theirs is
 // taken over releases across half a second, not at one moment.

@@ -3,7 +3,9 @@
 //   the lamp: a capacitor C charged through the wire's resistance R toward the supply S; the neon
 //   lamp across it strikes at V_s and dumps it to V_e (Trautwein's glow-lamp sawtooth, the Hittorf
 //   circuit), so its period is T = R C g with g = ln[(S − V_e)/(S − V_s)]
-//   the wire: a resistance wire pressed onto a rail; R grows evenly along it, so f ∝ 1/R
+//   the wire: a resistance wire pressed onto a rail sets R, so f ∝ 1/R; R halves over the same length
+//   for every octave, so the notes lie evenly along it (as Trautwein set his: the wire biased the
+//   valve that charges C, on the curve of its characteristic; US 2,141,231)
 //   the dividers (Sala's Mixtur-Trautonium): lamps of their own, ganged to run a little slower than
 //   f/n; each discharge of the master lifts them by the sync pulse K, which fires one within K of
 //   striking: the first master pulse whose kick reaches it captures it, every m-th one

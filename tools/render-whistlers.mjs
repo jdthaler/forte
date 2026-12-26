@@ -18,7 +18,7 @@ const cat = (...parts) => [0, 1].map((c) => Float64Array.from(parts.flatMap((p) 
 const press = (t, key, value) => [t, 'handle', { type: 'pressure', key, value }];
 
 const demos = [
-  // a slow tune with the pedal down: the middle of the keyboard, lines eight to twelve Earth radii out
+  // a slow tune with the pedal down: the middle of the keyboard, lines seven to eleven Earth radii out
   ['01-a-night-of-whistlers', () => play(P(), 12, [
     [0, 'sus', true],
     ...notes(0.1, 0.9, [72, 76, 79, 84, 81, 77, 74, 79, 76, 72], 0.75, 0.6),

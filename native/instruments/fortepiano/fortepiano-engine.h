@@ -180,6 +180,7 @@ class FortepianoEngine : public Engine {
     void coef(double *A1, double *A2, bool kill, double sd) const;
     void setDamper(double sd);
     double liftK = 1; // how many times longer than usual its damper takes
+    double pad = 1;   // how many times as fast as at middle C it stops the string (KeyModel::pad)
     double grip = 1;  // the share of its damper on the strings, the pedal part way (forte/damper.h)
     double swing() const; // m: how far its strings swing under the damper
     void lifted(double scale) { if (scale != liftK) { liftK = scale; setDamper(damperSigma); } }

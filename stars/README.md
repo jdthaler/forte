@@ -5,7 +5,7 @@ convection just below their surfaces kicks their acoustic modes at random,
 and each mode, damped within days, is kicked again before it dies. So a
 star does not sound like a struck bell but like a comb of pure tones that
 breathe, each swelling and fading on its own. This keyboard plays them
-sped up a fixed 510,800 times. The keys follow one star through its life:
+sped up a fixed 510,700 times. The keys follow one star through its life:
 young dwarfs like the Sun on the top keys, subgiants in the middle, and
 red giants down the keyboard, whose dipole modes mix with gravity waves in
 their cores. The Sun itself is G6. Hold a key and the convection drives
@@ -36,7 +36,7 @@ Eight presets, each a different idea, in the order to try them. The Presets menu
 |---|---|
 | The Sun's track (1 M☉) | the Sun's own tones, sped up; keys to the left are the Sun as it grows old. Hold them |
 | The Sun as it is: side-on, nothing strikes it | seen from the side, as we see the Sun, and struck by nothing: only a shimmer. The Sun today is G6 |
-| Red giants with fast cores: play the low keys | play low: red giants whose cores turn faster than their surfaces |
+| Cores spun 30 times too fast: play the low keys | play low: red giants whose cores turn some 30 times faster than Kepler finds them, so that the split is easy to hear |
 | Spinning fast, seen pole-on: no splitting | a star spinning fast, seen from over its pole: single tones |
 | Spinning fast, seen equator-on: modes split | the same star seen from its equator: every tone splits, and beats |
 | Echoes in a red giant: one flare, play low | play low: one flare, and a red giant that goes on ringing |
@@ -71,12 +71,12 @@ kicked by noise for as long as a key is down.
 ### 2. The scaling relations
 
 Two numbers set a solar-like star's comb. The large separation Δν, the
-spacing of modes of the same degree, is the inverse of the sound's round
-trip through the star and scales with its mean density (Ulrich 1986;
-Kjeldsen & Bedding 1995). The modes are strongest around ν_max, which
-follows the acoustic cut-off frequency and so the surface gravity and
-temperature (Brown et al. 1991; Kjeldsen & Bedding 1995). With the Sun's
-values of Huber et al. (2011):
+spacing of modes of the same degree, is the inverse of the time sound takes
+to cross the star, and scales with its mean density (Ulrich 1986; Kjeldsen &
+Bedding 1995). The modes are strongest around ν_max, which follows the
+acoustic cut-off frequency and so the surface gravity and temperature (Brown
+et al. 1991; Kjeldsen & Bedding 1995). With the Sun's values of Huber et al.
+(2011):
 
   Δν = 135.1 μHz · √(M/R³),        ν_max = 3090 μHz · (M/R²)(T_eff/5777 K)^(−½)
 
@@ -92,15 +92,18 @@ for every star: 777 μHz for the Sun, 48 μHz for the red giant on C2.
 
 μHz become Hz by one factor for every key:
 
-  f_sound = K · ν_star,        K = 510,800
+  f_sound = K · ν_star,        K = 510,700
 
 chosen so that the Sun's heard pitch (section 9) lands on G6 (1568 Hz).
-Kosovichev's solar sounds used 42,000, the ESO recording of the giant
-ξ Hya 10⁶. A day of the star's life passes in 0.17 s. The Sun's Δν
-becomes 69 Hz, its 1 μHz linewidth 0.51 Hz, a lifetime of 0.62 s: the
-breathing you hear. **Speed-up K** (350,000 to 1,000,000) changes it: a
-larger K puts an older, larger star on every key, whose modes ring for
-fewer seconds.
+Kosovichev's solar sounds used 42,000, the ESO recording of the giant ξ Hya
+10⁶. A day of the star's life passes in 0.17 s. The Sun's Δν becomes 69 Hz,
+its 1 μHz linewidth 0.51 Hz, a lifetime of 0.62 s: the breathing you hear.
+**Speed-up K** (350,000 to 1,000,000) changes it: a larger K puts an older,
+larger star on every key, whose modes stand a little further apart and beat
+faster (Δν·K on C4 is 15.8, 17.1 and 19.9 Hz at 350,000, 510,700 and
+1,000,000). How long they ring goes either way: red giants for fewer seconds
+(C2 from 4.5 to 2.2 s), but on C5 the larger star is cooler and rings longer
+(1.25 to 1.7 s).
 
 ### 4. The keyboard is an evolutionary track
 
@@ -145,37 +148,47 @@ way. Along the 1 M☉ track:
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | A0 | red giant | 1.00 | 7.85 | 4853 | 30.7 | 55 | 6.1 | 3.1 | 0.15 | 4.2 s | 340 |
 | C2 | red giant | 1.00 | 5.11 | 4811 | 12.5 | 130 | 11.7 | 6.0 | 0.14 | 4.5 s | 340 |
-| C3 | red giant | 1.00 | 3.62 | 4777 | 6.1 | 259 | 19.6 | 10.0 | 0.13 | 4.8 s | 316 |
-| C4 | subgiant | 1.00 | 2.54 | 4955 | 3.5 | 517 | 33.4 | 17.1 | 0.18 | 3.5 s | 230 |
-| C5 | subgiant | 1.00 | 1.75 | 5454 | 2.5 | 1033 | 58.1 | 29.7 | 0.50 | 1.3 s | 216 |
-| C6 | dwarf | 1.00 | 1.22 | 5834 | 1.6 | 2064 | 100.2 | 51.2 | 1.13 | 0.55 s | 215 |
-| G6 | the Sun | 1.00 | 1.00 | 5777 | 1.0 | 3090 | 135.1 | 69.0 | 1.00 | 0.62 s | 225 |
-| C7 | dwarf | 0.98 | 0.87 | 5515 | 0.6 | 4123 | 165.8 | 84.7 | 0.57 | 1.1 s | 248 |
-| C8 | dwarf | 0.54 | 0.50 | 3829 | 0.05 | 8238 | 281.4 | 143.7 | 0.05 | 11 s | 257 |
+| C3 | red giant | 1.00 | 3.62 | 4777 | 6.1 | 259 | 19.6 | 10.0 | 0.13 | 4.8 s | 313 |
+| C4 | subgiant | 1.00 | 2.54 | 4955 | 3.5 | 517 | 33.4 | 17.1 | 0.18 | 3.5 s | 239 |
+| C5 | subgiant | 1.00 | 1.75 | 5454 | 2.5 | 1033 | 58.1 | 29.7 | 0.50 | 1.3 s | 222 |
+| C6 | dwarf | 1.00 | 1.22 | 5834 | 1.6 | 2063 | 100.2 | 51.2 | 1.13 | 0.55 s | 215 |
+| G6 | the Sun | 1.00 | 1.00 | 5777 | 1.0 | 3089 | 135.1 | 69.0 | 1.00 | 0.62 s | 224 |
+| C7 | dwarf | 0.98 | 0.87 | 5516 | 0.6 | 4122 | 165.8 | 84.7 | 0.57 | 1.1 s | 243 |
+| C8 | dwarf | 0.54 | 0.50 | 3829 | 0.05 | 8235 | 281.3 | 143.7 | 0.05 | 11 s | 260 |
 
 "Lifetime" is 1/(πΓK), the radial modes' at ν_max in the sound; "modes"
 counts the m components played.
 
-Γ is the width at ν_max. Away from it the widths grow with frequency, as
-Kepler measured them: the upper modes of a star are damped harder than its
-lower ones. Lund et al. (2017) fitted the widths of their dwarfs and
-subgiants as ln Γ = α ln(ν/ν_max) + … (plus a dip near ν_max), with α
-bilinear in T_eff and ν_max; Ball et al. (2018) give the joint fit,
+Γ is the width at ν_max. Away from it the widths grow with frequency, but
+not evenly. Lund et al. (2017) fitted Kepler's 66 best dwarfs as
 
-  α = −3.710 + 1.073·10⁻³ T_eff + 1.883·10⁻⁴ ν_max (μHz),
+  ln Γ(ν) = α ln(ν/ν_max) + ln Γ_α + ln ΔΓ_dip / (1 + (2 ln(ν/ν_dip)/ln(W_dip/ν_max))²),
 
-3.07 for the Sun. Each mode here has Γ (ν/ν_max)^α, α held to [0, 5]:
-about 1.5 on the red-giant branch (outside the fit, but red giants' widths
-are known to vary less with frequency), 2.3 at C5, 2.9 on C6 and the Sun,
-2.0 on C8. Across the Sun's played envelope (a factor of 2.1 in frequency)
-the widths span a factor of 10. **Linewidth slope** under *Convection*
-scales α (×1, 0 for one width per star). Since the upper modes die first, a
-released star's ring-down darkens as it fades, and while it is driven the
-upper modes breathe faster than the lower (tested: each mode rings down at
-πΓ(ν/ν_max)^α within 2 %). A **heavier track** (Mass, 0.9–1.8 M☉) puts a slightly
-denser comb on every key (Δν ∝ M^(−¼) at fixed ν_max: 10.8 μHz instead of
-11.7 on C2 at 1.5 M☉), and its upper keys are hot F-type dwarfs with broad,
-short-lived modes (6900 K and 5.4 μHz on C6).
+a power law with a dip near ν_max: the widths hardly change below ν_max, and
+above it they climb steeply. 16 Cyg A's are 1.3 times those at ν_max at
+0.8 ν_max, and 4.3 and 7.5 times at 1.2 and 1.3 ν_max. The hottest stars have
+no dip and a gentle slope. This model fits one law to all 66,
+
+  ln Γ(ν)/Γ(ν_max) = α ln x + δ (1 − 1/(1 + (2 ln x/0.45)²)),        x = ν/ν_max,
+  α = 3.2 − 2.9 t,        δ = 1.1 (1 − t),        t = (T_eff − 5777 K)/1000 K,
+
+with T_eff held to 5500–6650 K, where most of their stars are. It is within
+a factor of 1.4 (rms) of their fits from 0.7 to 1.35 ν_max; a power law
+alone, with the α of Ball et al. (2018), misses by 1.7, and by a factor of
+two at both ends in the stars that have the dip. Red giants keep a plain
+power law with α = 1.5, as Ball et al.'s fit, which took in 25 of them, has
+it; between ν_max = 2000 and 500 μHz the one goes over into the other (the
+model's choice). So the Sun has 0.84, 2.8 and 4.4 times Γ at 0.8, 1.2 and
+1.3 ν_max, C2 0.72, 1.3 and 1.5. **Linewidth slope** under *Convection*
+scales the whole of ln Γ(ν)/Γ(ν_max) (×1, 0 for one width per star). Since
+the upper modes die first, a released star's ring-down darkens as it fades,
+and while it is driven the upper modes breathe faster than the lower
+(tested: each mode rings down at this law's rate within 2 %, and ten of Lund
+et al.'s stars, rung down in the engine, at theirs within a factor of 1.6
+rms). A **heavier track** (Mass, 0.9–1.8 M☉) puts a slightly denser comb on
+every key (Δν ∝ M^(−¼) at fixed ν_max: 10.8 μHz instead of 11.7 on C2 at 1.5
+M☉), and its upper keys are hot F-type dwarfs with broad, short-lived modes
+(6900 K and 5.4 μHz on C6).
 
 ### 5. The pattern of modes
 
@@ -183,27 +196,33 @@ The frequencies follow the asymptotic relation to second order (Tassoul
 1980) with a curvature about ν_max, in the form of Mosser et al.'s
 universal red-giant pattern (2011, 2013):
 
-  ν_nl = Δν [n + l/2 + ε − l(l+1)D + (α/2)(n − n_max)²],        n_max = ν_max/Δν − ε
+  ν_nl = Δν [n + l/2 + ε + (α/2)(n − n_max)²] − δν_0l,        n_max = ν_max/Δν − ε
 
 The second-order term gives the small separations δν_0l = l(l+1)D·Δν:
-δν₀₂ = 6DΔν puts each l = 2 mode just below an l = 0 mode, δν₀₁ = δν₀₂/3
-pulls the l = 1 modes a little below halfway, and δν₀₃ = 2δν₀₂. The model's
-choices of the three parameters (the Sun's are the anchors):
+δν₀₂ = 6DΔν puts each l = 2 mode just below an l = 0 mode, and δν₀₃ = 2δν₀₂.
+In dwarfs δν₀₁ = δν₀₂/3 pulls the l = 1 modes a little below halfway. In red
+giants they sit slightly above it: δν₀₁ = −0.021 Δν − 0.063 μHz (Corsaro et
+al. 2012), used here up to Δν = 20 μHz and going over to the dwarfs' by 50.
+The curvature is Mosser et al.'s (2013): red giants' up to n = 15 or so,
+dwarfs' above. The model's choices of ε and δν₀₂ (the Sun's are the anchors):
 
-  ε = 1.457 + 0.227 log₁₀(Δν/135.1 μHz),    δν₀₂/Δν = 0.064 (Δν ≥ 100 μHz) … 0.12 (Δν ≤ 15 μHz),    α = 0.015 Δν^(−0.32)
+  ε = 1.457 + 0.227 log₁₀(Δν/135.1 μHz),    δν₀₂/Δν = 0.064 (Δν ≥ 100 μHz) … 0.12 (Δν ≤ 15 μHz)
+  α = the smaller of 0.015 Δν^(−0.32) and 1.14 (Δν/ν_max)²
 
-so the Sun's l = 0, n = 21 mode sits at 3034 μHz with δν₀₂ = 8.6 μHz.
-Each degree is seen with its own visibility in power, relative to the
-radial modes,
+so the Sun's l = 0, n = 21 mode sits at 3034 μHz with δν₀₂ = 8.6 μHz, and
+its 33 modes of l = 0–2 from n = 16 to 26 are within 1.2 μHz (rms) of those
+BiSON measured (Broomhall et al. 2009). Each degree is seen with its own
+visibility in power, relative to the radial modes,
 
   V_l² = 1, 1.5, 0.6, 0.05        (l = 0, 1, 2, 3)
 
-close to what Kepler sees in red giants (V₁² ≈ 1.5, V₂² ≈ 0.6; Mosser et al.
-2012a; the visibilities come from limb darkening in the passband, Ballot,
-Barban & van 't Veer-Menneret 2011), l = 3 the model's choice. Every
-multiplet within four standard deviations of ν_max is computed; those more
-than 27 dB below the strongest are left out, and at most 340 m components
-are played (the strongest), which a red giant's mixed modes reach.
+close to what limb darkening in Kepler's passband gives a star of 4800 K
+(1.54, 0.58, 0.04; Ballot, Barban & van 't Veer-Menneret 2011). Kepler's red
+giants on the first ascent show 1.35, 0.64 and 0.07 (Mosser et al. 2012a,
+Table 4). Every multiplet within four standard deviations of ν_max is
+computed; those more than 27 dB below the strongest are left out, and at
+most 340 m components are played (the strongest), which a red giant's mixed
+modes reach.
 
 The **échelle diagram** cuts the spectrum into strips Δν wide and stacks
 them. Without curvature every degree lies on a vertical ridge (the tests
@@ -244,15 +263,17 @@ Kepler red giants (Vrard, Mosser & Samadi 2016: ΔΠ₁ of roughly 60–90 s on 
 red-giant branch; Mosser et al. 2017: the coupling strongest at the
 transition from subgiants to red giants and weak only high on the branch):
 
-  ΔΠ₁ = 60 s · (Δν/4 μHz)^0.22  (Δν ≤ 20 μHz),  rising as (Δν/20 μHz)^1.3 above;    q = 0.10 … 0.25 (Δν = 8 … 30 μHz)
+  ΔΠ₁ = 60 s · (Δν/4 μHz)^0.22  (Δν ≤ 20 μHz),  rising as (Δν/20 μHz)^0.8 above;    q = 0.10 … 0.25 (Δν = 8 … 30 μHz)
 
-ramped in over the first stretch beyond the main sequence (dwarfs have no
-mixed modes in this band). On C2, ΔΠ₁ = 76 s and q = 0.13; on C4 the
-subgiant has ΔΠ₁ = 166 s, q = 0.25 and fewer than one g mode per order, so
-its dipole ridge shows the avoided crossings of a bumped mode. The l = 2
-and l = 3 modes stay pure p modes. Kepler's discovery of these period
-spacings (Beck et al. 2011) and their use to tell hydrogen-shell from
-helium-core burning giants (Bedding et al. 2011) are what this models.
+ΔΠ₁ is within 17 % of the 111–179 s Deheuvels et al. (2014) measured in six
+subgiants and young red giants (Δν = 30–45 μHz). The coupling is ramped in
+over the first stretch beyond the main sequence (dwarfs have no mixed modes
+in this band). On C2, ΔΠ₁ = 76 s and q = 0.13; on C4 the subgiant has ΔΠ₁ =
+129 s, q = 0.25 and about one g mode per order, so its dipole ridge shows
+the avoided crossings of a bumped mode. The l = 2 and l = 3 modes stay pure
+p modes. Kepler's discovery of these period spacings (Beck et al. 2011) and
+their use to tell hydrogen-shell from helium-core burning giants (Bedding et
+al. 2011) are what this models.
 
 ### 7. Rotation and inclination
 
@@ -267,13 +288,16 @@ al. 2013):
 
   δν = m [ζ (1 − C_g) Ω_core/2π + (1 − ζ) Ω_env/2π],        C_g = 1/(l(l+1)) = ½
 
-**Rotation period** sets Ω_env for every key (the Sun's 25.4 days,
-0.46 μHz, by default; from 0.85 d to no rotation at all), and **Core spins
-faster by** sets Ω_core/Ω_env (5 by default; Beck et al. 2012 found red
-giants' cores turning at least ten times faster than their surfaces, which
-turn more slowly than this). At the Sun's rate a p mode's components sit
-0.23 Hz apart in the sound: slow beats. Thirty times faster they split into
-a chorus. The mod wheel spins the stars up.
+**Rotation period** sets Ω_env for every key (the Sun's 25.4 days, 0.46 μHz,
+by default; from 0.85 d to no rotation at all), and **Core spins faster by**
+sets Ω_core/Ω_env (5 by default; Beck et al. 2012 found red giants' cores
+turning at least ten times faster than their surfaces, which turn more
+slowly than this). That splits a core mode by 1.1 μHz, more than in life:
+Gehan et al. (2018) measured 0.33 μHz on average in 875 red giants, and 0.9
+at most. (The preset with the cores spun 30 times too fast splits them by 11
+μHz, 5.8 Hz in the sound.) At the Sun's rate a p mode's components sit 0.23
+Hz apart in the sound: slow beats. Thirty times faster they split into a
+chorus. The mod wheel spins the stars up.
 
 How much of each component you see depends on the inclination i of the
 rotation axis to your line of sight. The components of a multiplet share
@@ -316,20 +340,32 @@ linewidth: e^(−πΓt) in amplitude, the radial modes of the Sun in about
 0.6 s, a red giant's in about 5 s, its g-dominated mixed modes up to 30 times
 longer. The pedal keeps the convection on.
 
-**The flare.** Pressed from silence, a star driven only by noise would take
-a mode lifetime to sound. Wolff (1972) proposed that solar flares could
-excite the Sun's free oscillations. Here every key-down is such a flare (a
-modelling choice): an impulse of force at a random point (θ₀, φ₀) on the
-star, which pushes every mode at once, each by its spherical harmonic
-there (in the real basis P_l^|m|(cos θ₀) cos mφ₀ and P_l^|m|(cos θ₀) sin |m|φ₀),
-by **Flare kick** × velocity × its own rms, and by its share of the p mode,
-√(1 − ζ) relative to its power (a heavy core-trapped mode barely moves).
-The push is the same for every radial order, so the modes start in step
-and the wave packet comes back to the surface every 1/Δν, the time sound
-takes to cross the star and return: a buzz at Δν·K (69 Hz for the Sun) that
-fades as the comb's curvature and small separations put the modes out of
-step. With the convection off (driving 0), the stars are struck instead of
-driven and simply ring.
+**What a key finds.** A star driven only by noise takes a mode lifetime to
+come up from rest: 4.5 s on C2. But stars ring all the time, so a key finds
+its star already ringing, each mode at a power drawn from the steady state
+the convection keeps (exponentially distributed, mean p D²), in sine phase
+so that it starts from zero. The amplitude is times 1 − **Flare kick**: all
+of it with no flare, nothing from × 1 up, so that a flare is heard against a
+quieter star (a playing choice). At the default a key begins from 0.3 of it.
+
+**The flare.** Wolff (1972) proposed that solar flares could excite the
+Sun's free oscillations. Here every key-down is such a flare (a modelling
+choice): an impulse of force at a random point (θ₀, φ₀) on the star, which
+pushes every mode at once, each by its spherical harmonic there. A turning
+star's modes are the waves e^(imφ), carried round with it and against it; a
+point pushes the two of a pair equally, P_l^|m|(cos θ₀) at the phases ±mφ₀.
+Together the 2l + 1 waves of a multiplet then ring as the struck spot is
+carried round, P_l(cos γ(t)) sin ωt with γ its angle from the line of sight
+(tested, within 4 %), so a fast star, struck, beats each time the spot turns
+out of view. Each is pushed by **Flare kick** × velocity × its own rms, and
+by its share of the p mode, √(1 − ζ) relative to its power (a heavy
+core-trapped mode barely moves). The push is the same for every radial
+order, so the modes start in step and the wave packet reaches the surface
+every 1/Δν, the time sound takes to cross the star (the far side first, the
+struck spot again after 2/Δν): a buzz at Δν·K (69 Hz for the Sun) that fades
+as the comb's curvature and small separations put the modes out of step.
+With the convection off (driving 0), the stars are struck instead of driven
+and simply ring.
 
 ### 9. Tuning: the pitch of a star
 
@@ -343,23 +379,24 @@ power-weighted mean of the log frequency of every mode,
 
   f_heard = K · exp(Σ P_k ln ν_k / Σ P_k)
 
-with P_k each multiplet's power (envelope × V_l² × (1 − ζ)). Each key's
-star is the one on the track whose f_heard is the note, solved for s by
-regula falsi to 10⁻⁷. Rotation and inclination split the multiplets
-symmetrically and leave f_heard alone. Because a log-centroid falls below a
-Gaussian's peak, ν_max ends up 10–24 ¢ above the note along the default
-track from C2 to C7 and 9–30 ¢ from A0 to C8 (8–35 ¢ over all masses and
-K, the most on the biggest giants), and the radial mode nearest ν_max
-anywhere within ±Δν/2 of it (between −63 and +112 ¢ from the note). Choosing the stars by
-their radial mode instead would put that mode on the note but move the
-centre of the band by up to half a large separation: 38 ¢ for the Sun, 76 ¢
-for the giant on C2.
+with P_k each multiplet's power (envelope × V_l² × (1 − ζ)). Each key's star
+is the one on the track whose f_heard is the note, solved for s by regula
+falsi to 10⁻⁷. Rotation and inclination split the multiplets symmetrically
+and leave f_heard alone. Because a log-centroid falls below a Gaussian's
+peak, ν_max ends up 10–24 ¢ above the note along the default track from C2
+to C7 and 9–30 ¢ from A0 to C8 (8–35 ¢ over all masses and K, the most on
+the biggest giants), and the radial mode nearest ν_max anywhere within ±Δν/2
+of it (between −48 and +106 ¢ from the note). Choosing the stars by their
+radial mode instead would put that mode on the note but move the centre of
+the band by up to half a large separation: 38 ¢ for the Sun, 76 ¢ for the
+giant on C2.
 
-The tests check every key at the defaults (and samples at other masses
-and K) within 0.02 ¢, and measure the engine's own output: the log-power
-centroid of 40 s of C2, C3, C4, C5, C6 and C7 lands within 10 ¢ of the note
-(at the time of writing 0.3, −5.2, −1.0, 2.3, −2.0 and −1.2 ¢; the breathing
-of the modes makes the estimate wander, by about ±15 ¢ over 20 s for a giant).
+The tests check every key at the defaults (and samples at other masses and
+K) within 0.02 ¢, and measure the engine's own output: the log-power
+centroid of 40 s of C4, C5, C6 and C7, and 160 s of C2 and C3, lands within
+10 ¢ of the note (at the time of writing 7.5 and 1.4 ¢ on C2 and C3, then
+4.6, −1.8, −4.0 and −3.1 ¢; the breathing of the modes makes the estimate
+wander, by about ±15 ¢ over 20 s for a giant).
 
 ### 10. δ Scuti stars
 
@@ -416,10 +453,10 @@ rather than a physical one.
 - **The views.** The engine posts the focus star's mode amplitudes 16 times
   a second; the page draws them on the échelle diagram, the spectrum and
   the sphere.
-- **Level.** A forte note peaks at 0.11–0.42 (the flare included), chords of
-  six stars at 0.52.
-- **Cost.** Ten stars across the keyboard, held and driven (2585 modes),
-  take about 12–15 % of one core at 48 kHz; ten red giants (3386 modes)
+- **Level.** A forte note peaks at 0.11–0.40 (the flare included), chords of
+  four red giants at 0.55.
+- **Cost.** Ten stars across the keyboard, held and driven (2613 modes),
+  take about 12–15 % of one core at 48 kHz; ten red giants (3383 modes)
   about 15–20 %.
 - **In C++** (`native/instruments/stars`): the engine and the model, run as
   WebAssembly on this page. The page builds each key's star with its
@@ -480,7 +517,7 @@ stars/src/stars-main.js              page wiring, building the stars for each no
 stars/src/stars-wasm.js              the C++ engine and model as WebAssembly (stars/wasm/stars.wasm)
 native/instruments/stars/            the C++: scaling relations, ZAMS and the track, the asymptotic pattern, mixed modes,
                                      linewidths, visibilities, rotation, tuning, δ Scuti, and the engine (plugins and WebAssembly)
-test/stars-tests.mjs                 node test/stars-tests.mjs (21 tests, about 16 s)
+test/stars-tests.mjs                 node test/stars-tests.mjs (32 tests, about 40 s)
 tools/render-stars.mjs               node tools/render-stars.mjs → examples/stars/
 ```
 
@@ -491,15 +528,15 @@ tools/render-stars.mjs               node tools/render-stars.mjs → examples/st
   not a stellar-evolution code. Huber et al. (2011) tested the scaling
   relations from the main sequence to red giants, and T_eff enters ν_max
   only as its square root.
-- **Linewidths are a power law.** Every p mode of a star has
-  Γ₀ (ν/ν_max)^α, α from Lund et al.'s fit to dwarfs and subgiants and
-  extrapolated beyond it, without the plateau (the "dip") their fit has
-  near ν_max, which makes the widths there flatter than the power law.
+- **One law for the linewidths' growth.** It is fitted to 66 stars at once;
+  single stars differ from it, the brightest with a deeper dip than it has
+  (16 Cyg A's modes at 1.3 ν_max are 7.5 times as wide as at ν_max, 4.1 here).
+  Between dwarfs and red giants it is only a blend.
 - **Mode power is levelled across the keyboard.** Real red giants oscillate
   with amplitudes ten times the Sun's and more; every star here has the same
   mean power, with a gentle voicing.
-- **The pattern's parameters** (ε, δν₀₂, α, ΔΠ₁, q and the l = 3 visibility)
-  are the model's choices, with the Sun as the anchor; the l = 2 modes are
+- **The pattern's parameters** (ε, δν₀₂, ΔΠ₁, q and the visibilities) are
+  the model's choices, with the Sun as the anchor; the l = 2 modes are
   never mixed; a glitch-free asymptotic pattern; ε_g = 0.
 - **The same rotation on every key.** Real stars spin down as they age and
   expand, and their cores spin down more slowly; here one surface period
@@ -637,6 +674,11 @@ the pattern sounds a little sparser, most of all in the red giants' dense mixed 
   bolometric corrections for stellar oscillation modes observed by Kepler."
   *A&A* 531, A124.
   [doi:10.1051/0004-6361/201016230](https://doi.org/10.1051/0004-6361/201016230).
+- A.-M. Broomhall, W. J. Chaplin, G. R. Davies et al. (2009). "Definitive
+  Sun-as-a-star p-mode frequencies: 23 years of BiSON observations."
+  *MNRAS* 396, L100–L104.
+  [doi:10.1111/j.1745-3933.2009.00672.x](https://doi.org/10.1111/j.1745-3933.2009.00672.x).
+  The Sun's modes, which the tests hold G6 to.
 - D. Huber, T. R. Bedding, D. Stello et al. (2011). "Testing scaling
   relations for solar-like oscillations from the main sequence to red
   giants using Kepler data." *ApJ* 743, 143.
@@ -657,17 +699,22 @@ the pattern sounds a little sparser, most of all in the red giants' dense mixed 
   Oscillation mode parameters." *ApJ* 835, 172.
   [doi:10.3847/1538-4357/835/2/172](https://doi.org/10.3847/1538-4357/835/2/172).
   How the linewidths grow with frequency: a power law in ν/ν_max with a dip
-  near ν_max.
+  near ν_max, star by star (Table 3).
 - W. H. Ball, W. J. Chaplin, M. Schofield et al. (2018). "A synthetic sample
   of short-cadence solar-like oscillators for TESS." *ApJS* 239, 34.
   [doi:10.3847/1538-4365/aaedbc](https://doi.org/10.3847/1538-4365/aaedbc).
-  Lund et al.'s linewidth parameters as one fit, bilinear in T_eff and ν_max
-  (their Table 1): the slope α used here.
+  The same law's parameters as one fit, bilinear in T_eff and ν_max (their
+  Table 1), with 25 red giants: the giants' slope α.
 - B. Mosser, Y. Elsworth, S. Hekker et al. (2012a). "Characterization of the
   power excess of solar-like oscillations in red giants with Kepler."
   *A&A* 537, A30.
   [doi:10.1051/0004-6361/201117352](https://doi.org/10.1051/0004-6361/201117352).
-  The envelope width 0.66 ν_max^0.88 and the visibilities of nonradial modes.
+  The envelope width 0.66 ν_max^0.88 and the visibilities of nonradial modes (Table 4).
+- E. Corsaro, D. Stello, D. Huber et al. (2012). "Asteroseismology of the
+  open clusters NGC 6791, NGC 6811, and NGC 6819 from 19 months of Kepler
+  photometry." *ApJ* 757, 190.
+  [doi:10.1088/0004-637X/757/2/190](https://doi.org/10.1088/0004-637X/757/2/190).
+  Red giants' δν₀₁ (their equation 10, NGC 6791).
 - B. Mosser, M. J. Goupil, K. Belkacem et al. (2012b). "Probing the core
   structure and evolution of red giants using gravity-dominated mixed
   modes observed with Kepler." *A&A* 540, A143.
@@ -681,10 +728,15 @@ the pattern sounds a little sparser, most of all in the red giants' dense mixed 
 - B. Mosser, E. Michel, K. Belkacem et al. (2013). "Asymptotic and measured
   large frequency separations." *A&A* 550, A126.
   [doi:10.1051/0004-6361/201220435](https://doi.org/10.1051/0004-6361/201220435).
-  The curvature of the ridges.
+  The curvature of the ridges (their equations 16 and 18).
 - W. J. Chaplin & A. Miglio (2013). "Asteroseismology of solar-type and
   red-giant stars." *Annu. Rev. Astron. Astrophys.* 51, 353–392.
   [doi:10.1146/annurev-astro-082812-140938](https://doi.org/10.1146/annurev-astro-082812-140938).
+- S. Deheuvels, G. Doğan, M. J. Goupil et al. (2014). "Seismic constraints
+  on the radial dependence of the internal rotation profiles of six Kepler
+  subgiants and young red giants." *A&A* 564, A27.
+  [doi:10.1051/0004-6361/201322779](https://doi.org/10.1051/0004-6361/201322779).
+  Their period spacings ΔΠ₁ (Table 11).
 - B. Mosser et al. (2015).
   "Period spacings in red giants. I. Disentangling rotation and revealing
   core structure discontinuities." *A&A* 584, A50.
@@ -696,6 +748,10 @@ the pattern sounds a little sparser, most of all in the red giants' dense mixed 
 - B. Mosser, C. Pinçon, K. Belkacem, M. Takata & M. Vrard (2017). "Period
   spacings in red giants. III. Coupling factors of mixed modes." *A&A*
   600, A1. [doi:10.1051/0004-6361/201630053](https://doi.org/10.1051/0004-6361/201630053).
+- C. Gehan, B. Mosser, E. Michel, R. Samadi & T. Kallinger (2018). "Core
+  rotation braking on the red giant branch for various mass ranges." *A&A*
+  616, A24. [doi:10.1051/0004-6361/201832822](https://doi.org/10.1051/0004-6361/201832822).
+  The core splittings of 875 red giants.
 - T.-Z. Yang, Z.-Y. Zuo, X.-Y. Wang, X.-Y. Sun & R.-X. Tang (2021). "A
   catalogue of double-mode high amplitude δ Scuti stars in the Galaxy and
   their statistical properties." [arXiv:2110.13594](https://arxiv.org/abs/2110.13594).

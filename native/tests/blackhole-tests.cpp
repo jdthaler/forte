@@ -100,8 +100,8 @@ TEST("blackhole: the engine plays the WebAssembly's samples, inspiral included")
   e->setParams(P.data());
   e->noteOn(57, 0.8);
   // the WebAssembly engine's L[17] and R[99] of blocks 0, 50, 100 and 150 (test/blackhole-tests.mjs)
-  const float want[8] = {0.000022784630345995538f, 0.00011925467697437853f, -0.025424161925911903f, -0.041929814964532852f,
-                         -0.066186957061290741f, -0.027878062799572945f, -0.019828218966722488f, -0.047693472355604172f};
+  const float want[8] = {0.0000190550181287108f, 0.00009874672105070204f, -0.021401789039373398f, -0.03504764288663864f,
+                         -0.05541517958045006f, -0.023231174796819687f, -0.01676204614341259f, -0.039880797266960144f};
   float L[128], R[128];
   int j = 0;
   for (int b = 0; b < 200; b++) {

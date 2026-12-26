@@ -27,11 +27,11 @@ inline const FormatSegment kFormat_hardness[] = {{kNoLimit, "× ", "", 1, 0, 2, 
 inline const FormatSegment kFormat_offset[] = {{kNoLimit, "", " mm", 1, 0, 2, false, false, true, true}};
 inline const FormatSegment kFormat_gap[] = {{kNoLimit, "", " mm", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_bias[] = {{kNoLimit, "", " V", 1, 0, 0, false, false, false, false}};
-inline const FormatSegment kFormat_rbias[] = {{0.9999999999999999, "", " MΩ", 1, 0, 2, false, false, false, false}, {kNoLimit, "", " MΩ", 1, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_rbias[] = {{0.9999999999999999, "", " MΩ", 1, 0, 2, false, false, false, false}, {9.999999999999998, "", " MΩ", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " MΩ", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_drive[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_tremDepth[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_tremRate[] = {{kNoLimit, "", " Hz", 1, 0, 2, false, false, false, false}};
-inline const char *const kChoices_output[] = {"Built-in speakers (two 4\"×8\")", "Direct out (preamp)"};
+inline const char *const kChoices_output[] = {"Built-in speakers (two 4\"×8\")", "Direct out (no speakers)"};
 inline const char *const kKeys_output[] = {"speaker", "direct"};
 namespace output_ { enum : int { speaker, direct }; }
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
@@ -66,11 +66,11 @@ inline const ParamInfo kParams[p::count] = {
   {"offset", "Reed height in the slot", "Electrostatic pickup", ParamKind::continuous, -2, 2, 0.3, 0.01, false, false, nullptr, 0, kFormat_offset, 1},
   {"gap", "Gap to the comb", "Electrostatic pickup", ParamKind::continuous, 0.1, 1.5, 0.3, 0, true, false, nullptr, 0, kFormat_gap, 1},
   {"bias", "Comb voltage", "Electrostatic pickup", ParamKind::continuous, 10, 600, 150, 0, true, false, nullptr, 0, kFormat_bias, 1},
-  {"rbias", "Feed resistor", "Electrostatic pickup", ParamKind::continuous, 0.2, 200, 22, 0, true, false, nullptr, 0, kFormat_rbias, 2},
-  {"drive", "Preamp drive", "Preamp, tremolo and speakers", ParamKind::continuous, 0, 1, 0.35, 0.01, false, false, nullptr, 0, kFormat_drive, 1},
-  {"tremDepth", "Tremolo depth", "Preamp, tremolo and speakers", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_tremDepth, 1},
-  {"tremRate", "Tremolo rate", "Preamp, tremolo and speakers", ParamKind::continuous, 2, 10, 5.6, 0.05, false, true, nullptr, 0, kFormat_tremRate, 1},
-  {"output", "Output", "Preamp, tremolo and speakers", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_output, 2, nullptr, 0, kKeys_output},
+  {"rbias", "Feed resistor", "Electrostatic pickup", ParamKind::continuous, 0.05, 50, 0.32, 0, true, false, nullptr, 0, kFormat_rbias, 3},
+  {"drive", "Amplifier drive", "Amplifier, tremolo and speakers", ParamKind::continuous, 0, 1, 0.35, 0.01, false, false, nullptr, 0, kFormat_drive, 1},
+  {"tremDepth", "Tremolo depth", "Amplifier, tremolo and speakers", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_tremDepth, 1},
+  {"tremRate", "Tremolo rate", "Amplifier, tremolo and speakers", ParamKind::continuous, 2, 10, 5.6, 0.05, false, true, nullptr, 0, kFormat_tremRate, 1},
+  {"output", "Output", "Amplifier, tremolo and speakers", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_output, 2, nullptr, 0, kKeys_output},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.2, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},
@@ -96,48 +96,48 @@ inline const ParamInfo kParams[p::count] = {
 };
 
 inline const PresetValue kPreset0[] = {{p::slideOn, 0}, {p::pressOn, 0}};
-inline const PresetValue kPreset1[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 0.3}, {p::tremDepth, 0.45}, {p::tremRate, 3.2}, {p::drive, 0.2}, {p::offset, 0.45}, {p::solder, 0.6}};
-inline const PresetValue kPreset2[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 4}, {p::gap, 0.25}, {p::offset, 0.8}, {p::strike, 0.5}, {p::drive, 0.6}};
+inline const PresetValue kPreset1[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 0.3}, {p::strike, 0.33}, {p::tremDepth, 0.45}, {p::tremRate, 3.2}, {p::drive, 0.2}, {p::offset, 0.45}, {p::solder, 0.6}};
+inline const PresetValue kPreset2[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 4}, {p::gap, 0.28}, {p::offset, 0.8}, {p::strike, 0.45}, {p::drive, 0.6}};
 inline const PresetValue kPreset3[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 0.2}, {p::output, 1}, {p::tremDepth, 0.45}, {p::tremRate, 3.2}, {p::drive, 0.05}, {p::strike, 0.3}, {p::offset, 0.6}};
-inline const PresetValue kPreset4[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::fullRange, 1}, {p::output, 1}, {p::solder, 0.2}, {p::strike, 0.65}, {p::hardness, 0.4}, {p::drive, 0.4}, {p::offset, 0.5}, {p::gap, 0.45}};
+inline const PresetValue kPreset4[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::fullRange, 1}, {p::output, 1}, {p::solder, 0.2}, {p::strike, 0.35}, {p::hardness, 0.4}, {p::drive, 0.4}, {p::offset, 0.5}, {p::gap, 0.45}, {p::rbias, 2}, {p::bias, 125}};
 inline const PresetValue kPreset5[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::tremDepth, 0.65}};
-inline const PresetValue kPreset6[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::drive, 1}, {p::gap, 0.14}, {p::strike, 0.55}, {p::offset, 0.45}, {p::hardness, 3}};
+inline const PresetValue kPreset6[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::drive, 1}, {p::gap, 0.18}, {p::strike, 0.45}, {p::offset, 0.45}, {p::hardness, 3}};
 inline const PresetValue kPreset7[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::output, 1}, {p::drive, 0.1}};
-inline const PresetValue kPreset8[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::offset, 0}, {p::hardness, 0.2}, {p::tremDepth, 0.8}, {p::tremRate, 7}, {p::strike, 0.55}, {p::output, 1}, {p::gap, 0.2}};
+inline const PresetValue kPreset8[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::offset, 0}, {p::hardness, 0.2}, {p::tremDepth, 0.8}, {p::tremRate, 7}, {p::strike, 0.4}, {p::output, 1}, {p::gap, 0.3}};
 inline const PresetValue kPreset9[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::solder, 3.5}, {p::hardness, 0.2}, {p::offset, 0.9}, {p::tremDepth, 0.35}, {p::tremRate, 3}, {p::output, 1}, {p::drive, 0.05}};
 inline const PresetValue kPreset10[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::drive, 1}, {p::gap, 0.2}, {p::offset, 0.4}, {p::hardness, 0.6}, {p::solder, 0.7}};
 inline const PresetValue kPreset11[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::drive, 0.85}, {p::gap, 0.22}, {p::tremDepth, 0.45}};
 inline const PresetValue kPreset12[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::output, 1}, {p::drive, 0.45}, {p::tremDepth, 0.5}};
-inline const PresetValue kPreset13[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::drive, 0.75}, {p::solder, 0.4}, {p::strike, 0.55}, {p::hardness, 1.5}, {p::gap, 0.22}};
+inline const PresetValue kPreset13[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::drive, 0.75}, {p::solder, 0.5}, {p::strike, 0.42}, {p::hardness, 1.5}, {p::gap, 0.25}};
 inline const PresetValue kPreset14[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::solder, 3}};
-inline const PresetValue kPreset15[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::solder, 0.15}};
-inline const PresetValue kPreset16[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::solder, 0.05}, {p::strike, 0.3}, {p::output, 1}, {p::drive, 0.2}};
-inline const PresetValue kPreset17[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::offset, 1.2}};
+inline const PresetValue kPreset15[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::solder, 0.4}, {p::gap, 0.34}};
+inline const PresetValue kPreset16[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::solder, 0.05}, {p::strike, 0.2}, {p::output, 1}, {p::drive, 0.2}};
+inline const PresetValue kPreset17[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::offset, 1.2}, {p::strike, 0.3}, {p::gap, 0.22}};
 inline const PresetValue kPreset18[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::offset, 0.7}, {p::gap, 0.2}, {p::drive, 0.6}};
 inline const PresetValue kPreset19[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::gap, 0.18}, {p::offset, 0.25}, {p::drive, 0.8}, {p::hardness, 2}};
-inline const PresetValue kPreset20[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::rbias, 1}};
+inline const PresetValue kPreset20[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::rbias, 22}, {p::bias, 75}};
 inline const PresetValue kPreset21[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::hardness, 0.1}, {p::solder, 2}, {p::drive, 0.1}, {p::offset, 0.5}};
-inline const PresetValue kPreset22[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::strike, 0.12}, {p::hardness, 10}, {p::rbias, 0.2}, {p::bias, 600}, {p::gap, 0.1}};
-inline const PresetValue kPreset23[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::rbias, 0.5}, {p::solder, 2}, {p::drive, 1}, {p::gap, 0.15}, {p::bias, 400}};
+inline const PresetValue kPreset22[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::strike, 0.12}, {p::hardness, 10}, {p::rbias, 0.07}, {p::bias, 350}, {p::gap, 0.1}};
+inline const PresetValue kPreset23[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::rbias, 0.18}, {p::solder, 2}, {p::drive, 1}, {p::gap, 0.2}, {p::bias, 300}};
 inline const PresetValue kPreset24[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::offset, 0}};
-inline const PresetValue kPreset25[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::offset, 0.59}, {p::drive, 0}};
-inline const PresetValue kPreset26[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::solder, 0.05}, {p::strike, 0.9}, {p::offset, 0}, {p::output, 1}, {p::drive, 0.1}};
+inline const PresetValue kPreset25[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::offset, 0.59}, {p::strike, 0.28}, {p::gap, 0.2}, {p::drive, 0}};
+inline const PresetValue kPreset26[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::solder, 0.05}, {p::strike, 0.5}, {p::offset, 0}, {p::output, 1}, {p::drive, 0.1}, {p::bias, 125}};
 inline const PresetValue kPreset27[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::offset, 0.05}, {p::drive, 0.5}};
-inline const PresetValue kPreset28[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::strike, 0.15}, {p::gap, 0.15}, {p::bias, 300}};
-inline const PresetValue kPreset29[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::solder, 0.05}, {p::strike, 0.1}, {p::hardness, 10}, {p::output, 1}, {p::bias, 500}, {p::drive, 0.1}};
-inline const PresetValue kPreset30[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::strike, 0.75}};
-inline const PresetValue kPreset31[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::solder, 0.05}, {p::offset, 2}, {p::strike, 0.9}, {p::hardness, 3}};
-inline const PresetValue kPreset32[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::tremDepth, 1}, {p::tremRate, 2}, {p::offset, 0.5}};
-inline const PresetValue kPreset33[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::tremDepth, 0.6}, {p::tremRate, 9}};
-inline const PresetValue kPreset34[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::offset, 0.59}, {p::solder, 0.05}, {p::strike, 0.8}, {p::output, 1}, {p::drive, 1}, {p::bias, 600}};
+inline const PresetValue kPreset28[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::strike, 0.15}, {p::gap, 0.15}, {p::bias, 210}};
+inline const PresetValue kPreset29[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::solder, 0.05}, {p::strike, 0.1}, {p::hardness, 10}, {p::output, 1}, {p::bias, 400}, {p::drive, 0.1}};
+inline const PresetValue kPreset30[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::strike, 0.58}, {p::gap, 0.36}};
+inline const PresetValue kPreset31[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::solder, 0.05}, {p::offset, 2}, {p::strike, 0.5}, {p::hardness, 3}, {p::bias, 100}};
+inline const PresetValue kPreset32[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::tremDepth, 1}, {p::tremRate, 2}, {p::offset, 0.5}, {p::bias, 125}};
+inline const PresetValue kPreset33[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::tremDepth, 0.6}, {p::tremRate, 9}, {p::bias, 130}};
+inline const PresetValue kPreset34[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::offset, 0.59}, {p::solder, 0.05}, {p::strike, 0.25}, {p::output, 1}, {p::drive, 1}, {p::bias, 600}, {p::rbias, 22}};
 inline const PresetValue kPreset35[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::drive, 1}, {p::bias, 600}, {p::gap, 0.1}, {p::output, 1}};
 inline const PresetValue kPreset36[] = {{p::slideOn, 0}, {p::pressOn, 0}, {p::bias, 600}, {p::gap, 0.1}, {p::drive, 1}, {p::offset, 0}, {p::output, 1}};
 inline const Preset kPresets[] = {
   {"200A as voiced", kPreset0, 2},
-  {"Slow ballad: soft hammers, lazy tremolo", kPreset1, 8},
+  {"Slow ballad: soft hammers, lazy tremolo", kPreset1, 9},
   {"Pop eighths: bright, punchy, driven", kPreset2, 7},
   {"Quiet verse: soft reeds, slow tremolo", kPreset3, 9},
-  {"Reed bass: long reeds, straight out", kPreset4, 10},
+  {"Reed bass: long reeds, straight out", kPreset4, 12},
   {"Tremolo through the speakers", kPreset5, 3},
   {"Breaking up: small speakers, a loud night", kPreset6, 7},
   {"Direct out, clean", kPreset7, 4},
@@ -148,28 +148,28 @@ inline const Preset kPresets[] = {
   {"No speakers, 1978: direct, with tremolo", kPreset12, 5},
   {"Gospel bark: tight comb, long reeds", kPreset13, 7},
   {"Heavy solder (short reeds, sweet, short sustain)", kPreset14, 3},
-  {"Light solder (long reeds, more bark)", kPreset15, 3},
+  {"Light solder (long reeds, more bark)", kPreset15, 4},
   {"Hardly any solder: long, thin reeds", kPreset16, 6},
-  {"Reed riding high (thin, clean)", kPreset17, 3},
+  {"Reed riding high (thin, clean)", kPreset17, 5},
   {"Reeds high in a tight comb: round and loud", kPreset18, 5},
-  {"Barking: tight gap, pushed preamp", kPreset19, 6},
-  {"Constant-voltage pickup (1 MΩ feed)", kPreset20, 3},
+  {"Barking: tight gap, pushed amplifier", kPreset19, 6},
+  {"Constant-charge pickup (22 MΩ feed)", kPreset20, 4},
   {"Very soft felt, sweet reeds: round and clean", kPreset21, 6},
   {"Toy reeds: thin, bright, all edge", kPreset22, 7},
   {"Transistor radio: small, pinched, overdriven", kPreset23, 7},
   {"Reed centred in the slot: the octave alone", kPreset24, 3},
-  {"Reed at the steepest slope: hardly any octave", kPreset25, 4},
-  {"Centred reeds swung hard: octave and beyond", kPreset26, 7},
+  {"Reed at the steepest slope: hardly any octave", kPreset25, 6},
+  {"Centred reeds swung hard: octave and beyond", kPreset26, 8},
   {"Reeds almost centred: octave and growl mixed", kPreset27, 4},
   {"Struck near the clamp: a small, clean swing", kPreset28, 5},
   {"Struck at the clamp: a chime 6.3 times up", kPreset29, 8},
-  {"Struck near the tip: a big swing", kPreset30, 3},
-  {"Reeds riding high and wild: the bass clacks", kPreset31, 6},
-  {"Slow throb: full depth, twice a second", kPreset32, 5},
-  {"Fast tremolo (9 Hz)", kPreset33, 4},
-  {"Square-wave reeds: hollow, hardly dying", kPreset34, 8},
+  {"Struck near the tip: a big swing", kPreset30, 4},
+  {"Reeds riding high and wild: the bass clacks", kPreset31, 7},
+  {"Slow throb: full depth, twice a second", kPreset32, 6},
+  {"Fast tremolo (9 Hz)", kPreset33, 5},
+  {"Square-wave reeds: hollow, hardly dying", kPreset34, 9},
   {"600 V and a hair’s gap: fuzz that sustains", kPreset35, 6},
-  {"Octave fuzz: centred reeds, preamp flat out", kPreset36, 7},
+  {"Octave fuzz: centred reeds, amplifier flat out", kPreset36, 7},
 };
 inline const uint16_t kKeep[] = {p::volume, p::room, p::venue, p::pitch, p::temperament, p::tuningRoot, p::cents1, p::cents2, p::cents3, p::cents4, p::cents5, p::cents6, p::cents7, p::cents8, p::cents9, p::cents10, p::cents11};
 inline const Controller kControllers[] = {{107, p::drive}, {109, p::hardness}, {111, p::strike}, {113, p::tremRate}, {114, p::tremDepth}};
@@ -194,7 +194,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .modWheel = p::tremDepth, .modWheelMax = 1,
     .slide = p::strike, .slideMax = 0.5, .slideMin = 0.30000000000000004,
     .controllers = kControllers, .controllerCount = 5,
-    .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2, .roomGain = 0.6, .venue = p::venue, .tone = -1, .trimDb = -1},
+    .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2, .roomGain = 0.6, .venue = p::venue, .tone = -1, .trimDb = 0},
     .midiVelocity = midiVelocity, .create = create,
   };
 }

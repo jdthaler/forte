@@ -63,11 +63,11 @@ function update() {
   const curve = model.dispersionCurve(sp, { fTop, n: 420 });
   // the first spring's modes, for the dots and the slowed-down spring
   const s0 = data.springs[0], N = s0.f.length, A = new Float64Array(N), SIG = new Float64Array(N), K = new Float64Array(N);
-  const tau = model.pulseLength(P, P.velocity), fb = s0.f0 / (Math.PI * Math.max(1e-4, P.bead / 100));
+  const tau = model.pulseLength(P, P.velocity, focus), fb = s0.f0 / (Math.PI * Math.max(1e-4, P.bead / 100));
   for (let i = 0; i < N; i++) {
     const x = s0.f[i] / fb;
     A[i] = Math.abs(s0.rel[i]) * model.pulseSpectrum(s0.f[i], tau) / (1 + x * x);
-    SIG[i] = model.modeSigma(s0.f[i], s0.cg[i], s0.L, P) + 60 * P.hand * P.hand;
+    SIG[i] = model.modeSigma({ f: s0.f[i], cg: s0.cg[i], bend: s0.bend[i] }, s0, P) + 60 * P.hand * P.hand;
     K[i] = (s0.n[i] * Math.PI) / s0.L;
   }
   FX = { sp, data, curve, fTop, s0, A, SIG, K, cos: null };
@@ -142,7 +142,7 @@ animate(() => {
   // the image's frame f is centred at t0 + f·hop
   ctx.drawImage(E.cv, 0, 0, E.cv.width, E.cv.height, X(E.t0), Y(E.fTopImg), (W * E.cv.width * E.hopT) / dur, H * (E.fTopImg / fTop));
   // the model: arrivals after 1, 3, 5 … lengths, each frequency at its own group delay (plus half the mallet's pulse)
-  const L = FX.s0.L, half = model.pulseLength(shell.P, echo.vel ?? strikeVel) / 2, col = [css('--accent-2'), css('--axial')];
+  const L = FX.s0.L, half = model.pulseLength(shell.P, echo.vel ?? strikeVel, focus) / 2, col = [css('--accent-2'), css('--axial')];
   for (let j = 0; j < 2; j++) {
     ctx.fillStyle = col[j];
     for (const p of FX.curve[j]) {

@@ -52,7 +52,7 @@ void BubbleEngine::configure(uint32_t seed, int size, int softLimit) {
 
 void BubbleEngine::setParams(const double *p) {
   const bool changed = !hasParams || P[p::depth] != p[p::depth] || P[p::pressure] != p[p::pressure] || P[p::gas] != p[p::gas]
-                       || P[p::liquid] != p[p::liquid] || P[p::keepInTune] != p[p::keepInTune];
+                       || P[p::liquid] != p[p::liquid] || P[p::vapour] != p[p::vapour] || P[p::keepInTune] != p[p::keepInTune];
   for (int i = 0; i < p::count; i++) P[i] = p[i];
   const forte::Tuning t = tuningOf(P.data());
   if (!(t == tuning)) { tuning = t; nomV++; ver++; } // every nozzle re-cut for the new tuning
@@ -72,14 +72,15 @@ void BubbleEngine::noteOn(int key, double velocity) {
 }
 
 // Lift: how fast the nozzle shuts. A slow lift closes it over up to 150 ms, still letting bubbles
-// go; a fast one snaps it shut, pinching off a last small bubble (up to 0.6 × the radius, higher).
+// go; a fast one snaps it shut on one last bubble, of the nozzle's own size (so in tune), its neck
+// kicked the harder the faster the lift: at the fastest, as hard as the key was struck.
 void BubbleEngine::noteOff(int key, double velocity) {
   if (!(key >= KEY_LO && key <= KEY_HI)) return;
   Nozzle &z = nozzles[key - KEY_LO];
   z.held = false;
   const double s = liftScale(velocity), t = liftPast(velocity);
   if (s > 1) z.shut = (int)(0.15 * (s - 1) * fs);
-  if (t > 0 && !z.owed) { z.owed = true; z.last = 1 - 0.4 * t; }
+  if (t > 0 && !z.owed) { z.owed = true; z.last = t; }
 }
 
 void BubbleEngine::allNotesOff() {
@@ -110,9 +111,10 @@ double BubbleEngine::gauss() {
   return std::max(-2.5, std::min(2.5, g));
 }
 
-// samples to the nozzle's next release: mean 1/rate, regular blended with exponential (Poisson) gaps
+// samples to the nozzle's next release: mean 1/rate, regular blended with exponential (Poisson) gaps;
+// the rate no faster than bubbles of its size get clear of the nozzle (fastestRate)
 double BubbleEngine::interval(const Nozzle &z) {
-  const double mean = fs / (expr.slideOr(z.key, P[p::rate]) * (1 + PRESS_GAIN * z.press)), j = P[p::irregular];
+  const double mean = fs / std::min(expr.slideOr(z.key, P[p::rate]) * (1 + PRESS_GAIN * z.press), fastestRate(z.R, *env.liq)), j = P[p::irregular];
   return std::max(1.0, mean * (1 - j + j * -std::log(1 - rand())));
 }
 
@@ -153,9 +155,10 @@ bool BubbleEngine::release(Nozzle &z, int offset) {
   // the key's own bend: its nozzle releases the bubble that rings r × the note its own would ring
   // here and now (a bubble's note is set as it pinches off: those already rising keep theirs)
   if (const double r = expr.bendOf(z.key); r != 1) R = tuneRadius(acoustics(R, renv).fd * r, renv);
-  if (z.last > 0) { R *= z.last; vel *= z.last; z.last = 0; } // a fast lift's last bubble
-  const bool first = z.first;
-  if (!first) {
+  z.R = R;
+  const bool first = z.first, last = z.last > 0;
+  if (last) { vel *= z.last; z.last = 0; } // a fast lift's last bubble
+  else if (!first) {
     R *= 1 + (P[p::spread] / 100) * gauss();
     vel *= std::max(0.2, 1 + KICK_JITTER * P[p::irregular] * gauss());
   }

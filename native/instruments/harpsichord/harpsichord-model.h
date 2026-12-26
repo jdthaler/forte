@@ -47,8 +47,8 @@ struct Params {
   double jackLine = 0; // mm: a virginal's jacks moved along the strings, towards their middle
   bool upper = false, coupler = true, front8 = true, back8 = true, four = false, lute = false, buff = false;
   int material = 0;
-  double stiff = 2500, overlap = 0.6, stagger = 0.5;
-  double xFront = 40, xBack = 62, xFour = 45, xLute = 12;
+  double stiff = 1000, overlap = 0.6, stagger = 0.5;
+  double xFront = 80, xBack = 105, xFour = 63, xLute = 24;
   Tuning tuning;                // the keyboard's (forte/tuning.h): pitch standard and temperament
   double detune = 1.5, loss = 1, damper = 1, fmax = 10;
   bool soundboard = true;
@@ -78,6 +78,7 @@ inline const Wire BRASS = {"brass", 1.0e11, 8500, 6e-4};
 // by its share of bending energy (Woodhouse & Lynch-Aird 2019); no loss at the tension
 inline const Wire GUT = {"gut", 6.0e9, 1320, 0, 0.04};
 double stringLength(int m, int choir, int build = DOUBLE);
+double endLength(int m, int choir); // an 8′ string's end behind the bridge, to its hitch pin (never damped)
 bool isBrass(int m, int choir, int build = DOUBLE);
 bool isGut(int m, int choir, int build);
 const Wire &wireOf(int m, int choir, int build = DOUBLE);
@@ -93,7 +94,9 @@ struct Registration {
   std::array<bool, 3> lift{};  // which choirs' jacks rise (by Choir)
 };
 Registration registration(const Params &P);
+constexpr double NUT_CURVE8 = 0.080, NUT_CURVE4 = 0.032; // m: how far the nuts curve away from the rows of jacks (pluckPoint)
 double pluckPoint(int m, int row, const Params &P);
+double damperPoint(int m, int choir, const Params &P, double L); // the damper's, beside its choir's plectrum
 double virginalBeta(int m, int build); // a virginal's plucking point, as a share of the string from its nearer bridge
 constexpr double DAMPER_OFFSET = 0.004; // m: the damper cloth beside the plectrum on the jack
 constexpr double BUFF_X = 0.010;        // m: the buff's pads this far from the nut
@@ -103,7 +106,7 @@ constexpr double BUFF_R = 0.6;          // × √(Tμ): the buff's damping
 // buff's place by the near bridge (BUFF_X), which they take while they are on
 constexpr double HOOK_K = 3.0e4;        // N/m: the hook's stiffness (lead on its batten)
 constexpr double HOOK_R = 0.2;          // × √(Tμ): its loss while touching
-constexpr double HOOK_GAP = 0.02e-3;    // m: below the string at rest
+constexpr double HOOK_GAP = 0.012e-3;   // m: below the string at rest
 constexpr int HOOK_TOP = 52;            // e (E3)
 
 // ---- the action
@@ -111,9 +114,10 @@ namespace ACTION {
 constexpr double gap = 1.0e-3, top = 7.5e-3, felt = 0, feltK = 300, feltR = 3.0, tongueK = 60, thick = 0.45e-3;
 constexpr double keyMass = 0.025, jackMass = 0.006, knock = 2e-3;
 } // namespace ACTION
-double jackSpeed(double vel);  // velocity 0..1 → m/s
-double fallSpeed(double r);    // release velocity 0..1 → m/s
-constexpr double DEFAULT_RELEASE = 0.6;
+double jackSpeed(double vel);  // velocity 0..1 → m/s: 6–60 cm/s (measured in playing: 5–30; README, 9)
+double fallSpeed(double r);    // release velocity 0..1 → m/s: the finger's, which the falling jack can't pass
+constexpr double DEFAULT_RELEASE = 0.8; // a key simply let go: all but free fall
+constexpr double GRAVITY = 9.81;
 
 // ---- the soundboard
 namespace BOARD {
@@ -157,7 +161,7 @@ constexpr double F_MAX = 10000;
 void stringPartials(const StringDesign &S, const Params &P, double fs, Partials &out);
 inline double t60(double sigma) { return std::log(1000.0) / sigma; }
 inline double lateralStiffness(const StringDesign &S, double x) { return (S.T * S.L) / (x * (S.L - x)); }
-constexpr double VOICING_KREF = 1000, VOICING_EXP = 0.6;
+constexpr double VOICING_KREF = 1000, VOICING_EXP = 0.3;
 Plectrum plectrumFor(int m, int row, const Params &P);
 double rowGap(int row, const Params &P);
 // A string ready to play from its design and partials: damper felt, buff, tongue.

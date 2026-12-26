@@ -40,9 +40,9 @@ const TEXTURES = {
     { ...cast, blend: 'soft-light' }, { colour: 'rgb(12 20 18 / 0.42)' }] },
   iron: { w: 260, h: 260, scale: 1.5, q: 0.7, layers: [cast, { colour: 'rgb(44 42 40 / 0.82)' }] },
   crinkle: { w: 260, h: 260, scale: 1.5, q: 0.7, layers: [{ colour: '#141416' }, { w: 260, h: 260, alpha: 0.5, filter: relief({ type: 'turbulence', freq: '.22', octaves: 3, seed: 4, depth: 1.1, light: 0.95, azimuth: 250, elevation: 52 }) }, { colour: 'rgb(17 17 19 / 0.82)' }] },
-  enamel: { w: 220, h: 220, scale: 1.5, q: 0.7, layers: [{ w: 220, h: 220, filter: relief({ freq: '.55', octaves: 2, seed: 7, depth: 0.7, light: 1.05, azimuth: 235, elevation: 60 }) }, { colour: 'rgb(160 173 175 / 0.86)' }] },
-  paper: { w: 600, h: 600, scale: 1, q: 0.7, layers: [{ colour: '#efe5cd' },
-    { w: 600, h: 600, filter: `<feTurbulence type="fractalNoise" baseFrequency=".02 .034" numOctaves="7" seed="11" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .42 0 0 0 0 .29 0 0 0 0 .12 .09 .05 0 0 -.045"/>` }] },
+  enamel: { w: 220, h: 220, scale: 1.5, q: 0.85, layers: [{ w: 220, h: 220, filter: relief({ freq: '.55', octaves: 2, seed: 7, depth: 0.7, light: 1.05, azimuth: 235, elevation: 60 }) }, { colour: 'rgb(27 36 40 / 0.9)' }] },
+  paper: { w: 600, h: 600, scale: 1, q: 0.7, layers: [{ colour: '#211d19' },
+    { w: 600, h: 600, filter: `<feTurbulence type="fractalNoise" baseFrequency=".02 .034" numOctaves="7" seed="11" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .86 0 0 0 0 .76 0 0 0 0 .58 .07 .05 0 0 -.034"/>` }] },
 };
 
 function stars() {

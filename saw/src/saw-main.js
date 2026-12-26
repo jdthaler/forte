@@ -53,10 +53,12 @@ function update() {
     rows.push(['ring', `${fmtT(t60(plan.sigma[0]))} (the steel and the air alone: ${fmtT(t60(plan.sigma[0] - plan.leak[0]))}; leaking to the hands: ${plan.leak[0] > 1e-9 ? fmtT(t60(plan.leak[0])) : 'never'})`]);
   } else {
     rows.push(['the trap', 'none: a J never turns over, so the note’s waves run out to the hands']);
-    rows.push(['ring', `${fmtT(t60(plan.sigma[0]))} (Q ≈ ${model.Q_J}, as Shankar, Bryde and Mahadevan measured a J)`]);
+    rows.push(['ring', `${fmtT(t60(plan.sigma[0]))} (Q ${model.Q_J}, from Shankar, Bryde and Mahadevan’s struck J)`]);
   }
+  // the force at which this blade's own mode starts to grow (the pressure's unit is a blade's ringing 2.5 s or less)
+  const needs = (plan.threshold * plan.mass[0] * plan.sigma[0]) / (plan.massS * plan.sigmaS);
   rows.push(P.excite === 'bow'
-    ? ['bow', `speaks above ${(1000 * plan.threshold).toFixed(0)} mN on the edge at ${(P.speed * 100).toFixed(0)} cm/s; pressing ${P.force.toFixed(1)}× that`]
+    ? ['bow', `speaks above ${(1000 * needs).toFixed(0)} mN on the edge at ${(P.speed * 100).toFixed(0)} cm/s; pressing ${(1000 * P.force * plan.threshold).toFixed(0)} mN`]
     : ['mallet', `${P.contact.toFixed(1)} ms of felt on the steel: it reaches up to about ${fmtHz(1 / (0.001 * P.contact))}`]);
   $('#info').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
   $('#trap-read').textContent = `${noteName(focus)}${isS() ? `: ε ${plan.eps2.toFixed(2)}` : ': a J, no trap'}`;

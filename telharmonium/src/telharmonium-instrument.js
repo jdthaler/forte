@@ -18,7 +18,7 @@ export const INSTRUMENT = {
   picks: [ // the eight its menu opens on, and its README's Where to start
     'Telharmonic Hall, 1906: flute and oboe',
     'Clarinet: the odd harmonics',
-    'The first machine, 1901: play the white keys',
+    'The first machine, 1901: play in F or B♭',
     'Tempered thirds on the same stops: they beat',
     'Pierce’s just thirds and sevenths: no beats',
     'At the Café Martin: 2 km of cable down Broadway',

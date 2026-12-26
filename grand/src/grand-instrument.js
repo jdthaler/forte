@@ -17,7 +17,7 @@ export const INSTRUMENT = {
   presets: offInPresets(PRESETS, OFF), // its presets, with them off too
   picks: [ // the eight its menu opens on, and its README's Where to start
     'CP-70',
-    'Ballad: soft felt, slow stereo tremolo',
+    'Ballad: soft hammers, slow stereo tremolo',
     'Acoustic concert grand, through microphones',
     'Same strings on a soundboard, through the piezo',
     'Tour-worn CP-70: loose unisons, hard hammers',

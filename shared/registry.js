@@ -29,8 +29,8 @@ export const THEMES = {
   wood: 'walnut, brass, ivory and ebony: strings, pipes, reeds, bars and bowed glass',
   foundry: 'verdigris copper, cast iron and rivets: bells, brass, steam and flame',
   electric: 'a black panel, moulded knobs and lit displays: pickups, valves and loudspeakers',
-  lab: 'enamelled rack panels, engraved legends and lit readouts: the devices of physics',
-  paper: 'ink on cream, engraved plates: sand, soap, springs, wind and birds',
+  lab: 'dark enamelled rack panels, engraved legends and lit readouts: the devices of physics',
+  paper: 'pale ink on dark paper, engraved plates: sand, soap, springs, wind and birds',
   sky: 'lines of light on a dark sky, no hardware: black holes, stars, atoms and fields',
 };
 
@@ -74,7 +74,7 @@ export const INSTRUMENTS = [
     accent: '#5aa9ff',
   },
   {
-    id: 'harpsichord', name: 'Harpsichord', section: 'traditional', theme: 'wood', ready: true, version: '0.14.0', trim: -2,
+    id: 'harpsichord', name: 'Harpsichord', section: 'traditional', theme: 'wood', ready: true, version: '0.14.0', trim: 1,
     plugin: { code: 'Hrps', ready: true },
     after: 'the Flemish double-manual harpsichord and virginals (Ruckers, 1600s), and Bach’s gut-strung lute-harpsichord',
     tagline: 'A quill bends, slips off the string and plucks it; stops change where and how it plucks.',
@@ -244,12 +244,12 @@ export const INSTRUMENTS = [
     id: 'tines', name: 'Tine Piano', section: 'electric', theme: 'electric', ready: true, version: '0.17.0', trim: -3,
     plugin: { code: 'Tine', ready: true },
     after: 'the Fender Rhodes',
-    tagline: 'Each key an asymmetric tuning fork of steel tine and brass bar, heard through a nonlinear magnetic pickup.',
+    tagline: 'Each key an asymmetric tuning fork of steel tine and tone bar, heard through a nonlinear magnetic pickup.',
     physics: 'Coupled cantilevers · pickup nonlinearity',
     accent: '#ef5a4a',
   },
   {
-    id: 'reeds', name: 'Reed Piano', section: 'electric', theme: 'electric', ready: true, version: '0.16.0', trim: -1,
+    id: 'reeds', name: 'Reed Piano', section: 'electric', theme: 'electric', ready: true, version: '0.16.0', trim: 0,
     plugin: { code: 'Reed', ready: true },
     after: 'the Wurlitzer 200A',
     tagline: 'Struck steel reeds tuned with solder, sensed as one plate of a charged capacitor.',

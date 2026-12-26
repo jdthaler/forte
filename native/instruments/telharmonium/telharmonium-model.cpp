@@ -54,6 +54,14 @@ cplx lineExact(double f, const LineKind &k, double km) {
   return (R_SOURCE + R_LOAD) / ((R_SOURCE + R_LOAD) * std::cosh(gl) + (Z0 + R_SOURCE * R_LOAD / Z0) * std::sinh(gl));
 }
 
+// The tap makes up the loss at TAP_HZ, but lifts no frequency more than LINE_LIFT over what it
+// gets with no line: a long cable's lows stay where its resistance puts them.
+double lineTap(const LineKind &k, double km, double fs) {
+  double most = 0;
+  for (int i = 1; i <= LINE_N / 2; i++) most = std::max(most, std::abs(lineExact(i * fs / LINE_N, k, km)));
+  return std::max(std::abs(lineExact(TAP_HZ, k, km)), std::max(most, 1e-30) / LINE_LIFT);
+}
+
 int lineImpulse(const LineKind &k, double km, double fs, float *out, int max) {
   const int N = LINE_N;
   std::vector<cplx> X(N);
@@ -67,11 +75,7 @@ int lineImpulse(const LineKind &k, double km, double fs, float *out, int max) {
   }
   X[N / 2] = X[N / 2].real();
   FFT(N).inverse(X.data());
-  // the tap makes up the loss at TAP_HZ, but lifts no frequency more than LINE_LIFT over what it
-  // gets with no line: a long cable's lows stay where its resistance puts them
-  double most = 0;
-  for (int i = 1; i <= N / 2; i++) most = std::max(most, std::abs(lineExact(i * fs / N, k, km)));
-  const double norm = std::min(1 / std::abs(lineExact(TAP_HZ, k, km)), LINE_LIFT / std::max(most, 1e-30));
+  const double norm = 1 / lineTap(k, km, fs);
   double peak = 0;
   for (int i = 0; i < N; i++) peak = std::max(peak, std::fabs(X[i].real()));
   int len = N;
@@ -100,9 +104,9 @@ double receiverF0(int receiver) {
   return receiver == 1 ? plateF01(DIAPHRAGM_A * std::sqrt(10.0), 3 * DIAPHRAGM_H) : plateF01(DIAPHRAGM_A, DIAPHRAGM_H);
 }
 
-cplx receiverResponse(double f, double f0) {
+cplx receiverResponse(double f, double f0, double Q) {
   const double w = TAU * f, w0 = TAU * f0;
-  return cplx(0, w / w0) * (w0 * w0) / cplx(w0 * w0 - w * w, w * w0 / DIAPHRAGM_Q);
+  return cplx(0, w / w0) * (w0 * w0) / cplx(w0 * w0 - w * w, w * w0 / Q);
 }
 
 // The waveguide the engine plays, in continuous time: a delay T = L/c each way, the mouth's

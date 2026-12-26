@@ -62,6 +62,10 @@ constexpr double SELENIUM_FAST = 0.0008, SELENIUM_SLOW = 0.03, SELENIUM_SLOW_SHA
 // fraction of its mean (its heat capacity smooths it, so 60 Hz flickers a little less).
 double flicker(int mainsHz);
 
+// The damping screen's slot: its width (1 at first) after this fraction of its one turn, read off the
+// patent's figure 9 (the distance between the middles of its two lines): an accent, a plateau, a fall.
+double arcWidth(double turn);
+
 // A slot's cutting error: unit Gaussian numbers, fixed for each disc (octave), ring and slot.
 double slotNoise(int octave, int ring, int slot, int which);
 // Where each ring's first slot sits on its disc (turns), fixed when the disc was cut.

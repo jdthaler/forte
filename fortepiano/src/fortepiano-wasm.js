@@ -83,7 +83,7 @@ export class FortepianoWasmEngine extends Base {
 export const ready = () => FortepianoWasmEngine.ready();
 
 // The model's functions the views and the tests call (fortepiano-model.cpp's keyModel, boardModel,
-// boardResponse, boardMobility, decayRates, hammerSpeed, sinFT), computed by the WebAssembly, and the
+// boardResponse, boardMobility, decayRates, hammerSpeed, clampedFT), computed by the WebAssembly, and the
 // engine itself for the slow-motion view's re-run of a strike (destroy() it after). boardModel
 // returns the board's scalars (BOARD below) and its modes (m, n, omega, sigma, RL, RR and phi, K × 3);
 // boardModel(P, { fmax, maxModes }) widens its modal band (the tests), and boardResponse leaves out
@@ -113,7 +113,7 @@ export async function wasmModel() {
     boardMobility(B, seg, f) { x.fortepiano_board_mobility(B.boardH, seg, f, s.at); return Array.from(s.f64(2)); },
     decayRates(p, ns) { x.fortepiano_decay_rates(p.sigInt, p.bridgeV, ns, s.at); const r = s.f64(2); return { prompt: r[0], after: r[1] }; },
     hammerSpeed: (vel) => x.fortepiano_hammer_speed(vel),
-    sinFT(q, kap, a) { x.fortepiano_sin_ft(q, kap, a, s.at); return Array.from(s.f64(2)); },
+    clampedFT(m, kap, a) { x.fortepiano_clamped_ft(m, kap, a, s.at); return Array.from(s.f64(2)); },
   };
 }
 

@@ -185,7 +185,7 @@ TEST("engine: a lone note's own bend sounds as the wheel bent as far; a bend of 
   CHECK(ones == none);
 }
 
-TEST("engine: own bends swept over their octave each way on a chord, every block, both pickups, stay finite and bounded at 44.1, 48 and 96 kHz") {
+TEST("engine: own bends swept over their octave each way on a chord, every block, both pickups, stay finite and bounded, and die away, at 44.1, 48 and 96 kHz") {
   for (double fs : {44100.0, 48000.0, 96000.0}) {
     for (int pickup : {0, 1}) {
       auto P = defaults();
@@ -199,8 +199,8 @@ TEST("engine: own bends swept over their octave each way on a chord, every block
       for (int k : keys) { waitFor(*e, k); e->noteOn(k, 1); }
       std::vector<float> L(128), R(128);
       bool finite = true;
-      double pk = 0;
-      for (int b = 0; b < (int)(2 * fs / 128); b++) {
+      double pk = 0, last = 0; // the loudest sample, and the loudest of the last half second
+      for (int b = 0; b < (int)(3 * fs / 128); b++) {
         const double t = b * 128 / fs;
         for (int i = 0; i < 6; i++) {
           // half the keys sweep smoothly, half jump between the ends
@@ -210,12 +210,14 @@ TEST("engine: own bends swept over their octave each way on a chord, every block
         if (b == (int)(0.5 * fs / 128)) e->bend(1);
         if (b == (int)(1.5 * fs / 128)) for (int k : keys) e->noteOn(k, 1); // pressed again: the pads drop on the swinging reeds
         e->process(L.data(), R.data(), 128);
-        for (int j = 0; j < 128; j++) { finite &= std::isfinite(L[j]) && std::isfinite(R[j]); pk = std::max(pk, (double)std::fabs(L[j])); }
+        for (int j = 0; j < 128; j++) { finite &= std::isfinite(L[j]) && std::isfinite(R[j]); pk = std::max(pk, (double)std::fabs(L[j])); if (t >= 2.5) last = std::max(last, (double)std::fabs(L[j])); }
       }
       int errors = 0;
       for (Message m; q.pop(m);) errors += m.type == msg::error;
-      std::printf("       %.1f kHz, %s: peak %.2f\n", fs / 1000, pickup ? "electrostatic" : "magnetic", pk);
-      CHECK(finite && pk < 2 && errors == 0);
+      std::printf("       %.1f kHz, %s: peak %.2f, a second later %.2f\n", fs / 1000, pickup ? "electrostatic" : "magnetic", pk, last);
+      // The second press meets reeds still in full swing, and how hard depends on the instant (1.3 to
+      // 2.9 between sample rates); what a runaway would do is keep growing.
+      CHECK(finite && pk < 4 && last < 0.75 * pk && errors == 0);
     }
   }
 }
