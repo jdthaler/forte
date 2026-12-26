@@ -491,8 +491,8 @@ a stylesheet in `shared/themes/`, and an instrument's is its `theme` in `shared/
 | `wood` | walnut, brass, ivory and ebony | strings, pipes, reeds, bars, bowed glass, the voice |
 | `foundry` | verdigris copper, cast iron, rivets, sight glasses and handwheels | bells, metal bars, brass, steam and flame |
 | `electric` | a black crinkle panel, moulded knobs, lit displays (the plain look of `shared/layout.css`) | pickups, valves, neon lamps, loudspeakers |
-| `lab` | enamelled rack panels, engraved legends, lit readouts | the devices built to study physics |
-| `paper` | ink on cream, as an engraved plate, the views printed in ink | sand, soap, springs, wind, birds |
+| `lab` | dark enamelled rack panels, engraved legends, lit readouts | the devices built to study physics |
+| `paper` | pale ink on dark paper, as an engraved plate printed in reverse | sand, soap, springs, wind, birds |
 | `sky` | lines of light on a dark sky, no hardware | black holes, stars, atoms, fields |
 
 The page says it twice, and `test/site-tests.mjs` checks both against the registry: `data-theme` on its
@@ -507,10 +507,12 @@ changing one:
   `shared/moves.js` places its marks. So a slider is written once for Chrome, Safari and Firefox.
   `--sheet` and its shades are the menus and windows that open over the page.
 - Set colours on the body or below it, never on `:root`: the views read `:root` (`css()` in
-  `shared/views.js`), and draw as they always do. `paper` turns them to ink with a filter, and `sky`
-  blends them with the sky.
-- On the two pale themes the instrument's `--accent` is too light to read, so everything in the page gets
-  a dark shade of it; what is lit takes the true one (`--lamp` in `lab`).
+  `shared/views.js`), and draw as they always do. `paper` and `sky` blend them
+  with what is behind them.
+- Every theme is dark, so that the instruments look like one family: pale lettering on a dark ground, and
+  the instrument's `--accent`, picked to be read on dark, as it is (`paper` mixes a little of its ink in).
+- The front page and the credits belong to no theme: they have one look of their own (`landing.css`), black
+  lacquer, gilt lettering and red felt, with the same switches and lamps, and every card is alike.
 - No capitals: `text-transform` turns σ into Σ and ms into MS.
 - On a phone the header, the controls' bar and the keys stick, so they need a solid ground.
 - The fonts are under the SIL Open Font License (`shared/themes/fonts/OFL.txt`), and
@@ -892,8 +894,8 @@ if the committed WebAssembly isn't what the source builds. Once the port is done
 Add the instrument to `shared/registry.js` with `ready: true, version: '0.1.0'` and the
 AU code from its descriptor (`plugin: { code }`, which then leaves the descriptor)
 in one of the five sections (`phenomena` for physical phenomena, `devices` for the apparatus
-physicists build to study them, `experimental`, `electric` or `traditional`), after the other
-ready ones in it, with `version: '0.1.0'`. Put the words people might look for it by, such as what sounds in it,
+physicists build to study them, `experimental`, `electric` or `traditional`), in the place it earns there: the most striking or best
+known come first, and the README's table has the same order. Put the words people might look for it by, such as what sounds in it,
 in `ALSO` (`shared/search.js`). Give it the `theme` of what it is made of ("The themes", above), and its page
 the same: the template's is `electric`, in its `<body>` and its last stylesheet. Then add a note to `changes/` with a
 `### <Name> (new)` section, which becomes its `CHANGELOG.md` entry when it is released. The landing page (its tabs and search) and

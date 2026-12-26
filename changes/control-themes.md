@@ -1,11 +1,12 @@
 # control themes
 
 ### Forte (minor)
-- **Each instrument's controls are made of what it is made of.** Pages come in six looks: walnut, brass
-  and ivory; copper and cast iron; a black electric panel; a laboratory rack; ink on paper; and lines of
-  light on a dark sky. The look comes with the instrument, so there is nothing to choose, and every
-  control is where it was and works as it did.
+- **Each instrument's controls are made of what it is made of.** Pages come in six looks, all
+  dark: walnut, brass and ivory; copper and cast iron; a black electric panel; a laboratory rack; pale
+  ink on dark paper; and lines of light on a dark sky. The look comes with the instrument, so there is
+  nothing to choose, and every control is where it was and works as it did.
 - Menus, windows and the instrument list take the page's look too.
+- While a tour plays, its button can be read with the pointer on it.
 - The pictures a shared link shows are made again, in the new looks.
 
 ### Ribbon Piano (patch)
@@ -144,25 +145,25 @@
 - Its controls are lines of light on a dark sky.
 
 ### Bubble Organ (patch)
-- Its controls and views are ink on paper.
+- Its controls and views are pale ink on dark paper.
 
 ### Spring Keyboard (patch)
-- Its controls and views are ink on paper.
+- Its controls and views are pale ink on dark paper.
 
 ### Star Keyboard (patch)
 - Its controls are lines of light on a dark sky.
 
 ### Wind Harp (patch)
-- Its controls and views are ink on paper.
+- Its controls and views are pale ink on dark paper.
 
 ### Storage Ring (patch)
-- Its controls are an enamelled laboratory panel with lit readouts.
+- Its controls are a dark enamelled laboratory panel with lit readouts.
 
 ### RF Cavity Bells (patch)
-- Its controls are an enamelled laboratory panel with lit readouts.
+- Its controls are a dark enamelled laboratory panel with lit readouts.
 
 ### Collider Showers (patch)
-- Its controls are an enamelled laboratory panel with lit readouts.
+- Its controls are a dark enamelled laboratory panel with lit readouts.
 
 ### Whistlers (patch)
 - Its controls are lines of light on a dark sky.
@@ -174,25 +175,25 @@
 - Its controls are lines of light on a dark sky.
 
 ### Project 8 (patch)
-- Its controls are an enamelled laboratory panel with lit readouts.
+- Its controls are a dark enamelled laboratory panel with lit readouts.
 
 ### ABRACADABRA (patch)
-- Its controls are an enamelled laboratory panel with lit readouts.
+- Its controls are a dark enamelled laboratory panel with lit readouts.
 
 ### TESS (patch)
-- Its controls are an enamelled laboratory panel with lit readouts.
+- Its controls are a dark enamelled laboratory panel with lit readouts.
 
 ### CUORE (patch)
-- Its controls are an enamelled laboratory panel with lit readouts.
+- Its controls are a dark enamelled laboratory panel with lit readouts.
 
 ### Ion Chain (patch)
-- Its controls are an enamelled laboratory panel with lit readouts.
+- Its controls are a dark enamelled laboratory panel with lit readouts.
 
 ### Chladni Plate (patch)
-- Its controls and views are ink on paper.
+- Its controls and views are pale ink on dark paper.
 
 ### Birdsong (patch)
-- Its controls and views are ink on paper.
+- Its controls and views are pale ink on dark paper.
 
 ### Ringing Planets (patch)
 - Its controls are lines of light on a dark sky.
@@ -201,10 +202,10 @@
 - Its controls are lines of light on a dark sky.
 
 ### Singing Dunes (patch)
-- Its controls and views are ink on paper.
+- Its controls and views are pale ink on dark paper.
 
 ### NMR Spin Echo (patch)
-- Its controls are an enamelled laboratory panel with lit readouts.
+- Its controls are a dark enamelled laboratory panel with lit readouts.
 
 ### Breit-Wigner Keyboard (patch)
 - Its controls are lines of light on a dark sky.

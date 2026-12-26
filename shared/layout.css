@@ -818,7 +818,7 @@ body[data-instrument] #toast .toast-action { pointer-events: auto; margin-left: 
 body > header .forte-tour-start .forte-about-label { display: inline; }
 body > header .forte-tour-start { width: auto; border-radius: 999px; padding: 4px 10px 4px 5px; }
 .forte-tour-glyph { font: 700 7px/1 system-ui, sans-serif; padding-left: 1px; }
-body > header .forte-tour-start[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink, #111); border-color: var(--accent); }
+body[data-instrument] > header .forte-tour-start[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink, #111); border-color: var(--accent); }
 /* where How it works is just its icon, Tour is just its word: the header stays one row on a
    tablet held upright, even beside the longest names */
 @media (max-width: 1249px) {
