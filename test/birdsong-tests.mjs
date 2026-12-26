@@ -173,6 +173,26 @@ test('the mouth (OEC): unit gain at its resonance, half power where f/fo − fo/
   }
 });
 
+test('zero frequency is for slack labia: as the drive goes to nothing Ω does too below a tension of 0.1, but not at 0.15 and 0.2 (our own integration)', () => {
+  const at = (tau, d) => cycleJS(M.onset(-tau) - d, -tau, { h: 0.01, T: 9000 }).omega;
+  for (const tau of [-0.1, 0, 0.08]) assert.ok(at(tau, 1e-4) < 0.03, `τ ${tau}: Ω ${at(tau, 1e-4).toFixed(4)}`);
+  for (const [tau, omega] of [[0.15, 0.27], [0.2, 0.42]]) for (const d of [1e-3, 1e-4]) assert.ok(Math.abs(at(tau, d) - omega) < 0.01, `τ ${tau}, drive ${d}: Ω ${at(tau, d).toFixed(4)}`);
+});
+
+test('a tuned mouth goes where a cardinal\'s does and no further: on the note at the resonances of Riede et al. 2006; never a cavity over 2 ml', () => {
+  // the cavity's volume (ml) and the vocal tract's resonance (Hz) there, from X-ray films, casts and their model
+  const measured = [[2.0, 1500], [2.0, 2000], [1.2, 2700], [0.6, 5000], [0.2, 9000]];
+  for (const [ml, f] of measured) assert.equal(M.tunedMouth(f), f, `${ml} ml at ${f} Hz`);
+  // a Helmholtz resonator, f = (c/2π)√(K/V), with the opening K (m) that takes 2 ml to 1 kHz, the
+  // beak all but shut (Fletcher, Riede and Suthers 2006): the volume each key's mouth would need
+  const K = 2e-6 * ((2 * Math.PI * 1000) / C_AIR) ** 2, ml = (f) => 1e6 * K * (C_AIR / (2 * Math.PI * f)) ** 2;
+  for (let k = 21; k <= 108; k++) {
+    const f = keyFreq(k), fo = M.tunedMouth(f);
+    assert.ok(ml(fo) <= 2 + 1e-9, `key ${k}: ${ml(fo).toFixed(2)} ml`);
+    if (ml(f) <= 2 && f <= 9000) assert.equal(fo, f, `key ${k}: on the note`);
+  }
+});
+
 // ---- the engine ------------------------------------------------------------------------------
 test('every key A0–C8 sings its note in the keyboard\'s tuning (within 0.5 ¢), soft and hard, Hopf and saddle-node', () => {
   const sets = [[P({ noise: 0 }), 0.8], [P({ noise: 0 }), 0.15], [P({ ...preset('Zebra finch'), noise: 0 }), 0.8]];
@@ -208,12 +228,78 @@ test('out of the beak: with a fixed mouth, the harmonics are the cycle\'s × the
   }
 });
 
-test('a tuned mouth whistles: the second harmonic falls well below a fixed mouth\'s', () => {
-  const k = 72, f = keyFreq(k);
+test('a tuned mouth whistles in a songbird\'s range: the second harmonic falls well below a fixed mouth\'s', () => {
+  const k = 91, f = keyFreq(k);
   const h2 = (params) => { const x = render(k, params, 0.8, 1); return tone(x, 2 * f, 24000, 48000) / tone(x, f, 24000, 48000); };
   const base = { tension: 0.1, drive: 0.05, q: 2 };
   const tuned = h2(P({ ...base, track: true })), fixed = h2(P({ ...base, track: false, oec: 3000 }));
   assert.ok(tuned < 0.25 * fixed, `2nd/1st: tuned ${tuned.toFixed(3)}, fixed ${fixed.toFixed(3)}`);
+});
+
+test('below C6 the mouth stays at 1 kHz: its harmonics are the cycle\'s × the tract\'s there (1.5 dB), a reed\'s and not a whistle\'s', () => {
+  const params = P({ noise: 0 });
+  for (const k of [48, 60, 72]) {
+    const f = keyFreq(k), x = render(k, params, 0.8, 1.4), a = 0.6 * FS, b = x.length;
+    const e = engine(params); e.noteOn(k, 0.8); run(e, 0.6);
+    assert.ok(Math.abs(e.voices[0].fo - 1000) < 1, `key ${k}: mouth at ${e.voices[0].fo.toFixed(1)} Hz`);
+    const c = cycleJS(-e.voices[0].d, -params.tension); // the drive past the Hopf line, α = 0
+    assert.ok(Math.abs(cents(c.omega, e.voices[0].omega)) < 0.2, 'the cycle there, integrated here');
+    const cyc = M.cycle(-e.voices[0].d, -params.tension);
+    // the trachea and the mouth, from their formulas (the README's)
+    const H = (fk) => { const w = (4 * Math.PI * fk * params.trachea / 100) / C_AIR, r = params.reflect, u = fk / 1000 - 1000 / fk;
+      return ((1 - r) / Math.hypot(1 + r * Math.cos(w), r * Math.sin(w))) / Math.hypot(1, params.q * u); };
+    const dB = (v) => 20 * Math.log10(v), h2 = dB(tone(x, 2 * f, a, b) / tone(x, f, a, b));
+    const want = dB((cyc.c[1] * H(2 * f)) / (cyc.c[0] * H(f)));
+    assert.ok(Math.abs(h2 - want) < 1.5 && h2 > -12, `key ${k}: 2nd harmonic ${h2.toFixed(1)} dB, want ${want.toFixed(1)}`);
+  }
+});
+
+test('every key is as loud: A1 to C8 within 2.5 dB with the mouth tuned, and a C5 bent up two octaves within 5 dB of itself', () => {
+  const dB = (x, a, b) => 20 * Math.log10(rms(x, a, b));
+  for (const params of [P(), preset('Hermit thrush')]) {
+    const lev = [33, 45, 57, 69, 81, 93, 108].map((k) => dB(render(k, params, 0.7, 1.4), 0.7 * FS));
+    assert.ok(Math.max(...lev) - Math.min(...lev) < 2.5, lev.map((l) => l.toFixed(1)).join(' '));
+  }
+  const e = engine(P()); e.noteOn(72, 0.7);
+  const x = run(e, 0.8); e.handle({ type: 'noteBend', key: 72, value: 4 }); run(e, 0.4);
+  const y = run(e, 0.4);
+  assert.ok(Math.abs(dB(y) - dB(x, 0.4 * FS)) < 5, `${(dB(y) - dB(x, 0.4 * FS)).toFixed(1)} dB`);
+});
+
+test('turbulence is the same at every sample rate: the swing\'s jitter agrees with our own integration of white noise in α (10 %)', () => {
+  const k = 84, params = P({ noise: 0.03 });
+  const spread = (d) => { const m = d.reduce((s, v) => s + v, 0) / d.length; return (1200 / Math.LN2) * Math.sqrt(d.reduce((s, v) => s + (v - m) ** 2, 0) / d.length) / m; };
+  // α's noise: 0.03 a step at 96,000 steps a second, so a power of 0.03²/96,000 a hertz-second; here
+  // Heun steps at 384 kHz; both timed between v's upward zeros
+  const e0 = engine(params); e0.noteOn(k, 0.9); run(e0, 0.05);
+  const { gamma, d } = e0.voices[0], rate = 384000, h = gamma / rate, s = 0.03 * Math.sqrt(rate / 96000), b = -params.tension;
+  let seed = 7; const uni = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) + 0.5) / 4294967296;
+  const gauss = () => Math.sqrt(-2 * Math.log(uni())) * Math.cos(2 * Math.PI * uni());
+  let x = rest(ALPHA_REST, b), v = 0, last = 0; const T = [];
+  for (let i = 0; i < 4 * rate; i++) {
+    const a = -d + s * gauss(), av = acc(a, b, x, v), x1 = x + h * v, v1 = v + h * av, pv = v;
+    x += 0.5 * h * (v + v1); v += 0.5 * h * (av + acc(a, b, x1, v1));
+    if (pv < 0 && v >= 0) { const t = i - v / (v - pv); if (i > rate / 2) T.push(t - last); last = t; }
+  }
+  const want = spread(T);
+  for (const fs of [44100, 48000, 96000, 192000]) {
+    const en = engine(params, undefined, fs); en.noteOn(k, 0.9);
+    run(en, 0.5, fs); const z = [];
+    for (let i = 0; i < 3000; i++) { run(en, 128 / fs, fs); z.push(1 / en.voices[0].fSung); }
+    assert.ok(Math.abs(spread(z) / want - 1) < 0.1, `${fs} Hz: ${spread(z).toFixed(1)} ¢ a period, want ${want.toFixed(1)}`);
+  }
+});
+
+test('Tension sweep: at the default tension ±50 % spans about 8 semitones and ±90 % about an octave, as the cycle at each end says (our own integration)', () => {
+  const k = 84, d = DEFAULTS.drive * (0.25 + 0.75 * 0.75), om = (tau) => cycleJS(M.onset(-tau) - d, -tau).omega;
+  for (const [sweep, lo, hi] of [[0.5, 8, 9], [0.9, 11.5, 13]]) {
+    const want = cents(om(0.5 * (1 + sweep)), om(0.5 * (1 - sweep))) / 100;
+    const e = engine(P({ syllable: 'warble', rate: 1, sweep, noise: 0 })); e.noteOn(k, 0.75); run(e, 0.1);
+    let a = Infinity, b = 0;
+    for (let i = 0; i < 400; i++) { run(e, 128 / FS); const f = e.voices[0].fSung; a = Math.min(a, f); b = Math.max(b, f); }
+    const got = cents(b, a) / 100;
+    assert.ok(got > lo && got < hi && Math.abs(got - want) < 0.4, `±${sweep * 100} %: ${got.toFixed(2)} semitones, the cycles ${want.toFixed(2)}`);
+  }
 });
 
 test('onsets: a Hopf note is born at a finite frequency; a saddle-node note at zero frequency, running up', () => {
