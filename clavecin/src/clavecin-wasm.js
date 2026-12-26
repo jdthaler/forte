@@ -26,7 +26,7 @@ const Base = wasmEngine(BUILD, { messages: views });
 
 // The engine's state (the tests read it), over the C++ engine's memory.
 const CHARGE = { V: 0, Vi: 1, load: 2, leak: 3, corona: 4, globe: 5, C: 6 };
-const PAIR = { key: 0, down: 1, x: 2, v: 3, q: 4, y: 5, VB: 6, strokes: 7, sparks: 8, stroke: 9, spark: 10, D: 11, modes: 12, level: 13, m: 14, leverSparks: 15, lever: 16 };
+const PAIR = { key: 0, down: 1, x: 2, v: 3, q: 4, y: 5, VB: 6, strokes: 7, sparks: 8, stroke: 9, spark: 10, D: 11, modes: 12, level: 13, m: 14, leverSparks: 15, lever: 16, bounce: 17, EA: 18, EB: 19 };
 
 const freed = typeof FinalizationRegistry === 'function' ? new FinalizationRegistry((h) => Base.exports.forte_destroy(h)) : null;
 
@@ -72,7 +72,13 @@ export async function wasmModel() {
     clapperMass: (r) => x.clavecin_clapper_mass(r),
     hertzK: (r) => x.clavecin_hertz_k(r),
     hertzTime: (m, K, v) => x.clavecin_hertz_time(m, K, v),
-    hertzShare: (w, tau) => x.clavecin_hertz_share(w, tau),
+    ionCharge: (r, E) => x.clavecin_ion_charge(r, E),
+    clapperRadius: (r, key) => x.clavecin_clapper_radius(r, key),
+    // a ball of radius r landing at `speed` on a bell cast for f
+    blow(f, r, { strike = 0.06, metal = 0.9, speed = 0.15 } = {}) {
+      const n = x.clavecin_blow(f, r, strike, metal, speed, s.at), a = s.f64(n);
+      return { bounce: a[0], time: a[1], hits: a[2], heard: a[3], rest: a[4], ball: a[5], amp: Array.from(a.subarray(6, n)) };
+    },
     radiation: (l, ka) => x.clavecin_radiation(l, ka),
     corona: (V, V0) => x.clavecin_corona(V, V0),
     keyTime: (ms, v) => x.clavecin_key_time(ms, v),

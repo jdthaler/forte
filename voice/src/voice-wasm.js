@@ -11,11 +11,14 @@ const BUILD = { id: 'voice', name: 'VoiceWasmEngine', groups: GROUPS, binary: ()
 // The C++ engine's messages (voice-engine.h, msg) as the page's: 'state', the newest singer's
 // pitch measured and aimed for (Hz), tension Q, lung pressure (cm H₂O), the glottis's two areas
 // (mm²), the flow (cm³/s), the vowel, how many sing, and the jaw's opening; 'cycle', that singer's
-// last whole cycle, ten samples each of the two masses' displacements (mm) and the flow (cm³/s).
-function messages(m) {
+// last whole cycle, 30 samples each of the two masses' displacements (mm) and the flow (cm³/s),
+// which come in three messages, one after the other.
+function messages(m, engine) {
   const v = m.values;
   if (m.type === 1) return { type: 'state', key: m.key, f: v[0], fT: v[1], Q: v[2], Ps: v[3], a1: v[4], a2: v[5], U: v[6], vowel: v[7], voices: v[8], jaw: v[9], length: v[10] };
-  if (m.type === 2) return { type: 'cycle', key: m.key, x1: Array.from(v.slice(0, 10)), x2: Array.from(v.slice(10, 20)), U: Array.from(v.slice(20, 30)) };
+  if (m.type === 2) engine.cycle = { type: 'cycle', key: m.key, x1: Array.from(v) };
+  if (m.type === 3 && engine.cycle) engine.cycle.x2 = Array.from(v);
+  if (m.type === 4 && engine.cycle?.x2) { const c = engine.cycle; engine.cycle = null; c.U = Array.from(v); return c; }
   return null;
 }
 

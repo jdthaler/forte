@@ -1,9 +1,11 @@
-// clavicylinder-model.h — the physics of Chladni's clavicylinder (1800), as he built it and
-// described it in his Beyträge zur praktischen Akustik (1821): a straight iron bar for every key,
+// clavicylinder-model.h — the physics of Chladni's clavicylinder, as he built it after the first
+// of 1800 (which he took apart: its bars were bent until their ends met, §51) and before 1811, and
+// described it in his Beyträge zur praktischen Akustik (1821, §54–68): an iron bar for every key,
 // free at both ends and tied down with thread on cork at the two nodes of its lowest bending
 // mode; the key lifts it against a turning glass cylinder, wet from a sponge, and the friction of
 // a few strips of broadcloth on the glass keeps it ringing. Below E4 the cloth is tied over a
-// short iron post riveted into the bar; above, over the bar's bent-up back end.
+// short iron post riveted into the bar; above, over the bar's bent-up back end. A strut of
+// whalebone from the bent-up end to the cord keeps the overtones from sounding along (§67).
 //
 // Each bar is an Euler–Bernoulli beam, its modes the free–free beam's; the rubbed point moves
 // along a line (the post's tip swings with the bar's slope as well as its height), and the
@@ -27,9 +29,10 @@ constexpr double WIDTH = 0.0098;  // m: ⅜ Rhenish inch (§13)
 constexpr double CYL_R = 0.034;   // m: the glass cylinder's radius ("a little over 2½ Rhenish inches" across, §21)
 constexpr double POST = 0.0262;   // m: the riveted post, about a Rhenish inch long (§64)
 constexpr double POST_AT = 5.0 / 8; // the post's place, from the front end: ⅜ of the length from the back end (§65)
-constexpr double ARM = 0.15;      // the treble bars' bent-up back end, as a fraction of the length (reconstruction)
+constexpr double ARM = 0.15;      // the bars' bent-up back end, as a fraction of the length (reconstruction)
 constexpr int SPLIT = 64;         // E4: posts below, bent ends from here up (Chladni's border lay between b♭ and e′, §66)
 constexpr double CORD_DAMP = 5.0; // N·s/m: each cord's thread on cork, as a dashpot on the bar
+constexpr double STRUT = 8.0;     // N·s/m: the strut from the bent-up end to the cord, as a dashpot along its length (reconstruction: about where it takes the most from the overtones)
 constexpr double TWIST = 0.006;   // m: the lever over which a cord passes the bar's twist to the key
 constexpr double CORK = 0.15;     // the share of the bar's swing at a cord that the cork passes on
 

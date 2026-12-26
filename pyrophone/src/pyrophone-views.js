@@ -8,10 +8,12 @@ const FONT = '10px system-ui, sans-serif';
 const line = (ctx, pts) => { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); };
 const dot = (ctx, x, y, r, fill = true) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); if (fill) ctx.fill(); else ctx.stroke(); };
 
-// The β axis is logarithmic and spans the threshold and every key's operating point.
+// The β axis is logarithmic and spans the threshold and every key's operating point. It is
+// measured from the flames' own unit, so while the flame is dragged along the tube its gain stays
+// put and the threshold and the fold slide past it.
 export function betaRange(tune, P) {
-  const bH = tune.betaH;
-  return [0.12 * bH, Math.max(2.4 * bH, 1.25 * betaOn(P, 1, bH, tune.betaMax))];
+  const r = tune.betaRef;
+  return [0.12 * r, Math.max(2.4 * r, tune.mode ? 1.3 * tune.betaH : 0, 1.25 * betaOn(P, 1, r, tune.betaMax))];
 }
 
 // ---- bifurcation diagram ------------------------------------------------------
@@ -44,11 +46,11 @@ export function drawBif(cv, st) {
   ctx.setLineDash([]); ctx.fillStyle = muted; ctx.textAlign = 'right';
   ctx.fillText('flow at the flame reverses (u′ = −ū/3)', w - padR - 2, Y(1 / 3) - 4);
   // operating range: keys down (velocity 0…1) and keys up
-  const bOn0 = betaOn(P, 0, tune.betaH, tune.betaMax), bOn1 = betaOn(P, 1, tune.betaH, tune.betaMax), bUp = P.keyup * tune.betaH;
+  const bOn0 = betaOn(P, 0, tune.betaRef, tune.betaMax), bOn1 = betaOn(P, 1, tune.betaRef, tune.betaMax), bUp = P.keyup * tune.betaRef;
   ctx.fillStyle = 'rgba(255,122,69,0.08)'; ctx.fillRect(X(bOn0), padT, X(bOn1) - X(bOn0), h - padT - padB);
   ctx.fillStyle = acc; ctx.textAlign = 'center'; ctx.globalAlpha = 0.8;
   ctx.fillText('keys down', (X(bOn0) + X(bOn1)) / 2, padT + 10);
-  ctx.strokeStyle = acc; ctx.setLineDash([1, 3]); line(ctx, [[X(betaOn(P, P.velocity, tune.betaH, tune.betaMax)), padT + 14], [X(betaOn(P, P.velocity, tune.betaH, tune.betaMax)), h - padB]]);
+  ctx.strokeStyle = acc; ctx.setLineDash([1, 3]); line(ctx, [[X(betaOn(P, P.velocity, tune.betaRef, tune.betaMax)), padT + 14], [X(betaOn(P, P.velocity, tune.betaRef, tune.betaMax)), h - padB]]);
   ctx.globalAlpha = 1;
   ctx.strokeStyle = acc2; ctx.fillStyle = acc2;
   const xu = bUp > b0 ? X(bUp) : padL + 1;
@@ -72,7 +74,7 @@ export function drawBif(cv, st) {
     if (last) ctx.fillText(f.mode === 1 ? 'mode 1 (the note)' : 'mode 2 (octave)', Math.min(X(last.beta), w - 110) + 4, Y(last.y) + 12);
   });
   // the silent state: stable up to the Hopf point, unstable beyond
-  const bH = tune.betaH;
+  const bH = tune.mode ? tune.betaH : b1;
   ctx.strokeStyle = text; ctx.lineWidth = 2;
   line(ctx, [[padL, Y(0)], [X(bH), Y(0)]]);
   ctx.setLineDash([5, 4]); line(ctx, [[X(bH), Y(0)], [w - padR, Y(0)]]); ctx.setLineDash([]); ctx.lineWidth = 1;

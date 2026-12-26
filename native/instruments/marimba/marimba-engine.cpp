@@ -27,10 +27,10 @@ constexpr double SECOND = 0.03;     // the second mallet lands this much (× L) 
 // Press: a full press bows the bar's fundamental to HOLD times the swing the hardest stroke gives it
 // (the mallet's speed is in proportion to the velocity), however hard it was struck. The tube, kept
 // full by the bow, sounds a held bar louder than a stroke's swing ever gets it (struck, the bar has
-// given much of its swing away by the time the tube fills): 0.7 holds a full press within a few dB
-// of the hardest stroke at its loudest. The fundamental's decay rate, which sets the bow's grip, is
+// given much of its swing away by the time the tube fills): 0.85 holds a full press within a few dB
+// of the hardest stroke at its loudest from C3 up. The fundamental's decay rate, which sets the bow's grip, is
 // measured as it rings, over SIG_T (the tube takes a share, more or less as the gap and tuning are set)
-constexpr double HOLD = 0.7, SIG_T = 0.2;
+constexpr double HOLD = 0.85, SIG_T = 0.2;
 
 // ---- a voice: one bar and its tube ---------------------------------------------------------
 

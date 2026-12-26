@@ -12,8 +12,6 @@ export { GROUPS, DEFAULTS, PRESETS, KINDS };
 // marimba's C2–C7 and the xylophone's F4–C8. Every key A0–C8 has a bar, the design carried on.
 export const KEY_MIN = 21, KEY_MAX = 108;
 export const COMPASS = { marimba: [36, 96], xylophone: [65, 108] };
-// What the undercut tunes the first bending modes to (the xylophone's third falls near 6).
-export const TARGETS = { marimba: [1, 4, 10], xylophone: [1, 3] };
 
 // what makes little sense on it: off by default and in its presets (shared/expression.js)
 const OFF = ['glide', 'lift'];

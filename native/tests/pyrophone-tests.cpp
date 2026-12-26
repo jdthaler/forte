@@ -60,6 +60,12 @@ TEST("pyrophone model: Magri & Juniper's eigenvalues, and the default tube's Hop
   CHECK_NEAR(t.betaH, 0.0884, 5e-4);
   CHECK_NEAR(t.fold, 0.0768, 5e-4);
   CHECK(t.betaMax / t.betaH > 6 && t.betaMax / t.betaH < 6.3); // the scream's ceiling: 6.1 × threshold
+  // the flame power's unit is this threshold wherever the flames are; the threshold itself is lower
+  // with them at a quarter, by sin 2π/3 for one mode
+  CHECK(t.betaRef == t.betaH);
+  const pyrophone::Tuning q = tuning(TubeParams{.xf = 0.25});
+  CHECK(q.betaRef == t.betaRef);
+  CHECK_NEAR(q.betaH / q.betaRef, std::sin(2 * std::numbers::pi / 3), 0.02);
   // the flame's reactance raises the pitch above π: 12.7 ¢ at the Hopf point
   CHECK_NEAR(1200 * std::log2(t.W(t.betaH) / std::numbers::pi), 12.7, 0.5);
 }

@@ -51,7 +51,7 @@ struct Folds {
 };
 
 // The tract's area function (m²) in N sections, for a vowel position v (0 to COUNT − 1: between two
-// vowels their log-areas mix), with the larynx tube at `larynx` m², and the jaw opened by J (0 to
+// vowels their log-areas mix), the ventricles' pocket just above the folds, the larynx tube at `larynx` m², and the jaw opened by J (0 to
 // 1): the log-areas mixed by J toward a horn, narrow in the throat and opening evenly (in log-area)
 // to wide lips, the shape whose F1 is highest (a soprano's formant tuning: Joliveau, Smith and
 // Wolfe 2004).
@@ -68,11 +68,10 @@ double inputReactance(const double *area, int N, double length, double f);
 // folds sing where the air in the tract is inertive at the note, and break into two pitches at once
 // where F1 lies from a fifth below it to just above (F1/f from 0.8 to 1.02): so the least opening
 // (0 to JAW_WIDE) that keeps F1 above the note (CLEAR), and where none can, the shape, closing
-// (JAW_CLOSE) or opening, that leaves F1 well behind, the tract inertive again above it (or
-// nearly: ENOUGH), and
-// lets the note out loudest.
+// (JAW_CLOSE) or opening, that leaves F1 well behind, the tract inertive again above it (ENOUGH),
+// and lets the note out loudest.
 constexpr double JAW_MAX = 1, JAW_WIDE = 1.5, JAW_CLOSE = -0.5, CLEAR = 1.03, BEHIND = 0.77;
-constexpr double ENOUGH = -0.6; // × the first section's ρc/A: a reactance the folds still sing against
+constexpr double ENOUGH = 0.5; // × the first section's ρc/A: the reactance the folds sing cleanly with
 double jawFor(double v, double larynx, double f, double length);
 // How many of a tract's N sections (dx m each) a singer would keep for that note: all of them, unless
 // only a shorter tract (the larynx raised and the lips spread, by a sixth at most) takes F1 above it.

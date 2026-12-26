@@ -9,19 +9,23 @@
 // fundamental (2,0), for each family m: its frequency ratio, the normal motion of the outer surface at
 // heights above the lip (where the clapper strikes; unit modal mass, D = E = ρ = 1), the radiation
 // integral ∫w² dS over the outer surface and its w²-weighted radius (as the Carillon's table), and for
-// the low ones the mid-surface's motion for the drawings.
+// the low ones the mid-surface's motion for the drawings. The modes from there up to R_CONTACT × go to
+// the engine's table alone, by their ratios and their motion where the clapper strikes: too high to be
+// heard, they still give under a blow, so the clapper's contact is integrated through them too.
 // Usage: node tools/clavecin-timbre.mjs            (about half a minute)
 
 import { writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { meshWall, modesOf, TAU } from '../carillon/src/bell-fem.js';
 import { surfaceShape, lerp } from '../carillon/src/bell-profile.js';
-import { T_D, HOLE, NU, STRIKE_GRID, R_MAX, timbreGeom } from '../clavecin/src/timbre.js';
+import { T_D, HOLE, NU, STRIKE_GRID, R_MAX, R_CONTACT, timbreGeom } from '../clavecin/src/timbre.js';
 
 const NS = 60, NT = 2, VIEW_N = 25;
 const g = timbreGeom(T_D, HOLE), mesh = meshWall(g, NS, NT), sol = { g, mesh };
 const H = g.mid(0)[1] + T_D / 2; // the crown's outer surface above the lip's plane
 const f2 = Math.sqrt(modesOf(mesh, 2, NU, 1)[0].lambda) / TAU;
+// the outer surface's normal motion at the strike heights
+const strikeW = (outer) => { const lo = outer.filter((p) => p.z < 0.9 * H).sort((a, b) => a.z - b.z); return STRIKE_GRID.map((h) => lerp(lo.map((p) => p.z / H), lo.map((p) => p.w), h)); };
 const modes = [];
 for (let m = 0; ; m++) {
   let k = 3, md;
@@ -31,8 +35,7 @@ for (let m = 0; ; m++) {
     const ratio = Math.sqrt(x.lambda) / TAU / f2;
     if (ratio > R_MAX) continue;
     const outer = surfaceShape(sol, x, 1), mid = surfaceShape(sol, x, 0);
-    const lo = outer.filter((p) => p.z < 0.9 * H).sort((a, b) => a.z - b.z);
-    const w = STRIKE_GRID.map((h) => lerp(lo.map((p) => p.z / H), lo.map((p) => p.w), h));
+    const w = strikeW(outer);
     let I = 0, Ia = 0;
     for (let i = 1; i < outer.length; i++) {
       const a = outer[i - 1], b = outer[i], ds = Math.hypot(b.r - a.r, b.z - a.z), w2 = 0.5 * (a.w * a.w + b.w * b.w), r = 0.5 * (a.r + b.r);
@@ -48,6 +51,15 @@ for (let m = 0; ; m++) {
   }
 }
 modes.sort((a, b) => a.r - b.r);
+// the contact's: every mode from R_MAX to R_CONTACT
+const stiff = [], ratioOf = (x) => Math.sqrt(x.lambda) / TAU / f2;
+for (let m = 0; ; m++) {
+  let k = 6, md;
+  for (;;) { md = modesOf(mesh, m, NU, k); if (ratioOf(md[md.length - 1]) > R_CONTACT || k > 24) break; k += 3; }
+  if (ratioOf(md[0]) > R_CONTACT) break;
+  for (const [kk, x] of md.entries()) if (ratioOf(x) > R_MAX && ratioOf(x) <= R_CONTACT) stiff.push({ m, k: kk, r: ratioOf(x), w: strikeW(surfaceShape(sol, x, 1)) });
+}
+stiff.sort((a, b) => a.r - b.r);
 // the shell's volume (D³): 2π ∫ r t ds along the mid-surface
 let vol = 0;
 for (let i = 0; i < 2000; i++) { const u = (i + 0.5) / 2000, [r] = g.mid(u), [a, b] = [g.mid(u - 0.00025), g.mid(u + 0.00025)]; vol += 2 * Math.PI * r * T_D * Math.hypot(b[0] - a[0], b[1] - a[1]); }
@@ -87,10 +99,16 @@ constexpr int TIMBRE_MODES = ${table.modes.length};
 inline constexpr TimbreMode TIMBRE_TABLE[TIMBRE_MODES] = {
 ${lines.join('\n')}
 };
+// The modes above them, up to ${R_CONTACT} × the fundamental: felt in the clapper's contact, not sounded.
+struct StiffMode { int m, k; double r, w[STRIKE_N]; };
+constexpr int STIFF_MODES = ${stiff.length};
+inline constexpr StiffMode STIFF_TABLE[STIFF_MODES] = {
+${stiff.map((x) => `  {${x.m}, ${x.k}, ${R(x.r, 7)}, {${x.w.map((v) => R(v, 4)).join(', ')}}},`).join('\n')}
+};
 
 } // namespace forte::clavecin
 `;
 writeFileSync(new URL('../native/instruments/clavecin/timbre-table.h', import.meta.url), h);
-console.log(`${table.modes.length} modes up to ${R_MAX} × (2,0); f(2,0) = ${(f2 * Math.sqrt(105e9 / 8700)).toFixed(2)} Hz for a bronze timbre 1 m across; H ${table.H} D, volume ${table.volume} D³`);
+console.log(`${table.modes.length} modes up to ${R_MAX} × (2,0), ${stiff.length} more to ${R_CONTACT} × for the contact; f(2,0) = ${(f2 * Math.sqrt(105e9 / 8700)).toFixed(2)} Hz for a bronze timbre 1 m across; H ${table.H} D, volume ${table.volume} D³`);
 for (const m of table.modes.slice(0, 12)) console.log(`  (${m.m},${m.k}) ${m.r.toFixed(3)}  w(lip) ${m.w[1]}`);
 void execFileSync;

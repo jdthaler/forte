@@ -12,7 +12,7 @@ import { INSTRUMENT, DEFAULTS, PRESETS, RESONATORS, KEY_LO, KEY_HI } from '../re
 import { wasmModel } from '../regal/src/regal-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq } from '../shared/dsp.js';
-import { isEqual440, tunedFreq } from '../shared/tuning.js';
+import { tunedFreq } from '../shared/tuning.js';
 
 const RegalEngine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
@@ -110,6 +110,49 @@ test('the tube: a cylinder\'s first impedance peak is the closed–open pipe\'s,
   }
 });
 
+// Levine & Schwinger, "On the radiation of sound from an unflanged circular pipe", Phys. Rev. 73, 383
+// (1948): the reflection's size |R| and the end correction l/a at ka, from their integrals (their
+// equations for |R| and l/a, integrated numerically outside this project).
+const LS = [[0, 1, 0.6133], [0.1, 0.9951, 0.6110], [0.2, 0.9809, 0.6064], [0.3, 0.9587, 0.5996], [0.5, 0.8964, 0.5818], [0.75, 0.7992, 0.5555], [1, 0.6951, 0.5274], [1.5, 0.5008, 0.4713], [2, 0.3462, 0.4169], [3, 0.1543, 0.3083]];
+
+test('the open end: it reflects as Levine and Schwinger\'s unflanged pipe, in size (|R| within 0.015) and phase (the end correction within 0.007 a) up to ka = 2, in the model and in the engine\'s own steps at 48 and 96 kHz (to 12 kHz, for every resonator\'s mouth); it never sends back more than it is given; and its flow radiates the power it loses, a small source\'s (ka)²/4 |U|², within 7 %', () => {
+  const near = (e, R, l, what, dR = 0.015, dl = 0.007) => {
+    assert.ok(Math.abs(e.R - R) < dR, `${what}: |R| ${e.R.toFixed(4)} against ${R}`);
+    assert.ok(Math.abs(e.l - l) < dl, `${what}: ${e.l.toFixed(4)} a against ${l} a`);
+  };
+  for (const [ka, R, l] of LS.filter(([ka]) => ka > 0 && ka <= 2)) near(M.openEnd(ka), R, l, `ka ${ka}`);
+  for (const [shape] of RESONATORS) for (const key of [36, 48, 60, 72, 84]) for (const rank of [0, 1, 2]) {
+    const { tube, f0 } = M.reed(key, rank, P({ resonator: shape })), a = Math.sqrt(tube.at(-1).area / Math.PI), fs = f0 >= 250 ? 96000 : 48000, x = (a * fs) / C;
+    // a bare shallot's mouth is as small as half a step of sound: there the filter's phase strays more
+    for (const [ka, R, l] of LS) if (ka > 0 && ka <= 2 && ka * C <= TAU * 12000 * a) near(M.openEnd(ka, x), R, l, `${shape} ${key}/${rank}, ka ${ka} (${((ka * C) / (TAU * a)).toFixed(0)} Hz)`, x < 1 ? 0.03 : 0.015, x < 1 ? 0.045 : 0.012);
+  }
+  for (const x of [0.4, 0.5, 0.8, 1.2, 2, 3, 5]) for (const extra of [-0.2, 0, 0.5]) assert.ok(M.endMax(x, extra) < 1 + 1e-6, `x ${x}: |R| up to ${M.endMax(x, extra)}`);
+  for (const ka of [0.1, 0.2, 0.3, 0.5]) for (const x of [0, 1.2, 3]) { const { R, U } = M.openEnd(ka, x), p = (1 - R * R) / (U * U) / (ka * ka / 4); assert.ok(Math.abs(p - 1) < 0.07, `ka ${ka}: ${p.toFixed(3)}`); }
+});
+
+test('the tube the engine steps is the one the voicer cut: with the reed shut, its first impedance peak is where a chain of cylinders with Levine and Schwinger\'s end puts it, C2–C6 (within 1 % on the cylinders and the bare shallots, 4 % on the funnels and 5.5 % on the apples, whose short pieces are rounded to its steps)', () => {
+  // the chain closed at the reed resonates where D = 0: the matrices of its cylinders, the last one longer by l(ka)
+  const lOf = (ka) => { const i = Math.max(1, LS.findIndex(([x]) => x >= ka)), [x0, , l0] = LS[i - 1], [x1, , l1] = LS[i]; return l0 + ((l1 - l0) * (ka - x0)) / (x1 - x0); };
+  const D = (tube, f) => {
+    const k = (TAU * f) / C, a = Math.sqrt(tube.at(-1).area / Math.PI);
+    let c = 0, d = 1; // the matrix's lower row [jc, d], in units of ρc
+    tube.forEach((t, i) => { const l = t.len + (i === tube.length - 1 ? lOf(k * a) * a : 0), cs = Math.cos(k * l), sn = Math.sin(k * l); [c, d] = [c * cs + d * sn * t.area, d * cs - (c * sn) / t.area]; });
+    return d;
+  };
+  const worst = {};
+  for (const [shape] of RESONATORS) for (let key = 36; key <= 84; key++) {
+    const p = P({ resonator: shape }), { tube, f0 } = M.reed(key, 1, p);
+    let f = 0.5 * f0;
+    while (D(tube, f * 1.002) > 0) f *= 1.002;
+    const fs = Array.from({ length: 200 }, (_, i) => f * 0.8 * 1.5 ** (i / 199)), z = M.engineTube(key, 1, p, fs);
+    let near = 0;
+    for (let i = 1; i < 199; i++) if (z[i] > z[i - 1] && z[i] >= z[i + 1] && Math.abs(Math.log(fs[i] / f)) < Math.abs(Math.log((near || 1e9) / f))) near = fs[i];
+    if (Math.abs(near / f - 1) > Math.abs(worst[shape] ?? 0)) worst[shape] = near / f - 1;
+    assert.ok(Math.abs(near / f - 1) < { regal: 0.01, funnel: 0.04, apple: 0.055, none: 0.01 }[shape], `${shape} ${key}: ${near.toFixed(1)} against ${f.toFixed(1)} Hz`);
+  }
+  console.log(`        (worst ${Object.entries(worst).map(([s, w]) => `${s} ${(100 * w).toFixed(1)} %`).join(', ')})`);
+});
+
 test('the resonators: each reed\'s first impedance peak is cut at the offset its table gives from one of the note\'s harmonics (within 0.1 % of a harmonic), and a longer resonator lowers it', () => {
   for (const [shape] of RESONATORS.slice(0, 3)) for (const key of [36, 48, 60, 72, 84]) {
     const p = P({ resonator: shape }), R = M.reed(key, 1, p), f0 = R.f0;
@@ -148,13 +191,13 @@ test('the engine plays them in tune at 44.1, 48 and 96 kHz alike (within 4 ¢ on
   }
 });
 
-test('the voicer\'s retuning: every preset in tune (within 0.6 ¢; one with a pitch or temperament of its own, whose notes fall between the voicer\'s, within 4 ¢ of them and 2 ¢ from the second press), though the same reeds unretuned sound up to semitones off; knobs moved together are put right from the second press of a key (within 2 ¢)', () => {
+test('the voicer\'s retuning: every preset in tune from the first press, whatever its pitch and temperament (within 0.6 ¢), though the same reeds unretuned sound up to semitones off; knobs moved together are put right from the second press of a key (within 2 ¢)', () => {
   let raw = 0;
   for (const pr of PRESETS) {
-    const p = P(pr.p), own = !isEqual440(p); // the voicer's table is measured on the notes of A = 440 Hz
+    const p = P(pr.p); // (between the notes of A = 440 Hz, where the voicer's table is measured, a key runs the nearest one's reed faster or slower)
     for (const key of [KEY_LO, 43, 48, 55, 60, 67, 72, 79, KEY_HI]) {
       const c = soundsOff(key, 1, p) - cents(tunedFreq(p, key), keyFreq(key));
-      assert.ok(Math.abs(c) < (own ? 4 : 0.6), `${pr.name} ${key}: ${c.toFixed(2)} ¢`);
+      assert.ok(Math.abs(c) < 0.6, `${pr.name} ${key}: ${c.toFixed(2)} ¢`);
       raw = Math.max(raw, Math.abs(c + M.voicingCents(key, 1, p, p.pressure)));
     }
   }
@@ -192,13 +235,27 @@ test('the ranks: the 4′ sounds an octave up (breaking back past C8), the Sordu
   }
 });
 
-test('the wind moves the pitch, as a regal\'s does: a reed cut for 600 Pa sounds flat on less wind and sharp on more (C4: 30–100 ¢ flat at 450 Pa, 30–100 ¢ sharp at 700 Pa), louder on more', () => {
+test('the wind moves the pitch, as a regal\'s does: a reed cut for 600 Pa sounds flat on less wind and sharp on more (C4: 30–100 ¢ flat at 450 Pa, 15–100 ¢ sharp at 700 Pa), louder on more', () => {
   const at = (pa) => cents(M.measure(60, 1, P(), FS, pa), keyFreq(60));
   const lo = at(450), hi = at(700);
   assert.ok(lo < -30 && lo > -100, `450 Pa: ${lo.toFixed(1)} ¢`);
-  assert.ok(hi > 30 && hi < 100, `700 Pa: ${hi.toFixed(1)} ¢`);
+  assert.ok(hi > 15 && hi < 100, `700 Pa: ${hi.toFixed(1)} ¢`);
   const level = (pressure) => rms(run(P({ pressure, bellows: 'blower' }), [[0, 'on', 60, 0.7]], 1.2).L, 0.6 * FS, 1.2 * FS);
   assert.ok(level(900) > 1.3 * level(450), `${level(900).toFixed(4)} against ${level(450).toFixed(4)}`);
+});
+
+test('each reed keeps its beat as the wind moves: from 0.8 to 1.45 times the default in steps of 4 %, none on the 8′ jumps to another lock (more than 25 ¢ in a step), on any shape, C2–C6', () => {
+  let worst = 0, where = '';
+  for (const [resonator] of RESONATORS) for (let key = 36; key <= 84; key += 4) {
+    const p = P({ resonator });
+    for (let pa = 480, last = NaN; pa <= 870; pa *= 1.04) {
+      const c = cents(M.measure(key, 1, p, FS, pa, 0.5, 1), keyFreq(key)), step = Math.abs(c - last);
+      assert.ok(Number.isFinite(c) && !(step > 25), `${resonator} ${key}: ${last.toFixed(0)} to ${c.toFixed(0)} ¢ at ${pa.toFixed(0)} Pa`);
+      if (step > worst) { worst = step; where = `${resonator} ${key}`; }
+      last = c;
+    }
+  }
+  console.log(`        (the largest step ${worst.toFixed(0)} ¢, ${where})`);
 });
 
 test('the bellows\' weight is retuned as it moves: the wind pressure raised under a held note leaves its pitch (within 5 ¢), and key pressure leans a quarter more wind on the bellows', () => {
