@@ -23,7 +23,8 @@ constexpr double EXPOSURE = 2;              // s: each frame
 constexpr double READ_NOISE = 10;           // e⁻ rms per pixel per frame
 constexpr double ZODIACAL = 180;            // e⁻ per pixel per frame (95 to 270, by ecliptic latitude)
 constexpr double APERTURE = 9;              // pixels summed for a star (3 × 3; a simplification)
-constexpr double NOISE_FLOOR = 60e-6;       // the systematic floor, 60 ppm in an hour
+constexpr double NOISE_FLOOR = 23e-6;       // the cameras' own floor in an hour, as measured in orbit (the quietest tenth
+                                            // of 230,000 light curves: Kunimoto et al. 2022, AJ 163, 290; the design's limit was 60)
 constexpr double SPEEDUP_REF = 440;         // the speed-up is the A4 planet's year × 440 Hz
 
 // Quadratic limb darkening, I(μ) / I(1) = 1 − u1 (1 − μ) − u2 (1 − μ)², μ = cos of the angle from

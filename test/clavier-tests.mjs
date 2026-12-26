@@ -16,13 +16,31 @@ import { symEig } from '../shared/linalg.js';
 import { keyFreq } from '../shared/dsp.js';
 
 const ClavierEngine = await loadEngine(INSTRUMENT);
-const { stringDesign, keyModel, releasedFreqs, pickupWeight, pickupX, pickupMix, pressureCents, toneResponse } = await wasmModel();
+const { stringDesign, keyModel, releasedFreqs, pickupWeight, pickupX, pickupMix, pressureCents, lossSigma, toneResponse } = await wasmModel();
 
 // What the checks compare against, stated here rather than read from the model:
-// the inharmonicity measured on a D6, and its tone networks and pickup source resistance
-// (Gabrielli et al. 2013, Table 1 and Table 3).
+// the inharmonicity measured on a D6 (Gabrielli et al. 2013, Table 1), and the wire between the
+// two transistors of its amplifier, as its schematic draws it: the first one's 51 kΩ collector
+// resistor, then the tone tabs' four cells in a chain to ground, each with a switch across it that
+// pressing the tab opens, with the second transistor's input (30 kΩ into its bias, 120 kΩ and 20 kΩ,
+// and its own 250 kΩ) as the load.
 const MEASURED_B = [[29, 5e-4], [34, 2e-4], [50, 9e-5], [51, 1e-4], [78, 9e-5], [88, 8e-5]];
-const TABS = ['soft', 'medium', 'treble', 'brilliant'], PICKUP_R = 1e4;
+const TABS = ['soft', 'medium', 'treble', 'brilliant'];
+const cx = { add: (a, b) => [a[0] + b[0], a[1] + b[1]], sub: (a, b) => [a[0] - b[0], a[1] - b[1]], mul: (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]], inv: (a) => { const d = a[0] ** 2 + a[1] ** 2; return [a[0] / d, -a[1] / d]; } };
+// The voltage on that wire at f with some tabs down, against the voltage with no tabs there at all: Kirchhoff's
+// current law at its four nodes, solved by elimination, a closed switch a hundredth of an ohm.
+function circuit(f, tabs) {
+  const w = 2 * Math.PI * f, load = 1 / 51e3 + 1 / (30e3 + 1 / (1 / 120e3 + 1 / 20e3 + 1 / 250e3));
+  const cell = { soft: [1 / 30e3, w * 0.1e-6], medium: [1 / 10e3, w * 15e-9], treble: [0, w * 4.7e-9 - 1 / (w * 2)], brilliant: [0, -1 / (w * 0.6)] };
+  const y = TABS.map((t) => cx.add(cell[t], [tabs.includes(t) ? 0 : 100, 0]));
+  const A = Array.from({ length: 4 }, () => Array.from({ length: 5 }, () => [0, 0]));
+  y.forEach((g, i) => { A[i][i] = cx.add(A[i][i], g); if (i < 3) { A[i + 1][i + 1] = cx.add(A[i + 1][i + 1], g); A[i][i + 1] = cx.sub(A[i][i + 1], g); A[i + 1][i] = cx.sub(A[i + 1][i], g); } });
+  A[0][0] = cx.add(A[0][0], [load, 0]); A[0][4] = [load, 0]; // the current that makes 1 V on the bare wire
+  for (let i = 3; i > 0; i--) { const m = cx.mul(A[i - 1][i], cx.inv(A[i][i])); for (let j = 0; j < 5; j++) A[i - 1][j] = cx.sub(A[i - 1][j], cx.mul(m, A[i][j])); }
+  return Math.hypot(...cx.mul(A[0][4], cx.inv(A[0][0])));
+}
+const tabsDown = (mask) => TABS.filter((_, i) => mask & (1 << i));
+const withTabs = (tabs, o = {}) => P({ ...o, ...Object.fromEntries(TABS.map((t) => [t, tabs.includes(t)])) });
 // A pinned stiff string's pitch for a tension change dT: f ∝ √(T + π²EI/L²).
 const tensionCents = (S, dT) => 600 * Math.log2((S.T + dT + (Math.PI ** 2 * S.EI) / (S.L * S.L)) / (S.T + (Math.PI ** 2 * S.EI) / (S.L * S.L)));
 // Kirchhoff–Carrier for one mode of amplitude A: a Duffing oscillator, Δω/ω = 3 EA k² A² / 32 T.
@@ -120,26 +138,55 @@ test('released string: the coupled component modes give the full-length pitch, 3
   }
 });
 
-test('tone tabs: the one-biquad formula equals the parallel networks, for all 15 combinations', () => {
-  for (let mask = 1; mask < 16; mask++) {
-    const Q = P(); TABS.forEach((t, i) => { Q[t] = !!(mask & (1 << i)); });
-    for (const f of [50, 300, 1000, 1641, 4000, 12000]) {
-      const w = 2 * Math.PI * f;
-      // complex admittance of the selected networks, H = 1/(1 + R_p Y)
-      let yr = 0, yi = 0;
-      if (Q.soft) { yr += 1 / 30e3; yi += w * 0.1e-6; }
-      if (Q.medium) { yr += 1 / 10e3; yi += w * 15e-9; }
-      if (Q.treble) { yi += w * 4.7e-9 - 1 / (w * 2); }
-      if (Q.brilliant) { yi += -1 / (w * 0.6); }
-      const H = 1 / Math.hypot(1 + PICKUP_R * yr, PICKUP_R * yi);
-      assert.ok(Math.abs(toneResponse(f, Q) - H) < 1e-9 * (1 + H), `mask ${mask} @ ${f} Hz`);
-    }
+test('tone tabs: the response is the D6 circuit\'s for all 16 combinations (Kirchhoff at its nodes), silent with none', () => {
+  for (let mask = 1; mask < 16; mask++) for (const f of [50, 119, 300, 1000, 1641, 3500, 4000, 6000, 12000]) {
+    const tabs = tabsDown(mask), got = toneResponse(f, withTabs(tabs)), want = circuit(f, tabs);
+    assert.ok(Math.abs(20 * Math.log10(got / want)) < 0.1, `${tabs.join('+')} @ ${f} Hz: ${got.toFixed(4)} vs ${want.toFixed(4)}`);
   }
-  // treble alone: unit-gain band-pass at 1/2π√(LC) = 1.64 kHz; brilliant alone: high-pass, −3 dB at R_p/2πL
-  const only = (t) => P(Object.fromEntries(TABS.map((u) => [u, u === t])));
-  assert.ok(Math.abs(toneResponse(1 / (2 * Math.PI * Math.sqrt(2 * 4.7e-9)), only('treble')) - 1) < 1e-9);
-  assert.ok(Math.abs(toneResponse(PICKUP_R / (2 * Math.PI * 0.6), only('brilliant')) - Math.SQRT1_2) < 1e-9);
-  assert.equal(toneResponse(1000, only(null)), 0);
+  assert.equal(toneResponse(1000, withTabs([])), 0);
+  assert.ok(circuit(1000, []) < 1e-5);
+  // what the hints say: Soft dulls above about 120 Hz, Medium above about 1.5 kHz (3 dB down there), Treble peaks
+  // at 1.64 kHz, Treble with Brilliant has a hole near 3.4 kHz, Brilliant rises all the way
+  const db = (tabs, f) => 20 * Math.log10(circuit(f, tabs));
+  for (const [t, f] of [['soft', 120], ['medium', 1500]]) assert.ok(Math.abs(db([t], f) - db([t], 5) + 3) < 0.2, `${t}: ${(db([t], f) - db([t], 5)).toFixed(2)} dB at ${f} Hz`);
+  const f = Array.from({ length: 400 }, (_, i) => 50 * 200 ** (i / 399)), at = (tabs, pick) => f.reduce((a, b) => (pick(db(tabs, b), db(tabs, a)) ? b : a));
+  assert.ok(Math.abs(at(['treble'], (a, b) => a > b) - 1641) < 30);
+  const hole = f.filter((x) => x > 1641 && x < 8000).reduce((a, b) => (db(['treble', 'brilliant'], b) < db(['treble', 'brilliant'], a) ? b : a));
+  assert.ok(Math.abs(hole - 3400) < 100 && db(['treble', 'brilliant'], hole) < -25, `the hole at ${hole.toFixed(0)} Hz`);
+  assert.ok(f.every((x, i) => !i || db(['brilliant'], x) > db(['brilliant'], f[i - 1])));
+});
+
+// K₀ and K₁ of a complex argument, from ∫₀^∞ e^(−z cosh t) cosh(νt) dt
+function besselK(nu, [zr, zi]) {
+  let re = 0, im = 0; const h = 0.002;
+  for (let i = 0; i < 4000; i++) { const t = (i + 0.5) * h, c = Math.cosh(t), e = Math.exp(-zr * c) * Math.cosh(nu * t); if (zr * c > 60) break; re += e * Math.cos(zi * c); im -= e * Math.sin(zi * c); }
+  return [re * h, im * h];
+}
+test('string losses: Q as measured on an electric guitar\'s G3 (Paté et al. 2014, fig. 5), the air\'s part Stokes\'s exact drag on a cylinder, the bending\'s part its share of the stiffness', () => {
+  // their string, on a rigid bench: 0.432 mm, 1.1 g/m, 69.43 N; Q read off the figure, ±8 % as its error bars
+  const EI = (E, d) => (E * Math.PI * d ** 4) / 64;
+  for (const [f, Q] of [[196, 2130], [260, 2200], [400, 2550], [560, 2950], [800, 3400], [980, 3450]]) {
+    const got = (Math.PI * f) / lossSigma(f, 4.32e-4, 1.1e-3, 69.43, EI(2e11, 4.32e-4));
+    assert.ok(Math.abs(got / Q - 1) < 0.08, `${f} Hz: Q ${got.toFixed(0)}, measured ${Q}`);
+  }
+  // and a key's partials: σ_n − σ_1 against the exact drag (Stokes 1851), the steel's Q of 5500 and a loss factor of 10⁻³ in bending
+  for (const key of [29, 45, 60, 84]) {
+    const { S, modes } = keyModel(key, DEFAULTS, FS), a = S.D / 2;
+    const loss = ({ n, f }) => {
+      const w = 2 * Math.PI * f, m = a * Math.sqrt((w * 1.2) / 1.8e-5 / 2), z = [m, m]; // z = a√(iω/ν)
+      const ratio = cx.mul(besselK(1, z), cx.inv(cx.mul(z, besselK(0, z)))), drag = -w * 1.2 * Math.PI * a * a * 4 * ratio[1]; // force per length and velocity, in phase with it
+      // potential energy of sin(nπx/L) in bending and in the stretch, by quadrature
+      let bend = 0, pull = 0; const N = 40 * n;
+      for (let i = 0; i < N; i++) { const x = ((i + 0.5) / N) * n * Math.PI, k = (n * Math.PI) / S.L; bend += S.EI * (k * k * Math.sin(x)) ** 2; pull += S.T * (k * Math.cos(x)) ** 2; }
+      return drag / (2 * S.mu) + Math.PI * f * (1 / 5500 + (1e-3 * bend) / (bend + pull));
+    };
+    for (const n of [2, 5, 12, 40, 80]) if (modes[n - 1]) {
+      const got = modes[n - 1].sigma - modes[0].sigma, want = loss(modes[n - 1]) - loss(modes[0]);
+      assert.ok(Math.abs(got / want - 1) < 0.02, `key ${key} partial ${n}: ${got.toFixed(3)} vs ${want.toFixed(3)} s⁻¹`);
+    }
+    // what is left of the fundamental's loss is the ends': the air and the steel take less than the Sustain knob gives
+    assert.ok(loss(modes[0]) < modes[0].sigma, `key ${key}: ${loss(modes[0]).toFixed(2)} of ${modes[0].sigma.toFixed(2)} s⁻¹`);
+  }
 });
 
 test('pickup: a mode with a node over the pole is silent; the pole width averages the high ones', () => {
@@ -370,7 +417,7 @@ test('release: the yarn stops the note within 0.2 s; without yarn it rings on at
   }
 });
 
-test('tension glide (Kirchhoff–Carrier) on F1: 14 ¢ sharp at ff, about 9 at mf and 4 at pp, down to ≤ 2 ¢ after 2 s', () => {
+test('tension glide (Kirchhoff–Carrier) on F1: 14 ¢ sharp at ff, about 7 at mf and 4 at pp, down to ≤ 2 ¢ after 2 s', () => {
   const glide = (vel) => {
     const out = [];
     note(29, P(), vel, 2.0, (e, s) => { if ([sec(0.01), sec(2.0) - 128].some((t) => s === t - (t % 128))) { const v = e.byKey.get(29); out.push(tensionCents(v.S, v.kcGain * (v.Q - (v.s * v.s) / v.S.L))); } });
@@ -413,20 +460,45 @@ test('pickup switches: out of phase, the fundamental drops by the model\'s |W_A 
   assert.ok(20 * Math.log10(a(5) / Math.min(a(4), a(6))) < -25, `5th ${a(5).toExponential(2)} vs ${a(4).toExponential(2)}, ${a(6).toExponential(2)}`);
 });
 
-test('tone tabs in the output: one biquad, the analogue networks bilinear-transformed (prewarped at 1 kHz)', () => {
-  // the networks act after the strings, so two settings differ in the output by their two responses alone
-  const key = 41, { modes } = keyModel(key, DEFAULTS, FS), Q = P({ kc: false, field: 10 });
-  const A = { ...Q, soft: false, medium: true, treble: true, brilliant: false }, B = { ...Q, soft: false, medium: true, treble: false, brilliant: false };
-  const xa = note(key, A, 0.7, 0.6), xb = note(key, B, 0.7, 0.6);
+test('tone tabs in the output: every combination filters the strings as the circuit does (bilinear-transformed, prewarped at 1 kHz); with none, silence', () => {
+  // the tabs act after the strings, so two settings differ in the output by their two responses alone
+  const key = 41, { modes } = keyModel(key, DEFAULTS, FS), O = { kc: false, field: 10 }, ref = ['medium', 'treble'];
+  const some = modes.filter((x) => [1, 3, 8, 15, 19, 30, 38, 60].includes(x.n) && x.f < 8000), amp = (x) => some.map((m) => tone(x, m.f, sec(0.1), sec(0.6)));
   // the bilinear transform maps the digital frequency f to the analogue K·tan(πf/fs)/2π
   const K = (2 * Math.PI * 1000) / Math.tan((Math.PI * 1000) / FS), warp = (f) => (K * Math.tan((Math.PI * f) / FS)) / (2 * Math.PI);
-  for (const m of modes.filter((x) => [1, 3, 8, 15, 30, 60].includes(x.n) && x.f < 8000)) {
-    const got = 20 * Math.log10(tone(xa, m.f, sec(0.1), sec(0.6)) / tone(xb, m.f, sec(0.1), sec(0.6)));
-    const want = 20 * Math.log10(toneResponse(warp(m.f), A) / toneResponse(warp(m.f), B));
-    assert.ok(Math.abs(got - want) < 0.1, `partial ${m.n} (${m.f.toFixed(0)} Hz): ${got.toFixed(2)} vs ${want.toFixed(2)} dB`);
-    // and the digital filter follows the analogue one below 6 kHz
-    if (m.f < 6000) assert.ok(Math.abs(20 * Math.log10(toneResponse(warp(m.f), A) / toneResponse(m.f, A))) < 0.6, `${m.f.toFixed(0)} Hz`);
+  const base = amp(note(key, withTabs(ref, O), 0.7, 0.6));
+  for (let mask = 1; mask < 16; mask++) {
+    const tabs = tabsDown(mask), got = amp(note(key, withTabs(tabs, O), 0.7, 0.6));
+    some.forEach((m, i) => {
+      const g = 20 * Math.log10(got[i] / base[i]), want = 20 * Math.log10(circuit(warp(m.f), tabs) / circuit(warp(m.f), ref));
+      assert.ok(Math.abs(g - want) < 0.2, `${tabs.join('+')}, partial ${m.n} (${m.f.toFixed(0)} Hz): ${g.toFixed(2)} vs ${want.toFixed(2)} dB`);
+    });
   }
+  for (const m of some) if (m.f < 6000) assert.ok(Math.abs(20 * Math.log10(circuit(warp(m.f), ref) / circuit(m.f, ref))) < 0.6, `${m.f.toFixed(0)} Hz`);
+  assert.ok(note(key, withTabs([]), 1, 0.3).every((v) => v === 0), 'no tab down');
+});
+
+test('a tab moved under held notes doesn\'t click: from every combination to every other, the output is never 1.5 × as sharp as the sharper of the two, and within 40 ms it is what the new tabs give (to 25 dB)', () => {
+  // the tour of all 240 moves, each combination held 40 ms, over F1 and E3 held; the strings don't
+  // hear the tabs, so the 16 settings played through without a move are what each stretch should be
+  const path = [0], used = new Set(), HOLD = sec(0.04) - (sec(0.04) % 128), T0 = sec(0.3) - (sec(0.3) % 128);
+  (function walk(from) { for (let to = 0; to < 16; to++) if (to !== from && !used.has(from * 16 + to)) { used.add(from * 16 + to); walk(to); path.unshift(from); } })(0); // Euler's circuit
+  const keys = [29, 52].map((k) => [0, 'on', k, 0.7]), len = (T0 + path.length * HOLD) / FS;
+  assert.equal(new Set(path.slice(1).map((m, i) => path[i] * 16 + m)).size, 240);
+  const still = Array.from({ length: 16 }, (_, m) => render(withTabs(tabsDown(m)), len, keys));
+  const x = render(withTabs(tabsDown(path[0])), len, [...keys, ...path.slice(1).map((m, i) => [(T0 + i * HOLD) / FS, 'params', withTabs(tabsDown(m))])]);
+  const d2 = (y, a, b) => { let m = 0; for (let i = a; i < b; i++) m = Math.max(m, Math.abs(y[i] - 2 * y[i - 1] + y[i - 2])); return m; };
+  let worst = 0;
+  path.slice(1).forEach((m, i) => {
+    const a = T0 + i * HOLD, b = a + HOLD, from = tabsDown(path[i]).join('+') || 'none', to = tabsDown(m).join('+') || 'none';
+    const most = Math.max(d2(still[path[i]], a, b), d2(still[m], a, b)), got = d2(x, a, b);
+    worst = Math.max(worst, got / most);
+    assert.ok(got < 1.5 * most, // (a switch that opens at once: up to 4000 ×)
+      `${from} → ${to}: 2nd difference ${(got / most).toFixed(2)} × the sharper of the two`);
+    let e = 0, r = 0; for (let s = b - 480; s < b; s++) { e += (x[s] - still[m][s]) ** 2; r += Math.max(still[m][s] ** 2, still[path[i]][s] ** 2); }
+    assert.ok(e < 10 ** -2.5 * r, `${from} → ${to}: ${(10 * Math.log10(e / r)).toFixed(0)} dB off at the end`);
+  });
+  console.log(`        sharpest move: ${worst.toFixed(2)} × the steady sound`);
 });
 
 test('level: a forte note peaks at 0.1–0.5 with the default voicing; presets stay below 1', () => {

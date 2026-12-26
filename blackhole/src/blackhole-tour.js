@@ -17,14 +17,14 @@ Each key is such a ringdown: the remnant of a merger like GW150914, spinning at 
     play: [note('C4', { dur: 2 }), note('E4', { at: 1.5, dur: 2 }), note('G4', { at: 3, dur: 2 })],
     text: `A black hole is a very poor bell. The dominant mode, (l, m, n) = (2, 2, 0), of a non-spinning hole has a quality factor of about **2**: it is gone within a couple of cycles, its energy pouring out to infinity and into the horizon.
 
-Each note is a brief chirped knock. The overtones (n = 1, 2) are damped faster still and colour only the very start.`,
+Each note is a brief knock. The overtones (n = 1, 2) are damped faster still and colour only the very start.`,
   },
   {
     title: 'Spin it up',
     views: ['Quasinormal spectrum', 'Spectrogram'],
     preset: 'Rapid spin (a = 0.99)',
     play: [note('C4', { dur: 2.5 }), { at: 2.5, set: { spinU: 4, t0: 10, overtones: 0.4 } }, note('C4', { at: 2.6, dur: 3.5 })],
-    text: `A spinning hole drags spacetime round with it. The co-rotating modes **rise** in pitch and ring **longer** as the spin grows: watch the dots climb in the quasinormal spectrum.
+    text: `A spinning hole drags spacetime round with it. As the spin grows, the co-rotating modes of a hole **rise** in pitch and ring **longer**: watch the dots move right and climb in the quasinormal spectrum. The key makes up for the first with a heavier hole, so both notes are middle C, and you hear the second.
 
 As a → 1 the l = m modes slide onto m times the horizon’s angular velocity (dashed) and nearly stop damping: a near-extremal hole rings like a real bell, and its modes line up almost as harmonics.`,
   },
@@ -44,6 +44,6 @@ So the ringdown’s spectrum tells you about the hole *and* how it was made: bla
     play: [note('C4', { dur: 4 }), note('G3', { at: 4, dur: 4 })],
     text: `The whole event, as LIGO heard it in 2015: two holes spiralling in, the wave’s frequency and amplitude **chirping** up as they close, the merger, then the ringdown you have been playing.
 
-The rising sweep is the inspiral; the abrupt end is the remnant settling down.`,
+The slow rise is the inspiral, below 64 Hz at middle C. The last two octaves, in a few hundredths of a second, are the plunge and the merger, and the abrupt end is the remnant settling down.`,
   },
 ]);

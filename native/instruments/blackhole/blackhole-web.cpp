@@ -4,7 +4,7 @@
 //
 // A voice goes to and from JavaScript packed as doubles:
 //   key, count, hasChirp,
-//   the chirp: Mc, fStart, fIsco, f220, tc, cp, cx, amp, psi, fPk, tauB, fadeT,
+//   the chirp: Mc, fStart, fIsco, f220, tc, cp, cx, amp, psi, tcP, fJoin, tauM, fadeT,
 //   the info: key, f0, a, M, Msun, nu, rPlusKm, OmegaH, hawkingK,
 //   then per mode: l, m, n, f, gamma, tau, Q, amp, cpr, cpi, cxr, cxi.
 
@@ -16,13 +16,13 @@
 using namespace forte::blackhole;
 
 namespace {
-constexpr int HEAD = 24, PER_MODE = 12;
+constexpr int HEAD = 25, PER_MODE = 12;
 
 void pack(const KeyVoice &v, double *o) {
   const Chirp &c = v.chirp;
   const Info &i = v.info;
   const double head[HEAD] = {(double)v.key, (double)v.count, v.hasChirp ? 1.0 : 0.0,
-                             c.Mc, c.fStart, c.fIsco, c.f220, c.tc, c.cp, c.cx, c.amp, c.psi, c.fPk, c.tauB, c.fadeT,
+                             c.Mc, c.fStart, c.fIsco, c.f220, c.tc, c.cp, c.cx, c.amp, c.psi, c.tcP, c.fJoin, c.tauM, c.fadeT,
                              i.key, i.f0, i.a, i.M, i.Msun, i.nu, i.rPlusKm, i.OmegaH, i.hawkingK};
   for (int k = 0; k < HEAD; k++) o[k] = head[k];
   for (int k = 0; k < v.count; k++) {
@@ -38,9 +38,9 @@ void unpack(const double *o, KeyVoice &v) {
   v.hasChirp = o[2] != 0;
   Chirp &c = v.chirp;
   c.Mc = o[3]; c.fStart = o[4]; c.fIsco = o[5]; c.f220 = o[6]; c.tc = o[7]; c.cp = o[8]; c.cx = o[9];
-  c.amp = o[10]; c.psi = o[11]; c.fPk = o[12]; c.tauB = o[13]; c.fadeT = o[14];
+  c.amp = o[10]; c.psi = o[11]; c.tcP = o[12]; c.fJoin = o[13]; c.tauM = o[14]; c.fadeT = o[15];
   Info &i = v.info;
-  i.key = o[15]; i.f0 = o[16]; i.a = o[17]; i.M = o[18]; i.Msun = o[19]; i.nu = o[20]; i.rPlusKm = o[21]; i.OmegaH = o[22]; i.hawkingK = o[23];
+  i.key = o[16]; i.f0 = o[17]; i.a = o[18]; i.M = o[19]; i.Msun = o[20]; i.nu = o[21]; i.rPlusKm = o[22]; i.OmegaH = o[23]; i.hawkingK = o[24];
   for (int k = 0; k < v.count; k++) {
     const double *r = o + HEAD + PER_MODE * k;
     Mode &m = v.modes[k];

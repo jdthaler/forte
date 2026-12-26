@@ -15,7 +15,7 @@ constexpr double PI = std::numbers::pi;
 constexpr double OUT = 0.15;       // a voice's gain at full velocity: its steady rms is OUT/√2
 constexpr double BEND_T = 0.02;    // s: how fast a bend glides
 constexpr double MERGE_HZ = 0.02;  // a line's fine structure narrower than this is played as one tone
-constexpr double REACH = 1e-3;     // the spectrometer turns its gain up at most √(1/REACH) (30 dB)
+constexpr double REACH = 1e-16;    // the spectrometer turns its gain up at most √(1/REACH): to the faintest line kept (Glow::KEPT)
 constexpr int REPORT = 1536;       // samples between the page's reports
 constexpr double SHUTTER_OPEN = 29.95; // s: the Shutter knob all the way up leaves it open
 

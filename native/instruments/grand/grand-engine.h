@@ -4,11 +4,12 @@
 // exactly discretised damped oscillators, coupled through the bridge. Within one polarisation the
 // bridge is a rank-one damping shared by every mode, solved implicitly with a centred bridge
 // velocity (Sherman–Morrison: one scalar per polarisation per sample). The hammer is a mass on a
-// nonlinear hysteretic felt, F = K[δ^p + α d(δ^p)/dt]₊, solved by a scalar Newton iteration
+// nonlinear hysteretic spring, F = K[δ^p + α d(δ^p)/dt]₊, solved by a scalar Newton iteration
 // together with the bridge. The piezo hears the bridge force of both polarisations; the vertical
 // force also drives the soundboard, when there is one: plate modes heard by two microphones, plus
-// the residual path of the modes above the modal band. Then the piezo's RC high-pass and the
-// preamp's EQ, and the blend with the microphones.
+// the residual path of the modes above the modal band. Every key's piezo feeds one preamplifier (its
+// RC high-pass and EQ), whose signal goes to two outputs with the tremolo between them, and then
+// comes the blend with the microphones.
 //
 // A key's model (its partials, a few hundred µs; more with a soundboard) and the soundboard's (a
 // few ms) are built off the audio thread (forte/background.h), for the parameters they depend on; a
@@ -56,7 +57,8 @@ constexpr double C_PIEZO = 10e-9;  // F, capacitance of the piezo elements
 struct Eq { double bass, mid, midQ, treble; };
 constexpr Eq EQ = {120, 1000, 0.8, 3500}; // Hz
 constexpr int BOARD_MODES = BOARD.maxModes;
-// The preamp's stereo tremolo: an oscillator lights one LED per output, in antiphase, and the
+// The preamp's stereo tremolo, as the CP-80 manual's block diagram has it (its values are typical
+// ones, not Yamaha's): an oscillator lights one LED per output, in antiphase, and the
 // photocell beside each shunts its output through the depth pot: gain 1 − depth·Kℓ/(1 + Kℓ) for
 // light ℓ. Photocells light fast and go dark slowly (a VTL5C3: 2.5 ms on, 35 ms off).
 struct Trem { double K, on, off, glide; };
@@ -181,7 +183,7 @@ class GrandEngine : public Engine {
     double comp0 = 0, comp = 0, invV = 1, invH = 1, kapV = 0, kapH = 0, swV = 0, swH = 0, rhoV = 0, rhoH = 0;
     Hammer hammer;
     bool hasDamper = false;
-    double panL = 0, panR = 0, trim = 1, dropThr = 0, quietThr = 2e-6;
+    double dropThr = 0, quietThr = 2e-6;
     bool keyDown = false, damped = false, killing = false, dead = false, hammerOn = false, contact = false;
     double peak = 0, age = 0, struck = -INFINITY;
     int quiet = 0;
@@ -208,7 +210,7 @@ class GrandEngine : public Engine {
     void strike(double v);
     double contactForce(double dFree);
     void hammerStep(const double *A1, const double *A2, const GrandEngine &eng, bool kc);
-    void render(double *PL, double *PR, double *SEG, int n, GrandEngine &eng);
+    void render(double *PZ, double *SEG, int n, GrandEngine &eng);
   };
 
   // read by the tests and the page's slow-motion view (through the WebAssembly's hooks), in the
@@ -239,7 +241,7 @@ class GrandEngine : public Engine {
   void symFetch();                                  // the groups' partials, from each key's model
   void symSet(int key, const Built &b, uint64_t ver);
   void symRoute(int key);
-  void symRun(double *PL, double *PR, double *SEG, int n);
+  void symRun(double *PZ, double *SEG, int n);
   static uint64_t boardVersion(double h) { return std::bit_cast<uint64_t>(h + 0.0); } // the board's id: its thickness (−0 is 0)
 
   std::array<double, p::count> P{};
@@ -259,10 +261,10 @@ class GrandEngine : public Engine {
   struct Pending { int key; double velocity; bool off; };
   std::array<Pending, 128> pending{};
   int nPending = 0;
-  std::array<double, BLOCK> pL{}, pR{}, mL{}, mR{};
+  std::array<double, BLOCK> pZ{}, mL{}, mR{};
   std::array<double, SEGMENTS * BLOCK> seg{};
-  std::array<RC1, 2> hp{}, lo{}, hi{};
-  std::array<Biquad, 2> mid{};
+  RC1 hp, lo, hi; // the preamplifier's: one for every key's piezo
+  Biquad mid;
   double mix = 0;
   // the tremolo: its oscillator's phase (0…1) and step, each photocell's light and their time
   // constants, the depth (gliding to the knob's)

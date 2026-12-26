@@ -72,7 +72,7 @@ inline const ParamInfo kParams[p::count] = {
   {"density", "Density", "The lamp", ParamKind::continuous, 100, 1000000000000000000, 100000000, 0, true, true, nullptr, 0, kFormat_density, 1},
   {"glow", "Time in the glow", "The lamp", ParamKind::continuous, 5, 2000, 60, 0, true, false, nullptr, 0, kFormat_glow, 3},
   {"window", "Window", "The spectrometer", ParamKind::choice, 0, 3, 0, 1, false, true, kChoices_window, 4, nullptr, 0, kKeys_window},
-  {"slowmo", "Slow motion", "The spectrometer", ParamKind::continuous, 1000000, 1000000000, 30000000, 0, true, false, nullptr, 0, kFormat_slowmo, 1},
+  {"slowmo", "Slow motion", "The spectrometer", ParamKind::continuous, 1000000, 1000000000, 50000000, 0, true, false, nullptr, 0, kFormat_slowmo, 1},
   {"shutter", "Shutter on release", "The spectrometer", ParamKind::continuous, 0.05, 30, 1, 0, true, true, nullptr, 0, kFormat_shutter, 3},
   {"alphaScale", "Fine-structure constant", "The spectrometer", ParamKind::continuous, 1, 40, 1, 0, true, false, nullptr, 0, kFormat_alphaScale, 2},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_room, 1},
@@ -109,7 +109,7 @@ inline const PresetValue kPreset7[] = {{p::density, 30000000000000000}, {p::temp
 inline const PresetValue kPreset8[] = {{p::excitation, 3}, {p::temperature, 15000}, {p::density, 100000000000000000}};
 inline const PresetValue kPreset9[] = {{p::excitation, 1}, {p::temperature, 10000}, {p::caseB, 1}, {p::density, 1000}};
 inline const PresetValue kPreset10[] = {{p::excitation, 1}, {p::temperature, 9000}, {p::caseB, 1}, {p::density, 9000}, {p::window, 3}};
-inline const PresetValue kPreset11[] = {{p::excitation, 3}, {p::temperature, 28000}, {p::density, 500000000000000000}, {p::slowmo, 5000000}, {p::shutter, 0.3}};
+inline const PresetValue kPreset11[] = {{p::excitation, 3}, {p::temperature, 28000}, {p::density, 800000000000000000}, {p::slowmo, 15000000}, {p::shutter, 0.3}};
 inline const PresetValue kPreset12[] = {{p::gas, 2}, {p::window, 1}, {p::atoms, 40}, {p::temperature, 100000}};
 inline const PresetValue kPreset13[] = {{p::gas, 2}, {p::excitation, 1}, {p::window, 3}, {p::atoms, 0}, {p::caseB, 1}};
 inline const PresetValue kPreset14[] = {{p::excitation, 2}, {p::laserLevel, 2}, {p::window, 1}};
@@ -118,7 +118,7 @@ inline const PresetValue kPreset16[] = {{p::excitation, 2}, {p::laserLevel, 4}};
 inline const PresetValue kPreset17[] = {{p::excitation, 2}, {p::laserLevel, 3}, {p::window, 3}};
 inline const PresetValue kPreset18[] = {{p::excitation, 2}, {p::laserLevel, 12}, {p::window, 3}};
 inline const PresetValue kPreset19[] = {{p::excitation, 2}, {p::laserLevel, 30}, {p::window, 2}};
-inline const PresetValue kPreset20[] = {{p::excitation, 2}, {p::laserLevel, 3}, {p::density, 400000000000000000}, {p::shutter, 0.3}};
+inline const PresetValue kPreset20[] = {{p::excitation, 2}, {p::laserLevel, 3}, {p::density, 1000000000000000000}, {p::slowmo, 6000000}, {p::shutter, 0.3}};
 inline const PresetValue kPreset21[] = {{p::shutter, 30}};
 inline const PresetValue kPreset22[] = {{p::excitation, 1}, {p::temperature, 1500}, {p::caseB, 1}, {p::density, 6000000000000000}, {p::slowmo, 40000000}, {p::shutter, 2.5}};
 inline const PresetValue kPreset23[] = {{p::gas, 1}, {p::slowmo, 200000000}, {p::glow, 100}, {p::shutter, 6}, {p::temperature, 12000}};
@@ -160,7 +160,7 @@ inline const Preset kPresets[] = {
   {"As dense as a white dwarf’s surface (10¹⁷ cm⁻³)", kPreset8, 3},
   {"A nebula: Case B recombination", kPreset9, 4},
   {"The Orion Nebula: every line", kPreset10, 5},
-  {"Lightning: its red Hα, blurred by the crowd", kPreset11, 5},
+  {"Lightning: red Hα over a smear of high lines", kPreset11, 5},
   {"Jupiter’s aurora: hydrogen’s ultraviolet", kPreset12, 4},
   {"A starlit cloud: every line of H₂", kPreset13, 5},
   {"Antihydrogen’s one line (CERN, 2018)", kPreset14, 3},
@@ -169,7 +169,7 @@ inline const Preset kPresets[] = {
   {"Laser to 3p: Lyman β and Hα", kPreset17, 3},
   {"Laser to 12p: a long cascade", kPreset18, 3},
   {"Laser to 30p, infrared: down thirty floors", kPreset19, 3},
-  {"Breath: one red line blurred into wind", kPreset20, 4},
+  {"Breath: one red line blurred into wind", kPreset20, 5},
   {"Shutter open: the lamps fade in their own time", kPreset21, 1},
   {"A soft choir: a cool nebula, its lines blurred", kPreset22, 6},
   {"A slow pad: helium in heavy slow motion", kPreset23, 5},
@@ -223,7 +223,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .modWheel = p::density, .modWheelMax = 1000000000000000000,
     .slide = p::density, .slideMax = 1000000000000000000, .slideMin = 100,
     .controllers = kControllers, .controllerCount = 5,
-    .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2, .roomGain = 0.6, .venue = p::venue, .tone = -1, .trimDb = -0.5},
+    .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2, .roomGain = 0.6, .venue = p::venue, .tone = -1, .trimDb = 1},
     .midiVelocity = midiVelocity, .create = create,
   };
 }

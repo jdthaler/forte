@@ -76,6 +76,7 @@ Line lineAt(double L, double lpp, double scale) {
   ln.neq = eqDensity(L, lpp, scale);
   ln.alpha = alphaOf(L, lpp);
   ln.lam0 = L > R_TOP ? std::acos(std::sqrt(R_TOP / L)) : 0;
+  ln.ion = D_ION * std::sqrt(scale); // the density knob scales the ionosphere with the rest of the line
   const GaussLegendre &g = gl();
   const double h = ln.lam0 / 2;
   for (int i = 0; i < NGL; i++) {
@@ -100,12 +101,12 @@ double delay(const Line &ln, double f) {
   if (ln.lam0 <= 0) return 0;
   double s = 0;
   for (int i = 0; i < NGL; i++) s += groupIndex2(ln.fpe2[i], ln.gyro[i], f) * ln.ds[i];
-  return 2 * s; // the line is symmetric about the equator
+  return 2 * s + ln.ion / std::sqrt(f); // the line is symmetric about the equator
 }
 
 double delayTo(const Line &ln, double f, double lam) {
   if (ln.lam0 <= 0) return 0;
-  return integrate(ln, f, -ln.lam0, std::clamp(lam, -ln.lam0, ln.lam0));
+  return 0.5 * ln.ion / std::sqrt(f) + integrate(ln, f, -ln.lam0, std::clamp(lam, -ln.lam0, ln.lam0));
 }
 
 Nose noseOf(const Line &ln) {
@@ -127,14 +128,20 @@ Nose noseOf(const Line &ln) {
 
 double lineFor(double f, double lpp, double scale) {
   // f_n = x f_ce(L) = x F_CE1 / L³, with x the nose's share of the gyrofrequency, which changes
-  // slowly with L: a fixed point
-  double L = std::cbrt(0.4 * F_CE1 / f);
-  for (int i = 0; i < 40; i++) {
-    const Line ln = lineAt(L, lpp, scale);
-    const double x = noseOf(ln).f / ln.fce, next = std::cbrt(x * F_CE1 / f);
-    const bool done = std::fabs(next - L) < 1e-13 * L;
+  // slowly with L: a fixed point. Across the plasmapause x can change as fast as L³ does, and the
+  // fixed point runs in circles: once there is a line on each side of the note, narrow them down
+  // (regula falsi, Illinois)
+  double L = std::cbrt(0.4 * F_CE1 / f), in = 0, gin = 0, out = 0, gout = 0; // the sides: g = ln(f_n / f), > 0 on the inner
+  int side = 0;
+  for (int i = 0; i < 80; i++) {
+    const double fn = noseOf(lineAt(L, lpp, scale)).f, g = std::log(fn / f);
+    if (std::fabs(g) < 1e-12) break;
+    if (g > 0) { in = L; gin = g; if (side > 0) gout /= 2; side = 1; }
+    else { out = L; gout = g; if (side < 0) gin /= 2; side = -1; }
+    double next = L * std::cbrt(fn / f);
+    if (in > 0 && out > 0) next = (in * gout - out * gin) / (gout - gin);
+    if (std::fabs(next - L) < 1e-14 * L) break;
     L = next;
-    if (done) break;
   }
   return L;
 }
@@ -188,11 +195,16 @@ double tweekStart(int m, double h, double d, double ftop) {
   return (d / C_KM) / std::sqrt(1 - r * r);
 }
 double tweekAmp(int m, double h, double d, double f) {
-  (void)d; // the shape relative to 1.5 f_m does not depend on the distance (the level does)
+  (void)d; // the shape relative to 1.5 f_m does not depend on the distance (nor, here, does the level)
   const double fm = tweekCutoff(m, h);
   if (f <= fm) return 0;
   const double r = std::pow(f / (1.5 * fm), 1.5) * std::pow((1 - (fm / f) * (fm / f)) / (1 - 1 / 2.25), 0.75);
   return std::min(1.0, r) * stroke(f);
+}
+
+double tweekLoss(double h, double d, double t) {
+  const double up2 = (C_KM * t) * (C_KM * t) - d * d; // the way up and down, squared
+  return up2 > 0 ? std::pow(BOUNCE_R, std::sqrt(up2) / (2 * h)) : 1;
 }
 
 double Rng::uniform() {

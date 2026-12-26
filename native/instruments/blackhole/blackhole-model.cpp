@@ -259,6 +259,7 @@ Omega spheroidalAt(const Spheroidal &S, double theta) {
 }
 
 // ---- excitation ----
+static constexpr double HANDOVER = 0.9; // the merger's f/f₂₂₀ at which the ringdown takes over
 // Overtone amplitudes at the strain peak, relative to the fundamental (illustrative).
 static const double OVERTONE[3][2] = {{1, 0}, {2.0, PI}, {2.5, 0}};
 
@@ -347,8 +348,22 @@ void keyVoice(int key, const ModelParams &P, double fs, KeyVoice &v, Angular *an
     Chirp &c = v.chirp;
     c.Mc = Mc; c.fStart = fStart; c.fIsco = fIsco; c.f220 = f0; c.tc = tcOf(fStart); c.cp = cp; c.cx = cx;
     c.amp = hypot2(sr, si) / cp; c.psi = fd::atan2(si, sr);
-    c.fPk = 1.233 * fIsco;                        // amplitude grows as f^(2/3) up to here
-    c.tauB = 1.5 / f0;                            // merger bridge: f → f₂₂₀ with this time constant
+    // Past the innermost stable orbit the plunge: the chirp's own course on a shorter clock for a
+    // lopsided pair, whose plunge lasts as ν^(−1/5) (Ori & Thorne 2000) where the chirp's time to
+    // coalescence goes as 1/ν. Then the merger, whose time constant is the (2,2,0) mode's damping
+    // time; past a = 0.95, the fastest spin a merger leaves, it stays at that spin's (in cycles).
+    const double f1 = std::max(fStart, std::min(fIsco, f0));
+    c.tcP = tcOf(f1) * fd::pow(4 * nu, 0.8);
+    Omega wm;
+    omega(2, 2, 0, std::min(a, 0.95), wm);
+    c.tauM = wm.re / (TAU * -wm.im) / f0;
+    // the merger takes over once the plunge would be the faster: ḟ/f = 3/(8τ) against (1 − z⁴)/2τ_M
+    double lo = f1, hi = std::max(f1, HANDOVER * f0);
+    for (int i = 0; i < 40; i++) {
+      const double f = 0.5 * (lo + hi), z2 = (f / f0) * (f / f0);
+      if (0.375 / (c.tcP * fd::pow(f / f1, -8.0 / 3)) < (1 - z2 * z2) / (2 * c.tauM)) lo = f; else hi = f;
+    }
+    c.fJoin = 0.5 * (lo + hi);
     c.fadeT = std::min(0.03, 0.3 * tcOf(fStart)); // fade-in (the inspiral was already under way)
   }
   Info &i = v.info;
@@ -359,49 +374,65 @@ void keyVoice(int key, const ModelParams &P, double fs, KeyVoice &v, Angular *an
 }
 
 // ---- the chirp's schedule in closed form ----
-// Stage 1, t < t₁: f = f_s(1 − t/τ_c)^(−3/8) up to f_ISCO. Stage 2, the merger bridge: f relaxes
-// to f₂₂₀ with time constant τ_B; at 0.97 f₂₂₀ (time t₂) the ringdown takes over.
+// The inspiral, t < t₁: f = f_s(1 − t/τ_c)^(−3/8) up to f_ISCO, and the plunge the same with τ_P. The
+// merger, from t_J (McWilliams 2019, with its starting frequency neglected): (f/f₂₂₀)⁴ rises as
+// (1 + tanh(s/τ_M))/2, so z = f/f₂₂₀ = (1 + e^(−2s/τ_M))^(−1/4), whose phase is
+// 2πf₂₂₀τ_M(atan z + artanh z). At z = HANDOVER (time t₂) the ringdown takes over.
+static double mergerPhase(double z) { return fd::atan(z) + 0.5 * fd::log((1 + z) / (1 - z)); }
+static double mergerClock(double z) { const double y = z * z * z * z; return 0.5 * fd::log(y / (1 - y)); }
+// the amplitude, h ∝ f^(2/3) as in the inspiral, falling as √(1 − z⁴) as the merger's |ψ₄| ∝ sech(s/τ_M) does
+static double chirpShape(double z) { return fd::pow(z, 2.0 / 3) * std::sqrt(1 - z * z * z * z); }
 Schedule chirpSchedule(const Chirp &ch) {
-  const double f1 = std::max(ch.fStart, std::min(ch.fIsco, ch.f220));
-  const double t1 = ch.fStart < f1 ? ch.tc * (1 - fd::pow(ch.fStart / f1, 8.0 / 3)) : 0;
-  const double t2 = t1 + (f1 < 0.97 * ch.f220 ? ch.tauB * fd::log((ch.f220 - f1) / (0.03 * ch.f220)) : 0);
-  return {f1, t1, t2};
+  Schedule s;
+  s.f1 = std::max(ch.fStart, std::min(ch.fIsco, ch.f220));
+  const double x1 = fd::pow(ch.fStart / s.f1, 8.0 / 3), xJ = fd::pow(s.f1 / ch.fJoin, 8.0 / 3);
+  s.t1 = ch.tc * (1 - x1);
+  s.phi1 = TAU * ch.fStart * ch.tc * 1.6 * (1 - fd::pow(x1, 5.0 / 8));
+  s.tJ = s.t1 + ch.tcP * (1 - xJ);
+  s.phiJ = s.phi1 + TAU * s.f1 * ch.tcP * 1.6 * (1 - fd::pow(xJ, 5.0 / 8));
+  s.zJ = ch.fJoin / ch.f220;
+  s.sJ = mergerClock(s.zJ);
+  s.t2 = s.tJ + ch.tauM * (mergerClock(std::max(HANDOVER, s.zJ)) - s.sJ);
+  s.gain = ch.amp / chirpShape(std::max(HANDOVER, s.zJ));
+  return s;
 }
-// frequency (Hz) and phase (rad) of the chirp at time t ≤ t₂
 ChirpPoint chirpAt(const Chirp &ch, const Schedule &s, double t) {
-  if (t < s.t1) {
-    const double x = 1 - t / ch.tc;
-    return {ch.fStart * fd::pow(x, -3.0 / 8), TAU * ch.fStart * ch.tc * 1.6 * (1 - fd::pow(x, 5.0 / 8))};
+  t = std::min(t, s.t2);
+  double f, phi;
+  if (t < s.tJ) {
+    const bool plunge = t >= s.t1;
+    const double f0 = plunge ? s.f1 : ch.fStart, T = plunge ? ch.tcP : ch.tc, x = fd::pow(1 - (plunge ? t - s.t1 : t) / T, 1.0 / 8);
+    f = f0 / (x * x * x);
+    phi = (plunge ? s.phi1 : 0) + TAU * f0 * T * 1.6 * (1 - x * x * x * x * x);
+  } else {
+    const double z = 1 / std::sqrt(std::sqrt(1 + fd::exp(-2 * ((t - s.tJ) / ch.tauM + s.sJ))));
+    f = ch.f220 * z;
+    phi = s.phiJ + TAU * ch.f220 * ch.tauM * (mergerPhase(z) - mergerPhase(s.zJ));
   }
-  const double x1 = 1 - s.t1 / ch.tc, phi1 = s.t1 > 0 ? TAU * ch.fStart * ch.tc * 1.6 * (1 - fd::pow(x1, 5.0 / 8)) : 0;
-  const double d = t - s.t1, e = fd::exp(-d / ch.tauB);
-  return {ch.f220 - (ch.f220 - s.f1) * e, phi1 + TAU * (ch.f220 * d - (ch.f220 - s.f1) * ch.tauB * (1 - e))};
-}
-double chirpAmp(const Chirp &ch, double f, double t) {
-  return ch.amp * std::min(1.0, fd::pow(f / ch.fPk, 2.0 / 3)) * (t < ch.fadeT ? 0.5 - 0.5 * fd::cos((PI * t) / ch.fadeT) : 1);
+  // (faded in: the inspiral was already under way)
+  return {f, phi, s.gain * chirpShape(f / ch.f220) * (t < ch.fadeT ? 0.5 - 0.5 * fd::cos((PI * t) / ch.fadeT) : 1)};
 }
 
 // The closed-form sum over modes (and the chirp), in the engine's units at velocity 1 before its
 // output gain.
 double strainCurve(const KeyVoice &v, int n, float *hp, float *hx) {
   const Chirp *ch = v.hasChirp ? &v.chirp : nullptr;
-  const Schedule s = ch ? chirpSchedule(*ch) : Schedule{0, 0, 0};
+  const Schedule s = ch ? chirpSchedule(*ch) : Schedule{};
   const double tH = ch ? s.t2 : 0;
   const double f0 = v.info.f0, half = 1 / (2 * f0);
   double tau = 0;
   for (int i = 0; i < v.count; i++) if (v.modes[i].n == 0) tau = std::max(tau, v.modes[i].tau);
   if (!tau) tau = 0.01;
   const double dur = std::min(2.5, tH + 6 * tau);
-  const ChirpPoint end = ch ? chirpAt(*ch, s, tH) : ChirpPoint{0, 0};
-  const double aEnd = ch ? chirpAmp(*ch, end.f, tH) : 0;
+  const ChirpPoint end = ch ? chirpAt(*ch, s, tH) : ChirpPoint{};
   const double psi0 = ch ? end.phi + ch->psi : 0;
   for (int i = 0; i < n; i++) {
     const double t = (dur * i) / (n - 1);
     double p = 0, x = 0;
     if (ch && t < tH + half) { // inspiral, then fading out
       double phi, A, w = 1;
-      if (t < tH) { const ChirpPoint c = chirpAt(*ch, s, t); phi = c.phi; A = chirpAmp(*ch, c.f, t); }
-      else { phi = end.phi + TAU * ch->f220 * (t - tH); A = aEnd; w = 0.5 + 0.5 * fd::cos(PI * (t - tH) / half); }
+      if (t < tH) { const ChirpPoint c = chirpAt(*ch, s, t); phi = c.phi; A = c.amp; }
+      else { phi = end.phi + TAU * ch->f220 * (t - tH); A = end.amp; w = 0.5 + 0.5 * fd::cos(PI * (t - tH) / half); }
       p = w * A * ch->cp * fd::cos(phi); x = w * A * ch->cx * fd::sin(phi);
     }
     if (t >= tH) { // ringdown, rising over half a cycle

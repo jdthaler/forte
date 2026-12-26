@@ -32,20 +32,26 @@ Ring ringOf(int key, const double *P, double pressure, const forte::Tuning &T, d
 
 Ring ringOf(int key, const double *P, double pressure) { return ringOf(key, P, pressure, tuningOf(P)); }
 
-Detuning detuning(double theta, double Z) {
-  const double u = 1 + theta * theta;
-  return {std::exp((-Z * Z * theta * theta) / (2 * u)) / u, 2 * std::atan(theta) + (Z * Z * theta) / (2 * u)};
+void Kicked::turn(double mu, double keep) {
+  const std::complex<double> k(0, TAU * mu), u = 1.0 / (1.0 - 2.0 * k * v), u2 = u * u;
+  g *= keep * u2 * std::exp(k * w * u);
+  w *= keep * keep * u2;
+  v = 1.0 + (v * u - 1.0) * (keep * keep);
 }
 
-double chromatic(double D, double phiS) {
-  const double s = std::sin(phiS / 2);
-  return std::exp(-2 * D * D * s * s);
+// Kicked's recursion in the limit of small steps is a Riccati equation, which tanh solves.
+std::complex<double> detuning(double N, double mu, double alpha, double Z) {
+  const std::complex<double> s2(1, -4 * TAU * mu / alpha), s = std::sqrt(s2);
+  const std::complex<double> e = std::exp(-2 * alpha * N * s), d = s * (1.0 + e) + (s2 + 1.0) * (1.0 - e) / 2.0;
+  return 4.0 * s2 * std::exp(alpha * N * (1.0 - 2.0 * s) - Z * Z * (s2 - 1.0) * (1.0 - e) / (4.0 * d)) / (d * d);
 }
 
-Centroid centroid(double N, const Ring &r, double Z, double q, double tauX) {
-  const Detuning d = detuning(4 * std::numbers::pi * r.mu * N, Z);
-  const double env = Z * d.amp * chromatic(r.D, TAU * r.Qs * N) * std::exp(-N / (r.frev * tauX));
-  return {env, env * std::cos(TAU * q * N + d.phase)};
+double chromatic(double D, double rho) { return std::exp(-D * D * (1 - rho)); }
+
+Centroid centroid(double N, const Ring &r, double Z, double q, double tauX, double late) {
+  const double alpha = 1 / (r.frev * tauX), rho = std::exp(-2 * alpha * N) * std::cos(TAU * r.Qs * N);
+  const std::complex<double> g = Z * chromatic(r.D, rho) * detuning(N, r.mu, alpha, Z);
+  return {std::abs(g), (g * std::polar(1.0, TAU * q * N + r.D * late * (rho - 1))).real()};
 }
 
 double formFactor(double n, double sigma) {

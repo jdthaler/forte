@@ -74,6 +74,9 @@ double wireDiameter(int m, int choir, int build) {
 }
 
 double jitter(double m, double s) { const double x = std::sin(m * 12.9898 + s * 78.233) * 43758.5453; return x - std::floor(x); }
+// The wire behind the bridge: 20 cm in the bass to 6 cm in the treble (the harpsichord Välimäki et al.
+// 2004 measured has 6 to 20 cm), each a little off that, as the bridge pins and the hitch pins are staggered.
+double endLength(int m, int choir) { return 0.20 * std::pow(0.3, keyT(m)) * (0.92 + 0.16 * jitter(m, choir == FRONT ? 5 : 6)); }
 // The two 8′ choirs a little apart (the front sharp), the 4′ a little off its octave.
 double detuneCents(int m, int choir, const Params &P) {
   if (isVirginal(P.build)) return 0; // one choir: no unison to spread
@@ -130,7 +133,7 @@ Registration registration(const Params &P) {
 
 // A virginal's jacks stand on a line across the case, so the share of the string they pluck goes
 // with the key: a third of the way along in the muselar's bass to nearly half in its treble ("close
-// to the middle"), and a little further from the bridge than a harpsichord's in the spinett. The
+// to the middle"), and near one end in the spinett. The
 // numbers are estimates drawn to the descriptions (O'Brien 1990), not measurements.
 double virginalBeta(int m, int build) {
   const double t = keyT(m);
@@ -141,12 +144,21 @@ double pluckPoint(int m, int row, const Params &P) {
   if (isVirginal(P.build)) { const double L = stringLength(m, choir, P.build); return clamp(virginalBeta(m, P.build) * L + P.jackLine * 1e-3, 0.002, 0.5 * L); }
   const double L = stringLength(m, choir, P.build), Lc = stringLength(C2, choir, P.build);
   const double xr = row == ROW_FRONT ? P.xFront : row == ROW_BACK ? P.xBack : row == ROW_FOUR ? P.xFour : P.xLute;
-  const double x = xr * 1e-3 * std::sqrt(L / Lc);
-  return clamp(x, 0.002, 0.5 * L);
+  // The 8′ rows stand parallel across the gap while the nut curves away from them, so towards the bass
+  // each gets further from it by the same distance, NUT_CURVE8·√(L/Lc) less its value at c²; a row nearer
+  // the nut than that (the lute's) follows it, in proportion. Within 15 % of the tables measured on
+  // Ruckers 1637, Kirckman 1755 and 1775, Goermans/Taskin 1764–84 and Taskin 1769 (README, 6).
+  const double D = row == ROW_FOUR ? NUT_CURVE4 : NUT_CURVE8;
+  const double x = xr * 1e-3 + std::min(xr * 1e-3, D) * (std::sqrt(L / Lc) - 1);
+  return clamp(x, 0.002, (row == ROW_FOUR ? 0.76 : 0.5) * L); // (the 4′ of the top octave is plucked past its middle)
 }
 
-double jackSpeed(double vel) { return 0.08 * std::pow(10.0, clamp(vel, 0, 1)); }
-double fallSpeed(double r) { return 0.035 * std::pow(10.0, clamp(r, 0, 1)); }
+double damperPoint(int m, int choir, const Params &P, double L) { // the choir's own row: the same index
+  return std::min((choir == FOUR ? 0.8 : 0.5) * L, pluckPoint(m, choir, P) + DAMPER_OFFSET);
+}
+
+double jackSpeed(double vel) { return 0.06 * std::pow(10.0, clamp(vel, 0, 1)); }
+double fallSpeed(double r) { return 0.05 * std::pow(10.0, clamp(r, 0, 1)); }
 
 // ---- the soundboard: an equivalent simply supported orthotropic plate
 
@@ -281,7 +293,7 @@ void stringPartials(const StringDesign &S, const Params &P, double fs, Partials 
 // ---- putting a string together
 
 // The plectrum of a row at key m: the voicing sets k_tip for a string of K_z = 1000 N/m at its
-// plucking point; slacker strings get weaker plectra, k_tip ∝ K_z^0.6.
+// plucking point; slacker strings get weaker plectra, k_tip ∝ K_z^0.3.
 Plectrum plectrumFor(int m, int row, const Params &P) {
   const StringDesign S = stringDesign(m, ROW_STRING[row], P);
   const double Kz = lateralStiffness(S, pluckPoint(m, row, P)), v = std::pow(Kz / VOICING_KREF, VOICING_EXP);
@@ -295,7 +307,7 @@ void buildString(PluckedString &st, int m, int choir, const Params &P, const Str
   st.init(S, parts, fs);
   st.feltK = ACTION::feltK; st.feltR = ACTION::feltR * P.damper * std::sqrt(S.T * S.mu); st.feltPre = ACTION::felt;
   st.tongueK = ACTION::tongueK; st.thick = ACTION::thick;
-  st.setPoint(PT::DAMPER, std::min(0.5 * S.L, pluckPoint(m, choir, P) + DAMPER_OFFSET)); // the choir's own row: the same index
+  st.setPoint(PT::DAMPER, damperPoint(m, choir, P, S.L));
   // the buff: a leather pad by the nut, lightly sprung and lossy (×√(Tμ)); the stop's on the back 8′,
   // a hand-held one (Press) on any choir
   st.buffK = 400; st.buffR = BUFF_R * std::sqrt(S.T * S.mu);

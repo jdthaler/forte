@@ -9,8 +9,8 @@
 //   coupling capacitor; the mixture leaves through an output transformer, a 10 Hz high-pass
 //   the finger's pressure on the rail sets the loudness: velocity and aftertouch press it, and a
 //   released key lifts it; then the wire leaves the rail and the voice ends
-//   Keys: a voice for every key; One wire: one voice whose wire resistance slides, at a steady
-//   rate, to each key pressed while another is held
+//   Keys: a voice for every key; One wire: one voice whose finger slides, at a steady speed
+//   along the wire (the notes evenly spaced on it), to each key pressed while another is held
 //
 // With V8's fdlibm for exp, log, sin and cos, so the WebAssembly and the plugins fire alike. A
 // fixed pool of voices; nothing is allocated after construction.
@@ -54,7 +54,7 @@ struct Voice {
   double vh = 0;  // the velocity its held pressure is made from (hold.vel, a chunk at a time)
   double liftK = 1; // how many times longer than usual its finger takes to let go (forte/lift.h)
   bool stolen = false;
-  double u = 0, uTo = 0, uRate = 0; // the wire: 1/f of the finger's place (f ∝ 1/R), sliding to uTo at uRate per second
+  double u = 0, uTo = 0, uRate = 0; // the wire: 1/f of the finger's place, sliding to uTo by a factor e^uRate a second
   double bend = 1;                  // its own bend (MPE), gliding
   double f = 0;                     // the master's frequency now
   double f1 = 0;                    // its first circuit's tuning (the mod wheel's, or its own slide)

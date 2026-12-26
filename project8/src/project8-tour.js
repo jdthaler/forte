@@ -15,18 +15,18 @@ Each key is one electron, its frequency scaled into hearing. Hold it: as it radi
     views: ['The trap', 'The receiver'],
     preset: 'A deep trap: wide bounces, deep vibrato',
     play: [note('C4', { dur: 7 })],
-    text: `The electrons are held in a **magnetic bottle**: the field rises toward both ends and turns them back, so each bounces along the axis, a hundred million times a second in the real trap.
+    text: `The electrons are held in a **magnetic bottle**: the field rises toward both ends and turns them back, so each bounces along the axis, tens of millions of times a second in the real trap.
 
-An electron that bounces further sees more field, so it sounds a little sharp; its motion along the waveguide also Doppler-shifts it, a **vibrato** that deepens as it cools. As it cools its bounce widens, until it reaches the walls and leaves.`,
+An electron that bounces further sees more field, so it sounds a little sharp; its motion along the waveguide also Doppler-shifts it, a **vibrato** that slows as it cools. As it cools its bounce widens, until it reaches the walls and leaves.`,
   },
   {
     title: 'Gas cuts the tracks',
     views: ['The receiver', 'Spectrogram'],
     preset: 'Phase II’s gas: a click lost in tuned hiss',
     play: [note('C4', { dur: 3 }), note('E4', { at: 1, dur: 3 }), note('G4', { at: 2, dur: 3 })],
-    text: `The trap is never a perfect vacuum. An electron hitting a gas molecule loses a little energy and **jumps** in frequency (a dot in the receiver view), or is scattered out of the trap and ends (a cross).
+    text: `The trap is never a perfect vacuum. An electron hitting a gas molecule loses a little energy and **jumps** in frequency (a small circle in the receiver view; the step is too small to hear), or is scattered out of the trap and ends (a cross).
 
-At Phase II’s pressure each note is a short pitched blip, and the tracks break into the stepped segments of Project 8’s real spectrograms.`,
+At Phase II’s pressure each note is a click, lost in the amplifier’s hiss, and the tracks break into the stepped segments of Project 8’s real spectrograms.`,
   },
   {
     title: 'Tritium and the neutrino’s mass',

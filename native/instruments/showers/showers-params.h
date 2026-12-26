@@ -98,7 +98,7 @@ inline const PresetValue kPreset0[] = {{p::liftOn, 0}};
 inline const PresetValue kPreset1[] = {{p::liftOn, 0}, {p::particle, 1}, {p::energy, 62.5}};
 inline const PresetValue kPreset2[] = {{p::liftOn, 0}, {p::particle, 2}, {p::energy, 100}};
 inline const PresetValue kPreset3[] = {{p::liftOn, 0}, {p::energy, 2}};
-inline const PresetValue kPreset4[] = {{p::liftOn, 0}, {p::energy, 3000}};
+inline const PresetValue kPreset4[] = {{p::liftOn, 0}, {p::energy, 3000}, {p::piezo, 0.17}};
 inline const PresetValue kPreset5[] = {{p::liftOn, 0}, {p::particle, 1}, {p::energy, 3}, {p::depth, 20.2}, {p::pileup, 400}};
 inline const PresetValue kPreset6[] = {{p::liftOn, 0}, {p::energy, 2.2}, {p::depth, 20.2}, {p::width, 1.05}};
 inline const PresetValue kPreset7[] = {{p::liftOn, 0}, {p::particle, 1}, {p::energy, 62.5}, {p::pileup, 200}};
@@ -119,9 +119,9 @@ inline const PresetValue kPreset21[] = {{p::liftOn, 0}, {p::particle, 2}, {p::en
 inline const PresetValue kPreset22[] = {{p::liftOn, 0}, {p::width, 0.5}};
 inline const PresetValue kPreset23[] = {{p::liftOn, 0}, {p::depth, 9}, {p::energy, 500}};
 inline const PresetValue kPreset24[] = {{p::liftOn, 0}, {p::depth, 50}, {p::energy, 3000}};
-inline const PresetValue kPreset25[] = {{p::liftOn, 0}, {p::depth, 13.8}, {p::width, 3}, {p::offset, 0.3}};
-inline const PresetValue kPreset26[] = {{p::liftOn, 0}, {p::depth, 13.8}, {p::width, 3}, {p::offset, 0.3}, {p::q, 120}};
-inline const PresetValue kPreset27[] = {{p::liftOn, 0}, {p::depth, 22.7}, {p::width, 2.5}, {p::offset, 0.3}};
+inline const PresetValue kPreset25[] = {{p::liftOn, 0}, {p::depth, 13.8}, {p::width, 3.2}, {p::offset, 0.3}};
+inline const PresetValue kPreset26[] = {{p::liftOn, 0}, {p::depth, 13.8}, {p::width, 3.2}, {p::offset, 0.3}, {p::q, 120}};
+inline const PresetValue kPreset27[] = {{p::liftOn, 0}, {p::depth, 22.7}, {p::width, 3.17}, {p::offset, 0.3}};
 inline const PresetValue kPreset28[] = {{p::liftOn, 0}, {p::energy, 2}, {p::depth, 22.5}, {p::width, 0.77}, {p::offset, 0.15}};
 inline const PresetValue kPreset29[] = {{p::liftOn, 0}, {p::energy, 300}, {p::depth, 24.7}, {p::width, 1.46}};
 inline const PresetValue kPreset30[] = {{p::liftOn, 0}, {p::q, 20000}, {p::damper, 500}, {p::energy, 300}};
@@ -135,7 +135,7 @@ inline const Preset kPresets[] = {
   {"Photons of 62.5 GeV: two keys for a Higgs boson", kPreset1, 3},
   {"Pions: no two showers alike", kPreset2, 3},
   {"Low energy: shallow and bright", kPreset3, 2},
-  {"TeV electrons: deep and hollow", kPreset4, 2},
+  {"TeV electrons: deep and hollow", kPreset4, 3},
   {"ALICE’s photons from a fireball", kPreset5, 5},
   {"The proton’s radius: 2.2 GeV electrons", kPreset6, 4},
   {"HL-LHC pile-up: 200 extra hits a second", kPreset7, 4},
@@ -156,8 +156,8 @@ inline const Preset kPresets[] = {
   {"Narrow crystals: the shower spreads", kPreset22, 2},
   {"Short crystal: the shower leaks", kPreset23, 3},
   {"A long crystal (50 X₀): bright, nothing leaks", kPreset24, 3},
-  {"Tuned bar: bends at the note, 1 : 2.76", kPreset25, 4},
-  {"Woody knock: the tuned bar with Q = 120", kPreset26, 5},
+  {"Stubby bar: bends a fifth below the note", kPreset25, 4},
+  {"Woody knock: the stubby bar with Q = 120", kPreset26, 5},
   {"Sub-octave bar: bends an octave below the note", kPreset27, 4},
   {"Slender crystals beside the beam (CLAS12)", kPreset28, 5},
   {"The CMS endcap: a wider, shorter crystal", kPreset29, 4},

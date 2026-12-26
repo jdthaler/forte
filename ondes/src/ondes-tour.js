@@ -7,7 +7,7 @@ export const TOUR = tour('ondes', [
     views: ['Beat', 'Spectrum'],
     preset: 'Pure onde (no diffuseur colour)',
     play: [run('A3 C#4 E4 A4', { step: 0.8, dur: 0.75 }), note('A3', { at: 3.4, dur: 3 })],
-    text: `Maurice Martenot’s instrument (1928) makes its note as the theremin does: two valve oscillators run near **100 kHz**, far above hearing, one fixed and one tuned by the key. A detector hears only their **difference**, the beat between them, and that is the note.
+    text: `Maurice Martenot’s instrument (1928) makes its note as the theremin does: two valve oscillators run near **80 kHz**, far above hearing, one fixed and one tuned by the key. A detector hears only their **difference**, the beat between them, and that is the note.
 
 The Beat view draws the phase between the two oscillators going round the circle once a period, and the waveform the detector makes of it: the *onde*, nearly a sine.`,
   },
@@ -41,7 +41,7 @@ Low notes, first unpulled, then pulled hard. Each key is trimmed to stay in tune
       { at: 10, set: { tG: false, tN: true } },
       { at: 12.5, set: { tN: false, tO: true, octave: 0.6 } },
     ],
-    text: `A drawer beside the keys picks how the beat is shaped: **O** (*onde*, the near sine), **C** (*creux*, half-waves: hollow), **g** and **G** (*petit gambe* and *gambe*: a triangle and a square, reedy like a viol), **N** (*nasillard*: a narrow pulse, nasal) and **8**, the octave above.
+    text: `A drawer beside the keys picks how the beat is shaped: **O** (*onde*, the near sine), **C** (*creux*, half-waves: hollow), **g** and **G** (*petit gambe* and *gambe*: a triangle and a square, reedy like a viol), **N** (*nasillard*: a narrow pulse with little of its fundamental, nasal) and **8**, the octave above.
 
 One held A3 through them all. Watch the harmonics in the spectrum: the creux adds the even ones, the gambes only odd ones, the nasillard nearly all of them.`,
   },
@@ -64,7 +64,7 @@ On a keyboard here, legato notes slide into each other; with MPE or a Seaboard, 
       { at: 7.8, set: { dP: 0, dR: 0, dM: 1 } }, run('A3 C#4 E4 A4', { at: 8, step: 0.35, dur: 0.3 }),
       { at: 12.8, set: { dP: 0.5, dM: 0, dPalme: 1 } }, run('A3 C#4 E4 A4', { at: 13, step: 0.35, dur: 0.3 }),
     ],
-    text: `The ondes plays through loudspeakers that are instruments themselves. The same arpeggio through four: the **principal**, a plain cone; the **résonance**, with brass springs on its voice coil that chirp and ring on; the **métallique**, whose cone is a **tam-tam**; and the **palme**, with 24 strings that ring when the note is theirs.
+    text: `The ondes plays through loudspeakers that are instruments themselves. The same arpeggio through four: the **principal**, a plain cone; the **résonance**, with brass springs joined to its cone that chirp and ring on; the **métallique**, whose cone is a **tam-tam**; and the **palme**, with 24 strings that ring when the note, or one of its harmonics, is theirs.
 
 The springs’ and the tam-tam’s modes are solved from their shape and metal; the Diffuseurs view lights where each rings.`,
   },

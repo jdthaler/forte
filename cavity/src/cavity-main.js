@@ -12,14 +12,14 @@ const model = await wasmModel();
 const $ = (s) => document.querySelector(s);
 const spectrum = new SpectrumView($('#spectrum'));
 new SpectrogramView($('#spectrogram'), { spectrum });
-let focus = 60, struck = -1e9, modes = [];
+let focus = 60, struck = -1e9, fresh = true, modes = []; // fresh: the last bunch found its cavity empty
 let cells = null, levels = null; // the engine's latest field in each cell and modes' levels, for the focus key
 
 const shell = createShell({
   ...INSTRUMENT,
   arrows: { param: 'velocity', step: 0.05 },
   onAudio: (a) => spectrum.setAnalyser(a.analyser),
-  onNoteOn: (key) => { if (key !== focus) { cells = levels = null; } focus = key; struck = performance.now(); update(); },
+  onNoteOn: (key) => { if (key !== focus) { cells = levels = null; } fresh = !(cells?.peak > 0.02); focus = key; struck = performance.now(); update(); },
   onParam: () => update(),
   onMessage: (m) => {
     if (m.key !== focus) return;
@@ -47,8 +47,12 @@ function update() {
       + `<td>${((Math.PI * m.f) / m.sigma / model.QSCALE).toExponential(1)}</td><td>${fmtT(T60(m.sigma))}</td><td>${(20 * Math.log10(m.k / big)).toFixed(1)} dB</td></tr>`).join('');
 }
 
-// The cells, in section along the beam: each cell's accelerating field (its arrow and glow, in
-// slow motion: the field turns once a second instead of f times), the bunch crossing, a quench.
+// The cells, in section along the beam: each cell's accelerating field (its arrow and glow), the
+// bunch crossing, a quench. In slow motion: the engine sends the field with the π mode's turning
+// since the strike taken out, and it is put back here at the pace of the bunch that is drawn, half
+// a turn a cell at the design speed, so that a bunch in step meets the same field in every cell and
+// one out of step does not. Once the bunch has left, the field turns more slowly.
+const CROSS = 0.2, REST = 0.6; // s a cell at the design speed; turns a second afterwards
 const cellHands = handles(shell, $('#cells'));
 animate(() => {
   const { ctx, w, h } = fit($('#cells'));
@@ -56,11 +60,16 @@ animate(() => {
   cellHands.begin(ctx);
   const P = shell.P, N = Math.round(P.cells), cy = h / 2;
   const pipe = Math.max(10, w * 0.05), L = w - 2 * pipe - 12, d = L / N, x0 = 6 + pipe;
-  const Re = Math.min(h / 2 - 8, d * 1.05), Ri = Re * 0.39; // TESLA's equator and iris radii, 103.3 and 35 mm
-  const t = performance.now() / 1000, rot = 2 * Math.PI * 0.6 * t;
+  const Re = Math.min(h / 2 - 8, d * 1.05), Ri = Re * (35 / 103.3); // TESLA's equator and iris radii, mm
+  const Rcell = Re * (89 / 103.3); // the pillbox's of the same frequency, which the offset is a share of
+  // the bunch, `at` cells past the first one's entry (it starts in the beam pipe), and the field's turn
+  const slow = P.betag / P.beta, age = (performance.now() - struck) / 1000, out = N + pipe / d;
+  const at = age / (CROSS * slow) - pipe / d, crossing = at < out;
+  const rot = Math.PI * slow * Math.min(at, out) + (crossing ? 0 : 2 * Math.PI * REST * (age - (out + pipe / d) * CROSS * slow));
   const det = cells?.detune ?? 0, squeeze = 1 + Math.max(-0.12, det / 400); // the walls pulled in, exaggerated
-  const E = Array.from({ length: N }, (_, n) => (cells && cells.re.length === N ? { re: cells.re[n], im: cells.im[n] } : { re: 0, im: 0 }));
-  const top = Math.max(0.05, ...E.map((e) => Math.hypot(e.re, e.im)));
+  const rung = (n) => (fresh ? Math.min(1, Math.max(0, at - n)) : 1); // a cell rings once the bunch has crossed it
+  const E = Array.from({ length: N }, (_, n) => (cells && cells.re.length === N ? { re: cells.re[n] * rung(n), im: cells.im[n] * rung(n) } : { re: 0, im: 0 }));
+  const top = Math.max(0.05, ...(cells?.re ?? []).map((re, n) => Math.hypot(re, cells.im[n])));
   const quenched = !!cells?.quenched;
   // the field's glow in each cell
   for (let n = 0; n < N; n++) {
@@ -95,15 +104,12 @@ animate(() => {
     ctx.stroke();
   }
   // the beam's path, off the axis by the offset
-  const yPath = cy - P.offset * Ri;
+  const yPath = cy - P.offset * Rcell;
   ctx.globalAlpha = 0.5; ctx.setLineDash([2, 5]); ctx.beginPath(); ctx.moveTo(6, yPath); ctx.lineTo(w - 6, yPath); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
-  cellHands.handle({ x: 6 + pipe / 2, y: yPath, params: ['offset'], cursor: 'ns-resize', set: (x, y) => ({ offset: (cy - y) / Ri }) });
-  // the bunch: it crosses in a few tenths of a second, in slow motion
-  const age = (performance.now() - struck) / 1000;
-  if (age < 0.7) {
+  cellHands.handle({ x: 6 + pipe / 2, y: yPath, params: ['offset'], cursor: 'ns-resize', set: (x, y) => ({ offset: (cy - y) / Rcell }) });
+  if (crossing) {
     ctx.fillStyle = css('--accent');
-    const xb = 6 + (w - 12) * (age / 0.7), yb = cy - P.offset * Ri;
-    ctx.beginPath(); ctx.ellipse(xb, yb, Math.max(3, P.bunch * d * 2), 4, 0, 0, 2 * Math.PI); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x0 + at * d, yPath, Math.max(3, P.bunch * d * 2), 4, 0, 0, 2 * Math.PI); ctx.fill();
   }
   ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif';
   ctx.fillText(quenched ? 'quenched: the niobium is normal-conducting' : `peak field ${(cells?.peak ?? 0).toFixed(2)} × a bunch’s · detuned ${det.toFixed(1)} ¢`, 8, 14);

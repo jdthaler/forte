@@ -35,6 +35,16 @@ void Electron::cool(double dt, double tau) {
   w = std::isfinite(E) ? 2 / (E - 1) : 0;
 }
 
+void Electron::coolTrapped(double dt, double tau) {
+  const double b0 = betaPerp();
+  cool(dt, tau);
+  if (b0 <= 0 || w <= 0) return;
+  const double g = gamma(); // the energy left; now share it out again, v∥ ∝ √β⊥
+  bpar *= std::sqrt(betaPerp() / b0);
+  gpar = 1 / std::sqrt(1 - bpar * bpar);
+  w = std::max(0.0, g / gpar - 1);
+}
+
 double Electron::uPerp() const { return std::sqrt(w * (w + 2)); }
 double Electron::cosTheta() const {
   const double a = uPar(), b = uPerp();
@@ -56,6 +66,11 @@ double guideIndex(double f, double L, double cot) {
   const double fc = guideCutoff();
   if (f <= fc) return 0; // below cutoff the guide carries nothing along
   return 2 * PI * f / C * std::sqrt(1 - (fc / f) * (fc / f)) * L * cot;
+}
+
+double guideCarries(double f) {
+  const double fc = guideCutoff();
+  return f >= fc ? 1 : std::exp(-2 * PI / C * std::sqrt(fc * fc - f * f) * GUIDE_RUN);
 }
 
 double besselJ(int n, double x) {

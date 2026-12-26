@@ -265,8 +265,8 @@ void NeonEngine::noteOn(int key, double velocity) {
   last = o;
 }
 
-// Lift: how fast the key's supply falls: a slow lift over up to four times the release, the lamp
-// flashing on more slowly as it goes, a fast one in a quarter of it.
+// Lift: how fast the note fades (its keyer; the lamp stays on its supply and flashes on at its
+// pitch): a slow lift over up to four times the release, a fast one in a quarter of it.
 void NeonEngine::noteOff(int key, double velocity) {
   if (key < 0 || key > 127) return;
   if (Osc *o = byKey[key]) {
@@ -337,9 +337,11 @@ void NeonEngine::process(float *L, float *R, int n) {
     double l = 0, r = 0, I = 0, Gl = 0;
     const double v = vr;
     for (int j = 0; j < nos; j++) osc[j]->plan(v, *this);
-    // Pulse coupling through the shared cathode resistor: when a lamp fires, its discharge
-    // current briefly lifts the voltage across every other lamp by `kick`. Any lamp that close
-    // to striking fires in the same instant (and may set off others); the rest are untouched.
+    // Pulse coupling: when a lamp fires, its discharge current's pulse (over a resistor in the
+    // lamps' common return, amplified and put under the capacitors) briefly lifts the voltage
+    // across every other lamp by `kick`. Any lamp that close to striking fires in the same instant
+    // (and may set off others); the rest are untouched. The keys held share one return and the
+    // keys let go another, so a chord fading out keeps its lock and pulls no key still held.
     if (kicks && nos > 1) {
       int no = 0;
       for (int j = 0; j < nos; j++) if (osc[j]->fireAt >= 0) no = insertByTime(order, no, osc[j]);
@@ -348,7 +350,7 @@ void NeonEngine::process(float *L, float *R, int n) {
         const double x = src->fireAt;
         for (int j = 0; j < nos; j++) {
           Osc *o = osc[j];
-          if (o == src || o->power < 0.5) continue;
+          if (o == src || o->power < 0.5 || o->keyDown != src->keyDown) continue;
           if (o->fireAt >= 0 && o->fireAt <= x) continue;
           if (o->voltageAt(x, k) + o->couple * span >= p.vStrike) {
             if (o->fireAt >= 0) {

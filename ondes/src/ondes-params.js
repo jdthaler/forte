@@ -17,14 +17,14 @@ const TIMBRES = [ // id, label, default, its tab's legend, hint
   ['tC', 'C (creux)', false, 'C creux', 'Hollow: the beat note through a rectifier that passes one half of each cycle, so the fundamental comes with its even harmonics (2, 4, 6, … falling as 1/n²).'],
   ['tg', 'g (petit gambe)', false, 'g petit gambe', 'The little gamba: odd harmonics falling as the square of their number, a triangle wave. Soft and reedy.'],
   ['tG', 'G (gambe)', false, 'G gambe', 'The gamba: odd harmonics falling as their number, a square wave, as an amplifier driven into clipping makes of a sine. Bowed and woody.'],
-  ['tN', 'N (nasillard)', false, 'N nasillard', 'Nasal: a narrow pulse each cycle, every harmonic present up to where the pulse’s width cuts them off.'],
+  ['tN', 'N (nasillard)', false, 'N nasillard', 'Nasal: a narrow pulse each cycle through a filter that takes most of the fundamental, so its harmonics carry the note, the more the lower it is.'],
 ];
 
 export const GROUPS = [
   {
     title: 'Playing',
     params: [
-      { id: 'mode', label: 'Playing', type: 'select', def: 'keys', perform: true, options: [['keys', 'Keys: an ondes for every key'], ['ribbon', 'Ribbon: one tone that slides from key to key']], hint: 'The ondes Martenot is played from its keyboard or from the ribbon in front of it, a wire pulled by a ring on the finger, which turns the variable oscillator’s capacitor. Keys gives every key an instrument of its own, so chords play; Ribbon is the instrument as built, one tone that slides to each key pressed while another is held, and back when it lets go.' },
+      { id: 'mode', label: 'Playing', type: 'select', def: 'keys', perform: true, options: [['keys', 'Keys: an ondes for every key'], ['ribbon', 'Ribbon: one tone that slides from key to key']], hint: 'The ondes Martenot is played from its keyboard or from the ribbon in front of it, a wire pulled by a ring on the finger, which turns the variable oscillator’s capacitor. Keys gives every key an instrument of its own, so chords play; Ribbon is the instrument as built, one tone that slides to each key pressed while another is held, swelling or fading to how hard that key is struck, and back when it lets go.' },
       { id: 'glide', label: 'Ring’s slide (key to key)', perform: true, min: 0.005, max: 1.5, def: 0.12, log: true, fmt: time, showIf: (P) => P.mode === 'ribbon', hint: 'How long the ring on the finger takes to slide along the ribbon to the next key while the first is held. The keyboard printed over the ribbon has keys of equal width, so the pitch slides evenly in semitones.' },
       { id: 'vibrato', label: 'Keyboard vibrato (side to side)', perform: true, strip: true, min: 0, max: 60, def: 0, step: 0.5, fmt: (v) => `±${v.toFixed(v < 10 ? 1 : 0)} ¢`, hint: 'The keyboard’s keys rock from side to side, and a finger rocking a key moves the variable capacitor with it: a vibrato that goes as deep as the finger rocks. The mod wheel rocks it from here.' },
       { id: 'vibRate', label: 'Vibrato rate', min: 3, max: 9, def: 5.5, step: 0.1, fmt: hz, hint: 'How many times a second the finger rocks the key.' },
@@ -34,7 +34,7 @@ export const GROUPS = [
   {
     title: 'Intensity key',
     params: [
-      { id: 'press', label: 'Pressing the key (attack)', min: 0.002, max: 0.5, def: 0.03, log: true, fmt: time, hint: 'How long the left hand takes to press the intensity key down: a bag of graphite and mica powder that conducts better the harder it is squeezed, so the note swells in as it is pressed. Velocity sets how hard (0.3 to 3 N), aftertouch presses harder (to 10 N).' },
+      { id: 'press', label: 'Pressing the key (attack)', min: 0.002, max: 3, def: 0.03, log: true, fmt: time, hint: 'How long the left hand takes to press the intensity key down: a bag of graphite and mica powder that conducts better the harder it is squeezed, so the note swells in as it is pressed. In one study the same note was pressed from nothing to full in as little as 0.13 s and as much as 4.5. Velocity sets how hard (0.3 to 3 N), aftertouch presses harder (to 10 N).' },
       { id: 'lift', label: 'Letting go (release)', min: 0.002, max: 1, def: 0.012, log: true, fmt: time, hint: 'How long the note takes to die away when the key comes up. The powder lets go faster than it squeezes, so a note ends more abruptly than it begins, and the key’s contact opens at the top: silence.' },
     ],
   },
@@ -43,14 +43,14 @@ export const GROUPS = [
     params: [
       { id: 'balance', label: 'Detector balance (A₂/A₁)', min: 0.02, max: 1, def: 0.3, step: 0.01, fmt: (v) => v.toFixed(2), hint: 'How strong the variable oscillator is against the fixed one where the detector meets them. The detector follows the envelope of their sum, |A₁ + A₂e^{iφ}|: weak, it is a pure sine at the beat; equal, a full-wave rectified sine, every harmonic falling as 1/(4n² − 1).' },
       { id: 'pull', label: 'Pulling (lock range)', min: 0, max: 40, def: 1.5, step: 0.1, fmt: hz, hint: 'How strongly the two radio-frequency oscillators pull on each other (Adler, 1946): within this many hertz of each other they lock and the beat stops. Above, the beat still slows where the pull is strongest, so the low notes sound buzzier, their harmonics falling only as rⁿ, r = (Δ − √(Δ² − K²))/K. Every key is retuned for it, so the pitch stays.' },
-      { id: 'drift', label: 'Thermal drift', min: 0, max: 3, def: 0, step: 0.01, fmt: hz, hint: 'How far the oscillators wander as their valves warm (rms). The audible note is the difference of two frequencies near 100 kHz, so a few parts per million moves it by hertz, the same hertz on every note: the low notes drift the most in cents.' },
+      { id: 'drift', label: 'Thermal drift', min: 0, max: 3, def: 0, step: 0.01, fmt: hz, hint: 'How far the oscillators wander as their valves warm (rms). The audible note is the difference of two frequencies near 80 kHz, so a few parts per million moves it by hertz, the same hertz on every note: the low notes drift the most in cents.' },
     ],
   },
   {
     title: 'Timbres',
     params: [
       ...TIMBRES.map(([id, label, def, faceLabel, hint]) => ({ id, label, type: 'checkbox', def, face: 'tab', faceLabel, hint })),
-      { id: 'width', label: 'Nasillard pulse width', min: 0.05, max: 0.5, def: 0.15, step: 0.01, fmt: pct, showIf: (P) => P.tN, hint: 'The share of each cycle the nasillard’s pulse is on. Narrower is thinner and more nasal; half is a square wave.' },
+      { id: 'width', label: 'Nasillard pulse width', min: 0.05, max: 0.5, def: 0.15, step: 0.01, fmt: pct, showIf: (P) => P.tN, hint: 'The share of each cycle the nasillard’s pulse is on. Narrower is thinner and more nasal; at half, only the odd harmonics are left.' },
       { id: 'octave', label: '8 (octaviant)', perform: true, min: 0, max: 1, def: 0, step: 0.01, fmt: pct, hint: 'The octave above, from a full-wave rectifier: |cos φ| repeats twice a cycle. Its slider mixes it in.' },
       { id: 'souffle', label: 'S (souffle)', perform: true, min: 0, max: 1, def: 0, step: 0.01, fmt: pct, hint: 'Breath: pink noise of no pitch, mixed with the note under the intensity key.' },
     ],
@@ -58,14 +58,14 @@ export const GROUPS = [
   {
     title: 'Diffuseurs',
     params: [
-      { id: 'dP', label: 'Principal (D1)', min: 0, max: 1, def: 1, step: 0.01, fmt: pct, hint: 'The principal loudspeaker: a large cone, its own resonance the lowest note it gives out.' },
-      { id: 'dR', label: 'Résonance (D2): springs', perform: true, min: 0, max: 1, def: 0, step: 0.01, fmt: pct, hint: 'A loudspeaker with seven brass springs stretched in front of it, fixed to its voice coil: they ring on after the note, a reverberation of chirps.' },
-      { id: 'dM', label: 'Métallique (D3): tam-tam', perform: true, min: 0, max: 1, def: 0, step: 0.01, fmt: pct, hint: 'A tam-tam in place of the cone: the voice coil drives the bronze plate, whose hundreds of modes ring around every note, a metallic halo.' },
-      { id: 'dPalme', label: 'Palme (D4): strings', perform: true, min: 0, max: 1, def: 0.3, step: 0.01, fmt: pct, hint: 'A palm-leaf sound box with twelve strings on each face, tuned to the twelve semitones, driven through their bridge: a note rings the strings of its own pitch class and its harmonics’.' },
+      { id: 'dP', label: 'Principal (D1)', min: 0, max: 1, def: 1, step: 0.01, fmt: pct, hint: 'The principal loudspeaker: a large cone. Below its 55 Hz resonance the fundamental fades, and the harmonics carry the note.' },
+      { id: 'dR', label: 'Résonance (D2): springs', perform: true, min: 0, max: 1, def: 0, step: 0.01, fmt: pct, hint: 'A loudspeaker with seven brass springs stretched in front of its cone and joined to it: they ring on after the note, a reverberation of chirps.' },
+      { id: 'dM', label: 'Métallique (D3): tam-tam', perform: true, min: 0, max: 1, def: 0, step: 0.01, fmt: pct, hint: 'A tam-tam in place of the cone: the voice coil, at its centre, drives the bronze plate, whose dozens of modes ring around every note, a metallic halo.' },
+      { id: 'dPalme', label: 'Palme (D4): strings', perform: true, min: 0, max: 1, def: 0.3, step: 0.01, fmt: pct, hint: 'A palm-leaf sound box with twelve strings on each face, tuned alike to the twelve semitones from A3 to G♯4 and driven through their bridge. A note rings the strings that share a harmonic with it, higher ones in halves, thirds or quarters.' },
       { id: 'springT60', label: 'Springs’ ring (T60)', min: 0.3, max: 8, def: 2.5, log: true, fmt: secs, hint: 'How long the springs ring on, at 500 Hz.' },
       { id: 'gongD', label: 'Tam-tam diameter', min: 40, max: 75, def: 55, step: 1, fmt: (v) => `${v.toFixed(0)} cm`, hint: 'The tam-tam’s size, 40 to 75 cm across on the instruments that survive. A bigger plate has lower and denser modes.' },
       { id: 'gongT60', label: 'Tam-tam’s ring (T60 at 1 kHz)', min: 0.5, max: 15, def: 4, log: true, fmt: secs, hint: 'How long the tam-tam rings on at 1 kHz; lower modes ring longer, higher ones shorter (a constant loss factor).' },
-      { id: 'palmeT60', label: 'Palme strings’ ring (T60)', min: 0.5, max: 15, def: 5, log: true, fmt: secs, hint: 'How long the palme’s strings ring on, at A2.' },
+      { id: 'palmeT60', label: 'Palme strings’ ring (T60)', min: 0.5, max: 15, def: 3, log: true, fmt: secs, hint: 'How long each of the palme’s strings rings on at its own note; its overtones die sooner.' },
     ],
   },
   {
@@ -103,7 +103,7 @@ export const PRESETS = [
     { name: 'Every switch down: the whole drawer at once', p: { tC: true, tg: true, tG: true, tN: true, octave: 0.6, dP: 0.7, dPalme: 0.1 } },
     { name: 'Octaviant alone: a rectifier plays the octave', p: { tO: false, octave: 1, dPalme: 0.5 } },
     { name: 'Nasillard a third wide: no 3rd harmonic', p: { tO: false, tN: true, width: 0.33 } },
-    { name: 'Creux on the palme: hollow, with a long tail', p: { tO: false, tC: true, dPalme: 1, dP: 0.3 } },
+    { name: 'Creux on the palme: hollow, with a long tail', p: { tO: false, tC: true, dPalme: 1, dP: 0.3, palmeT60: 6 } },
   ]),
   ...under('Martenot’s loudspeakers', [
     { name: 'Palme: the strings ringing', p: { dP: 0.5, dPalme: 1, palmeT60: 8 } },
@@ -116,7 +116,7 @@ export const PRESETS = [
     { name: 'Nasillard into long springs', p: { tO: false, tN: true, width: 0.2, dP: 0.7, dPalme: 0, dR: 0.35, springT60: 5 } },
     { name: 'Struck palme: a pulse, then only its strings', p: { press: 0.002, lift: 0.3, dP: 0, dPalme: 1, palmeT60: 15, tO: false, tN: true, width: 0.1 } },
     { name: 'Breath through the palme: twelve strings answer', p: { tO: false, souffle: 1, dP: 0, dPalme: 1, palmeT60: 12 } },
-    { name: 'Breath through the tam-tam: a bronze wind', p: { tO: false, souffle: 0.8, dP: 0, dPalme: 0, dM: 1 } },
+    { name: 'Breath through the tam-tam: a bronze wind', p: { tO: false, souffle: 0.8, dP: 0, dPalme: 0, dM: 0.65 } },
     { name: 'Struck harp: short notes, strings that ring on', p: { press: 0.002, lift: 0.002, dP: 0.1, dPalme: 1, palmeT60: 15, tg: true } },
   ]),
   ...under('On the ribbon', [
@@ -125,7 +125,7 @@ export const PRESETS = [
     { name: 'A slow slide: even in semitones all the way', p: { mode: 'ribbon', glide: 1.5, balance: 0.6, dPalme: 0.6 } },
     { name: 'Whale song: creux sliding into the springs', p: { mode: 'ribbon', glide: 1.5, tC: true, tO: false, dPalme: 0, dR: 0.3, springT60: 4, press: 0.4, lift: 0.8, dP: 0.4, vibrato: 15, vibRate: 3 } },
   ]),
-  ...under('Valves near 100 kHz', [
+  ...under('Valves near 80 kHz', [
     { name: 'Strong pulling: the low notes buzz', p: { pull: 40, balance: 0.1, dPalme: 0 } },
     { name: 'Two equal oscillators: their beat has corners', p: { balance: 1, dPalme: 0 } },
     { name: 'Warming up (thermal drift)', p: { drift: 1.2 } },

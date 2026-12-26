@@ -515,8 +515,8 @@ void QuantumEngine::drop(Voice *v) {
   nVoices = j;
 }
 
-// Lift: the measurement that ends the note: a fast lift collapses the state (its quench in up to a
-// quarter of the usual time), a slow one lets it decohere slowly (up to four times).
+// Lift: how fast the packet is ionised: a fast lift quenches it in up to a quarter of the usual time,
+// a slow one in up to four times that.
 void QuantumEngine::noteOff(int key, double velocity) {
   const double s = liftScale(velocity);
   for (int i = 0; i < nPending; i++) if (pending[i].key == key) pending[i].off = true;

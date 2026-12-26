@@ -1,6 +1,7 @@
 // tubular-engine.h — the real-time tubular bells, on the engine contract (forte/engine.h).
 //
-//   mallet (Hertz contact, implicit) ─▶ every bending mode of the struck tube (exact two-pole recursions)
+//   mallet (Hertz contact, implicit) ─▶ every bending mode of the struck tube (exact two-pole
+//     recursions; the lowest eight as pairs, for the tube is not quite round)
 //   damper bar ─▶ extra loss on every mode of a tube whose key is up, unless the pedal is down
 //   output = each mode's pressure at two microphones in front of the frame (its gain and phase,
 //   from the line of dipoles the tube is: tubular-model.h)
@@ -71,14 +72,20 @@ class TubularEngine : public Engine {
     Data::Ref ref;
     uint64_t version = 0;
     bool inUse = false;
-    std::array<double, MAX_MODES> q{}, q1{}, a1{}, a2{}, bc{}, ws{}, bws{}, sig{};
-    std::array<double, MAX_MODES> l0{}, l1{}, r0{}, r1{}; // each microphone's y = c₀q[n] + c₁q[n−1]
+    // the oscillators: the tube's N modes, then the second of each of the lowest PAIRS (mode i − N)
+    static constexpr int OSC = MAX_MODES + PAIRS;
+    int osc = 0; // how many
+    std::array<double, OSC> dir{}; // how far each one's own direction lies along the mallet's: cos θ, sin θ (1: not a pair)
+    const Mode &mode(int i) const { return d->m[i < N ? i : i - N]; }
+    double freq(int i) const { return i < N ? d->m[i].f : d->m[i - N].f * (1 + d->split); }
+    std::array<double, OSC> q{}, q1{}, a1{}, a2{}, bc{}, ws{}, bws{}, sig{};
+    std::array<double, OSC> l0{}, l1{}, r0{}, r1{}; // each microphone's y = c₀q[n] + c₁q[n−1]
     // the farther microphone hears the tube later: its channel waits `lag` samples in a ring (the
     // fraction of a sample, and every path's own difference, are in the modes' phases)
     static constexpr int RING = 512;
     std::array<float, RING> ring{};
     int lag = 0, late = 0, at = 0; // samples; which channel (0 left, 1 right); the ring's place
-    std::array<bool, MAX_MODES> cut{}; // modes at or above 0.45 fs (or Quality's top): left out
+    std::array<bool, OSC> cut{}; // modes at or above 0.45 fs (or Quality's top): left out
     double compModes = 0;
     bool malletOn = false, contact = false;
     double eta = 0, etaPrev = 0, dPrev = -1, dPrev2 = -1;

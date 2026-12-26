@@ -40,8 +40,10 @@ let modes = [], levels = [];
 function update() {
   const P = shell.P, slender = model.slenderness(P.depth, P.width);
   modes = model.modes(focus, P);
-  // what this particle rings, at the computer keys' velocity (a pion's, one of its showers)
-  const sh = model.shower(P.particle, P.velocity * P.energy, P.depth, { seed: 7, slender });
+  // what this particle rings, at the computer keys' velocity (an electron's mean shower; a photon's
+  // or a pion's, one of theirs)
+  const E = P.velocity * P.energy;
+  const sh = P.particle === 'electron' ? model.meanShower(E, P.depth, { slender }) : model.shower(P.particle, E, P.depth, { seed: 7, slender });
   const xbar = model.share(P.offset, P.width, 0).xbar;
   levels = modes.map((m) => Math.abs(m.hear * (m.flex ? xbar * sh.kicks.b[m.n - 1] : sh.kicks.a[m.n - 1])));
   const top = Math.max(1e-12, ...levels);
@@ -107,7 +109,7 @@ animate(() => {
     const A = ring ? ring.long.map((a) => a / top) : [], B = ring ? ring.flex.map((b) => b / top) : [];
     const slender = model.slenderness(P.depth, P.width);
     const u = (z) => A.reduce((s, a, n) => s + a * Math.cos((n + 1) * Math.PI * z) * Math.cos(2 * Math.PI * SLOW * (n + 1) * t), 0);
-    const y = (z) => B.reduce((s, b, m) => s + b * model.flexShape(m, z) * Math.cos(2 * Math.PI * SLOW * model.flexRatio(m, slender) * t), 0);
+    const y = (z) => B.reduce((s, b, m) => s + b * model.flexShape(m, slender, z) * Math.cos(2 * Math.PI * SLOW * model.flexRatio(m, slender) * t), 0);
     const ux = L * 0.04, uy = pitch * 0.12;
     ctx.strokeStyle = j === 0 ? css('--text') : css('--muted');
     ctx.lineWidth = j === 0 ? 1.6 : 1;

@@ -1,6 +1,6 @@
 // ring-engine.h — the real-time part, on the engine contract
 // (forte/engine.h). A voice is one ring with one bunch: once a turn it queues that turn's
-// Gaussian pulse, with its charge, arrival time and dipole; every sample the electrodes sum them.
+// Gaussian pulse, with its charge, arrival time and displacement; every sample the electrodes sum them.
 #pragma once
 
 #include <array>
@@ -35,16 +35,17 @@ class StorageRingEngine : public Engine {
   static constexpr int SLOTS = 8;
   struct Voice {
     int key = 0;
-    std::array<double, SLOTS> pt{}, pw{}, pd{}, pk{}, pr{}; // queued pulses: arrival, height, dipole, 1/(2σ²), reach
+    std::array<double, SLOTS> pt{}, pw{}, pd{}, pe{}, pk{}, pr{}; // queued pulses: arrival, height, displacement here and a quarter betatron wavelength on, 1/(2σ²), reach
     int head = 0, count = 0;
     double t = 0, next = 0, T = 0;   // samples: now, the next turn's nominal arrival, a turn
     double press = 0, pressTarget = 0;
     double chroma = 0; bool slid = false; // the chromaticity it runs at, and whether a slide moves it
     double bent = 1;                      // its tune over P's (a note's own bend)
-    double charge = 0, Z = 0, theta = 0, phiS = 0, phiB = 0, logX = 0, logS = 0;
+    Kicked beam; // its centroid as the octupoles and the damping leave it
+    double charge = 0, Z = 0, phiS = 0, phiB = 0, logS = 0;
     bool released = false, scraped = false;
     double liftK = 1; // how many times longer than usual its release takes after this lift (forte/lift.h)
-    double hl0 = 0, hl1 = 0, hr0 = 0, hr1 = 0; // the buttons' high-pass states
+    double hl0 = 0, hl1 = 0, hr0 = 0, hr1 = 0; // the plates' high-pass states
     void inject(double velocity, const double *P);
     void schedule(const double *P, const forte::Tuning &tuning, double fs, double slide, double bend);
   };

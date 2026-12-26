@@ -21,7 +21,7 @@ export const INSTRUMENT = {
   picks: [ // the eight its menu opens on, and its README's Where to start
     'Orchestral chimes: brass tubes, rawhide mallet',
     'Pedal down: every tube rings',
-    'Leather-wrapped mallet: the strike note alone',
+    'Leather-wrapped mallet: a dark boom under the note',
     'Plastic mallet: a brighter clang',
     'Garden wind chimes: thin aluminium',
     'Far off: twelve metres away',

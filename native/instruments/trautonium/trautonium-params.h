@@ -204,7 +204,7 @@ inline const Preset kPresets[] = {
   {"Bowed: slow fingers on three broad circuits", kPreset26, 11},
   {"One wire, sliding between keys", kPreset27, 1},
   {"Siren: a finger that takes a second and a half", kPreset28, 11},
-  {"A slow slide: quick up high, slow down low", kPreset29, 7},
+  {"A slow slide: every octave as long as the last", kPreset29, 7},
   {"Bird screams, after Sala’s for The Birds (1963)", kPreset30, 22},
   {"Hammering: a beak on wood", kPreset31, 11},
   {"Wing beats: slow pulses ring the circuits", kPreset32, 7},
