@@ -2,7 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
-import { handles } from '../../shared/handles.js';
+import { handles, tidy } from '../../shared/handles.js';
 import { INSTRUMENT } from './bowed-instrument.js';
 import { wasmModel } from './bowed-wasm.js';
 
@@ -38,6 +38,8 @@ const shell = createShell({
 
 const fmtN = (F) => (F >= 1 ? `${F.toFixed(2)} N` : `${(F * 1000).toFixed(F < 0.01 ? 1 : 0)} mN`);
 const design = () => phys.loopDesign(focus, shell.P, FS);
+const BETA = INSTRUMENT.groups.flatMap((g) => g.params).find((p) => p.id === 'beta');
+const betaAt = (b, L = design()) => tidy(BETA, (b * shell.P.beta) / L.beta); // Bow position for the focused key's wheel at b (the treble wheel stands nearer the bridge)
 
 function update() {
   const L = design();
@@ -50,7 +52,7 @@ function update() {
 
 function info() {
   const P = shell.P, L = design(), S = phys.schelleng(L, P), h = phys.helmholtz(L.beta, L.vB);
-  const F = st && st.key === focus && st.active ? st.FN : phys.keyForce(focus, P.velocity, P.force);
+  const F = st && st.key === focus && st.active ? st.FN : phys.keyForce(focus, P.velocity, P);
   const kind = st && st.key === focus && st.active ? st.kind : 'none';
   const rows = [
     ['string', `${(L.L * 100).toFixed(0)} cm, ${L.T.toFixed(0)} N, ${L.wound ? 'wound' : 'plain'} steel`],
@@ -61,7 +63,7 @@ function info() {
     ['Helmholtz slip', `${(h.vSlip * 100).toFixed(0)} cm/s for ${(L.beta * 100).toFixed(0)} % of each period`],
     ['corner amplitude at wheel', `${(L.vB * (1 - L.beta) * 1000 / L.f0).toFixed(2)} mm peak to peak`],
     ['Schelleng F_min … F_max', `${fmtN(S.Fmin)} … ${fmtN(S.Fmax)}`],
-    ['voiced touch', fmtN(phys.VOICED[focus])],
+    ['voiced touch', `${fmtN(phys.keyForce(focus, 0.7, { ...P, force: 1 }))} at this speed and place`],
     ['force now', `${fmtN(F)} = ${(F / S.Fmax).toFixed(2)} F_max`],
     ['motion', KIND[kind]],
   ];
@@ -123,7 +125,7 @@ animate(() => {
   ctx.stroke(); ctx.lineWidth = 1;
   ctx.fillStyle = css('--muted'); ctx.textAlign = 'left';
   ctx.fillText(`displacement × ${(g / 1000).toFixed(0)} px/mm`, x0, 12);
-  stringHands.handle({ x: xb, y: wy, params: ['beta'], cursor: 'ew-resize', set: (x) => ({ beta: (x - x0) / (x1 - x0) }) }); // the wheel's axle
+  stringHands.handle({ x: xb, y: wy, params: ['beta'], cursor: 'ew-resize', set: (x) => ({ beta: betaAt((x - x0) / (x1 - x0)) }) }); // the wheel's axle
 }, cvS);
 
 // ---- Schelleng diagram -----------------------------------------------------------
@@ -164,7 +166,15 @@ animate(() => {
   ctx.fillText('raucous', X(0.25), Math.max(pt + 10, Y(S(0.25).Fmax) - 6));
   ctx.fillText('Helmholtz', X(0.03), Y(Math.sqrt(S(0.03).Fmax * Math.max(S(0.03).Fmin, 1e-9))));
   ctx.fillText('surface sound', X(0.06), Math.min(pt + H - 4, Y(S(0.06).Fmin) + 14));
+  ctx.fillText('Schelleng’s F_max', X(0.045), Y(S(0.045).Fmax) - 8);
+  ctx.fillText('Schelleng’s F_min', X(0.13), Y(S(0.13).Fmin) - 6);
   ctx.globalAlpha = 1;
+  // the hand: where Key pressure as it stands puts this key's force at each place of the wheel
+  const hand = (beta, force = P.force) => phys.keyForce(focus, P.velocity, { ...P, beta, force });
+  ctx.setLineDash([2, 3]); ctx.strokeStyle = css('--text'); ctx.globalAlpha = 0.45;
+  ctx.beginPath();
+  for (let i = 0; i <= 60; i++) { const b = BETA.min * (BETA.max / BETA.min) ** (i / 60), y = Y(hand(b)); if (i) ctx.lineTo(X((b * L.beta) / P.beta), y); else ctx.moveTo(X((b * L.beta) / P.beta), y); }
+  ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
   // the key: voiced force and the live operating point
   const col = (k) => (k === 'helmholtz' ? css('--helm') : k === 'multiple' ? css('--multi') : k === 'raucous' ? css('--rauc') : css('--muted'));
   for (let i = 0; i < trail.length; i++) {
@@ -175,12 +185,12 @@ animate(() => {
   }
   ctx.globalAlpha = 1;
   const live = st && st.key === focus && st.active && st.FN > fLo;
-  const F = live ? st.FN : phys.keyForce(focus, P.velocity, P.force);
+  const F = live ? st.FN : phys.keyForce(focus, P.velocity, P);
   ctx.beginPath(); ctx.arc(X(L.beta), Y(Math.max(F, fLo)), 6, 0, 2 * Math.PI);
   if (live) { ctx.fillStyle = col(st.kind); ctx.fill(); }
   // where the controls put a key at rest: the wheel's place and the force
-  mapHands.handle({ x: X(L.beta), y: Y(Math.max(phys.keyForce(focus, P.velocity, P.force), fLo)), params: ['beta', 'force'], area: [pl, pt, pl + W, pt + H],
-    set: (x, y) => ({ beta: bLo * (bHi / bLo) ** ((x - pl) / W), force: (fHi * (fLo / fHi) ** ((y - pt) / H)) / phys.keyForce(focus, P.velocity, 1) }) });
+  mapHands.handle({ x: X(L.beta), y: Y(Math.max(phys.keyForce(focus, P.velocity, P), fLo)), params: ['beta', 'force'], area: [pl, pt, pl + W, pt + H],
+    set: (x, y) => { const beta = betaAt(bLo * (bHi / bLo) ** ((x - pl) / W)); return { beta, force: (fHi * (fLo / fHi) ** ((y - pt) / H)) / hand(beta, 1) }; } });
 }, cvD);
 
 // ---- bow-point velocity ---------------------------------------------------------------
@@ -274,11 +284,11 @@ animate(() => {
     ctx.fillStyle = css('--muted'); ctx.fillText(lab, pl + W + 24, pt + 14 + k * 16);
   });
   // this key's touch
-  const P = shell.P, rise = phys.riseTime(P.velocity, P.attack) * 1000, frac = phys.keyForce(focus, P.velocity, P.force) / attackMap.Fmax;
+  const P = shell.P, rise = phys.riseTime(P.velocity, P.attack) * 1000, frac = phys.keyForce(focus, P.velocity, P) / attackMap.Fmax;
   const xx = XR(Math.max(1, Math.min(150, rise))), yy = YF(Math.max(0.08, Math.min(1.04, frac)));
   attackHands.handle({ x: xx, y: yy, params: ['attack', 'force'], area: [pl, pt, pl + W, pt + H], set: (x, y) => ({
     attack: 150 ** (((x - pl) / cw - 0.5) / (NX - 1)) / (phys.riseTime(P.velocity, 1) * 1000),
-    force: ((fracs[0] + (((pt + H - y) / ch - 0.5) / (NY - 1)) * (fracs[NY - 1] - fracs[0])) * attackMap.Fmax) / phys.keyForce(focus, P.velocity, 1),
+    force: ((fracs[0] + (((pt + H - y) / ch - 0.5) / (NY - 1)) * (fracs[NY - 1] - fracs[0])) * attackMap.Fmax) / phys.keyForce(focus, P.velocity, { ...P, force: 1 }),
   }) });
   $('#attack-read').textContent = attackMap.done < NX * NY ? `computing ${Math.round((100 * attackMap.done) / (NX * NY))} %` : `touch: ${rise.toFixed(0)} ms rise, ${frac.toFixed(2)} F_max`;
 }, cvA);

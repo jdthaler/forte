@@ -69,7 +69,7 @@ inline const ParamInfo kParams[p::count] = {
   {"temp", "Air temperature", "Bars", ParamKind::continuous, 0, 40, 20, 0.5, false, false, nullptr, 0, kFormat_temp, 1},
   {"fullRange", "Full range (A0–C8)", "Bars", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
   {"tubes", "Resonator tubes", "Resonators", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
-  {"gap", "Bar–tube gap", "Resonators", ParamKind::continuous, 5, 80, 30, 0, true, false, nullptr, 0, kFormat_gap, 1},
+  {"gap", "Bar–tube gap", "Resonators", ParamKind::continuous, 5, 80, 27, 0, true, false, nullptr, 0, kFormat_gap, 1},
   {"detune", "Tube tuning", "Resonators", ParamKind::continuous, -200, 200, 0, 1, false, false, nullptr, 0, kFormat_detune, 3},
   {"motor", "Motor", "Motor", ParamKind::choice, 0, 2, 0, 1, false, true, kChoices_motor, 3, nullptr, 0, kKeys_motor},
   {"speed", "Shaft speed", "Motor", ParamKind::continuous, 0.5, 6, 2.25, 0.05, false, true, nullptr, 0, kFormat_speed, 1},
@@ -201,7 +201,7 @@ inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(
     .modWheel = p::speed, .modWheelMax = 6,
     .slide = p::strike, .slideMax = 0.05, .slideMin = 0.5,
     .controllers = kControllers, .controllerCount = 5,
-    .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2, .roomGain = 0.6, .venue = p::venue, .tone = -1, .trimDb = 3},
+    .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2, .roomGain = 0.6, .venue = p::venue, .tone = -1, .trimDb = 6.5},
     .midiVelocity = midiVelocity, .create = create,
   };
 }

@@ -28,7 +28,7 @@ const glide = (params, id, a, b, t0, t1, steps = 60, log = true) => Array.from({
 // with a 6/4–7 cadence. Common tones are tied, as an organist would, and the
 // voices are a few ms apart with slightly different touches, as a player's
 // would be. The treadle swells the wheel speed into the phrase and eases off
-// at the cadence, and the player presses in proportion (F/F_max stays put).
+// at the cadence, and the hand presses in proportion (F/F_max stays put).
 function chorale() {
   const S = [71, 69, 67, 66, 64, 67, 72, 71, 69, 67];
   const A = [67, 66, 64, 62, 60, 62, 64, 67, 66, 62];
@@ -48,7 +48,7 @@ function chorale() {
   const end = t.at(-1) + dur.at(-1) * beat, base = P({ room: 0.35 });
   const treadle = (a, b, t0, t1, n) => Array.from({ length: n + 1 }, (_, i) => {
     const u = i / n, v = a * (b / a) ** u;
-    return [t0 + u * (t1 - t0), 'params', { ...base, speed: v, force: v / 0.25 }];
+    return [t0 + u * (t1 - t0), 'params', { ...base, speed: v }];
   });
   return play(base, end + 1.2, [...treadle(0.2, 0.3, 0.1, t[6], 40), ...treadle(0.3, 0.22, t[7], end, 30), ...ev]);
 }
@@ -59,9 +59,9 @@ const demos = [
   ['02-force-sweep-surface-sound-then-helmholtz-then-raucous', () => play(P({ force: 0.03 }), 9.5, [[0.05, 'on', 50, 0.7], ...glide(P(), 'force', 0.03, 4, 0.8, 9, 90), [9.2, 'off', 50]])],
   // the same note with the wheel near the bridge, normal, far
   ['03-wheel-at-6-then-12-then-28-percent-sul-ponticello-to-sul-tasto', () => cat(
-    play(P({ beta: 0.06, force: 1.6 }), 2.6, [[0.05, 'on', 55, 0.8], [2.2, 'off', 55]]),
+    play(P({ beta: 0.06 }), 2.6, [[0.05, 'on', 55, 0.8], [2.2, 'off', 55]]),
     play(P(), 2.6, [[0.05, 'on', 55, 0.8], [2.2, 'off', 55]]),
-    play(P({ beta: 0.28, force: 0.6 }), 2.6, [[0.05, 'on', 55, 0.8], [2.2, 'off', 55]]))],
+    play(P({ beta: 0.28 }), 2.6, [[0.05, 'on', 55, 0.8], [2.2, 'off', 55]]))],
   // a held chord while the treadle speeds up, then an uneven treadle
   ['04-wheel-speed-12-to-50-cm-per-s-then-an-uneven-treadle', () => cat(
     play(P({ speed: 0.12 }), 5, [[0.05, 'on', 48, 0.8], [0.05, 'on', 55, 0.8], [0.05, 'on', 64, 0.8], ...glide(P(), 'speed', 0.12, 0.5, 0.6, 4.4, 60), [4.6, 'off', 48], [4.6, 'off', 55], [4.6, 'off', 64]]),

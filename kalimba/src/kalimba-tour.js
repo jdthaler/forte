@@ -8,16 +8,16 @@ export const TOUR = tour('kalimba', [
     play: [run('C4 E4 G4 C5 G4 E4', { step: 0.4, dur: 2 })],
     text: `A kalimba’s tine is a steel strip clamped at one end, pressed over a bridge, and free at the tip: a **cantilever**. The thumb pushes the tip down and lets it go, and the tine swings from that bent shape (slow motion in the view).
 
-A clamped–free bar’s first overtone sits about **6.27 times** the fundamental, nowhere near a harmonic: the bright, slightly out-of-tune ping at the start of each note, which fades in moments while the fundamental rings on.`,
+Its first overtone sits about **six and a half times** the fundamental, not on a harmonic: the bright, slightly out-of-tune ping at the start of each note, which fades in a fraction of a second while the fundamental rings on.`,
   },
   {
     title: 'Behind the bridge',
     views: ['The tine', 'Spectrum'],
     preset: 'Clamped at the bridge: overtone at 6.27',
-    play: [note('C5', { dur: 2 }), { at: 2, set: { back: 1.12 } }, note('C5', { at: 2.1, dur: 2 }), { at: 4.1, set: { back: 1 } }, note('C5', { at: 4.2, dur: 2 })],
+    play: [note('C5', { dur: 2 }), { at: 2, set: { back: 0.35 } }, note('C5', { at: 2.1, dur: 2 }), { at: 4.1, set: { back: 1, pluck: 0.736 } }, note('C5', { at: 4.2, dur: 2 })],
     text: `The tine doesn’t stop at the bridge: the part behind it, up to the clamp, moves too, and its length sets where the overtones fall.
 
-Clamped right at the bridge the overtone is at 6.27; with the usual back length (the second note) it moves down to about 5.6. With the back **as long as the front**, the overtone lands on the **9th harmonic** and blends into the note.`,
+Clamped right at the bridge the overtone is at 6.27; with a kalimba’s back length, about a third of the front (the second note), it moves up to about 6.5. In the third note the back is **as long as the front** and the thumb sits where the first overtone stays silent: the next one is left, exactly on the **9th harmonic**, and blends into the note.`,
   },
   {
     title: 'Nail or flesh',
