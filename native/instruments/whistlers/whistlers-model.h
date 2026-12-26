@@ -20,7 +20,11 @@ constexpr double F_CE1 = B0_NT * GYRO_HZ_PER_NT; // Hz: on the equator at L = 1 
 constexpr double FPE_K = 8978.66;            // Hz: the plasma frequency is FPE_K √n (n per cm³)
 constexpr double C_KM = 299792.458;          // km/s
 constexpr double RE_KM = 6371.2;             // the Earth's radius
-constexpr double TOP_KM = 1000;              // where the line leaves the ionosphere (below it is left out)
+constexpr double TOP_KM = 1000;              // the ionosphere's top: the line is followed above it, and what is below adds D_ION / √f
+// The dispersion of the ionosphere below TOP_KM, both ends of the line together: 98 ms at 5 kHz after
+// midnight, for an F layer whose critical frequency is 5 MHz (Singh et al. 1998, by Park's 1972
+// formula). Every frequency played is far below the gyrofrequency there (over 1 MHz), so it goes as 1/√f
+constexpr double D_ION = 6.9;                // s √Hz
 // The equatorial electron density (Carpenter & Anderson 1992, JGR 97, 1097), after midnight
 // (MLT 02): the saturated plasmasphere's reference term, log₁₀ n = −0.3145 L + 3.9043; across the
 // plasmapause n falls tenfold every ΔL = 0.1; the trough, (5800 + 300 t) L^−4.5 + (1 − e^−(L−2)/10)
@@ -49,6 +53,7 @@ struct Line {
   double neq = 0;     // per cm³: the electron density on the equator
   double alpha = 1;   // n ∝ (L R_E / r)^α along it
   double lam0 = 0;    // rad: the latitude it leaves the ionosphere at
+  double ion = 0;     // s √Hz: the dispersion of the ionosphere below its two ends
   // along it, at the Gauss–Legendre nodes of half the line (equator to foot): f_pe², f_ce (gyro), and
   // the node's weight × ds / c (s per unit group index), so a delay is a sum
   std::array<double, NGL> fpe2{}, gyro{}, ds{};
@@ -58,9 +63,10 @@ double eqDensity(double L, double lpp, double scale = 1);
 double alphaOf(double L, double lpp);
 Line lineAt(double L, double lpp, double scale);
 double fceAt(double L);
-// The whistler's group delay along the whole line (one hop, foot to foot), at f Hz: s.
+// The whistler's group delay over one hop, at f Hz: up through the ionosphere, along the line and
+// down through the ionosphere at the other end: s.
 double delay(const Line &ln, double f);
-// The delay from the southern foot to latitude lam (rad, −lam0 … lam0).
+// The delay from under the southern foot to latitude lam (rad, −lam0 … lam0).
 double delayTo(const Line &ln, double f, double lam);
 // The group refractive index for whistlers along the field (cold plasma, electrons): exact.
 double groupIndex(double fpe, double fce, double f);
@@ -97,6 +103,9 @@ double tweekCutoff(int m, double h);
 double tweekFreq(int m, double h, double d, double t);
 double tweekStart(int m, double h, double d, double ftop);
 double tweekAmp(int m, double h, double d, double f);
+// What the ionosphere has left of it at time t: it has come a way c t long, d of it along the ground
+// and the rest up and down, so it has met the ionosphere √((c t)² − d²) / 2h times, whatever its mode.
+double tweekLoss(double h, double d, double t);
 
 // A small fast random generator (Mulberry32), so a sequence of notes is the same every time.
 struct Rng {
