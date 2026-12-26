@@ -2,6 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './harpsichord-instrument.js';
 import { KEY_LO, KEY_HI, ROWS, jackSpeed, isVirginal } from './harpsichord-params.js';
@@ -61,7 +62,7 @@ function runSim() {
 // the speed lets the string go only 4 % (C6) to 23 % (C2) higher.
 const HAND_SLOW = 25;
 const pcv = $('#pluck');
-const jackHands = handles(shell, pcv);
+const jackHands = handles(shell, pcv), pluckTools = viewTools(pcv, { play: { label: 'Slowed to', options: { s3: '3 s', s10: '10 s' } } });
 let lift = null; // { y: the jack's height under the hand (m), at: when it last moved (s), v: how fast (m/s, as the jack) }
 function liftTo(y) {
   const t = performance.now() / 1000, dt = lift ? t - lift.at : 0;
@@ -75,11 +76,11 @@ animate(() => {
   const { ctx, w, h } = fit(pcv);
   ctx.clearRect(0, 0, w, h);
   jackHands.begin(ctx);
-  ctx.font = '10px system-ui, sans-serif';
-  if (!sim) { ctx.fillStyle = css('--muted'); ctx.fillText('play a key', 12, 18); return; }
+  const quiet = { color: css('--muted') };
+  if (!sim) { say(ctx, { basic: 'play a key', advanced: 'play a key' }, 12, 18, quiet); return; }
   const tr = sim.trace, n = tr.t.length, T = tr.t[n - 1] - tr.t[0];
-  // play the pluck over ~3 s, hold 1 s, loop
-  const play = 3, hold = 1, ph = ((performance.now() / 1000 - simT0) % (play + hold)) / play;
+  // play the pluck over 3 s or more, hold 1 s, loop
+  const play = viewLevel() === 2 ? +pluckTools.play.slice(1) : 3, hold = 1, ph = ((performance.now() / 1000 - simT0) % (play + hold)) / play;
   let k = Math.min(n - 1, Math.max(0, Math.floor(Math.min(1, ph) * (n - 1))));
   if (lift && performance.now() / 1000 - lift.at > 1.5) { lift = null; simT0 = performance.now() / 1000; }
   if (lift) { k = tr.y.findIndex((y) => y >= lift.y); if (k < 0) k = n - 1; }
@@ -102,7 +103,7 @@ animate(() => {
   ctx.fillStyle = '#3a3226'; ctx.strokeStyle = '#6b5a40';
   ctx.fillRect(X(zMin), Y(yj + 3e-3), X(0) - X(zMin), Y(yj - 6e-3) - Y(yj + 3e-3));
   ctx.strokeRect(X(zMin) + 0.5, Y(yj + 3e-3) + 0.5, X(0) - X(zMin) - 1, Y(yj - 6e-3) - Y(yj + 3e-3) - 1);
-  ctx.fillStyle = css('--muted'); ctx.save(); ctx.translate(X(zMin) + 11, Y(yj - 1e-3)); ctx.rotate(-Math.PI / 2); ctx.fillText('jack', 0, 0); ctx.restore();
+  ctx.save(); ctx.translate(X(zMin) + 12, Y(yj - 1e-3)); ctx.rotate(-Math.PI / 2); say(ctx, { basic: 'jack', advanced: 'jack' }, 0, 0, quiet); ctx.restore();
   const grip = 1.6e-3; // the ring, this far over the plectrum's root
   jackHands.handle({
     x: (X(zMin) + X(0)) / 2, y: Y(yj + grip), params: ['velocity'], name: 'Jack', cursor: 'ns-resize', area: [X(zMin) - 6, 0, X(0) + 2, sceneH],
@@ -120,43 +121,41 @@ animate(() => {
   for (let i = 0; i <= 40; i++) { const z = (len * i) / 40; const y = yj - defl(z); if (i) ctx.lineTo(X(z), Y(y)); else ctx.moveTo(X(z), Y(y)); }
   for (let i = 40; i >= 0; i--) { const z = (len * i) / 40; const y = yj - defl(z) - th2 * (1 - 0.15 * (pl.tau || 0) * (z / len)); ctx.lineTo(X(z), Y(y)); }
   ctx.closePath(); ctx.fillStyle = sim.row === 'four' ? '#7cc8ff' : css('--accent'); ctx.globalAlpha = 0.85; ctx.fill(); ctx.globalAlpha = 1;
-  ctx.fillStyle = css('--muted'); ctx.fillText(`${pl.material === 'quill' ? 'quill' : 'Delrin'} plectrum, ℓ = ${(len * 1e3).toFixed(1)} mm`, X(0) + 4, sceneH - 4);
+  say(ctx, { basic: pl.material === 'quill' ? 'a feather’s quill' : 'plastic plectrum', advanced: `${pl.material === 'quill' ? 'quill' : 'Delrin'} plectrum, ℓ = ${(len * 1e3).toFixed(1)} mm` }, X(0) + 4, sceneH - 4, quiet);
+  scaleBar(ctx, sceneW - 76, 22, 1000 / s, 'mm', { want: 50 });
   // the string: a circle of its diameter (×1), at its height and sideways position
   const relI = sim.released !== null ? Math.round((sim.released - tr.t[0]) / (tr.t[1] - tr.t[0])) : n;
   const zS = k < relI ? tr.z[k] : pl.s0 + (tr.z[Math.max(0, relI - 1)] - pl.s0) * Math.exp(-(k - relI) / 6);
   const uS = tr.u[k], rS = Math.max(2.5, (d / 2) * s);
   ctx.fillStyle = WIRE_COL[sim.S.mat.name];
   ctx.beginPath(); ctx.arc(X(zS), Y(uS + d / 2), rS, 0, 2 * Math.PI); ctx.fill();
-  ctx.fillStyle = css('--text');
-  ctx.fillText(`${sim.S.mat.name} string, ${(d * 1e3).toFixed(2)} mm`, Math.min(X(zS) + rS + 4, w - 110), Y(uS + d / 2) - rS - 2);
+  say(ctx, { basic: 'string, end on', advanced: `${sim.S.mat.name} string, ${(d * 1e3).toFixed(2)} mm` }, Math.min(X(zS) + rS + 4, sceneW - (viewLevel() === 2 ? 118 : 92)), Y(uS + d / 2) - rS - 2);
   if (F > 0) { // the force on the string, as an arrow
     const a = Math.min(40, 14 * F);
     ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(zS), Y(uS) + 2); ctx.lineTo(X(zS), Y(uS) + 2 + a); ctx.stroke(); ctx.lineWidth = 1;
   }
   ctx.restore();
   // time plot: force (N) and string height (mm)
-  const plotY0 = wide ? 22 : sceneH + 8, ph2 = wide ? h - 40 : h - plotY0 - 14;
-  ctx.fillStyle = css('--muted'); ctx.textAlign = 'right';
-  ctx.fillText(`${((tr.t[k] - tr.t[0]) * 1000).toFixed(1)} of ${(T * 1000).toFixed(1)} ms (${(play / Math.max(T, 1e-4)).toFixed(0)}× slower)`, w - 8, 12);
-  ctx.textAlign = 'left';
+  const plotY0 = wide ? 14 : sceneH + 8, ph2 = h - plotY0;
+  say(ctx, { basic: `${(play / Math.max(T, 1e-4)).toFixed(0)} times slower`, advanced: `${((tr.t[k] - tr.t[0]) * 1000).toFixed(1)} of ${(T * 1000).toFixed(1)} ms (${(play / Math.max(T, 1e-4)).toFixed(0)}× slower)` }, w - 8, 12, { align: 'right', ...quiet });
   if (ph2 > 20) {
-    const x0 = wide ? sceneW + 14 : 34, x1 = w - 8, tX = (t) => x0 + ((t - tr.t[0]) / Math.max(T, 1e-6)) * (x1 - x0);
     let Fm = 0.5, Um = 1e-3;
     for (let i = 0; i < n; i++) { Fm = Math.max(Fm, tr.F[i]); Um = Math.max(Um, Math.abs(tr.u[i])); }
-    const yF = (f) => plotY0 + ph2 - (f / Fm) * ph2 * 0.9, yU = (u) => plotY0 + ph2 / 2 - (u / Um) * ph2 * 0.45;
-    ctx.strokeStyle = css('--grid'); ctx.strokeRect(x0 + 0.5, plotY0 + 0.5, x1 - x0, ph2);
+    const left = wide ? Math.round(sceneW) : 0, uMm = (1000 * Um) / 0.9;
+    const G = frame(ctx, w - left, ph2, { left, top: plotY0, x: { lo: 0, hi: 1000 * Math.max(T, 1e-6), name: 'time', unit: 'ms', words: ['the jack rises', 'later'] }, y: { lo: 0, hi: Fm / 0.9, name: 'force', unit: 'N', words: [null, 'push'] }, y2: viewLevel() === 2 ? { lo: -uMm, hi: uMm, name: 'string’s height', short: 'height', unit: 'mm' } : null });
+    const { l: x0, r: x1, t: ceil, b: floor } = G.box, tX = (t) => G.X(1000 * (t - tr.t[0])), yF = G.Y, yU = (u) => (ceil + floor) / 2 - ((1000 * u) / uMm) * ((floor - ceil) / 2);
     ctx.strokeStyle = css('--accent'); ctx.lineWidth = 1.5; ctx.beginPath();
     for (let i = 0; i < n; i++) { const X1 = tX(tr.t[i]), Y1 = yF(tr.F[i]); if (i) ctx.lineTo(X1, Y1); else ctx.moveTo(X1, Y1); }
     ctx.stroke();
     ctx.strokeStyle = '#9fb4c8'; ctx.beginPath();
     for (let i = 0; i < n; i++) { const X1 = tX(tr.t[i]), Y1 = yU(tr.u[i]); if (i) ctx.lineTo(X1, Y1); else ctx.moveTo(X1, Y1); }
     ctx.stroke(); ctx.lineWidth = 1;
-    if (sim.released !== null) { ctx.strokeStyle = css('--muted'); ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(tX(sim.released), plotY0); ctx.lineTo(tX(sim.released), plotY0 + ph2); ctx.stroke(); ctx.setLineDash([]); }
-    ctx.strokeStyle = css('--text'); ctx.beginPath(); ctx.moveTo(tX(tr.t[k]), plotY0); ctx.lineTo(tX(tr.t[k]), plotY0 + ph2); ctx.stroke();
-    ctx.fillStyle = css('--accent'); ctx.fillText(`F ≤ ${Fm.toFixed(1)} N`, x0 + 4, plotY0 + 11);
-    ctx.fillStyle = '#9fb4c8'; ctx.fillText(`string height (±${(Um * 1e3).toFixed(1)} mm)`, x0 + 74, plotY0 + 11);
-    ctx.fillStyle = css('--muted'); ctx.fillText('jack rising →', x0 + 4, plotY0 + ph2 - 4);
-    if (engineInfo) { ctx.textAlign = 'right'; ctx.fillText(`engine: ${engineInfo.F.toFixed(2)} N, ${(engineInfo.u * 1e3).toFixed(2)} mm`, x1 - 4, plotY0 + ph2 - 4); ctx.textAlign = 'left'; }
+    if (sim.released !== null) { ctx.strokeStyle = css('--muted'); ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(tX(sim.released), ceil); ctx.lineTo(tX(sim.released), floor); ctx.stroke(); ctx.setLineDash([]); say(ctx, { basic: 'it lets go', advanced: 'release' }, tX(sim.released) - 4, ceil + 12, { align: 'right', ...quiet }); }
+    ctx.strokeStyle = css('--text'); ctx.beginPath(); ctx.moveTo(tX(tr.t[k]), ceil); ctx.lineTo(tX(tr.t[k]), floor); ctx.stroke();
+    say(ctx, { basic: 'push of the plectrum', advanced: 'force' }, x0 + 4, ceil + 12, { color: css('--accent') });
+    say(ctx, { basic: 'the string’s height', advanced: 'string’s height' }, x0 + 4, ceil + 26, { color: '#9fb4c8' });
+    if (engineInfo) say(ctx, { advanced: `engine: ${engineInfo.F.toFixed(2)} N, ${(engineInfo.u * 1e3).toFixed(2)} mm` }, x1 - 4, floor - 4, { align: 'right', ...quiet });
+    G.read();
   }
 }, pcv);
 
@@ -182,26 +181,21 @@ function update() {
   }
   spectro.set(S.f0, notches);
 }
-const scaleHands = handles(shell, scv);
+const scaleHands = handles(shell, scv), scaleTools = viewTools(scv, { show: { label: 'Show', options: { all: 'All', len: 'Lengths', pluck: 'Plucking', B: 'B' } } });
 animate(() => {
   const { ctx, w, h } = fit(scv);
   ctx.clearRect(0, 0, w, h);
   scaleHands.begin(ctx);
   if (!scaleRows.length) return;
-  const x0 = 34, x1 = w - 40, y0 = 8, y1 = h - 18;
-  const X = (m) => x0 + ((m - KEY_LO) / (KEY_HI - KEY_LO)) * (x1 - x0);
-  const lo = Math.log(0.004), hi = Math.log(2.5), Y = (L) => y1 - ((Math.log(L) - lo) / (hi - lo)) * (y1 - y0);
-  const bl = Math.log(1e-6), bh = Math.log(2e-3), YB = (B) => y1 - ((Math.log(B) - bl) / (bh - bl)) * (y1 - y0);
-  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.textAlign = 'right';
-  for (const L of [0.01, 0.03, 0.1, 0.3, 1]) { ctx.beginPath(); ctx.moveTo(x0, Y(L)); ctx.lineTo(x1, Y(L)); ctx.stroke(); ctx.fillText(L >= 1 ? `${L} m` : `${L * 100} cm`, x0 - 3, Y(L) + 3); }
-  ctx.textAlign = 'left';
-  for (const B of [1e-5, 1e-4, 1e-3]) ctx.fillText(`${B.toExponential(0)}`, x1 + 3, YB(B) + 3);
-  ctx.textAlign = 'center';
-  for (let m = 36; m <= KEY_HI; m += 12) ctx.fillText(noteName(m), X(m), h - 5);
-  ctx.textAlign = 'left';
+  const F = frame(ctx, w, h, {
+    x: { lo: KEY_LO, hi: KEY_HI, name: 'key', words: ['low notes', 'high notes'], ticks: Array.from({ length: Math.floor((KEY_HI - 36) / 12) + 1 }, (_, i) => 36 + 12 * i), format: noteName },
+    y: { lo: 0.4, hi: 250, scale: 'log', name: 'from the nut', unit: 'cm', words: ['short', 'long'], ticks: [1, 3, 10, 30, 100], format: String },
+    y2: viewLevel() === 2 ? { lo: 1e-6, hi: 2e-3, scale: 'log', name: 'inharmonicity B', ticks: [1e-5, 1e-4, 1e-3], format: (B) => `10${{ '-5': '⁻⁵', '-4': '⁻⁴', '-3': '⁻³' }[Math.round(Math.log10(B))]}` } : null });
+  const { X, box: { t: y0, b: y1 } } = F, Y = (L) => F.Y(100 * L), YB = (B) => y1 - ((Math.log(B) - Math.log(1e-6)) / Math.log(2e3)) * (y1 - y0);
+  const shows = (what) => viewLevel() !== 2 || ['all', what].includes(scaleTools.show);
   // strings, coloured by what they are made of (a virginal has no 4′)
   const virginal = isVirginal(shell.P);
-  for (const [key, mk, w2] of virginal ? [['L8', 'mat8', 3]] : [['L8', 'mat8', 3], ['L4', 'mat4', 2]]) {
+  if (shows('len')) for (const [key, mk, w2] of virginal ? [['L8', 'mat8', 3]] : [['L8', 'mat8', 3], ['L4', 'mat4', 2]]) {
     for (let i = 1; i < scaleRows.length; i++) {
       const a = scaleRows[i - 1], b = scaleRows[i];
       ctx.strokeStyle = WIRE_COL[b[mk]]; ctx.lineWidth = w2;
@@ -209,10 +203,10 @@ animate(() => {
     }
   }
   ctx.lineWidth = 1;
-  ctx.fillStyle = css('--muted'); ctx.fillText('8′', X(KEY_LO) + 2, Y(scaleRows[0].L8) - 5); if (!virginal) ctx.fillText('4′', X(KEY_LO) + 2, Y(scaleRows[0].L4) + 12);
+  if (shows('len')) { say(ctx, { basic: 'how long the strings are', advanced: '8′' }, X(KEY_LO) + 4, Y(scaleRows[0].L8) + (viewLevel() === 1 ? 15 : -5), { color: css('--muted') }); if (!virginal) say(ctx, { advanced: '4′' }, X(KEY_LO) + 4, Y(scaleRows[0].L4) + 12, { color: css('--muted') }); }
   // plucking points (distance from the nut): engaged rows bold
   const rows = combState ? combState.reg.rows : [];
-  for (const row of ALL_ROWS()) {
+  if (shows('pluck')) for (const row of ALL_ROWS()) {
     ctx.strokeStyle = ROW_COL[row]; ctx.globalAlpha = rows.includes(row) ? 1 : 0.35; ctx.setLineDash(rows.includes(row) ? [] : [2, 3]);
     ctx.beginPath();
     scaleRows.forEach((r, i) => { const y = Y(r.x[row]); if (i) ctx.lineTo(X(r.m), y); else ctx.moveTo(X(r.m), y); });
@@ -220,42 +214,38 @@ animate(() => {
   }
   ctx.setLineDash([]); ctx.globalAlpha = 1;
   // name each row's curve where they do not collide
-  for (const [row, at, dy] of [['front', 0.18, 11], ['back', 0.3, -3], ['four', 0.62, -3], ['lute', 0.3, -3]].filter(([r]) => ALL_ROWS().includes(r))) {
+  for (const [row, at, dy] of [['front', 0.18, 11], ['back', 0.3, -3], ['four', 0.62, -3], ['lute', 0.3, -3]].filter(([r]) => shows('pluck') && ALL_ROWS().includes(r))) {
     const r = scaleRows[Math.round((scaleRows.length - 1) * at)];
-    ctx.fillStyle = ROW_COL[row]; ctx.globalAlpha = rows.includes(row) ? 1 : 0.5; ctx.fillText(rowName(row), X(r.m) + 2, Y(r.x[row]) + dy);
+    if (viewLevel() === 2 || row === 'front' || virginal) say(ctx, { basic: 'where each is plucked', advanced: rowName(row) }, X(r.m) + 2, Y(r.x[row]) + dy, { color: ROW_COL[row] });
   }
   ctx.globalAlpha = 1;
   // each row's plucking point is set at c² (a virginal's line of jacks as a whole)
-  const at = scaleRows.find((r) => r.m === 72), metres = (y) => Math.exp(lo + ((y1 - y) / (y1 - y0)) * (hi - lo));
-  if (at) for (const row of ALL_ROWS()) {
+  const at = scaleRows.find((r) => r.m === 72), metres = (y) => F.unY(y) / 100;
+  if (at && shows('pluck')) for (const row of ALL_ROWS()) {
     const id = virginal ? 'jackLine' : { front: 'xFront', back: 'xBack', four: 'xFour', lute: 'xLute' }[row];
     if (rows.includes(row) || !rows.length) scaleHands.handle({ x: X(72), y: Y(at.x[row]), params: [id], cursor: 'ns-resize', set: (x, y) => ({ [id]: metres(y) * 1000 - (virginal ? at.x[row] * 1000 - shell.P.jackLine : 0) }) });
   }
   // inharmonicity
   ctx.strokeStyle = '#d8a0ff';
-  for (const k of virginal ? ['B8'] : ['B8', 'B4']) { ctx.setLineDash(k === 'B4' ? [3, 3] : []); ctx.beginPath(); scaleRows.forEach((r, i) => { const y = YB(r[k]); if (i) ctx.lineTo(X(r.m), y); else ctx.moveTo(X(r.m), y); }); ctx.stroke(); }
+  if (viewLevel() !== 1 && shows('B')) for (const k of virginal ? ['B8'] : ['B8', 'B4']) { ctx.setLineDash(k === 'B4' ? [3, 3] : []); ctx.beginPath(); scaleRows.forEach((r, i) => { const y = YB(r[k]); if (i) ctx.lineTo(X(r.m), y); else ctx.moveTo(X(r.m), y); }); ctx.stroke(); }
   ctx.setLineDash([]);
   // focus key
   ctx.strokeStyle = css('--text'); ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(X(focus), y0); ctx.lineTo(X(focus), y1); ctx.stroke(); ctx.globalAlpha = 1;
+  F.read(({ x, y, y2 }) => `${noteName(Math.round(x))} · ${y.toPrecision(3)} cm · B ${y2.toExponential(1)}`);
 }, scv);
 
 // ---- the comb and the live spectrum -----------------------------------------------------
-const ccv = $('#comb');
+const ccv = $('#comb'), combTools = viewTools(ccv, { freq: { label: 'Frequency', options: { log: 'Log', linear: 'Linear' } } }, { hold: true });
 animate(() => {
   const { ctx, w, h } = fit(ccv);
   ctx.clearRect(0, 0, w, h);
-  const fLo = 30, fHi = 14000, dbTop = 0, dbRange = 90, padL = 34, padR = 8, padT = 6, padB = 18;
-  const X = (f) => padL + ((w - padL - padR) * Math.log(f / fLo)) / Math.log(fHi / fLo);
-  const Y = (d) => padT + ((h - padT - padB) * (dbTop - d)) / dbRange;
-  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
-  for (const f of [50, 100, 200, 500, 1000, 2000, 5000, 10000]) { ctx.beginPath(); ctx.moveTo(X(f), padT); ctx.lineTo(X(f), h - padB); ctx.stroke(); ctx.fillText(f >= 1000 ? `${f / 1000}k` : `${f}`, X(f), h - 5); }
-  ctx.textAlign = 'right';
-  for (let d = dbTop; d >= dbTop - dbRange; d -= 30) { ctx.beginPath(); ctx.moveTo(padL, Y(d)); ctx.lineTo(w - padR, Y(d)); ctx.stroke(); ctx.fillText(`${d}`, padL - 4, Y(d) + 3); }
-  ctx.textAlign = 'left';
+  const fLo = 30, fHi = 14000, dbTop = 0, dbRange = 90, adv = viewLevel() === 2;
+  const F = frame(ctx, w, h, { x: { lo: fLo, hi: fHi, ...(adv && combTools.freq === 'linear' ? {} : { scale: 'log' }), name: 'frequency', unit: 'Hz', words: ['low notes', 'high notes'] }, y: { lo: dbTop - dbRange - 20, hi: dbTop - 20, name: 'level', unit: 'dB of full scale', words: ['quiet', 'loud'] } });
+  const { X, box: { r: right, t: padT } } = F, Y = (d) => F.Y(d - 20); // (the plot's top is 20 dB under full scale)
   // live output
   let livePk = -200;
   if (analyser) {
-    analyser.getFloatFrequencyData(fft);
+    if (!(adv && combTools.held)) analyser.getFloatFrequencyData(fft);
     const fs = analyser.context.sampleRate, N = fft.length;
     ctx.beginPath();
     let started = false;
@@ -268,6 +258,7 @@ animate(() => {
     }
     ctx.strokeStyle = css('--text'); ctx.globalAlpha = 0.45; ctx.stroke(); ctx.globalAlpha = 1;
   }
+  F.read();
   if (!combState) return;
   const { reg, P } = combState, top = livePk > -80 ? Math.min(-3, livePk) : -12;
   let yLab = padT + 12;
@@ -292,12 +283,9 @@ animate(() => {
       if (i) ctx.lineTo(X(f), Y(db)); else ctx.moveTo(X(f), Y(db));
     }
     ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
-    ctx.fillStyle = col; ctx.textAlign = 'right';
-    ctx.fillText(`${rowName(row)}: β = x/L = ${beta.toFixed(3)} (1/${(1 / beta).toFixed(1)}), notches at ${(f1 / beta).toFixed(0)} Hz × k`, w - padR - 4, yLab);
-    ctx.textAlign = 'left'; yLab += 12;
+    say(ctx, { basic: row === reg.rows[0] ? 'dashed: it dips at the tones a pluck there misses' : null, advanced: `${rowName(row)}: β = x/L = ${beta.toFixed(3)} (1/${(1 / beta).toFixed(1)}), notches at ${(f1 / beta).toFixed(0)} Hz × k` }, right - 4, yLab, { align: 'right', color: col });
+    yLab += 14;
   }
-  ctx.fillStyle = css('--muted');
-  ctx.fillText(`${noteName(focus)}`, padL + 4, padT + 12);
 }, ccv);
 
 update();

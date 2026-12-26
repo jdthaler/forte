@@ -7,6 +7,7 @@ import { createShell } from '../../shared/shell.js';
 import { INSTRUMENT } from './piano-instrument.js';
 import { noteName, MATERIALS, NMAX_MODES } from './materials.js';
 import { PianoWasmEngine, wasmModel } from './piano-wasm.js'; // (the slow-motion view runs its own engine)
+import { onViews } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { MotionView, SpectrumView, drawSection, FAMILY } from './viz.js';
 import { SpectrogramView, animate } from '../../shared/views.js';
@@ -147,6 +148,7 @@ function runSim(key, velocity) {
   const families = present.filter((fam) => !(data.side && fam === 1)).map((fam) => ({ fam, f: Array.from(model.families[fam].omega, (w) => w / (2 * Math.PI)) }));
   spectrum.set({ f0: model.info.f0, list, families });
   spectro.set(model.info.f0, list.filter((p) => p.db > -50).map((p) => ({ f: p.f, color: FAMILY[p.fam].color, alpha: 0.25 + 0.6 * (1 + p.db / 50) })));
+  $('#legend-plain').innerHTML = `<span><i style="background:#e6e8ee"></i>what you hear</span>` + present.map((f) => `<span><i style="background:${FAMILY[f].color}"></i>${['tones of its bending', 'bending sideways', 'twisting'][f]}</span>`).join('');
   $('#legend').innerHTML = present.map((f) => `<span><i style="background:${FAMILY[f].color}"></i>${legendName(f)}${data.side && f === 1 ? ': the same partials' : ''}</span>`).join('')
     + `<span>hammer contact ${contactMs.toFixed(2)} ms · peak force ${Fmax.toFixed(1)} N</span>`;
 }
@@ -201,6 +203,7 @@ for (const b of document.querySelectorAll('.tab')) {
 }
 setSpecMode('spectrum');
 window.addEventListener('resize', section);
+onViews(section);
 animate(() => { if (sectionHands.awake()) section(); }, $('#section')); // (else it is drawn when something changes)
 
 setFocus(60, P().velocity);

@@ -2,6 +2,7 @@
 
 import { createShell } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
+import { frame, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { keyFreq } from '../../shared/dsp.js';
 import { INSTRUMENT } from './pipes-instrument.js';
@@ -115,18 +116,18 @@ function period(m) {
   return { a: ups[ups.length - 2], b: ups[ups.length - 1] };
 }
 const lerp = (arr, u) => { const i = Math.max(0, Math.min(arr.length - 2, Math.floor(u))), f = u - i; return arr[i] + (arr[i + 1] - arr[i]) * f; };
-const phaseNow = () => ((performance.now() / 1000) % 2) / 2;
+const cycleSec = () => (viewLevel() === 2 ? +jetTools.pace.slice(1) : 2); // seconds a cycle is drawn over
+const phaseNow = () => ((performance.now() / 1000) % cycleSec()) / cycleSec();
 let infoTimer = 0;
 
 // ---- view 1: the jet in the mouth -------------------------------------------------------------------
 // A cut through the mouth turned on its side: the jet runs left to right from the flue to the
 // labium; outside the pipe is up, inside is down. Sideways (in and out) is drawn wider than along.
-const jcv = $('#jet'), jetHands = handles(shell, jcv);
+const jcv = $('#jet'), jetHands = handles(shell, jcv), jetTools = viewTools(jcv, { pace: { label: 'One cycle takes', options: { s2: '2 s', s8: '8 s' } } });
 animate(() => {
   const { ctx, w, h } = fit(jcv);
   ctx.clearRect(0, 0, w, h);
   jetHands.begin(ctx);
-  ctx.font = '10px system-ui, sans-serif';
   if (!model) return;
   if (performance.now() - infoTimer > 250) { infoTimer = performance.now(); info(); }
   const g = model.geo, live = msg && msg.key === focus && msg.n && msg.rank === shown ? msg : null;
@@ -141,8 +142,8 @@ animate(() => {
   const sy = jetHands.steady('across', Math.min((0.36 * (bot - top)) / (etaMax + g.b), 40 * sxA));
   const X = (x) => x0 + x * sxA, Y = (eta) => ym + eta * sy; // + is into the pipe (down)
   const exag = sy / sxA;
-  ctx.fillStyle = css('--muted'); ctx.textAlign = 'left';
-  ctx.fillText('↑ outside', 4, top + 12); ctx.fillText('↓ inside the pipe', 4, bot - 4);
+  const quiet = { color: css('--muted') }, right = { align: 'right', ...quiet };
+  say(ctx, { basic: '↑ outside', advanced: '↑ outside' }, 4, top + 14, quiet); say(ctx, { basic: '↓ inside the pipe', advanced: '↓ inside the pipe' }, 4, bot - 4, quiet);
   const u = phaseNow(), NX = 64, shape = new Array(NX + 1).fill(0);
   let q = 0.5, vNow = 0, vmax = 1e-9;
   if (fr) {
@@ -165,20 +166,19 @@ animate(() => {
   ctx.fillRect(x0 - 40, Y(-b0) - lip, 40, lip);
   ctx.fillStyle = '#4a4f5c';
   ctx.fillRect(x0 - 40, Y(b0), 40, Math.min(bot - Y(b0), 3 * lip));
-  ctx.fillStyle = css('--muted'); ctx.textAlign = 'right';
-  ctx.fillText('lower lip', x0 - 4, Y(-b0) - lip - 3);
-  ctx.fillText('languid', x0 - 4, Math.min(bot - 2, Y(b0) + 3 * lip + 11));
+  say(ctx, { basic: 'air blown in →', advanced: 'lower lip' }, x0 - 4, Y(-b0) - lip - 4, right);
+  say(ctx, { advanced: 'languid' }, x0 - 4, Math.min(bot - 2, Y(b0) + 3 * lip + 11), right);
   // the upper lip, bevelled to its edge (the labium) y₀ off the jet's axis, into the pipe's side
   const xl = X(g.W), yl = Y(g.y0);
   ctx.fillStyle = '#5b6170';
   ctx.beginPath(); ctx.moveTo(xl, yl); ctx.lineTo(xl + 22, yl - lip); ctx.lineTo(w - 4, yl - lip); ctx.lineTo(w - 4, yl + 2); ctx.lineTo(xl + 22, yl + 2); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = css('--muted'); ctx.textAlign = 'right';
-  ctx.fillText('labium', w - 6, yl - lip - 3);
+  say(ctx, { basic: 'the sharp upper lip', advanced: 'labium' }, w - 6, yl - lip - 4, right);
   // the cut-up
   ctx.strokeStyle = css('--grid'); ctx.setLineDash([2, 3]);
   ctx.beginPath(); ctx.moveTo(X(0), top + 14); ctx.lineTo(X(0), bot); ctx.moveTo(xl, top + 14); ctx.lineTo(xl, bot); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
-  ctx.fillText(`cut-up W = ${mm(g.W)}`, (X(0) + xl) / 2, bot - 4);
+  say(ctx, { advanced: `cut-up W = ${mm(g.W)}` }, (X(0) + xl) / 2, bot - 4, { align: 'center', ...quiet });
+  scaleBar(ctx, xl + 34, bot - 8, 1000 / sxA, 'mm', { want: 50 });
+  scaleBar(ctx, w - 44, bot - 22, 1000 / sy, 'mm', { want: 0.16 * (bot - top), vertical: true });
   // the jet about its centre line
   ctx.fillStyle = css('--accent'); ctx.globalAlpha = 0.85;
   ctx.beginPath();
@@ -201,9 +201,8 @@ animate(() => {
     if (Math.abs(len) > 5) { const d = Math.sign(len), ye2 = ya + len; ctx.beginPath(); ctx.moveTo(xa, ye2); ctx.lineTo(xa - 4, ye2 - 6 * d); ctx.lineTo(xa + 4, ye2 - 6 * d); ctx.closePath(); ctx.fill(); }
     ctx.lineWidth = 1;
     const T = (fr.per.b - fr.per.a) * fr.dt;
-    ctx.fillStyle = css('--text'); ctx.textAlign = 'left';
-    ctx.fillText(`${(1 / T).toFixed(1)} Hz, ${(2 / T).toFixed(0)}× slower · ${(100 * q).toFixed(0)} % of the jet into the pipe · across ×${exag.toFixed(0)}`, 4, 11);
-  } else { ctx.fillStyle = css('--muted'); ctx.textAlign = 'left'; ctx.fillText('at rest: play a key', 4, 11); }
+    say(ctx, { basic: 'the ribbon of air swings in and out', advanced: `${(1 / T).toFixed(1)} Hz, ${(cycleSec() / T).toFixed(0)}× slower · ${(100 * q).toFixed(0)} % of the jet into the pipe · across ×${exag.toFixed(0)}` }, 4, 12);
+  } else say(ctx, { basic: 'play a key', advanced: 'at rest: play a key' }, 4, 12, quiet);
   const W0 = g.W / shell.P.cutup; // the mouth as it is cut to begin with
   jetHands.handle({ x: xl, y: yl, params: ['cutup', 'offset'], set: (x, y) => ({ cutup: (x - x0) / sxA / W0, offset: (y - ym) / sy / g.b / (model.stopped ? OFFSET_STOPPED : 1) }) });
 }, jcv);
@@ -213,28 +212,22 @@ const lcv = $('#loop');
 animate(() => {
   const { ctx, w, h } = fit(lcv);
   ctx.clearRect(0, 0, w, h);
-  ctx.font = '10px system-ui, sans-serif';
   const fr = frozen && msg && msg.key === focus && frozen.key === focus && frozen.rank === shown ? frozen : null;
-  const padL = 42, padB = 18, padT = 8, padR = 8;
-  if (!fr) { ctx.fillStyle = css('--muted'); ctx.fillText('play a key', padL + 6, padT + 14); $('#loop-read').textContent = ''; return; }
+  if (!fr) { say(ctx, { basic: 'play a key', advanced: 'play a key' }, 14, 20, { color: css('--muted') }); $('#loop-read').textContent = ''; return; }
   let vMax = 1e-6, pMax = 1e-6;
   const n = fr.v.length;
   for (let i = 0; i < n; i++) { vMax = Math.max(vMax, Math.abs(fr.v[i])); pMax = Math.max(pMax, Math.abs(fr.dp[i])); }
   vMax *= 1.1; pMax *= 1.1;
-  const X = (v) => padL + ((v + vMax) / (2 * vMax)) * (w - padL - padR), Y = (p) => padT + ((pMax - p) / (2 * pMax)) * (h - padT - padB);
-  ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted');
-  ctx.beginPath(); ctx.moveTo(X(0), padT); ctx.lineTo(X(0), h - padB); ctx.moveTo(padL, Y(0)); ctx.lineTo(w - padR, Y(0)); ctx.stroke();
-  ctx.textAlign = 'center';
-  for (const v of [-vMax / 1.1, vMax / 1.1]) ctx.fillText(`${v.toFixed(v > 9.95 || v < -9.95 ? 0 : 1)}`, X(v), h - 5);
-  ctx.fillText('air through the mouth (m/s), into the pipe →', (padL + w - padR) / 2, h - 5);
-  ctx.textAlign = 'right';
-  for (const p of [-pMax / 1.1, pMax / 1.1]) ctx.fillText(`${p.toFixed(0)}`, padL - 4, Y(p) + 3);
-  ctx.save(); ctx.translate(10, h / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText('pressure (Pa)', 0, 0); ctx.restore();
+  const F = frame(ctx, w, h, { x: { lo: -vMax, hi: vMax, name: 'air through the mouth, into the pipe', short: 'air into the pipe', unit: 'm/s', words: ['air out', 'air in'] }, y: { lo: -pMax, hi: pMax, name: 'pressure on it', short: 'pressure', unit: 'Pa', words: ['pull', 'push'] } });
+  const { X, Y } = F;
+  ctx.strokeStyle = css('--grid');
+  ctx.beginPath(); ctx.moveTo(X(0), F.box.t); ctx.lineTo(X(0), F.box.b); ctx.moveTo(F.box.l, Y(0)); ctx.lineTo(F.box.r, Y(0)); ctx.stroke();
   ctx.strokeStyle = css('--accent'); ctx.lineWidth = 1.5;
   for (let i = 1; i < n; i++) { ctx.globalAlpha = 0.12 + 0.88 * (i / n); ctx.beginPath(); ctx.moveTo(X(fr.v[i - 1]), Y(fr.dp[i - 1])); ctx.lineTo(X(fr.v[i]), Y(fr.dp[i])); ctx.stroke(); }
   ctx.globalAlpha = 1; ctx.lineWidth = 1;
   const { a, b } = fr.per, t = a + phaseNow() * (b - a);
   ctx.fillStyle = css('--accent-2'); ctx.beginPath(); ctx.arc(X(lerp(fr.v, t)), Y(lerp(fr.dp, t)), 4, 0, 2 * Math.PI); ctx.fill();
+  F.read();
   // the power the pressure puts into the pipe's air: ⟨Δp·Q⟩ = S_m⟨Δp·v⟩ over one period
   let e = 0, cnt = 0;
   for (let i = Math.ceil(a); i < Math.floor(b); i++) { e += fr.dp[i] * fr.v[i]; cnt++; }
@@ -243,26 +236,17 @@ animate(() => {
 }, lcv);
 
 // ---- view 3: the wind -------------------------------------------------------------------------------
-const wcv = $('#wind');
+const wcv = $('#wind'), windTools = viewTools(wcv, { span: { label: 'Time', options: { s2: '2 s', s8: '8 s' }, value: 's8' } });
 animate(() => {
   const { ctx, w, h } = fit(wcv);
   ctx.clearRect(0, 0, w, h);
-  ctx.font = '10px system-ui, sans-serif';
-  const padL = 40, padR = 40, padT = 8, padB = 16, N = windHist.t.length, n = Math.min(windHist.n, N);
-  const tEnd = clock, t0 = tEnd - WIND_SEC;
-  const X = (t) => padL + ((t - t0) / WIND_SEC) * (w - padL - padR);
+  const adv = viewLevel() === 2, secs = adv ? +windTools.span.slice(1) : WIND_SEC, N = windHist.t.length, n = Math.min(windHist.n, N), t0 = clock - secs;
   const Pset = shell.P.pressure;
   let pLo = Pset * 0.9, pHi = Pset * 1.04, qMax = 1e-3;
   for (let k = 0; k < n; k++) { const i = (windHist.n - 1 - k) % N; if (windHist.t[i] < t0) break; pLo = Math.min(pLo, windHist.P[i]); pHi = Math.max(pHi, windHist.P[i], windHist.S[i]); qMax = Math.max(qMax, windHist.Q[i] * 1.2); }
   const span = pHi - pLo, lo = pLo - 0.08 * span, hi = pHi + 0.08 * span;
-  const Y = (p) => h - padB - ((p - lo) / (hi - lo)) * (h - padT - padB), YQ = (q) => h - padB - (q / qMax) * (h - padT - padB);
-  ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.textAlign = 'right';
-  const st = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find((s) => (hi - lo) / s < 6) || 1000;
-  for (let p = Math.ceil(lo / st) * st; p <= hi; p += st) { ctx.beginPath(); ctx.moveTo(padL, Y(p)); ctx.lineTo(w - padR, Y(p)); ctx.stroke(); ctx.fillText(`${p}`, padL - 4, Y(p) + 3); }
-  ctx.save(); ctx.translate(9, h / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText('Pa', 0, 0); ctx.restore();
-  ctx.textAlign = 'left'; ctx.fillStyle = '#ffd27a'; ctx.fillText(`${(qMax * 1000).toFixed(0)} L/s`, w - padR + 3, padT + 8);
-  ctx.textAlign = 'center'; ctx.fillStyle = css('--muted');
-  for (let s = 0; s <= WIND_SEC; s += 2) ctx.fillText(`${s - WIND_SEC} s`, X(t0 + s), h - 3);
+  const F = frame(ctx, w, h, { x: { lo: -secs, hi: 0, name: 'time', unit: 's', words: ['earlier', 'now'] }, y: { lo, hi, name: 'pressure', unit: 'Pa', words: ['weak', 'strong'] }, y2: adv ? { lo: 0, hi: 1000 * qMax, name: 'air drawn', unit: 'L/s' } : null });
+  const { Y } = F, X = (t) => F.X(t - clock), YQ = (q) => F.box.b - (q / qMax) * (F.box.b - F.box.t);
   const line = (arr, Yf, col, dash = []) => {
     ctx.strokeStyle = col; ctx.setLineDash(dash); ctx.beginPath();
     let started = false;
@@ -272,6 +256,7 @@ animate(() => {
   line(windHist.Q, YQ, '#ffd27a');
   line(windHist.S, Y, '#9fb4c8', [4, 3]);
   ctx.lineWidth = 1.8; line(windHist.P, Y, css('--accent')); ctx.lineWidth = 1;
+  F.read();
 }, wcv);
 
 updateModel();
