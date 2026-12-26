@@ -3,10 +3,12 @@
 // as a C++ header for the engine (native/instruments/voice/voice-vowels.h).
 //
 // The tract is a tube 17.5 cm long, from the glottis (closed) to the lips (open, into the
-// radiation impedance of a piston in a baffle). Its first 2 cm are the larynx tube above the
-// folds, kept at its own area (the engine sets it from a parameter); the rest has a log-area that
-// is a short cosine series along the length (Mermelstein 1967, Schroeder 1967), fitted from the
-// uniform tube with the smoothest shape that reaches the three formants.
+// radiation impedance of a piston in a baffle). Just above the folds is the small pocket of the
+// ventricles, then the larynx tube, 2 cm at its own area (the engine sets it from a parameter); the
+// rest has a log-area that is a short cosine series along the length (Mermelstein 1967, Schroeder
+// 1967), fitted from the uniform tube with the smoothest shape that reaches the three formants and
+// leaves the throat wide where the larynx tube opens into it, as a singer's is (Sundberg 1974): the
+// tube rings on its own only into a throat much wider than itself.
 //
 // Usage: node tools/voice-native-table.mjs           writes native/instruments/voice/voice-vowels.h
 //        node tools/voice-native-table.mjs --check   exit 1 if that file is stale
@@ -18,8 +20,10 @@ export const headerFile = new URL('../native/instruments/voice/voice-vowels.h', 
 export const RHO = 1.14, C = 350;      // air at body temperature, saturated: kg/m³, m/s
 export const LENGTH = 0.175;           // m: a man's tract (Fant 1960)
 export const SECTIONS = 44;            // table points along it (Story, Titze and Hoffman 1996 use 44)
-export const LARYNX = 5;               // sections of larynx tube (2 cm)
-export const LARYNX_AREA = 1.5e-4;     // m²: its area when the vowels are fitted
+export const VENTRICLE = 1;            // sections of ventricle, just above the folds (0.4 cm),
+export const VENTRICLE_AREA = 1.4e-4;  // m², and its area
+export const LARYNX = 6;               // the sections up to the larynx tube's end (the ventricle, then 2 cm of tube)
+export const LARYNX_AREA = 0.6e-4;     // m²: its area when the vowels are fitted (Story 2008 measured 0.5 to 0.8 cm² on ee, ah and oo)
 
 // Peterson and Barney (1952), table II: average F1, F2, F3 of 33 men (Hz). The mod wheel sweeps
 // these five, back to front: u, ɔ, ɑ, ɛ, i.
@@ -71,11 +75,12 @@ const COEFFS = 8;
 // what a tract can do, which the fit keeps to: nowhere narrower than 0.25 cm² (narrower is a consonant's
 // constriction) or wider than 9 cm², the lips' opening no wider than 7 cm²
 const MIN_AREA = 0.25e-4, MAX_AREA = 9e-4, MAX_LIPS = 7e-4;
-// The area function of a set of coefficients: the larynx tube, then exp of a cosine series.
+const THROAT = 2e-4, THROAT_SECTIONS = 4; // and the 1.6 cm of throat above the larynx tube no narrower than 2 cm², if the formants let it
+// The area function of a set of coefficients: the ventricle, the larynx tube, then exp of a cosine series.
 export function shape(c) {
   const out = [];
   for (let i = 0; i < SECTIONS; i++) {
-    if (i < LARYNX) { out.push(LARYNX_AREA); continue; }
+    if (i < LARYNX) { out.push(i < VENTRICLE ? VENTRICLE_AREA : LARYNX_AREA); continue; }
     const x = (i - LARYNX + 0.5) / (SECTIONS - LARYNX);
     let la = c[0];
     for (let k = 1; k <= COEFFS; k++) la += c[k] * Math.cos(k * Math.PI * x);
@@ -84,16 +89,17 @@ export function shape(c) {
   return out;
 }
 
-// What the fit makes small: the formants' misses (in log frequency), the shape's roughness, and
-// any area beyond what a tract can do.
+// What the fit makes small: the formants' misses (in log frequency), the shape's roughness, any
+// area beyond what a tract can do, and a throat too narrow above the larynx tube.
 function residuals(c, F) {
   const A = shape(c), R = resonances(A), out = [];
   for (let k = 0; k < 3; k++) out.push(R.length > k ? 20 * Math.log(R[k] / F[k]) * (k < 2 ? 1 : 0.7) : 20);
-  for (let k = 1; k <= COEFFS; k++) out.push(0.03 * k * c[k]);
+  for (let k = 1; k <= COEFFS; k++) out.push(0.05 * k * c[k]);
   out.push(0.03 * (c[0] - Math.log(3)));
   A.forEach((a, i) => {
     const hi = i >= SECTIONS - 3 ? MAX_LIPS : MAX_AREA;
-    out.push(a < MIN_AREA ? 3 * Math.log(MIN_AREA / a) : a > hi ? 3 * Math.log(a / hi) : 0);
+    out.push(a < MIN_AREA ? 6 * Math.log(MIN_AREA / a) : a > hi ? 6 * Math.log(a / hi) : 0);
+    if (i >= LARYNX && i < LARYNX + THROAT_SECTIONS) out.push(a < THROAT ? 2 * Math.log(THROAT / a) : 0);
   });
   return out;
 }
@@ -161,13 +167,14 @@ export function header(V = fit()) {
     '//',
     `// Each vowel's area function (cm²), ${SECTIONS} sections from the glottis to the lips of a ${LENGTH * 100} cm tract,`,
     '// fitted so that the tube\'s first three resonances are Peterson and Barney\'s (1952) averages',
-    '// for men. The first sections are the larynx tube, whose area the engine sets.',
+    `// for men. The first section is the ventricle (${VENTRICLE_AREA * 1e4} cm²) just above the folds, those up to`,
+    '// LARYNX the larynx tube, whose area the engine sets.',
     '#pragma once',
     '',
     'namespace forte::voice::vowels {',
     '',
-    `constexpr int COUNT = ${V.length}, SECTIONS = ${SECTIONS}, LARYNX = ${LARYNX};`,
-    `constexpr double LENGTH = ${num(LENGTH)}; // m`,
+    `constexpr int COUNT = ${V.length}, SECTIONS = ${SECTIONS}, VENTRICLE = ${VENTRICLE}, LARYNX = ${LARYNX};`,
+    `constexpr double LENGTH = ${num(LENGTH)}, VENTRICLE_AREA = ${num(VENTRICLE_AREA * 1e4)}; // m, cm²`,
     '',
     'struct Vowel { const char *ipa, *name; double F[3], fitted[3], area[SECTIONS]; };',
     '',
