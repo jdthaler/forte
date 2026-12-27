@@ -1,6 +1,7 @@
 // faces.js — how a control is drawn. The rule, on every page (Jesse, 2026-12-27): a value is a slider;
 // a choice is a row of push buttons where there are few to choose from, and a dropdown where there are
-// many; on or off is a switch; and each has its name on top. The exceptions are what a player of the real
+// many; on or off is a switch; and each has its name on top, but for the switches of a set (the levers
+// below), which have theirs at the right. The exceptions are what a player of the real
 // instrument pulls or presses, one for each sound it adds, and reads at a glance as a set: `face` on a
 // checkbox draws it in the Controls panel as a
 //   'drawknob' (a pipe organ's or a harmonium's stop), 'lever' (a harpsichord's hand stop) or

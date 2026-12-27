@@ -234,7 +234,7 @@ body[data-instrument] .forte-main-row > .param > .forte-choice { margin-top: 5px
 body.main-controls #controls .forte-main-row > .param.check { padding-bottom: 15px; }
 body.main-controls #controls .forte-surface { flex: 0 1 auto; min-width: 0; margin: 0; }
 body.main-controls .forte-main > :not(.forte-surface, .forte-main-set, .forte-main-row) { flex: 0 1 auto; margin: 0; }
-.forte-main-set:has(> [data-face=lever]:nth-of-type(n+4)) { display: grid; grid-template-columns: repeat(3, minmax(0, auto)); gap: 0 min(26px, 4vw); } /* a long row of levers, in rows of three */
+.forte-main-set:has(> [data-face=lever]:nth-of-type(n+4)) { display: grid; grid-template-columns: repeat(2, minmax(0, auto)); gap: 0 min(26px, 4vw); } /* a long row of levers, in two */
 .forte-main-set:has(> [data-face=lever]:nth-of-type(n+4)) > h3 { grid-column: 1 / -1; }
 /* the handle on the controls' bar's top edge shares the height; so does the bar itself, where
    it has nothing to tap */
@@ -386,12 +386,11 @@ body[data-instrument] .param[data-face=drawknob] > label {
 }
 body[data-instrument] .param[data-face=drawknob]:has(> input:checked) > label { color: var(--solid-ink); background: var(--solid-flat); box-shadow: var(--solid-shadow); }
 
-/* a harpsichord's hand stop: slid across to bring the row on, its name on top */
-body[data-instrument] .param[data-face=lever] { flex-direction: row; align-items: flex-start; gap: 6px; min-width: 84px; margin: 0 14px 10px 0; }
-body[data-instrument] .param[data-face=lever] > label { position: relative; padding-bottom: 27px; }
-body[data-instrument] .param.check[data-face=lever] > label::before { position: absolute; left: 0; bottom: 0; }
-body[data-instrument] .param[data-face=lever] > label::after { content: ""; position: absolute; left: 2px; bottom: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--solid); box-shadow: var(--solid-shadow); transition: transform 0.14s; }
-body[data-instrument] .param[data-face=lever]:has(> input:checked) > label::after { transform: translateX(14px); }
+/* a harpsichord's hand stop: slid across to bring the row on; one of a set, so its name is at the right */
+body[data-instrument] .param[data-face=lever] { display: flex; flex-flow: row nowrap; align-items: center; margin: 0 0 9px; } /* its ⓘ beside its name, however narrow */
+body[data-instrument] .param[data-face=lever] > label { position: relative; flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; }
+body[data-instrument] .param[data-face=lever] > label::after { content: ""; position: absolute; left: 2px; top: 50%; width: 16px; height: 16px; border-radius: 50%; background: var(--solid); box-shadow: var(--solid-shadow); transform: translateY(-50%); transition: transform 0.14s; }
+body[data-instrument] .param[data-face=lever]:has(> input:checked) > label::after { transform: translate(14px, -50%); }
 body[data-instrument] .param[data-face=lever]:has(> input:checked) > label::before { background: var(--accent); }
 
 /* a Clavinet's rocker tab: solid when on */

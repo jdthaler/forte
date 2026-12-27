@@ -434,7 +434,8 @@ set once (materials, dimensions, voicing) to the Controls panel and the
 presets.
 
 A value is a slider, a choice of up to four a row of push buttons and a longer
-one a dropdown, and on or off a switch, each with its name on top, on every
+one a dropdown, and on or off a switch, each with its name on top (in a set
+of switches, such as the Harpsichord's Registration, at the right), on every
 page (Jesse, 2026-12-27: knobs and rotary switches were fun, but no easier to
 use; "I just want things clean, not necessarily overly uniform"). The push
 buttons come by themselves (`pushButtons` in `shared/faces.js`), named by the
