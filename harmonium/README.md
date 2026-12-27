@@ -186,7 +186,7 @@ The voicer sizes the throat for the reed. With u = ωM_a/R_j and ε = ωS₁/c_d
 the drive is largest at u* = √(1 + ε²) − ε. A voicer trades some of it for a
 lower threshold: here ωM_a = 0.4 u* R_j at the working wind, which gives
 throats of ℓ/A ≈ 520–1500 m⁻¹ from C1 to C7 (C4: 521 m⁻¹, about a 1 cm²
-channel 5 cm long). The **Air mass past the reed** knob scales it. Reed cells
+channel 5 cm long). The **Throat mass** knob scales it. Reed cells
 are small, and Cottingham (2017) and Pomberger et al. (2021) find their
 resonances far above the bass and middle reeds, near them only in the top
 octaves. So the cell and its throat resonate at 7× the reed's frequency at

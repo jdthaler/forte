@@ -8,6 +8,7 @@ import { wasmModel } from '../organ/src/organ-wasm.js';
 import { DEFAULTS } from '../organ/src/organ-params.js';
 
 const OrganEngine = await loadEngine(INSTRUMENT);
+const DRUM = { slow: 40.2 / 48, fast: 354 / 405 }; // the drum's rpm to the horn's (a 122's, organ/README.md)
 const M = await wasmModel();
 const { gearFreq, centsOff, keyWheel, keyAnalysis, wheelSpec } = M;
 
@@ -256,21 +257,21 @@ test('percussion joins after the vibrato (service manual, page 8), so the scanne
 test('Leslie horn: Doppler swing ≈ ±v/c', () => {
   const params = P({ ...DRY, drawbars: [0, 0, 0, 0, 0, 0, 0, 0, 8], leslieOn: true, leslie: 'fast', reflections: 0, crossover: 300, micDist: 3 });
   const e = engine(params);
-  e.hornHz = params.hornFast; e.drumHz = params.drumFast;
+  e.hornHz = params.rotorFast; e.drumHz = params.rotorFast * DRUM.fast;
   e.noteOn(60); // 1′ of C4 → 2093 Hz into the horn
   const { L } = run(e, 1.0);
   const t = zcTimes(L.subarray(4800));
   let lo = Infinity, hi = 0;
   for (let i = 8; i < t.length; i++) { const f = (8 * FS) / (t[i] - t[i - 8]); lo = Math.min(lo, f); hi = Math.max(hi, f); }
   const swing = (hi - lo) / (hi + lo);
-  const vc = (2 * Math.PI * params.hornRadius * params.hornFast) / 343;
+  const vc = (2 * Math.PI * params.hornRadius * params.rotorFast) / 343;
   assert.ok(swing > 0.7 * vc && swing < 1.15 * vc, `swing ${swing} vs v/c ${vc}`);
   console.log(`        horn tip ${(vc * 343).toFixed(1)} m/s → ±${(1200 * Math.log2(1 + swing)).toFixed(1)} ¢ (v/c: ±${(1200 * Math.log2(1 + vc)).toFixed(1)} ¢)`);
 });
 test('Leslie horn: its loudness round the turn follows the pattern measured on one (Smith, Serafin, Abel & Berners 2002, figure 13)', () => {
   // read off the figure, dB from straight ahead at every 30° (both sides, the mean of 0.9 to 4.3 kHz)
   const FIG = [0, -2.9, -5.3, -5.2, -5.3, -5.2, -4.3];
-  const e = engine(P({ ...EIGHT, drawbars: [0, 0, 0, 0, 0, 0, 0, 0, 8], leslieOn: true, leslie: 'slow', hornSlow: 1, reflections: 0, crossover: 300, balance: 1, micDist: 3, micSpread: 0 }));
+  const e = engine(P({ ...EIGHT, drawbars: [0, 0, 0, 0, 0, 0, 0, 0, 8], leslieOn: true, leslie: 'slow', rotorSlow: 1, reflections: 0, crossover: 300, balance: 1, micDist: 3, micSpread: 0 }));
   e.noteOn(60);
   run(e, 0.3);
   const at = FIG.map(() => []), L = new Float32Array(128), R = new Float32Array(128);
@@ -287,7 +288,7 @@ test('Leslie horn: its loudness round the turn follows the pattern measured on o
 test('Leslie drum: it throbs between about 200 Hz and the crossover and leaves the deep bass steady (Henricksen 1981)', () => {
   const swing = (key) => {
     const f = 440 * 2 ** ((key - 69) / 12), e = engine(P({ ...EIGHT, leslieOn: true, leslie: 'fast' }));
-    e.drumHz = e.p.drumFast; e.hornHz = e.p.hornFast;
+    e.drumHz = e.p.rotorFast * DRUM.fast; e.hornHz = e.p.rotorFast;
     e.noteOn(key);
     const { dB, bend } = track(run(e, 1).L.subarray(9600), f, 25, 480);
     const c = bend.map(Math.abs).sort((a, b) => a - b);
@@ -301,7 +302,7 @@ test('Leslie drum: it throbs between about 200 Hz and the crossover and leaves t
 test('Leslie rotors: up to speed and back in the times measured on a 122XB (Adam Sampson, 2021: horn 0.9 s up and 1.0 down, drum 5.5 and 4.8)', () => {
   // there: 95 % of the way
   const time = (from, to) => {
-    const e = engine(P({ leslie: from })), h = { slow: e.p.hornSlow, fast: e.p.hornFast }, d = { slow: e.p.drumSlow, fast: e.p.drumFast };
+    const e = engine(P({ leslie: from })), h = { slow: e.p.rotorSlow, fast: e.p.rotorFast }, d = { slow: h.slow * DRUM.slow, fast: h.fast * DRUM.fast };
     e.hornHz = h[from]; e.drumHz = d[from];
     e.setParams({ leslie: to });
     let horn = 0, drum = 0;
@@ -412,7 +413,7 @@ test('tube drive: even harmonics grow with drive, a full chord stays bounded', (
 });
 test('Leslie: the horn cannot sweep through the mics', () => {
   const e = engine(P({ hornRadius: 0.3, micDist: 0.3, leslie: 'fast', vib: 'off', drive: 0 }));
-  e.hornHz = e.p.hornFast; e.drumHz = e.p.drumFast;
+  e.hornHz = e.p.rotorFast; e.drumHz = e.p.rotorFast * DRUM.fast;
   for (const k of [60, 64, 67]) e.noteOn(k);
   const { L, R } = run(e, 1.5);
   let pk = 0, s2 = 0;

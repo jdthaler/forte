@@ -647,12 +647,14 @@ function speak(p) {
 // "Dome rise". The whole name stays the control's name, its tooltip and its ⓘ's title.
 const shortLabel = (t) => t.replace(/\s*\([^()]*\)\s*$/, '').replace(/\s+=\s.*$/, '').trim() || t;
 
-// What every instrument has alike is in one place whatever the instrument. Output (the volume, the
-// room and the venue) comes first, so that the volume is where Minimal and Basic have it; last go
-// Velocity (the computer keys', and where the browser has Web MIDI the MIDI keys' curve:
-// shared/midi.js touchControl), then Tuning.
-const SHARED = ['velocity', 'tuning'];
-let velocityBox = null; // the Velocity group's place for the computer keys' velocity (placeControls)
+// What every instrument has alike comes after the instrument's own groups, on a line of its own under
+// "Global settings" (Jesse, 2026-12-27), in the same order on every page: Output (the volume, the room and
+// the venue), Keyboard (the computer keys' velocity, where the browser has Web MIDI the MIDI keys' curve:
+// shared/midi.js touchControl, and Full range where the instrument has it), then Tuning.
+const SHARED = ['output', 'keyboard', 'tuning'];
+let velocityBox = null; // the Keyboard group's place for the computer keys' velocity (placeControls)
+let rangeBox = null; // and for the instrument's Full range
+let globalHead = null; // the line's heading
 function placeShared() {
   const home = sidebar.querySelector('#groups');
   if (!home || inPlugin) return;
@@ -660,16 +662,18 @@ function placeShared() {
     velocityBox = el('div', 'forte-velocity-keys');
     const det = el('details', 'group forte-velocity');
     det.open = true;
-    det.append(el('summary', '', 'Velocity'), velocityBox);
+    rangeBox = el('div', 'forte-velocity-keys');
+    det.append(el('summary', '', 'Keyboard'), velocityBox);
     if (navigator.requestMIDIAccess) det.append(touchControl());
-    home.append(det);
+    det.append(rangeBox);
+    globalHead = el('h2', 'forte-global', 'Global settings');
+    home.append(globalHead, det);
   }
   const title = (g) => g.querySelector('summary')?.textContent.trim().toLowerCase() ?? '', rank = (g) => SHARED.indexOf(title(g));
   const output = [...home.children].find((g) => title(g) === 'output');
   const volume = output?.querySelector('#p-volume')?.closest('.param');
-  if (output && home.firstElementChild !== output) home.prepend(output);
   if (volume && volume.previousElementSibling?.tagName !== 'SUMMARY') output.querySelector('summary').after(volume);
-  const last = [...home.children].filter((g) => rank(g) >= 0).sort((a, b) => rank(a) - rank(b));
+  const last = [globalHead, ...[...home.children].filter((g) => rank(g) >= 0).sort((a, b) => rank(a) - rank(b))];
   // (moved only when they are out of place: the panel is watched for changes)
   if (last.some((g, i) => home.children[home.children.length - last.length + i] !== g)) home.append(...last);
 }
@@ -704,8 +708,9 @@ function placeControls() {
       else if (p.classList.contains('check')) lab.after(info);
       else { const head = el('div', 'forte-param-head'); lab.before(head); head.append(lab, info); }
     }
-    // the computer keys' velocity: in the Velocity group, and only there (↑ and ↓ set it too)
+    // the computer keys' velocity: in the Keyboard group, and only there (↑ and ↓ set it too); so is Full range
     const group = p.closest('details.group'), keysVelocity = velocityBox && p.querySelector('#p-velocity');
+    if (rangeBox && p.querySelector('#p-fullRange')) rangeBox.append(p);
     if (keysVelocity) { group?.setAttribute('data-velocity', ''); p.removeAttribute('data-perform'); }
     if (p.hasAttribute('data-perform')) {
       const t = twin(p); // it stays in the panel, in its group

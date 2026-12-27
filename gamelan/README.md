@@ -175,8 +175,9 @@ deep rim) for a formula, so the model rings the modes measured on real ones:
   mode at 61.75 Hz, then 92.0, 101.75, 121.25 (the second round mode), 150.25,
   153.25, 160.0, 162.5 and 236.0 Hz. The kempul are the same shape, smaller.
 
-Struck on the boss, only the round modes move much; out on the face (**Strike
-point**) the modes with m nodal diameters come in as J_m(kr) ∝ r^m does near
+Struck on the boss, only the round modes move much; out on the face (**Gong
+strike point**) the modes with m nodal diameters come in as J_m(kr) ∝ r^m does
+near
 the centre, and the gong clangs. A gong ageng is not quite round, and a
 stroke on its boss reaches some of the others too: how much is set to the
 spectrum of Krueger and colleagues' struck gong (their Fig. 2a, averaged over

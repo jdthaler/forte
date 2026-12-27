@@ -34,7 +34,7 @@ inline const FormatSegment kFormat_mass[] = {{kNoLimit, "", " g", 1, 0, 1, false
 inline const FormatSegment kFormat_stick[] = {{kNoLimit, "", " Hz", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_strike[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_roll[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " /s", 1, 0, 1, false, false, false, false}};
-inline const char *const kChoices_dampers[] = {"Damper bar, lifted by a held key or the pedal", "Damper bar, lifted only by the pedal (the cimbalom)", "No dampers (the dulcimer)"};
+inline const char *const kChoices_dampers[] = {"Lifted by key or pedal", "Lifted by the pedal only (the cimbalom)", "No dampers (the dulcimer)"};
 inline const char *const kKeys_dampers[] = {"keys", "pedal", "none"};
 namespace dampers_ { enum : int { keys, pedal, none }; }
 inline const FormatSegment kFormat_sympathy[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
@@ -73,7 +73,7 @@ inline const ParamInfo kParams[p::count] = {
   {"strike", "Strike point (from the bridge)", "Hammers", ParamKind::continuous, 0.03, 0.5, 0.12, 0.005, false, true, nullptr, 0, kFormat_strike, 1},
   {"roll", "Tremolo (strokes a second)", "Playing", ParamKind::continuous, 0, 20, 0, 0.5, false, true, nullptr, 0, kFormat_roll, 2},
   {"dampers", "Dampers", "Playing", ParamKind::choice, 0, 2, 0, 1, false, true, kChoices_dampers, 3, nullptr, 0, kKeys_dampers},
-  {"sympathy", "Sympathetic strings", "Playing", ParamKind::continuous, 0, 1, 0.5, 0.01, false, true, nullptr, 0, kFormat_sympathy, 1},
+  {"sympathy", "Resonance (the sympathetic strings)", "Playing", ParamKind::continuous, 0, 1, 0.5, 0.01, false, true, nullptr, 0, kFormat_sympathy, 1},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.25, 0.01, false, true, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},

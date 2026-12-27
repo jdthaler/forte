@@ -61,9 +61,9 @@ inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const ParamInfo kParams[p::count] = {
   {"solder", "Solder mass", "Reed and hammer", ParamKind::continuous, 0.05, 5, 1, 0, true, false, nullptr, 0, kFormat_solder, 1},
   {"strike", "Strike point", "Reed and hammer", ParamKind::continuous, 0.1, 0.9, 0.4, 0.005, false, false, nullptr, 0, kFormat_strike, 1},
-  {"hardness", "Hammer felt hardness", "Reed and hammer", ParamKind::continuous, 0.1, 10, 1, 0, true, false, nullptr, 0, kFormat_hardness, 1},
+  {"hardness", "Felt hardness (of the hammer)", "Reed and hammer", ParamKind::continuous, 0.1, 10, 1, 0, true, false, nullptr, 0, kFormat_hardness, 1},
   {"fullRange", "Full range (A0–C8)", "Reed and hammer", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
-  {"offset", "Reed height in the slot", "Electrostatic pickup", ParamKind::continuous, -2, 2, 0.3, 0.01, false, false, nullptr, 0, kFormat_offset, 1},
+  {"offset", "Reed height (in the slot)", "Electrostatic pickup", ParamKind::continuous, -2, 2, 0.3, 0.01, false, false, nullptr, 0, kFormat_offset, 1},
   {"gap", "Gap to the comb", "Electrostatic pickup", ParamKind::continuous, 0.1, 1.5, 0.3, 0, true, false, nullptr, 0, kFormat_gap, 1},
   {"bias", "Comb voltage", "Electrostatic pickup", ParamKind::continuous, 10, 600, 150, 0, true, false, nullptr, 0, kFormat_bias, 1},
   {"rbias", "Feed resistor", "Electrostatic pickup", ParamKind::continuous, 0.05, 50, 0.32, 0, true, false, nullptr, 0, kFormat_rbias, 3},

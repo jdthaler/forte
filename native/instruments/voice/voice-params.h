@@ -74,7 +74,7 @@ inline const ParamInfo kParams[p::count] = {
   {"release", "Breath off (release)", "Lungs and folds", ParamKind::continuous, 0.01, 1, 0.08, 0, true, false, nullptr, 0, kFormat_release, 2},
   {"length", "Tract length (glottis to lips)", "Vocal tract", ParamKind::continuous, 10, 24, 17.5, 0.1, false, false, nullptr, 0, kFormat_length, 1},
   {"larynx", "Larynx tube (singer’s formant)", "Vocal tract", ParamKind::continuous, 0.3, 3, 0.6, 0.01, true, false, nullptr, 0, kFormat_larynx, 1},
-  {"tuning", "Formant tuning (open the jaw for high notes)", "Vocal tract", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
+  {"tuning", "Tuned jaw (opens for high notes: formant tuning)", "Vocal tract", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
   {"losses", "Wall losses", "Vocal tract", ParamKind::continuous, 0.2, 3, 1, 0.01, true, false, nullptr, 0, kFormat_losses, 1},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},

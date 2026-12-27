@@ -289,7 +289,7 @@ al. 2013):
   δν = m [ζ (1 − C_g) Ω_core/2π + (1 − ζ) Ω_env/2π],        C_g = 1/(l(l+1)) = ½
 
 **Rotation period** sets Ω_env for every key (the Sun's 25.4 days, 0.46 μHz,
-by default; from 0.85 d to no rotation at all), and **Core spins faster by**
+by default; from 0.85 d to no rotation at all), and **Core spin**
 sets Ω_core/Ω_env (5 by default; Beck et al. 2012 found red giants' cores
 turning at least ten times faster than their surfaces, which turn more
 slowly than this). That splits a core mode by 1.1 μHz, more than in life:

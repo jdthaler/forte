@@ -111,8 +111,8 @@ The pieces that couple to the modes:
   makes up the shortfall. The measured decay of the partials matches
   G(T + EIk²)/L to 0.3 % up to 12 kHz (tested).
 * **One string's two ways of swinging**: a round string swings sideways as
-  freely as up and down, but the bridge gives far less that way (*Horizontal /
-  vertical coupling*, 5 %), so what swings sideways lasts. That is why one
+  freely as up and down, but the bridge gives far less that way (*Sideways
+  coupling*, 5 %), so what swings sideways lasts. That is why one
   string alone still dies in two stages. Weinreich
   ([1990](https://www.speech.kth.se/music/5_lectures/weinreic/motion.html))
   let one of an E♭4's three strings sound: its fundamental fell at about 8 dB a
@@ -150,7 +150,7 @@ The pieces that couple to the modes:
   a *group* per key, its unison's in-phase motion (couplings √ν c, draining
   at ν c²/2 as the voice's bridge drains it), its lowest 16 partials below
   4 kHz. A group feels the bridge velocity S = Σ c q̇ of every voice and every
-  other group, times κ (*Sympathetic resonance*: the share of the bridge's
+  other group, times κ (*Sympathetic strings*: the share of the bridge's
   motion one string feels from another's, 1 if they all met it at one point),
   and never its own key's voice. Its own bridge loss is in its decay rate, so
   the strings also take back what they give, and for κ ≤ 1 they only lose
@@ -349,7 +349,7 @@ src/params.js             every parameter, with ranges, hints and presets
 * **Sympathetic strings are simpler than sounding ones.** A key that rings
   along is its unison's in-phase motion only, its lowest 16 partials below
   4 kHz, without torsion or tension modulation. Every key meets the bridge at
-  one point, scaled by *Sympathetic resonance*, so the bass and treble ends of
+  one point, scaled by *Sympathetic strings*, so the bass and treble ends of
   a long bridge couple as strongly as neighbours.
 * **Symmetric sections only.** For non-equilateral triangles the shear centre
   moves off the centroid, which would couple bending to torsion. Euler–Bernoulli

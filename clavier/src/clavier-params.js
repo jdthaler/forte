@@ -24,11 +24,16 @@ export const GROUPS = [
       { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => `${v.toFixed(2)} · tangent ${strikeSpeed(v).toFixed(1)} m/s`, hint: 'Speed of the tangent when it meets the string (0.3–4 m/s, MIDI velocity maps the same way).' },
       { id: 'press', label: 'Key pressure', min: 0.5, max: 20, def: 4, step: 0.1, fmt: (v) => `${v.toFixed(1)} N`, hint: 'How hard held keys push the tangent onto the anvil. Tuned at 4 N; press harder and the rubber wraps the string tighter and the pitch goes sharp (aftertouch and the pitch wheel add up to 12 N more). Below the string’s own pull (about 1.2 N in the top octave) it no longer reaches the anvil and buzzes on the rubber.' },
       { id: 'gap', label: 'String–anvil gap', min: 0.2, max: 2, def: 0.5, step: 0.05, fmt: mm, hint: 'How far the tangent carries the string before the anvil stops it. The carry time (gap ÷ speed) sets how bright the attack is; a wider gap also swings the string further (more pickup growl). Levels are matched across gaps (the output is scaled by 0.5 mm ÷ gap).' },
-      { id: 'tip', label: 'Rubber tip squeeze at 4 N', min: 0.05, max: 1, def: 0.25, log: true, fmt: mm, hint: 'Compression of the tip (Hertzian, F ∝ δ^1.5). A softer tip squeezes further, wraps the string more and bends the pitch more per newton.' },
+      { id: 'keyMass', label: 'Key mass (at the tangent)', min: 2, max: 40, def: 8, log: true, fmt: (v) => `${v.toFixed(1)} g`, hint: 'Heavier keys hit the anvil harder and bounce more slowly.' },
+      { id: 'knock', label: 'Frame knock', min: 0, max: 4, def: 1, step: 0.05, fmt: (v) => (v === 0 ? 'off' : `× ${v.toFixed(2)}`), hint: 'Each strike slams the string onto its steel stud, and the stud’s rail and the case ring for a moment. The pickups sit on that frame, so they hear it move under all sixty strings: a short knock under every note, strongest beside the quieter strings round middle C, and in the clear under the high ones, whose partials lie above it. The frame is an estimate (three modes, 0.5–3.3 kHz); this scales how much of it the pickups hear.' },
+    ],
+  },
+  {
+    title: 'Rubber tip',
+    params: [
+      { id: 'tip', label: 'Tip squeeze (at 4 N)', min: 0.05, max: 1, def: 0.25, log: true, fmt: mm, hint: 'Compression of the tip (Hertzian, F ∝ δ^1.5). A softer tip squeezes further, wraps the string more and bends the pitch more per newton.' },
       { id: 'wrap', label: 'Tip half-width', min: 1, max: 10, def: 3, step: 0.1, fmt: mm, hint: 'Over this length the squeezed rubber bends the string round the anvil’s edge. Narrower = more pitch bend per newton (ΔL = δ²/2a).' },
       { id: 'tipLoss', label: 'Tip damping', min: 0, max: 3, def: 0.8, step: 0.01, fmt: (v) => `${v.toFixed(2)} s/m`, hint: 'Hysteresis of the rubber (Hunt–Crossley). Low = the key rebounds off the string and can strike twice.' },
-      { id: 'keyMass', label: 'Key mass at the tangent', min: 2, max: 40, def: 8, log: true, fmt: (v) => `${v.toFixed(1)} g`, hint: 'Heavier keys hit the anvil harder and bounce more slowly.' },
-      { id: 'knock', label: 'Frame knock', min: 0, max: 4, def: 1, step: 0.05, fmt: (v) => (v === 0 ? 'off' : `× ${v.toFixed(2)}`), hint: 'Each strike slams the string onto its steel stud, and the stud’s rail and the case ring for a moment. The pickups sit on that frame, so they hear it move under all sixty strings: a short knock under every note, strongest beside the quieter strings round middle C, and in the clear under the high ones, whose partials lie above it. The frame is an estimate (three modes, 0.5–3.3 kHz); this scales how much of it the pickups hear.' },
     ],
   },
   {
@@ -47,8 +52,8 @@ export const GROUPS = [
     title: 'Pickups',
     params: [
       { id: 'pickup', label: 'Pickup selector', perform: true, type: 'select', def: 'sum', options: [['lower', 'A · lower (centre) pickup'], ['upper', 'B · upper (bridge) pickup'], ['sum', 'A + B in phase'], ['diff', 'A − B out of phase']], hint: 'Each pickup hears mode n as sin(nπx/L). Out of phase, the low partials the two share cancel: thin and nasal.' },
-      { id: 'xLower', label: 'Lower pickup, from tailpiece (at C4)', min: 1, max: 30, def: 10.3, step: 0.1, fmt: cm, hint: 'Partials with a node at the pickup vanish: a comb with teeth every L/x partials (the bar is slanted, 15 cm at F1 to 6 cm at E6).' },
-      { id: 'xUpper', label: 'Upper pickup, from tailpiece (at C4)', min: 0.5, max: 15, def: 2.7, step: 0.1, fmt: cm, hint: 'Close to the tailpiece every partial is weak but the high ones less so: bright and quiet.' },
+      { id: 'xLower', label: 'Lower pickup (from the tailpiece, at C4)', min: 1, max: 30, def: 10.3, step: 0.1, fmt: cm, hint: 'Partials with a node at the pickup vanish: a comb with teeth every L/x partials (the bar is slanted, 15 cm at F1 to 6 cm at E6).' },
+      { id: 'xUpper', label: 'Upper pickup (from the tailpiece, at C4)', min: 0.5, max: 15, def: 2.7, step: 0.1, fmt: cm, hint: 'Close to the tailpiece every partial is weak but the high ones less so: bright and quiet.' },
       { id: 'field', label: 'Pickup field depth', min: 0.5, max: 10, def: 2, log: true, fmt: mm, hint: 'Decay length λ of the magnet’s field, Φ ∝ e^(−distance/λ). Shorter = more second-harmonic growl on loud notes.' },
       { id: 'gain', label: 'Amplifier gain', min: -12, max: 24, def: 0, step: 0.5, fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)} dB`, hint: 'The D6’s volume control. The tone tabs change the level a lot (Soft alone is 13 dB quieter than Medium and Treble in the bass, 25 dB at the top); this makes it up.' },
     ],

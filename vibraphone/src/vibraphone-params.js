@@ -10,7 +10,7 @@ const yarn = (v) => (v < 120 ? 'soft yarn' : v < 400 ? 'medium-soft yarn' : v < 
 
 export const GROUPS = [
   {
-    title: 'Bars',
+    title: 'Bars and damper',
     params: [
       { id: 'depth', label: 'Undercut depth', min: 0, max: 1.2, def: 1, step: 0.01, fmt: (v) => (v === 0 ? 'none: a plain bar' : v === 1 ? 'tuned: 1 : 4 : 10' : `${(v * 100).toFixed(0)} % of the tuned cut`),
         hint: 'The arch cut under each bar. Tuned (100 %), modes 1, 2, 3 sit at 1 : 4 : 10; a plain bar rings at 1 : 2.76 : 5.40. Each bar is cut to the length that keeps it on pitch: a plain bar is half as long again. Applies to the next strike.' },
@@ -18,6 +18,8 @@ export const GROUPS = [
         hint: 'The aluminium’s loss factor. It sets how long the bar rings on its own; the cords, radiation and heat flow add their own losses.' },
       { id: 'temp', label: 'Air temperature', min: 0, max: 40, def: 20, step: 0.5, fmt: (v) => `${v.toFixed(1)} °C`,
         hint: 'Tuned at 20 °C. The tubes follow the speed of sound (about +3 ¢ per kelvin), the bars go slightly flat (−0.4 ¢ per kelvin). Colder or warmer, the tubes fall out of tune with their bars: quieter, much longer notes, most of all in the bass.' },
+      { id: 'damp', label: 'Damper felt', min: 0.05, max: 3, def: 0.3, log: true, fmt: (v) => `T₆₀ ${v < 1 ? v.toFixed(2) : v.toFixed(1)} s`,
+        hint: 'The felt bar that presses on every bar unless the pedal is down: how fast it stops the fundamental. Space or the pedal lifts it; a held key also keeps it off its own bar.' },
       { id: 'fullRange', label: 'Full range (A0–C8)', type: 'checkbox', def: false,
         hint: 'Opens the keys beyond the three-octave F3–F6 compass: bars cut from the end bars’ blanks and tuned to 1 : 4 : 10 like the rest, down to A0 (94 cm long) and up to C8 (7.5 cm), each over its own tube.' },
     ],
@@ -25,7 +27,7 @@ export const GROUPS = [
   {
     title: 'Resonators',
     params: [
-      { id: 'tubes', label: 'Resonator tubes', type: 'checkbox', def: true,
+      { id: 'tubes', label: 'Resonators (a tube under each bar)', type: 'checkbox', def: true,
         hint: 'A stopped tube under each bar, tuned to its fundamental. Off: the bar alone, a weak radiator of its own fundamental.' },
       { id: 'gap', label: 'Bar–tube gap', min: 5, max: 80, def: 36, log: true, fmt: (v) => `${v.toFixed(1)} mm`,
         showIf: (P) => P.tubes, hint: 'How far below the bar the tube’s mouth sits. Closer: more of the bar’s air is pushed into the tube, a louder, shorter note. Very close, a low note gives its energy to the tube, takes some back and sounds again, fainter.' },
@@ -35,7 +37,7 @@ export const GROUPS = [
   },
   {
     title: 'Motor',
-    empty: 'Turn Resonator tubes on (in Resonators) to see the motor and its discs.',
+    empty: 'Turn Resonators on to see the motor and its discs.',
     params: [
       { id: 'motor', label: 'Motor', perform: true, type: 'select', def: 'run', options: [['run', 'Running'], ['open', 'Off, discs open'], ['closed', 'Off, discs closed']],
         showIf: (P) => P.tubes, hint: 'The motor turns a shaft with a butterfly disc in every tube’s mouth. Stopped, the shaft turns to the chosen position and parks there. Open: steady, louder and shorter. Closed: quieter, and ringing two to five times as long.' },
@@ -60,17 +62,10 @@ export const GROUPS = [
         hint: 'At the centre, mode 2 (two octaves up) has a node and stays silent. At the end every mode speaks; on mode 1’s node (≈ 20 %) the fundamental drops out.' },
       { id: 'across', label: 'Off the centre line', min: 0, max: 0.9, def: 0.15, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} % of the half-width`,
         hint: 'Striking towards a long edge twists the bar: its torsional modes join in.' },
-      { id: 'speedMax', label: 'Mallet speed at full velocity', min: 0.5, max: 5, def: 3, step: 0.1, fmt: (v) => `${v.toFixed(1)} m/s`,
+      { id: 'speedMax', label: 'Mallet speed (at full velocity)', min: 0.5, max: 5, def: 3, step: 0.1, fmt: (v) => `${v.toFixed(1)} m/s`,
         hint: 'The head’s speed for velocity 1. Faster strikes squash the yarn further and stiffen the contact: louder and brighter, not just louder.' },
       { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.6, step: 0.01, fmt: (v) => v.toFixed(2),
-        hint: 'How hard the computer keys strike (a MIDI keyboard’s velocity does the same): the mallet’s speed, Mallet speed at full velocity × this. The head stiffens as it squashes, so a faster mallet leaves sooner: louder and brighter.' },
-    ],
-  },
-  {
-    title: 'Damper',
-    params: [
-      { id: 'damp', label: 'Damper felt', min: 0.05, max: 3, def: 0.3, log: true, fmt: (v) => `T₆₀ ${v < 1 ? v.toFixed(2) : v.toFixed(1)} s`,
-        hint: 'The felt bar that presses on every bar unless the pedal is down: how fast it stops the fundamental. Space or the pedal lifts it; a held key also keeps it off its own bar.' },
+        hint: 'How hard the computer keys strike (a MIDI keyboard’s velocity does the same): the mallet’s speed, Mallet speed × this. The head stiffens as it squashes, so a faster mallet leaves sooner: louder and brighter.' },
     ],
   },
   {

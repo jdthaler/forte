@@ -1,6 +1,6 @@
 // notes.js — "How it works" on every instrument page: the instrument's README,
 // rendered in a dialog, so the physics is one tap from the keys, with the
-// instrument's version. The button sits next to the page title; a link to
+// instrument's version and, under its name, what it is in a line (the page's .sub). The button sits next to the page title; a link to
 // …/#about opens the notes straight away.
 // The README's "Files" section (for developers) is left out; its links point
 // at the repository. They open on "Where to start", the eight presets to try first and what to hear in
@@ -17,6 +17,7 @@ const root = new URL(document.body.dataset.root ?? '../', location.href);
 const here = new URL('.', location.href);
 const dir = here.pathname.startsWith(root.pathname) ? here.pathname.slice(root.pathname.length) : ''; // e.g. 'gongs/'
 const title = document.querySelector('body > header h1');
+const line = document.querySelector('body > header .brand .sub')?.textContent.trim() ?? ''; // what the instrument is
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 let dialog = null, body = null, loaded = null;
@@ -68,6 +69,12 @@ function build() {
     v.textContent = `v${inst.version}`;
     v.title = `${inst.name} ${inst.version} · Forte ${FORTE_VERSION} — changelog`;
     dialog.querySelector('.forte-notes-ver').append(v);
+  }
+  if (line) {
+    const p = document.createElement('p');
+    p.className = 'forte-notes-line';
+    p.textContent = line[0].toUpperCase() + line.slice(1);
+    dialog.querySelector('#forte-notes-title').after(p);
   }
   body = dialog.querySelector('.forte-notes-body');
   body.innerHTML = '<p class="forte-notes-status">Loading…</p>';

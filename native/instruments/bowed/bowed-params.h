@@ -17,7 +17,7 @@
 namespace forte::bowed {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { speed, beta, treadle, treadleRate, force, attack, mus, mud, v0, memory, grain, torsionQ, losses, mobility, boardEta, damper, lifted, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { speed, beta, treadle, treadleRate, force, attack, damper, lifted, mus, mud, v0, memory, grain, losses, torsionQ, mobility, boardEta, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -27,16 +27,16 @@ inline const FormatSegment kFormat_treadle[] = {{kNoLimit, "", " %", 100, 0, 0, 
 inline const FormatSegment kFormat_treadleRate[] = {{kNoLimit, "", " strokes/s", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_force[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_attack[] = {{9.999999999999998, "", " ms", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " ms", 1, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_damper[] = {{kNoLimit, "T60 ", " s", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_mus[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_mud[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_v0[] = {{kNoLimit, "", " cm/s", 100, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_memory[] = {{kNoLimit, "", " µs", 1000, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_grain[] = {{kNoLimit, "", " %", 100, 0, 1, false, false, false, false}};
-inline const FormatSegment kFormat_torsionQ[] = {{kNoLimit, "", "", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_losses[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
+inline const FormatSegment kFormat_torsionQ[] = {{kNoLimit, "", "", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_mobility[] = {{0.4058823529411764, "", " mm/(N·s)", 8.502236702009323, -0.002395013713279618, 1, false, false, false, false}, {0.4093281829463564, "", " mm/(N·s)", 0, 3.5, 1, false, false, false, false}, {0.4294117647058823, "", " mm/(N·s)", 8.502236702009323, -0.002395013713279618, 1, false, false, false, false}, {0.43304756182248977, "", " mm/(N·s)", 0, 3.7, 1, false, false, false, false}, {3.134751001158854, "", " mm/(N·s)", 8.502236702009323, -0.002395013713279618, 1, false, false, false, false}, {3.135294117647059, "", " mm/(N·s)", 0, 26.6, 1, false, false, false, false}, {kNoLimit, "", " mm/(N·s)", 8.502236702009323, -0.002395013713279618, 1, false, false, false, false}};
 inline const FormatSegment kFormat_boardEta[] = {{kNoLimit, "η = ", "", 1, 0, 3, false, false, false, false}};
-inline const FormatSegment kFormat_damper[] = {{kNoLimit, "T60 ", " s", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const char *const kChoices_venue[] = {"Studio", "Room", "Recital hall", "Concert hall", "Cathedral"};
 inline const char *const kKeys_venue[] = {"studio", "room", "recital", "hall", "cathedral"};
@@ -64,21 +64,21 @@ inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const ParamInfo kParams[p::count] = {
   {"speed", "Wheel speed (bow speed)", "Wheel", ParamKind::continuous, 0.05, 1, 0.25, 0, true, true, nullptr, 0, kFormat_speed, 1},
   {"beta", "Bow position β", "Wheel", ParamKind::continuous, 0.04, 0.4, 0.12, 0.005, false, true, nullptr, 0, kFormat_beta, 1},
-  {"treadle", "Treadle unevenness", "Wheel", ParamKind::continuous, 0, 0.2, 0.02, 0.005, false, false, nullptr, 0, kFormat_treadle, 1},
+  {"treadle", "Uneven treadle", "Wheel", ParamKind::continuous, 0, 0.2, 0.02, 0.005, false, false, nullptr, 0, kFormat_treadle, 1},
   {"treadleRate", "Treadle rate", "Wheel", ParamKind::continuous, 0.3, 3, 1.1, 0.05, false, false, nullptr, 0, kFormat_treadleRate, 1},
-  {"force", "Key pressure", "Keys", ParamKind::continuous, 0.05, 6, 1, 0, true, true, nullptr, 0, kFormat_force, 1},
-  {"attack", "Key travel time", "Keys", ParamKind::continuous, 1, 150, 8, 0, true, false, nullptr, 0, kFormat_attack, 2},
-  {"mus", "Static friction μs", "Rosin and string", ParamKind::continuous, 0.4, 1.2, 0.8, 0.01, false, false, nullptr, 0, kFormat_mus, 1},
-  {"mud", "Sliding friction μd", "Rosin and string", ParamKind::continuous, 0.1, 0.7, 0.3, 0.01, false, false, nullptr, 0, kFormat_mud, 1},
-  {"v0", "Friction curve width v₀", "Rosin and string", ParamKind::continuous, 0.01, 1, 0.1, 0, true, false, nullptr, 0, kFormat_v0, 1},
-  {"memory", "Rosin lag τ", "Rosin and string", ParamKind::continuous, 0, 0.05, 0.02, 0.005, false, false, nullptr, 0, kFormat_memory, 1},
-  {"grain", "Rosin grain", "Rosin and string", ParamKind::continuous, 0, 0.05, 0.005, 0.001, false, false, nullptr, 0, kFormat_grain, 1},
-  {"torsionQ", "Torsional Q", "Rosin and string", ParamKind::continuous, 5, 300, 40, 0, true, false, nullptr, 0, kFormat_torsionQ, 1},
-  {"losses", "String losses", "Rosin and string", ParamKind::continuous, 0.2, 5, 1, 0, true, false, nullptr, 0, kFormat_losses, 1},
-  {"mobility", "Bridge mobility", "Soundboard and dampers", ParamKind::continuous, 0.2, 5, 1, 0, true, false, nullptr, 0, kFormat_mobility, 7},
-  {"boardEta", "Soundboard loss factor", "Soundboard and dampers", ParamKind::continuous, 0.005, 0.1, 0.03, 0, true, false, nullptr, 0, kFormat_boardEta, 1},
-  {"damper", "Damper time", "Soundboard and dampers", ParamKind::continuous, 0.03, 3, 0.25, 0, true, false, nullptr, 0, kFormat_damper, 1},
-  {"lifted", "Dampers lifted (all strings ring in sympathy)", "Soundboard and dampers", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
+  {"force", "Key pressure", "Keys and dampers", ParamKind::continuous, 0.05, 6, 1, 0, true, true, nullptr, 0, kFormat_force, 1},
+  {"attack", "Key travel time", "Keys and dampers", ParamKind::continuous, 1, 150, 8, 0, true, false, nullptr, 0, kFormat_attack, 2},
+  {"damper", "Damper time", "Keys and dampers", ParamKind::continuous, 0.03, 3, 0.25, 0, true, false, nullptr, 0, kFormat_damper, 1},
+  {"lifted", "Dampers lifted (all strings ring in sympathy)", "Keys and dampers", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
+  {"mus", "Static friction μs", "Rosin", ParamKind::continuous, 0.4, 1.2, 0.8, 0.01, false, false, nullptr, 0, kFormat_mus, 1},
+  {"mud", "Sliding friction μd", "Rosin", ParamKind::continuous, 0.1, 0.7, 0.3, 0.01, false, false, nullptr, 0, kFormat_mud, 1},
+  {"v0", "Friction curve v₀ (its width)", "Rosin", ParamKind::continuous, 0.01, 1, 0.1, 0, true, false, nullptr, 0, kFormat_v0, 1},
+  {"memory", "Rosin lag τ", "Rosin", ParamKind::continuous, 0, 0.05, 0.02, 0.005, false, false, nullptr, 0, kFormat_memory, 1},
+  {"grain", "Rosin grain", "Rosin", ParamKind::continuous, 0, 0.05, 0.005, 0.001, false, false, nullptr, 0, kFormat_grain, 1},
+  {"losses", "String losses", "Strings and soundboard", ParamKind::continuous, 0.2, 5, 1, 0, true, false, nullptr, 0, kFormat_losses, 1},
+  {"torsionQ", "Torsional Q", "Strings and soundboard", ParamKind::continuous, 5, 300, 40, 0, true, false, nullptr, 0, kFormat_torsionQ, 1},
+  {"mobility", "Bridge mobility", "Strings and soundboard", ParamKind::continuous, 0.2, 5, 1, 0, true, false, nullptr, 0, kFormat_mobility, 7},
+  {"boardEta", "Soundboard loss (factor)", "Strings and soundboard", ParamKind::continuous, 0.005, 0.1, 0.03, 0, true, false, nullptr, 0, kFormat_boardEta, 1},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},

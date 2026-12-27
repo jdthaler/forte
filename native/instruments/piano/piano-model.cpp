@@ -264,7 +264,7 @@ KeyModel computeKeyModel(int m, const double *P, double fs) {
   const Hammer hd = pianoHammer(m);
   const double beta = clamp(P[p::strikePos], 0.01, 0.5);
   const double xh = beta * L;
-  const double wH = std::min({hd.width * P[p::hammerWidth], 2 * xh, 0.5 * L});
+  const double wH = std::min({hd.width, 2 * xh, 0.5 * L});
   const double fmax = std::min(PARTIAL_MAX, 0.45 * fs);
 
   auto mass = [&](double x) { return rho * secAt(x).A + dMu; };

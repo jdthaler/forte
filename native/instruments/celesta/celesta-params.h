@@ -17,12 +17,13 @@
 namespace forte::celesta {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { thick, eta, fullRange, boxes, gap, detune, hardness, mass, strike, across, speedMax, damp, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { thick, eta, damp, fullRange, boxes, gap, detune, hardness, mass, strike, across, speedMax, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
 inline const FormatSegment kFormat_thick[] = {{kNoLimit, "", " mm at C4", 0.8, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_eta[] = {{0.000009999999999999989, "", "×10⁻⁶", 1000000, 0, 1, false, false, false, false}, {0.000019476787321135656, "", "×10⁻⁵", 99951.29284325833, 0.00326992681930906, 1, false, false, false, false}, {0.000019499999999999996, "", "×10⁻⁵", 0, 1.9, 1, false, false, false, false}, {0.00009999999999999988, "", "×10⁻⁵", 99951.29284325833, 0.00326992681930906, 1, false, false, false, false}, {0.00011499999999999999, "", "×10⁻⁴", 10022.251653287381, -0.007397326655270837, 1, false, false, false, false}, {0.00011748975549395289, "", "×10⁻⁴", 0, 1.2, 1, false, false, false, false}, {0.00021499999999999997, "", "×10⁻⁴", 10022.251653287381, -0.007397326655270837, 1, false, false, false, false}, {0.0002187761623949553, "", "×10⁻⁴", 0, 2.2, 1, false, false, false, false}, {0.0009999999999999994, "", "×10⁻⁴", 10022.251653287381, -0.007397326655270837, 1, false, false, false, false}, {kNoLimit, "", "×10⁻³", 1000, 0, 1, false, false, false, false}};
+inline const FormatSegment kFormat_damp[] = {{0.9999999999999999, "T₆₀ ", " s", 1, 0, 2, false, false, false, false}, {kNoLimit, "T₆₀ ", " s", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_gap[] = {{kNoLimit, "", " mm", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_detune[] = {{-0.5, "", " ¢", 1, 0, 0, false, false, true, false}, {0, "", " ¢", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " ¢", 1, 0, 0, false, false, true, false}};
 inline const FormatSegment kFormat_hardness[] = {{59.99999999999999, "", " N at 1 mm (very soft felt)", 1, 0, 0, false, false, false, false}, {199.99999999999997, "", " N at 1 mm (soft felt)", 1, 0, 0, false, false, false, false}, {699.9999999999999, "", " N at 1 mm (medium felt)", 1, 0, 0, false, false, false, false}, {2499.9999999999995, "", " N at 1 mm (hard felt)", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " N at 1 mm (wood or brass)", 1, 0, 0, false, false, false, false}};
@@ -30,7 +31,6 @@ inline const FormatSegment kFormat_mass[] = {{kNoLimit, "", " g at C4", 1, 0, 1,
 inline const FormatSegment kFormat_strike[] = {{0.49999999999999994, "", " % from the end", 100, 0, 1, false, false, false, false}, {kNoLimit, "the centre", "", 1, 0.5, -1, false, false, false, false}};
 inline const FormatSegment kFormat_across[] = {{kNoLimit, "", " % of the half-width", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_speedMax[] = {{kNoLimit, "", " m/s", 1, 0, 1, false, false, false, false}};
-inline const FormatSegment kFormat_damp[] = {{0.9999999999999999, "T₆₀ ", " s", 1, 0, 2, false, false, false, false}, {kNoLimit, "T₆₀ ", " s", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const char *const kChoices_venue[] = {"Studio", "Room", "Recital hall", "Concert hall", "Cathedral"};
 inline const char *const kKeys_venue[] = {"studio", "room", "recital", "hall", "cathedral"};
@@ -56,9 +56,10 @@ inline const FormatSegment kFormat_cents10[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, false, false, true, true}};
 
 inline const ParamInfo kParams[p::count] = {
-  {"thick", "Bar thickness", "Bars", ParamKind::continuous, 1, 5, 2.5, 0.05, false, false, nullptr, 0, kFormat_thick, 1},
-  {"eta", "Internal friction η", "Bars", ParamKind::continuous, 0.000001, 0.001, 0.00002, 0, true, false, nullptr, 0, kFormat_eta, 10},
-  {"fullRange", "Full range (A0–C8)", "Bars", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
+  {"thick", "Bar thickness", "Bars and dampers", ParamKind::continuous, 1, 5, 2.5, 0.05, false, false, nullptr, 0, kFormat_thick, 1},
+  {"eta", "Internal friction η", "Bars and dampers", ParamKind::continuous, 0.000001, 0.001, 0.00002, 0, true, false, nullptr, 0, kFormat_eta, 10},
+  {"damp", "Damper felt", "Bars and dampers", ParamKind::continuous, 0.03, 3, 0.15, 0, true, false, nullptr, 0, kFormat_damp, 2},
+  {"fullRange", "Full range (A0–C8)", "Bars and dampers", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
   {"boxes", "Resonator boxes", "Resonators", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
   {"gap", "Bar–box gap", "Resonators", ParamKind::continuous, 2, 40, 14, 0, true, false, nullptr, 0, kFormat_gap, 1},
   {"detune", "Box tuning", "Resonators", ParamKind::continuous, -300, 300, 0, 1, false, false, nullptr, 0, kFormat_detune, 3},
@@ -66,8 +67,7 @@ inline const ParamInfo kParams[p::count] = {
   {"mass", "Hammer mass", "Hammers", ParamKind::continuous, 1, 20, 7, 0.1, false, false, nullptr, 0, kFormat_mass, 1},
   {"strike", "Strike point", "Hammers", ParamKind::continuous, 0.02, 0.5, 0.46, 0.005, false, true, nullptr, 0, kFormat_strike, 2},
   {"across", "Off the centre line", "Hammers", ParamKind::continuous, 0, 0.9, 0.1, 0.01, false, false, nullptr, 0, kFormat_across, 1},
-  {"speedMax", "Hammer speed at full velocity", "Hammers", ParamKind::continuous, 0.5, 5, 2.5, 0.1, false, false, nullptr, 0, kFormat_speedMax, 1},
-  {"damp", "Damper felt", "Dampers", ParamKind::continuous, 0.03, 3, 0.15, 0, true, false, nullptr, 0, kFormat_damp, 2},
+  {"speedMax", "Hammer speed (at full velocity)", "Hammers", ParamKind::continuous, 0.5, 5, 2.5, 0.1, false, false, nullptr, 0, kFormat_speedMax, 1},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.25, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},

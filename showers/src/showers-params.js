@@ -36,7 +36,7 @@ export const GROUPS = [
         hint: 'The crystal’s face in Molière radii (CMS’s are 22 mm, 1.12 R_M). A shower spreads sideways about one Molière radius, so narrow crystals share it with their neighbours, which ring softly a semitone either side, and wide ones keep it. Depth over width also sets the crystal’s slenderness, and so where its bending modes fall: low in a slender crystal, near the note in a stubby one.' },
       { id: 'q', label: 'Crystal Q', min: 100, max: 20000, def: 1500, log: true, fmt: (v) => `Q = ${v.toFixed(0)}`,
         hint: 'How little the crystal loses as it rings: every mode rings for Q periods of its own, about 13 s for C4 at 1500, so low keys and low modes ring longest.' },
-      { id: 'damper', label: 'Damper on release (Q)', min: 3, max: 500, def: 25, log: true, fmt: (v) => `Q = ${v.toFixed(0)}`,
+      { id: 'damper', label: 'Release Q (the damper’s)', min: 3, max: 500, def: 25, log: true, fmt: (v) => `Q = ${v.toFixed(0)}`,
         hint: 'Letting go of a key presses a damper against the crystal, so it rings out at this Q (about 0.2 s for C4 at 25). The pedal (Space) keeps the dampers off.' },
     ],
   },

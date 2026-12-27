@@ -17,14 +17,14 @@
 namespace forte::clavicylinder {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { press, speed, flywheel, treadle, wet, layers, grip, thick, t60, cords, contact, build, board, fullRange, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { speed, flywheel, treadle, press, wet, layers, grip, thick, t60, cords, contact, build, board, fullRange, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
-inline const FormatSegment kFormat_press[] = {{0.7210349999999999, "", " g on the glass", 101.93334068083539, 0.00043103356094334726, 0, false, false, false, false}, {0.7284560531283603, "", " g on the glass", 0, 74, 0, false, false, false, false}, {1.1428649999999998, "", " g on the glass", 101.93334068083539, 0.00043103356094334726, 0, false, false, false, false}, {1.152675, "", " g on the glass", 0, 117, 0, false, false, false, false}, {kNoLimit, "", " g on the glass", 101.93334068083539, 0.00043103356094334726, 0, false, false, false, false}};
 inline const FormatSegment kFormat_speed[] = {{kNoLimit, "", " rev/s", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_flywheel[] = {{kNoLimit, "", " kg", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_treadle[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_press[] = {{0.7210349999999999, "", " g on the glass", 101.93334068083539, 0.00043103356094334726, 0, false, false, false, false}, {0.7284560531283603, "", " g on the glass", 0, 74, 0, false, false, false, false}, {1.1428649999999998, "", " g on the glass", 101.93334068083539, 0.00043103356094334726, 0, false, false, false, false}, {1.152675, "", " g on the glass", 0, 117, 0, false, false, false, false}, {kNoLimit, "", " g on the glass", 101.93334068083539, 0.00043103356094334726, 0, false, false, false, false}};
 inline const FormatSegment kFormat_wet[] = {{0.19999999999999998, "nearly dry · ", " %", 100, 0, 0, false, false, false, false}, {0.6999999999999998, "damp · ", " %", 100, 0, 0, false, false, false, false}, {kNoLimit, "soaked · ", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_layers[] = {{kNoLimit, "", "", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_grip[] = {{-0.005, "soaped ", " %", -100, 0, 0, false, false, false, false}, {0.004999999999999999, "clean wet glass", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "pumice ", " %", 100, 0, 0, false, false, false, false}};
@@ -60,17 +60,17 @@ inline const FormatSegment kFormat_cents10[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, false, false, true, true}};
 
 inline const ParamInfo kParams[p::count] = {
-  {"press", "Key pressure", "Keys", ParamKind::continuous, 0.1, 6, 0.8, 0, true, true, nullptr, 0, kFormat_press, 5},
   {"speed", "Treadle speed", "Cylinder", ParamKind::continuous, 0.2, 3, 1, 0, true, true, nullptr, 0, kFormat_speed, 1},
   {"flywheel", "Flywheel lead", "Cylinder", ParamKind::continuous, 0.3, 10, 3.5, 0, true, false, nullptr, 0, kFormat_flywheel, 1},
   {"treadle", "Foot’s push (unevenness)", "Cylinder", ParamKind::continuous, 0, 1, 0.5, 0.01, false, false, nullptr, 0, kFormat_treadle, 1},
-  {"wet", "Cloth wetness", "Cloth", ParamKind::continuous, 0, 1, 0.45, 0.01, false, false, nullptr, 0, kFormat_wet, 3},
-  {"layers", "Cloth layers (bass posts)", "Cloth", ParamKind::continuous, 1, 4, 3, 1, false, false, nullptr, 0, kFormat_layers, 1},
-  {"grip", "Grip (soap ← → pumice)", "Cloth", ParamKind::continuous, -1, 1, 0, 0.01, false, false, nullptr, 0, kFormat_grip, 3},
+  {"press", "Key pressure", "Key and cloth", ParamKind::continuous, 0.1, 6, 0.8, 0, true, true, nullptr, 0, kFormat_press, 5},
+  {"wet", "Cloth wetness", "Key and cloth", ParamKind::continuous, 0, 1, 0.45, 0.01, false, false, nullptr, 0, kFormat_wet, 3},
+  {"layers", "Cloth layers (bass posts)", "Key and cloth", ParamKind::continuous, 1, 4, 3, 1, false, false, nullptr, 0, kFormat_layers, 1},
+  {"grip", "Grip (soap ← → pumice)", "Key and cloth", ParamKind::continuous, -1, 1, 0, 0.01, false, false, nullptr, 0, kFormat_grip, 3},
   {"thick", "Bar thickness", "Bars", ParamKind::continuous, 1.2, 4, 2.3, 0.05, false, false, nullptr, 0, kFormat_thick, 1},
   {"t60", "Ring after release (middle C)", "Bars", ParamKind::continuous, 0.5, 30, 2.5, 0, true, false, nullptr, 0, kFormat_t60, 1},
   {"cords", "Cords off the nodes", "Bars", ParamKind::continuous, -0.1, 0.06, 0, 0.002, false, false, nullptr, 0, kFormat_cords, 3},
-  {"contact", "Where the glass touches the bar", "Bars", ParamKind::continuous, 0, 0.12, 0, 0.002, false, false, nullptr, 0, kFormat_contact, 2},
+  {"contact", "Contact point (of the glass on the bar)", "Bars", ParamKind::continuous, 0, 0.12, 0, 0.002, false, false, nullptr, 0, kFormat_contact, 2},
   {"build", "Rubbed point", "Bars", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_build, 3, nullptr, 0, kKeys_build},
   {"board", "Soundboard (thin fir)", "Bars", ParamKind::continuous, 0, 1, 0.6, 0.01, false, false, nullptr, 0, kFormat_board, 1},
   {"fullRange", "Full range (A0–C8)", "Bars", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},

@@ -580,10 +580,10 @@ export function createShell(cfg) {
       // a face: the control drawn as the instrument has it (shared/faces.js), named without the
       // explanation; the whole label stays its accessible name
       const face = dress(wrap, p, input, { reset: () => shell.setParam(p.id, p.def) });
-      // the brackets that end a name, "Strike point (from centre)", in a span of their own: among the
-      // main controls it is Strike point (shared/layout.css), and the whole to a screen reader
+      // the brackets that end a name, "Strike point (from centre)", in a span of their own: beside its
+      // control it is Strike point (shared/layout.css), and the whole in its ⓘ, its tooltip and to a screen reader
       const lab = wrap.dataset.face ? null : wrap.querySelector('label'), of = lab && GLOSS.exec(p.label);
-      if (of) { const gloss = document.createElement('span'); gloss.className = 'gloss'; gloss.textContent = of[2]; lab.replaceChildren(of[1], gloss); }
+      if (of) { const gloss = document.createElement('span'); gloss.className = 'gloss'; gloss.textContent = of[2]; lab.replaceChildren(of[1], gloss); lab.title = p.label; }
       if (p.hint) { const h = document.createElement('div'); h.className = 'hint'; h.textContent = p.hint; wrap.appendChild(h); }
       det.appendChild(wrap);
       controls.set(p.id, { p, input, val, wrap, face });

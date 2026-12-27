@@ -26,6 +26,10 @@ export const GROUPS = [
           ['propanol', '2-Propanol in chloroform'],
         ],
         hint: 'The liquid in every tube: its protons, their chemical shifts and the J couplings between them (Gottlieb, Kotlyar and Nudelman 1997). Each chemical group sounds at its own shift, so a molecule is a chord: ethanol’s CH₃, CH₂ and OH lines stand 1 : 3.25 : 4.37 apart in DMSO. Couplings split each line into a multiplet a few hertz wide, which beats: a CH₃ triplet throbs at 7 Hz. In DMSO ethanol’s OH keeps its proton long enough to couple to the CH₂ (5 Hz); in chloroform it trades it with its neighbours so fast that the coupling averages away.' },
+      { id: 't2', label: 'T₂ (spin–spin)', min: 0.05, max: 20, def: 1, log: true, fmt: sec,
+        hint: 'The time over which the spins truly lose their phase, by tumbling molecules’ fields: what no echo can bring back. Every echo is at most e^(−t/T₂) of the first note. Small molecules in a thin liquid have T₂ of a second or more; a viscous or paramagnetic one, milliseconds. It cannot exceed 2 T₁.' },
+      { id: 't1', label: 'T₁ (spin–lattice)', min: 0.05, max: 30, def: 1.5, log: true, fmt: sec,
+        hint: 'How long the spins take to line up with the field again after a pulse has tipped them over. Strike a key again too soon and there is little left to tip: the note comes back quieter (it saturates), until T₁ has passed. Softer notes tip the spins less and leave more for the next. A π pulse turns the spins upside down, and a key struck then sounds inverted until they recover.' },
     ],
   },
   {
@@ -37,7 +41,7 @@ export const GROUPS = [
       { id: 'magnet', label: 'Magnet', min: 20, max: 1000, def: 60, log: true, showIf: (P) => P.tunes === 'receiver',
         fmt: (v) => `${v < 100 ? v.toFixed(1) : v.toFixed(0)} MHz`,
         hint: 'The one magnet’s strength, named as chemists name it, by the frequency its protons precess at: 60 MHz is 1.4 T, a bench-top spectrometer; 400 MHz, 9.4 T, a laboratory’s; 1000 MHz, 23.5 T, among the strongest built. The lines’ spacing in hertz grows with it, so a weak magnet closes a molecule’s chord up around the note and a strong one spreads it out. The couplings stay a few hertz wide whatever the field.' },
-      { id: 'shim', label: 'Field inhomogeneity (shim)', perform: true, min: 0.2, max: 2000, def: 5, log: true,
+      { id: 'shim', label: 'Field spread (how well it is shimmed)', perform: true, min: 0.2, max: 2000, def: 5, log: true,
         fmt: (v) => (v < 10 ? `${v.toFixed(1)} ppb` : v < 1000 ? `${v.toFixed(0)} ppb` : `${(v / 1000).toFixed(2)} ppm`),
         hint: 'How far the field varies across the sample, in parts per billion of it: the width of every line. Spins in a slightly stronger field precess slightly faster, so they drift out of step and the note fades, in about 1/(π × width): a well-shimmed magnet (1 ppb) rings for a second, a bad one (500 ppb) for milliseconds. The width is a share of the field, so higher keys, in stronger magnets, fade faster. A π pulse (the pedal) brings this dephasing back as an echo. The mod wheel spoils the shim.' },
       { id: 'profile', label: 'Field profile', type: 'select', def: 'lorentz',
@@ -46,18 +50,9 @@ export const GROUPS = [
     ],
   },
   {
-    title: 'Relaxation',
-    params: [
-      { id: 't2', label: 'T₂ (spin–spin)', min: 0.05, max: 20, def: 1, log: true, fmt: sec,
-        hint: 'The time over which the spins truly lose their phase, by tumbling molecules’ fields: what no echo can bring back. Every echo is at most e^(−t/T₂) of the first note. Small molecules in a thin liquid have T₂ of a second or more; a viscous or paramagnetic one, milliseconds. It cannot exceed 2 T₁.' },
-      { id: 't1', label: 'T₁ (spin–lattice)', min: 0.05, max: 30, def: 1.5, log: true, fmt: sec,
-        hint: 'How long the spins take to line up with the field again after a pulse has tipped them over. Strike a key again too soon and there is little left to tip: the note comes back quieter (it saturates), until T₁ has passed. Softer notes tip the spins less and leave more for the next. A π pulse turns the spins upside down, and a key struck then sounds inverted until they recover.' },
-    ],
-  },
-  {
     title: 'Pulses',
     params: [
-      { id: 'flip', label: 'Pulse angle at full velocity', min: 10, max: 180, def: 90, step: 1, fmt: (v) => `${v.toFixed(0)}°`,
+      { id: 'flip', label: 'Pulse angle (at full velocity)', min: 10, max: 180, def: 90, step: 1, fmt: (v) => `${v.toFixed(0)}°`,
         hint: 'How far a key’s pulse tips the spins when struck hardest (the computer keys, with Velocity at 1); softer keys tip them less. The note’s loudness goes as the sine of the angle, so 90° is loudest, and 180° turns the spins upside down and gives no signal at all; what the pulse leaves along the field (its cosine) is what the next strike of the key can use.' },
       { id: 'train', label: 'Echo train (CPMG)', perform: true, type: 'checkbox', def: false,
         hint: 'Off: the pedal fires one π pulse when it goes down, and every sounding note comes back as an echo, as Hahn found in 1950. On: while the pedal is held a π pulse fires every echo time (Carr and Purcell 1954, with Meiboom and Gill’s phase): the notes pulse back again and again. Water’s echoes weaken only by T₂ and, in a poor magnet, diffusion. In a molecule with couplings each echo also has its own colour, since a π pulse does not undo the couplings’ beat: ethanol’s three notes come back each at its own strength, and now and then hardly at all.' },

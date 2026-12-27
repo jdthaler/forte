@@ -12,7 +12,7 @@ export const sortingWord = (v) => SORTING_WORDS.find(([top]) => v < top)[1];
 
 export const GROUPS = [
   {
-    title: 'What sets the pitch',
+    title: 'The dune',
     params: [
       { id: 'theory', label: 'Theory', type: 'select', def: 'grains', perform: true,
         options: [['grains', 'The grains, in step (Douady, Andreotti)'], ['layer', 'The dune’s layer, a waveguide (Vriend, Hunt)']],
@@ -20,11 +20,6 @@ export const GROUPS = [
       { id: 'layerQ', label: 'Layer Q (how well it traps)', min: 5, max: 100, def: 30, log: true, fmt: (v) => v.toFixed(v < 10 ? 1 : 0),
         showIf: (P) => P.theory === 'layer',
         hint: 'How well the layer keeps its waves as they bounce between the dune’s surface and the firmer sand below: they leak away, down to 1/e, in Q/π cycles. High is a clear note; low is a breathy, wide drone.' },
-    ],
-  },
-  {
-    title: 'Sand',
-    params: [
       { id: 'sorting', label: 'Sorting (grain-size spread)', min: 0.1, max: 1.5, def: 0.3, step: 0.01, fmt: (v) => `${v.toFixed(2)} φ, ${sortingWord(v)}`,
         showIf: (P) => P.theory === 'grains', hint: 'How much the grains’ sizes spread, as geologists measure it (Folk and Ward’s σ in φ, log₂ units of size). Smaller grains shear faster, so a spread of sizes is a spread of the grains’ own frequencies, which the avalanche must pull into step. Singing dunes are very well sorted; a poorly sorted sand only hisses, unless it is sieved. In the layer’s theory it changes nothing: the grains rattle at random anyway.' },
       { id: 'damp', label: 'Water in the sand', min: 0, max: 1, def: 0, step: 0.01, fmt: (v) => (v < 0.005 ? 'bone dry' : `${v.toFixed(2)} % by weight`),

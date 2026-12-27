@@ -26,6 +26,10 @@ export const GROUPS = [
         hint: 'A gamelan has two sets of instruments in two scales: pélog, seven unequal steps an octave, and sléndro, five nearly equal ones. Here pélog’s seven are the white keys (1 on C) and sléndro’s five the black, the two sharing a tone (pélog 6 = sléndro 6, on A and G♯). Neither fits twelve equal notes.' },
       { id: 'ombak', label: 'Paired tuning (ombak)', perform: true, min: 0, max: 15, def: 7.5, step: 0.1, fmt: (v) => (v === 0 ? 'off: one instrument' : `${v.toFixed(1)} Hz beats`),
         hint: 'In Bali every metallophone and kettle-gong row comes in a pair, one tuned a little low and its partner a little high, so each note beats: the shimmer, ombak (“wave”), at 6 to 10 Hz in the 49 gong kebyar measured in the 1970s. The beat is the same number of hertz all the way up, so low notes’ partners lie many cents apart and high notes’ only a few. Off: one instrument, as in Java. The mod wheel sets it.' },
+      { id: 'mallet', label: 'Mallet softness (× the instrument’s)', min: 0.25, max: 4, def: 1, log: true, step: 0.01, fmt: (v) => `${v.toFixed(2)} ×`,
+        hint: 'How long the mallet stays on: a gangsa’s and saron’s hard wooden mallets 0.3 ms at C4, a bonang’s cord-wound sticks 1 ms, a gong’s padded beater 2.5 ms (longer on lower notes, a bigger gong’s beater bigger, and on softer strokes). The longer the contact, the fewer overtones it reaches.' },
+      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2),
+        hint: 'How hard the computer keys strike (a MIDI keyboard’s velocity does the same). The stroke’s force goes with it, and its contact shortens as v^(−1/5) (Hertz), so a harder stroke is louder and reaches more of the upper modes.' },
     ],
   },
   {
@@ -48,21 +52,12 @@ export const GROUPS = [
     title: 'Gongs',
     empty: 'Choose a bonang, the gongs or the whole gamelan to see the gongs.',
     params: [
-      { id: 'gongStrike', label: 'Strike point (boss → face)', perform: true, min: 0, max: 1, def: 0.1, step: 0.01, fmt: (v) => (v === 0 ? 'on the boss' : `${(v * 100).toFixed(0)} % of the way out`), showIf: (P) => GONGS.includes(P.instrument),
+      { id: 'gongStrike', label: 'Gong strike point (boss → face)', perform: true, min: 0, max: 1, def: 0.1, step: 0.01, fmt: (v) => (v === 0 ? 'on the boss' : `${(v * 100).toFixed(0)} % of the way out`), showIf: (P) => GONGS.includes(P.instrument),
         hint: 'A gong is struck on its boss, the knob at the centre: there only the round (axisymmetric) modes move, the note among them. Out on the face, the modes with nodal diameters come in, in split pairs, and the gong clangs.' },
-      { id: 'gongBeat', label: 'The gong’s own ombak (2f₁ − f₂)', min: 0, max: 8, def: 2.25, step: 0.05, fmt: (v) => `${v.toFixed(2)} Hz on a 61.75 Hz gong`, showIf: (P) => P.instrument === 'gong' || P.instrument === 'ensemble',
+      { id: 'gongBeat', label: 'Gong ombak (its own, 2f₁ − f₂)', min: 0, max: 8, def: 2.25, step: 0.05, fmt: (v) => `${v.toFixed(2)} Hz on a 61.75 Hz gong`, showIf: (P) => P.instrument === 'gong' || P.instrument === 'ensemble',
         hint: 'How far the smith leaves the gong’s second round mode below twice its note (2.25 Hz on the Balinese gong measured by Krueger and colleagues, 61.75 and 121.25 Hz). The face’s curvature makes the note’s second harmonic, which beats against that mode: the great gong’s slow throb. Higher gongs, the same shape, beat faster in proportion.' },
       { id: 'curvature', label: 'Face curvature (nonlinearity)', min: 0, max: 3, def: 1, step: 0.01, fmt: (v) => (v === 0 ? 'flat: linear' : `${v.toFixed(2)} ×`), showIf: (P) => GONGS.includes(P.instrument),
         hint: 'A curved face pushes back harder one way than the other: struck hard, the note makes its own second harmonic (a quadratic nonlinearity), and the gong blooms. Flat: a linear gong, the same colour at every strength, and no beat from the harmonic.' },
-    ],
-  },
-  {
-    title: 'Mallets',
-    params: [
-      { id: 'mallet', label: 'Mallet softness (× the instrument’s)', min: 0.25, max: 4, def: 1, log: true, step: 0.01, fmt: (v) => `${v.toFixed(2)} ×`,
-        hint: 'How long the mallet stays on: a gangsa’s and saron’s hard wooden mallets 0.3 ms at C4, a bonang’s cord-wound sticks 1 ms, a gong’s padded beater 2.5 ms (longer on lower notes, a bigger gong’s beater bigger, and on softer strokes). The longer the contact, the fewer overtones it reaches.' },
-      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2),
-        hint: 'How hard the computer keys strike (a MIDI keyboard’s velocity does the same). The stroke’s force goes with it, and its contact shortens as v^(−1/5) (Hertz), so a harder stroke is louder and reaches more of the upper modes.' },
     ],
   },
   {

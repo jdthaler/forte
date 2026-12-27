@@ -121,7 +121,7 @@ TEST("gongs: the tables are built off the audio thread; a note waits for them, t
   e.noteOn(57, 0.7);
   render(e, 128);
   CHECK(e.voiceCount() == 1);
-  P[p::rise] = 2.35; P[p::terms] = 1250; // new tables: asked for here, built on the worker
+  P[p::rise] = 2.35; e.limits(GongEngine::NL_VOICES, 1250); // new tables: asked for here, built on the worker
   e.setParams(P.data());
   e.noteOn(60, 0.7);
   int blocks = 0;
@@ -180,12 +180,12 @@ TEST("CPU: gongs struck fff at 48 kHz take a small part of a core (as the JavaSc
   if (std::getenv("CI")) { std::printf("       (timing; skipped on CI)\n"); return; }
   const double fs = 48000;
   // the share of real time for 0.25 s after ten blocks, keys struck at once (best of three runs)
-  auto load = [&](std::vector<int> keys, int nlvoices) {
+  auto load = [&](std::vector<int> keys, int nl) {
     double best = 1e9;
     for (int run = 0; run < 3; run++) {
       auto P = defaults();
-      P[p::nlvoices] = nlvoices;
       auto engine = std::make_unique<GongEngine>(fs); GongEngine &e = *engine; // (on the heap: its voice pool is large)
+      e.limits(nl, TERMS);
       e.setParams(P.data());
       settle(e);
       for (int k : keys) e.noteOn(k, 1);
@@ -200,7 +200,7 @@ TEST("CPU: gongs struck fff at 48 kHz take a small part of a core (as the JavaSc
   };
   const std::vector<int> ten = {48, 52, 55, 57, 60, 62, 64, 65, 67, 69};
   const double four = load({55, 60, 62, 65}, 4), tenCap = load(ten, 4), tenAll = load(ten, 16);
-  std::printf("       4 voices %.1f %%; 10 voices %.1f %% (4 nonlinear, the default cap), %.1f %% with all 10 nonlinear\n", 100 * four, 100 * tenCap, 100 * tenAll);
+  std::printf("       4 voices %.1f %%; 10 voices %.1f %% (4 nonlinear, the cap), %.1f %% with all 10 nonlinear\n", 100 * four, 100 * tenCap, 100 * tenAll);
   CHECK(four < 0.3 && tenCap < 0.3);
 }
 

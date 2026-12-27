@@ -17,7 +17,7 @@
 namespace forte::resonator {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { drive, attack, harmonic, wave, bright, loop, phase, guard, gap, coil, bias, hammer, unison, losses, soundboard, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { drive, attack, harmonic, wave, bright, gap, coil, bias, loop, phase, guard, hammer, unison, losses, soundboard, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -29,13 +29,13 @@ inline const char *const kChoices_wave[] = {"Sine", "Harmonically rich", "Odd ha
 inline const char *const kKeys_wave[] = {"sine", "rich", "odd", "noise"};
 namespace wave_ { enum : int { sine, rich, odd, noise }; }
 inline const FormatSegment kFormat_bright[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_gap[] = {{kNoLimit, "", " mm", 1, 0, 1, false, false, false, false}};
+inline const FormatSegment kFormat_coil[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
+inline const FormatSegment kFormat_bias[] = {{kNoLimit, "", " × signal", 1, 0, 2, false, false, false, false}};
 inline const char *const kChoices_loop[] = {"Phase-locked to the string", "Open loop (at the tuned pitch)"};
 inline const char *const kKeys_loop[] = {"pll", "open"};
 namespace loop_ { enum : int { pll, open }; }
 inline const FormatSegment kFormat_phase[] = {{kNoLimit, "", "°", 1, 0, 0, false, false, false, false}};
-inline const FormatSegment kFormat_gap[] = {{kNoLimit, "", " mm", 1, 0, 1, false, false, false, false}};
-inline const FormatSegment kFormat_coil[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_bias[] = {{kNoLimit, "", " × signal", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_hammer[] = {{0, "off (silent keys)", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_unison[] = {{kNoLimit, "", " ¢", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_losses[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
@@ -70,12 +70,12 @@ inline const ParamInfo kParams[p::count] = {
   {"harmonic", "Harmonic", "Resonator", ParamKind::choice, 0, 9, 0, 1, false, true, kChoices_harmonic, 10, nullptr, 0, kKeys_harmonic},
   {"wave", "Drive waveform", "Resonator", ParamKind::choice, 0, 3, 1, 1, false, false, kChoices_wave, 4, nullptr, 0, kKeys_wave},
   {"bright", "Brightness", "Resonator", ParamKind::continuous, 0, 1, 0.35, 0.01, false, true, nullptr, 0, kFormat_bright, 1},
-  {"loop", "Feedback", "Resonator", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_loop, 2, nullptr, 0, kKeys_loop},
-  {"phase", "Phase error", "Resonator", ParamKind::continuous, -180, 180, 0, 1, false, true, nullptr, 0, kFormat_phase, 1},
-  {"guard", "Interference guard", "Resonator", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
-  {"gap", "Gap to the string", "Coil", ParamKind::continuous, 0.5, 5, 1.6, 0, true, false, nullptr, 0, kFormat_gap, 1},
-  {"coil", "Coil position (× as built)", "Coil", ParamKind::continuous, 0.4, 2.2, 1, 0.01, false, false, nullptr, 0, kFormat_coil, 1},
-  {"bias", "Bias current", "Coil", ParamKind::continuous, 0.2, 3, 1.1, 0.01, false, false, nullptr, 0, kFormat_bias, 1},
+  {"gap", "Gap to the string", "Coil and feedback", ParamKind::continuous, 0.5, 5, 1.6, 0, true, false, nullptr, 0, kFormat_gap, 1},
+  {"coil", "Coil position (× as built)", "Coil and feedback", ParamKind::continuous, 0.4, 2.2, 1, 0.01, false, false, nullptr, 0, kFormat_coil, 1},
+  {"bias", "Bias current", "Coil and feedback", ParamKind::continuous, 0.2, 3, 1.1, 0.01, false, false, nullptr, 0, kFormat_bias, 1},
+  {"loop", "Feedback", "Coil and feedback", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_loop, 2, nullptr, 0, kKeys_loop},
+  {"phase", "Phase error", "Coil and feedback", ParamKind::continuous, -180, 180, 0, 1, false, true, nullptr, 0, kFormat_phase, 1},
+  {"guard", "Interference guard", "Coil and feedback", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
   {"hammer", "Hammer", "Piano", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_hammer, 2},
   {"unison", "Unison detune", "Piano", ParamKind::continuous, 0, 4, 0.8, 0.05, false, false, nullptr, 0, kFormat_unison, 1},
   {"losses", "String losses", "Piano", ParamKind::continuous, 0.3, 3, 1, 0, true, false, nullptr, 0, kFormat_losses, 1},

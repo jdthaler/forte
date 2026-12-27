@@ -783,7 +783,7 @@ for (const i of ready) {
     for (const p of perform) assert.equal(p.perform, true, p.id);
   });
   // the page's strip above the keys has the pedals and what stands in for one, all switches (Jesse, 2026-12-26: no
-  // knobs there); the computer keys' velocity, marked so too, goes to the Velocity group (shared/layout.js)
+  // knobs there); the computer keys' velocity, marked so too, goes to the Keyboard group (shared/layout.js)
   test(`${i.name}: the strip above the keys (strip: true) has switches alone, two at most, and no slider or menu`, () => {
     const strip = mod.GROUPS.flatMap((g) => g.params).filter((p) => p.strip);
     for (const p of strip) if (p.id !== 'velocity') assert.equal(p.type, 'checkbox', `${p.id} is a ${p.type === 'select' ? 'menu' : 'slider'}: it goes in main or basic, with the controls`);
@@ -814,6 +814,21 @@ for (const i of ready) {
       assert.ok(p, `${id} is not a control`);
       assert.ok(!p.strip, `${id} is above the keys already`);
       assert.ok(!['Output', 'Tuning', 'Expression'].includes(p.group), `${id} is in ${p.group}, which every instrument has`);
+    }
+  });
+  // Jesse, 2026-12-27: no panel "anomalously long", and no name "too long to fit in its space" (what is left over is in its ⓘ)
+  test(`${i.name}: two to eight controls to a group, each named in 22 characters at most before its brackets, no two alike`, () => {
+    const presets = [mod.DEFAULTS, ...mod.PRESETS.map((pr) => ({ ...mod.DEFAULTS, ...pr.p }))];
+    for (const g of mod.GROUPS) {
+      if (['Output', 'Tuning', 'Expression'].includes(g.title)) continue;
+      const names = g.params.map((p) => p.label.replace(/\s+\([^()]*\)$/, ''));
+      for (const n of names) assert.ok(n.length <= 22, `“${n}” is ${n.length} characters`);
+      assert.equal(new Set(names).size, names.length, `${g.title} names two controls alike: ${names.join(', ')}`);
+      // (velocity and Full range are in Global settings on the page; stops, levers and tabs stand side by side)
+      const own = g.params.filter((p) => !['velocity', 'fullRange'].includes(p.id));
+      assert.ok(own.length >= 2 || i.id === '2dcft', `${g.title} has ${own.length} of its own`);
+      const most = Math.max(...presets.map((P) => own.filter((p) => !p.face && (!p.showIf || p.showIf(P))).length));
+      assert.ok(g.bank || most <= (i.id === '2dcft' ? 9 : 8), `${g.title} shows ${most}`);
     }
   });
   test(`${i.name}: a note's own slide starts from its control's value, or is added to it by the engine (2d CFTs alone)`, () => {

@@ -29,11 +29,13 @@ enum Field {
 
 extern "C" {
 // ---- the model, for the views --------------------------------------------------------------------
-// The key's gong for parameters P (indexed as in gongs-params.h) at fs: its tables (the return
-// value, for gongs_shell: good until the next call), and in out f0, w0, a, h, mass, fsi, R, k, Nv, fc, cp,
+// The key's gong for parameters P (indexed as in gongs-params.h) at fs, with that many coupling
+// terms: its tables (the return value, for gongs_shell: good until the next call), and in out f0, w0, a, h, mass, fsi, R, k, Nv, fc, cp,
 // then σ of each of its Nv modes.
-FORTE_EXPORT const Shell *gongs_key(const double *P, int key, double fs, double *out) {
-  const Shell *S = viewShell(specOf(P));
+FORTE_EXPORT const Shell *gongs_key(const double *P, int terms, int key, double fs, double *out) {
+  Spec spec = specOf(P);
+  spec.terms = terms;
+  const Shell *S = viewShell(spec);
   Gong g;
   keyGong(g, key, P, fs, *S);
   const double v[11] = {g.f0, g.w0, g.a, g.h, g.mass, g.fsi, (double)g.R, g.k, (double)g.Nv, g.fc, g.cp};
@@ -85,6 +87,10 @@ FORTE_EXPORT int gongs_voices(GongEngine *e, int *out) {
   for (int i = 0; i < n; i++) { out[2 * i] = (int)(intptr_t)v[i]; out[2 * i + 1] = (int)v[i]->serial; }
   return n;
 }
+// How many gongs run their nonlinear coupling at once, and how many of its terms are kept.
+FORTE_EXPORT void gongs_limits(GongEngine *e, int nl, int terms) { e->limits(nl, terms); }
+FORTE_EXPORT int gongs_terms() { return TERMS; }
+FORTE_EXPORT int gongs_nl_voices() { return GongEngine::NL_VOICES; }
 // A voice at rest in the displacement x0 (n values): the tests' free vibration of chosen modes.
 FORTE_EXPORT Voice *gongs_place(GongEngine *e, int key, const double *x0, int n) { return e->place(key, x0, n); }
 FORTE_EXPORT double gongs_voice_get(const Voice *v, int f) {

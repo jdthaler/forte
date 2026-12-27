@@ -29,7 +29,7 @@ export const GROUPS = [
   {
     title: 'Rods and stems',
     params: [
-      { id: 'height', label: 'Rod’s place on the stem', min: 0.1, max: 0.5, def: 0.47, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} % of the way up`,
+      { id: 'height', label: 'Rod position (on the stem)', min: 0.1, max: 0.5, def: 0.47, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} % of the way up`,
         hint: 'Where the glass rod is clamped on its steel stem, between the collector below and the steel block that joins its top to a second shaft’s. A little below the middle keeps the bass even. Lower, the stem’s foot pulls harder on the collector, and the notes are louder, by about 5 dB at 30 %; there the lowest notes speak more slowly, and below 20 % most of the lower half do. The stems are cut again, longer, to keep every note in tune; where another of its modes would take the finger from the note, a rod gets another weight, or sits a little higher than you ask.' },
       { id: 'loss', label: 'Stem losses', min: 2e-4, max: 0.01, def: 9e-4, log: true, fmt: (v) => `ζ = ${(v * 100).toFixed(2)} % (Q ${(1 / (2 * v)).toFixed(0)})`,
         hint: 'How much of its motion the stem loses each cycle, in the steel and the bolted joints (0.09 % in Couineaux’s measured resonator). This is the note’s own loss; the resonator’s other modes lose at least five times as much. It sets the threshold (less loss, a lighter touch speaks) and how long a rod rings after the finger leaves it.' },

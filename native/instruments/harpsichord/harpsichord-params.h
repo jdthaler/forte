@@ -17,7 +17,7 @@
 namespace forte::harpsichord {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { build, manual, coupler, front8, back8, four, lute, buff, hooks, material, stiff, overlap, stagger, xFront, xBack, xFour, jackLine, xLute, detune, loss, damper, sympathy, kc, side, fullRange, soundboard, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { build, manual, coupler, front8, back8, four, lute, buff, hooks, material, stiff, overlap, stagger, xFront, xBack, xFour, jackLine, xLute, detune, loss, side, damper, sympathy, kc, soundboard, fullRange, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -40,9 +40,9 @@ inline const FormatSegment kFormat_jackLine[] = {{-0.5, "", " mm", 1, 0, 0, fals
 inline const FormatSegment kFormat_xLute[] = {{9.999999999999998, "", " mm", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " mm", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_detune[] = {{kNoLimit, "", " ¢", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_loss[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
+inline const FormatSegment kFormat_side[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_damper[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_sympathy[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
-inline const FormatSegment kFormat_side[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const char *const kChoices_venue[] = {"Studio", "Room", "Recital hall", "Concert hall", "Cathedral"};
 inline const char *const kKeys_venue[] = {"studio", "room", "recital", "hall", "cathedral"};
@@ -68,32 +68,32 @@ inline const FormatSegment kFormat_cents10[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, false, false, true, true}};
 
 inline const ParamInfo kParams[p::count] = {
-  {"build", "Instrument", "Instrument", ParamKind::choice, 0, 3, 0, 1, false, false, kChoices_build, 4, nullptr, 0, kKeys_build},
-  {"manual", "Play on", "Registration", ParamKind::choice, 0, 1, 0, 1, false, true, kChoices_manual, 2, nullptr, 0, kKeys_manual},
-  {"coupler", "Coupler", "Registration", ParamKind::toggle, 0, 1, 1, 1, false, true, nullptr, 0, nullptr, 0},
-  {"front8", "Front 8′ (upper manual)", "Registration", ParamKind::toggle, 0, 1, 1, 1, false, true, nullptr, 0, nullptr, 0},
-  {"back8", "Back 8′ (lower manual)", "Registration", ParamKind::toggle, 0, 1, 1, 1, false, true, nullptr, 0, nullptr, 0},
-  {"four", "4′ (lower manual)", "Registration", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
-  {"lute", "Lute row (upper manual)", "Registration", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
-  {"buff", "Buff stop (back 8′)", "Registration", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
-  {"hooks", "Arpichordium (bass hooks)", "Registration", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
+  {"build", "Instrument", "Instrument and stops", ParamKind::choice, 0, 3, 0, 1, false, false, kChoices_build, 4, nullptr, 0, kKeys_build},
+  {"manual", "Play on", "Instrument and stops", ParamKind::choice, 0, 1, 0, 1, false, true, kChoices_manual, 2, nullptr, 0, kKeys_manual},
+  {"coupler", "Coupler", "Instrument and stops", ParamKind::toggle, 0, 1, 1, 1, false, true, nullptr, 0, nullptr, 0},
+  {"front8", "Front 8′ (upper manual)", "Instrument and stops", ParamKind::toggle, 0, 1, 1, 1, false, true, nullptr, 0, nullptr, 0},
+  {"back8", "Back 8′ (lower manual)", "Instrument and stops", ParamKind::toggle, 0, 1, 1, 1, false, true, nullptr, 0, nullptr, 0},
+  {"four", "4′ (lower manual)", "Instrument and stops", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
+  {"lute", "Lute row (upper manual)", "Instrument and stops", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
+  {"buff", "Buff stop (back 8′)", "Instrument and stops", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
+  {"hooks", "Arpichordium (bass hooks)", "Instrument and stops", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
   {"material", "Plectrum", "Plectra", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_material, 2, nullptr, 0, kKeys_material},
-  {"stiff", "Voicing: stiffness at the tip", "Plectra", ParamKind::continuous, 250, 2500, 1000, 0, true, false, nullptr, 0, kFormat_stiff, 1},
-  {"overlap", "Overlap past the string", "Plectra", ParamKind::continuous, 0.2, 1, 0.6, 0.05, false, false, nullptr, 0, kFormat_overlap, 1},
+  {"stiff", "Voicing (stiffness at the tip)", "Plectra", ParamKind::continuous, 250, 2500, 1000, 0, true, false, nullptr, 0, kFormat_stiff, 1},
+  {"overlap", "Overlap (past the string)", "Plectra", ParamKind::continuous, 0.2, 1, 0.6, 0.05, false, false, nullptr, 0, kFormat_overlap, 1},
   {"stagger", "Stagger between rows", "Plectra", ParamKind::continuous, 0, 2, 0.5, 0.05, false, false, nullptr, 0, kFormat_stagger, 1},
-  {"xFront", "Front 8′ from the nut", "Plucking points (at c²)", ParamKind::continuous, 10, 180, 80, 1, false, false, nullptr, 0, kFormat_xFront, 1},
-  {"xBack", "Back 8′ from the nut", "Plucking points (at c²)", ParamKind::continuous, 10, 180, 105, 1, false, false, nullptr, 0, kFormat_xBack, 1},
-  {"xFour", "4′ from its nut", "Plucking points (at c²)", ParamKind::continuous, 10, 80, 63, 1, false, false, nullptr, 0, kFormat_xFour, 1},
-  {"jackLine", "Jack line moved (virginal)", "Plucking points (at c²)", ParamKind::continuous, -120, 120, 0, 1, false, false, nullptr, 0, kFormat_jackLine, 3},
-  {"xLute", "Lute row from the nut", "Plucking points (at c²)", ParamKind::continuous, 4, 40, 24, 1, false, false, nullptr, 0, kFormat_xLute, 2},
+  {"xFront", "Front 8′ point (from the nut)", "Plucking points", ParamKind::continuous, 10, 180, 80, 1, false, false, nullptr, 0, kFormat_xFront, 1},
+  {"xBack", "Back 8′ point (from the nut)", "Plucking points", ParamKind::continuous, 10, 180, 105, 1, false, false, nullptr, 0, kFormat_xBack, 1},
+  {"xFour", "4′ point (from its nut)", "Plucking points", ParamKind::continuous, 10, 80, 63, 1, false, false, nullptr, 0, kFormat_xFour, 1},
+  {"jackLine", "Jack line moved (virginal)", "Plucking points", ParamKind::continuous, -120, 120, 0, 1, false, false, nullptr, 0, kFormat_jackLine, 3},
+  {"xLute", "Lute point (from the nut)", "Plucking points", ParamKind::continuous, 4, 40, 24, 1, false, false, nullptr, 0, kFormat_xLute, 2},
   {"detune", "Unison spread (front vs back 8′)", "Strings and soundboard", ParamKind::continuous, 0, 8, 1.5, 0.1, false, false, nullptr, 0, kFormat_detune, 1},
   {"loss", "String losses (air and wire)", "Strings and soundboard", ParamKind::continuous, 0.25, 4, 1, 0, true, false, nullptr, 0, kFormat_loss, 1},
-  {"damper", "Damper felt", "Strings and soundboard", ParamKind::continuous, 0.1, 4, 1, 0, true, false, nullptr, 0, kFormat_damper, 1},
-  {"sympathy", "Sympathetic resonance", "Strings and soundboard", ParamKind::continuous, 0, 1, 0.25, 0.01, false, false, nullptr, 0, kFormat_sympathy, 2},
-  {"kc", "Tension modulation (pitch glide)", "Strings and soundboard", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
   {"side", "Sideways motion (two-stage decay)", "Strings and soundboard", ParamKind::continuous, 0, 1, 0.2, 0.01, false, false, nullptr, 0, kFormat_side, 2},
-  {"fullRange", "Full range (A0–C8)", "Strings and soundboard", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
+  {"damper", "Damper felt", "Strings and soundboard", ParamKind::continuous, 0.1, 4, 1, 0, true, false, nullptr, 0, kFormat_damper, 1},
+  {"sympathy", "Resonance (the sympathetic strings)", "Strings and soundboard", ParamKind::continuous, 0, 1, 0.25, 0.01, false, false, nullptr, 0, kFormat_sympathy, 2},
+  {"kc", "Tension modulation (pitch glide)", "Strings and soundboard", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
   {"soundboard", "Soundboard", "Strings and soundboard", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
+  {"fullRange", "Full range (A0–C8)", "Strings and soundboard", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.25, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},

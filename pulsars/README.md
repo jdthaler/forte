@@ -87,8 +87,8 @@ Across its radius, x = Θ/ρ, the beam is a Gaussian **core** on the axis
 (σ = 0.18 ρ, from Rankin's core width of 2.45° P^−½) and a hollow **cone**
 peaking at 0.9 ρ (σ = 0.1 ρ), mixed by *Core emission*.
 
-**The sightline.** The magnetic axis is tilted by α (*Magnetic
-inclination*) from the spin axis, and our line of sight by ζ = α + β, β the
+**The sightline.** The magnetic axis is tilted by α (*Magnetic tilt*) from the
+spin axis, and our line of sight by ζ = α + β, β the
 *Sightline* times ρ. As the star turns by φ, the angle between the
 sightline and the magnetic axis is
 
@@ -108,7 +108,7 @@ amount that depends on frequency. A pulse at f MHz arrives
 
   t = K_DM · DM / f²,   K_DM = 4.148808 × 10³ s MHz² cm³ pc⁻¹
 
-later than it would at infinite frequency, DM (the *Dispersion measure*,
+later than it would at infinite frequency, DM (the *Dispersion*,
 in pc cm⁻³) counting the electrons in a column to the pulsar: a few for a
 neighbour, hundreds across the Galaxy. It is the same cold plasma as the
 Whistlers', but at radio frequencies far above its plasma frequency, so the
@@ -124,8 +124,7 @@ times *Scattering*, since real pulsars scatter ten times more or less than
 this. At DM 20 and 1.4 GHz it is nanoseconds; at DM 400 and 1.4 GHz,
 milliseconds; at 150 MHz everything is about five thousand times longer.
 
-**The telescope.** The receiver takes in a band of frequencies (*Observing
-frequency* ± half the *Bandwidth*). Its upper half is the left channel and
+**The telescope.** The receiver takes in a band of frequencies (*Radio frequency* ± half the *Bandwidth*). Its upper half is the left channel and
 its lower half the right. What it does with the band's delays is
 *Dedispersion*:
 
@@ -158,8 +157,8 @@ same way. Each half of the band rises and falls with its scattering time,
 and never faster than 1.5 ms, so nothing clicks.
 
 **Single pulses.** Each pulse is brighter or fainter than the average,
-log-normally, and none is more than five times the average. *Pulse-to-pulse
-jitter* sets the log-normal's spread over its mean, the modulation index. The cut
+log-normally, and none is more than five times the average. *Pulse jitter* sets
+the log-normal's spread over its mean, the modulation index. The cut
 lowers it, to 0.90 at 1 and 1.28 at 2, and the readout gives the index played in
 brackets. A smeared pulse is an
 average of several, so the jitter falls as √(P / (P + smear)). The output is
@@ -193,7 +192,7 @@ PSR J0737−3039A (44 Hz, F1), PSR J0437−4715 (174 Hz, F3), PSR B1937+21
   tone from the gaps between its three humps) to 0.9 (one broad pulse, rounder and
   duller) and
   past 1 (the beam's faint edge).
-* **The interpulse.** *Magnetic inclination* toward 90° at a small
+* **The interpulse.** *Magnetic tilt* toward 90° at a small
   sightline: the note slides up to its octave as the other pole's pulse
   grows to match the main one.
 * **Dispersion.** *Dedispersion* to None and the mod wheel up: the top of
@@ -203,7 +202,7 @@ PSR J0737−3039A (44 Hz, F1), PSR J0437−4715 (174 Hz, F3), PSR B1937+21
   filterbank brings it back; coherent dedispersion brings back all of it.
 * **Scattering.** The LOFAR preset (150 MHz): the high keys lose their top,
   however you dedisperse; move the frequency up and they sharpen.
-* **Single pulses.** *Pulse-to-pulse jitter* up: a rough, crackling tone.
+* **Single pulses.** *Pulse jitter* up: a rough, crackling tone.
 
 Demos in `examples/pulsars/`.
 

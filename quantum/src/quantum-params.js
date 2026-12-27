@@ -15,14 +15,14 @@ export const GROUPS = [
       { id: 'potential', label: 'Potential', type: 'select', def: 'box',
         options: [['box', 'Infinite square well (Eₙ ∝ n²)'], ['morse', 'Morse molecule (anharmonic)'], ['hydrogen', 'Hydrogen Rydberg atom (Eₙ ∝ −1/n²)'], ['bouncer', 'Quantum bouncer (gravity + mirror)'], ['harmonic', 'Harmonic oscillator (control)']],
         hint: 'The spectrum Eₙ sets everything: pitch, when the packet collapses, and when it revives.' },
-      { id: 'eta', label: 'Height in the Morse well', min: 0.05, max: 0.95, def: 0.5, step: 0.01, fmt: (v) => `E = ${(v * 100).toFixed(0)} % of D`,
+      { id: 'eta', label: 'Height in the well (Morse)', min: 0.05, max: 0.95, def: 0.5, step: 0.01, fmt: (v) => `E = ${(v * 100).toFixed(0)} % of D`,
         hint: 'Near the bottom the packet swings almost harmonically; near dissociation it slams into the inner wall and lingers outside: brighter, with strong even harmonics.', showIf: (P) => P.potential === 'morse' },
     ],
   },
   {
     title: 'Wavepacket',
     params: [
-      { id: 'lock', label: 'Lock the revival time to a tempo', type: 'checkbox', def: true,
+      { id: 'lock', label: 'Tempo lock (the revivals keep the beat)', type: 'checkbox', def: true,
         hint: 'Each key gets the n̄ whose revival time is the set number of beats, so every note returns on the beat.', showIf: notHO },
       { id: 'bpm', label: 'Tempo', min: 40, max: 200, def: 90, step: 1, fmt: (v) => `${v.toFixed(0)} BPM`, showIf: (P) => P.lock && notHO(P),
         hint: 'The tempo the revival time is counted in: each key’s packet re-forms every T_rev beats of it, so the notes return on the beat. A faster tempo means shorter revivals, which each key gets from a smaller n̄.' },
@@ -41,7 +41,7 @@ export const GROUPS = [
     title: 'Decoherence',
     params: [
       { id: 'T1', label: 'Lifetime T₁', min: 0.2, max: 30, def: 4, log: true, fmt: s, hint: 'Population decays out of the packet (to the ground state): the note fades, revivals and all.' },
-      { id: 'dephase', label: 'Pure dephasing rate Γ_φ = 1/T_φ', min: 0, max: 10, def: 0, step: 0.01, fmt: (v) => (v > 0 ? `${v.toFixed(2)} s⁻¹ (T_φ ${s(1 / v)})` : 'off'),
+      { id: 'dephase', label: 'Dephasing Γ_φ (pure, the rate 1/T_φ)', min: 0, max: 10, def: 0, step: 0.01, fmt: (v) => (v > 0 ? `${v.toFixed(2)} s⁻¹ (T_φ ${s(1 / v)})` : 'off'),
         hint: 'Noise on the well: coherence between levels k apart decays at k²Γ_φ. The echoes go, the finest first, and the one at T_rev/2 outlasts the one at T_rev; the attack is nearly as loud, but duller. Mod wheel.' },
       { id: 'release', label: 'Release quench', min: 0.02, max: 2, def: 0.3, log: true, fmt: s, hint: 'Lifting the key ionises the packet: its population leaves at 1/T.' },
       { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.75, step: 0.01, fmt: (v) => v.toFixed(2),
@@ -51,11 +51,11 @@ export const GROUPS = [
   {
     title: 'Restrike',
     params: [
-      { id: 'ramsey', label: 'Coherent restrike (Ramsey fringes)', perform: true, type: 'checkbox', def: false,
+      { id: 'ramsey', label: 'Coherent (a restrike interferes: Ramsey fringes)', perform: true, type: 'checkbox', def: false,
         hint: 'A restruck key sends a second, phase-locked pulse into the packet still ringing there: its amplitudes add to the old ones, so the note can come back twice as strong or vanish, depending on the delay. Off: every strike is a fresh atom.' },
       { id: 'ramseyDetune', label: 'Pump detuning δ', min: -4, max: 4, def: 0, step: 0.01, fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(2)} Hz`,
         hint: 'The pump’s carrier off the line of the packet’s central level: the second pulse’s phase turns by 2πδ per second of delay, so restrikes on the revival swing between louder and silent every 1/δ seconds.', showIf: (P) => P.ramsey },
-      { id: 'ramseyPhase', label: 'Second pulse’s phase φ', min: 0, max: 360, def: 0, step: 1, fmt: (v) => `${v.toFixed(0)}°`,
+      { id: 'ramseyPhase', label: 'Pulse phase φ (of the second pulse)', min: 0, max: 360, def: 0, step: 1, fmt: (v) => `${v.toFixed(0)}°`,
         hint: 'The pulse pair’s locked phase: at 0° a restrike on a full revival doubles the packet, at 180° it takes it back.', showIf: (P) => P.ramsey },
     ],
   },

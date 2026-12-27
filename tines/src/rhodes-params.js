@@ -25,7 +25,7 @@ export const GROUPS = [
         hint: 'A point mass on the tine. It lowers f₁ more than the overtones, so it raises the bell partial against the note: from 6.3 times the note without one to 7.3 at 16 % and 13 at 150 %.' },
       { id: 'springPos', label: 'Spring position', kind: 'model', min: 0.2, max: 1, step: 0.01, def: 0.83, fmt: (v) => `${(v * 100).toFixed(0)} % of length`,
         hint: 'Where the tuning spring sits along the tine. Its mass lowers each partial by how far that partial swings there, so it retunes the bell partial against the note: 7.3 × f₁ at 83 % of the length (near the second mode’s node), 5.6 × at 40 %, against 6.3 × without a spring. The tine’s length is solved to keep the pitch.' },
-      { id: 'strike', label: 'Hammer strike point', kind: 'model', min: 0.25, max: 2.5, step: 0.01, def: 1, fmt: (v) => `${v.toFixed(2)} × factory line`,
+      { id: 'strike', label: 'Strike point (of the hammer)', kind: 'model', min: 0.25, max: 2.5, step: 0.01, def: 1, fmt: (v) => `${v.toFixed(2)} × factory line`,
         hint: 'Where the hammers meet the tines, as a multiple of the factory’s striking line: 57 mm from the clamp at A0, 16 at C4 and 3 at C8. Nearer the clamp: quieter, with more bell. Further out: louder and rounder, and it barks sooner. (Next note.)' },
     ],
   },
@@ -89,7 +89,7 @@ export const GROUPS = [
   {
     id: 'amp', title: 'Suitcase and amp',
     params: [
-      { id: 'tremDepth', label: 'Stereo vibrato depth', perform: true, kind: 'engine', min: 0, max: 1, step: 0.01, def: 0, fmt: (v) => v.toFixed(2),
+      { id: 'tremDepth', label: 'Vibrato depth (stereo)', perform: true, kind: 'engine', min: 0, max: 1, step: 0.01, def: 0, fmt: (v) => v.toFixed(2),
         hint: 'How far the suitcase’s vibrato, really an auto-pan, swings the sound between the two speakers: at 1 each side falls silent in turn. 0: off.' },
       { id: 'tremRate', label: 'Stereo vibrato rate', perform: true, kind: 'engine', min: 0.5, max: 10, step: 0.05, def: 4, fmt: (v) => `${v.toFixed(2)} Hz`,
         hint: 'How fast the suitcase’s vibrato pans from one speaker to the other and back.' },
