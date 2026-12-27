@@ -323,7 +323,8 @@ let laid = []; // the controls on show in the box, in order
 function placeMain() {
   if (!mainBox) return;
   const listed = (which) => [...sidebar.querySelectorAll(`[data-${which}]`)].sort((a, b) => a.dataset[which] - b.dataset[which]);
-  const own = [...listed('main'), ...(level === 'basic' ? listed('basic') : [])];
+  const basics = level === 'basic' ? listed('basic') : [];
+  const own = [...listed('main').filter((p) => !basics.includes(p)), ...basics]; // (a basic that names main's too orders them all)
   hasMain = own.length > 0 || homes.size > 0;
   const showing = hasMain && level !== 'advanced';
   body.classList.toggle('main-controls', showing);
