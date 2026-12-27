@@ -17,15 +17,13 @@
 namespace forte::fortepiano {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { hardness, hammerMass, strike, damper, sympathy, fullRange, moderator, cloth, wire, stringing, detune, stiffness, stretch, loss, kc, longi, boardH, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { hardness, hammerMass, strike, moderator, cloth, fullRange, wire, stringing, detune, stretch, stiffness, kc, longi, loss, boardH, damper, sympathy, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
 inline const FormatSegment kFormat_hardness[] = {{kNoLimit, "×", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_hammerMass[] = {{0.9999999999999999, "×", "", 1, 0, 2, false, false, false, false}, {1, "×", " (about a gram)", 1, 0, 0, false, false, false, false}, {kNoLimit, "×", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_strike[] = {{kNoLimit, "", " L", 1, 0, 3, false, false, false, false}};
-inline const FormatSegment kFormat_damper[] = {{9.949999999999998, "", " s⁻¹", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " s⁻¹", 1, 0, 0, false, false, false, false}};
-inline const FormatSegment kFormat_sympathy[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_cloth[] = {{kNoLimit, "", " mm", 1, 0, 2, false, false, false, false}};
 inline const char *const kChoices_wire[] = {"Brass in the bass (to B), iron from c", "Iron throughout", "Brass throughout"};
 inline const char *const kKeys_wire[] = {"walter", "iron", "brass"};
@@ -35,9 +33,11 @@ inline const char *const kKeys_stringing[] = {"two", "three", "one"};
 namespace stringing_ { enum : int { two, three, one }; }
 inline const FormatSegment kFormat_detune[] = {{kNoLimit, "", " ¢", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_stiffness[] = {{0, "none (ideal string)", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "×", "", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_loss[] = {{kNoLimit, "×", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_longi[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "×", "", 1, 0, 2, false, false, false, false}};
+inline const FormatSegment kFormat_loss[] = {{kNoLimit, "×", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_boardH[] = {{kNoLimit, "", " mm", 1, 0, 1, false, false, false, false}};
+inline const FormatSegment kFormat_damper[] = {{9.949999999999998, "", " s⁻¹", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " s⁻¹", 1, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_sympathy[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const char *const kChoices_venue[] = {"Studio", "Room", "Recital hall", "Concert hall", "Cathedral"};
 inline const char *const kKeys_venue[] = {"studio", "room", "recital", "hall", "cathedral"};
@@ -63,23 +63,23 @@ inline const FormatSegment kFormat_cents10[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, false, false, true, true}};
 
 inline const ParamInfo kParams[p::count] = {
-  {"hardness", "Leather hardness", "Action", ParamKind::continuous, 0.2, 5, 1, 0, true, false, nullptr, 0, kFormat_hardness, 1},
-  {"hammerMass", "Hammer mass", "Action", ParamKind::continuous, 0.5, 8, 1, 0, true, false, nullptr, 0, kFormat_hammerMass, 3},
-  {"strike", "Strike position", "Action", ParamKind::continuous, 0.03, 0.5, 0.11, 0.001, false, true, nullptr, 0, kFormat_strike, 1},
-  {"damper", "Dampers", "Action", ParamKind::continuous, 0.5, 80, 20, 0, true, false, nullptr, 0, kFormat_damper, 2},
-  {"sympathy", "Sympathetic resonance", "Action", ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_sympathy, 2},
-  {"fullRange", "Full range (A0–C8)", "Action", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
-  {"moderator", "Moderator (left knee lever)", "Knee levers", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
-  {"cloth", "Moderator cloth", "Knee levers", ParamKind::continuous, 0.3, 3, 1, 0.05, false, true, nullptr, 0, kFormat_cloth, 1},
+  {"hardness", "Leather hardness", "Hammers", ParamKind::continuous, 0.2, 5, 1, 0, true, false, nullptr, 0, kFormat_hardness, 1},
+  {"hammerMass", "Hammer mass", "Hammers", ParamKind::continuous, 0.5, 8, 1, 0, true, false, nullptr, 0, kFormat_hammerMass, 3},
+  {"strike", "Strike position", "Hammers", ParamKind::continuous, 0.03, 0.5, 0.11, 0.001, false, true, nullptr, 0, kFormat_strike, 1},
+  {"moderator", "Moderator (left knee lever)", "Hammers", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
+  {"cloth", "Moderator cloth", "Hammers", ParamKind::continuous, 0.3, 3, 1, 0.05, false, true, nullptr, 0, kFormat_cloth, 1},
+  {"fullRange", "Full range (A0–C8)", "Hammers", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
   {"wire", "Wire", "Strings", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_wire, 3, nullptr, 0, kKeys_wire},
   {"stringing", "Strings per note", "Strings", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_stringing, 3, nullptr, 0, kKeys_stringing},
   {"detune", "Unison mistuning", "Strings", ParamKind::continuous, 0, 12, 1.5, 0.1, false, false, nullptr, 0, kFormat_detune, 1},
-  {"stiffness", "Wire bending stiffness", "Strings", ParamKind::continuous, 0, 4, 1, 0.01, false, false, nullptr, 0, kFormat_stiffness, 2},
   {"stretch", "Stretch tuning", "Strings", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
-  {"loss", "String losses", "Strings", ParamKind::continuous, 0.25, 4, 1, 0, true, false, nullptr, 0, kFormat_loss, 1},
+  {"stiffness", "Bending stiffness (of the wire)", "Strings", ParamKind::continuous, 0, 4, 1, 0.01, false, false, nullptr, 0, kFormat_stiffness, 2},
   {"kc", "Tension modulation (pitch glide)", "Strings", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
   {"longi", "Longitudinal modes (phantom partials)", "Strings", ParamKind::continuous, 0, 4, 1, 0.05, false, false, nullptr, 0, kFormat_longi, 2},
-  {"boardH", "Soundboard thickness", "Soundboard", ParamKind::continuous, 2, 9, 4, 0.1, false, false, nullptr, 0, kFormat_boardH, 1},
+  {"loss", "String losses", "Ringing", ParamKind::continuous, 0.25, 4, 1, 0, true, false, nullptr, 0, kFormat_loss, 1},
+  {"boardH", "Board thickness (the soundboard’s)", "Ringing", ParamKind::continuous, 2, 9, 4, 0.1, false, false, nullptr, 0, kFormat_boardH, 1},
+  {"damper", "Dampers", "Ringing", ParamKind::continuous, 0.5, 80, 20, 0, true, false, nullptr, 0, kFormat_damper, 2},
+  {"sympathy", "Resonance (the sympathetic strings)", "Ringing", ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_sympathy, 2},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.18, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},

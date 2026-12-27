@@ -19,10 +19,10 @@ export const MECHANISMS = [
   ['explosion', 'Explosion or impact (no fault)'],
 ];
 export const SENSORS = [
-  ['displacement', 'Up and down: how far the ground moves'],
-  ['vertical', 'Up and down: how fast (a seismometer)'],
+  ['displacement', 'How far up and down the ground moves'],
+  ['vertical', 'How fast up and down (a seismometer)'],
   ['gravimeter', 'Gravity (a gravimeter)'],
-  ['horizontal', 'North (left) and east (right): how far'],
+  ['horizontal', 'How far north (left) and east (right)'],
 ];
 
 export const GROUPS = [
@@ -46,20 +46,20 @@ export const GROUPS = [
         hint: 'The compass direction the fault runs. It turns the pattern the fault radiates relative to the station. An explosion has no direction, so it does nothing there.' },
       { id: 'depth', label: 'Depth', min: 0, max: 1200, def: 30, step: 1, perform: true, fmt: (v) => `${v.toFixed(0)} km`,
         hint: 'Shallow quakes ring mostly the fundamental modes, which live near the surface. Deep ones (Bolivia, 1994, 640 km down) bring out the Earth’s overtones, and on the Moon sound darker. The crack is weaker from deeper down, except from a megathrust, where it is a little stronger. Kept within each planet’s table: 700 km on Earth, 800 on Mars, 1200 on the Moon, whose deep quakes are near 900 km.' },
-      { id: 'mwTop', label: 'Magnitude, hardest key', min: 8, max: 9.5, def: 9.1, step: 0.05, fmt: (v) => `Mw ${v.toFixed(2)}`,
+      { id: 'mwTop', label: 'Magnitude (hardest key)', min: 8, max: 9.5, def: 9.1, step: 0.05, fmt: (v) => `Mw ${v.toFixed(2)}`,
         hint: 'A key at full velocity is a quake this size; softer ones down to one magnitude less. A bigger quake is louder and, rupturing for longer, darker.' },
       { id: 'rupture', label: 'Rupture time (× usual)', min: 0.25, max: 4, def: 1, log: true, fmt: (v) => `${v.toFixed(2)}×`,
         hint: 'How long the fault takes to break, against the usual for its size (a half-duration of 77 s at Mw 9). A slow rupture cannot ring the higher modes.' },
       { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2),
-        hint: 'How hard the computer keys play (a MIDI keyboard’s velocity does the same): the quake’s magnitude, from Magnitude, hardest key down to one magnitude less (32 times less motion). A bigger quake also breaks for longer, which leaves out the modes it cannot keep up with: louder and a little darker.' },
+        hint: 'How hard the computer keys play (a MIDI keyboard’s velocity does the same): the quake’s magnitude, from Magnitude down to one magnitude less (32 times less motion). A bigger quake also breaks for longer, which leaves out the modes it cannot keep up with: louder and a little darker.' },
     ],
   },
   {
     title: 'Station',
     params: [
-      { id: 'distance', label: 'Distance from the quake', min: 0, max: 180, def: 60, step: 0.5, perform: true, fmt: deg,
+      { id: 'distance', label: 'Distance (from the quake)', min: 0, max: 180, def: 60, step: 0.5, perform: true, fmt: deg,
         hint: 'Degrees round the planet. Each mode’s pattern has nodal lines: at 90° from an explosion every odd degree is silent, on a planet that stands still (Spin 0), and at 180° (the antipode) every wave comes back together.' },
-      { id: 'azimuth', label: 'Direction from the quake', min: 0, max: 360, def: 45, step: 1, fmt: deg,
+      { id: 'azimuth', label: 'Direction (from the quake)', min: 0, max: 360, def: 45, step: 1, fmt: deg,
         hint: 'Compass direction from the quake to the station: a fault rings each direction differently.' },
       { id: 'lat', label: 'Quake latitude', min: -89, max: 89, def: -61, step: 0.5, fmt: (v) => `${Math.abs(v).toFixed(1)}° ${v < 0 ? 'S' : 'N'}`,
         hint: 'Where the quake is relative to the spin axis, which sets how the split tones share the sound. Near the equator the Earth’s ₀S₂ is mostly two tones, half a semitone either side of the note; from 61° S, where it starts, or near a pole it is mostly one, on the note. With Spin at 0 it changes only what the north and east pair hears.' },

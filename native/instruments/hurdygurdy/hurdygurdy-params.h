@@ -17,7 +17,7 @@
 namespace forte::hurdygurdy {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { crank, coups, coup, uneven, start, keep, chanterelles, trompette, tromNote, mouche, petit, gros, unison, pressure, wheelPos, tirant, chienMass, bounce, mus, mud, v0, memory, grain, losses, mobility, boardEta, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { crank, coups, coup, uneven, start, keep, chanterelles, trompette, mouche, petit, gros, tromNote, unison, tirant, chienMass, bounce, pressure, wheelPos, mus, mud, v0, memory, grain, losses, mobility, boardEta, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -32,11 +32,11 @@ inline const char *const kChoices_tromNote[] = {"C4 (to play in C)", "D4 (to pla
 inline const char *const kKeys_tromNote[] = {"c4", "d4"};
 namespace tromNote_ { enum : int { c4, d4 }; }
 inline const FormatSegment kFormat_unison[] = {{kNoLimit, "", " ¢ apart", 1, 0, 1, false, false, false, false}};
-inline const FormatSegment kFormat_pressure[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_wheelPos[] = {{kNoLimit, "", " mm", 1000, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_tirant[] = {{kNoLimit, "", " N", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_chienMass[] = {{kNoLimit, "", " g", 1000, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_bounce[] = {{kNoLimit, "e = ", "", 1, 0, 2, false, false, false, false}};
+inline const FormatSegment kFormat_pressure[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
+inline const FormatSegment kFormat_wheelPos[] = {{kNoLimit, "", " mm", 1000, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_mus[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_mud[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_v0[] = {{kNoLimit, "", " cm/s", 100, 0, 1, false, false, false, false}};
@@ -75,27 +75,27 @@ inline const ParamInfo kParams[p::count] = {
   {"coup", "Coup strength", "Crank", ParamKind::continuous, 0, 1.5, 0.6, 0.01, false, true, nullptr, 0, kFormat_coup, 1},
   {"uneven", "Hand unevenness", "Crank", ParamKind::continuous, 0, 0.2, 0.03, 0.005, false, false, nullptr, 0, kFormat_uneven, 1},
   {"start", "Start-up", "Crank", ParamKind::continuous, 0.02, 0.6, 0.15, 0, true, false, nullptr, 0, kFormat_start, 1},
-  {"keep", "Keep turning between notes", "Crank", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
+  {"keep", "Keep turning (between notes)", "Crank", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
   {"chanterelles", "Chanterelles (G4)", "Strings", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
   {"trompette", "Trompette (on the chien)", "Strings", ParamKind::toggle, 0, 1, 1, 1, false, true, nullptr, 0, nullptr, 0},
-  {"tromNote", "Trompette tuning", "Strings", ParamKind::choice, 0, 1, 1, 1, false, false, kChoices_tromNote, 2, nullptr, 0, kKeys_tromNote},
   {"mouche", "Mouche (G3)", "Strings", ParamKind::toggle, 0, 1, 1, 1, false, true, nullptr, 0, nullptr, 0},
   {"petit", "Petit bourdon (C3)", "Strings", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
   {"gros", "Gros bourdon (G2)", "Strings", ParamKind::toggle, 0, 1, 1, 1, false, true, nullptr, 0, nullptr, 0},
+  {"tromNote", "Trompette tuning", "Strings", ParamKind::choice, 0, 1, 1, 1, false, false, kChoices_tromNote, 2, nullptr, 0, kKeys_tromNote},
   {"unison", "Chanterelle unison", "Strings", ParamKind::continuous, 0, 15, 3, 0.1, false, false, nullptr, 0, kFormat_unison, 1},
-  {"pressure", "Wheel pressure (string height)", "Strings", ParamKind::continuous, 0.1, 5, 1, 0, true, false, nullptr, 0, kFormat_pressure, 1},
-  {"wheelPos", "Wheel from the bridge", "Strings", ParamKind::continuous, 0.015, 0.05, 0.028, 0.001, false, false, nullptr, 0, kFormat_wheelPos, 1},
   {"tirant", "Chien’s hold (on the board)", "Chien", ParamKind::continuous, 0.7, 8, 2.7, 0, true, true, nullptr, 0, kFormat_tirant, 1},
   {"chienMass", "Chien mass", "Chien", ParamKind::continuous, 0.0003, 0.005, 0.0012, 0, true, false, nullptr, 0, kFormat_chienMass, 1},
-  {"bounce", "Bounce on the soundboard", "Chien", ParamKind::continuous, 0.05, 0.9, 0.35, 0.01, false, false, nullptr, 0, kFormat_bounce, 1},
-  {"mus", "Static friction μs", "Rosin and strings", ParamKind::continuous, 0.4, 1.2, 0.8, 0.01, false, false, nullptr, 0, kFormat_mus, 1},
-  {"mud", "Sliding friction μd", "Rosin and strings", ParamKind::continuous, 0.1, 0.7, 0.3, 0.01, false, false, nullptr, 0, kFormat_mud, 1},
-  {"v0", "Friction curve width v₀", "Rosin and strings", ParamKind::continuous, 0.01, 1, 0.1, 0, true, false, nullptr, 0, kFormat_v0, 1},
-  {"memory", "Rosin lag τ", "Rosin and strings", ParamKind::continuous, 0, 0.2, 0.02, 0.005, false, false, nullptr, 0, kFormat_memory, 1},
-  {"grain", "Rosin grain", "Rosin and strings", ParamKind::continuous, 0, 0.05, 0.008, 0.001, false, false, nullptr, 0, kFormat_grain, 1},
-  {"losses", "String losses", "Rosin and strings", ParamKind::continuous, 0.2, 5, 1, 0, true, false, nullptr, 0, kFormat_losses, 1},
-  {"mobility", "Bridge mobility", "Body", ParamKind::continuous, 0.2, 5, 1, 0, true, false, nullptr, 0, kFormat_mobility, 1},
-  {"boardEta", "Soundboard loss factor", "Body", ParamKind::continuous, 0.005, 0.1, 0.025, 0, true, false, nullptr, 0, kFormat_boardEta, 1},
+  {"bounce", "Chien bounce (on the soundboard)", "Chien", ParamKind::continuous, 0.05, 0.9, 0.35, 0.01, false, false, nullptr, 0, kFormat_bounce, 1},
+  {"pressure", "Wheel pressure (string height)", "Wheel and rosin", ParamKind::continuous, 0.1, 5, 1, 0, true, false, nullptr, 0, kFormat_pressure, 1},
+  {"wheelPos", "Wheel position (from the bridge)", "Wheel and rosin", ParamKind::continuous, 0.015, 0.05, 0.028, 0.001, false, false, nullptr, 0, kFormat_wheelPos, 1},
+  {"mus", "Static friction μs", "Wheel and rosin", ParamKind::continuous, 0.4, 1.2, 0.8, 0.01, false, false, nullptr, 0, kFormat_mus, 1},
+  {"mud", "Sliding friction μd", "Wheel and rosin", ParamKind::continuous, 0.1, 0.7, 0.3, 0.01, false, false, nullptr, 0, kFormat_mud, 1},
+  {"v0", "Friction curve v₀ (its width)", "Wheel and rosin", ParamKind::continuous, 0.01, 1, 0.1, 0, true, false, nullptr, 0, kFormat_v0, 1},
+  {"memory", "Rosin lag τ", "Wheel and rosin", ParamKind::continuous, 0, 0.2, 0.02, 0.005, false, false, nullptr, 0, kFormat_memory, 1},
+  {"grain", "Rosin grain", "Wheel and rosin", ParamKind::continuous, 0, 0.05, 0.008, 0.001, false, false, nullptr, 0, kFormat_grain, 1},
+  {"losses", "String losses", "Losses and body", ParamKind::continuous, 0.2, 5, 1, 0, true, false, nullptr, 0, kFormat_losses, 1},
+  {"mobility", "Bridge mobility", "Losses and body", ParamKind::continuous, 0.2, 5, 1, 0, true, false, nullptr, 0, kFormat_mobility, 1},
+  {"boardEta", "Soundboard loss (factor)", "Losses and body", ParamKind::continuous, 0.005, 0.1, 0.025, 0, true, false, nullptr, 0, kFormat_boardEta, 1},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},

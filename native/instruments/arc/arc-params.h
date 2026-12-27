@@ -17,7 +17,7 @@
 namespace forte::arc {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { current, gap, tau, restrike, hiss, mode, arcs, coil, coilR, tune, voice, dist, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { current, gap, tau, restrike, hiss, dist, mode, arcs, coil, coilR, tune, voice, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -26,6 +26,7 @@ inline const FormatSegment kFormat_gap[] = {{kNoLimit, "", " mm", 1, 0, 2, false
 inline const FormatSegment kFormat_tau[] = {{9.999999999999998, "", " µs", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " µs", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_restrike[] = {{kNoLimit, "", " × burning", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_hiss[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_dist[] = {{kNoLimit, "", " m", 1, 0, 2, false, false, false, false}};
 inline const char *const kChoices_mode[] = {"One arc (Duddell)", "Several arcs", "Talking arc (Simon)"};
 inline const char *const kKeys_mode[] = {"mono", "poly", "talk"};
 namespace mode_ { enum : int { mono, poly, talk }; }
@@ -36,7 +37,6 @@ inline const char *const kChoices_tune[] = {"the sounding note", "Kelvin’s for
 inline const char *const kKeys_tune[] = {"arc", "kelvin"};
 namespace tune_ { enum : int { arc, kelvin }; }
 inline const FormatSegment kFormat_voice[] = {{kNoLimit, "", " V", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_dist[] = {{kNoLimit, "", " m", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const char *const kChoices_venue[] = {"Studio", "Room", "Recital hall", "Concert hall", "Cathedral"};
 inline const char *const kKeys_venue[] = {"studio", "room", "recital", "hall", "cathedral"};
@@ -64,16 +64,16 @@ inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const ParamInfo kParams[p::count] = {
   {"current", "Arc current", "The arc", ParamKind::continuous, 1.5, 20, 3, 0, true, true, nullptr, 0, kFormat_current, 1},
   {"gap", "Electrode gap", "The arc", ParamKind::continuous, 0.5, 8, 3, 0.05, false, true, nullptr, 0, kFormat_gap, 1},
-  {"tau", "Column time constant τ", "The arc", ParamKind::continuous, 5, 300, 26, 0, true, false, nullptr, 0, kFormat_tau, 2},
+  {"tau", "Time constant τ (of the column)", "The arc", ParamKind::continuous, 5, 300, 26, 0, true, false, nullptr, 0, kFormat_tau, 2},
   {"restrike", "Re-strike voltage", "The arc", ParamKind::continuous, 1.1, 2.5, 1.25, 0.01, false, false, nullptr, 0, kFormat_restrike, 1},
   {"hiss", "Hissing", "The arc", ParamKind::continuous, 0, 2, 1, 0.01, false, false, nullptr, 0, kFormat_hiss, 1},
+  {"dist", "Listening distance", "The arc", ParamKind::continuous, 0.3, 5, 1, 0, true, false, nullptr, 0, kFormat_dist, 1},
   {"mode", "Arcs", "The circuit", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_mode, 3, nullptr, 0, kKeys_mode},
   {"arcs", "Number of arcs", "The circuit", ParamKind::continuous, 2, 6, 4, 1, false, false, nullptr, 0, kFormat_arcs, 1},
   {"coil", "Coil L", "The circuit", ParamKind::continuous, 3, 100, 20, 0, true, false, nullptr, 0, kFormat_coil, 2},
   {"coilR", "Coil resistance", "The circuit", ParamKind::continuous, 0.02, 4, 0.3, 0, true, false, nullptr, 0, kFormat_coilR, 2},
   {"tune", "Capacitors cut by", "The circuit", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_tune, 2, nullptr, 0, kKeys_tune},
-  {"voice", "Microphone level", "Talking arc", ParamKind::continuous, 0, 6, 2, 0.05, false, false, nullptr, 0, kFormat_voice, 1},
-  {"dist", "Listening distance", "Listening", ParamKind::continuous, 0.3, 5, 1, 0, true, false, nullptr, 0, kFormat_dist, 1},
+  {"voice", "Microphone level", "The circuit", ParamKind::continuous, 0, 6, 2, 0.05, false, false, nullptr, 0, kFormat_voice, 1},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},

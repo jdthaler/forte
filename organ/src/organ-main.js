@@ -9,10 +9,10 @@ import { DRAWBARS, NUM_WHEELS, PC_NAMES } from './tonewheels.js';
 import { wasmModel } from './organ-wasm.js';
 import { SpectrogramView, animate } from '../../shared/views.js';
 import { handles } from '../../shared/handles.js';
+import { dress, hintOf } from '../../shared/faces.js';
 import { GeneratorView, LeslieView, OutputView, ScannerView, BAR_COLORS, useModel } from './organ-viz.js';
 import { controlOwns, focusedByPointer, unfocus } from '../../shared/focus.js';
 import { tuningRatio } from '../../shared/tuning.js';
-import { rotarySelector } from '../../shared/faces.js';
 
 const $ = (s) => document.querySelector(s);
 const NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
@@ -71,7 +71,7 @@ const drawbarEls = DRAWBARS.map((db, d) => {
   el.setAttribute('aria-label', `${db.label} drawbar`);
   el.setAttribute('aria-valuemin', '0');
   el.setAttribute('aria-valuemax', '8');
-  el.innerHTML = `<div class="slot"><div class="rod"><span></span></div></div><div class="ft">${db.name}</div>`;
+  el.innerHTML = `<div class="ft">${db.name}</div><div class="slot"><div class="rod"><span></span></div></div>`;
   const slot = el.querySelector('.slot');
   const setFromY = (y) => {
     const r = slot.getBoundingClientRect();
@@ -127,25 +127,30 @@ $('#registration').addEventListener('change', (e) => {
 for (const b of document.querySelectorAll('#perc button')) {
   b.addEventListener('click', () => { setP({ [b.dataset.k]: !P()[b.dataset.k] }); unfocus(b); });
 }
-// The B-3's vibrato: a six-position knob, and its tab that turns it on; off, the knob keeps its place.
-const VIB = ['V1', 'C1', 'V2', 'C2', 'V3', 'C3'];
-let vibAt = 'C3';
-const vibKnob = rotarySelector(VIB, (i) => { vibAt = VIB[i]; setP({ vib: vibAt }); });
-$('#vib').appendChild(vibKnob.el);
-$('#vib').addEventListener('keydown', (e) => {
-  const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
-  if (!step) return;
-  e.preventDefault(); e.stopPropagation();
-  vibAt = VIB[Math.max(0, Math.min(5, VIB.indexOf(vibAt) + step))];
-  setP({ vib: vibAt });
-});
-$('#vib-on').addEventListener('click', (e) => { setP({ vib: P().vib === 'off' ? vibAt : 'off' }); unfocus(e.currentTarget); });
-// The Leslie's half-moon (slow, stop, fast), and a tab that bypasses the cabinet.
-for (const b of document.querySelectorAll('#leslie button')) {
-  b.addEventListener('click', () => { setP({ leslieOn: true, leslie: b.dataset.v }); unfocus(b); });
+// The vibrato's dropdown, the Leslie's push buttons and the generator motor's switch, from the descriptor's console
+// (CONSOLE in organ-params.js), in the groups they belong to, as the shell draws any other parameter.
+const SWITCHES = Object.fromEntries(CONSOLE.groups.flatMap((g) => g.params).map((p) => [p.id, p]));
+const HINTS = Object.fromEntries(Object.values(SWITCHES).map((p) => [p.id, p.hint])); // what each does to the sound
+function consoleControl(id, group, set) {
+  const p = SWITCHES[id], wrap = document.createElement('div'), lab = document.createElement('label');
+  const input = document.createElement(p.options ? 'select' : 'input');
+  wrap.className = p.options ? 'param' : 'param check';
+  lab.htmlFor = input.id = `p-${id}`; lab.textContent = p.label;
+  if (p.options) for (const [v, name] of p.options) input.add(new Option(name, v));
+  else input.type = 'checkbox';
+  input.addEventListener('change', () => { set(p.options ? input.value : input.checked); unfocus(input); });
+  wrap.append(...(p.options ? [lab, input] : [input, lab]));
+  const face = dress(wrap, p, input);
+  wrap.append(hintOf(p, face));
+  $(`#groups details[data-group="${group}"] > summary`).after(wrap);
+  return { wrap, input, show: (v) => { input[p.options ? 'value' : 'checked'] = v; face?.show(); } };
 }
-$('#leslie-on').addEventListener('click', (e) => { setP({ leslieOn: !P().leslieOn }); unfocus(e.currentTarget); });
-$('#motor').addEventListener('click', (e) => { setP({ motor: !P().motor }); unfocus(e.currentTarget); });
+const vibrato = consoleControl('vib', 'vib', (vib) => setP({ vib }));
+const leslie = consoleControl('leslie', 'leslie', (v) => setP(v === 'bypass' ? { leslieOn: false } : { leslieOn: true, leslie: v }));
+const motor = consoleControl('motor', 'gen', (on) => setP({ motor: on }));
+const shaft = document.createElement('span'); // how fast it turns, beside its switch
+shaft.id = 'shaft'; shaft.className = 'readout'; shaft.textContent = '1200 rpm';
+motor.wrap.append(shaft);
 
 function refreshConsole() {
   P().drawbars.forEach((v, d) => {
@@ -158,22 +163,14 @@ function refreshConsole() {
   $('#registration').value = regString(P().drawbars);
   const press = (b, on) => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); };
   for (const b of document.querySelectorAll('#perc button')) press(b, !!P()[b.dataset.k]);
-  if (P().vib !== 'off') vibAt = P().vib;
-  vibKnob.show(VIB.indexOf(vibAt));
-  $('#vib').setAttribute('aria-valuetext', `${vibAt}${P().vib === 'off' ? ' (off)' : ''}`);
-  press($('#vib-on'), P().vib !== 'off');
-  for (const b of document.querySelectorAll('#leslie button')) press(b, P().leslie === b.dataset.v);
-  $('#leslie').style.setProperty('--tilt', `${{ slow: -48, stop: 0, fast: 48 }[P().leslie] ?? 0}deg`);
-  $('#leslie').classList.toggle('bypassed', !P().leslieOn);
-  press($('#leslie-on'), P().leslieOn);
-  press($('#motor'), P().motor);
+  vibrato.show(P().vib);
+  leslie.show(P().leslieOn ? P().leslie : 'bypass');
+  motor.show(P().motor);
 }
 
-// what each does to the sound, from the descriptor, on hovering over it
-const HINTS = Object.fromEntries(CONSOLE.groups.flatMap((g) => g.params).map((p) => [p.id, p.hint]));
+// what the drawbars and the tabs do to the sound, on hovering over them
 drawbarEls.forEach((el, d) => { el.title = HINTS[`drawbar${d + 1}`]; });
 for (const b of document.querySelectorAll('#perc button')) b.title = HINTS[b.dataset.k];
-for (const [sel, id] of [['#vib-on', 'vib'], ['#leslie', 'leslie'], ['#motor', 'motor']]) $(sel).title = HINTS[id];
 
 // ---------------------------------------------------------------------------
 // analysis + visualisation
@@ -253,14 +250,14 @@ function refreshSwell() {
   sw.setAttribute('aria-valuetext', db);
 }
 
-// The console's switches head the group they belong to (the Leslie's switch with its rotors),
-// and the groups you play with come first, after the drawbars.
-for (const sw of document.querySelectorAll('.switches .sw-group')) {
-  const det = $(`#groups details[data-group="${sw.dataset.group}"]`);
-  det.querySelector('summary').after(sw);
-  if (sw.dataset.group !== 'gen') sw.dataset.main = 0.5; // among Minimal's controls, after the volume and the drawbars (shared/layout.js)
-}
+// The percussion's tabs head their group, as the vibrato's and the Leslie's controls do theirs, and the groups
+// you play with come first, after the drawbars. All three are among Minimal's controls, after the volume and
+// the drawbars (shared/layout.js).
+const tabs = $('.switches .sw-group');
+$('#groups details[data-group="perc"] > summary').after(tabs);
 $('.switches').remove();
+for (const el of [vibrato.wrap, leslie.wrap]) el.dataset.main = 0.5;
+tabs.dataset.main = 9; tabs.dataset.cell = ''; // last, two columns wide among the sliders
 $('#groups details.group').before(...['perc', 'vib', 'leslie'].map((id) => $(`#groups details[data-group="${id}"]`)));
 for (const det of document.querySelectorAll('#groups details.group')) det.open = ['gen', 'keys'].includes(det.dataset.group);
 

@@ -17,19 +17,19 @@
 namespace forte::hydrogen {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { gas, excitation, temperature, laserLevel, atoms, caseB, density, glow, window, slowmo, shutter, alphaScale, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { gas, atoms, excitation, temperature, laserLevel, caseB, density, glow, window, slowmo, shutter, alphaScale, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
 inline const char *const kChoices_gas[] = {"Hydrogen atoms (H)", "Helium (He)", "Molecular hydrogen (H₂)"};
 inline const char *const kKeys_gas[] = {"hydrogen", "helium", "molecular"};
 namespace gas_ { enum : int { hydrogen, helium, molecular }; }
+inline const FormatSegment kFormat_atoms[] = {{kNoLimit, "", " %", 1, 0, 0, false, false, false, false}};
 inline const char *const kChoices_excitation[] = {"Discharge (electrons strike the atoms)", "Recombination (a nebula)", "Laser (one level)", "Heat (collisions in a hot gas)"};
 inline const char *const kKeys_excitation[] = {"discharge", "recombination", "laser", "thermal"};
 namespace excitation_ { enum : int { discharge, recombination, laser, thermal }; }
 inline const FormatSegment kFormat_temperature[] = {{kNoLimit, "", " K", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_laserLevel[] = {{kNoLimit, "", "p", 1, 0, 0, false, false, false, false}};
-inline const FormatSegment kFormat_atoms[] = {{kNoLimit, "", " %", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_density[] = {{kNoLimit, "", " cm⁻³", 1, 0, 1, false, true, false, false, false, true}};
 inline const FormatSegment kFormat_glow[] = {{9.949999999999998, "", " ns", 1, 0, 1, false, false, false, false}, {999.4999999999999, "", " ns", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " µs", 0.001, 0, 2, false, false, false, false}};
 inline const char *const kChoices_window[] = {"Visible (380–750 nm, what the eye sees)", "Ultraviolet (below 380 nm)", "Infrared (above 750 nm)", "Every line"};
@@ -64,17 +64,17 @@ inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 
 inline const ParamInfo kParams[p::count] = {
   {"gas", "Gas", "The lamp", ParamKind::choice, 0, 2, 0, 1, false, true, kChoices_gas, 3, nullptr, 0, kKeys_gas},
+  {"atoms", "Atoms in the gas (among the molecules)", "The lamp", ParamKind::continuous, 0, 100, 20, 1, false, false, nullptr, 0, kFormat_atoms, 1},
   {"excitation", "Excitation", "The lamp", ParamKind::choice, 0, 3, 0, 1, false, true, kChoices_excitation, 4, nullptr, 0, kKeys_excitation},
   {"temperature", "Temperature", "The lamp", ParamKind::continuous, 1000, 100000, 20000, 0, true, false, nullptr, 0, kFormat_temperature, 1},
   {"laserLevel", "Laser level n", "The lamp", ParamKind::continuous, 2, 30, 5, 1, false, false, nullptr, 0, kFormat_laserLevel, 1},
-  {"atoms", "Atoms among the molecules", "The lamp", ParamKind::continuous, 0, 100, 20, 1, false, false, nullptr, 0, kFormat_atoms, 1},
-  {"caseB", "Lyman lines trapped (Case B)", "The lamp", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
-  {"density", "Density", "The lamp", ParamKind::continuous, 100, 1000000000000000000, 100000000, 0, true, true, nullptr, 0, kFormat_density, 1},
-  {"glow", "Time in the glow", "The lamp", ParamKind::continuous, 5, 2000, 60, 0, true, false, nullptr, 0, kFormat_glow, 3},
+  {"caseB", "Case B (the Lyman lines trapped)", "Inside the gas", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
+  {"density", "Density", "Inside the gas", ParamKind::continuous, 100, 1000000000000000000, 100000000, 0, true, true, nullptr, 0, kFormat_density, 1},
+  {"glow", "Time in the glow", "Inside the gas", ParamKind::continuous, 5, 2000, 60, 0, true, false, nullptr, 0, kFormat_glow, 3},
   {"window", "Window", "The spectrometer", ParamKind::choice, 0, 3, 0, 1, false, true, kChoices_window, 4, nullptr, 0, kKeys_window},
   {"slowmo", "Slow motion", "The spectrometer", ParamKind::continuous, 1000000, 1000000000, 50000000, 0, true, false, nullptr, 0, kFormat_slowmo, 1},
   {"shutter", "Shutter on release", "The spectrometer", ParamKind::continuous, 0.05, 30, 1, 0, true, true, nullptr, 0, kFormat_shutter, 3},
-  {"alphaScale", "Fine-structure constant", "The spectrometer", ParamKind::continuous, 1, 40, 1, 0, true, false, nullptr, 0, kFormat_alphaScale, 2},
+  {"alphaScale", "Fine structure α (the constant)", "The spectrometer", ParamKind::continuous, 1, 40, 1, 0, true, false, nullptr, 0, kFormat_alphaScale, 2},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},

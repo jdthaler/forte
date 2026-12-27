@@ -132,7 +132,7 @@ test('the default tine’s overtones are where recorded kalimbas’ are, and in 
   const mbira = model.keyModes(60, P({ back: 1.12 })), r = mbira[1].f / mbira[0].f;
   assert.ok(r > 4.2 && r < 5.8, `mbira ${r}`);
 });
-test('Damping vs frequency: from tine to tine as f^d, at 0 every mode rings as long, and at most critically damped', () => {
+test('Damping slope: from tine to tine as f^d, at 0 every mode rings as long, and at most critically damped', () => {
   const t60 = (k, o) => model.keyModes(k, P({ fullRange: true, ...o })).map((m) => Math.log(1000) / m.sigma);
   near(t60(84, { damping: 1.3 })[0] / t60(60, { damping: 1.3 })[0], 4 ** -1.3, 1e-9, 'C6 / C4');
   for (const k of [36, 60, 84]) for (const t of t60(k, { damping: 0 })) near(t, P().t60, 1e-9, `key ${k}`);

@@ -183,7 +183,7 @@ hops 2, 4, 6 … (two-hop whistlers, as they are heard at mid latitudes).
 ### 8. When it is heard
 
 The whistler starts at once when the key goes down, its nose as soon as the
-Airy rise allows (**Real travel time** off). With it on, the crack comes first
+Airy rise allows (**Real delay** off). With it on, the crack comes first
 and the whistler when it has travelled: 0.8 s at F♯7, 6.8 s at C4, over two
 minutes at A0.
 
@@ -208,7 +208,7 @@ While a key is held, rising elements sound on its line: chorus, the emission
 of hot electrons injected near the equator after a substorm, heard at dawn
 (Tsurutani and Smith 1974). Each element sweeps from 0.12–0.3 of the
 equatorial gyrofrequency up to 0.47, just under the half where the duct lets
-go, over **Chorus element length**; they come at random, **Chorus** a second
+go, over **Element length**; they come at random, **Chorus** a second
 (the mod wheel), and key pressure brings more.
 
 ### 11. Listening

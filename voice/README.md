@@ -182,7 +182,7 @@ resonance F1 its input is inertive, like a mass, and helps them; above F1
 it is compliant and fights them, so a note sung above the vowel's F1 can
 falter or crack (Titze 2008). Sopranos open the jaw and spread the lips to
 raise F1 just above the note (Joliveau, Smith and Wolfe 2004). With
-*Formant tuning* on, each singer opens the jaw by the least amount J that
+*Tuned jaw* on, each singer opens the jaw by the least amount J that
 keeps F1 3 % above the note, mixing the vowel's log-area toward a horn that
 widens from 1 cm² at the throat to 9 cm² at the lips (J = 1; up to 1.5,
 wider still). The vowel drifts toward ah, as a soprano's does.

@@ -18,7 +18,7 @@ export const GROUPS = [
         hint: 'Spring steel, 5 mm wide. A thicker tine is cut longer for the same note and is stiffer: the thumb’s 3 mm push takes more force, and puts more into the box (up to the 8 N a thumb gives, which the short treble tines need anyway). Thinner than 1.2 mm is quieter, most of all from C4 down. Thicker makes only the tines below C4 louder (Full range).' },
       { id: 't60', label: 'Ring time (C4 fundamental)', min: 0.5, max: 30, def: 6, log: true, fmt: (v) => `${v < 10 ? v.toFixed(1) : v.toFixed(0)} s`,
         hint: 'Time for C4’s fundamental to fall 60 dB, with nothing touching the tine.' },
-      { id: 'damping', label: 'Damping vs frequency', min: 0, max: 2, def: 0.8, step: 0.01, fmt: (v) => `σ ∝ f^${v.toFixed(2)}`,
+      { id: 'damping', label: 'Damping slope (how it grows with frequency)', min: 0, max: 2, def: 0.8, step: 0.01, fmt: (v) => `σ ∝ f^${v.toFixed(2)}`,
         hint: 'How much faster high notes die than low ones. Across the modes of one tine it counts double: at the default the overtones fade within a fraction of a second, as on recorded kalimbas, while the fundamental sings on. At 0 they all ring equally long.' },
       { id: 'fullRange', label: 'Full range (A0–C8)', type: 'checkbox', def: false,
         hint: 'Opens the keys beyond C4–E6, the span of a 17-tine kalimba: tines of the same steel, cut longer down to A0 (a bass box’s tongues) and shorter up to C8.' },

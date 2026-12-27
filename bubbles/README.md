@@ -111,7 +111,7 @@ Surface tension matters for bubbles below about 10 µm, not for these.
 the vapour reaches its saturation pressure, p_v = 2.34 kPa at 20 °C. As the
 wall moves that vapour condenses and evaporates rather than being
 squeezed, so it holds at p_v and is no spring at all; only the gas, at
-p_g = p_b − p_v, is. With **Vapour in the bubbles** on, p_g takes p_b's
+p_g = p_b − p_v, is. With **Water vapour** on, p_g takes p_b's
 place in the stiffness, in the heat-flow loss and in the gas's thermal
 diffusivity:
 
@@ -123,7 +123,7 @@ under a quarter of an atmosphere, where the vapour is a larger share of
 what is inside. 90 % glycerol has about a third of water's vapour pressure
 (840 Pa by Raoult's law, an estimate) and pure glycerol practically none.
 As a bubble rises, its gas swells and its vapour stays at p_v. With
-**Keep in tune** the nozzles cut smaller bubbles to make up for it. Off by
+**In tune** the nozzles cut smaller bubbles to make up for it. Off by
 default, so the bubbles are dry gas as before.
 
 ### 4. Losses: heat, viscosity, radiation
@@ -194,7 +194,7 @@ flattened.
 
 Pressing a key releases its first bubble at once, at exactly the nozzle's
 size, so a tapped key is always in tune. While the key is held the nozzle
-keeps releasing bubbles at **Bubbles per second**. The gaps are a blend of
+keeps releasing bubbles at **Bubble rate**. The gaps are a blend of
 regular and random, T·[(1 − j) + j·E] with E exponential of mean 1 and j the
 **Irregularity**, so the mean rate is exact and j = 1 gives independent
 (Poisson) releases. The bubbles after the first form in the wake of the ones
@@ -223,7 +223,7 @@ creeps away from the nozzle and takes 5μ/ρgR: in glycerol the rate is at most
 13 a second at A3, 5 at C6 and 1.4 at C8. Between the two limits the engine
 takes the root of T² = (5μ/ρgR)T + 2R/g, within 3 % of the equation solved
 (tested). The nozzles here keep their bubbles' size, so past that rate more
-gas, the mod wheel or aftertouch changes nothing: **Bubbles per second** is
+gas, the mod wheel or aftertouch changes nothing: **Bubble rate** is
 what a nozzle releases if it can. The limit is on the average; at random,
 some gaps are shorter.
 
@@ -287,7 +287,7 @@ said that would kill the ring, and for the treble it does: on C8,
 half a second. That is the physics, and you can hear the boundary move
 through the keyboard.
 
-With **Keep in tune** on, each nozzle instead releases the radius that
+With **In tune** on, each nozzle instead releases the radius that
 sounds its note under the current conditions (bigger bubbles 20 m down,
 smaller ones in glycerol or under a vacuum), so the keyboard stays on pitch
 while the rings, levels and rise speeds change.
@@ -365,7 +365,7 @@ side than on the other. Low notes are on the left because the row runs low to hi
 
 **The surface's echo.** The surface reflects sound as well as quietening
 the bubble: a hydrophone also hears the bubble's image, inverted, from
-above the surface. With **Surface echo at the hydrophones** on, each
+above the surface. With **Surface echo** on, each
 hydrophone at depth h hears a bubble at depth d twice: directly, over r,
 and by its image, over r′ = √(x² + b² + (h + d)²) (x along the row and b
 back from it), with gain −R_ref/r′ and (r′ − r)/c later. At the default

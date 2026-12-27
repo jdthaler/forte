@@ -35,7 +35,7 @@ inline const FormatSegment kFormat_tremRate[] = {{kNoLimit, "", " Hz", 1, 0, 1, 
 inline const FormatSegment kFormat_keyTouch[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_mirror[] = {{9.999999999999998, "", " ms", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " ms", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_damping[] = {{0.024999999999999998, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 1, false, false, false, false}};
-inline const char *const kChoices_lamp[] = {"On batteries: a steady light", "On the mains, 50 Hz (Paris)", "On the mains, 60 Hz"};
+inline const char *const kChoices_lamp[] = {"Batteries: a steady light", "50 Hz mains (Paris)", "60 Hz mains"};
 inline const char *const kKeys_lamp[] = {"battery", "50", "60"};
 inline const char *const kChoices_cell[] = {"Potassium (Toulon’s choice)", "Selenium (the cell Toulon ruled out)"};
 inline const char *const kKeys_cell[] = {"potassium", "selenium"};
@@ -80,10 +80,10 @@ inline const ParamInfo kParams[p::count] = {
   {"keyTouch", "Key touch (depth screen)", "Keys", ParamKind::continuous, 0, 1, 0.7, 0.01, false, false, nullptr, 0, kFormat_keyTouch, 1},
   {"mirror", "Mirror travel", "Keys", ParamKind::continuous, 1, 40, 8, 0, true, false, nullptr, 0, kFormat_mirror, 2},
   {"damping", "Damping arcs (piano)", "Keys", ParamKind::continuous, 0, 10, 0, 0.05, false, true, nullptr, 0, kFormat_damping, 2},
-  {"lamp", "Lamps", "Light and cell", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_lamp, 3, nullptr, 0, kKeys_lamp},
-  {"cell", "Photocell", "Light and cell", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_cell, 2, nullptr, 0, kKeys_cell},
-  {"drive", "Valve amplifier drive", "Amplifier and loudspeaker", ParamKind::continuous, 0, 1, 0.15, 0.01, false, false, nullptr, 0, kFormat_drive, 1},
-  {"speaker", "Loudspeaker", "Amplifier and loudspeaker", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_speaker, 3, nullptr, 0, kKeys_speaker},
+  {"lamp", "Lamps", "Light and loudspeaker", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_lamp, 3, nullptr, 0, kKeys_lamp},
+  {"cell", "Photocell", "Light and loudspeaker", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_cell, 2, nullptr, 0, kKeys_cell},
+  {"drive", "Amplifier drive (valves)", "Light and loudspeaker", ParamKind::continuous, 0, 1, 0.15, 0.01, false, false, nullptr, 0, kFormat_drive, 1},
+  {"speaker", "Loudspeaker", "Light and loudspeaker", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_speaker, 3, nullptr, 0, kKeys_speaker},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},

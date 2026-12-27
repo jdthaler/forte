@@ -21,8 +21,12 @@ import { TUNING_PARAMS, TUNING_KEEP } from '../shared/tuning.js';
 import { readFileSync } from 'node:fs';
 import { header as tableHeader } from '../tools/gongs-native-table.mjs';
 
-const GongEngine = await loadEngine(INSTRUMENT);
-const { keyGong, interpR, backbone } = await wasmModel();
+// The engine. A test's parameters can also say how many gongs run their nonlinear coupling at once
+// (nlvoices) and how many of its terms are kept (terms): limits of the engine's, not controls.
+class GongEngine extends (await loadEngine(INSTRUMENT)) {
+  setParams(p) { this.limits(p.nlvoices ?? NL_VOICES, p.terms ?? TERMS); super.setParams(p); }
+}
+const { keyGong, interpR, backbone, TERMS, NL_VOICES } = await wasmModel();
 const NU = TABLE.nu;
 
 const FS = 48000;
@@ -36,7 +40,7 @@ function test(name, fn) {
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const cents = (r) => 1200 * Math.log2(r);
 // The shell modes and couplings for an edge, a dome rise, a number of terms and an asymmetry, as the C++ builds them.
-const shell = (bc = 'free', rise = 0, terms = 600, asym = DEFAULTS.asym) => keyGong(57, P({ bc, rise, terms, asym }), FS).S;
+const shell = (bc = 'free', rise = 0, terms = 600, asym = DEFAULTS.asym) => keyGong(57, P({ bc, rise, asym }), FS, terms).S;
 // The flat plate's frequency (λ², the table's) of the plate mode a shell mode grew from, by its label.
 function plateOm(S, i) {
   const [, m, c] = S.label[i].match(/\((\d+),(\d+)\)/).map(Number), s = c - (S.bc === 'free' && m < 2 ? 1 : 0);
@@ -719,7 +723,7 @@ test('regression: a gong cut off from its coupling (nonlinear-voice cap) keeps i
     assert.ok(Math.abs(c.after - c.before) < 20, `flat opera gong at velocity ${vel}, cut at ${ts} s: ${c.before.toFixed(0)} → ${c.after.toFixed(0)} ¢`);
   }
 });
-test('Quality: Medium and Low run at most 2 and 1 gongs on the nonlinear coupling (fewer if Nonlinear voices says so) and let 12 and 8 ring at once; a phrase keeps its level (within 1.5 dB) and the cut-off gong its pitch (within 3 ¢); 20 fff gongs stay finite', () => {
+test('Quality: Medium and Low run at most 2 and 1 gongs on the nonlinear coupling and let 12 and 8 ring at once; a phrase keeps its level (within 1.5 dB) and the cut-off gong its pitch (within 3 ¢); 20 fff gongs stay finite', () => {
   const crash = Array.from({ length: 20 }, (_, i) => [0.04 * i, 'on', 40 + 2 * i, 1]);
   const phrase = [[0, 'on', 57, 0.8], [0.25, 'on', 64, 0.8], [0.5, 'on', 50, 0.8]];
   const ref = render(P(), 1.5, phrase), mix = (r) => r.L.map((v, i) => v + r.R[i]), x0 = mix(ref), f = keyFreq(57);
@@ -736,8 +740,8 @@ test('Quality: Medium and Low run at most 2 and 1 gongs on the nonlinear couplin
     res.push(`${quality} ${live.length} ringing, ${nonlinear} nonlinear, ${dB.toFixed(2)} dB, ${c.toFixed(2)} ¢`);
   }
   console.log(`        ${res.join('; ')}`);
-  const four = render(P({ nlvoices: 4 }), 0.6, crash.slice(0, 6), null, 'medium').e.voices.filter((v) => v.nl && !v.killing).length;
-  assert.ok(four <= 2, `medium, Nonlinear voices 4: ${four} nonlinear`);
+  const four = render(P(), 0.6, crash.slice(0, 6), null, 'medium').e.voices.filter((v) => v.nl && !v.killing).length;
+  assert.ok(four <= 2, `medium: ${four} nonlinear`);
 });
 // Blocks of 128 samples, timed one by one, as the AudioWorklet runs them.
 function blockTimes(params, events, seconds, pedal = false) {
@@ -765,7 +769,7 @@ test('CPU: 4 gongs struck fff, all on the full nonlinear coupling, under 30 % of
     return { load: (performance.now() - t0) / 1000 / ((n * 128) / FS), full: e.voices.filter((v) => v.nl && v.cs === v.full).length };
   };
   const four = t([55, 60, 62, 65], P()), ten = t([48, 52, 55, 57, 60, 62, 64, 65, 67, 69], P()), tenAll = t([48, 52, 55, 57, 60, 62, 64, 65, 67, 69], P({ nlvoices: 16 }));
-  console.log(`        4 voices ${(100 * four.load).toFixed(1)} %; 10 voices ${(100 * ten.load).toFixed(1)} % (${ten.full} nonlinear, the default cap), ${(100 * tenAll.load).toFixed(1)} % with all 10 nonlinear`);
+  console.log(`        4 voices ${(100 * four.load).toFixed(1)} %; 10 voices ${(100 * ten.load).toFixed(1)} % (${ten.full} nonlinear, the cap), ${(100 * tenAll.load).toFixed(1)} % with all 10 nonlinear`);
   assert.equal(four.full, 4, 'all four on the full coupling');
   assert.ok(four.load < 0.3, `${(100 * four.load).toFixed(1)} %`);
 });
@@ -777,7 +781,7 @@ test('no audio block much costlier than the rest: worst block of an fff melody (
   let worst = 0, at = 0;
   for (let i = 0; i < a.times.length; i++) { const t = Math.min(a.times[i], b.times[i]); if (t > worst) { worst = t; at = i; } }
   console.log(`        worst block ${(worst / base).toFixed(1)}× one fff gong's (${(1000 * worst).toFixed(0)} µs at ${((at * 128) / FS).toFixed(2)} s); at most ${a.maxNl} nonlinear of ${a.voices} ringing`);
-  assert.ok(a.maxNl <= DEFAULTS.nlvoices, `${a.maxNl} nonlinear voices at once (cap ${DEFAULTS.nlvoices})`);
+  assert.ok(a.maxNl <= NL_VOICES, `${a.maxNl} nonlinear voices at once (cap ${NL_VOICES})`);
   assert.ok(a.cut === 0, `every gong rings until it has died away (${a.cut} cut off, ${a.voices} ringing at 5 s)`);
   assert.ok(worst < 8 * base, `worst block ${(worst / base).toFixed(1)}× the one-gong block`);
 });

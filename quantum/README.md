@@ -22,7 +22,7 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/quantum/>
 | `Space` | sustain pedal (released notes keep their lifetime T₁) |
 | MIDI | notes, velocity, sustain pedal (CC64), **mod wheel = dephasing rate**, **pressure = the pump held on** (aftertouch, MPE) |
 
-With **Coherent restrike** on, striking a key again while its packet still rings sends a second,
+With **Coherent** on, striking a key again while its packet still rings sends a second,
 phase-locked pulse into the same atom, and the two pulses interfere (Ramsey fringes; see below).
 
 ## Where to start
@@ -63,7 +63,7 @@ dipole has a Bohr line:
 
   ⟨x⟩(t) − x̄ = Σ_{m<n} 2 c_m cₙ x_mn cos(ω_mn t),  ω_mn = (Eₙ − E_m)/ħ.
 
-The *Detector* knob picks what you listen to, and each choice is a real way
+The *Detector* menu picks what you listen to, and each choice is a real way
 of picking up an oscillating dipole, or of feeling the packet arrive:
 
 * **Electrode** (near field): ⟨x⟩ itself, AC-coupled. It measures the dipole
@@ -264,7 +264,7 @@ against the unpressed note's times one smooth gain in every well and with dephas
 at rest (pressure up to half way) against no press, sample for sample.
 
 **Coherent restrike: Ramsey fringes.** Normally a restruck key excites a fresh packet in another
-atom, and the two add incoherently: their powers add. With *Coherent restrike (Ramsey fringes)*
+atom, and the two add incoherently: their powers add. With *Coherent*
 on, the second strike is the second pulse of a phase-locked pair on the *same* atom, as in
 wavepacket interferometry (Scherer et al. 1991; Noordam, Duncan & Gallagher 1992). In the weak-field
 limit each pulse adds its amplitude cₙ to every level, so a pulse a delay T after the first leaves
@@ -416,7 +416,7 @@ tools/render-quantum.mjs               node tools/render-quantum.mjs → example
   Franck–Condon offset rather than an RC filter, so no decaying offset
   lingers under the note.
 * **Restriking** a sounding key excites a fresh packet (another atom), which
-  adds incoherently, unless *Coherent restrike* is on. Then the pulses are weak (perturbative):
+  adds incoherently, unless *Coherent* is on. Then the pulses are weak (perturbative):
   their amplitudes add, so two pulses in phase make four times one's population and signal, where a strong pulse
   would saturate and Rabi-cycle the levels. Dephasing between the pulses is split in two: each
   level's coherence with the pump (Vₙ) goes into the new packet, and each group of coherences keeps,

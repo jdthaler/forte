@@ -17,17 +17,17 @@
 namespace forte::clavier {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { press, gap, tip, wrap, tipLoss, keyMass, knock, t60, hf, stiff, kc, yarn, fullRange, pickup, xLower, xUpper, field, gain, soft, medium, treble, brilliant, muteOn, mute, muteX, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { press, gap, keyMass, knock, tip, wrap, tipLoss, t60, hf, stiff, kc, yarn, fullRange, pickup, xLower, xUpper, field, gain, soft, medium, treble, brilliant, muteOn, mute, muteX, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
 inline const FormatSegment kFormat_press[] = {{kNoLimit, "", " N", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_gap[] = {{0.9999999999999999, "", " mm", 1, 0, 2, false, false, false, false}, {kNoLimit, "", " mm", 1, 0, 1, false, false, false, false}};
+inline const FormatSegment kFormat_keyMass[] = {{kNoLimit, "", " g", 1, 0, 1, false, false, false, false}};
+inline const FormatSegment kFormat_knock[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_tip[] = {{0.9999999999999999, "", " mm", 1, 0, 2, false, false, false, false}, {kNoLimit, "", " mm", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_wrap[] = {{kNoLimit, "", " mm", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_tipLoss[] = {{kNoLimit, "", " s/m", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_keyMass[] = {{kNoLimit, "", " g", 1, 0, 1, false, false, false, false}};
-inline const FormatSegment kFormat_knock[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_t60[] = {{kNoLimit, "", " s", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_hf[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_stiff[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
@@ -68,11 +68,11 @@ inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const ParamInfo kParams[p::count] = {
   {"press", "Key pressure", "Key and tangent", ParamKind::continuous, 0.5, 20, 4, 0.1, false, false, nullptr, 0, kFormat_press, 1},
   {"gap", "String–anvil gap", "Key and tangent", ParamKind::continuous, 0.2, 2, 0.5, 0.05, false, false, nullptr, 0, kFormat_gap, 2},
-  {"tip", "Rubber tip squeeze at 4 N", "Key and tangent", ParamKind::continuous, 0.05, 1, 0.25, 0, true, false, nullptr, 0, kFormat_tip, 2},
-  {"wrap", "Tip half-width", "Key and tangent", ParamKind::continuous, 1, 10, 3, 0.1, false, false, nullptr, 0, kFormat_wrap, 1},
-  {"tipLoss", "Tip damping", "Key and tangent", ParamKind::continuous, 0, 3, 0.8, 0.01, false, false, nullptr, 0, kFormat_tipLoss, 1},
-  {"keyMass", "Key mass at the tangent", "Key and tangent", ParamKind::continuous, 2, 40, 8, 0, true, false, nullptr, 0, kFormat_keyMass, 1},
+  {"keyMass", "Key mass (at the tangent)", "Key and tangent", ParamKind::continuous, 2, 40, 8, 0, true, false, nullptr, 0, kFormat_keyMass, 1},
   {"knock", "Frame knock", "Key and tangent", ParamKind::continuous, 0, 4, 1, 0.05, false, false, nullptr, 0, kFormat_knock, 2},
+  {"tip", "Tip squeeze (at 4 N)", "Rubber tip", ParamKind::continuous, 0.05, 1, 0.25, 0, true, false, nullptr, 0, kFormat_tip, 2},
+  {"wrap", "Tip half-width", "Rubber tip", ParamKind::continuous, 1, 10, 3, 0.1, false, false, nullptr, 0, kFormat_wrap, 1},
+  {"tipLoss", "Tip damping", "Rubber tip", ParamKind::continuous, 0, 3, 0.8, 0.01, false, false, nullptr, 0, kFormat_tipLoss, 1},
   {"t60", "Sustain (A2 fundamental)", "String", ParamKind::continuous, 1, 40, 14, 0, true, false, nullptr, 0, kFormat_t60, 1},
   {"hf", "Treble loss", "String", ParamKind::continuous, 0, 16, 1, 0.05, false, false, nullptr, 0, kFormat_hf, 1},
   {"stiff", "Bending stiffness", "String", ParamKind::continuous, 0, 4, 1, 0.01, false, false, nullptr, 0, kFormat_stiff, 1},
@@ -80,8 +80,8 @@ inline const ParamInfo kParams[p::count] = {
   {"yarn", "Yarn damping", "String", ParamKind::continuous, 20, 8000, 2000, 0, true, false, nullptr, 0, kFormat_yarn, 1},
   {"fullRange", "Full range (A0–C8)", "String", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
   {"pickup", "Pickup selector", "Pickups", ParamKind::choice, 0, 3, 2, 1, false, true, kChoices_pickup, 4, nullptr, 0, kKeys_pickup},
-  {"xLower", "Lower pickup, from tailpiece (at C4)", "Pickups", ParamKind::continuous, 1, 30, 10.3, 0.1, false, false, nullptr, 0, kFormat_xLower, 1},
-  {"xUpper", "Upper pickup, from tailpiece (at C4)", "Pickups", ParamKind::continuous, 0.5, 15, 2.7, 0.1, false, false, nullptr, 0, kFormat_xUpper, 1},
+  {"xLower", "Lower pickup (from the tailpiece, at C4)", "Pickups", ParamKind::continuous, 1, 30, 10.3, 0.1, false, false, nullptr, 0, kFormat_xLower, 1},
+  {"xUpper", "Upper pickup (from the tailpiece, at C4)", "Pickups", ParamKind::continuous, 0.5, 15, 2.7, 0.1, false, false, nullptr, 0, kFormat_xUpper, 1},
   {"field", "Pickup field depth", "Pickups", ParamKind::continuous, 0.5, 10, 2, 0, true, false, nullptr, 0, kFormat_field, 2},
   {"gain", "Amplifier gain", "Pickups", ParamKind::continuous, -12, 24, 0, 0.5, false, false, nullptr, 0, kFormat_gain, 3},
   {"soft", "Soft (30 kΩ ‖ 0.1 µF)", "Tone tabs", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},

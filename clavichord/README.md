@@ -117,8 +117,8 @@ Jiolat et al.'s), and the key bed stopping the travel at 4.5 mm. Velocity sets
 the tangent's speed when it meets the strings, 12 cm/s to 1.2 m/s; an ordinary
 note, velocity 0.6, is 48 cm/s. Thwaites and Fletcher give about 0.5 m/s for an
 ordinary c¹, and d'Alessandro's four clavichords reached 1.2 to 1.4 m/s at the
-loudest. After that the finger holds the key with the force *Finger pressure on
-the key* sets (2 N, the weight of 204 g, by default), and the tangent settles
+loudest. After that the finger holds the key with the force *Finger pressure*
+sets (2 N, the weight of 204 g, by default), and the tangent settles
 where the strings' pull balances it,
 
   F/r = Σ T z (1/L + 1/a)
@@ -253,7 +253,7 @@ cannot sound together.
 
 ### 7. The 4′ strings
 
-*4′ strings in the bass* (the preset *After Hass, Hamburg 1743*) adds a third
+*4′ strings* (the preset *After Hass, Hamburg 1743*) adds a third
 string to each course up to e, an octave up, on its own bridge at half the
 speaking length and struck by the same tangent, as on some of Hieronymus
 Albrecht Hass's large clavichords.

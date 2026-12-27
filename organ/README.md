@@ -90,7 +90,7 @@ through it too: C4's click loses 8 to 18 dB above 1 kHz. Above wheel 43 each pic
 a reactor (a gentle first-order low-pass at 1.5× the wheel's frequency) and
 wheels 49–91 a capacitor that tunes the coil to the wheel's own frequency
 (Q ≈ 3). The filter strips the wheel's harmonics and most of the crosstalk
-from its compartment partner four octaves up. *Filter capacitor drift*
+from its compartment partner four octaves up. *Capacitor drift*
 detunes these filters as the old wax capacitors' values creep up, so the
 treble wheels go quieter and duller.
 
@@ -125,8 +125,8 @@ their order but for a small scatter, each key's own. Each contact connects a
 wheel that is already spinning, so the waveform steps from zero to its
 instantaneous value. That step is the key click. MIDI velocity is the key's
 speed, 0.2 to 1.4 m/s, the presses they recorded, so the nine contacts take
-7.5 ms to close at the softest and 1 ms at the hardest (*Contact timing
-spread* is the time at 0.5 m/s), and they open in the opposite order as the key
+7.5 ms to close at the softest and 1 ms at the hardest (*Contact spread* is the
+time at 0.5 m/s), and they open in the opposite order as the key
 comes up. A key held part way down (*Key travel*, or a key's own slide)
 sounds only the highest drawbars. "Contact softness" ramps the connection,
 which acts like a click filter. The busbars are loaded. By Millman's theorem,

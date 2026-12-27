@@ -191,6 +191,7 @@ body[data-instrument] .forte-update { bottom: calc(var(--footer-h, calc(var(--kb
 .forte-notes-kicker { color: var(--accent, #f0b35a); font-size: 13px; font-weight: 500; }
 .forte-notes-ver .forte-version { margin-left: 10px; vertical-align: 1px; }
 .forte-notes-bar h2 { margin: 0; font: 500 27px/1.15 var(--serif); }
+.forte-notes-line { margin: 5px 0 0; color: var(--muted, #a9abb2); font-size: 14px; line-height: 1.35; }
 .forte-notes-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 4px 28px 28px; outline: none; }
 .forte-notes-toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; }
 .forte-notes-toc a {

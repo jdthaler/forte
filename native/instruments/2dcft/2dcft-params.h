@@ -47,7 +47,7 @@ inline const FormatSegment kFormat_ck[] = {{kNoLimit, "k = ", "", 1, 0, 0, false
 inline const FormatSegment kFormat_cl[] = {{kNoLimit, "l = ", "", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_charge[] = {{9.994999999999997, "c = ", "", 1, 0, 2, false, false, false, false}, {99.94999999999999, "c = ", "", 1, 0, 1, false, false, false, false}, {kNoLimit, "c = ", "", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_radius[] = {{kNoLimit, "", " √α′", 1, 0, 3, false, false, false, false}};
-inline const char *const kChoices_lock[] = {"Off: any radius", "Rational, up to 4 primaries", "Rational, up to 8 primaries", "Rational, up to 12 primaries", "Rational, up to 16 primaries", "Rational, up to 24 primaries", "Rational, up to 32 primaries", "Rational, up to 48 primaries", "Rational, up to 64 primaries", "Rational, up to 96 primaries", "Rational, up to 128 primaries"};
+inline const char *const kChoices_lock[] = {"Off: any radius", "Up to 4 primaries (rational)", "Up to 8 primaries (rational)", "Up to 12 primaries (rational)", "Up to 16 primaries (rational)", "Up to 24 primaries (rational)", "Up to 32 primaries (rational)", "Up to 48 primaries (rational)", "Up to 64 primaries (rational)", "Up to 96 primaries (rational)", "Up to 128 primaries (rational)"};
 inline const char *const kKeys_lock[] = {"off", "n4", "n8", "n12", "n16", "n24", "n32", "n48", "n64", "n96", "n128"};
 namespace lock_ { enum : int { off, n4, n8, n12, n16, n24, n32, n48, n64, n96, n128 }; }
 inline const FormatSegment kFormat_mass[] = {{-0.005, "mL = ", "", -6.283162079051956, 0.000044221105583801544, 2, false, false, false, false}, {0.004999999999999999, "critical", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "mL = ", "", 6.283162079051969, 0.00004422110554287428, 2, false, false, false, false}};
@@ -153,21 +153,21 @@ inline const ParamInfo kParams[p::count] = {
   {"charge", "Central charge c", "The theory", ParamKind::continuous, 1, 1000, 100, 0, true, false, nullptr, 0, kFormat_charge, 3},
   {"radius", "Radius = 1/Radius", "The theory", ParamKind::continuous, 1, 8, 1.618034, 0, true, true, nullptr, 0, kFormat_radius, 1},
   {"lock", "Rational lock", "The theory", ParamKind::choice, 0, 10, 0, 1, false, false, kChoices_lock, 11, nullptr, 0, kKeys_lock},
-  {"mass", "Mass: off criticality", "The theory", ParamKind::continuous, -4, 4, 0, 0.01, false, false, nullptr, 0, kFormat_mass, 3},
-  {"gauge", "Gauge: the circle to its orbifold", "The theory", ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kFormat_gauge, 3},
+  {"mass", "Mass (off criticality)", "The theory", ParamKind::continuous, -4, 4, 0, 0.01, false, false, nullptr, 0, kFormat_mass, 3},
+  {"gauge", "Gauge (the circle to its orbifold)", "The theory", ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kFormat_gauge, 3},
   {"shape", "Shape", "The ring", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_shape, 2, nullptr, 0, kKeys_shape},
   {"channel", "Channel", "The ring", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_channel, 2, nullptr, 0, kKeys_channel},
-  {"braneA", "End a: boundary condition", "The ring", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_braneA, 2, nullptr, 0, kKeys_braneA},
+  {"braneA", "End a: boundary (its condition)", "The ring", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_braneA, 2, nullptr, 0, kKeys_braneA},
   {"placeA", "End a: place", "The ring", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_placeA, 3, nullptr, 0, kKeys_placeA},
-  {"braneAtA", "End a: brane position", "The ring", ParamKind::continuous, 0, 180, 0, 1, false, false, nullptr, 0, kFormat_braneAtA, 1},
+  {"braneAtA", "End a: brane angle (its position)", "The ring", ParamKind::continuous, 0, 180, 0, 1, false, false, nullptr, 0, kFormat_braneAtA, 1},
   {"cardyRA", "End a: Cardy state r", "The ring", ParamKind::continuous, 1, 29, 1, 1, false, false, nullptr, 0, kFormat_cardyRA, 1},
   {"cardySA", "End a: Cardy state s", "The ring", ParamKind::continuous, 1, 30, 1, 1, false, false, nullptr, 0, kFormat_cardySA, 1},
-  {"braneB", "End b: boundary condition", "The ring", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_braneB, 2, nullptr, 0, kKeys_braneB},
+  {"braneB", "End b: boundary (its condition)", "The ring", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_braneB, 2, nullptr, 0, kKeys_braneB},
   {"placeB", "End b: place", "The ring", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_placeB, 3, nullptr, 0, kKeys_placeB},
-  {"braneAtB", "End b: brane position", "The ring", ParamKind::continuous, 0, 180, 0, 1, false, false, nullptr, 0, kFormat_braneAtB, 1},
+  {"braneAtB", "End b: brane angle (its position)", "The ring", ParamKind::continuous, 0, 180, 0, 1, false, false, nullptr, 0, kFormat_braneAtB, 1},
   {"cardyRB", "End b: Cardy state r", "The ring", ParamKind::continuous, 1, 29, 1, 1, false, false, nullptr, 0, kFormat_cardyRB, 1},
   {"cardySB", "End b: Cardy state s", "The ring", ParamKind::continuous, 1, 30, 1, 1, false, false, nullptr, 0, kFormat_cardySB, 1},
-  {"flux", "Flux through the ring", "The ring", ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kFormat_flux, 1},
+  {"flux", "Flux (through the ring)", "The ring", ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kFormat_flux, 1},
   {"rotation", "Rotation (rim speed)", "The ring", ParamKind::continuous, -1, 1, 0, 0.01, false, true, nullptr, 0, kFormat_rotation, 1},
   {"ringTemp", "Ring temperature", "The ring", ParamKind::continuous, 0, 4, 0, 0.01, false, false, nullptr, 0, kFormat_ringTemp, 1},
   {"cooling", "Cooling time", "The ring", ParamKind::continuous, 0.2, 20, 1.5, 0, true, true, nullptr, 0, kFormat_cooling, 2},

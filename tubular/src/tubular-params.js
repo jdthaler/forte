@@ -36,22 +36,17 @@ export const GROUPS = [
         hint: 'A heavier mallet stays on the tube longer: a darker, rounder note. For the same speed it is louder too, up to about 200 g; past that, only darker.' },
       { id: 'strike', label: 'Strike point', perform: true, min: 0, max: 0.5, def: 0, step: 0.005, fmt: (v) => (v < 0.0025 ? 'the cap' : `${(v * 100).toFixed(1)} % down the tube`),
         hint: 'Where the mallet lands, from the top. Players strike the cap, where every mode moves; lower down, each mode sounds as much as it moves there, and the ones with a node at the mallet drop out.' },
-      { id: 'speedMax', label: 'Mallet speed at full velocity', min: 0.5, max: 6, def: 3, step: 0.1, fmt: (v) => `${v.toFixed(1)} m/s`,
+      { id: 'speedMax', label: 'Mallet speed (at full velocity)', min: 0.5, max: 6, def: 3, step: 0.1, fmt: (v) => `${v.toFixed(1)} m/s`,
         hint: 'The mallet’s speed for velocity 1. Faster strikes squash the face further and stiffen it: louder and brighter, not just louder.' },
       { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.6, step: 0.01, fmt: (v) => v.toFixed(2),
-        hint: 'How hard the computer keys strike (a MIDI keyboard’s velocity does the same): the mallet’s speed, Mallet speed at full velocity × this. Its face is a Hertzian spring (F = Kδ^3/2), so a faster mallet leaves sooner: louder and brighter.' },
+        hint: 'How hard the computer keys strike (a MIDI keyboard’s velocity does the same): the mallet’s speed, Mallet speed × this. Its face is a Hertzian spring (F = Kδ^3/2), so a faster mallet leaves sooner: louder and brighter.' },
     ],
   },
   {
-    title: 'Damper',
+    title: 'Damper and listening',
     params: [
       { id: 'damp', label: 'Damper felt', min: 0.05, max: 3, def: 0.4, log: true, fmt: (v) => `T₆₀ ${v < 1 ? v.toFixed(2) : v.toFixed(1)} s`,
         hint: 'The felt-lined bar on the frame that presses on every tube near its top, unless the pedal is down: how fast it stops the strike note. Space or the pedal lifts it; a held key also keeps it off its own tube.' },
-    ],
-  },
-  {
-    title: 'Listening',
-    params: [
       { id: 'distance', label: 'Listening distance', min: 0.5, max: 15, def: 3, log: true, fmt: (v) => `${v.toFixed(1)} m`,
         hint: 'How far in front of the frame the two microphones stand (70 cm apart, a little below the caps). Close to it, you hear each tube from its own place, left to right; past about 3 m, mostly the hall, which gives back all that the tubes send out in every direction, and little more changes. The level is kept about the same. Applies to the next strike.' },
     ],

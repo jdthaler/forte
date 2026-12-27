@@ -84,7 +84,7 @@ inharmonic than a concert grand's. Its 10th partial is 1.6 semitones
 sharp of 10f₁ and its 20th is 5 semitones sharp. That stretched, clangy
 series is the electric grand's bass "zing". Measurements on real pianos show
 the same trend: the smaller the piano, the larger B (Young 1952; Fletcher &
-Rossing, ch. 12). The tensions sit at 11–58 % of breaking stress. *Wire bending
+Rossing, ch. 12). The tensions sit at 11–58 % of breaking stress. *Bending
 stiffness* scales EI, and 0 makes the strings ideal and harmonic.
 
 **Stretch tuning.** A stiff string's partial 2 sits above twice its
@@ -211,10 +211,10 @@ aftersound). Each string vibrates in two polarisations:
 
 * **V**, along the piezo's axis. It couples through G_V.
 * **H**, sideways. The bridge yields less sideways, so G_H = 0.2 G_V
-  (*Sideways / vertical admittance*).
+  (*Sideways give*).
 
 The hammer's blow is tilted by α = 6° from the bridge's stiff axis
-(*Polarisation mixing angle*), so H gets sin²α ≈ 1 % of the energy. This is
+(*Polarisation angle*), so H gets sin²α ≈ 1 % of the energy. This is
 the same as Weinreich's off-diagonal bridge admittance, written in the
 bridge's principal axes. A springy sideways support of stiffness K_H
 lengthens the string by T/K_H. That puts H flat by T/(K_H L), about 0.2 ¢
@@ -229,7 +229,7 @@ in-phase motion (couplings √ν c, draining at ν c²/2 as the voice's bridge
 drains it), its lowest 16 partials below 4 kHz in V (in H too when H drains
 at least a quarter as fast; at the default 0.2 it does not). A group feels
 the bridge velocity S = Σ c q̇ of every voice and every other group, times κ
-(*Sympathetic resonance*: the share of the bridge's motion one string feels
+(*Sympathetic strings*: the share of the bridge's motion one string feels
 from another's, 1 if they all met it at one point), and never its own key's
 voice. Its own bridge loss is in its decay rate, so the strings also take
 back what they give, and for κ ≤ 1 they only lose energy. The piezo and the
@@ -271,10 +271,10 @@ comparison for every key.
 
 **Piezo and preamp.** A piezo stack under the bridge gives a charge
 Q = d₃₃·F_V. Sideways force reaches it only weakly: we use g_H = 0.25 of
-F_H (*Piezo sideways sensitivity*). The element is a capacitor
+F_H (*Piezo sideways*). The element is a capacitor
 (C = 10 nF). Loaded by the preamp's input resistance R, it is a
 first-order high-pass at 1/(2πRC): 34 Hz at 470 kΩ, 723 Hz at 22 kΩ
-(*Preamp input resistance*). The force weights each partial by its slope,
+(*Input resistance*). The force weights each partial by its slope,
 not its displacement: by n(1 + Bn²)/(1 + B) relative to the displacement,
 or 2√((T + EIkₙ²)/L) newtons per √J of modal energy. So the piezo hears
 the strings bright. For C4 the spectral centroid of the partials goes from 296 Hz in
@@ -326,7 +326,7 @@ depth glides to a new setting over 10 ms, so turning it never clicks, and
 at 0 (the default) the output is exactly as without it. The tremolo is part
 of the piezo's preamp, so it does not touch the soundboard's microphones.
 
-**The acoustic alternative: a soundboard.** *Bridge mounted on → A spruce
+**The acoustic alternative: a soundboard.** *Bridge on → A spruce
 soundboard* glues the same bridge to a plate. We model it as an equivalent
 isotropic, simply supported plate, 1.3 × 0.77 m, with ρh = 6.7 kg/m² and
 D = 1040 N·m at 9 mm (spruce plus ribs smeared in) and loss factor 3 %. Its
@@ -483,7 +483,7 @@ tools/render-grand.mjs               node tools/render-grand.mjs → examples/gr
   the strings drain into the plate (Re Y), but the plate does not pull their
   frequencies, and the board is driven one way: the plate's vibration does
   not act back on the strings. Different keys couple only through the
-  bridge's signal, scaled by *Sympathetic resonance* (below), not through the
+  bridge's signal, scaled by *Sympathetic strings* (below), not through the
   plate's modes, and a sympathetic string is its unison's in-phase motion,
   its lowest 16 partials below 4 kHz, without tension modulation.
 * **The soundboard is a stand-in.** It is a flat, isotropic, simply

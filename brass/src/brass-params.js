@@ -20,8 +20,7 @@ export const GROUPS = [
   {
     title: 'Horn',
     params: [
-      { id: 'horn', label: 'Horn', face: 'selector', perform: true, type: 'select', def: 'trombone', options: HORNS,
-        shortLabels: ['Trombone', 'Trumpet', 'Flugelhorn'],
+      { id: 'horn', label: 'Horn', perform: true, type: 'select', def: 'trombone', options: HORNS, shortLabels: ['Trombone', 'Trumpet', 'Flugelhorn'],
         hint: 'Which bore the lips blow into. The trombone and trumpet are mostly narrow cylinder, so a loud note steepens into a shock wave on its way to the bell: brassy. The flugelhorn is mostly cone, widening all the way, so the same note stays round and mellow. Each plays its own compass on its partials; beyond it the same horn is built bigger or smaller by octaves. Applies to new notes.' },
       { id: 'shock', label: 'Air nonlinearity (shock waves)', perform: true, min: 0, max: 2, def: 1, step: 0.01, fmt: (v) => (v === 0 ? 'off: linear acoustics' : `${times(v)} real air`),
         hint: 'Loud sound in air travels faster where the pressure is high, (γ + 1)/2 × the flow faster, so the crests of a loud wave catch up with the troughs and steepen into a shock wave inside the tube (Hirschberg et al., 1996). This is the brassy blare of a fortissimo trombone. 0 is the linear acoustics of textbooks: loud notes only get louder, never brassier.' },

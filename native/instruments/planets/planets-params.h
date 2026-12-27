@@ -36,7 +36,7 @@ inline const FormatSegment kFormat_rupture[] = {{kNoLimit, "", "×", 1, 0, 2, fa
 inline const FormatSegment kFormat_distance[] = {{kNoLimit, "", "°", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_azimuth[] = {{kNoLimit, "", "°", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_lat[] = {{-5e-324, "", "° S", -1, 0, 1, false, false, false, false}, {kNoLimit, "", "° N", 1, 0, 1, false, false, false, false}};
-inline const char *const kChoices_sensor[] = {"Up and down: how far the ground moves", "Up and down: how fast (a seismometer)", "Gravity (a gravimeter)", "North (left) and east (right): how far"};
+inline const char *const kChoices_sensor[] = {"How far up and down the ground moves", "How fast up and down (a seismometer)", "Gravity (a gravimeter)", "How far north (left) and east (right)"};
 inline const char *const kKeys_sensor[] = {"displacement", "vertical", "gravimeter", "horizontal"};
 namespace sensor_ { enum : int { displacement, vertical, gravimeter, horizontal }; }
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
@@ -70,10 +70,10 @@ inline const ParamInfo kParams[p::count] = {
   {"mech", "Fault", "Quake", ParamKind::choice, 0, 3, 0, 1, false, true, kChoices_mech, 4, nullptr, 0, kKeys_mech},
   {"strike", "Fault direction (strike)", "Quake", ParamKind::continuous, 0, 360, 330, 1, false, false, nullptr, 0, kFormat_strike, 1},
   {"depth", "Depth", "Quake", ParamKind::continuous, 0, 1200, 30, 1, false, true, nullptr, 0, kFormat_depth, 1},
-  {"mwTop", "Magnitude, hardest key", "Quake", ParamKind::continuous, 8, 9.5, 9.1, 0.05, false, false, nullptr, 0, kFormat_mwTop, 1},
+  {"mwTop", "Magnitude (hardest key)", "Quake", ParamKind::continuous, 8, 9.5, 9.1, 0.05, false, false, nullptr, 0, kFormat_mwTop, 1},
   {"rupture", "Rupture time (× usual)", "Quake", ParamKind::continuous, 0.25, 4, 1, 0, true, false, nullptr, 0, kFormat_rupture, 1},
-  {"distance", "Distance from the quake", "Station", ParamKind::continuous, 0, 180, 60, 0.5, false, true, nullptr, 0, kFormat_distance, 1},
-  {"azimuth", "Direction from the quake", "Station", ParamKind::continuous, 0, 360, 45, 1, false, false, nullptr, 0, kFormat_azimuth, 1},
+  {"distance", "Distance (from the quake)", "Station", ParamKind::continuous, 0, 180, 60, 0.5, false, true, nullptr, 0, kFormat_distance, 1},
+  {"azimuth", "Direction (from the quake)", "Station", ParamKind::continuous, 0, 360, 45, 1, false, false, nullptr, 0, kFormat_azimuth, 1},
   {"lat", "Quake latitude", "Station", ParamKind::continuous, -89, 89, -61, 0.5, false, false, nullptr, 0, kFormat_lat, 2},
   {"sensor", "Listening to", "Station", ParamKind::choice, 0, 3, 0, 1, false, false, kChoices_sensor, 4, nullptr, 0, kKeys_sensor},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.2, 0.01, false, true, nullptr, 0, kFormat_room, 1},

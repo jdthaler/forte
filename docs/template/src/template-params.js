@@ -11,7 +11,7 @@ export const GROUPS = [
     title: 'Bar',
     params: [
       { id: 't60', label: 'Ring time (fundamental)', min: 0.2, max: 20, def: 3, log: true, fmt: (v) => `${v.toFixed(1)} s`, hint: 'Time for the first mode to fall 60 dB.' },
-      { id: 'damping', label: 'Damping vs frequency', min: 0, max: 2, def: 1, step: 0.01, fmt: (v) => `σ ∝ f^${v.toFixed(2)}`, hint: 'Higher modes die faster in wood than in metal.' },
+      { id: 'damping', label: 'Damping slope (how it grows with frequency)', min: 0, max: 2, def: 1, step: 0.01, fmt: (v) => `σ ∝ f^${v.toFixed(2)}`, hint: 'Higher modes die faster in wood than in metal.' },
       { id: 'stretch', label: 'Overtone stretch', min: -0.1, max: 0.1, def: 0, step: 0.001, fmt: (v) => `${(v * 100).toFixed(1)} % / mode`, hint: 'Departure from the ideal beam (undercutting, shear).' },
     ],
   },

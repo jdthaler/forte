@@ -52,7 +52,7 @@ inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 
 inline const ParamInfo kParams[p::count] = {
   {"width", "Width Γ/M", "Resonance", ParamKind::continuous, 0.000001, 1, 0.00417, 0, true, true, nullptr, 0, kFormat_width, 6},
-  {"power", "Width grows as Mⁿ", "Resonance", ParamKind::continuous, 0, 5, 1, 0.05, false, false, nullptr, 0, kFormat_power, 1},
+  {"power", "Width power n (Γ grows as Mⁿ)", "Resonance", ParamKind::continuous, 0, 5, 1, 0.05, false, false, nullptr, 0, kFormat_power, 1},
   {"formation", "Formation time", "Resonance", ParamKind::continuous, 0, 1, 0, 0.001, false, true, nullptr, 0, kFormat_formation, 1},
   {"heavier", "Heavier state ψ(2S)", "Resonance", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
   {"release", "Key-up channel Γ₂", "Decay and production", ParamKind::continuous, 0.05, 500, 6, 0, true, true, nullptr, 0, kFormat_release, 3},

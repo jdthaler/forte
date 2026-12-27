@@ -17,17 +17,17 @@
 namespace forte::blackhole {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { spinU, massRatio, inclination, t0, overtones, retrograde, inspiral, inspiralOct, stereo, releaseMute, tone, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { spinU, massRatio, inspiral, inspiralOct, t0, overtones, retrograde, inclination, stereo, tone, releaseMute, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
 inline const FormatSegment kFormat_spinU[] = {{0.9999999999999999, "a = ", "", -1, 1, 3, false, false, false, false, true, false}, {1.9999999999999998, "a = ", "", -1, 1, 4, false, false, false, false, true, false}, {kNoLimit, "a = 1 − ", "", 1, 0, 1, false, true, false, false, true, true}};
 inline const FormatSegment kFormat_massRatio[] = {{kNoLimit, "", " : 1", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_inclination[] = {{kNoLimit, "", "°", 1, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_inspiralOct[] = {{kNoLimit, "", " octaves below ISCO", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_t0[] = {{kNoLimit, "", " M after peak", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_overtones[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_retrograde[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_inspiralOct[] = {{kNoLimit, "", " octaves below ISCO", 1, 0, 2, false, false, false, false}};
+inline const FormatSegment kFormat_inclination[] = {{kNoLimit, "", "°", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_tone[] = {{kNoLimit, "", " kHz", 0.001, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const char *const kChoices_venue[] = {"Studio", "Room", "Recital hall", "Concert hall", "Cathedral"};
@@ -54,17 +54,17 @@ inline const FormatSegment kFormat_cents10[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, false, false, true, true}};
 
 inline const ParamInfo kParams[p::count] = {
-  {"spinU", "Spin", "Black hole", ParamKind::continuous, 0, 6, 0.5086383061657272, 0.005, false, true, nullptr, 0, kFormat_spinU, 3},
-  {"massRatio", "Mass ratio q", "How it was struck (a binary merger)", ParamKind::continuous, 1, 20, 1.2, 0, true, false, nullptr, 0, kFormat_massRatio, 1},
-  {"inclination", "Viewing inclination ι", "How it was struck (a binary merger)", ParamKind::continuous, 0, 180, 30, 1, false, false, nullptr, 0, kFormat_inclination, 1},
-  {"t0", "Ringdown start", "How it was struck (a binary merger)", ParamKind::continuous, 0, 30, 5, 0.5, false, false, nullptr, 0, kFormat_t0, 1},
-  {"overtones", "Overtone strength", "How it was struck (a binary merger)", ParamKind::continuous, 0, 2, 1, 0.01, false, false, nullptr, 0, kFormat_overtones, 1},
-  {"retrograde", "Counter-rotating modes", "How it was struck (a binary merger)", ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kFormat_retrograde, 1},
-  {"inspiral", "Play the inspiral first (chirp)", "How it was struck (a binary merger)", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
-  {"inspiralOct", "Inspiral starts", "How it was struck (a binary merger)", ParamKind::continuous, 0.25, 3, 1.5, 0.05, false, false, nullptr, 0, kFormat_inspiralOct, 1},
-  {"stereo", "Left = h₊, right = h× (polarisations)", "Listening", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
-  {"releaseMute", "Key release mutes", "Listening", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
+  {"spinU", "Spin", "Black hole and merger", ParamKind::continuous, 0, 6, 0.5086383061657272, 0.005, false, true, nullptr, 0, kFormat_spinU, 3},
+  {"massRatio", "Mass ratio q", "Black hole and merger", ParamKind::continuous, 1, 20, 1.2, 0, true, false, nullptr, 0, kFormat_massRatio, 1},
+  {"inspiral", "Inspiral first (chirp)", "Black hole and merger", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
+  {"inspiralOct", "Inspiral starts", "Black hole and merger", ParamKind::continuous, 0.25, 3, 1.5, 0.05, false, false, nullptr, 0, kFormat_inspiralOct, 1},
+  {"t0", "Ringdown start", "Ringdown", ParamKind::continuous, 0, 30, 5, 0.5, false, false, nullptr, 0, kFormat_t0, 1},
+  {"overtones", "Overtone strength", "Ringdown", ParamKind::continuous, 0, 2, 1, 0.01, false, false, nullptr, 0, kFormat_overtones, 1},
+  {"retrograde", "Retrograde modes (against the spin)", "Ringdown", ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kFormat_retrograde, 1},
+  {"inclination", "Viewing angle ι (from the spin axis)", "Listening", ParamKind::continuous, 0, 180, 30, 1, false, false, nullptr, 0, kFormat_inclination, 1},
+  {"stereo", "Stereo (h₊ left, h× right)", "Listening", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
   {"tone", "Tone (low-pass)", "Listening", ParamKind::continuous, 500, 20000, 14000, 0, true, true, nullptr, 0, kFormat_tone, 1},
+  {"releaseMute", "Key release mutes", "Listening", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.25, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},
