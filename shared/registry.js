@@ -23,7 +23,7 @@
 // `plugin.ready` marks an instrument whose native port is built and released as plugins (it has
 // a native/instruments/<id>/ folder). The plugins are stashed (docs/ROADMAP.md): no page offers them.
 
-export const FORTE_VERSION = '0.65.0';
+export const FORTE_VERSION = '0.66.0';
 
 // Where each instrument's page keeps its settings in the browser.
 export const paramsStore = (id) => `forte/${id}/params/v1`;
@@ -91,7 +91,7 @@ export const INSTRUMENTS = [
     accent: '#73e2b8',
   },
   {
-    id: 'gongs', name: 'Gong Keyboard', section: 'phenomena', world: 'copper', ready: true, version: '0.16.0', trim: 7,
+    id: 'gongs', name: 'Gong Keyboard', section: 'phenomena', world: 'copper', ready: true, version: '0.17.0', trim: 7,
     plugin: { code: 'Gong', ready: true },
     tagline: 'Thin plates whose stiffness grows with amplitude: strike softly for a bell, hard for a crash.',
     physics: 'Von Kármán plates · wave turbulence',
@@ -112,7 +112,7 @@ export const INSTRUMENTS = [
     accent: '#ff9a62',
   },
   {
-    id: 'hydrogen', name: 'Hydrogen Lamp', section: 'phenomena', world: 'rings', ready: true, version: '0.8.0', trim: 1,
+    id: 'hydrogen', name: 'Hydrogen Lamp', section: 'phenomena', world: 'rings', ready: true, version: '0.8.1', trim: 1,
     plugin: { code: 'Hydr', ready: true },
     tagline: 'Every key a tube of glowing hydrogen, its spectral lines played at their exact ratios with the red Hα line on the note: the atoms cascade down the levels in slow motion, so the lines light one after another, each as wide as its levels’ lifetimes, the atoms’ heat and the ions’ fields make it.',
     physics: 'Atomic physics · Einstein coefficients and the radiative cascade · recombination · Stark and Doppler broadening · fine structure',
@@ -340,7 +340,7 @@ export const INSTRUMENTS = [
     accent: '#9fd8c4',
   },
   {
-    id: 'tines', name: 'Tine Piano', section: 'electric', world: 'molten', ready: true, version: '0.18.0', trim: -3,
+    id: 'tines', name: 'Tine Piano', section: 'electric', world: 'molten', ready: true, version: '0.18.1', trim: -3,
     plugin: { code: 'Tine', ready: true },
     after: 'the Fender Rhodes',
     tagline: 'Each key an asymmetric tuning fork of steel tine and tone bar, heard through a nonlinear magnetic pickup.',
@@ -348,7 +348,7 @@ export const INSTRUMENTS = [
     accent: '#ef5a4a',
   },
   {
-    id: 'organ', name: 'Tonewheel Organ', section: 'electric', world: 'molten', ready: true, version: '0.16.1', trim: 2,
+    id: 'organ', name: 'Tonewheel Organ', section: 'electric', world: 'molten', ready: true, version: '0.17.0', trim: 2,
     plugin: { code: 'Tonw', ready: true },
     after: 'the Hammond B-3 and Leslie',
     tagline: '91 spinning gear-driven wheels, bouncing key contacts, a scanner on an LC delay line and a rotating Doppler horn.',
@@ -356,7 +356,7 @@ export const INSTRUMENTS = [
     accent: '#f0b35a',
   },
   {
-    id: 'reeds', name: 'Reed Piano', section: 'electric', world: 'molten', ready: true, version: '0.17.0', trim: 0,
+    id: 'reeds', name: 'Reed Piano', section: 'electric', world: 'molten', ready: true, version: '0.17.1', trim: 0,
     plugin: { code: 'Reed', ready: true },
     after: 'the Wurlitzer 200A',
     tagline: 'Struck steel reeds tuned with solder, sensed as one plate of a charged capacitor.',
@@ -404,7 +404,7 @@ export const INSTRUMENTS = [
     accent: '#e8b25c',
   },
   {
-    id: 'grand', name: 'Electric Grand', section: 'electric', world: 'molten', ready: true, version: '0.17.0', trim: 3.5,
+    id: 'grand', name: 'Electric Grand', section: 'electric', world: 'molten', ready: true, version: '0.17.1', trim: 3.5,
     plugin: { code: 'EGrd', ready: true },
     after: 'the Yamaha CP-70',
     tagline: 'A real piano action with no soundboard: piezo pickups under the bridge hear the strings directly.',
@@ -428,7 +428,7 @@ export const INSTRUMENTS = [
     accent: '#f0c46a',
   },
   {
-    id: 'piano', name: 'Ribbon Piano', section: 'traditional', world: 'giant', ready: true, version: '0.19.0', trim: 3,
+    id: 'piano', name: 'Ribbon Piano', section: 'traditional', world: 'giant', ready: true, version: '0.20.0', trim: 3,
     plugin: { code: 'Ribn', ready: true },
     after: 'the concert grand',
     tagline: 'Stiff strings, felt hammers and a shared bridge — then swap the strings for square bars, triangular bars or twisting ribbons.',
@@ -500,7 +500,7 @@ export const INSTRUMENTS = [
     accent: '#5fd0c8',
   },
   {
-    id: 'marimba', name: 'Marimba and Xylophone', section: 'traditional', world: 'giant', ready: true, version: '0.6.1', trim: 4.5,
+    id: 'marimba', name: 'Marimba and Xylophone', section: 'traditional', world: 'giant', ready: true, version: '0.6.2', trim: 4.5,
     plugin: { code: 'Mrmb', ready: true },
     after: 'the concert marimba and the orchestral xylophone',
     tagline: 'Rosewood bars, undercut so their partials land on a chord (1 : 4 : 10 for the marimba, a twelfth for the xylophone), over stopped tubes that drink the sound out of them. Roll a held note to sustain it.',

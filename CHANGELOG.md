@@ -16,6 +16,57 @@ Releases up to Forte 0.3.0 are tagged in git as `forte-vX.Y.Z` or
 `<instrument>-vX.Y.Z`, for example `piano-v0.1.0`. Later releases are not
 tagged; this changelog and the commit titles record them.
 
+## 2026-12-27 — a view's explanation opens by its ⓘ; sliders, push buttons and dropdowns in place of knobs and rotary switches; Whole letters in the names on a phone; A planet for every instrument; shorter panels, shorter names
+
+### Forte 0.66.0
+- **A view’s ⓘ opens its explanation right there**, just below or above the button, or to its side on a phone held
+  sideways. It opened beside the whole view, which on a wide screen was half a page away.
+- **A value is a slider, a choice of a few is a row of push buttons, and a longer choice is a dropdown, on every page.** The amp knobs, the lab dials, the rotary selectors and the banks of rocker tabs are gone, Room's knob and Venue's selector on every instrument among them, and the four switches drawn as a toggle lever are plain switches. Every setting is where it was, with the same values, and presets are untouched.
+- **Push buttons have short names**, and the ⓘ beside the control’s name has them in full. Where a row of them doesn’t fit, as on some tablets, the control is a dropdown.
+- **A control has its name on top:** a switch had its name beside it, and the Tonewheel Organ’s drawbars and swell pedal below. In a set of switches, such as the Harpsichord’s Registration, the names stay at the right.
+- **What stays drawn as the instrument has it:** the stops of the Pipe Organ, the Free-Reed Organ and the Regal, the hand levers of the Harpsichord, the Hydraulis and the Hurdy-Gurdy, the tone tabs of the Tangent Clavier and the Ondes Martenot, and the Tonewheel Organ's drawbars, swell pedal and percussion tabs.
+- On a phone, the tails of the letters in an instrument's name (the g's of Gong
+  Keyboard) are no longer cut off.
+- Every instrument now stands over a planet of its own: banded giants with
+  storms, moons with craters, worlds with seas and clouds, basalt lit from
+  inside, cracked ice, dunes, and, for Phenomena, light in the shape of the
+  physics (gas falling into a black hole, the granules and spots of a star,
+  the first light of the universe, an aurora).
+- Every planet can be seen to turn. The ground under the Phenomena
+  instruments was rings that ran along the turning, so they seemed to stand
+  still.
+- A page draws its planet itself, so there is less to download.
+- **No long panels on Advanced.** The controls of 37 instruments are regrouped, two to eight to a panel, in the order the sound is made: what excites it, what rings, what damps it, where you listen. The Ribbon Piano's String / ribbon, which held thirteen, is now String, Cross-section, and Unison and bridge.
+- **Global settings on a line of their own**, at the end of Advanced on every instrument: Output (Volume, Room, Venue), Keyboard (the computer keys' velocity, the MIDI keys' curve and Full range) and Tuning. Volume stays the first control on Minimal and Basic.
+- **Every control's name fits on one line**, on every level and every size of screen. About 180 are shorter, and what a name said in brackets, or a physicist's word for it, is behind its ⓘ and in its tooltip.
+- **Minimal and Basic put six controls to a row at most**, so none is squeezed on a tablet held sideways.
+- **What an instrument is, in a line, opens How it works**, in place of standing under the name at the top of every page.
+
+### Gong Keyboard 0.17.0
+- The two limits on the computation (how many gongs get the full nonlinear treatment and how many pairs of modes each counts) are gone from the controls; they stay where they stood.
+
+### Hydrogen Lamp 0.8.1
+- The fine-structure constant comes with Basic.
+
+### Tine Piano 0.18.1
+- Minimal shows the tip's hardness, the pickup's gap and voicing, the amp's drive and the vibrato's depth. The vibrato's rate and the tine's loss come with Basic.
+
+### Tonewheel Organ 0.17.0
+- **Vibrato is a dropdown and the Leslie push buttons:** Off, V1 to V3 and C1 to C3 in one; Bypass, Slow, Fast and Stop in the other. The percussion’s four tabs stand beside them, each with its name. The generator's motor is a switch, with its speed beside it. The Leslie fast/slow button above the keys and Space work as before.
+- **The Leslie's eight rotor controls are three:** Slow speed, Fast speed and Rotor inertia. The horn and the drum keep a real Leslie's proportions, in speed and in how long each takes to get there. Settings saved with the eight fall back to the defaults.
+
+### Reed Piano 0.17.1
+- The tremolo's rate comes with Basic; its depth stays in Minimal.
+
+### Electric Grand 0.17.1
+- Minimal shows the hammer's hardness and strike point, the bridge and the tremolo's depth. The three EQ sliders and the tremolo's rate come with Basic, and Unison mistuning with Advanced.
+
+### Ribbon Piano 0.20.0
+- Contact width (the hammer's) is gone: it moved the sound by 1 dB at the very most. The three presets that set it change by no more than that.
+
+### Marimba and Xylophone 0.6.2
+- How far a tube's mouth is off centre comes with Advanced.
+
 ## 2026-12-27 — no knobs above the keys; a new look: every instrument over a world of its own
 
 ### Forte 0.65.0

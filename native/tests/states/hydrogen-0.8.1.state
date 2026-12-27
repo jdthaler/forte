@@ -1,9 +1,9 @@
-forte hydrogen 0.8.0
+forte hydrogen 0.8.1
 gas 0
+atoms 20
 excitation 0
 temperature 20000
 laserLevel 5
-atoms 20
 caseB 0
 density 100000000
 glow 60
