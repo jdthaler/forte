@@ -1,8 +1,8 @@
 // midi-panel.js — the MIDI panel, which takes the keys' place at the foot of an instrument page while the
 // player has it on show (the MIDI | Keys switch in the keyboard bar: shared/layout.js), once MIDI is on.
 // Only where the browser has Web MIDI. It is the page's MIDI status, and all of a controller's settings:
-//   the devices plugged in, each with a lamp that lights as it plays, under the MPE switch, then One-way
-//   slide, Octave and Transpose (shared/midi.js midiDevices, midiSettings);
+//   the devices plugged in, each with a lamp that lights as it plays, under the MPE switch, then
+//   Velocity curve (while there is one), One-way slide, Octave and Transpose (shared/midi.js midiDevices, midiSettings);
 //   what the faders and the pad move: on a Seaboard RISE's drawing while one is plugged in (shared/rise.js),
 //   else a dropdown each;
 //   what each finger does: Strike, Glide, Slide, Press and Lift, each on a line, with a lamp lit while it

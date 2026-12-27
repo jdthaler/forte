@@ -504,9 +504,9 @@ folds the keys away when a MIDI keyboard is doing the playing (the computer
 keys still play), and brings them back.
 
 On **Advanced** come also the groups every instrument has: first Output (the
-volume, the room and the venue), and last **Velocity** (the computer keys' velocity, and
-with Web MIDI the MIDI keys' velocity curve, Soft, Normal or Hard, which every
-instrument shares) and Tuning.
+volume), and last Acoustics (the room and the venue), **Keyboard** (the computer
+keys' velocity) and Tuning. With a MIDI device plugged in, the MIDI panel has the MIDI
+keys' velocity curve, Soft, Normal or Hard, which every instrument shares.
 
 The presets come under headings: the instrument's own first (its stops, its
 makers, its real machines), then voices to play, other ways to play and to

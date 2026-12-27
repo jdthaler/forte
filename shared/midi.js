@@ -15,8 +15,8 @@
 //   the instrument to the bottom of its range nor throws away its preset.
 //   slideValue(p, s, slide, oneWay, now) does the same for a note's own slide, which goes both ways:
 //   up the key as the wheel goes up, down the key the other way.
-//   touch() is the velocity curve the player chose (every page shares it: touchControl, in the
-//   page's Keyboard group, shared/layout.js), touched(v) a MIDI
+//   touch() is the velocity curve the player chose (every page shares it, among the MIDI settings:
+//   midiSettings, while a device is plugged in), touched(v) a MIDI
 //   velocity (0..1) through it; SOFT_PEDAL scales the velocity of keys struck under CC67;
 //   createSostenuto() keeps the keys CC66 holds.
 //   mpeMode() is MPE's mode (shared/mpe.js: 'auto', 'on' or 'off'; every page shares it), which
@@ -579,30 +579,17 @@ export function mpeSwitch() {
   return box;
 }
 
-// The MIDI keys' velocity curve (every page shares it): a control as the instrument's are, with the
-// computer keys' velocity in the page's Keyboard group (shared/layout.js)
-export function touchControl() {
-  const box = make('div', 'param forte-touch');
-  const label = make('label', '', 'Velocity curve (MIDI keys)'), el = make('select');
-  el.id = 'touch'; label.htmlFor = el.id;
-  TOUCH.forEach((t, i) => el.add(new Option(t.name, i)));
-  el.value = String(touchIndex);
-  el.addEventListener('change', () => { setTouch(+el.value); unfocus(el); });
-  box.append(label, el, make('div', 'hint', 'The velocity curve of every instrument: how hard a MIDI key has to be struck. Soft makes a light touch louder, Hard asks for a firmer one; Normal is the velocity as the keyboard sends it.'));
-  return box;
-}
-
-// The MIDI settings: One-way slide, Octave and Transpose (and where a page has no MIDI panel, the
-// velocity curve and MPE too), each a labelled dropdown (midiSettings, under the devices in the page's MIDI panel,
-// shared/midi-panel.js). Where there is none, the MIDI status opens them in a menu under it, and
+// The MIDI settings: Velocity curve (only while a device is plugged in: Jesse, 2026-12-27), One-way slide,
+// Octave and Transpose (and where a page has no MIDI panel, MPE too), each a labelled dropdown (midiSettings,
+// under the devices in the page's MIDI panel, shared/midi-panel.js). Where there is none, the MIDI status opens them in a menu under it, and
 // says how far the keys are moved, in the accent, while they are; in the panel, midiDevices does.
-export function midiSettings(ids = ['oneWaySlide', 'octave', 'transpose']) {
+export function midiSettings(ids = ['touch', 'oneWaySlide', 'octave', 'transpose']) {
   const box = document.createElement('div');
   box.className = 'forte-midi-settings';
   box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'MIDI settings');
   const steps = (n) => Array.from({ length: 2 * n + 1 }, (_, i) => [i - n, signed(i - n)]);
   for (const [id, name, title, options, value, set] of [
-    ['touch', 'Touch', 'The velocity curve: how hard a MIDI key has to be struck. Soft makes a light touch louder, Hard asks for a firmer one.',
+    ['touch', 'Velocity curve', 'How hard a MIDI key has to be struck, on every instrument. Soft makes a light touch louder, Hard asks for a firmer one; Normal is the velocity as the keyboard sends it.',
       TOUCH.map((t, i) => [i, t.name]), touchIndex, (v) => setTouch(+v)],
     ['mpe'],
     ['oneWaySlide', 'One-way slide', 'Sliding a finger down a key, where the note’s control has no room below its setting (an organ’s pallet, open fully; a clavichord’s bebung; a brass plunger; the Tangent Clavier’s felt): Both ways moves it as sliding up does, Up only leaves it as it is. Everywhere else sliding up and down move a note’s control opposite ways, whatever this says. On every instrument (MPE).',
@@ -623,6 +610,11 @@ export function midiSettings(ids = ['oneWaySlide', 'octave', 'transpose']) {
     el.addEventListener('change', () => { set(el.value); unfocus(el); });
     row.append(Object.assign(document.createElement('span'), { textContent: name }), el);
     box.append(row);
+    if (id === 'touch') {
+      const show = () => { row.hidden = !plugged.devices.length; };
+      document.addEventListener('forte-midi-devices', show);
+      show();
+    }
   }
   return box;
 }
@@ -632,7 +624,7 @@ function midiMenu() {
   if (!pill || pill.classList.contains('forte-midi-pill') || document.querySelector('#forte-midi')) { showShift(); return; }
   pill.classList.add('forte-midi-pill');
   pill.setAttribute('role', 'button'); pill.tabIndex = 0;
-  pill.title = 'MIDI settings: touch, MPE, one-way slide, octave and transpose';
+  pill.title = 'MIDI settings: velocity curve, MPE, one-way slide, octave and transpose';
   const menu = midiSettings(['touch', 'mpe', 'oneWaySlide', 'octave', 'transpose']);
   menu.id = 'midi-menu'; menu.classList.add('forte-midi-menu'); menu.hidden = true;
   pill.after(menu);

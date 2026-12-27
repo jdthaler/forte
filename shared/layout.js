@@ -40,7 +40,7 @@ import { explains } from './info.js';
 import { installDropdowns } from './dropdown.js';
 import { presetMenus } from './preset-menus.js';
 import { inPlugin } from './in-plugin.js';
-import { midiLamp, midiState, touchControl } from './midi.js';
+import { midiLamp, midiState } from './midi.js';
 import { midiPanel, panelPrefs } from './midi-panel.js';
 import { latencyOf, LATE_MS } from './latency.js';
 import { raiseWorld } from './world.js';
@@ -649,8 +649,8 @@ const shortLabel = (t) => t.replace(/\s*\([^()]*\)\s*$/, '').replace(/\s+=\s.*$/
 
 // What every instrument has alike, in the same places on every page (Jesse, 2026-12-27): the volume is the
 // first control of all, in Output, as it is on Minimal and Basic; the rest follow the instrument's own
-// groups: Acoustics (the room and the venue), Keyboard (the computer keys' velocity, where the browser has
-// Web MIDI the MIDI keys' curve: shared/midi.js touchControl, and Full range where the instrument has it), then Tuning.
+// groups: Acoustics (the room and the venue), Keyboard (the computer keys' velocity, and Full range
+// where the instrument has it; hidden with neither), then Tuning. The MIDI keys' velocity curve is in the MIDI panel.
 const LAST = ['acoustics', 'keyboard', 'tuning'];
 let velocityBox = null; // the Keyboard group's place for the computer keys' velocity (placeControls)
 let rangeBox = null; // and for the instrument's Full range
@@ -663,9 +663,7 @@ function placeShared() {
     velocityBox = el('div', 'forte-velocity-keys');
     rangeBox = el('div', 'forte-velocity-keys');
     const det = group('group forte-velocity', 'Keyboard');
-    det.append(velocityBox);
-    if (navigator.requestMIDIAccess) det.append(touchControl());
-    det.append(rangeBox);
+    det.append(velocityBox, rangeBox);
     acoustics = group('group', 'Acoustics');
     home.append(acoustics, det);
   }
