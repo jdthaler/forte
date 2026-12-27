@@ -7,7 +7,6 @@
 - **A slider's value never pushes its name up a line.** On Minimal and Basic it is under the slider; on
   Advanced, where the whole of it doesn't fit beside the name, it says the value alone (*0.120 L* for *0.120 L (1/8.3)*),
   and the ⓘ and the tooltip say the rest.
-- *Load a Scala file* has its name on top and its ⓘ, as every other control does.
 - The page checks fail on a control out of line.
 
 ### Tonewheel Organ (patch)

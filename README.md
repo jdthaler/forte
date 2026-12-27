@@ -481,7 +481,7 @@ here*, eight to begin with; the headings the rest are under; your own) and
 opens its presets in the second (on a phone held upright, one menu, whose headings
 fold). The views' bar turns each view on or off. A page opens with none on, so that you see its
 planet, and remembers the ones you turn on. **Minimal**, **Basic** and **Advanced** at the right of
-that bar (on a phone held upright, under the views), there once a view is on, choose how much the views say, apart from the
+that bar (on a phone held upright, under the views) choose how much the views say, apart from the
 controls' own switch. Minimal is the pictures alone. Basic, as a page opens, adds a few plain words: which
 way is higher, what the moving thing is. Advanced is for a physicist: every axis with its name, unit and
 numbers, scale bars on the drawings, the values at the pointer, and small tools under each picture (hertz or
@@ -524,13 +524,12 @@ file or opens one.
 435, 442, 443 or 466), the **temperament** (equal, ¼- and ⅙-comma
 meantone, Werckmeister III, Kirnberger III, Vallotti, Young, Pythagorean
 or just intonation) and the **root** it is built on (meantone on D is
-purest in D). **Custom** sets each note's cents from equal temperament
-by hand, or from a **Scala file** (`.scl`, twelve notes to the octave):
-*Load a .scl file* opens one. The instrument is retuned, not
-resampled: at 415 Hz the strings are slacker, the bars and bells cut for
-their new notes. Presets keep your tuning, but for the few that need one of
-their own (a baroque organ, a gamelan's scale): the next preset gives yours
-back. Your own presets and links carry it.
+purest in D). The instrument is retuned, not resampled: at 415 Hz the
+strings are slacker, the bars and bells cut for their new notes. Presets
+keep your tuning, but for the few that need one of their own (a baroque
+organ, a gamelan's scale, which the temperament then calls **The preset's
+own scale**): the next preset gives yours back. Your own presets and links
+carry it.
 
 **Quality** is for phones and older computers: press **CPU and Latency** at the
 top of the page (the share of the time the audio takes, and its delay; hover

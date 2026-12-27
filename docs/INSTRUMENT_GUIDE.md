@@ -94,7 +94,7 @@ what a view draws) and for tools that make the C++'s data tables (`tools/*-nativ
 | `views.js` | `fit`, `css`, `animate` (every view's loop: four times a second with Reduce Motion on), `SpectrumView` (live spectrum + model markers), `SpectrogramView` (scrolling spectrogram, the markers as ticks), `ScopeView` |
 | `handles.js` | views you can change: `handles(shell, canvas)` gives a view its white rings to drag (`handle`), its things to tap (`choice`) and its notes to press (`note`), each listed as the view draws it, with the label by the pointer, the hand in the view's title that says what can be done, touch, and a plugin window's parameters looked after. A view that fits its scale to what it shows holds it still under a drag with `steady`; one that draws only on a change asks `awake` each frame. Every page's views do it through this one file (see *To fit in*, below). |
 | `impulses.js` | the rooms: `roomIR` (the pages' original synthetic room) and the venues (`VENUES`: a studio and three halls built from their size, walls and air: image sources, then a tail decaying in each octave in Eyring's time) |
-| `tuning.js`, `tuning-ui.js` | the keyboard's tuning, the same on every instrument and in the plugins (`native/core` `tuning.h`): the pitch standard (A4), the temperament (equal, meantone, the well temperaments, Pythagorean, just, custom) on a root key, and a custom temperament's cents; `readScala` reads a Scala file (`.scl`) into them. `tuning-ui.js` is the pages' *Scala file* button, which `user-presets.js` adds under Temperament. |
+| `tuning.js` | the keyboard's tuning, the same on every instrument and in the plugins (`native/core` `tuning.h`): the pitch standard (A4), the temperament (equal, meantone, the well temperaments, Pythagorean, just) on a root key, and the cents of a preset's own scale (`temperament: 'custom'`), which have no control on the page. |
 | `quality.js` | the Quality setting (High, Medium, Low): how much of its physics the engine plays, for phones and older computers. One choice per browser, for every page, chosen from the CPU and latency readouts in the header (`qualityControl()`: one button, a `<select>` laid over the two, with dashes until the audio plays, which has the Background motion too, `world.js`) and in no preset or link; `connectQuality(node)` sends it to the page's engine and suggests a lower setting when the audio drops out. `cpuReadout(el, load)` writes the CPU readout, its number at a width that holds. |
 | `latency.js` | the latency readout beside the CPU's (`latencyReadout()`, a dash at first; `showLatency(ctx)`, which the shell calls with each CPU report): the browser's audio buffer (`baseLatency`) and the audio device's share (`outputLatency`; a Safari before 18.4 has only the first, and the readout says ≥), in whole ms at a width that holds, its two shares in the tooltip. On wide screens the button reads "CPU 12 % \| Latency 21 ms"; where How it works is just its icon, the two readouts stack. A plugin's window has none: the host owns the latency. |
 | `registry.js`, `search.js` | the instrument list behind the landing page and the menus, with the sections, the front page's *Start here* row (`START`) and which instruments it marks New (`isNew`, six weeks from the day `tools/release.mjs` writes as `added`); `search.js` is the front page's search over it (word starts, without case or accents) and over `ALSO`, the other words people look for an instrument by that its card doesn't say, such as what sounds in it (add a new instrument's there) |
@@ -388,8 +388,9 @@ listen), two to eight to a group: a longer one splits, and one left alone joins 
 (`test/site-tests.mjs` checks both).
 `showIf: (P) => …` hides a control while no value of it changes the sound (Jesse, 2026-12-26;
 `test/idle-tests.mjs` tries every hidden one); a group whose controls can all be
-hidden says so, and its `empty: '…'` says how to bring them back (the gamelan's Gongs). End `GROUPS` with `TUNING_GROUP`
-(`shared/tuning.js`: pitch, temperament, its root and the custom cents) and keep its ids
+hidden says so, and its `empty: '…'` says how to bring them back (the gamelan's Gongs). `control: false`
+leaves a parameter without a control on the page, for a preset to set. End `GROUPS` with `TUNING_GROUP`
+(`shared/tuning.js`: pitch, temperament, its root and the notes of a preset's own scale) and keep its ids
 (`...TUNING_KEEP` in `keep`), and make the model's pitch target each key's equal-tempered
 frequency times `tuningOf(P).ratio(key)` (the generated `<slug>-params.h`; see The native port).
 Keep `volume`
@@ -408,7 +409,8 @@ the page and in the plugin's window show them. Headings most instruments share, 
 the instrument's own first (its stops, its makers, its real machines), *Voices to play*, *Played
 another way*, *Built another way*, *Physics to hear* and *Beyond what could be built*. The first
 preset is the defaults. A preset may set a kept parameter (a pitch, a temperament, a venue) when the
-idea needs it: leaving the preset puts it back, unless the player has moved it since.
+idea needs it: leaving the preset puts it back, unless the player has moved it since. One that needs a scale
+the Temperament menu doesn't have sets `temperament: 'custom'` and its notes' `cents1` … `cents11`.
 
 Mark only the controls a player changes *while playing* with
 `perform: true`: stops and registrations, pedals and mutes, tremolo and
@@ -650,7 +652,7 @@ What to know before changing any of it:
   never views of their own, and none sit under one (`test/site-tests.mjs`
   checks); a legend, and a readout of a few words in the title, may.
 - **How much a view says: Minimal | Basic | Advanced** (`shared/plot.js`; the switch, `.forte-view-levels`,
-  is at the right of the views' bar, on a phone held upright under the views, once a view is on, and the browser remembers it
+  is at the right of the views' bar, on a phone held upright under the views, whether or not a view is on (Jesse, 2026-12-27), and the browser remembers it
   for every page in `forte/view-level`). *Minimal* is the picture, its title and what can be dragged.
   *Basic*, as pages open, is for someone who has never read an axis: a few plain words, true ones, with no
   symbol, unit or number on an axis. *Advanced* must satisfy a physicist: every axis named, with its unit

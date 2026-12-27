@@ -1,13 +1,12 @@
 // Tuning checks: the temperaments of shared/tuning.js against their published tables and their
-// definitions (pure thirds, pure fifths, the commas), the pitch standard and the root, Scala files,
+// definitions (pure thirds, pure fifths, the commas), the pitch standard and the root, a preset's own scale,
 // the C++ (forte/tuning.h) against the JavaScript, and every instrument's engine following its
 // tuning: a key moves by the cents its tuning gives, and at the defaults nothing moves at all.
 // Run: node test/tuning-tests.mjs [slug…]
 
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
 import {
-  TEMPERAMENTS, PITCHES, TUNING_PARAMS, TUNING_KEEP, CENTS, temperamentCents, tuningCents, tuningRatio, readScala, scalaValues,
+  TEMPERAMENTS, TEMPERAMENT, PITCHES, TUNING_PARAMS, CENTS, temperamentCents, tuningCents, tuningRatio,
   PURE_FIFTH, PYTHAGOREAN_COMMA, SYNTONIC_COMMA,
 } from '../shared/tuning.js';
 import { INSTRUMENTS } from '../shared/registry.js';
@@ -100,27 +99,13 @@ await test('custom: each note above the root its own cents from equal temperamen
   near(cents(tuningRatio(P, 64.5)), 10, 1e-9, 'half way from E (+30) to F (−10)');
 });
 
-console.log('Scala files');
-const SCL = new URL('../native/tests/tuning/', import.meta.url);
-const scl = (f) => readFileSync(new URL(f, SCL), 'utf8');
-await test('Werckmeister III and ¼-comma meantone as Scala files (ratios, cents, comments) give the temperaments\' own cents', () => {
-  for (const [file, id] of [['werckmeister3.scl', 'werckmeister'], ['meantone.scl', 'meantone']]) {
-    const s = readScala(scl(file)), c = temperamentCents(id);
-    assert.equal(s.notes, 12);
-    s.cents.forEach((v, i) => near(v, c[i + 1] - 100 * (i + 1), 0.0051, `${file} ${i + 1}`));
-  }
-  assert.equal(readScala(scl('werckmeister3.scl')).name, 'Werckmeister III (1691)');
-  const v = scalaValues(readScala(scl('meantone.scl')));
-  assert.equal(v.temperament, 'custom');
-  const P = T(v), Q = T({ temperament: 'meantone' });
-  for (let m = 60; m < 72; m++) near(cents(tuningRatio(P, m)), cents(tuningRatio(Q, m)), 0.01, `meantone file, key ${m}`);
-});
-await test('a scale Forte cannot play says why: not twelve notes, not repeating at the octave, a note too far, not a Scala file', () => {
-  assert.throws(() => readScala(scl('19-edo.scl')), /19 notes/);
-  assert.throws(() => readScala(scl('stretched.scl')), /not at the octave/);
-  assert.throws(() => readScala('! far\nfar\n12\n210.0\n200.0\n300.0\n400.0\n500.0\n600.0\n700.0\n800.0\n900.0\n1000.0\n1100.0\n2/1\n'), /lies 110\.0 cents/);
-  assert.throws(() => readScala('{"forte": "presets"}'), /not a Scala file/);
-  assert.throws(() => readScala('x\n12\n1.5.5\n'), /not a number of cents|says it has 12/);
+console.log('a preset\'s own scale');
+await test('the Temperament menu lists every temperament but a preset\'s own scale (the page adds that while it plays: shared/shell.js offer), and its notes have no control', () => {
+  const ids = TEMPERAMENT.options.map(([id]) => id);
+  assert.deepEqual(ids.filter((id) => !TEMPERAMENT.offers(id)), ['custom']);
+  assert.equal(TEMPERAMENT.optionName('custom'), 'The preset’s own scale');
+  assert.equal(TEMPERAMENT.optionName('meantone'), undefined, 'the others keep their names');
+  assert.deepEqual(TUNING_PARAMS.filter((p) => p.control === false), CENTS);
 });
 
 // ---- every instrument ----------------------------------------------------------------------------------
