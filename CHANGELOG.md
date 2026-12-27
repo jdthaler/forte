@@ -16,6 +16,21 @@ Releases up to Forte 0.3.0 are tagged in git as `forte-vX.Y.Z` or
 `<instrument>-vX.Y.Z`, for example `piano-v0.1.0`. Later releases are not
 tagged; this changelog and the commit titles record them.
 
+## 2026-12-27 — Every keyboard opens on its planet; Reload and reset
+
+### Forte 0.67.0
+- An instrument now opens with no views on, so you see the planet it stands
+  over. Turn on the views you want above it; the page remembers them.
+- The line “Every view is off: turn one on above” is gone.
+- The views’ own Minimal, Basic and Advanced shows once a view is on.
+- **Reload and reset**, at the bottom of the front page, loads the latest
+  version of Forte at once and puts every setting kept in the browser back to
+  where a first visit finds it: each instrument's sound, which views and
+  controls show, the quality, the background motion and everything chosen for
+  MIDI. It asks first. Presets you saved stay unless you tick that they go too,
+  and without a network nothing changes. Forte pages open in other tabs reload
+  with it.
+
 ## 2026-12-27 — a view's explanation opens by its ⓘ; sliders, push buttons and dropdowns in place of knobs and rotary switches; Whole letters in the names on a phone; A planet for every instrument; shorter panels, shorter names
 
 ### Forte 0.66.0
