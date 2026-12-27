@@ -28,14 +28,14 @@ export const FORTE_VERSION = '0.65.0';
 // Where each instrument's page keeps its settings in the browser.
 export const paramsStore = (id) => `forte/${id}/params/v1`;
 
-// The worlds (shared/world.js draws them; docs/INSTRUMENT_GUIDE.md, "The worlds").
+// The worlds (shared/planets.js has each instrument's own planet; docs/INSTRUMENT_GUIDE.md, "The worlds").
 export const WORLDS = {
   giant: 'a banded giant, its clouds like the grain of wood: strings, pipes, reeds, bars and bowed glass',
-  copper: 'copper land between green seas: bells, brass, steam and flame',
+  copper: 'rock and ore, with seas, craters or clouds: bells, brass, steam and flame',
   molten: 'a dark crust with light in its cracks: pickups, valves and loudspeakers',
-  ice: 'cracked blue ice: the devices of physics',
-  dunes: 'sand in long dunes: sand, soap, springs, wind and birds',
-  rings: 'no ground, only rings of light in the instrument’s colour: black holes, stars, atoms and fields',
+  ice: 'cracked ice, or what a device looks at: the devices of physics',
+  dunes: 'sand in long dunes, or sea, land, air and moon dust: sand, soap, birds, wind and springs',
+  rings: 'no ground, only light in the instrument’s colour, moving as the physics does: black holes, stars, atoms and fields',
 };
 
 // What only Forte has comes first (Jesse, 2026-12-26), on the front page and in every page's menu.
