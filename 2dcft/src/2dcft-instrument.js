@@ -32,10 +32,13 @@ export const INSTRUMENT = {
   aftertouch: 'a firm press turns on a heater that holds the ring as hot as the press', // pressing into a held key (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { slide: slideShows },           // where that slide has its control now, for its mark (shared/moves.js)
   lift: 'a slow lift lets the damper down gently, twice as slow; a fast one cools the ring twice as fast', // a slow or a fast release (release velocity: a Seaboard's Lift)
-  main: ['named', 'radius', 'rotation', 'energy', 'cooling'], // Minimal's controls, which its page opens on (shared/layout.js)
-  basic: ['mode', 'ringNote', 'theory', 'isolated', 'fermion', 'criticality', 'series', 'm', 'k', 'p', 'ck', 'cl', 'charge',
-    'mass', 'flux', 'probe', 'namedPrimary', 'twist', 'momentum', 'winding', 'primary', 'brane', 'place', 'braneAt',
-    'cardyR', 'cardyS', 'pulse', 'pickup', 'damper'], // those Basic adds
+  // Minimal's controls, which its page opens on (shared/layout.js): the Family and the numbers that pick a theory in it, then
+  // the strike. A control stands on a level only with the menus its list or its range goes by, and after them, and no
+  // branch of the menus takes more than a row on Minimal, or two on Basic (test/2dcft-tree-tests.mjs)
+  main: ['theory', 'isolated', 'fermion', 'series', 'm', 'k', 'p', 'ck', 'cl', 'radius', 'gauge', 'charge', 'ringTemp', 'energy', 'cooling'],
+  // Basic's, all of them in its order: Advanced's, so that each menu is before what it chooses
+  basic: ['mode', 'ringNote', 'theory', 'named', 'isolated', 'fermion', 'criticality', 'mass', 'series', 'm', 'k', 'p', 'ck', 'cl', 'radius', 'gauge',
+    'charge', 'ringTemp', 'flux', 'rotation', 'probe', 'namedPrimary', 'brane', 'energy', 'cooling', 'pickup'],
   faders: ['energy', 'cooling', 'pickup', 'rotation', 'radius'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/2dcft), built as WebAssembly
   wasm: { name: 'CftWasmEngine', module: new URL('./2dcft-wasm.js', import.meta.url).href, binary: new URL('../wasm/2dcft.wasm', import.meta.url).href },

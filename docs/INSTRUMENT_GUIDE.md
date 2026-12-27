@@ -211,7 +211,10 @@ many that is (the organ's drawbars, percussion, vibrato and Leslie, which its pa
 `data-main`; the harpsichord's stops), then the few settings that are this instrument's own physics
 and most change its sound: with the volume, six sliders or menus fill the row. `basic` is the next
 few, about another row, chosen the same way, never one that is in `main` already; when one of them
-brings out others (`showIf`: a Mixture's divider, a theory's own numbers), list those too. Leave out what every
+brings out others (`showIf`: a Mixture's divider, a theory's own numbers), list those too, and never list a
+control whose choices go by a menu that isn't on that level (the 2d CFTs' Named theory without its Family). Basic
+shows `main`, then `basic`; a `basic` that names `main`'s controls too, every one, is Basic's whole order, so that a
+menu can stand right before what it chooses (the 2d CFTs). Leave out what every
 instrument has (Output, Tuning, Expression) and what is above the keys (`strip`); a control with a
 `showIf` shows while it applies, and one with a `mainIf` is on Minimal and Basic only while that holds (the Ribbon
 Piano's Roll angle, once a ribbon is chosen). Controls with a `face` stand together beside the row,
