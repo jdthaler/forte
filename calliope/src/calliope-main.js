@@ -122,7 +122,7 @@ animate(() => {
   const { ctx, w, h } = fit(scv);
   ctx.clearRect(0, 0, w, h);
   steamHands.begin(ctx);
-  ctx.font = '10px system-ui, sans-serif';
+  ctx.font = '10px "Forte Sans", system-ui, sans-serif';
   const P = shell.P, m = msg, ink = css('--muted'), copper = '#b87333', iron = '#5e5a55';
   const pb = m ? psi(m.pb) : P.boiler / PSI, pm = m ? psi(m.pm) : Math.min(P.pressure, P.boiler) / PSI;
   const R = rowGeom(w, h, P);
@@ -217,7 +217,7 @@ const bcv = $('#bell'), bellTools = viewTools(bcv, UNITS);
 animate(() => {
   const { ctx, w, h } = fit(bcv);
   ctx.clearRect(0, 0, w, h);
-  ctx.font = '10px system-ui, sans-serif';
+  ctx.font = '10px "Forte Sans", system-ui, sans-serif';
   if (!W) return;
   const m = msg && msg.key === focus ? msg : null, open = m ? (m.keys.find((k) => k.key === focus)?.lift ?? 0) : 0;
   const T = m ? m.wall : shell.P.start === 'cold' ? shell.P.airTemp : HOT, x = m ? m.steam : M.bellSteam(T + 273.15);

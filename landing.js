@@ -1,8 +1,7 @@
 // landing.js — the front page: tabs for the kinds of instrument (from the registry's
 // SECTIONS; the URL's #hash remembers the choice), a search box (shared/search.js;
-// the URL's ?q=… remembers it), a Start here row with what is new, instrument cards with demo playback, two overlays (About and
-// Credits, also at #about and #credits), and a background of standing waves (a
-// string's normal modes, slowly beating).
+// the URL's ?q=… remembers it), a Start here row with what is new, instrument cards with demo playback, and two overlays (About
+// and Credits, also at #about and #credits).
 
 import { INSTRUMENTS, SECTIONS, START, isNew, FORTE_VERSION } from './shared/registry.js';
 import { renderMarkdown } from './shared/markdown.js';
@@ -296,42 +295,3 @@ readQuery();
 render();
 if (SHEETS.includes(location.hash.slice(1))) openSheet(location.hash.slice(1));
 fetch('examples/index.json').then((r) => (r.ok ? r.json() : {})).then((j) => { examples = j; render(); }).catch(() => {});
-
-// --- background: the first few modes of a plucked string, drifting ---------
-const cv = $('#modes');
-const ctx = cv.getContext('2d');
-const colors = ['#cf8455', '#dc9f5f', '#e3b75f', '#ecca82', '#f3e3bd']; // copper-wound basses to steel
-function frame(t) {
-  const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
-  if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const w = r.width, h = r.height;
-  ctx.clearRect(0, 0, w, h);
-  const s = t / 1000;
-  for (let n = 1; n <= 7; n++) {
-    const amp = (h * 0.2) / n ** 0.8;
-    const y0 = h * (0.12 + 0.11 * n);
-    ctx.strokeStyle = colors[Math.min(n, colors.length) - 1];
-    ctx.globalAlpha = 0.16 + 0.05 * Math.sin(s * 0.3 + n);
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    for (let x = 0; x <= w; x += 4) {
-      const u = x / w;
-      // standing wave n with a little stiffness-like stretch and slow beating
-      const y = y0 + amp * Math.sin(Math.PI * n * u) * Math.cos(s * (0.6 + 0.15 * n * Math.sqrt(1 + 0.02 * n * n)));
-      if (x) ctx.lineTo(x, y); else ctx.moveTo(x, y);
-    }
-    ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-  if (inView) requestAnimationFrame(frame);
-  else drawing = false;
-}
-// drawn only while the header is on screen (the browser stops the frames itself in a hidden tab),
-// and with Reduce Motion not at all
-let inView = true, drawing = false;
-const draw = () => { if (inView && !drawing) { drawing = true; requestAnimationFrame(frame); } };
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  new IntersectionObserver(([e]) => { inView = e.isIntersecting; draw(); }).observe(cv);
-  draw();
-}

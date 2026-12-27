@@ -115,7 +115,7 @@ export class RasterView extends Lazy {
     const { ctx, w, h } = fit(this.cv);
     ctx.clearRect(0, 0, w, h);
     const st = this.state, muted = css('--muted');
-    ctx.font = '11px system-ui, sans-serif';
+    ctx.font = '11px "Forte Sans", system-ui, sans-serif';
     if (!st || !st.fires.length) {
       say(ctx, { basic: 'hold a chord: a row for each key, a tick for each flash of its lamp', advanced: 'hold a chord: each row is one oscillator, each tick a lamp firing' }, w / 2, h / 2, { align: 'center', color: muted });
       return;
@@ -141,7 +141,7 @@ export class RasterView extends Lazy {
     const F = frame(ctx, w - 34 - (rows.length > 1 ? 34 : 0), h, { left: 34, x: { lo: 0, hi: (1000 * span) / st.fs, name: 'time', unit: 'ms', words: ['a flash of the lowest note', 'later'] } });
     const { l: padL, r: right, b: floor } = F.box, rh = Math.min(26, (floor - 6) / rows.length);
     const X = (t) => F.X((1000 * (t - trig)) / st.fs);
-    ctx.font = '11px system-ui, sans-serif';
+    ctx.font = '11px "Forte Sans", system-ui, sans-serif';
     rows.forEach((r, i) => {
       const y = 6 + i * rh;
       ctx.fillStyle = 'rgba(255,255,255,0.04)'; ctx.fillRect(padL, y, right - padL, rh - 3);

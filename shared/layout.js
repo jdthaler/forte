@@ -42,6 +42,7 @@ import { inPlugin } from './in-plugin.js';
 import { midiLamp, midiState, touchControl } from './midi.js';
 import { midiPanel, panelPrefs } from './midi-panel.js';
 import { latencyOf, LATE_MS } from './latency.js';
+import { raiseWorld } from './world.js';
 
 const body = document.body;
 installDropdowns(); // what a dropdown opens, as a panel (shared/dropdown.js)
@@ -586,18 +587,10 @@ function twin(p) {
   return t;
 }
 
-// A pedal, drawn: a brass shoe that goes down when it's on (shared/layout.css), for the pedal button
-// and a checkbox marked `pedal` above the keys. Its brass is defined once, in a hidden <svg>.
+// A pedal, drawn: a shoe that goes down when it's on (shared/layout.css), for the pedal button
+// and a checkbox marked `pedal` above the keys.
 const SVG = 'http://www.w3.org/2000/svg';
 function pedalGlyph() {
-  if (!document.querySelector('#forte-brass')) {
-    const defs = document.createElementNS(SVG, 'svg');
-    defs.setAttribute('aria-hidden', 'true');
-    defs.style.cssText = 'position:absolute;width:0;height:0';
-    defs.innerHTML = '<defs><linearGradient id="forte-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".45" stop-color="#d4a63e"/><stop offset="1" stop-color="#7c5a1c"/></linearGradient>' +
-      '<linearGradient id="forte-brass-down" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9b75e"/><stop offset=".5" stop-color="#9c7526"/><stop offset="1" stop-color="#5a3f12"/></linearGradient></defs>';
-    document.body.appendChild(defs);
-  }
   const g = document.createElementNS(SVG, 'svg');
   g.setAttribute('class', 'forte-pedal-glyph');
   g.setAttribute('viewBox', '0 0 18 22');
@@ -850,6 +843,9 @@ uprightQuery.addEventListener('change', apply);
 sidewaysQuery.addEventListener('change', () => restack());
 tall.addEventListener('change', arrange);
 apply();
+raiseWorld({ views: viewsEl, controls: sidebar, bar: bars.controls?.bar, footer, header, phone: phoneQuery }); // the world behind it all
+// the lettering's files come after the page: the views have words to draw again once they are here
+document.fonts?.load('500 12px "Forte Sans"').then(() => document.fonts.load('12px "Forte Sans"')).then(() => window.dispatchEvent(new Event('resize')), () => {});
 document.querySelector('#toast')?.setAttribute('role', 'status');
 document.querySelector('#midi')?.setAttribute('role', 'status'); // MIDI on, a device connected
 if (window.ResizeObserver) {

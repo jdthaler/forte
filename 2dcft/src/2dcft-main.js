@@ -260,7 +260,7 @@ const RMAX = 8;
 function massGauge(ctx, x0, x1, y, P, kind) {
   const c = kind === 'ising' ? 0.5 : 1, ce = model.massive.cEff(kind, massNow(P)), X = (v) => x0 + ((x1 - x0) * v) / c;
   ctx.save();
-  ctx.font = '10px system-ui, sans-serif'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = css('--muted'); ctx.textAlign = 'left';
+  ctx.font = '10px "Forte Sans", system-ui, sans-serif'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = css('--muted'); ctx.textAlign = 'left';
   ctx.fillText(`c_eff = ${ce.toFixed(3)}`, x0, y);
   ctx.lineCap = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = css('--grid');
   ctx.beginPath(); ctx.moveTo(x0, y + 9); ctx.lineTo(x1, y + 9); ctx.stroke();
@@ -301,7 +301,7 @@ function drawModuli(ctx, w, h, P) {
       ctx.beginPath(); ctx.moveTo(cx_, cy_ - len); ctx.lineTo(cx_, cy_ + len); ctx.moveTo(ox - len, oy); ctx.lineTo(ox + len, oy); ctx.stroke();
     }
   }
-  ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted');
+  ctx.font = '10px "Forte Sans", system-ui, sans-serif'; ctx.fillStyle = css('--muted');
   // the special points, then their names: each name goes in the first of its places where it
   // covers no dot and no other name, most famous first, and is left out where none has room
   const taken = [];
@@ -423,7 +423,7 @@ function flowArrow(ctx, xa, ya, xb, yb, bow, head) {
 }
 function drawMinimal(ctx, w, h, P) {
   const t = theoryOf(P), mm = MINIMAL.get(t), k = kacOf(t), pad = 14, split = Math.round(w * 0.46);
-  ctx.font = '10px system-ui, sans-serif'; ctx.textBaseline = 'alphabetic';
+  ctx.font = '10px "Forte Sans", system-ui, sans-serif'; ctx.textBaseline = 'alphabetic';
   // the ladder: m from 3 to 30 across, A, D and E down
   const plain = { color: css('--muted') };
   const lx0 = pad + 14, lx1 = split - pad, X = (m) => lx0 + ((lx1 - lx0) * (m - 3)) / 27;
@@ -484,7 +484,7 @@ function drawMinimal(ctx, w, h, P) {
   ctx.save(); ctx.translate(kx0 - 6, ky0 + (cell * (k.m - 1)) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('← r', 0, 0); ctx.restore();
   const mint = css('--accent'), orange = css('--accent-2'), grid = css('--grid');
   // the cells' fractions, at the largest size up to 10px at which the widest fits its cell (none under 7px)
-  ctx.font = '10px system-ui, sans-serif';
+  ctx.font = '10px "Forte Sans", system-ui, sans-serif';
   const widest = Math.max(...k.cells.map((c) => ctx.measureText(fracText(c.n, c.d)).width));
   const chosen = struckField(probeOf(P), t, 1, askedPrimary(P));
   const fit10 = Math.floor((10 * (cell - 4)) / widest), label = cell >= 19 && fit10 >= 7 ? Math.min(10, fit10) : 0;
@@ -507,9 +507,9 @@ function drawMinimal(ctx, w, h, P) {
       ctx.strokeStyle = css('--accent-2'); ctx.lineWidth = 1.5; ctx.setLineDash([3, 2]);
       ctx.strokeRect(x + 3, y + 3, cell - 6, cell - 6); ctx.setLineDash([]); ctx.lineWidth = 1;
     }
-    if (label) { ctx.font = `${label}px system-ui, sans-serif`; ctx.fillStyle = c.self || c.other ? '#0b0c0f' : css('--muted'); ctx.fillText(fracText(c.n, c.d), x + cell / 2, y + cell / 2 + label / 3); }
+    if (label) { ctx.font = `${label}px "Forte Sans", system-ui, sans-serif`; ctx.fillStyle = c.self || c.other ? '#0b0c0f' : css('--muted'); ctx.fillText(fracText(c.n, c.d), x + cell / 2, y + cell / 2 + label / 3); }
   }
-  ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'left';
+  ctx.font = '10px "Forte Sans", system-ui, sans-serif'; ctx.textAlign = 'left';
   // off the Ising model's critical point by a mass: its flow, above the ladder
   const ce = massOn(P) ? massGauge(ctx, lx0, lx1, pad + 2, P, 'ising') : null;
   // its name (or its m and series where it has none), c and how many primary fields it has, and where it flows
@@ -566,7 +566,7 @@ function drawSeries(ctx, w, h, P) {
   const lo = 0.5, pad = 14, x0 = pad + 62, x1 = w - pad - 6, yTop = pad + 22, yBot = h - pad - 18;
   const X = (c) => x0 + ((x1 - x0) * (c - lo)) / (1.5 - lo), rowY = (i) => yTop + ((yBot - yTop) * i) / (SERIES_ROWS.length - 1);
   const at = (family, { controls, c }) => [X(c[0] / c[1]), rowY(SERIES_ROWS.findIndex(([, f]) => f === family)) + offset(family, controls)];
-  ctx.font = '10px system-ui, sans-serif';
+  ctx.font = '10px "Forte Sans", system-ui, sans-serif';
   // c = 1, and past it to 8/7, where none is known
   ctx.fillStyle = css('--grid'); ctx.globalAlpha = 0.35; ctx.fillRect(X(1), yTop - 10, X(8 / 7) - X(1), yBot - yTop + 20); ctx.globalAlpha = 1;
   ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
@@ -667,7 +667,7 @@ function drawGeneric(ctx, w, h, P) {
     genericShade = { key, img };
   }
   ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(genericShade.img, x0, yTop, x1 - x0, yBot - yTop); ctx.restore();
-  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.lineWidth = 1;
+  ctx.font = '10px "Forte Sans", system-ui, sans-serif'; ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.lineWidth = 1;
   // (each tick's label where there is room for it beside the last)
   ctx.textAlign = 'center';
   let last = -Infinity;
@@ -788,7 +788,7 @@ const hotColour = (kT) => {
 // kind: either tag turns both). On a minimal model a tag names the boundary state: tap it, or › for the next and ‹ for
 // the one before.
 const TAG_H = 18, TAG_STEP = 15;
-const tagWidth = (ctx, text, steps) => { ctx.font = '11px system-ui, sans-serif'; return ctx.measureText(text).width + 14 + (steps ? 2 * TAG_STEP : 0); };
+const tagWidth = (ctx, text, steps) => { ctx.font = '11px "Forte Sans", system-ui, sans-serif'; return ctx.measureText(text).width + 14 + (steps ? 2 * TAG_STEP : 0); };
 // a tag: its text in a box beside x (align: 'right' ends it there, 'left' starts it there, 'center' centres it), centred
 // on y; a tap on its text sets the controls tap() gives, on ‹ and › either side of it step(±1)'s
 function ringTag(ctx, x, y, text, align, { tap = null, step = null, tagged = [] } = {}) {
@@ -802,7 +802,7 @@ function ringTag(ctx, x, y, text, align, { tap = null, step = null, tagged = [] 
   ctx.fillStyle = css('--text'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(text, l + bw / 2, y + 0.5);
   if (steps) {
-    ctx.fillStyle = css('--accent-2'); ctx.font = '600 14px system-ui, sans-serif';
+    ctx.fillStyle = css('--accent-2'); ctx.font = '600 14px "Forte Sans", system-ui, sans-serif';
     ctx.fillText('‹', l + TAG_STEP / 2 + 2, y); ctx.fillText('›', l + bw - TAG_STEP / 2 - 2, y);
     ringHands.choice({ box: [l - 4, t - 5, l + TAG_STEP + 2, t + TAG_H + 5], params: tagged, set: () => step(-1) });
     ringHands.choice({ box: [l + bw - TAG_STEP - 2, t - 5, l + bw + 4, t + TAG_H + 5], params: tagged, set: () => step(1) });
@@ -971,11 +971,11 @@ animate(() => {
     ctx.fillStyle = '#a78bfa'; ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, 2 * Math.PI); ctx.fill();
   }
   // the note it is sized to
-  ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = css('--text');
+  ctx.font = '600 12px "Forte Sans", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = css('--text');
   // (its frequency too, where the ring is wide enough to hold it clear of a pickup on its rim)
   const label = `${noteName(focus)} · ${ring.f.toFixed(1)} Hz`;
   say(ctx, { basic: noteName(focus), advanced: ctx.measureText(label).width <= 2 * R - 28 ? label : noteName(focus) }, cx, threaded ? cy - rf - 6 : cy + 4, { align: 'center' });
-  ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = css('--muted');
+  ctx.font = '11px "Forte Sans", system-ui, sans-serif'; ctx.fillStyle = css('--muted');
   if (threaded && viewLevel() === 2) ctx.fillText(`Φ = ${(ring.flux ?? 0).toFixed(2)} Φ₀`, cx, cy + rf + 14);
   // a quench's boundary state, under the note (a brane on the orbifold with its dial), inside the ring where it fits,
   // else under it
@@ -987,7 +987,7 @@ animate(() => {
     if (dial) ringDial(ctx, cx - gw / 2 + DIAL, ty + (t === 'orbifold' ? DIAL / 2 : 0), DIAL, slot.end, t === 'orbifold', acts);
     ringTag(ctx, cx + gw / 2, ty, text, 'right', acts);
   }
-  ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
+  ctx.font = '11px "Forte Sans", system-ui, sans-serif'; ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
   // the strike, and the pickups: each as far round from it as Pickups, the right clockwise, the left anticlockwise
   const pk = pickupsOf(P, ring.probe), th = (pk.at * Math.PI) / 180, [sx, sy] = on(0);
   // a quench's light cone (Light cone, slowed: 2dcft-engine.cpp quenchCorrelation): from halfway between the pickups
@@ -1007,7 +1007,7 @@ animate(() => {
     cone = ts < tStar ? ` · its light cone meets them ${tStar.toFixed(2)} s after the strike` : ' · they are inside its light cone';
   }
   if (operator) { ctx.fillStyle = css('--accent-2'); ctx.beginPath(); ctx.arc(sx, sy, 8, 0, 2 * Math.PI); ctx.fill(); }
-  ctx.font = '600 11px system-ui, sans-serif';
+  ctx.font = '600 11px "Forte Sans", system-ui, sans-serif';
   // (either dragged round, or put where the ring is tapped, 0 to 180°, and the other follows as its mirror image. On a
   // strip, the arc between the middle and an end is a pickup's 0 to 180°: no further)
   const { span } = ringGeom;
@@ -1540,7 +1540,7 @@ function drawStripString(ctx, w, h, ring, beta, P) {
   const cx = w / 2, cy = orbifold ? pad + 10 + rho : (h - 22) / 2 + 4;
   const at = (angle, r) => [cx + r * Math.cos(angle), cy - r * Math.sin(angle)];
   const accent = rgbOf(css('--accent')), e = energyAt(0), shade = `rgb(${accent.map((x) => Math.round(x + (255 - x) * Math.sqrt(e))).join(',')})`;
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.font = '10px system-ui, sans-serif';
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.font = '10px "Forte Sans", system-ui, sans-serif';
   say(ctx, { basic: line ? `an open string, on the ${orbifold ? 'arc' : 'circle'} it lives on` : 'a strip: a ring cut open' }, cx, h - 7, { align: 'center', color: css('--muted') });
   let text;
   if (!line) {
@@ -1632,7 +1632,7 @@ animate(() => {
   ctx.beginPath();
   if (orbifold) ctx.arc(cx, cy, rho, Math.PI, 2 * Math.PI); else ctx.arc(cx, cy, rho, 0, 2 * Math.PI);
   ctx.stroke();
-  ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted');
+  ctx.font = '10px "Forte Sans", system-ui, sans-serif'; ctx.fillStyle = css('--muted');
   if (orbifold) { // the fixed points, the segment's ends
     for (const [angle, text, align] of [[0, 'X = 0', 'left'], [Math.PI, 'X = πR', 'right']]) {
       const [x, y] = at(angle, rho);

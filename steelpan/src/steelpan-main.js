@@ -83,7 +83,7 @@ animate(() => {
       ctx.strokeStyle = key === focus ? css('--text') : css('--grid'); ctx.lineWidth = key === focus ? 2 : 1; ctx.stroke(); ctx.lineWidth = 1;
       ctx.restore();
       const px = Math.min(R / 14, 0.7 * size * R);
-      ctx.font = `${Math.round(px)}px system-ui, sans-serif`;
+      ctx.font = `${Math.round(px)}px "Forte Sans", system-ui, sans-serif`;
       if (px >= 8) say(ctx, { basic: noteName(key), advanced: noteName(key) }, x, y, { align: 'center', color: glow > 0.5 ? css('--accent-ink') : css('--muted'), size: Math.round(px) });
       panHands.note({ x, y, r: (size * R) / Math.sqrt(P.aspect), key });
     }
@@ -125,7 +125,7 @@ animate(() => {
   const pw = (w - gap * (n + 1)) / n, ar = P.aspect, bw = Math.min(pw, (h - 30) * ar), bh = bw / ar;
   if (bw < 16) return;
   const warm = css('--accent'), cool = css('--accent-2'), res = 28;
-  ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.font = '10px "Forte Sans", system-ui, sans-serif'; ctx.textAlign = 'center';
   modes.forEach((m, k) => {
     const x0 = gap + k * (pw + gap) + (pw - bw) / 2, y0 = (h - bh) / 2 + 6;
     for (let a = 0; a < res; a++) for (let b = 0; b < res; b++) {

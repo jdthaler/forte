@@ -239,7 +239,7 @@ function drawFigures() {
   // which mode sounds loudest now
   let loud = -1;
   if (state && state.key === focus) { let a = 0; for (let n = 0; n < state.modes; n++) { const v = state.amps[n] * (kp?.f[n] ?? 0); if (v > a) { a = v; loud = n; } } if (a < 1e-6) loud = -1; }
-  ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.font = '10px "Forte Sans", system-ui, sans-serif'; ctx.textAlign = 'center';
   FIGURES.forEach((name, f) => {
     const sp = phys.spots(id, f), n = sp.mode;
     const cx = 4 + (f % cols) * cell + cell / 2, cy = 4 + Math.floor(f / cols) * cell;

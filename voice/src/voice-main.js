@@ -107,7 +107,7 @@ animate((t) => {
     ctx.fillStyle = acc;
   }
   ctx.globalAlpha = 1;
-  ctx.fillStyle = muted; ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillStyle = muted; ctx.font = '10px "Forte Sans", system-ui, sans-serif'; ctx.textAlign = 'center';
   if (foldH > 60) { say(ctx, { basic: 'air from the lungs ↑', advanced: 'from the lungs ↑' }, cx, Math.min(foldH - 2, yBot + 18), { align: 'center', color: muted }); say(ctx, { basic: '↑ to the mouth', advanced: '↑ to the tract' }, cx, Math.max(11, yTop - 10), { align: 'center', color: muted }); }
   scaleBar(ctx, 10, 22, 1 / scale, 'mm of opening', { want: 50 });
   // the flow over the cycle
@@ -148,7 +148,7 @@ animate(() => {
   for (let i = 0; i < n; i++) { const r = Math.sqrt(T.areas[i] / Math.PI) * sy; ctx.lineTo(X(i), cy - r); ctx.lineTo(X(i + 1), cy - r); }
   for (let i = n - 1; i >= 0; i--) { const r = Math.sqrt(T.areas[i] / Math.PI) * sy; ctx.lineTo(X(i + 1), cy + r); ctx.lineTo(X(i), cy + r); }
   ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
-  ctx.fillStyle = muted; ctx.font = '10px system-ui, sans-serif';
+  ctx.fillStyle = muted; ctx.font = '10px "Forte Sans", system-ui, sans-serif';
   say(ctx, { basic: 'vocal folds', advanced: 'folds' }, x0, profH - 1, { color: muted });
   say(ctx, { basic: 'lips', advanced: 'lips' }, x1, profH - 1, { align: 'right', color: muted });
   scaleBar(ctx, x0 + 6, 14, P.length / (x1 - x0), 'cm', { want: 60 }); // along it, and (upright) across it, as a round tube

@@ -168,7 +168,7 @@ animate(() => {
     }
   }
   // the brightest lines' names
-  ctx.font = '10.5px system-ui, sans-serif';
+  ctx.font = '10.5px "Forte Sans", system-ui, sans-serif';
   const named = [...steady].sort((a, b) => b.rel - a.rel).slice(0, 10);
   let lastX = -1e9, lastW = 0;
   if (adv) for (const l of named.sort((a, b) => X(a.nm) - X(b.nm))) {

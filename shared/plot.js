@@ -37,7 +37,7 @@ export function setViewLevel(to) {
 export function onViews(f) { waiting.add(f); }
 
 const css = (n) => getComputedStyle(page).getPropertyValue(n).trim();
-export const FONT = '10.5px system-ui, sans-serif', PLAIN = '12px system-ui, sans-serif';
+export const FONT = '10.5px "Forte Sans", system-ui, sans-serif', PLAIN = '12px "Forte Sans", system-ui, sans-serif';
 
 /** Numbers 1, 2 or 5 × 10ⁿ apart, about n of them, from lo to hi; .digits after the point tell them apart. */
 export function niceTicks(lo, hi, n = 5) {
@@ -193,7 +193,7 @@ export function say(ctx, words, x, y, { align = 'left', color = null, size = nul
   const lv = viewLevel(), text = lv === 2 ? words.advanced : lv === 1 ? words.basic : null;
   if (!text) return;
   ctx.save();
-  ctx.font = size ? `${size}px system-ui, sans-serif` : lv === 1 ? PLAIN : FONT;
+  ctx.font = size ? `${size}px "Forte Sans", system-ui, sans-serif` : lv === 1 ? PLAIN : FONT;
   ctx.textAlign = align; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round'; ctx.globalAlpha = 1; ctx.setLineDash([]);
   ctx.strokeStyle = 'rgba(8,8,12,0.75)'; ctx.lineWidth = 3; ctx.fillStyle = color ?? css('--text');
   const [lines, tx, ty] = within(ctx, text, x, y, align, fixed);
