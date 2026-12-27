@@ -14,4 +14,4 @@
 - The two limits on the computation (how many gongs get the full nonlinear treatment and how many pairs of modes each counts) are gone from the controls; they stay where they stood.
 
 ### Ribbon Piano (minor)
-- Hammer width is gone: it moved the sound by 1 dB at the very most. The three presets that set it change by no more than that.
+- Contact width (the hammer's) is gone: it moved the sound by 1 dB at the very most. The three presets that set it change by no more than that.
