@@ -786,9 +786,8 @@ for (const { id, dir } of described) {
     assert.deepEqual(titled('Output').map((g) => g.params.map((p) => p.id)), [['room', 'venue', 'volume']], 'one Output group: room, venue, volume');
     assert.deepEqual(titled('Tuning'), [TUNING_GROUP], 'the shared Tuning group');
     assert.deepEqual(titled('Expression').map((g) => g.params.map(({ def, ...p }) => p)), [EXPRESSION.params.map(({ def, ...p }) => p)], 'the shared Expression group (its defaults its own)');
-    // every control says what it does to the sound, as its ⓘ: all but the drawer's Room and Volume,
-    // and the custom temperament's notes after the first, whose hint speaks for the row
-    const bare = [...params.values()].filter((p) => !p.hint?.trim() && !['room', 'volume'].includes(p.id) && !/^cents([2-9]|1[01])$/.test(p.id));
+    // every control says what it does to the sound, as its ⓘ: all but the drawer's Room and Volume
+    const bare = [...params.values()].filter((p) => !p.hint?.trim() && !['room', 'volume'].includes(p.id) && p.control !== false);
     assert.deepEqual(bare.map((p) => p.id), [], 'controls without an ⓘ hint');
     assert.ok(!I.engine && !I.engineParams, 'the engine is the C++ (wasm), not JavaScript');
     assert.ok(I.wasm?.binary && has(new URL(I.wasm.binary).pathname.slice(R.pathname.length)), `wasm.binary ${I.wasm?.binary}`);

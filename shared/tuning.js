@@ -1,7 +1,10 @@
 // tuning.js — the keyboard's tuning, the same for every instrument and, operation for operation,
-// in the plugins (native/core tuning.h): a pitch standard (A4 in Hz), a temperament built on a
-// root key, and a custom temperament that a Scala file (.scl) can fill. No DOM: the tests use it
-// in Node; shared/tuning-ui.js is the pages' "Scala file" button.
+// in the plugins (native/core tuning.h): a pitch standard (A4 in Hz) and a temperament built on a
+// root key. A preset may bring a scale of its own (a gamelan's pélog, Archytas's tetrachords): the
+// temperament 'custom', with each note's cents. No DOM: the tests use it in Node.
+//
+// Setting those cents by hand, and from a Scala file, is stashed (docs/ROADMAP.md): the pages have no
+// control for them, and the Temperament menu lists the preset's scale only while it plays.
 //
 // A temperament gives each note of the octave its place above the root, in cents. The historical
 // ones are built from their circle of fifths: the eleven fifths from E♭ to G♯, each made narrower
@@ -54,7 +57,7 @@ export const TEMPERAMENTS = [
   { id: 'young', name: 'Young (1799)', narrow: fifths(PYTHAGOREAN_COMMA / 6, ['C–G', 'G–D', 'D–A', 'A–E', 'E–B', 'B–F♯']) },
   { id: 'pythagorean', name: 'Pythagorean', narrow: fifths(0) },
   { id: 'just', name: 'Just intonation (5-limit)', ratios: [1, 16 / 15, 9 / 8, 6 / 5, 5 / 4, 4 / 3, 45 / 32, 3 / 2, 8 / 5, 5 / 3, 16 / 9, 15 / 8] },
-  { id: 'custom', name: 'Custom (or a Scala file)' },
+  { id: 'custom', name: 'Custom (or a Scala file)' }, // (its name in the plugins; on a page, TEMPERAMENT's optionName)
 ];
 
 const mod1200 = (c) => ((c % 1200) + 1200) % 1200;
@@ -72,12 +75,11 @@ export function temperamentCents(id) {
   return c;
 }
 
-// The custom temperament's parameters: how far each note above the root lies from its place in
-// equal temperament.
+// The parameters of a preset's own scale (temperament 'custom'): how far each note above the root
+// lies from its place in equal temperament.
 export const INTERVALS = ['Minor 2nd', 'Major 2nd', 'Minor 3rd', 'Major 3rd', 'Perfect 4th', 'Tritone', 'Perfect 5th', 'Minor 6th', 'Major 6th', 'Minor 7th', 'Major 7th'];
 export const CENTS_RANGE = 100;
 const signedCents = (v) => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(2)} ¢`;
-const isCustom = (P) => P.temperament === 'custom';
 
 export const PITCH = {
   id: 'pitch', label: 'Pitch', type: 'select', def: 440, options: PITCHES,
@@ -85,7 +87,8 @@ export const PITCH = {
 };
 export const TEMPERAMENT = {
   id: 'temperament', label: 'Temperament', type: 'select', def: 'equal', options: TEMPERAMENTS.map((t) => [t.id, t.name]),
-  hint: 'How the octave is shared out. Equal temperament makes every fifth and third a little out of tune, the same in every key. Meantone makes eight major thirds pure (C–E, F–A, …) at the cost of a wolf fifth G♯–E♭; the well temperaments (Werckmeister, Kirnberger, Vallotti, Young) can play in every key, each key with its own colour; Pythagorean tuning makes the fifths pure, just intonation the chords on the root. Custom is yours, or a Scala file’s.',
+  offers: (id) => id !== 'custom', optionName: (id) => (id === 'custom' ? 'The preset’s own scale' : undefined), // (listed while it plays)
+  hint: 'How the octave is shared out. Equal temperament makes every fifth and third a little out of tune, the same in every key. Meantone makes eight major thirds pure (C–E, F–A, …) at the cost of a wolf fifth G♯–E♭; the well temperaments (Werckmeister, Kirnberger, Vallotti, Young) can play in every key, each key with its own colour; Pythagorean tuning makes the fifths pure, just intonation the chords on the root. A few presets bring a scale of their own, listed here while it plays.',
 };
 export const TUNING_ROOT = {
   id: 'tuningRoot', label: 'Temperament root', type: 'select', def: 0, options: NOTE_NAMES.map((n, i) => [i, n]),
@@ -94,8 +97,7 @@ export const TUNING_ROOT = {
 };
 export const CENTS = INTERVALS.map((name, i) => ({
   id: `cents${i + 1}`, label: `${name} (custom)`, min: -CENTS_RANGE, max: CENTS_RANGE, def: 0, step: 0.01, fmt: signedCents,
-  showIf: isCustom,
-  ...(i === 0 ? { hint: 'The custom temperament, note by note: how far each note above the root lies from equal temperament, in cents (a cent is a hundredth of a semitone). Loading a Scala file sets them.' } : {}),
+  control: false, // a preset sets it (shared/shell.js)
 }));
 export const TUNING_PARAMS = [PITCH, TEMPERAMENT, TUNING_ROOT, ...CENTS];
 export const TUNING_GROUP = { title: 'Tuning', open: false, params: TUNING_PARAMS };
@@ -125,47 +127,3 @@ export function tuningRatio(P, m) {
 }
 export const tunedFreq = (P, m) => 440 * 2 ** ((m - 69) / 12) * tuningRatio(P, m);
 export const isEqual440 = (P) => tuningCents(P).every((c) => c === 0);
-
-// ---- Scala files ----------------------------------------------------------------------------------
-// The Scala format (https://www.huygens-fokker.org/scala/scl_format.html): lines starting with !
-// are comments; the first other line is a description, the next the number of notes, then one
-// pitch a line above the 1/1 (which is not listed), the last being the period: a number with a
-// period in it is cents, else a ratio (3/2, or 2 for 2/1). Anything after the pitch is ignored.
-
-// A Scala file's text: { name, cents (the 11 custom values), notes }, or an Error saying what is
-// wrong. Forte plays twelve notes to the octave, so the scale must have 12 notes and repeat at 2/1.
-export function readScala(text) {
-  const lines = String(text ?? '').replace(/^﻿/, '').split(/\r?\n/).filter((l) => !l.startsWith('!'));
-  if (lines.length < 2) throw new Error('This is not a Scala file (.scl): it has no description and number of notes.');
-  const name = lines[0].trim();
-  const n = Number(lines[1].trim().split(/\s+/)[0]);
-  if (!Number.isInteger(n) || n < 1) throw new Error('This is not a Scala file (.scl): its second line is not the number of notes.');
-  const pitches = [];
-  for (const raw of lines.slice(2)) {
-    const s = raw.trim().split(/\s+/)[0];
-    if (!s) continue;
-    pitches.push(pitchCents(s, pitches.length + 1));
-    if (pitches.length === n) break;
-  }
-  if (pitches.length < n) throw new Error(`This Scala file says it has ${n} notes but lists ${pitches.length}.`);
-  if (n !== 12) throw new Error(`This scale has ${n} notes to its period; Forte plays 12 notes to the octave.`);
-  if (Math.abs(pitches[11] - 1200) > 0.01) throw new Error(`This scale repeats every ${pitches[11].toFixed(2)} cents, not at the octave (1200 cents).`);
-  const cents = pitches.slice(0, 11).map((c, i) => c - 100 * (i + 1));
-  const far = cents.findIndex((c) => Math.abs(c) > CENTS_RANGE);
-  if (far >= 0) throw new Error(`Its note ${far + 1} lies ${Math.abs(cents[far]).toFixed(1)} cents from equal temperament; Forte keeps each note within ${CENTS_RANGE}.`);
-  return { name, notes: n, cents: cents.map((c) => Math.round(c * 100) / 100) };
-}
-function pitchCents(s, k) {
-  if (s.includes('.')) {
-    const c = Number(s);
-    if (!Number.isFinite(c)) throw new Error(`Its note ${k} (${s}) is not a number of cents.`);
-    return c;
-  }
-  const m = s.match(/^(\d+)(?:\/(\d+))?$/);
-  const r = m ? Number(m[1]) / Number(m[2] ?? 1) : NaN;
-  if (!(r > 0) || !Number.isFinite(r)) throw new Error(`Its note ${k} (${s}) is not a ratio such as 3/2.`);
-  return 1200 * LOG2(r);
-}
-
-// The parameters a Scala file sets: the custom temperament, its cents (on the root as it is).
-export const scalaValues = (scale) => ({ temperament: 'custom', ...Object.fromEntries(CENTS.map((p, i) => [p.id, scale.cents[i]])) });

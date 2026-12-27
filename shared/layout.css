@@ -303,8 +303,6 @@ details.group:not(:has(.param)) { display: none; } /* every control in it is in 
 .forte-perform .param.check { cursor: pointer; flex-wrap: nowrap; } /* never its name under its box */
 .forte-perform .param.check > label { cursor: pointer; color: var(--text); }
 .forte-perform .param.check:has(input:checked) { background: var(--fill-3); }
-/* the Scala file button under Temperament (shared/tuning-ui.js), as wide as the dropdown above it */
-#controls .param.scala > button { justify-self: stretch; }
 
 /* ⓘ: a hint or a caption opens in a small window over the page (shared/info.js) */
 body[data-instrument] .forte-info {

@@ -524,13 +524,12 @@ file or opens one.
 435, 442, 443 or 466), the **temperament** (equal, ¼- and ⅙-comma
 meantone, Werckmeister III, Kirnberger III, Vallotti, Young, Pythagorean
 or just intonation) and the **root** it is built on (meantone on D is
-purest in D). **Custom** sets each note's cents from equal temperament
-by hand, or from a **Scala file** (`.scl`, twelve notes to the octave):
-*Load a .scl file* opens one. The instrument is retuned, not
-resampled: at 415 Hz the strings are slacker, the bars and bells cut for
-their new notes. Presets keep your tuning, but for the few that need one of
-their own (a baroque organ, a gamelan's scale): the next preset gives yours
-back. Your own presets and links carry it.
+purest in D). The instrument is retuned, not resampled: at 415 Hz the
+strings are slacker, the bars and bells cut for their new notes. Presets
+keep your tuning, but for the few that need one of their own (a baroque
+organ, a gamelan's scale, which the temperament then calls **The preset's
+own scale**): the next preset gives yours back. Your own presets and links
+carry it.
 
 **Quality** is for phones and older computers: press **CPU and Latency** at the
 top of the page (the share of the time the audio takes, and its delay; hover
