@@ -67,7 +67,7 @@ inline const ParamInfo kParams[p::count] = {
   {"depth", "Crystal depth", "The crystal", ParamKind::continuous, 5, 60, 25.8, 0.1, false, false, nullptr, 0, kFormat_depth, 1},
   {"width", "Crystal width", "The crystal", ParamKind::continuous, 0.4, 4, 1.12, 0.01, false, false, nullptr, 0, kFormat_width, 1},
   {"q", "Crystal Q", "The crystal", ParamKind::continuous, 100, 20000, 1500, 0, true, false, nullptr, 0, kFormat_q, 1},
-  {"damper", "Damper on release (Q)", "The crystal", ParamKind::continuous, 3, 500, 25, 0, true, false, nullptr, 0, kFormat_damper, 1},
+  {"damper", "Release Q (the damper’s)", "The crystal", ParamKind::continuous, 3, 500, 25, 0, true, false, nullptr, 0, kFormat_damper, 1},
   {"sensor", "Sensor", "Listening", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_sensor, 2, nullptr, 0, kKeys_sensor},
   {"piezo", "Piezo position", "Listening", ParamKind::continuous, 0.02, 0.98, 0.3, 0.005, false, false, nullptr, 0, kFormat_piezo, 1},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_room, 1},

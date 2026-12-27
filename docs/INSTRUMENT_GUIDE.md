@@ -370,9 +370,15 @@ its readout again whenever any setting changes (the 2d CFTs' Radius shows the R�
 holds). The widest text, the plugins' text for the value and the Seaboard's are still `fmt(v)`, so
 it must give the plain text without `P`.
 `type: 'select'` with `options: [[value, label], …]`, or `type: 'checkbox'`.
+Name it in 22 characters at most, what fits on a line beside its value, and put the rest in brackets at
+the end: `'Strike point (from the centre)'` is *Strike point* beside its slider at every level, and the whole
+name in its ⓘ, its tooltip and to a screen reader. What a physicist might like to know goes in the hint.
+Group what belongs together, in the order the energy goes (the exciter, what sounds, its losses, where you
+listen), two to eight to a group: a longer one splits, and one left alone joins its neighbour
+(`test/site-tests.mjs` checks both).
 `showIf: (P) => …` hides a control while no value of it changes the sound (Jesse, 2026-12-26;
 `test/idle-tests.mjs` tries every hidden one); a group whose controls can all be
-hidden says so, and its `empty: '…'` says how to bring them back (the arc's Talking arc). End `GROUPS` with `TUNING_GROUP`
+hidden says so, and its `empty: '…'` says how to bring them back (the gamelan's Gongs). End `GROUPS` with `TUNING_GROUP`
 (`shared/tuning.js`: pitch, temperament, its root and the custom cents) and keep its ids
 (`...TUNING_KEEP` in `keep`), and make the model's pitch target each key's equal-tempered
 frequency times `tuningOf(P).ratio(key)` (the generated `<slug>-params.h`; see The native port).
@@ -382,8 +388,7 @@ Keep `volume`
 as the chain's `venue`. The Output group is those three and nothing else,
 since it is alike for every
 instrument: an instrument's own pickups, swell pedal or stereo spread go
-in a group of their own (the Ribbon Piano's Listening, the bubbles'
-Hydrophones). Keep `velocity`
+in a group of their own (the Ribbon Piano's Listening). Keep `velocity`
 (the computer keyboard's strike velocity) if the instrument is
 velocity-sensitive. Presets override defaults. Make each preset show one
 physical idea, or be a voice worth playing, and give it a name that says what it is
@@ -415,15 +420,13 @@ Controls panel too: `shared/layout.js` leaves a twin of
 it there (ids ending `-panel`), and the two move together, whichever is
 moved, and whatever the page sets (presets, Reset, MIDI). The page never sees
 the twin. `velocity` (the computer keys') is only in the
-panel's Velocity group. The pedal
+panel's Keyboard group. The pedal
 button has a twin as well, in the group with the dampers or pedals, else the
 keys. Held, the pedal is down while a finger is on it; tapped, it stays down
 until the next tap. The
 strip's switches light up when on, and one with a `hint` gets an ⓘ button that opens it
 (a tap, not a tooltip, so it works on a tablet). The
-strip drops a label's explanation, a trailing "(…)" or "= …", so put the
-name first: "Una corda (soft pedal)" shows as "Una corda" (the whole label
-stays in the tooltip, the ⓘ and the control's accessible name). On a touch
+strip drops a trailing "= …" too. On a touch
 screen the `velocity` parameter, which only the computer keys use, is
 hidden. Mark 3–10 of them,
 `volume` among them (`test/site-tests.mjs` checks). Leave the physics you
@@ -580,9 +583,13 @@ What to know before changing any of it:
   with the menu of its kinds before it (`preset-menus.js`), sits at the left of the controls' bar, its Reset hidden (the menu gains
   "Default settings", which presses the page's `#reset`, and its blank says
   "Custom configuration"). `placeShared` keeps the groups every instrument has in one
-  place in the panel: Output first, its volume at the top, and last Velocity (which it builds: the `velocity`
-  parameter, the computer keys', moved from its group, and with Web MIDI the MIDI
-  keys' velocity curve, `midi.js` `touchControl`) and Tuning.
+  place in the panel, after the instrument's own, on a line of its own headed Global settings (Jesse,
+  2026-12-27): Output, its volume at the top; Keyboard, which it builds (the `velocity`
+  parameter, the computer keys', moved from its group; with Web MIDI the MIDI
+  keys' velocity curve, `midi.js` `touchControl`; and `fullRange`, where the instrument has it); and Tuning.
+  The volume is the first of Minimal's and Basic's controls all the same.
+- **No text that explains itself again and again.** What stays on the page is what is being read or set. The line in the
+  header that says what the instrument is (`.sub`) is shown in How it works, under the name (`notes.js`).
 - **The MIDI panel** (`.forte-midi`, `midi-panel.js`), in the footer, only
   where the browser has Web MIDI. Once MIDI is on (the body's `midi-on`; the
   header's *Enable MIDI* stays until then), **MIDI | Keys** at the right of

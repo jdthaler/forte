@@ -178,8 +178,8 @@ fault slips, cₘ ∝ M : ε*ₗₘ(r_s, θ_s, φ_s) (Gilbert 1971), which is wh
 shallow quake rings the fundamental modes and a deep one the overtones
 (**Depth**).
 
-The magnitude is set by the key's velocity: the hardest key is **Magnitude,
-hardest key** (Mw 9.1 by default, near Sumatra in 2004 and Japan in 2011), and
+The magnitude is set by the key's velocity: the hardest key is **Magnitude**
+(Mw 9.1 by default, near Sumatra in 2004 and Japan in 2011), and
 softer ones down to one magnitude less. The moment is M₀ = 10^(1.5 Mw + 9.1) N m,
 so one magnitude is a factor of 32 in amplitude. A bigger quake also breaks for
 longer, the half-duration growing as M₀^⅓ (h = 1.05 × 10⁻⁸ M₀^⅓ s, M₀ in
@@ -189,7 +189,7 @@ with: the source spectrum is sinc²(ωh/2). **Rupture time** scales h.
 ### 6. The station
 
 The station is **Distance** degrees from the quake round the planet, in
-**Direction from the quake**; **Quake latitude** places both against the spin
+**Direction**; **Quake latitude** places both against the spin
 axis. It starts at 61° south: from there the strongest of the five singlets of
 the Earth's ₀S₂ is the one on the note, by 11 dB. From 61° north, with the
 station and the fault as they are, two tones a quarter of a semitone either side

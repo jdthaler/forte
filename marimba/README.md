@@ -237,7 +237,7 @@ to a twelfth (Rossing 2001: the closed tube "amplifies both the
 fundamental and the first overtone"). But mode 2 is antisymmetric: it rocks
 the bar about its centre, one half pushing air down as the other draws it
 up. Over a mouth centred under the bar the two halves cancel and
-S_b = ∫ w₂ dA = 0, exactly (tested: κ₂ < 10⁻⁹). **Tube mouth off centre**
+S_b = ∫ w₂ dA = 0, exactly (tested: κ₂ < 10⁻⁹). **Tube offset**
 moves the mouth along the bar; then mode 2 does push air into it, κ₂ grows
 with the offset, and the tube's second resonance takes the twelfth up: with
 the tubes close it starts louder and dies faster (tested). Mostly, though,

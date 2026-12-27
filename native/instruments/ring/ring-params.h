@@ -63,15 +63,15 @@ inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 
 inline const ParamInfo kParams[p::count] = {
   {"kick", "Injection kick", "Injection", ParamKind::continuous, 0, 6, 2.5, 0.05, false, true, nullptr, 0, kFormat_kick, 1},
-  {"phase", "Injection phase error", "Injection", ParamKind::continuous, 0, 4, 1, 0.05, false, false, nullptr, 0, kFormat_phase, 1},
+  {"phase", "Phase error (at injection)", "Injection", ParamKind::continuous, 0, 4, 1, 0.05, false, false, nullptr, 0, kFormat_phase, 1},
   {"size", "Beam size (σ / aperture)", "Injection", ParamKind::continuous, 0.01, 0.3, 0.16, 0, true, false, nullptr, 0, kFormat_size, 1},
   {"lifetime", "Beam lifetime", "Injection", ParamKind::continuous, 1, 600, 60, 0, true, false, nullptr, 0, kFormat_lifetime, 2},
   {"scrape", "Scraper time", "Injection", ParamKind::continuous, 0.005, 2, 0.08, 0, true, false, nullptr, 0, kFormat_scrape, 2},
   {"tune", "Betatron tune (fraction)", "Lattice", ParamKind::continuous, 0.05, 0.95, 0.31, 0.001, false, false, nullptr, 0, kFormat_tune, 1},
   {"chroma", "Chromaticity", "Lattice", ParamKind::continuous, 0, 60, 20, 0.1, false, true, nullptr, 0, kFormat_chroma, 1},
   {"octupole", "Amplitude detuning", "Lattice", ParamKind::continuous, 0.1, 30, 2, 0, true, false, nullptr, 0, kFormat_octupole, 1},
-  {"damping", "Radiation damping time", "Lattice", ParamKind::continuous, 0.1, 1000, 5, 0, true, false, nullptr, 0, kFormat_damping, 3},
-  {"synch", "Synchrotron frequency", "RF", ParamKind::continuous, 0.5, 20, 4, 0, true, false, nullptr, 0, kFormat_synch, 1},
+  {"damping", "Radiation damping (time)", "Lattice", ParamKind::continuous, 0.1, 1000, 5, 0, true, false, nullptr, 0, kFormat_damping, 3},
+  {"synch", "Synchrotron rate (frequency)", "RF", ParamKind::continuous, 0.5, 20, 4, 0, true, false, nullptr, 0, kFormat_synch, 1},
   {"bunch", "Bunch length", "RF", ParamKind::continuous, 0.005, 0.15, 0.025, 0, true, false, nullptr, 0, kFormat_bunch, 1},
   {"spread", "Momentum spread", "RF", ParamKind::continuous, 0.0001, 0.005, 0.001, 0, true, false, nullptr, 0, kFormat_spread, 1},
   {"pickup", "Pickup", "Pickup", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_pickup, 3, nullptr, 0, kKeys_pickup},

@@ -76,7 +76,7 @@ rotor was keyed to the shaft).
 The rotor's teeth were milled to make the flux nearly a sine; *Rotor-tooth
 error* leaves a little of its third harmonic, a twelfth over every alternator:
 at 2 %, 29 dB under a C5 but only 13 dB under a C2, whose twelfth the receiver
-answers far better than the note itself. *Highest harmonic alternator* is the
+answers far better than the note itself. *Highest alternator* is the
 fastest one a shaft carries: the 1906 machine reached about 4 kHz (McAllister,
 in Weidenaar), so high notes have fewer harmonics and the top octave is bare
 (every key keeps its own alternator).

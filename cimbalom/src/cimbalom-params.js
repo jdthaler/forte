@@ -19,8 +19,8 @@ export const HEADS = [
 ];
 
 export const DAMPERS = [
-  ['keys', 'Damper bar, lifted by a held key or the pedal'],
-  ['pedal', 'Damper bar, lifted only by the pedal (the cimbalom)'],
+  ['keys', 'Lifted by key or pedal'],
+  ['pedal', 'Lifted by the pedal only (the cimbalom)'],
   ['none', 'No dampers (the dulcimer)'],
 ];
 
@@ -60,7 +60,7 @@ export const GROUPS = [
         hint: 'The cimbalom’s tremolo: while a key is held, the two hammers strike it again and again, the hands alternating. Aftertouch sets how hard.' },
       { id: 'dampers', label: 'Dampers', type: 'select', options: DAMPERS, shortLabels: ['Keys', 'Pedal', 'None'], def: 'keys', perform: true,
         hint: 'The concert cimbalom’s felt damper bar rests on every string until the pedal (Space) lifts it: notes are short unless the pedal is down. "Keys" lets a held key keep its own strings free too, as a keyboard player expects. The hammered dulcimer has no dampers: every string rings until it dies away.' },
-      { id: 'sympathy', label: 'Sympathetic strings', perform: true, min: 0, max: 1, def: 0.5, step: 0.01, fmt: pct,
+      { id: 'sympathy', label: 'Resonance (the sympathetic strings)', perform: true, min: 0, max: 1, def: 0.5, step: 0.01, fmt: pct,
         hint: 'How much the undamped strings of the other notes ring along through the bridge they share: the cloud of sound around a dulcimer, or a cimbalom with the pedal down.' },
     ],
   },

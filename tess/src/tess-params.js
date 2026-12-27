@@ -43,7 +43,7 @@ export const GROUPS = [
         hint: 'The year of the planet on A4: every key’s planet goes round in that time × 440 Hz / its note, and the light is played that much faster. Longer years put the planets further out, where they cross in a smaller share of the year: the note is quieter, thinner and brighter. Shorter ones make it round. At one day, a planet with a one-day year plays A4, the speed-up is 38 million, and A0 is a 16-day orbit. A star’s planets in resonance play in tune: periods in the ratio 3 : 2 are a fifth apart.' },
       { id: 'scale', label: 'Full scale', min: 1e-5, max: 1, def: 0.01, log: true, fmt: ppm,
         hint: 'How deep a dip plays at full level, the light curve’s vertical zoom. Zooming in on a small planet brings up its transits and the photon noise together: the zoom cannot change how clearly a planet stands out of the noise.' },
-      { id: 'noise', label: 'Photon noise', type: 'checkbox', def: true,
+      { id: 'noise', label: 'Noise (of counting photons)', type: 'checkbox', def: true,
         hint: 'The hiss of counting photons (and the cameras’ read noise and the zodiacal light), at the star’s brightness, while a key is held. Off: the light curve as a noiseless model.' },
     ],
   },

@@ -17,7 +17,7 @@ export const GROUPS = [
   {
     title: 'Touch',
     params: [
-      { id: 'press', label: 'Finger pressure on the key', perform: true, min: 0.5, max: 6, def: 2, log: true, fmt: (v) => `${v.toFixed(2)} N (${grams(v)})`,
+      { id: 'press', label: 'Finger pressure (on the key)', perform: true, min: 0.5, max: 6, def: 2, log: true, fmt: (v) => `${v.toFixed(2)} N (${grams(v)})`,
         hint: 'How hard the finger holds the key down once it has struck. The tangent stays on the strings, so it holds them up, stretched: press harder and the note goes sharp, lighter and it goes slightly flat; its loudness and tone hardly change. The strings were tuned at 2 N.' },
       { id: 'bebung', label: 'Bebung (finger vibrato)', perform: true, min: 0, max: 1, def: 0, step: 0.01, fmt: (v) => (v === 0 ? 'off' : `± ${(v * 90).toFixed(0)} %`),
         hint: 'The clavichord’s own vibrato: the finger rocks its pressure on the held key, the tangent lifts the strings and lets them back, and the pitch wavers with it. How far the pressure swings (the mod wheel). With aftertouch or MPE pressure you can do it yourself.' },
@@ -38,18 +38,23 @@ export const GROUPS = [
       { id: 'wire', label: 'Wire', type: 'select', def: 'iron',
         options: [['iron', 'Brass in the bass, iron from c up'], ['brass', 'Brass throughout']], shortLabels: ['Brass and iron', 'Brass'],
         hint: 'What the strings from c up are made of; those below are brass either way. Brass throughout is how the clavichords whose sound has been measured are strung. It stretches twice as easily as iron, so a pressed key and the bebung bend the note less than half as far, and it loses less within itself, so the note rings about a tenth longer. Changing it lets what sounds die away.' },
-      { id: 'octave', label: '4′ strings in the bass', type: 'checkbox', def: false,
+      { id: 'octave', label: '4′ strings (in the bass)', type: 'checkbox', def: false,
         hint: 'A third string an octave up beside each pair in the bass (to e), struck by the same tangent and tuned to the pair, as on some of Hieronymus Albrecht Hass’s large clavichords. It adds to the note’s 4th and 8th partials and takes from its 2nd: a brighter, leaner bass.' },
       { id: 'detune', label: 'Unison spread (the pair)', min: 0, max: 8, def: 1.5, step: 0.1, fmt: (v) => `${v.toFixed(1)} ¢`,
         hint: 'No two strings of a pair are ever exactly in tune: a cent or two apart, they beat slowly. Applies to new notes.' },
+      { id: 'fullRange', label: 'Full range (A0–C8)', type: 'checkbox', def: false,
+        hint: 'Opens the keys beyond the five-octave FF–f³ compass: the same scale of strings, carried on down to A0 and up to C8.' },
+    ],
+  },
+  {
+    title: 'Damping and soundboard',
+    params: [
       { id: 'listing', label: 'Listing cloth', min: 0.02, max: 4, def: 1, log: true, fmt: (v) => `× ${v.toFixed(2)}`,
         hint: 'The cloth woven between the strings by the hitchpins. It holds them a few centimetres behind the tangent, damps the stretch between, which would otherwise ring at a pitch of its own, and stops the whole string when the key lets go. Thin it out to hear the afterlengths and a long, open-string release, under a softer touch that bends the note further.' },
       { id: 'loss', label: 'String losses (air and wire)', min: 0.25, max: 4, def: 1, log: true, fmt: (v) => `× ${v.toFixed(2)}`,
         hint: 'Scales the air’s drag on the wire and its internal friction. More: every note is duller and dies sooner. Applies to new notes.' },
       { id: 'soundboard', label: 'Soundboard', type: 'checkbox', def: true,
         hint: 'The strings themselves make almost no sound; the small, thin board under the bridge does. Off, you hear the force on the bridge directly, as a contact pickup would.' },
-      { id: 'fullRange', label: 'Full range (A0–C8)', type: 'checkbox', def: false,
-        hint: 'Opens the keys beyond the five-octave FF–f³ compass: the same scale of strings, carried on down to A0 and up to C8.' },
     ],
   },
   {

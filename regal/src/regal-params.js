@@ -50,7 +50,7 @@ export const GROUPS = [
       { id: 'bellows', label: 'Bellows', type: 'select', def: 'hand', options: [['hand', 'Two wedge bellows, worked by hand'], ['blower', 'A steady blower and reservoir']],
         shortLabels: ['By hand', 'Blower'],
         hint: 'A regal’s two weighted wedge bellows, one sinking while the calcant raises the other: the wind gives a little as a chord comes in, rises as a bellows sinks, and shakes when the other takes over. Or a modern blower’s steady wind.' },
-      { id: 'pallet', label: 'Pallet: how far it opens', min: 0.01, max: 1, def: 1, log: true, fmt: (v) => `${(v * 100).toFixed(v < 0.1 ? 1 : 0)} %`,
+      { id: 'pallet', label: 'Pallet opening (how far)', min: 0.01, max: 1, def: 1, log: true, fmt: (v) => `${(v * 100).toFixed(v < 0.1 ? 1 : 0)} %`,
         hint: 'How far a key opens its pallet, the valve between the wind and its reeds’ boots. Fully, the boot fills to the bellows’ pressure; part open, the pallet throttles the wind: a softer, duller note, and at a little the tongues barely beat. A player holds a key part way down to do this (a note’s own slide). Applies to the keys as they open.' },
       { id: 'velocity', label: 'Velocity (computer keys)', min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => `${v.toFixed(2)} · pallet opens in ${(3 + 27 * (1 - v) ** 2).toFixed(0)} ms`,
         hint: 'How fast the key opens the pallet: a fast pallet slams the wind into the reed’s boot and starts it sooner.' },
@@ -59,7 +59,7 @@ export const GROUPS = [
   {
     title: 'Tongues (voicing)',
     params: [
-      { id: 'curve', label: 'Curve: tip off the shallot', min: 0.3, max: 1.2, def: 0.6, step: 0.01, fmt: (v) => `${v.toFixed(2)} mm at C4`,
+      { id: 'curve', label: 'Tongue curve (tip off the shallot)', min: 0.3, max: 1.2, def: 0.6, step: 0.01, fmt: (v) => `${v.toFixed(2)} mm at C4`,
         hint: 'How far the voicer curved the tongue up off the shallot (scaled with the reed). More curve: the tongue swings further and slaps harder, louder and brassier. Little curve: a thin, quiet buzz. Applies to new notes.' },
       { id: 'thickness', label: 'Tongue thickness', min: 0.7, max: 1.4, def: 1, step: 0.01, fmt: times,
         hint: 'Thicker brass, recut longer to keep its note: a heavier tongue that the wind moves less, darker and slower to speak. Thinner: lighter, quicker and more fiery. Applies to new notes.' },

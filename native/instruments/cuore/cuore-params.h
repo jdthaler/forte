@@ -56,8 +56,8 @@ inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 
 inline const ParamInfo kParams[p::count] = {
   {"energy", "Pulse energy (full velocity)", "The heater", ParamKind::continuous, 0.05, 50, 2.528, 0, true, true, nullptr, 0, kFormat_energy, 3},
-  {"periodA4", "Heater period at A4 (speed-up)", "The heater", ParamKind::continuous, 0.05, 570, 3, 0, true, false, nullptr, 0, kFormat_periodA4, 9},
-  {"tbase", "Heat sink temperature", "The cryostat", ParamKind::continuous, 7, 20, 10, 0.01, false, true, nullptr, 0, kFormat_tbase, 1},
+  {"periodA4", "Heater period (at A4: the speed-up)", "The heater", ParamKind::continuous, 0.05, 570, 3, 0, true, false, nullptr, 0, kFormat_periodA4, 9},
+  {"tbase", "Base temperature (of the heat sink)", "The cryostat", ParamKind::continuous, 7, 20, 10, 0.01, false, true, nullptr, 0, kFormat_tbase, 1},
   {"clamp", "Teflon holders", "The cryostat", ParamKind::continuous, 1, 100, 10, 0, true, false, nullptr, 0, kFormat_clamp, 2},
   {"side", "Crystal side", "The cryostat", ParamKind::continuous, 1, 10, 5, 0.1, false, false, nullptr, 0, kFormat_side, 1},
   {"bias", "Bias voltage", "The thermistor", ParamKind::continuous, 0.2, 30, 5, 0, true, true, nullptr, 0, kFormat_bias, 2},

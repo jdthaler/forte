@@ -15,7 +15,7 @@ export const GROUPS = [
     params: [
       { id: 'baryons', label: 'Baryon density (Ω_b h²)', perform: true, min: 0.001, max: 0.1, def: 0.02237, log: true, fmt: (v) => v.toFixed(4),
         hint: 'How much ordinary matter there is (Planck measures 0.0224). Baryons load the photons with mass but no pressure, so the fluid falls deeper into gravity’s wells than it climbs out of them: the compressions, the odd harmonics, ring louder than the rarefactions, the even ones. They also bring more electrons to scatter off, so the light diffuses less and the upper harmonics last longer.' },
-      { id: 'darkMatter', label: 'Dark matter density (Ω_c h²)', perform: true, min: 0.02, max: 0.6, def: 0.12, log: true, fmt: (v) => v.toFixed(3),
+      { id: 'darkMatter', label: 'Dark matter (its density, Ω_c h²)', perform: true, min: 0.02, max: 0.6, def: 0.12, log: true, fmt: (v) => v.toFixed(3),
         hint: 'How much cold dark matter there is (Planck: 0.120). It decides when matter overtook radiation. A wave that starts to oscillate while radiation rules is driven: its potential well decays just as the fluid falls in, so it rebounds harder. Less of it, later equality: the first four harmonics are louder, the second most. More: the waves fall into wells that stay, the even harmonics sink, and the tone turns hollow.' },
       { id: 'neutrinos', label: 'Neutrino species (N_eff)', min: 0, max: 8, def: 3.044, step: 0.01, fmt: (v) => v.toFixed(2),
         hint: 'The radiation besides the photons, counted in neutrino species (3.044 in the Standard Model). More of it delays equality, which drives the first two harmonics a little harder. The others weaken: the neutrinos stream freely through the waves instead of riding them, and the light diffuses further beside the shorter distance sound travels. More of them: a slightly darker note.' },
@@ -30,19 +30,14 @@ export const GROUPS = [
     params: [
       { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2),
         hint: 'How strong the ripples are, for the computer keys (a MIDI keyboard’s velocity does the same). The waves are linear, so it sets only how loud the note is.' },
-      { id: 'recombination', label: 'Time to recombination', perform: true, min: 0.1, max: 20, def: 1.5, log: true, fmt: secs,
+      { id: 'recombination', label: 'Recombination (how long after the strike)', perform: true, min: 0.1, max: 20, def: 1.5, log: true, fmt: secs,
         hint: 'How long the universe’s first 380,000 years take in the note. The clock runs in conformal time, the time light needs to cross a given distance: the key starts it at the beginning, and at recombination the light goes free. On the way, each harmonic’s wave swells and fades as it oscillates, the upper ones faster, and dies away as the photons diffuse.' },
-      { id: 'release', label: 'Free streaming on release', min: 0.05, max: 5, def: 0.5, log: true, fmt: secs,
+      { id: 'release', label: 'Free streaming (on release)', min: 0.05, max: 5, def: 0.5, log: true, fmt: secs,
         hint: 'Letting go of the key sets the light free (if recombination hasn’t yet): the photons stream away, and what reaches any one place comes from further and further off, crests and troughs together, so it averages out, the upper harmonics first. After this long the note has about a third of its strength (a tenth inside the plasma); after six times as long it is gone.' },
-    ],
-  },
-  {
-    title: 'Listening',
-    params: [
       { id: 'listener', label: 'Listen to', type: 'select', def: 'sky',
         options: [['sky', 'The sky (the CMB)'], ['plasma', 'Inside the plasma']], shortLabels: ['The sky', 'The plasma'],
         hint: 'The sky: the temperature of each wave’s light as it reaches us, its climb out of the gravitational well included (the Sachs–Wolfe effect), so the note holds the pattern recombination leaves, as the microwave background does. Inside the plasma: the temperature where the wave is. Once the light is free the waves run out and leave a low, dark hum, light made a little hotter by its fall into gravity’s wells; the note ends by itself about three times as long after recombination as it took to reach it.' },
-      { id: 'doppler', label: 'Doppler shift', type: 'checkbox', def: true, showIf: (P) => P.listener === 'sky',
+      { id: 'doppler', label: 'Doppler (shift, from the moving fluid)', type: 'checkbox', def: true, showIf: (P) => P.listener === 'sky',
         hint: 'The light of a fluid moving toward us is bluer, away redder. The fluid moves fastest a quarter cycle after it is most compressed, so the Doppler shift fills in each harmonic as its compression passes zero.' },
     ],
   },

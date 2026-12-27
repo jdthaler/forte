@@ -149,7 +149,7 @@ periodic path of pressure and tension through the normal form's plane. While
 a key is held, the bird repeats its syllable at the syllable rate:
 
 * **Whistle**: the breath and the tension held, one long note.
-* **Trill**: the breath on for *Sound in each syllable* of each period, with
+* **Trill**: the breath on for *Sound per syllable* of each period, with
   smooth rises and falls (a fifth of the sound each), and a silent
   mini-breath between: each syllable a fresh onset.
 * **Upsweeps** and **Downsweeps**: the trill's breath, with the tension
@@ -188,7 +188,7 @@ Riede et al. (2006) filmed northern cardinals singing under X-rays and
 found that they keep this cavity's resonance on the fundamental of the note
 they sing, so that it passes the fundamental and holds back the harmonics:
 that is why so much birdsong is a pure whistle, though the labia's swing is
-not a sine. **Mouth tuned to the note** (on at first) does this: the
+not a sine. **Tuned mouth** (on at first) does this: the
 resonance follows the frequency the labia are singing at, measured between
 their swings, within 4 ms.
 
@@ -206,7 +206,7 @@ finches, which sing that low, don't tune the cavity to the note at all: they
 keep it higher, at about 2.8 to 5.5 kHz, and bring out the harmonics there
 (Riede, Schilling and Goller 2013).
 
-With *Mouth tuned to the note* off, the cavity stays at *Mouth resonance
+With *Tuned mouth* off, the cavity stays at *Mouth resonance
 (fixed)*, about 4 kHz in Amador's zebra finch, and picks out whichever
 harmonics fall near it. It can be set lower than a songbird's, for a bigger
 bird.
@@ -234,8 +234,8 @@ harmonics run out before reaching it.
   between each; *Fast trill* at 25 a second is a canary's "tour". The mod
   wheel speeds any of them up. Upsweeps, downsweeps and the warble glide the
   pitch as the tension moves.
-* **The mouth.** Play a zebra finch above C6, then turn on *Mouth tuned to the
-  note*: the same labia come out as a whistle. Then play down the keyboard:
+* **The mouth.** Play a zebra finch above C6, then turn on *Tuned mouth*: the
+  same labia come out as a whistle. Then play down the keyboard:
   from C6 the mouth can go no lower, and the buzz comes back. With a fixed
   mouth, play up the keyboard and hear different harmonics light up under the 4
   kHz resonance, and the trachea's resonance at c/4L (a *Long trachea* puts it

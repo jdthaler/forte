@@ -51,21 +51,16 @@ export const GROUPS = [
     ],
   },
   {
-    title: 'Light and cell',
+    title: 'Light and loudspeaker',
     params: [
       { id: 'lamp', label: 'Lamps', type: 'select', def: 'battery',
-        options: [['battery', 'On batteries: a steady light'], ['50', 'On the mains, 50 Hz (Paris)'], ['60', 'On the mains, 60 Hz']],
+        options: [['battery', 'Batteries: a steady light'], ['50', '50 Hz mains (Paris)'], ['60', '60 Hz mains']],
         shortLabels: ['Batteries', '50 Hz', '60 Hz'],
         hint: 'The four tungsten lamps that light the discs. On alternating current the filament cools a little between the peaks, so its light ripples at twice the mains frequency (about 5 % at 50 Hz): every held note brings a 100 Hz hum with it, and sidebands 100 Hz either side.' },
       { id: 'cell', label: 'Photocell', type: 'select', def: 'potassium',
         options: [['potassium', 'Potassium (Toulon’s choice)'], ['selenium', 'Selenium (the cell Toulon ruled out)']],
         hint: 'What turns each octave’s light into current. A potassium cell answers at once and in proportion: the "cell without inertia" the patent asks for. Selenium answers slowly (part of it over 30 ms) and as the 0.6 power of the light, so its notes are muffled, swell in late and growl together when they share a cell.' },
-    ],
-  },
-  {
-    title: 'Amplifier and loudspeaker',
-    params: [
-      { id: 'drive', label: 'Valve amplifier drive', min: 0, max: 1, def: 0.15, step: 0.01, fmt: pct,
+      { id: 'drive', label: 'Amplifier drive (valves)', min: 0, max: 1, def: 0.15, step: 0.01, fmt: pct,
         hint: 'How hard the photocell’s tiny current drives the valve amplifier. A valve’s curve bends, more one way than the other. So the notes of a chord make sum and difference tones, faint at first and plain at full drive, where the peaks are rounded off too. A single note gains a little second harmonic.' },
       { id: 'speaker', label: 'Loudspeaker', type: 'select', def: 'cone',
         options: [['cone', 'Moving-coil cone (Rice and Kellogg, 1925)'], ['horn', 'Horn loudspeaker'], ['none', 'None: the amplifier’s output']],

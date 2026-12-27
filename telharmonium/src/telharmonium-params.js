@@ -16,7 +16,7 @@ const noteName = (m) => NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
 const HARMONICS = ['ground tone', 'octave', 'twelfth', 'fifteenth', 'seventeenth', 'nineteenth', 'flat twenty-first', 'twenty-second'];
 const ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
 const stops = (prefix, defs, manual) => defs.map((def, i) => ({
-  id: `${prefix}${i + 1}`, label: `${ORD[i]} harmonic (${HARMONICS[i]})`, min: 0, max: 8, def, step: 1,
+  id: `${prefix}${i + 1}`, label: `${ORD[i]} (harmonic: ${HARMONICS[i]})`, min: 0, max: 8, def, step: 1,
   fmt: (v) => (v < 0.5 ? 'off' : `${v.toFixed(0)} of 8`),
   hint: i === 0
     ? `The stop on ${manual}’s bus of ground tones: every key’s own alternator flows through it. Each step cuts out induction coils, 3 dB louder a step; 8 is the full switch. With the ground tone off, the harmonics above still make the note’s pitch heard: the ear supplies the low note, the phantom the organ builder Robert Hope-Jones heard in it. (The receivers’ magnets make a little of it too, far below the harmonics.)`
@@ -32,16 +32,23 @@ export const GROUPS = [
       { id: 'intonation', label: 'Intonation', type: 'select', def: 'tempered', perform: true, options: [['tempered', 'Equal temperament: each key its own shaft'], ['pierce', 'Pierce’s just thirds: from the held key’s shaft']],
         shortLabels: ['Equal', 'Just'],
         hint: 'The twelve shafts are geared in equal temperament, but each also carries its note’s 5th and 7th harmonics, a just major third and a just minor seventh above. Edwin Hall Pierce played thirds and sevenths on the keybanks wired to those: here a key a major third (or a minor seventh) above a key already held sounds from that key’s shaft, 5 : 4 (or 7 : 4), 13.7 ¢ flatter (31 ¢) than tempered. Fifths stay tempered, as Cahill and Pierce left them.' },
-      { id: 'top', label: 'Highest harmonic alternator', min: 1000, max: 16000, def: 4000, log: true, fmt: hz,
+      { id: 'top', label: 'Highest alternator (for the harmonics)', min: 1000, max: 16000, def: 4000, log: true, fmt: hz,
         hint: 'The fastest alternator a shaft carries for the harmonics. Harmonics above it don’t exist, so high notes have fewer of them and the top octave is a bare sine (each key keeps its own alternator): the 1906 machine reached about 4 kHz (McAllister). Carry the shafts on to hear every key with all eight.' },
       { id: 'tooth', label: 'Rotor-tooth error', min: 0, max: 0.1, def: 0.02, step: 0.001, fmt: (v) => `${(v * 100).toFixed(1)} %`,
         hint: 'How far the alternators’ rotor teeth are from the curve that makes a pure sine: the flux’s third harmonic, as a fraction of its fundamental. Cahill milled the teeth until the waves were "very nearly sinusoidal"; a little is left, and it adds a twelfth above every alternator: faint in the treble, stronger in the bass, where the receivers answer the twelfth far better than the note.' },
       { id: 'voicing', label: 'Field voicing', min: 0, max: 1, def: 0.9, step: 0.01, fmt: pct,
         hint: 'How far the rheostats on the alternators’ field coils make up for the receivers: Cahill set each alternator’s output "to compensate for the tendency of receiver diaphragms to produce some tones at different volumes". The 1906 diaphragm rings near 1 kHz and answers the bass weakly, and a horn’s mouth lets little bass out; at 100 % its response is undone, at 0 the bass is thin and the notes near 1 kHz stand out.' },
+    ],
+  },
+  {
+    title: 'Motor and buses',
+    params: [
       { id: 'droop', label: 'Motor’s speed droop', min: 0, max: 60, def: 6, step: 0.1, fmt: (v) => `${v.toFixed(1)} ¢`,
         hint: 'How much the 185 hp motor slows under the alternators’ electrical load, were ten notes to draw their full current with every stop out. They rob one another, so in fact ten notes come to about 40 % of it, and with the opening stops to 6 %. All the shafts are geared to it, so the whole instrument sags flat in tune with itself under big chords and comes back when they let go: "frequently the whole machine ran too slow, drifting down in pitch."' },
-      { id: 'flywheel', label: 'Flywheel time constant', min: 0.2, max: 30, def: 3, log: true, fmt: time,
+      { id: 'flywheel', label: 'Flywheel (time constant)', min: 0.2, max: 30, def: 3, log: true, fmt: time,
         hint: 'How quickly the massive shafts follow a change in the motor’s torque: their inertia over the motor’s drooping torque. The pitch sags and recovers this slowly, and pitch bend, which turns the motor’s field rheostat, takes as long to arrive.' },
+      { id: 'robbing', label: 'Bus load (robbing)', min: 0, max: 1, def: 0.15, step: 0.01, fmt: (v) => v.toFixed(2),
+        hint: 'The impedance of a bus’s transformer coil over one alternator winding’s. Every key on a bus shares that coil, so each note added takes current from the others: a many-toned chord can be softer than a single note. Cahill called it robbing. A soft stop adds to the coil, so it robs more.' },
     ],
   },
   {
@@ -52,21 +59,21 @@ export const GROUPS = [
         hint: 'How much a key’s speed sets its loudness, through an induction coil in each key’s circuit (the third Telharmonium’s touch control, 1911). At 0 every key switches its alternators in at full strength, as the relays of 1906 did; aftertouch presses a key further in.' },
       { id: 'split', label: 'Melody manual from', min: 36, max: 96, def: 60, step: 1, fmt: (v) => noteName(v),
         hint: 'Keys from here up play Manual II, the melody: its own eight stops, its own line and its own receivers. The keys below play Manual I, the accompaniment. In New York the two went out on separate lines, which let each be louder and balanced on its own.' },
-      { id: 'tau', label: 'Circuit time constant (L/R)', min: 0.5, max: 40, def: 4, log: true, fmt: (v) => `${v.toFixed(1)} ms`,
+      { id: 'tau', label: 'Circuit lag (time constant L/R)', min: 0.5, max: 40, def: 4, log: true, fmt: (v) => `${v.toFixed(1)} ms`,
         hint: 'The inductance over the resistance of the alternators’ windings and the buses. Switching a sine into such a circuit leaves a decaying offset, as large as the wave at the instant the relay closes: the "explosive puffs" with which every note began. Longer is a heavier thump and a fuller bass; short thins the bass below 1/(2π L/R).' },
       { id: 'contact', label: 'Relay contacts (closing time)', min: 0, max: 20, def: 6, step: 0.1, fmt: (v) => (v < 0.05 ? 'instant' : `${v.toFixed(1)} ms`),
         hint: 'How long a relay’s knife blades take to slide fully into their jaws, and to part again. While they engage the winding’s circuit follows them; faster than its time constant, the switch leaves the offset at full size and its edge rings the receivers’ diaphragms like "the rap of a metal mallet". Instant is a perfect switch.' },
-      { id: 'draws', label: 'Relay draws: harmonics up to', min: 1, max: 8, def: 8, step: 1, fmt: (v) => (v < 1.5 ? 'the ground tone alone' : `the ${ORD[Math.round(v) - 1]} (${HARMONICS[Math.round(v) - 1]})`),
+      { id: 'draws', label: 'Relay draws (harmonics up to)', min: 1, max: 8, def: 8, step: 1, fmt: (v) => (v < 1.5 ? 'the ground tone alone' : `the ${ORD[Math.round(v) - 1]} (${HARMONICS[Math.round(v) - 1]})`),
         hint: 'How many of its eight alternators a key’s relay switches onto the buses, from the ground tone up: fewer, a purer and duller note, whatever the stops say. A note’s own slide sets its own, and a held key’s relay opens or closes those blades as it changes, each with its click.' },
-      { id: 'robbing', label: 'Bus load (robbing)', min: 0, max: 1, def: 0.15, step: 0.01, fmt: (v) => v.toFixed(2),
-        hint: 'The impedance of a bus’s transformer coil over one alternator winding’s. Every key on a bus shares that coil, so each note added takes current from the others: a many-toned chord can be softer than a single note. Cahill called it robbing. A soft stop adds to the coil, so it robs more.' },
     ],
   },
   { title: 'Manual I stops (accompaniment)', bank: true, params: stops('a', [8, 5, 3, 2, 1, 0, 0, 0], 'Manual I') },
   { title: 'Manual II stops (melody)', bank: true, params: stops('m', [6, 8, 7, 6, 5, 4, 2, 3], 'Manual II') },
   {
-    title: 'Line',
+    title: 'Swell and line',
     params: [
+      { id: 'swell', label: 'Swell pedal', perform: true, min: 0, max: 1, def: 0.6, step: 0.01, fmt: pct,
+        hint: 'The electrical swell: a brush on a foot pedal that cuts 48 induction coils in or out of the circuit (MIDI CC11; the mod wheel opens it from here).' },
       { id: 'cable', label: 'Line', type: 'select', def: 'cable', options: [['cable', 'Telephone cable under the streets (#19 gauge)'], ['open', 'Open wire on poles (long distance)']],
         shortLabels: ['Cable', 'Open wire'],
         hint: 'What carries the music from the switchboards to the listener. A city cable is mostly resistance and capacitance, so it loses the highs quickly with distance; open wire on poles is heavy copper far apart, and carries them almost as well as the lows.' },
@@ -84,13 +91,6 @@ export const GROUPS = [
         hint: 'The permanent magnet’s flux, as the coil current that would match it, in units of one harmonic at a full stop. The pull goes as the square of the total flux, so the signal adds its own square: sum and difference tones that grow with the music, the "growling" of loud bass chords. A strong magnet keeps it linear.' },
       { id: 'horn', label: 'Horn length', min: 0, max: 3, def: 1.8, step: 0.01, fmt: (v) => (v < 0.005 ? 'no horn' : `${v.toFixed(2)} m`),
         hint: 'The paper horn on each receiver: a cone five or six feet long, which loads the diaphragm and carries the bass. It resonates on every multiple of c/2L (a complete cone, like a pipe open at both ends), and lets the highs out of its mouth. 0 is the bare receiver: with no horn to load it, the diaphragm rings on near its own pitch after every note.' },
-    ],
-  },
-  {
-    title: 'Pedal',
-    params: [
-      { id: 'swell', label: 'Swell pedal', perform: true, min: 0, max: 1, def: 0.6, step: 0.01, fmt: pct,
-        hint: 'The electrical swell: a brush on a foot pedal that cuts 48 induction coils in or out of the circuit (MIDI CC11; the mod wheel opens it from here).' },
     ],
   },
   {

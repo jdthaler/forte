@@ -60,8 +60,8 @@ inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 
 inline const ParamInfo kParams[p::count] = {
   {"figure", "Figure", "Figure", ParamKind::choice, 0, 9, 2, 1, false, true, kChoices_figure, 10, nullptr, 0, kKeys_figure},
-  {"shift", "Bow shift along the edge", "Figure", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_shift, 2},
-  {"finger", "Finger on a node", "Figure", ParamKind::toggle, 0, 1, 1, 1, false, true, nullptr, 0, nullptr, 0},
+  {"shift", "Bow shift (along the edge)", "Figure", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_shift, 2},
+  {"finger", "Finger (on a node)", "Figure", ParamKind::toggle, 0, 1, 1, 1, false, true, nullptr, 0, nullptr, 0},
   {"force", "Bow force (× threshold)", "Bow", ParamKind::continuous, 0.5, 30, 2.8, 0, true, true, nullptr, 0, kFormat_force, 1},
   {"speed", "Bow speed", "Bow", ParamKind::continuous, 0.02, 1, 0.1, 0, true, true, nullptr, 0, kFormat_speed, 1},
   {"rosin", "Rosin", "Bow", ParamKind::continuous, 0, 1, 0.6, 0.01, false, false, nullptr, 0, kFormat_rosin, 1},

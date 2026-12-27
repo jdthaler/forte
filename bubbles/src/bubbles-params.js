@@ -14,10 +14,12 @@ export const GROUPS = [
     params: [
       { id: 'depth', label: 'Nozzle depth', min: 0.1, max: 100, def: 0.3, log: true, fmt: depthFmt,
         hint: 'How far below the surface the nozzles sit. The water above adds ρgh to the pressure on the bubbles (1 atm per 10.3 m), and every pitch rises with √p₀. Near the surface the bubbles ring a little higher still, radiate less and ring longer.' },
-      { id: 'pressure', label: 'Air pressure above the water', min: 0.25, max: 4, def: 1, log: true, fmt: atm,
+      { id: 'pressure', label: 'Air pressure (above the water)', min: 0.25, max: 4, def: 1, log: true, fmt: atm,
         hint: 'Pump the tank up or down. Every pitch moves with √p₀: a quarter of an atmosphere puts the keyboard about an octave down. Bubbles already ringing follow it too.' },
-      { id: 'keepInTune', label: 'Keep in tune (re-size the bubbles)', type: 'checkbox', def: false,
+      { id: 'keepInTune', label: 'In tune (the bubbles re-sized)', type: 'checkbox', def: false,
         hint: 'Each nozzle then releases bubbles of the radius that sounds its note under the current depth, pressure, gas and liquid. Off: the nozzles stay as they were cut (30 cm of water, air, 1 atm) and the whole keyboard retunes.' },
+      { id: 'echo', label: 'Echo (off the surface, at the hydrophones)', type: 'checkbox', def: false,
+        hint: 'The water’s surface reflects sound back down, inverted. On, each hydrophone hears every bubble twice: directly, and from its mirror image above the surface, a fraction of a millisecond later at the default depth. The two cancel in the bass (at 30 cm A3 is 7 dB quieter and C5 3 dB; in a 10 cm tank most of the keyboard thins) and comb the treble; 20 m down the echo comes 27 ms later, a distinct slap. Off: the hydrophones hear the direct sound only, and the keyboard stays even.' },
     ],
   },
   {
@@ -29,14 +31,14 @@ export const GROUPS = [
       { id: 'liquid', label: 'Liquid', type: 'select', def: 'water',
         options: [['water', 'Water (1.0 mPa·s)'], ['gly90', '90 % glycerol (0.22 Pa·s)'], ['glycerol', 'Glycerol (1.41 Pa·s)']],
         hint: 'The liquid is the mass (ρ) and the viscous loss (μ). Glycerol is 1400 times as viscous as water: its loss, 4μ/ρωR², grows as the bubbles shrink, so the treble only thuds while the biggest bubbles still ring.' },
-      { id: 'vapour', label: 'Vapour in the bubbles', type: 'checkbox', def: false,
+      { id: 'vapour', label: 'Vapour (water’s, in the bubbles)', type: 'checkbox', def: false,
         hint: 'Bubbles in water carry water vapour, 2.3 kPa of it at 20 °C. As the wall moves the vapour condenses and evaporates rather than being squeezed, so only the gas is a spring: every pitch drops by about p_v/2p₀, 20 ¢ at the defaults and 76 ¢ under a quarter of an atmosphere. (90 % glycerol has about a third as much vapour; pure glycerol hardly any.) Off: the bubbles are dry gas.' },
     ],
   },
   {
     title: 'Nozzles',
     params: [
-      { id: 'rate', label: 'Bubbles per second (held key)', perform: true, min: 0.5, max: 40, def: 5, log: true, fmt: (v) => `${v < 10 ? v.toFixed(1) : v.toFixed(0)} /s`,
+      { id: 'rate', label: 'Bubble rate (while a key is held)', perform: true, min: 0.5, max: 40, def: 5, log: true, fmt: (v) => `${v < 10 ? v.toFixed(1) : v.toFixed(0)} /s`,
         hint: 'While a key is held its nozzle keeps releasing bubbles: a brook. Aftertouch opens the gas further, up to three times as many. A bubble must get clear of the nozzle before the next can follow, and a big one takes longer: in water A3 manages 18 a second at most, C5 28 and C6 39, and in glycerol the top keys one or two.' },
       { id: 'irregular', label: 'Irregularity', perform: true, min: 0, max: 1, def: 0.4, step: 0.01, fmt: (v) => (v === 0 ? 'a metronome' : v === 1 ? 'random (Poisson)' : `${(v * 100).toFixed(0)} % random`),
         hint: 'How random the gaps between bubbles are, and how much their kicks vary: 0 a metronome, 100 % independent releases.' },
@@ -46,13 +48,6 @@ export const GROUPS = [
         hint: 'How fast the neck pinches off. Quicker than a period, it rings the bubble fully; slower, it only nudges the small bubbles, and the treble fades.' },
       { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2),
         hint: 'How hard the neck snaps: the pressure kick, a fraction of the Laplace pressure 2σ/R. Harder is louder; the colour stays the same.' },
-    ],
-  },
-  {
-    title: 'Hydrophones',
-    params: [
-      { id: 'echo', label: 'Surface echo at the hydrophones', type: 'checkbox', def: false,
-        hint: 'The water’s surface reflects sound back down, inverted. On, each hydrophone hears every bubble twice: directly, and from its mirror image above the surface, a fraction of a millisecond later at the default depth. The two cancel in the bass (at 30 cm A3 is 7 dB quieter and C5 3 dB; in a 10 cm tank most of the keyboard thins) and comb the treble; 20 m down the echo comes 27 ms later, a distinct slap. Off: the hydrophones hear the direct sound only, and the keyboard stays even.' },
     ],
   },
   {

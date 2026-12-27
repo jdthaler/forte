@@ -15,12 +15,14 @@ export const GROUPS = [
         hint: 'The direct current the rheostat lets through. More is louder but slower to speak: a tenth of a second at 3 A, a second at 8 A. From about 11 A no new note starts, though a held one sings on to 17 A; at 18 A the arc hisses. The mod wheel takes it to 8 A.' },
       { id: 'gap', label: 'Electrode gap', perform: true, min: 0.5, max: 8, def: 3, step: 0.05, fmt: (v) => `${f2(v)} mm`,
         hint: 'A longer arc is louder: more of its power heats the gas and less the carbons (half a millimetre whispers). It also speaks faster, and sings and stays free of hiss up to a larger current.' },
-      { id: 'tau', label: 'Column time constant τ', min: 5, max: 300, def: 26, log: true, fmt: (v) => `${v < 10 ? f1(v) : v.toFixed(0)} µs`,
+      { id: 'tau', label: 'Time constant τ (of the column)', min: 5, max: 300, def: 26, log: true, fmt: (v) => `${v < 10 ? f1(v) : v.toFixed(0)} µs`,
         hint: 'How fast the column heats and cools. Slow (thick carbons): a fat hysteresis loop and a low ceiling, above which keys stay silent. Fast (Poulsen’s hydrogen-cooled arc): the arc follows its static curve to high notes.' },
       { id: 'restrike', label: 'Re-strike voltage', min: 1.1, max: 2.5, def: 1.25, step: 0.01, fmt: (v) => `${f2(v)} × burning`,
         hint: 'How far the column can cool before the white-hot carbons re-strike it. Low: the current never stops (Duddell’s first kind, a clear note). High: the arc goes out and re-strikes every cycle (the second kind, buzzing).' },
       { id: 'hiss', label: 'Hissing', min: 0, max: 2, def: 1, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} %`,
         hint: 'How loud the arc hisses above Ayrton’s hissing current (18 A at 3 mm), when air reaches the crater. Below it, this does nothing. 0 takes the hiss away, but such an arc still can’t sing.' },
+      { id: 'dist', label: 'Listening distance', min: 0.3, max: 5, def: 1, log: true, fmt: (v) => `${f2(v)} m`,
+        hint: 'The arc is a small source: its pressure falls as 1/r.' },
     ],
   },
   {
@@ -38,21 +40,8 @@ export const GROUPS = [
       { id: 'tune', label: 'Capacitors cut by', type: 'select', def: 'arc',
         options: [['arc', 'the sounding note'], ['kelvin', 'Kelvin’s formula']], shortLabels: ['The note', 'The formula'],
         hint: 'Kelvin’s formula 1/(2π√LC) ignores the arc: its thermal lag acts as a small inductance, and the notes sound flat: 1 % at C6, 2 % at C4 and 6 % at C3.', showIf: (P) => P.mode !== 'talk' },
-    ],
-  },
-  {
-    title: 'Talking arc',
-    empty: 'Set Arcs (in The circuit) to Talking arc to speak into the arc through a microphone.',
-    params: [
       { id: 'voice', label: 'Microphone level', min: 0, max: 6, def: 2, step: 0.05, fmt: (v) => `${f2(v)} V`, showIf: (P) => P.mode === 'talk',
         hint: 'The EMF the microphone transformer puts into the arc circuit. The arc turns the current it drives into sound; too little arc current and the arc howls on its own.' },
-    ],
-  },
-  {
-    title: 'Listening',
-    params: [
-      { id: 'dist', label: 'Listening distance', min: 0.3, max: 5, def: 1, log: true, fmt: (v) => `${f2(v)} m`,
-        hint: 'The arc is a small source: its pressure falls as 1/r.' },
     ],
   },
   {

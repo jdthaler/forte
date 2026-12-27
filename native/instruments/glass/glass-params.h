@@ -57,12 +57,12 @@ inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 
 inline const ParamInfo kParams[p::count] = {
   {"press", "Finger pressure", "Finger", ParamKind::continuous, 0.1, 20, 6, 0, true, true, nullptr, 0, kFormat_press, 1},
-  {"rub", "Finger below the rim", "Finger", ParamKind::continuous, 0, 10, 0, 0.5, false, false, nullptr, 0, kFormat_rub, 2},
+  {"rub", "Finger depth (below the rim)", "Finger", ParamKind::continuous, 0, 10, 0, 0.5, false, false, nullptr, 0, kFormat_rub, 2},
   {"wet", "Skin moisture", "Finger", ParamKind::continuous, 0, 1, 0.85, 0.01, false, false, nullptr, 0, kFormat_wet, 3},
   {"v0", "Stribeck speed v₀", "Finger", ParamKind::continuous, 0.05, 2, 0.5, 0, true, false, nullptr, 0, kFormat_v0, 1},
   {"rough", "Skin ridges (friction noise)", "Finger", ParamKind::continuous, 0, 0.1, 0.02, 0.001, false, false, nullptr, 0, kFormat_rough, 1},
   {"speed", "Treadle speed", "Spindle", ParamKind::continuous, 0.1, 3, 0.5, 0, true, true, nullptr, 0, kFormat_speed, 1},
-  {"treadle", "Treadle unevenness", "Spindle", ParamKind::continuous, 0, 0.3, 0.06, 0.005, false, false, nullptr, 0, kFormat_treadle, 1},
+  {"treadle", "Uneven treadle", "Spindle", ParamKind::continuous, 0, 0.3, 0.06, 0.005, false, false, nullptr, 0, kFormat_treadle, 1},
   {"split", "Doublet split (irregularity)", "Glass", ParamKind::continuous, 0, 40, 12, 0.1, false, false, nullptr, 0, kFormat_split, 1},
   {"loss", "Glass loss factor", "Glass", ParamKind::continuous, 0.00003, 0.003, 0.0004, 0, true, false, nullptr, 0, kFormat_loss, 5},
   {"water", "Water in the bowls", "Glass", ParamKind::continuous, 0, 0.8, 0, 0.01, false, false, nullptr, 0, kFormat_water, 1},

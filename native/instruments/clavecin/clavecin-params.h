@@ -17,13 +17,14 @@
 namespace forte::clavecin {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { globe, limit, jar, leak, unison, eta, strike, gap, ball, thread, bounce, travel, leverGap, fullRange, crack, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { globe, limit, jar, leak, crack, unison, eta, strike, gap, ball, thread, bounce, travel, leverGap, fullRange, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
 inline const FormatSegment kFormat_globe[] = {{0, "not turning", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " µA", 1000000, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_limit[] = {{kNoLimit, "", " kV", 0.001, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_leak[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, true}};
+inline const FormatSegment kFormat_crack[] = {{0, "silent", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " % of each spark’s energy", 100, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_unison[] = {{kNoLimit, "", " ¢ apart", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_eta[] = {{kNoLimit, "", "", 1, 0, 1, false, true, false, false}};
 inline const FormatSegment kFormat_strike[] = {{kNoLimit, "", " % of the height above the lip", 100, 0, 0, false, false, false, false}};
@@ -33,7 +34,6 @@ inline const FormatSegment kFormat_thread[] = {{kNoLimit, "", " cm", 100, 0, 1, 
 inline const FormatSegment kFormat_bounce[] = {{kNoLimit, "", " of its speed, off a solid block", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_travel[] = {{9.999999999999998, "", " ms at velocity 0.7", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " ms at velocity 0.7", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_leverGap[] = {{0, "on the earthed rod", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " mm short of the earthed rod", 1000, 0, 1, false, false, false, false}};
-inline const FormatSegment kFormat_crack[] = {{0, "silent", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " % of each spark’s energy", 100, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const char *const kChoices_venue[] = {"Studio", "Room", "Recital hall", "Concert hall", "Cathedral"};
 inline const char *const kKeys_venue[] = {"studio", "room", "recital", "hall", "cathedral"};
@@ -63,17 +63,17 @@ inline const ParamInfo kParams[p::count] = {
   {"limit", "Conductor’s limit", "Electricity", ParamKind::continuous, 3000, 20000, 14000, 100, false, true, nullptr, 0, kFormat_limit, 1},
   {"jar", "Leyden jar", "Electricity", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
   {"leak", "Charge holds for", "Electricity", ParamKind::continuous, 2, 3600, 600, 0, true, false, nullptr, 0, kFormat_leak, 1},
+  {"crack", "Spark crack", "Electricity", ParamKind::continuous, 0, 0.01, 0.0005, 0.0001, false, false, nullptr, 0, kFormat_crack, 2},
   {"unison", "Unison", "Bells", ParamKind::continuous, 0, 20, 3, 0.5, false, false, nullptr, 0, kFormat_unison, 1},
-  {"eta", "Bronze loss factor η", "Bells", ParamKind::continuous, 0.00005, 0.002, 0.00025, 0, true, false, nullptr, 0, kFormat_eta, 1},
-  {"strike", "Where the clapper strikes", "Bells", ParamKind::continuous, 0, 0.5, 0.06, 0.01, false, false, nullptr, 0, kFormat_strike, 1},
+  {"eta", "Bronze loss η", "Bells", ParamKind::continuous, 0.00005, 0.002, 0.00025, 0, true, false, nullptr, 0, kFormat_eta, 1},
+  {"strike", "Strike point (where the clapper lands)", "Bells", ParamKind::continuous, 0, 0.5, 0.06, 0.01, false, false, nullptr, 0, kFormat_strike, 1},
   {"gap", "Gap to each bell", "Clappers", ParamKind::continuous, 0.0022558, 0.011279, 0.0056395, 0.0001, false, false, nullptr, 0, kFormat_gap, 1},
   {"ball", "Clapper’s radius", "Clappers", ParamKind::continuous, 0.0015, 0.006, 0.003, 0.0001, false, false, nullptr, 0, kFormat_ball, 1},
   {"thread", "Silk thread", "Clappers", ParamKind::continuous, 0.03, 0.4, 0.1, 0.005, false, false, nullptr, 0, kFormat_thread, 1},
   {"bounce", "Bounce", "Clappers", ParamKind::continuous, 0.1, 0.9, 0.9, 0.01, false, false, nullptr, 0, kFormat_bounce, 1},
-  {"travel", "Key: the lever’s travel", "Keys", ParamKind::continuous, 2, 200, 12, 0, true, false, nullptr, 0, kFormat_travel, 2},
-  {"leverGap", "Lever: stops short of earth", "Keys", ParamKind::continuous, 0, 0.006, 0, 0.0001, false, false, nullptr, 0, kFormat_leverGap, 2},
+  {"travel", "Lever travel time", "Keys", ParamKind::continuous, 2, 200, 12, 0, true, false, nullptr, 0, kFormat_travel, 2},
+  {"leverGap", "Lever stops short (of earth)", "Keys", ParamKind::continuous, 0, 0.006, 0, 0.0001, false, false, nullptr, 0, kFormat_leverGap, 2},
   {"fullRange", "Full range (A0–C8)", "Keys", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
-  {"crack", "Spark crack", "Listening", ParamKind::continuous, 0, 0.01, 0.0005, 0.0001, false, false, nullptr, 0, kFormat_crack, 2},
   {"room", "Room (salon)", "Output", ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},

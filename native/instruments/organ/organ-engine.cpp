@@ -84,8 +84,13 @@ Params paramsOf(const double *P) {
   q.vib = (int)P[p::vib];
   q.sections = P[p::sections]; q.sectionDelay = P[p::sectionDelay]; q.scanRate = P[p::scanRate];
   q.expression = P[p::expression]; q.drive = P[p::drive];
-  q.hornSlow = P[p::hornSlow]; q.hornFast = P[p::hornFast]; q.drumSlow = P[p::drumSlow]; q.drumFast = P[p::drumFast];
-  q.hornAccel = P[p::hornAccel]; q.hornDecel = P[p::hornDecel]; q.drumAccel = P[p::drumAccel]; q.drumDecel = P[p::drumDecel];
+  // the horn's speeds and the rotors' inertia; the drum keeps its speeds' share of the horn's, and each
+  // time constant its share of the inertia (a real Leslie's, the defaults in organ-engine.h)
+  const Params real;
+  q.hornSlow = P[p::rotorSlow]; q.drumSlow = q.hornSlow * (real.drumSlow / real.hornSlow);
+  q.hornFast = P[p::rotorFast]; q.drumFast = q.hornFast * (real.drumFast / real.hornFast);
+  const double J = P[p::rotorInertia];
+  q.hornAccel = J * real.hornAccel; q.hornDecel = J * real.hornDecel; q.drumAccel = J * real.drumAccel; q.drumDecel = J * real.drumDecel;
   q.hornRadius = P[p::hornRadius]; q.micDist = P[p::micDist]; q.micSpread = P[p::micSpread];
   q.balance = P[p::balance]; q.crossover = P[p::crossover]; q.reflections = P[p::reflections];
   // the Leslie switch: bypassed, or on at a speed (bypassing it leaves the speed the rotors spin

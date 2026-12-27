@@ -60,7 +60,7 @@ inline const ParamInfo kParams[p::count] = {
   {"gust", "Gustiness", "Wind", ParamKind::continuous, 0, 0.3, 0, 0.005, false, true, nullptr, 0, kFormat_gust, 2},
   {"gustTime", "Gust time scale", "Wind", ParamKind::continuous, 0.3, 6, 1.5, 0, true, false, nullptr, 0, kFormat_gustTime, 1},
   {"tuning", "Tuning", "Strings", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_tuning, 2, nullptr, 0, kKeys_tuning},
-  {"n0", "Sounding harmonic n₀", "Strings", ParamKind::continuous, 2, 6, 3, 1, false, false, nullptr, 0, kFormat_n0, 3},
+  {"n0", "Harmonic n₀ (the one that sounds)", "Strings", ParamKind::continuous, 2, 6, 3, 1, false, false, nullptr, 0, kFormat_n0, 3},
   {"unison", "Unison note", "Strings", ParamKind::continuous, 43, 67, 55, 1, false, false, nullptr, 0, kFormat_unison, 1},
   {"q", "String Q", "Strings", ParamKind::continuous, 100, 3000, 500, 0, true, false, nullptr, 0, kFormat_q, 1},
   {"mass", "String mass (winding)", "Strings", ParamKind::continuous, 1, 8, 1, 0, true, false, nullptr, 0, kFormat_mass, 1},

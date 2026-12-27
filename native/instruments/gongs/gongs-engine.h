@@ -178,6 +178,7 @@ class GongEngine : public Engine {
  public:
   static constexpr int MAX_VOICES = 16; // live voices; with those fading out, the pool's size
   static constexpr int POOL = 40;
+  static constexpr int NL_VOICES = 4; // gongs on their (costly) nonlinear coupling at once, at High
   explicit GongEngine(double fs);
   ~GongEngine() override;
 
@@ -198,6 +199,8 @@ class GongEngine : public Engine {
   int voices(Voice **out) const { for (int i = 0; i < nv; i++) out[i] = order[i]; return nv; }
   bool ready(); // the tables for the parameters are built (or being built: false)
 
+  void limits(int nl, int terms) { nlVoices = nl; couplings = terms; } // the gongs and the coupling terms kept (for the next setParams)
+
   // read by the voices
   int subVoices = 0;
   double loudest = 0, loud = 0;
@@ -215,6 +218,7 @@ class GongEngine : public Engine {
     void push(double l, double r);
   };
   Upsampler &bus(int R) { return buses[R == 1 ? 0 : R == 2 ? 1 : R == 4 ? 2 : 3]; }
+  Spec wanted() const { Spec s = specOf(P.data()); s.terms = couplings; return s; } // the tables the parameters ask for
   Voice *add(int key, const Shell &S);
   void remove(int i);
   void start(int key, double velocity); // noteOn, with the tables ready
@@ -223,6 +227,7 @@ class GongEngine : public Engine {
 
   std::array<double, p::count> P{};
   bool hasP = false;
+  int nlVoices = NL_VOICES, couplings = TERMS;
   Shells shells;
   std::array<Voice, POOL> pool;
   std::array<Voice *, POOL> order{}; // the voices playing, oldest first

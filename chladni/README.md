@@ -225,7 +225,7 @@ under them.
   swells by up to 6 dB more.
 - **The bass speaks late**: a bass plate takes many of its own slow cycles to
   build up (about 1 s on A2, 1.5 s on A1), as a big plate does under a bow.
-- **The finger**: lift it (**Finger on a node**). On the diagonals a lower
+- **The finger**: lift it (**Finger**). On the diagonals a lower
   mode takes the bow, and the sand goes to its lines.
 - **The mod wheel**: move the bow along the edge. A note that has the bow
   keeps it; with the wheel up, each new note can be taken by a rival mode at
