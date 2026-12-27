@@ -6,7 +6,7 @@ import { frame, number, say, viewLevel, viewTools } from '../../shared/plot.js';
 import { betaOn, flowShape, pressureShape } from './pyrophone-model.js';
 
 const roundTo = (v) => +v.toPrecision(2);
-const FONT = '10px system-ui, sans-serif';
+const FONT = '10px "Forte Sans", system-ui, sans-serif';
 const line = (ctx, pts) => { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); };
 const dot = (ctx, x, y, r, fill = true) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); if (fill) ctx.fill(); else ctx.stroke(); };
 

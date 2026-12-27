@@ -724,7 +724,7 @@ async function viewPage(browser, url, page, size, at) {
 }
 
 // The swatches of the keys under the views have the colours the views are drawn in: shared/views.js reads
-// them from the page itself, and a theme (shared/themes/) may give the page's body other accents.
+// them from the page itself, and the page's body may have another accent (shared/layout.css, data-world).
 const LEGENDS = () => {
   const colour = (value) => { const e = document.createElement('i'); e.style.background = value; document.body.append(e); const c = getComputedStyle(e).backgroundColor; e.remove(); return c; };
   const page = getComputedStyle(document.documentElement), f = [];

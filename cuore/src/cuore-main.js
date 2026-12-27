@@ -153,7 +153,7 @@ animate(() => {
     ['copper (sink)', `${P.tbase.toFixed(3)} mK`, '#6b3d22'],
     ['thermistor', `${sig(model.resistance(P.t0, now.V, now.Te) / 1e6)} MΩ`, null],
     ['its voltage', `${(now.V * 1e3).toFixed(3)} mV`, null]].filter((r, i) => lv === 2 || i < plain.length).map(([name, value, colour], i) => [lv === 2 ? `${name}: ${value}` : plain[i], colour]);
-  ctx.font = lv === 1 ? '12px system-ui, sans-serif' : '11px system-ui, sans-serif';
+  ctx.font = lv === 1 ? '12px "Forte Sans", system-ui, sans-serif' : '11px "Forte Sans", system-ui, sans-serif';
   const legendW = 16 + Math.max(0, ...rows.map(([text]) => ctx.measureText(text).width)), step = lv === 1 ? 18 : 15;
   // the schematic beside the legend when both fit, else above it
   const beside = (w - legendW - 12) / 1.75 >= h * 0.3;

@@ -222,7 +222,7 @@ animate((t) => {
   const cw = w / cols, ch = h / rows;
   const span = Math.max(c.reach, 0.6) * 1.25;
   const ink = css('--text'), muted = css('--muted'), acc = css('--accent'), acc2 = css('--accent-2'), grid = css('--grid');
-  ctx.font = '10px system-ui, sans-serif';
+  ctx.font = '10px "Forte Sans", system-ui, sans-serif';
   list.forEach((x, i) => {
     const ox = (i % cols) * cw, oy = Math.floor(i / cols) * ch;
     const k = Math.min((cw * 0.42) / span, (ch * 0.3) / Math.max(span * 0.4, 0.5));

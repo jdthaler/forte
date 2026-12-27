@@ -121,7 +121,7 @@ animate(() => {
   const F = frame(ctx, w, h, { x: { lo: view[0], hi: view[1], name: 'current', unit: 'A', words: ['little current', 'much current'] }, y: { lo: view[2], hi: view[3], name: 'voltage', unit: 'V', words: ['low voltage', 'high voltage'] } });
   const { X, Y } = F, { l: padL, t: padT } = F.box, W = F.box.r - padL, H = F.box.b - padT;
   ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, W, H); ctx.clip();
-  ctx.font = '10px system-ui, sans-serif'; ctx.lineWidth = 1;
+  ctx.font = '10px "Forte Sans", system-ui, sans-serif'; ctx.lineWidth = 1;
   // regions: the column collapsed (re-strike) and hissing
   ctx.fillStyle = css('--out'); ctx.fillRect(padL, padT, X(o.Xm) - padL, H);
   if (Ih < iMax) { ctx.fillStyle = css('--hiss'); ctx.fillRect(X(Ih), padT, padL + W - X(Ih), H); ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(255,140,110,0.6)'; ctx.beginPath(); ctx.moveTo(X(Ih), padT); ctx.lineTo(X(Ih), padT + H); ctx.stroke(); ctx.setLineDash([]); }
@@ -203,7 +203,7 @@ animate(() => {
     ctx.beginPath(); ctx.ellipse(xa, cy, rod * 0.35, rod * 0.95, 0, 0, TAU); ctx.fill();
     ctx.fillStyle = `rgba(255,190,120,${0.5 + 0.3 * bright})`; ctx.beginPath(); ctx.arc(xb, cy, rod * 0.3, 0, TAU); ctx.fill();
     if (k === (msg?.focus ?? 0)) glowHands.handle({ x: xb, y: cy, params: ['gap'], cursor: 'ew-resize', set: (x) => ({ gap: ((2 * (x - cx) - 6) * 8) / (cw * 0.5) }) });
-    if (n > 1) { ctx.fillStyle = css('--muted'); ctx.textAlign = 'center'; ctx.font = '10px system-ui, sans-serif'; say(ctx, { basic: arcs[k].keys.map(noteName).join(' '), advanced: arcs[k].keys.map(noteName).join(' ') || '·' }, cx, h - 6, { align: 'center' }); }
+    if (n > 1) { ctx.fillStyle = css('--muted'); ctx.textAlign = 'center'; ctx.font = '10px "Forte Sans", system-ui, sans-serif'; say(ctx, { basic: arcs[k].keys.map(noteName).join(' '), advanced: arcs[k].keys.map(noteName).join(' ') || '·' }, cx, h - 6, { align: 'center' }); }
   }
   say(ctx, { basic: '+', advanced: '+ carbon' }, 10, 20); say(ctx, { basic: '−', advanced: '− carbon' }, w - 10, 20, { align: 'right' });
   say(ctx, { basic: 'the glowing air between them sings', advanced: `gap ${P.gap.toFixed(1)} mm · a cycle slowed to ${(70 / 60).toFixed(1)} s` }, w / 2, 20, { align: 'center' });
@@ -221,7 +221,7 @@ animate(() => {
   const a = msg?.arcs?.[msg.focus], Idc = a?.I ?? o.I0, Iac = a?.Iac ?? 0, keys = a?.keys ?? [];
   const yT = Math.max(24, h * 0.2), yB = h - Math.max(16, h * 0.14), xE = w * 0.06, xRb = w * 0.2, xLb = w * 0.38, xA = w * 0.55, xL = w * 0.7, xC = w * 0.9;
   const wire = css('--muted'), lit = css('--accent');
-  ctx.strokeStyle = wire; ctx.lineWidth = 1.5; ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
+  ctx.strokeStyle = wire; ctx.lineWidth = 1.5; ctx.font = '10px "Forte Sans", system-ui, sans-serif'; ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
   const line = (x0, y0, x1, y1) => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); };
   const coil = (x0, x1, y, turns) => { ctx.beginPath(); const s = (x1 - x0) / turns; ctx.moveTo(x0, y); for (let k = 0; k < turns; k++) ctx.arc(x0 + s * (k + 0.5), y, s / 2, Math.PI, 0); ctx.stroke(); };
   // supply loop: battery, rheostat, choke, arc

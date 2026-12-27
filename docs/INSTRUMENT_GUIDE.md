@@ -95,7 +95,7 @@ what a view draws) and for tools that make the C++'s data tables (`tools/*-nativ
 | `handles.js` | views you can change: `handles(shell, canvas)` gives a view its white rings to drag (`handle`), its things to tap (`choice`) and its notes to press (`note`), each listed as the view draws it, with the label by the pointer, the hand in the view's title that says what can be done, touch, and a plugin window's parameters looked after. A view that fits its scale to what it shows holds it still under a drag with `steady`; one that draws only on a change asks `awake` each frame. Every page's views do it through this one file (see *To fit in*, below). |
 | `impulses.js` | the rooms: `roomIR` (the pages' original synthetic room) and the venues (`VENUES`: a studio and three halls built from their size, walls and air: image sources, then a tail decaying in each octave in Eyring's time) |
 | `tuning.js`, `tuning-ui.js` | the keyboard's tuning, the same on every instrument and in the plugins (`native/core` `tuning.h`): the pitch standard (A4), the temperament (equal, meantone, the well temperaments, Pythagorean, just, custom) on a root key, and a custom temperament's cents; `readScala` reads a Scala file (`.scl`) into them. `tuning-ui.js` is the pages' *Load a Scala file* button, which `user-presets.js` adds under Temperament. |
-| `quality.js` | the Quality setting (High, Medium, Low): how much of its physics the engine plays, for phones and older computers. One choice per browser, for every page, chosen from the CPU and latency readouts in the header (`qualityControl()`: one button, a `<select>` laid over the two, with dashes until the audio plays) and in no preset or link; `connectQuality(node)` sends it to the page's engine and suggests a lower setting when the audio drops out. `cpuReadout(el, load)` writes the CPU readout, its number at a width that holds. |
+| `quality.js` | the Quality setting (High, Medium, Low): how much of its physics the engine plays, for phones and older computers. One choice per browser, for every page, chosen from the CPU and latency readouts in the header (`qualityControl()`: one button, a `<select>` laid over the two, with dashes until the audio plays, which has the Background motion too, `world.js`) and in no preset or link; `connectQuality(node)` sends it to the page's engine and suggests a lower setting when the audio drops out. `cpuReadout(el, load)` writes the CPU readout, its number at a width that holds. |
 | `latency.js` | the latency readout beside the CPU's (`latencyReadout()`, a dash at first; `showLatency(ctx)`, which the shell calls with each CPU report): the browser's audio buffer (`baseLatency`) and the audio device's share (`outputLatency`; a Safari before 18.4 has only the first, and the readout says ≥), in whole ms at a width that holds, its two shares in the tooltip. On wide screens the button reads "CPU 12 % \| Latency 21 ms"; where How it works is just its icon, the two readouts stack. A plugin's window has none: the host owns the latency. |
 | `registry.js`, `search.js` | the instrument list behind the landing page and the menus, with the sections, the front page's *Start here* row (`START`) and which instruments it marks New (`isNew`, six weeks from the day `tools/release.mjs` writes as `added`); `search.js` is the front page's search over it (word starts, without case or accents) and over `ALSO`, the other words people look for an instrument by that its card doesn't say, such as what sounds in it (add a new instrument's there) |
 | `presets.js`, `user-presets.js` | your own presets and shared links. `presets.js` is the format, the same in the plugins (`native/plugin/presets.cpp`): every parameter of the contract by id, in a versioned file or in a link's fragment. `user-presets.js` adds them to the Presets menu (save, link, a sheet to play, link, save to a file, delete and open files); the shell attaches it, and a page with its own state calls `attachPresets` with how to get and set its parameters by contract id (the organ's console is `CONSOLE.get` and `CONSOLE.put`) and its `DEFAULTS`. |
@@ -115,7 +115,8 @@ what a view draws) and for tools that make the C++'s data tables (`tools/*-nativ
 | `dropdown.js` | the panel a dropdown opens. The Presets menus' open by mouse or by finger; every other dropdown keeps the system's picker for a finger |
 | `preset-menus.js` | the presets as two menus: *Start here* (the descriptor's eight `picks`), the headings and *Your presets* in the first (`#preset-kind`), and in the second, `#preset`, those of the kind chosen, which open as it is chosen. `#preset` keeps every option, the other kinds' marked `data-off`; code that sets its value says so with a `forte-named` event on it. On a phone held upright there is one, `#preset`, which opens on the picks with the other headings folded |
 | `instrument.css`, `forte.css` | page layout; Forte nav and notes |
-| `themes/` | what an instrument's controls are made of: a stylesheet for each of the six themes, with their fonts and textures ("The themes", below) |
+| `world.js`, `worlds/` | the planet an instrument's controls stand over, and how it turns: `raiseWorld()`, which `layout.js` calls, `motion()`, `setMotion()` and `onMotion()`; the pictures of its ground ("The look, and the worlds", below) |
+| `fonts/` | EB Garamond and Forte Sans, the site's two fonts |
 
 Every page uses the shell. The five oldest (the Ribbon Piano, Tonewheel Organ, Tine Piano, and
 Black-Hole and Huygens Keyboards) predate it and moved onto it later; the organ's drawbars and
@@ -488,45 +489,55 @@ pedal lifts takes it as it is, through `forte/damper.h`'s `DamperPedal`, whose
 holds both kinds to it). Pick whichever makes physical sense,
 and say which in the footer help.
 
-### The themes
+### The look, and the worlds
 
-What the controls are made of follows what the instrument is made of. There are six themes, each
-a stylesheet in `shared/themes/`, and an instrument's is its `theme` in `shared/registry.js`:
+Every page has one look (Jesse, 2026-12-27: clean, contemporary and other-worldly, drawn from physics,
+with nothing that could be taken for data, a control or a state). The views stand on the dark of space.
+Under the controls turns a planet seen from orbit, and the controls and the keys are on dark glass over
+it. What differs from one instrument to the next is its world, which goes by what it is made of: the
+`world` in `shared/registry.js`, and `data-world` on the page's `<body>`, which `test/site-tests.mjs`
+checks against it. A world comes with its instrument and is never a setting.
 
-| theme | made of | for |
+| world | seen from orbit | for |
 |---|---|---|
-| `wood` | walnut, brass, ivory and ebony | strings, pipes, reeds, bars, bowed glass, the voice |
-| `foundry` | verdigris copper, cast iron, rivets, sight glasses and handwheels | bells, metal bars, brass, steam and flame |
-| `electric` | a black crinkle panel, moulded knobs, lit displays (the plain look of `shared/layout.css`) | pickups, valves, neon lamps, loudspeakers |
-| `lab` | dark enamelled rack panels, engraved legends, lit readouts | the devices built to study physics |
-| `paper` | pale ink on dark paper, as an engraved plate printed in reverse | sand, soap, springs, wind, birds |
-| `sky` | lines of light on a dark sky, no hardware | black holes, stars, atoms, fields |
+| `giant` | a banded giant, its clouds like the grain of wood | strings, pipes, reeds, bars, bowed glass, the voice |
+| `copper` | copper land between green seas | bells, metal bars, brass, steam and flame |
+| `molten` | a dark crust, light in its cracks in the instrument's colour | pickups, valves, neon lamps, loudspeakers |
+| `ice` | cracked blue ice | the devices built to study physics |
+| `dunes` | sand in long dunes | sand, soap, springs, wind, birds |
+| `rings` | no ground, only rings of light in the instrument's colour | black holes, stars, atoms, fields |
 
-The page says it twice, and `test/site-tests.mjs` checks both against the registry: `data-theme` on its
-`<body>`, and the theme's stylesheet as the last `<link>`, after `shared/layout.css`. A theme comes with
-its instrument and is never a setting. It changes materials, shapes and lettering, and **never where a
-control sits or how it works**, so that learning one instrument teaches the rest. What to know before
-changing one:
+What to know before changing any of it:
 
-- `shared/layout.css` draws buttons and sliders from variables, and a theme sets those: `--btn`,
-  `--btn-hover`, `--btn-down` and their ink, edge and shadows; on a slider `--slot` (with the fill, which
-  must reach `--fill`), `--cap`, `--scale` and their sizes, and on the body `--cap-w`, by which
-  `shared/moves.js` places its marks. So a slider is written once for Chrome, Safari and Firefox.
-  `--sheet` and its shades are the menus and windows that open over the page.
-- Set colours on the body or below it, never on `:root`: the views read `:root` (`css()` in
-  `shared/views.js`), and draw as they always do. `paper` and `sky` blend them
-  with what is behind them.
-- Every theme is dark, so that the instruments look like one family: pale lettering on a dark ground, and
-  the instrument's `--accent`, picked to be read on dark, as it is (`paper` mixes a little of its ink in).
-- The front page and the credits belong to no theme: they have one look of their own (`landing.css`), black
-  lacquer, gilt lettering and red felt, with the same switches and lamps, and every card is alike.
-- No capitals: `text-transform` turns σ into Σ and ms into MS.
-- On a phone the header, the controls' bar and the keys stick, so they need a solid ground.
-- The fonts are under the SIL Open Font License (`shared/themes/fonts/OFL.txt`), and
-  `node tools/make-textures.mjs` draws the textures, none of them a photograph.
+- **The horizon** (`shared/world.js`) is at the middle of the controls while any view is on, so the views
+  have only darkness behind them, and rises to the middle of the views' place when every one is off.
+- **Its turning** is the *Background motion* in the CPU and latency menu (`shared/quality.js`): Slow, Fast
+  or Off, one choice for every page; Off where the system asks for less motion. Nothing else on a page
+  moves for decoration.
+- **It costs the sound nothing.** One canvas (WebGL 2) at 30 frames a second at most, started once the page
+  has loaded; without a graphics processor it stands still. The glass is a dark tint over the page and the
+  ground drawn out of focus under it: no `backdrop-filter` over a moving picture.
+- **The grounds** (`shared/worlds/`), and the front page's black hole, are computed by `tools/make-worlds.py`.
+  None is a photograph.
+- **The lettering** is EB Garamond for names and headings (`--serif`) and Forte Sans for everything else
+  (`--sans`; on a canvas `"Forte Sans", system-ui, sans-serif`, as `shared/plot.js` has it). Forte Sans is Jost
+  with every Greek letter, arrow and sign of physics the pages use, made by `tools/make-fonts.py`: a sign it
+  has not falls back to the device's own font, so add it there. Its digits are all of one width, so a value
+  never moves what is beside it. All are under the SIL Open Font License (`shared/fonts/OFL.txt`).
+- **The controls** are drawn once, in `shared/layout.css`, flat and white at a few strengths, with the
+  instrument's `--accent` for what is on or set. A slider's slot is `--slot` (its fill must reach `--fill`)
+  and its cap `--cap-w` wide, on the body, by which `shared/moves.js` places its marks: so a slider is
+  written once for Chrome, Safari and Firefox. A tick or a mark on a control stands for a value, or isn't there.
+- **Colours the views read** (`css()` in `shared/views.js`) are on the root element; `--accent` on the body can be
+  another (the `giant` pages'), and the views keep the page's own (`--drawn`).
+- **No capitals:** `text-transform` turns σ into Σ and ms into MS.
+- On a phone the header, the controls' bar and the keys stick, so they need a solid ground, and the world
+  scrolls with the page.
+- The front page and the credits (`landing.css`) have the same dark, lettering and buttons under a black
+  hole, which stands still, and every card there is alike.
 
 **Tablets, phones and layout.** `shared/layout.js` and `shared/layout.css`
-(loaded last in `<head>` but for the theme) give every page the same layout, top to bottom:
+(loaded last in `<head>`) give every page the same layout, top to bottom:
 - **The header.** The instrument's name is also the menu (Forte's home
   page and every instrument, from `shared/nav.js`; the page's `<h1>`
   moves into it). Then How it works, MIDI and Panic. The first key starts the
@@ -923,8 +934,8 @@ AU code from its descriptor (`plugin: { code }`, which then leaves the descripto
 in one of the five sections (`phenomena` for physical phenomena, `devices` for the apparatus
 physicists build to study them, `experimental`, `electric` or `traditional`), in the place it earns there: the most striking or best
 known come first, and the README's table has the same order. Put the words people might look for it by, such as what sounds in it,
-in `ALSO` (`shared/search.js`). Give it the `theme` of what it is made of ("The themes", above), and its page
-the same: the template's is `electric`, in its `<body>` and its last stylesheet. Then add a note to `changes/` with a
+in `ALSO` (`shared/search.js`). Give it the `world` of what it is made of ("The look, and the worlds", above), and its page
+the same: the template's is `molten`, in its `<body>`. Then add a note to `changes/` with a
 `### <Name> (new)` section, which becomes its `CHANGELOG.md` entry when it is released. The landing page (its tabs and search) and
 every menu pick it up, and `test/site-tests.mjs` checks that all of this
 agrees. Then make its picture and tags for shared links (`node tools/make-previews.mjs <slug>`,

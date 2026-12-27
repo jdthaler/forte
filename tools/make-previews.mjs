@@ -94,27 +94,28 @@ const PICTURE_CSS = `
   body > header .status, .forte-views-bar, .forte-controls-bar, #controls, .forte-kbbar, .k-label, .forte-caret,
   .forte-about, #views .card :is(.card-head, .caption, .legend, .readout, .tabs, dl, table) { display: none !important; }
   body[data-instrument] { --split-rows: auto minmax(0, 1fr) auto 0 !important; }
+  #views { padding-bottom: 64px !important; } /* the world's horizon is under them */
   #views .card { background: transparent !important; border-color: transparent !important; box-shadow: none !important; padding: 4px !important; }
   #views .card::before, #views .card::after { display: none !important; }
   #views .card canvas { flex: 1 1 0 !important; height: auto !important; min-height: 0 !important; }
-  body > header::after { content: "forte.jthaler.net"; margin-left: auto; align-self: center; font: 500 15px system-ui, sans-serif; color: #8d887f; padding-right: 8px; }
+  body > header::after { content: "forte.jthaler.net"; margin-left: auto; align-self: center; font: 500 15px var(--sans); color: #a9abb2; padding-right: 8px; }
 `;
 
-// The front page's picture: sixteen instruments' pictures, a few from each section, under the
-// name. (So it is made after theirs.)
+// The front page's picture: its black hole and its name.
 async function frontPicture() {
-  const ready = INSTRUMENTS.filter((i) => i.ready), sections = [...new Set(ready.map((i) => i.section))];
-  const picked = [];
-  for (let k = 0; picked.length < 16; k++) for (const s of sections) { const i = ready.filter((x) => x.section === s)[k]; if (i && picked.length < 16) picked.push(i); }
-  const tiles = await Promise.all(picked.map(async (i) => `<img src="data:image/jpeg;base64,${(await readFile(join(ROOT, pictureOf(i.id)))).toString('base64')}" alt="">`));
-  const font = (await readFile(join(ROOT, 'shared/themes/fonts/eb-garamond-latin-600-normal.woff2'))).toString('base64');
-  return `<!doctype html><html><body style="margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#0b0a09;position:relative">
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);width:${W}px">${tiles.join('')}</div>
-    <style>@font-face { font-family: "EB Garamond"; src: url(data:font/woff2;base64,${font}); } img { width: 100%; display: block; opacity: 0.55; }</style>
-    <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(ellipse 48% 42% at 50% 50%, rgba(11,10,9,0.94), rgba(11,10,9,0.25));color:#f1e9da;font-family:'EB Garamond',Georgia,serif;text-align:center">
-      <div style="font-size:150px;line-height:1;padding-bottom:10px;background:linear-gradient(180deg,#fbeaba,#dcb161 42%,#a67a33 58%,#ecca82);-webkit-background-clip:text;background-clip:text;color:transparent">Forte</div>
-      <div style="font-size:36px;line-height:1.3;margin-top:4px;color:#f1e9da">keyboard instruments built from physics</div>
-      <div style="font-size:26px;margin-top:16px;color:#e3b75f">forte.jthaler.net</div>
+  const b64 = async (path) => (await readFile(join(ROOT, path))).toString('base64');
+  const serif = await b64('shared/fonts/eb-garamond-latin-500-normal.woff2'), sans = await b64('shared/fonts/forte-sans-500.woff2');
+  const hole = await b64('shared/worlds/hole.webp');
+  return `<!doctype html><html><body style="margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#05060a;position:relative">
+    <style>
+      @font-face { font-family: "EB Garamond"; src: url(data:font/woff2;base64,${serif}); }
+      @font-face { font-family: "Forte Sans"; src: url(data:font/woff2;base64,${sans}); }
+    </style>
+    <div style="position:absolute;inset:0;background:url(data:image/webp;base64,${hole}) no-repeat 330px 0 / 1040px auto;mix-blend-mode:screen"></div>
+    <div style="position:absolute;left:64px;bottom:56px;color:#f2f2f0;font:30px/1.35 'Forte Sans',sans-serif">
+      <div style="font:200px/0.85 'EB Garamond',Georgia,serif;letter-spacing:-0.02em;margin:0 0 26px -8px">Forte</div>
+      keyboard instruments built from physics
+      <div style="font-size:24px;margin-top:10px;color:#f0b35a">forte.jthaler.net</div>
     </div></body></html>`;
 }
 

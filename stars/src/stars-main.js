@@ -317,7 +317,7 @@ animate(() => {
     y: { lo: L0, hi: L1, scale: 'log', name: 'luminosity', unit: 'L☉', words: ['faint', 'bright'] },
   });
   const { X, Y } = F;
-  ctx.font = '10.5px system-ui, sans-serif'; ctx.lineWidth = 1;
+  ctx.font = '10.5px "Forte Sans", system-ui, sans-serif'; ctx.lineWidth = 1;
   // the zero-age main sequence (Tout et al. 1996)
   ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.setLineDash([3, 3]); ctx.beginPath();
   for (let k = 0; k <= 60; k++) { const z = model.zams(0.6 + (k / 60) * 1.5); if (k) ctx.lineTo(X(z.T), Y(z.L)); else ctx.moveTo(X(z.T), Y(z.L)); }

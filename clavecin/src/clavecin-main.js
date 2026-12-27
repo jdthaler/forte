@@ -110,7 +110,7 @@ animate(() => {
   const { ctx, w, h } = fit(rcv);
   ctx.clearRect(0, 0, w, h);
   rowHands.begin(ctx);
-  ctx.font = '10px system-ui, sans-serif';
+  ctx.font = '10px "Forte Sans", system-ui, sans-serif';
   const P = shell.P, R = rowGeom(w, h), n = R.hi - R.lo + 1, ink = css('--muted');
   if (!rowCache || rowCache.lo !== R.lo || rowCache.hi !== R.hi) {
     const D = [];
@@ -198,7 +198,7 @@ animate(() => {
   if (!B) return;
   const P = shell.P, m = msg && msg.key === focus ? msg : null, live = msg?.pairs.find((p) => p.key === focus);
   if (dark) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h); }
-  ctx.font = '10px system-ui, sans-serif';
+  ctx.font = '10px "Forte Sans", system-ui, sans-serif';
   const R = B.D / 2, g = P.gap, r = M.clapperRadius(P.ball, focus);
   // the bowls as large as fit, leaving room below their label for the lever between its two rods
   const span = 4 * R + 2 * (g + r) + 0.02, room = 0.86 * h - 52;
