@@ -143,8 +143,8 @@ the bar above the keys, swaps the two; the browser remembers which. A real
 keyboard still shows on the small one in the middle of that bar, and the lamp
 on MIDI lights as any device plays. At the panel's left are the devices plugged
 in, each with a lamp that lights as it plays, under the **MPE switch**
-(below), and **the MIDI settings**, One-way slide (below), Octave and
-Transpose; then what a controller's faders and pad move (on a Seaboard
+(below), and, while there is one, **the MIDI settings** its keys follow: Velocity
+curve, One-way slide (below), Octave and Transpose; then what a controller's faders and pad move (on a Seaboard
 RISE's drawing, while one is plugged in) and what each finger does (below);
 and folded under those, a RISE's own settings and an FC-300 (below). The
 button at the bar's right end hides the panel, as it hides the keys. Octave and
@@ -481,7 +481,7 @@ here*, eight to begin with; the headings the rest are under; your own) and
 opens its presets in the second (on a phone held upright, one menu, whose headings
 fold). The views' bar turns each view on or off. A page opens with none on, so that you see its
 planet, and remembers the ones you turn on. **Minimal**, **Basic** and **Advanced** at the right of
-that bar (on a phone held upright, under the views), there once a view is on, choose how much the views say, apart from the
+that bar (on a phone held upright, under the views) choose how much the views say, apart from the
 controls' own switch. Minimal is the pictures alone. Basic, as a page opens, adds a few plain words: which
 way is higher, what the moving thing is. Advanced is for a physicist: every axis with its name, unit and
 numbers, scale bars on the drawings, the values at the pointer, and small tools under each picture (hertz or
@@ -499,14 +499,14 @@ folds the views, or the controls, away. The keyboard's own bar, right above the 
 what stands in for one (a mute, a let-ring), and no other control.
 Explanations wait behind ⓘ buttons: each opens in a small window over the
 page, one at a time, and stays while you play and move what it explains, until
-you close it (✕, Escape or the same ⓘ) or press somewhere else. The button at the left of that bar
+you close it (✕, Escape or the same ⓘ) or press somewhere else. The button at the right end of that bar
 folds the keys away when a MIDI keyboard is doing the playing (the computer
-keys still play), and brings them back.
+keys still play), and brings them back; while they are away, the small keyboard
+in the middle of the bar lights the notes that play.
 
 On **Advanced** come also the groups every instrument has: first Output (the
-volume, the room and the venue), and last **Velocity** (the computer keys' velocity, and
-with Web MIDI the MIDI keys' velocity curve, Soft, Normal or Hard, which every
-instrument shares) and Tuning.
+volume), and last Acoustics (the room and the venue), **Keyboard** (the computer
+keys' velocity) and Tuning.
 
 The presets come under headings: the instrument's own first (its stops, its
 makers, its real machines), then voices to play, other ways to play and to
@@ -525,13 +525,12 @@ file or opens one.
 435, 442, 443 or 466), the **temperament** (equal, ¼- and ⅙-comma
 meantone, Werckmeister III, Kirnberger III, Vallotti, Young, Pythagorean
 or just intonation) and the **root** it is built on (meantone on D is
-purest in D). **Custom** sets each note's cents from equal temperament
-by hand, or from a **Scala file** (`.scl`, twelve notes to the octave):
-*Load a Scala file* opens one. The instrument is retuned, not
-resampled: at 415 Hz the strings are slacker, the bars and bells cut for
-their new notes. Presets keep your tuning, but for the few that need one of
-their own (a baroque organ, a gamelan's scale): the next preset gives yours
-back. Your own presets and links carry it.
+purest in D). The instrument is retuned, not resampled: at 415 Hz the
+strings are slacker, the bars and bells cut for their new notes. Presets
+keep your tuning, but for the few that need one of their own (a baroque
+organ, a gamelan's scale, which the temperament then calls **The preset's
+own scale**): the next preset gives yours back. Your own presets and links
+carry it.
 
 **Quality** is for phones and older computers: press **CPU and Latency** at the
 top of the page (the share of the time the audio takes, and its delay; hover

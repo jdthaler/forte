@@ -79,6 +79,42 @@ test('menus choose, sliders move: in every configuration of the menus, no slider
   console.log(`       (${moves} moves in ${n} configurations)`);
 });
 
+// Minimal and Basic (shared/layout.js) show some of the settings. Jesse, 2026-12-27: Named theory, which lists the names in
+// the Family, was on Minimal without it
+test('Minimal and Basic: in every configuration of the menus a setting is on show only with the menus its list or its range goes by, after them; Minimal has the menu and the numbers that pick the theory, in a row at most, and Basic two rows at most', () => {
+  const all = new Map(C.GROUPS.flatMap((g) => g.params.map((p) => [p.id, p]))), { main, basic } = INSTRUMENT;
+  // what a control can be set to: what a menu lists, the stops of a slider
+  const reach = (p, P) => JSON.stringify(p.type === 'select' ? p.options.map(([v]) => v).filter((v) => !p.offers || p.offers(v, P)) : typeof p.stops === 'function' ? p.stops(P) : null);
+  const on = (ids, P) => ids.filter((id) => { const p = all.get(id); return shown(p, P) && (!p.mainIf || p.mainIf(P)); });
+  const fewest = { shape: ['ring'], channel: ['direct'], slideTo: ['spin'], read: ['o'], ear: ['same'], lock: ['off'] };
+  const most = { main: 0, basic: 0 }, seen = new Set();
+  for (const P of configurations({}, { ...LOCKS, read: ['o'], ear: ['same'], slideTo: ['spin'] })) {
+    for (const [level, ids] of [['main', main], ['basic', basic]]) most[level] = Math.max(most[level], 1 + on(ids, P).length); // (and the volume)
+    assert.ok(1 + on(main, P).length <= 6, `${named(P)}: ${on(main, P)} is more than Minimal's row`);
+    assert.ok(1 + on(basic, P).length <= 12, `${named(P)}: ${on(basic, P)} is more than Basic's two rows`);
+    seen.add(P.theory);
+    for (const id of ['isolated', 'fermion', 'series', 'm', 'k', 'p', 'ck', 'cl', 'radius', 'gauge', 'charge']) if (shown(all.get(id), P)) assert.ok(on(main, P).includes(id) && on(basic, P).includes(id), `${named(P)}: ${id} picks the theory`);
+  }
+  for (const P of configurations({}, fewest)) for (const menu of menus) {
+    if (!shown(menu, P)) continue;
+    for (const [v] of menu.options) {
+      if (v === P[menu.id] || !offered(menu, v, P)) continue;
+      const Q = { ...P, [menu.id]: v };
+      for (const [level, ids] of [['Minimal', main], ['Basic', basic]]) {
+        const at = ids.indexOf(menu.id), now = on(ids, P), then = on(ids, Q);
+        for (const [k, id] of ids.entries()) {
+          if (id === menu.id) continue;
+          const p = all.get(id), stays = now.includes(id) && then.includes(id);
+          if (stays && reach(p, P) !== reach(p, Q)) assert.ok(at >= 0 && at < k, `${level}: ${id} goes by ${menu.id}, which is ${at < 0 ? 'not there' : 'after it'}: ${named(P)}, then ${v}`);
+          else if (at >= 0 && now.includes(id) !== then.includes(id)) assert.ok(at < k, `${level}: ${menu.id}, after ${id}, shows or hides it: ${named(P)}, then ${v}`);
+        }
+      }
+    }
+  }
+  assert.equal(seen.size, C.FAMILIES.length, 'every family');
+  console.log(`       (with the volume, up to ${most.main} on Minimal and ${most.basic} on Basic)`);
+});
+
 test('the engine reads the settings as the page does, whatever the hidden ones are left at: the theory and its radius, what a strike does and its operator, its boundary states, the mass, flux, gauge and channel, what a slide moves, what the pickups hear and how warm the ring is', () => {
   let n = 0;
   for (let round = 0; round < 3; round++) {

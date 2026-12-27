@@ -6,8 +6,8 @@
 //   views     a bar, then the pictures only, the ones turned on sharing the space in rows.
 //             The bar has a toggle for each view, the main ones first (cards marked
 //             data-perform). A tap turns it on or off; a page opens with none on, on the
-//             planet under it (shared/world.js). Then how much the views say (once one is
-//             on), and a button that folds them away;
+//             planet under it (shared/world.js). Then how much the views say, and a button
+//             that folds them away;
 //   controls  a bar, with the presets (and "Default settings", which stands in for the page's
 //             Reset button) at its left and at its right how many controls to show, Minimal | Basic |
 //             Advanced, and the button that hides them; then the Controls panel (#controls). Minimal,
@@ -40,7 +40,7 @@ import { explains } from './info.js';
 import { installDropdowns } from './dropdown.js';
 import { presetMenus } from './preset-menus.js';
 import { inPlugin } from './in-plugin.js';
-import { midiLamp, midiState, touchControl } from './midi.js';
+import { midiLamp, midiState } from './midi.js';
 import { midiPanel, panelPrefs } from './midi-panel.js';
 import { latencyOf, LATE_MS } from './latency.js';
 import { raiseWorld } from './world.js';
@@ -247,7 +247,6 @@ function arrange() {
     v.toggle.setAttribute('aria-pressed', String(v.on()));
   }
   stage.style.setProperty('--rows', rows);
-  viewLevels.hidden = !n; // nothing for it to change
 }
 
 // Minimal | Basic | Advanced for the views, in their bar (on a phone held upright, under the views,
@@ -323,7 +322,8 @@ let laid = []; // the controls on show in the box, in order
 function placeMain() {
   if (!mainBox) return;
   const listed = (which) => [...sidebar.querySelectorAll(`[data-${which}]`)].sort((a, b) => a.dataset[which] - b.dataset[which]);
-  const own = [...listed('main'), ...(level === 'basic' ? listed('basic') : [])];
+  const basics = level === 'basic' ? listed('basic') : [];
+  const own = [...listed('main').filter((p) => !basics.includes(p)), ...basics]; // (a basic that names main's too orders them all)
   hasMain = own.length > 0 || homes.size > 0;
   const showing = hasMain && level !== 'advanced';
   body.classList.toggle('main-controls', showing);
@@ -633,7 +633,7 @@ function speak(p) {
   const c = p.querySelector('input, select'), val = p.querySelector('.val'), hint = p.querySelector('.hint');
   if (!c) return;
   if (c.type === 'range' && val) {
-    const say = () => { const t = val.textContent.trim(); if (t && c.getAttribute('aria-valuetext') !== t) c.setAttribute('aria-valuetext', t); };
+    const say = () => { const t = (val.title || val.textContent).trim(); if (t && c.getAttribute('aria-valuetext') !== t) c.setAttribute('aria-valuetext', t); };
     new MutationObserver(say).observe(val, { childList: true, characterData: true, subtree: true });
     say();
   }
@@ -647,34 +647,35 @@ function speak(p) {
 // "Dome rise". The whole name stays the control's name, its tooltip and its ⓘ's title.
 const shortLabel = (t) => t.replace(/\s*\([^()]*\)\s*$/, '').replace(/\s+=\s.*$/, '').trim() || t;
 
-// What every instrument has alike comes after the instrument's own groups, on a line of its own under
-// "Global settings" (Jesse, 2026-12-27), in the same order on every page: Output (the volume, the room and
-// the venue), Keyboard (the computer keys' velocity, where the browser has Web MIDI the MIDI keys' curve:
-// shared/midi.js touchControl, and Full range where the instrument has it), then Tuning.
-const SHARED = ['output', 'keyboard', 'tuning'];
+// What every instrument has alike, in the same places on every page (Jesse, 2026-12-27): the volume is the
+// first control of all, in Output, as it is on Minimal and Basic; the rest follow the instrument's own
+// groups: Acoustics (the room and the venue), Keyboard (the computer keys' velocity, and Full range
+// where the instrument has it; hidden with neither), then Tuning. The MIDI keys' velocity curve is in the MIDI panel.
+const LAST = ['acoustics', 'keyboard', 'tuning'];
 let velocityBox = null; // the Keyboard group's place for the computer keys' velocity (placeControls)
 let rangeBox = null; // and for the instrument's Full range
-let globalHead = null; // the line's heading
+let acoustics = null; // the group of the room and the venue, which the page builds in Output
 function placeShared() {
   const home = sidebar.querySelector('#groups');
   if (!home || inPlugin) return;
+  const group = (cls, name) => { const det = el('details', cls); det.open = true; det.append(el('summary', '', name)); return det; };
   if (!velocityBox) {
     velocityBox = el('div', 'forte-velocity-keys');
-    const det = el('details', 'group forte-velocity');
-    det.open = true;
     rangeBox = el('div', 'forte-velocity-keys');
-    det.append(el('summary', '', 'Keyboard'), velocityBox);
-    if (navigator.requestMIDIAccess) det.append(touchControl());
-    det.append(rangeBox);
-    globalHead = el('h2', 'forte-global', 'Global settings');
-    home.append(globalHead, det);
+    const det = group('group forte-velocity', 'Keyboard');
+    det.append(velocityBox, rangeBox);
+    acoustics = group('group', 'Acoustics');
+    home.append(acoustics, det);
   }
-  const title = (g) => g.querySelector('summary')?.textContent.trim().toLowerCase() ?? '', rank = (g) => SHARED.indexOf(title(g));
+  const title = (g) => g.querySelector('summary')?.textContent.trim().toLowerCase() ?? '', rank = (g) => LAST.indexOf(title(g));
   const output = [...home.children].find((g) => title(g) === 'output');
-  const volume = output?.querySelector('#p-volume')?.closest('.param');
-  if (volume && volume.previousElementSibling?.tagName !== 'SUMMARY') output.querySelector('summary').after(volume);
-  const last = [globalHead, ...[...home.children].filter((g) => rank(g) >= 0).sort((a, b) => rank(a) - rank(b))];
+  for (const id of ['p-room', 'p-venue']) {
+    const p = output?.querySelector(`#${id}`)?.closest('.param');
+    if (p) acoustics.append(p);
+  }
   // (moved only when they are out of place: the panel is watched for changes)
+  if (output && home.firstElementChild !== output) home.prepend(output);
+  const last = [...home.children].filter((g) => rank(g) >= 0).sort((a, b) => rank(a) - rank(b));
   if (last.some((g, i) => home.children[home.children.length - last.length + i] !== g)) home.append(...last);
 }
 // What only a controller plays, the Expression switches, is in the MIDI panel, beside what each finger
@@ -974,9 +975,10 @@ export function attachKeyboard(kb) {
     bar.classList.add('measure'); // nothing shrunk
     const W = bar.clientWidth, wide = (e) => (e?.offsetWidth ?? 0), right = wide(end), its = wide(strip);
     const alone = wide(play) - (strip.parentNode === play && its ? its + (play.childElementCount > 1 ? 6 : 0) : 0), left = alone + (its ? its + (alone ? 6 : 0) : 0); // the left side without the strip, and with
-    const map = middle.getClientRects().length > 0; // (not while the keys are folded away, or all on screen)
+    const map = middle.getClientRects().length > 0; // (not while the keys are all on screen)
+    const steps = prev.getClientRects().length > 0; // (not while the keys are away)
     bar.classList.remove('measure');
-    const need = map ? STEPS + LEAST_MAP : 0, room = (a, b) => W - a - b - (map ? 2 : 1) * GUTTER;
+    const need = map ? (steps ? STEPS : 0) + LEAST_MAP : 0, room = (a, b) => W - a - b - (map ? 2 : 1) * GUTTER;
     const stacked = stripped && room(left, right) < need, l = stacked ? alone : left;
     bar.classList.toggle('stacked', stacked);
     if (stripped) above(stacked);
@@ -1008,6 +1010,7 @@ export function attachKeyboard(kb) {
   let down = new Set(), silent = () => false;
   kb.onKeys((keys, unheard) => { down = keys; silent = unheard; draw(); });
   function draw() {
+    map.inert = !kbEl.clientWidth; // the keys away (folded, or MIDI in their place): a picture of what plays, with no window to move
     const dpr = window.devicePixelRatio || 1, r = map.getBoundingClientRect();
     if (!r.width) return;
     const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
@@ -1024,7 +1027,7 @@ export function attachKeyboard(kb) {
       g.fillStyle = colour(m + 1, '#1b1b1f');
       g.fillRect((i + 1) * per - per * 0.3, 0, per * 0.6, h * 0.6);
     });
-    if (!kbEl.clientWidth) return; // no keys on show: only what sounds
+    if (map.inert) return; // no keys on show: only what sounds
     // dim what is off the keyboard; frame what is on it
     const x0 = first * per, x1 = (first + count) * per;
     g.fillStyle = 'rgba(10, 10, 14, 0.62)';
@@ -1072,8 +1075,8 @@ export function attachKeyboard(kb) {
     fit(); draw();
   };
   // The keys, or the MIDI panel in their place, fold away (a MIDI keyboard plays, or nothing does), leaving
-  // the bar: the views and the controls take their room, and the computer keys still play. Every page
-  // remembers it alike.
+  // the bar, with the overview showing what plays: the views and the controls take their room, and the
+  // computer keys still play. Every page remembers it alike.
   const keysFold = button('');
   keysFold.className = 'forte-fold forte-keys-fold';
   keysFold.innerHTML = CHEVRON;
@@ -1088,7 +1091,7 @@ export function attachKeyboard(kb) {
   function unfold(show) {
     try { localStorage.setItem(KEYS, JSON.stringify({ folded: !show })); } catch { /* storage unavailable */ }
     foldKeys(!show);
-    if (show) requestAnimationFrame(() => fit()); else stack();
+    if (show) requestAnimationFrame(() => fit()); else fit(); // (away, it only draws the bar again)
     window.dispatchEvent(new Event('resize'));
   }
   keysFold.addEventListener('click', () => { unfold(body.classList.contains('keys-folded')); unfocus(keysFold); });

@@ -73,7 +73,7 @@ export const GROUPS = [
     title: 'Hammer',
     params: [
       { id: 'strikePos', label: 'Strike position', kind: 'model', min: 0.02, max: 0.5, step: 0.001, def: 0.12,
-        fmt: (v) => `${v.toFixed(3)} L  (1/${(1 / v).toFixed(1)})`,
+        fmt: (v) => `${v.toFixed(3)} L (1/${(1 / v).toFixed(1)})`,
         hint: 'Distance from the agraffe end as a fraction of length. Partials with a node here vanish.' },
       { id: 'offset', label: 'Strike offset (across the width)', kind: 'model', min: -1, max: 1, step: 0.01, def: 0,
         fmt: (v) => `${(v * 100).toFixed(0)} %`, showIf: (P) => P.shape !== 'round', mainIf: ribbon,

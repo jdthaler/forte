@@ -80,6 +80,8 @@
 // parameters it names. A parameter's dropdown may have offers(value, P) too, and shows(P), the option it
 // names when the settings leave no room for the one chosen (2d CFTs' A slide moves, which shows Rotation
 // where the theory has no mass to slide): the parameter keeps its value, for settings that have room again.
+// A parameter with control: false has no control on the page: only a preset, a link or a file sets it (the
+// notes of a preset's own scale, shared/tuning.js).
 
 import { createChain, ringing } from './chain.js';
 import { createKeyboard } from './keyboard.js';
@@ -93,6 +95,7 @@ import { connectQuality, qualityControl, cpuReadout } from './quality.js';
 import { showLatency } from './latency.js';
 import { dress, hintOf } from './faces.js';
 import { EXPRESSION_IDS, responds, slideOf } from './expression.js'; // the Expression switches
+import { oneValue, readout } from './readout.js'; // a slider's value, in the room beside its name
 import { createMoves, markSlider, pageMoves, sliderAt, sliderValue } from './moves.js'; // what the faders and MPE move, and its marks
 import { host, pluginAudio, pageValue, keysFrom } from './in-plugin.js';
 
@@ -431,7 +434,7 @@ export function createShell(cfg) {
     if ($('#oct')) $('#oct').textContent = `${noteName(Math.max(LO, shell.base))}–${noteName(Math.min(HI, shell.base + 31))}`;
     if ($('#ctl-read') && cfg.arrows) {
       const p = ALL.find((q) => q.id === cfg.arrows.param);
-      $('#ctl-read').textContent = p.fmt ? p.fmt(shell.P[p.id]) : String(shell.P[p.id]);
+      $('#ctl-read').textContent = p.fmt ? oneValue(p.fmt(shell.P[p.id])) : String(shell.P[p.id]);
     }
   }
 
@@ -503,19 +506,16 @@ export function createShell(cfg) {
   // ---- parameters ------------------------------------------------------------------
   const controls = new Map(), marked = new Set(); // marked: those MPE is moving now
   const toSlider = (p, v) => 1000 * sliderAt(p, v), fromSlider = (p, t) => sliderValue(p, t / 1000);
-  // the widest values a slider shows, across its travel, ends and default included: shared/
-  // layout.css keeps the room the widest takes (data-widest), so the value doesn't grow and
-  // shrink, nor move what sits beside it. A few of the longest (digits counted alike: they are tabular)
-  const widest = (p) => {
-    const seen = new Set();
+  // every text a slider shows across its travel, ends and default included, which its readout has to have room
+  // for (shared/readout.js); digits are counted alike, as they are all as wide
+  const travel = (p) => {
+    const seen = new Map();
     for (let t = 0; t <= 1000; t++) { // every place its slider stops
       for (const v of t === 0 ? [p.min, p.max, p.def, fromSlider(p, t)] : [fromSlider(p, t)]) {
-        try { seen.add(String(p.fmt ? p.fmt(v) : v)); } catch { /* a format that needs more than the value */ }
+        try { const x = String(p.fmt ? p.fmt(v) : v); seen.set(x.replace(/[0-9]/g, '0'), x); } catch { /* a format that needs more than the value */ }
       }
     }
-    const shape = (x) => x.replace(/[0-9]/g, '0');
-    const longest = [...new Map([...seen].map((x) => [shape(x), x])).values()].sort((x, y) => y.length - x.length);
-    return longest.slice(0, 12).join('\n');
+    return seen.values();
   };
   const GLOSS = /^(.*\S)(\s+\([^()]*\))$/; // the brackets that end a name
   // A slider that picks one of a few values (stops: true, every step from min to max; or stops(P), the values the
@@ -546,7 +546,7 @@ export function createShell(cfg) {
     // faces first, side by side, then the rest (the page's order, not the parameters')
     for (const p of [...g.params].sort((a, b) => !!b.face - !!a.face)) {
       if (EXPRESSION_IDS.includes(p.id) && !responds(cfg, p.id)) continue; // a switch for what this instrument doesn't answer to (yet)
-      if (p.id === slides) continue;
+      if (p.id === slides || p.control === false) continue;
       const wrap = document.createElement('div');
       wrap.className = 'param';
       if (p.strip) wrap.dataset.perform = ''; // in the strip above the keys (shared/layout.js)
@@ -566,7 +566,6 @@ export function createShell(cfg) {
       } else {
         wrap.innerHTML = `<div class="row"><label for="p-${p.id}">${p.label}</label><span class="val"></span></div>`;
         val = wrap.querySelector('.val');
-        val.dataset.widest = widest(p); // its room for the widest value it shows (shared/layout.css)
         input = document.createElement('input');
         input.type = 'range'; input.min = 0; input.max = 1000; input.step = 1; input.id = `p-${p.id}`;
         if (p.stops) input.dataset.stops = '';
@@ -587,7 +586,8 @@ export function createShell(cfg) {
       const h = hintOf(p, face);
       if (h) wrap.appendChild(h);
       det.appendChild(wrap);
-      controls.set(p.id, { p, input, val, wrap, face });
+      const write = val && readout(val, travel(p), h), say = val && ((text) => { write(text); input.setAttribute('aria-valuetext', text); });
+      controls.set(p.id, { p, input, val, wrap, face, say });
       if (p.stops && input.type === 'range') restop(controls.get(p.id));
     }
     // a group whose every control is hidden by the others' settings says so, not just its title
@@ -614,8 +614,7 @@ export function createShell(cfg) {
     else {
       if (!dragging) c.input.value = c.stops ? nearest(c.stops, v) : toSlider(c.p, v);
       c.face?.show();
-      c.val.textContent = c.p.fmt ? c.p.fmt(v, shell.P) : String(v); // a format may read the other settings (fmt(v, P))
-      c.input.setAttribute('aria-valuetext', c.val.textContent);
+      c.say(c.p.fmt ? c.p.fmt(v, shell.P) : String(v)); // a format may read the other settings (fmt(v, P))
       if (marked.has(id)) showMarks(); // (its readout is where it is moved to)
     }
   }
@@ -636,7 +635,7 @@ export function createShell(cfg) {
       if (c?.input.type !== 'range' || !c.val) continue;
       marked.add(id);
       markSlider(c.wrap, m.at, sliderAt(c.p, shell.P[id]));
-      c.val.textContent = c.p.fmt ? c.p.fmt(m.value, { ...shell.P, [id]: m.value }) : String(m.value);
+      c.say(c.p.fmt ? c.p.fmt(m.value, { ...shell.P, [id]: m.value }) : String(m.value));
     }
   }
   // a dropdown's list, a shortcut's or a parameter's that offers(value, P): the options it offers with the settings as

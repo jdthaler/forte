@@ -25,7 +25,7 @@ inline const FormatSegment kFormat_effort[] = {{kNoLimit, "", "", 1, 0, 2, false
 inline const char *const kChoices_pumps[] = {"One pump (Hero)", "Two pumps, in turn (Vitruvius)"};
 inline const char *const kKeys_pumps[] = {"one", "two"};
 namespace pumps_ { enum : int { one, two }; }
-inline const FormatSegment kFormat_rim[] = {{kNoLimit, "", " Pa", 1, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_rim[] = {{426.658696413206, "", " mm of water", 0.10193251459707102, 0.0096061998935796, 0, false, false, false, false}, {426.73499999999996, "", " mm of water", 0, 43, 0, false, false, false, false}, {kNoLimit, "", " mm of water", 0.10193251459707102, 0.0096061998935796, 0, false, false, false, false}};
 inline const FormatSegment kFormat_cistern[] = {{0.9999999999999999, "× ", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "× ", "", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_gurgle[] = {{0.9999999999999999, "× ", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "× ", "", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_push[] = {{9.999999999999998, "", " ms at velocity 0.7", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " ms at velocity 0.7", 1, 0, 0, false, false, false, false}};
@@ -67,7 +67,7 @@ inline const ParamInfo kParams[p::count] = {
   {"high", "High stopped (rank, an octave up)", "Ranks", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
   {"effort", "Pumping effort", "Pumps and water", ParamKind::continuous, 0, 1, 0.5, 0.01, false, true, nullptr, 0, kFormat_effort, 1},
   {"pumps", "Pumps", "Pumps and water", ParamKind::choice, 0, 1, 1, 1, false, false, kChoices_pumps, 2, nullptr, 0, kKeys_pumps},
-  {"rim", "Water height (over the rim, at full wind)", "Pumps and water", ParamKind::continuous, 200, 2500, 700, 0, true, false, nullptr, 0, kFormat_rim, 1},
+  {"rim", "Water height (over the rim, at full wind)", "Pumps and water", ParamKind::continuous, 200, 2500, 700, 0, true, false, nullptr, 0, kFormat_rim, 3},
   {"cistern", "Cistern size", "Pumps and water", ParamKind::continuous, 0.4, 2.5, 1, 0, true, false, nullptr, 0, kFormat_cistern, 2},
   {"gurgle", "Gurgle (air bubbling under the rim)", "Pumps and water", ParamKind::continuous, 0, 2, 1, 0.01, false, false, nullptr, 0, kFormat_gurgle, 2},
   {"push", "Slide: push time", "Keys", ParamKind::continuous, 2, 60, 10, 0, true, false, nullptr, 0, kFormat_push, 2},

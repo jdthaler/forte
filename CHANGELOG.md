@@ -16,6 +16,53 @@ Releases up to Forte 0.3.0 are tagged in git as `forte-vX.Y.Z` or
 `<instrument>-vX.Y.Z`, for example `piano-v0.1.0`. Later releases are not
 tagged; this changelog and the commit titles record them.
 
+## 2026-12-27 — the 2d CFTs' Minimal and Basic controls; the controls in line; the small keyboard stays when the keys are hidden; one value on each slider; one number for the quantum keyboard's dephasing; Scala files and custom temperaments stashed; the MIDI settings only with a MIDI device; The views’ Minimal, Basic and Advanced always in sight; Volume first on Advanced again
+
+### Forte 0.68.0
+- An instrument can put Basic's controls in an order of its own, so that a menu stands right before the
+  ones it chooses.
+- **Names on one line, controls on the next:** a switch now sits level with the sliders beside it, and so do push
+  buttons, menus and pedals, and their names are level too, on every instrument, at every size. On Advanced the
+  rows of every column are level with their neighbours'.
+- **A slider's value never pushes its name up a line.** On Minimal and Basic it is under the slider; on
+  Advanced, where the whole of it doesn't fit beside the name, it says the value alone (*0.120 L* for *0.120 L (1/8.3)*),
+  and the ⓘ and the tooltip say the rest.
+- The page checks fail on a control out of line.
+- **The small keyboard above the keys stays when you hide them**, on every instrument and at
+  every key size, also where the whole keyboard fits the window. It lights the notes that play.
+- **Each slider shows one value, the one it sets.** 57 sliders on 31 instruments could give a second beside it: the Glass Armonica’s treadle speed in turns a second and in rpm, a key’s velocity and its hammer’s speed, the Quantum Keyboard’s dephasing as a rate and as a time. The control’s ⓘ and the value’s tooltip have both, as they are now.
+- **Scala files and custom temperaments are stashed**, until people ask for them back: Tuning, on every
+  instrument, is the pitch standard, the nine temperaments and their root. *Load a Scala file* and the
+  eleven sliders of the Custom temperament are gone. The presets with a scale of their own (a gamelan's
+  pélog, Archytas's tetrachords on the Hydraulis, the marimba's ranat ek) play as before, and the
+  Temperament menu says *The preset's own scale* while one does.
+- **Velocity curve is with the other MIDI settings**, in the MIDI panel. It was among the controls on Advanced, on every computer.
+- **The MIDI panel shows its settings only while a MIDI device is plugged in**: Velocity curve, One-way slide, Octave and Transpose, which only a device's keys follow.
+- The views’ own Minimal, Basic and Advanced is there again when no view is
+  on, as the controls’ is. On a phone it stands whole above the presets.
+- **Volume is the first control on Advanced**, as it is on Minimal and Basic. The other settings that every instrument has follow the instrument's own, without a line or a heading apart: Acoustics (Room and Venue), Keyboard and Tuning.
+
+### 2d CFTs 0.16.0
+- **Minimal has the Family:** it showed Named theory, which lists only the names in the Family, without the
+  Family itself. Now it is the Family and the numbers that pick a theory in it (the Radius; Series and m; k,
+  p or the coset levels; the Gauge; the Central charge, with the Ring temperature), then Strike energy
+  and Cooling time, so every theory can be reached from it. Rotation is on Basic.
+- **Basic in the order the menus choose:** Mode, Family, Named theory and the theory's numbers, then the ring,
+  the Probe with its Named primary or Boundary condition, the strike and the Pickups, never more than two
+  rows. New there: the Gauge, and the generic theory's Ring temperature. On Advanced alone now: the
+  Damper, the Probe time, the numbers behind Named primary, and a boundary state's place and labels.
+- **Named theory hides where it said the same as the menu beside it:** the isolated theories, the free
+  fermions and the tricritical Ising² have no names but their own.
+
+### Quantum Keyboard 0.14.1
+- **Dephasing shows only its rate**, Γ_φ, which is what the slider sets. The time T_φ = 1/Γ_φ is behind its ⓘ.
+
+### Tonewheel Organ 0.17.1
+- The percussion's tabs are level with the controls beside them.
+
+### Hydraulis 0.5.2
+- **Water height is in millimetres of water**, with the pressure it holds, in pascals, behind its ⓘ.
+
 ## 2026-12-27 — Every keyboard opens on its planet; Reload and reset
 
 ### Forte 0.67.0

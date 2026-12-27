@@ -9,8 +9,7 @@
 //                              preset file, which the plugins' Presets menu reads and writes too
 // Opening a link made that way applies its settings and takes them off the address. The menu
 // names the preset the sound is, whichever way it got there, or else says Custom configuration
-// (a control moved since, a link's settings). It also puts the Scala file button under the
-// Temperament control (shared/tuning-ui.js).
+// (a control moved since, a link's settings).
 //
 //   attachPresets({ instrument: INSTRUMENT, get: () => P, set: (values) => …, defaults: DEFAULTS, toast })
 // get gives the page's parameters (for the organ, P with its console); values() turns them into
@@ -18,14 +17,12 @@
 // as choosing a preset would. defaults is the page's P before a preset's own values (a factory
 // preset is { ...defaults, ...preset.p }); without it, the parameters' defaults. toast is the
 // page's. pageState (below) hands them to a guided tour. It returns { params, open, copyLink,
-// scala, moved }: moved() after a control moves by hand (the menu then names the preset the sound
-// is).
+// moved }: moved() after a control moves by hand (the menu then names the preset the sound is).
 
 import { unfocus } from './focus.js';
 import { presetParams, presetFile, readPresetFile, linkHash, readLinkHash, complete, cleanName } from './presets.js';
 import { byId, INSTRUMENTS } from './registry.js';
 import { sheet, show } from './notes.js';
-import { attachScala } from './tuning-ui.js';
 
 const NAMES = Object.fromEntries(INSTRUMENTS.map((i) => [i.id, i.name]));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -283,8 +280,5 @@ export function attachPresets({ instrument: I, get, set, values = (P) => P, defa
   document.querySelector('#reset')?.addEventListener('click', () => rename('default'));
   setTimeout(() => rename()); // once the page has finished setting itself up (and the menu has Default settings)
 
-  // a Scala file sets the custom temperament (shared/tuning-ui.js), as a preset would
-  const scala = attachScala({ set: (v) => { set({ ...now(), ...v }); rename(); }, toast });
-
-  return { params, open: openSheet, copyLink, scala, moved: changed };
+  return { params, open: openSheet, copyLink, moved: changed };
 }

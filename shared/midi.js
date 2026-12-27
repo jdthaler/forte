@@ -15,8 +15,8 @@
 //   the instrument to the bottom of its range nor throws away its preset.
 //   slideValue(p, s, slide, oneWay, now) does the same for a note's own slide, which goes both ways:
 //   up the key as the wheel goes up, down the key the other way.
-//   touch() is the velocity curve the player chose (every page shares it: touchControl, in the
-//   page's Keyboard group, shared/layout.js), touched(v) a MIDI
+//   touch() is the velocity curve the player chose (every page shares it, among the MIDI settings:
+//   midiSettings, while a device is plugged in), touched(v) a MIDI
 //   velocity (0..1) through it; SOFT_PEDAL scales the velocity of keys struck under CC67;
 //   createSostenuto() keeps the keys CC66 holds.
 //   mpeMode() is MPE's mode (shared/mpe.js: 'auto', 'on' or 'off'; every page shares it), which
@@ -311,6 +311,7 @@ export function startMIDI({ onMIDI, status = () => {}, button = null, controller
       tell();
     };
     const sought = new Set(); // the inputs an FC-300 was asked for over SysEx
+    let said = false; // how far the MIDI keys are moved, once, as the first device comes in
     const bind = () => {
       const names = [];
       for (const inp of acc.inputs.values()) {
@@ -354,6 +355,8 @@ export function startMIDI({ onMIDI, status = () => {}, button = null, controller
       for (const id of [...feet]) if (!acc.inputs.has(id)) { feet.delete(id); foot((f) => f.input(id, '', false)); }
       status(names.length ? `MIDI: ${names.join(', ')}` : 'MIDI: no devices');
       tell();
+      if (names.length && !said && keyShift()) import('./shell.js').then(({ toast }) => toast(`MIDI keys play ${shiftText()}: Octave and Transpose are in the MIDI panel, above the keys`), () => {});
+      said ||= names.length > 0;
       // no FC-300 known, and a device not asked yet: ask, where SysEx is allowed already
       const fresh = [...acc.inputs.values()].filter((inp) => inp.state !== 'disconnected' && !seaboards.has(inp.id) && !sought.has(inp.id));
       for (const inp of fresh) sought.add(inp.id);
@@ -368,7 +371,6 @@ export function startMIDI({ onMIDI, status = () => {}, button = null, controller
     acc.onstatechange = bind;
     if (button) button.hidden = true;
     midiMenu();
-    if (keyShift()) import('./shell.js').then(({ toast }) => toast(`MIDI keys play ${shiftText()}: Octave and Transpose are in the MIDI panel, above the keys`), () => {});
   }, () => { status('MIDI: permission denied'); setDevices('denied', []); });
 }
 
@@ -468,6 +470,7 @@ export const midiState = () => plugged.state;
 function setDevices(state, devices, choose = null) {
   plugged.state = state; plugged.devices = devices; plugged.choose = choose;
   drawDevices();
+  showShift();
   if (typeof document !== 'undefined' && document.dispatchEvent) document.dispatchEvent(new CustomEvent('forte-midi-devices', { detail: devices.length }));
 }
 // a lamp lit for 120 ms
@@ -545,7 +548,7 @@ function drawDevices() {
   }));
   list.hidden = !devices.length;
   note.textContent = state === 'denied' ? 'The browser didn’t let this page use MIDI. Allow MIDI for this site in the browser’s settings, then turn it on again.'
-    : devices.length ? '' : 'Nothing plugged in. A MIDI device shows here as soon as it is plugged in, and plays at once.';
+    : devices.length ? '' : 'Nothing plugged in. A MIDI device shows here, with its settings, as soon as it is plugged in, and plays at once.';
   note.hidden = !note.textContent;
   on.hidden = state === 'on';
 }
@@ -579,30 +582,17 @@ export function mpeSwitch() {
   return box;
 }
 
-// The MIDI keys' velocity curve (every page shares it): a control as the instrument's are, with the
-// computer keys' velocity in the page's Keyboard group (shared/layout.js)
-export function touchControl() {
-  const box = make('div', 'param forte-touch');
-  const label = make('label', '', 'Velocity curve (MIDI keys)'), el = make('select');
-  el.id = 'touch'; label.htmlFor = el.id;
-  TOUCH.forEach((t, i) => el.add(new Option(t.name, i)));
-  el.value = String(touchIndex);
-  el.addEventListener('change', () => { setTouch(+el.value); unfocus(el); });
-  box.append(label, el, make('div', 'hint', 'The velocity curve of every instrument: how hard a MIDI key has to be struck. Soft makes a light touch louder, Hard asks for a firmer one; Normal is the velocity as the keyboard sends it.'));
-  return box;
-}
-
-// The MIDI settings: One-way slide, Octave and Transpose (and where a page has no MIDI panel, the
-// velocity curve and MPE too), each a labelled dropdown (midiSettings, under the devices in the page's MIDI panel,
-// shared/midi-panel.js). Where there is none, the MIDI status opens them in a menu under it, and
+// The MIDI settings: Velocity curve, One-way slide, Octave and Transpose (and where a page has no MIDI
+// panel, MPE too), each a labelled dropdown (midiSettings, under the devices in the page's MIDI panel, while
+// one is plugged in: shared/midi-panel.js). Where there is none, the MIDI status opens them in a menu under it, and
 // says how far the keys are moved, in the accent, while they are; in the panel, midiDevices does.
-export function midiSettings(ids = ['oneWaySlide', 'octave', 'transpose']) {
+export function midiSettings(ids = ['touch', 'oneWaySlide', 'octave', 'transpose']) {
   const box = document.createElement('div');
   box.className = 'forte-midi-settings';
   box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'MIDI settings');
   const steps = (n) => Array.from({ length: 2 * n + 1 }, (_, i) => [i - n, signed(i - n)]);
   for (const [id, name, title, options, value, set] of [
-    ['touch', 'Touch', 'The velocity curve: how hard a MIDI key has to be struck. Soft makes a light touch louder, Hard asks for a firmer one.',
+    ['touch', 'Velocity curve', 'How hard a MIDI key has to be struck, on every instrument. Soft makes a light touch louder, Hard asks for a firmer one; Normal is the velocity as the keyboard sends it.',
       TOUCH.map((t, i) => [i, t.name]), touchIndex, (v) => setTouch(+v)],
     ['mpe'],
     ['oneWaySlide', 'One-way slide', 'Sliding a finger down a key, where the note’s control has no room below its setting (an organ’s pallet, open fully; a clavichord’s bebung; a brass plunger; the Tangent Clavier’s felt): Both ways moves it as sliding up does, Up only leaves it as it is. Everywhere else sliding up and down move a note’s control opposite ways, whatever this says. On every instrument (MPE).',
@@ -632,7 +622,7 @@ function midiMenu() {
   if (!pill || pill.classList.contains('forte-midi-pill') || document.querySelector('#forte-midi')) { showShift(); return; }
   pill.classList.add('forte-midi-pill');
   pill.setAttribute('role', 'button'); pill.tabIndex = 0;
-  pill.title = 'MIDI settings: touch, MPE, one-way slide, octave and transpose';
+  pill.title = 'MIDI settings: velocity curve, MPE, one-way slide, octave and transpose';
   const menu = midiSettings(['touch', 'mpe', 'oneWaySlide', 'octave', 'transpose']);
   menu.id = 'midi-menu'; menu.classList.add('forte-midi-menu'); menu.hidden = true;
   pill.after(menu);
@@ -654,11 +644,11 @@ function midiMenu() {
   window.addEventListener('scroll', () => open(false), { passive: true }); // a phone's page: it would float away from the status
   showShift();
 }
-// the status says how far the keys are moved, while they are: the panel's line, else the pill
+// the status says how far the keys are moved, while they are: the panel's line, with a device plugged in, else the pill
 function showShift() {
   if (typeof document === 'undefined' || !document.querySelector) return;
   const moved = plugged.parts?.moved, text = shiftText();
-  if (moved) { moved.textContent = text ? `MIDI keys play ${text}` : ''; moved.hidden = !text; }
+  if (moved) { moved.textContent = text ? `MIDI keys play ${text}` : ''; moved.hidden = !text || !plugged.devices.length; }
   const pill = document.querySelector('#midi');
   if (!pill) return;
   const { octave: o, transpose: t } = shift;

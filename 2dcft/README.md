@@ -76,15 +76,17 @@ these notes is the physics, section by section, to look things up in.
 ## The controls
 
 The controls come in five groups. The first is how the keyboard plays; each of the others is one part
-of the physics, and drawn by a view:
+of the physics, and drawn by a view. **Advanced** has them all. **Minimal** has the Family, the numbers
+that pick a theory in it, how hard a strike is and how fast it cools; **Basic** adds the Mode, the Named
+theory, the Rotation and Flux, the Probe and what it strikes with, and the Pickups:
 
 * **The mode**: what a key is, and what plays. **Ring sizes**: each key a ring of its own, struck as
   the Probe says. **Virasoro primaries** and **Extended primaries**: one ring, which the Ring note
   sizes, and each key one of its primaries, of the conformal symmetry alone or of the theory's whole
   chiral algebra (§19).
 * **The theory** (drawn by Theory space): which conformal field theory the ring is made of.
-  Family picks a family of theories, Named theory any theory in it with a name of its own, and the
-  family's sliders the rest: m and the Series for the minimal models, k, p or the coset levels past
+  Family picks a family of theories, Named theory any theory in it with a name of its own (where the
+  family's own list doesn't name them already), and the family's sliders the rest: m and the Series for the minimal models, k, p or the coset levels past
   c = 1, the Radius and its Rational lock on the two lines, the Central charge c on the generic
   theory (§17). Two families go off the catalog's points: **Free fermions**, the Ising model and the
   Dirac fermion, which **Criticality** can give a **Mass** (off criticality is another theory, the

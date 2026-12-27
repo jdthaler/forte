@@ -48,6 +48,7 @@
 
 import { css } from './views.js';
 import { host, pluginValue } from './in-plugin.js';
+import { oneValue } from './readout.js';
 
 const MOUSE = 14, FINGER = 26; // how near a ring's middle the pointer takes it, px
 const NEAR = 12;               // how near a choice's point or line
@@ -91,7 +92,7 @@ export function take(list, x, y, reach = MOUSE) {
 export function say(p, v, P) {
   if (p.type === 'select') return p.optionName?.(v, P) ?? p.options.find(([k]) => k === v)?.[1] ?? String(v);
   if (p.type === 'checkbox') return v ? 'on' : 'off';
-  return p.fmt ? p.fmt(v, { ...P, [p.id]: v }) : String(v);
+  return p.fmt ? oneValue(p.fmt(v, { ...P, [p.id]: v })) : String(v);
 }
 
 // the label by the pointer, one for the page

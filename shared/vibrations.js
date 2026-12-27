@@ -118,10 +118,10 @@ export function attachVibrations(shell, { id, cooler, sea } = {}) {
     input.addEventListener('change', () => { turn(name, input.checked); unfocus(input); });
     return input;
   };
-  const slider = (name, label, { min, max, step, widest, hint, fmt, set }) => {
+  const slider = (name, label, { min, max, step, hint, fmt, set }) => {
     const wrap = el('div', 'param'), row = el('div', 'row'), lab = el('label', '', label), val = el('span', 'val'), input = el('input');
     Object.assign(input, { type: 'range', id: `vib-${name}`, min, max, step });
-    lab.htmlFor = input.id; val.dataset.widest = widest; // its room, as it changes (shared/layout.css)
+    lab.htmlFor = input.id;
     row.append(lab, val); wrap.append(row, input, el('div', 'hint', hint));
     det.append(wrap);
     const show = () => { input.value = S[name]; val.textContent = fmt(S[name]); input.setAttribute('aria-valuetext', val.textContent); };
@@ -135,7 +135,7 @@ export function attachVibrations(shell, { id, cooler, sea } = {}) {
   const switches = {};
   if (cooler) {
     switches.cooler = toggle('cooler', 'Pulse-tube cooler', cooler);
-    slider('rate', 'Cooler’s rate', { min: RATE.min, max: RATE.max, step: 0.05, widest: '4.00 Hz', fmt: (v) => `${v.toFixed(2)} Hz`,
+    slider('rate', 'Cooler’s rate', { min: RATE.min, max: RATE.max, step: 0.05, fmt: (v) => `${v.toFixed(2)} Hz`,
       hint: 'How many times a second the valve goes round. The experiment’s turns at 1.4; double-click to go back to it.' });
   }
   if (sea) {
@@ -149,7 +149,7 @@ export function attachVibrations(shell, { id, cooler, sea } = {}) {
     det.append(wrap);
   }
   const dB = (v) => (v <= 0.001 ? 'off' : `${(20 * Math.log10(v / DEF.volume)).toFixed(1)} dB`);
-  slider('volume', 'Vibrations’ volume', { min: 0, max: 1, step: 0.001, widest: `${dB(0.002)}\n${dB(1)}`, fmt: dB,
+  slider('volume', 'Vibrations’ volume', { min: 0, max: 1, step: 0.001, fmt: dB,
     hint: 'How loud they are beside the instrument, whose own Volume leaves them alone.', set: () => bus?.gain.setTargetAtTime(S.volume, bus.context.currentTime, 0.02) });
   document.querySelector('#groups')?.appendChild(det);
 
