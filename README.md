@@ -499,9 +499,10 @@ folds the views, or the controls, away. The keyboard's own bar, right above the 
 what stands in for one (a mute, a let-ring), and no other control.
 Explanations wait behind ⓘ buttons: each opens in a small window over the
 page, one at a time, and stays while you play and move what it explains, until
-you close it (✕, Escape or the same ⓘ) or press somewhere else. The button at the left of that bar
+you close it (✕, Escape or the same ⓘ) or press somewhere else. The button at the right end of that bar
 folds the keys away when a MIDI keyboard is doing the playing (the computer
-keys still play), and brings them back.
+keys still play), and brings them back; while they are away, the small keyboard
+in the middle of the bar lights the notes that play.
 
 On **Advanced** come also the groups every instrument has: first Output (the
 volume, the room and the venue), and last **Velocity** (the computer keys' velocity, and
