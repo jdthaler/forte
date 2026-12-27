@@ -94,6 +94,7 @@ const PICTURE_CSS = `
   body > header .status, .forte-views-bar, .forte-controls-bar, #controls, .forte-kbbar, .k-label, .forte-caret,
   .forte-about, #views .card :is(.card-head, .caption, .legend, .readout, .tabs, dl, table) { display: none !important; }
   body[data-instrument] { --split-rows: auto minmax(0, 1fr) auto 0 !important; }
+  #views { padding-bottom: 64px !important; } /* the world's horizon is under them */
   #views .card { background: transparent !important; border-color: transparent !important; box-shadow: none !important; padding: 4px !important; }
   #views .card::before, #views .card::after { display: none !important; }
   #views .card canvas { flex: 1 1 0 !important; height: auto !important; min-height: 0 !important; }

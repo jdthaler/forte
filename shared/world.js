@@ -165,7 +165,9 @@ export function raiseWorld({ views, controls, bar, footer, header, phone }) {
   // the horizon, and what is under glass
   let goal = 0, panes = [NONE, NONE];
   function measure() {
-    const b = box(bar), f = box(footer), c = tall(controls) ? box(controls) : b;
+    const f = box(footer);
+    const b = tall(bar) ? box(bar) : { left: f.left, width: 0, top: f.top - 70, bottom: f.top - 70 }; // no bar in a shared link's picture (tools/make-previews.mjs): just above the keys
+    const c = tall(controls) ? box(controls) : b;
     const v = views && box(views);
     goal = !view() && v?.height ? (v.top + v.bottom) / 2 : (b.top + c.bottom) / 2;
     if (phone.matches) {
@@ -218,6 +220,6 @@ export function raiseWorld({ views, controls, bar, footer, header, phone }) {
   }, { passive: true });
   addEventListener('resize', again);
   onMotion(() => { last = 0; ask(); });
-  const idle = globalThis.requestIdleCallback ?? ((f) => setTimeout(f, 200));
+  const idle = (f) => (globalThis.requestIdleCallback ? requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 200)); // (a slow device with its views moving is never idle)
   if (document.readyState === 'complete') idle(start); else addEventListener('load', () => idle(start), { once: true });
 }

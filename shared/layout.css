@@ -313,7 +313,7 @@ details.group:not(:has(.param)) { display: none; } /* every control in it is in 
 .forte-perform .param label { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; }
 .forte-perform .forte-info { order: -1; }
 .forte-perform .param.check { cursor: pointer; flex-wrap: nowrap; } /* never its name under its box */
-.forte-perform .param.check > label { cursor: pointer; }
+.forte-perform .param.check > label { cursor: pointer; color: var(--text); }
 .forte-perform .param.check:has(input:checked) { background: var(--fill-3); }
 /* the Scala file button under Temperament (shared/tuning-ui.js), as wide as the dropdown above it */
 body[data-instrument] .param.scala button { width: 100%; }
