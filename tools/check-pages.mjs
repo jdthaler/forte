@@ -171,6 +171,8 @@ const ROWS = [
 ];
 const TOGGLES = (sel) => [...document.querySelectorAll(sel)].map((b) => b.getAttribute('aria-pressed') === 'true');
 const SHOWN = (sel) => [...document.querySelectorAll(sel)].map((c) => c.offsetParent !== null);
+// A page opens with no view on: its main ones (data-perform), for the steps before every one is.
+const MAIN_VIEWS = () => [...document.querySelectorAll('.forte-view-toggles button')].slice(0, document.querySelectorAll('.forte-stage > .card[data-perform]').length).forEach((b) => b.click());
 async function toggles(tab, broken) {
   let n = 0;
   for (const [row, items, what] of ROWS) {
@@ -693,6 +695,8 @@ async function viewPage(browser, url, page, size, at) {
     step('counting what the page shows');
     await sideways('loaded');
     const counts = await tab.evaluate(COUNT);
+    await tab.evaluate(MAIN_VIEWS);
+    await tab.waitForTimeout(150);
     step('reading the accessibility tree');
     if (name === 'desktop' || name === 'phone') broken.push(...await accessible(ctx, tab));
     if (name === 'desktop') broken.push(...await tab.evaluate(LEGENDS));
@@ -715,7 +719,7 @@ async function viewPage(browser, url, page, size, at) {
     step('turning the views off and on');
     if (await toggles(tab, broken)) { await tab.waitForTimeout(250); await sideways('every view on'); }
     step('changing how much the views say');
-    if (counts.viewLevels) broken.push(...await viewLevels(tab));
+    if (counts.views) broken.push(...await viewLevels(tab));
     step('reloading and folding');
     if (name === 'desktop' && counts.views) broken.push(...await remembered(tab));
     step('choosing a preset and folding the keys');
@@ -773,6 +777,7 @@ function failures(r, instrument) {
   if (!c.defaultSettings) f.push('no "Default settings" among the presets');
   if (c.volume !== 1) f.push(`${c.volume} Volume controls in sight, not one`);
   if (!c.views) f.push('no toggles for the views');
+  if (c.viewsOn || c.viewLevels) f.push(`the page opens with ${c.viewsOn} views on, and ${c.viewLevels} of how much they say, not on its planet alone`);
   if (!(c.mainControls > 1 && c.controlLevels === 3)) f.push(`the page opens on ${c.mainControls} controls (the volume and the descriptor's main), with ${c.controlLevels} of Minimal, Basic and Advanced`);
   if (!c.presetsMenu) f.push('no Presets menu on the controls\' bar');
   if (c.sharedGroups < 4) f.push(`${c.sharedGroups} of Global settings, Output, Keyboard and Tuning, which every instrument has, in their places at the end of the Controls`);
