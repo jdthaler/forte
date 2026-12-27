@@ -676,7 +676,9 @@ What to know before changing any of it:
   button, which presses Space; in the window's middle the overview, with
   ◀ ▶; at its right the key size, MIDI | Keys and the button that hides the
   keys, leaving the bar, which every page remembers alike. (Every bar's hide
-  button is at its right end.) `stack()` measures the parts: where they don't
+  button is at its right end.) The overview is out of sight only while every key
+  fits on screen; with the keys hidden, or MIDI in their place, it is always
+  there and only shows what plays (`inert`: no window to drag, no ◀ ▶). `stack()` measures the parts: where they don't
   fit on one line (a phone held upright, a tablet, a narrow window) the strip
   takes a line of its own above the rest, and a phone short of room goes without
   ◀ ▶, then the half of MIDI | Keys that is showing, then the key size.
