@@ -1,8 +1,9 @@
 // midi-panel.js — the MIDI panel, which takes the keys' place at the foot of an instrument page while the
 // player has it on show (the MIDI | Keys switch in the keyboard bar: shared/layout.js), once MIDI is on.
 // Only where the browser has Web MIDI. It is the page's MIDI status, and all of a controller's settings:
-//   the devices plugged in, each with a lamp that lights as it plays, under the MPE switch, then One-way
-//   slide, Octave and Transpose (shared/midi.js midiDevices, midiSettings);
+//   the devices plugged in, each with a lamp that lights as it plays, under the MPE switch, then
+//   while there is one the settings only its keys follow, Velocity curve, One-way slide, Octave and
+//   Transpose (shared/midi.js midiDevices, midiSettings);
 //   what the faders and the pad move: on a Seaboard RISE's drawing while one is plugged in (shared/rise.js),
 //   else a dropdown each;
 //   what each finger does: Strike, Glide, Slide, Press and Lift, each on a line, with a lamp lit while it
@@ -73,8 +74,10 @@ export function midiPanel() {
       p.section('fingers', fingers(moves));
     },
   };
-  const devices = el('div', 'forte-midi-in');
-  devices.append(midiDevices(), midiSettings());
+  const devices = el('div', 'forte-midi-in'), settings = midiSettings();
+  settings.hidden = true; // with nothing plugged in they would do nothing (Jesse asked it of Velocity curve, 2026-12-27)
+  document.addEventListener('forte-midi-devices', (e) => { settings.hidden = !e.detail; });
+  devices.append(midiDevices(), settings);
   p.section('devices', devices);
   document.addEventListener('forte-midi-section', (e) => { if (e.detail.element) p.section(e.detail.section, e.detail.element); else order(); });
   return p;

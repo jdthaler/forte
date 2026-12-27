@@ -143,8 +143,8 @@ the bar above the keys, swaps the two; the browser remembers which. A real
 keyboard still shows on the small one in the middle of that bar, and the lamp
 on MIDI lights as any device plays. At the panel's left are the devices plugged
 in, each with a lamp that lights as it plays, under the **MPE switch**
-(below), and **the MIDI settings**, One-way slide (below), Octave and
-Transpose; then what a controller's faders and pad move (on a Seaboard
+(below), and, while there is one, **the MIDI settings** its keys follow: Velocity
+curve, One-way slide (below), Octave and Transpose; then what a controller's faders and pad move (on a Seaboard
 RISE's drawing, while one is plugged in) and what each finger does (below);
 and folded under those, a RISE's own settings and an FC-300 (below). The
 button at the bar's right end hides the panel, as it hides the keys. Octave and
@@ -504,9 +504,8 @@ folds the keys away when a MIDI keyboard is doing the playing (the computer
 keys still play), and brings them back.
 
 On **Advanced** come also the groups every instrument has: first Output (the
-volume, the room and the venue), and last **Velocity** (the computer keys' velocity, and
-with Web MIDI the MIDI keys' velocity curve, Soft, Normal or Hard, which every
-instrument shares) and Tuning.
+volume), and last Acoustics (the room and the venue), **Keyboard** (the computer
+keys' velocity) and Tuning.
 
 The presets come under headings: the instrument's own first (its stops, its
 makers, its real machines), then voices to play, other ways to play and to

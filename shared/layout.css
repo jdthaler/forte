@@ -154,8 +154,6 @@ body[data-instrument] #controls { grid-row: 4; grid-column: 1; border-right: 0; 
 body[data-instrument].views-folded #views, body[data-instrument].controls-folded #controls { display: none; }
 /* the controls side by side, as many columns as fit */
 body[data-instrument] #groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); column-gap: 26px; align-items: start; }
-/* what every instrument has alike, on a line of its own (layout.js placeShared) */
-body[data-instrument] .forte-global { grid-column: 1 / -1; margin: 10px 0 2px; padding-top: 14px; border-top: 1px solid var(--line); font: 500 13px/1.3 var(--sans); color: var(--muted); }
 /* a control's name leaves out the brackets that end it: they are in its ⓘ and its tooltip, and read out */
 #controls label > .gloss { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -860,12 +858,13 @@ body[data-instrument] .forte-midi-devices li > select.forte-midi-what { min-widt
 .forte-midi-devices > p { margin: 0; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
 .forte-midi-devices > p.forte-midi-shift { color: var(--accent); } /* how far the MIDI keys are moved (Octave, Transpose) */
 /* a switch keeps its ⓘ on its line */
-/* Velocity: the computer keys' and the MIDI keys' (shared/midi.js touchControl), while there is either */
+/* Keyboard: the computer keys' velocity and Full range, while there is either */
 .forte-velocity:not(:has(.param)) { display: none; }
 .forte-midi-devices > button { justify-self: start; }
 /* the MIDI settings: a name and a dropdown on each line */
 .forte-midi-settings { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 .forte-midi-settings label { display: contents; }
+.forte-midi-settings[hidden] { display: none; } /* with nothing plugged in */
 .forte-midi-settings label > span { color: var(--muted); }
 .forte-midi-settings select { min-width: 0; width: 100%; }
 

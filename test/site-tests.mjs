@@ -880,7 +880,7 @@ for (const i of ready) {
       const names = g.params.map((p) => p.label.replace(/\s+\([^()]*\)$/, ''));
       for (const n of names) assert.ok(n.length <= 22, `“${n}” is ${n.length} characters`);
       assert.equal(new Set(names).size, names.length, `${g.title} names two controls alike: ${names.join(', ')}`);
-      // (velocity and Full range are in Global settings on the page; stops, levers and tabs stand side by side)
+      // (velocity and Full range are in Keyboard on the page, shared/layout.js; stops, levers and tabs stand side by side)
       const own = g.params.filter((p) => !['velocity', 'fullRange'].includes(p.id));
       assert.ok(own.length >= 2 || i.id === '2dcft', `${g.title} has ${own.length} of its own`);
       const most = Math.max(...presets.map((P) => own.filter((p) => !p.face && (!p.showIf || p.showIf(P))).length));
