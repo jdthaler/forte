@@ -846,7 +846,7 @@ body[data-instrument] .forte-midi-devices li > select.forte-midi-what { min-widt
 /* the MIDI settings: a name and a dropdown on each line */
 .forte-midi-settings { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 .forte-midi-settings label { display: contents; }
-.forte-midi-settings label[hidden] { display: none; } /* Velocity curve, with nothing plugged in */
+.forte-midi-settings[hidden] { display: none; } /* with nothing plugged in */
 .forte-midi-settings label > span { color: var(--muted); }
 .forte-midi-settings select { min-width: 0; width: 100%; }
 

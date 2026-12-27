@@ -311,6 +311,7 @@ export function startMIDI({ onMIDI, status = () => {}, button = null, controller
       tell();
     };
     const sought = new Set(); // the inputs an FC-300 was asked for over SysEx
+    let said = false; // how far the MIDI keys are moved, once, as the first device comes in
     const bind = () => {
       const names = [];
       for (const inp of acc.inputs.values()) {
@@ -354,6 +355,8 @@ export function startMIDI({ onMIDI, status = () => {}, button = null, controller
       for (const id of [...feet]) if (!acc.inputs.has(id)) { feet.delete(id); foot((f) => f.input(id, '', false)); }
       status(names.length ? `MIDI: ${names.join(', ')}` : 'MIDI: no devices');
       tell();
+      if (names.length && !said && keyShift()) import('./shell.js').then(({ toast }) => toast(`MIDI keys play ${shiftText()}: Octave and Transpose are in the MIDI panel, above the keys`), () => {});
+      said ||= names.length > 0;
       // no FC-300 known, and a device not asked yet: ask, where SysEx is allowed already
       const fresh = [...acc.inputs.values()].filter((inp) => inp.state !== 'disconnected' && !seaboards.has(inp.id) && !sought.has(inp.id));
       for (const inp of fresh) sought.add(inp.id);
@@ -368,7 +371,6 @@ export function startMIDI({ onMIDI, status = () => {}, button = null, controller
     acc.onstatechange = bind;
     if (button) button.hidden = true;
     midiMenu();
-    if (keyShift()) import('./shell.js').then(({ toast }) => toast(`MIDI keys play ${shiftText()}: Octave and Transpose are in the MIDI panel, above the keys`), () => {});
   }, () => { status('MIDI: permission denied'); setDevices('denied', []); });
 }
 
@@ -468,6 +470,7 @@ export const midiState = () => plugged.state;
 function setDevices(state, devices, choose = null) {
   plugged.state = state; plugged.devices = devices; plugged.choose = choose;
   drawDevices();
+  showShift();
   if (typeof document !== 'undefined' && document.dispatchEvent) document.dispatchEvent(new CustomEvent('forte-midi-devices', { detail: devices.length }));
 }
 // a lamp lit for 120 ms
@@ -545,7 +548,7 @@ function drawDevices() {
   }));
   list.hidden = !devices.length;
   note.textContent = state === 'denied' ? 'The browser didn’t let this page use MIDI. Allow MIDI for this site in the browser’s settings, then turn it on again.'
-    : devices.length ? '' : 'Nothing plugged in. A MIDI device shows here as soon as it is plugged in, and plays at once.';
+    : devices.length ? '' : 'Nothing plugged in. A MIDI device shows here, with its settings, as soon as it is plugged in, and plays at once.';
   note.hidden = !note.textContent;
   on.hidden = state === 'on';
 }
@@ -579,9 +582,9 @@ export function mpeSwitch() {
   return box;
 }
 
-// The MIDI settings: Velocity curve (only while a device is plugged in: Jesse, 2026-12-27), One-way slide,
-// Octave and Transpose (and where a page has no MIDI panel, MPE too), each a labelled dropdown (midiSettings,
-// under the devices in the page's MIDI panel, shared/midi-panel.js). Where there is none, the MIDI status opens them in a menu under it, and
+// The MIDI settings: Velocity curve, One-way slide, Octave and Transpose (and where a page has no MIDI
+// panel, MPE too), each a labelled dropdown (midiSettings, under the devices in the page's MIDI panel, while
+// one is plugged in: shared/midi-panel.js). Where there is none, the MIDI status opens them in a menu under it, and
 // says how far the keys are moved, in the accent, while they are; in the panel, midiDevices does.
 export function midiSettings(ids = ['touch', 'oneWaySlide', 'octave', 'transpose']) {
   const box = document.createElement('div');
@@ -610,11 +613,6 @@ export function midiSettings(ids = ['touch', 'oneWaySlide', 'octave', 'transpose
     el.addEventListener('change', () => { set(el.value); unfocus(el); });
     row.append(Object.assign(document.createElement('span'), { textContent: name }), el);
     box.append(row);
-    if (id === 'touch') {
-      const show = () => { row.hidden = !plugged.devices.length; };
-      document.addEventListener('forte-midi-devices', show);
-      show();
-    }
   }
   return box;
 }
@@ -646,11 +644,11 @@ function midiMenu() {
   window.addEventListener('scroll', () => open(false), { passive: true }); // a phone's page: it would float away from the status
   showShift();
 }
-// the status says how far the keys are moved, while they are: the panel's line, else the pill
+// the status says how far the keys are moved, while they are: the panel's line, with a device plugged in, else the pill
 function showShift() {
   if (typeof document === 'undefined' || !document.querySelector) return;
   const moved = plugged.parts?.moved, text = shiftText();
-  if (moved) { moved.textContent = text ? `MIDI keys play ${text}` : ''; moved.hidden = !text; }
+  if (moved) { moved.textContent = text ? `MIDI keys play ${text}` : ''; moved.hidden = !text || !plugged.devices.length; }
   const pill = document.querySelector('#midi');
   if (!pill) return;
   const { octave: o, transpose: t } = shift;

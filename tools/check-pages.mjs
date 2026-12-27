@@ -401,13 +401,13 @@ async function presetsAndKeys(tab) {
 // MIDI in the keys' place (shared/layout.js, shared/midi-panel.js), where the browser has Web MIDI:
 // once it is on, MIDI | Keys over the keys swaps them for the devices plugged in, the MPE switch,
 // the MIDI settings and what each finger does. The button that hides the keys hides this too. It is
-// the MIDI status: the header shows none. The MIDI keys' velocity curve is among its settings while a
-// device is plugged in, and only then (PLUG gives the page one that isn't there).
+// the MIDI status: the header shows none. The settings only a MIDI device's keys follow (the velocity curve,
+// Octave) show while one is plugged in, and only then (PLUG gives the page one that isn't there).
 const MIDI_PANEL = () => {
   const seen = (s) => !!document.querySelector(s)?.checkVisibility();
   return {
-    curve: seen('.forte-midi #touch'), swap: seen('.forte-kbbar .forte-swap'), shown: seen('.forte-midi'), keys: seen('#keyboard'), status: seen('body > header #midi'),
-    missing: Object.entries({ 'the devices': '.forte-midi .forte-midi-devices', 'the MPE switch': '.forte-midi .forte-mpe-switch [role="switch"]', 'the settings': '.forte-midi #octave', 'what each finger does': '.forte-midi .forte-midi-finger' })
+    settings: ['touch', 'oneWaySlide', 'octave', 'transpose'].filter((id) => seen(`.forte-midi #${id}`)).length, swap: seen('.forte-kbbar .forte-swap'), shown: seen('.forte-midi'), keys: seen('#keyboard'), status: seen('body > header #midi'),
+    missing: Object.entries({ 'the devices': '.forte-midi .forte-midi-devices', 'the MPE switch': '.forte-midi .forte-mpe-switch [role="switch"]', 'what each finger does': '.forte-midi .forte-midi-finger' })
       .filter(([, s]) => !seen(s)).map(([name]) => name),
   };
 };
@@ -435,13 +435,14 @@ async function midiPanel(tab) {
   if (!s.shown || s.keys) out.push(`MIDI doesn't take the keys' place (the panel ${s.shown ? 'shown' : 'hidden'}, the keys ${s.keys ? 'shown' : 'hidden'})`);
   else if (s.missing.length) out.push(`the MIDI panel is without ${s.missing.join(', ')}`);
   await wide('the MIDI panel in the keys\' place');
-  if (s.curve) out.push('the velocity curve shows with no MIDI device plugged in');
+  if (s.settings) out.push(`${s.settings} of the MIDI settings show with no MIDI device plugged in`);
   if (await tab.evaluate(() => !!window.midiSeen)) {
     await tab.evaluate(PLUG, true);
-    if (!(await look()).curve) out.push('no velocity curve in the MIDI panel with a MIDI device plugged in');
+    s = await look();
+    if (s.settings < 4) out.push(`${s.settings} of the 4 MIDI settings with a MIDI device plugged in`);
     await wide('a MIDI device plugged in');
     await tab.evaluate(PLUG, false);
-    if ((await look()).curve) out.push('the velocity curve stays once the MIDI device is unplugged');
+    if ((await look()).settings) out.push('the MIDI settings stay once the MIDI device is unplugged');
   }
   await press('.forte-keys-fold');
   s = await look();

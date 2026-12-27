@@ -601,8 +601,8 @@ What to know before changing any of it:
   lamp that lights as it sends and what it is (a Seaboard's MPE; any other a
   menu, *MIDI device* or *Roland FC-300*, which the player can set), under the
   MPE switch (`midi.js` `midiDevices`, `mpeSwitch`; with none, why; while Octave
-  or Transpose moves the keys, how far), and the MIDI settings (`midiSettings`): Velocity
-  curve, only while a device is plugged in (Jesse, 2026-12-27), One-way slide, Octave and Transpose; the faders and the pad; what each finger does, with
+  or Transpose moves the keys, how far), and, only while a device is plugged in,
+  the settings its keys follow (`midiSettings`): Velocity curve, One-way slide, Octave and Transpose; the faders and the pad; what each finger does, with
   the Expression switches, which `dropController` takes from the panel of controls
   (without Web MIDI a page has none). It takes the height it needs, up to about
   a third of the window's, and scrolls past that; in a window under 1100px its
