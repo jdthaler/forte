@@ -23,7 +23,7 @@
 // `plugin.ready` marks an instrument whose native port is built and released as plugins (it has
 // a native/instruments/<id>/ folder). The plugins are stashed (docs/ROADMAP.md): no page offers them.
 
-export const FORTE_VERSION = '0.67.0';
+export const FORTE_VERSION = '0.68.0';
 
 // Where each instrument's page keeps its settings in the browser.
 export const paramsStore = (id) => `forte/${id}/params/v1`;
@@ -77,14 +77,14 @@ export const INSTRUMENTS = [
     accent: '#b18cff',
   },
   {
-    id: '2dcft', name: '2d CFTs', section: 'phenomena', world: 'rings', ready: true, version: '0.15.0', added: '2026-12-12', trim: -2,
+    id: '2dcft', name: '2d CFTs', section: 'phenomena', world: 'rings', ready: true, version: '0.16.0', added: '2026-12-12', trim: -2,
     plugin: { code: 'Ckey', ready: true, ns: 'cft' },
     tagline: 'Every key a ring of a two-dimensional conformal field theory, from the Ising model through the whole catalog with central charge 1 to the known theories past it, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.',
     physics: 'Conformal field theory · minimal models · the c = 1 catalog · thermal equilibrium on a ring · T-duality · spin and rotation',
     accent: '#8ef0d2',
   },
   {
-    id: 'quantum', name: 'Quantum Keyboard', section: 'phenomena', world: 'rings', ready: true, version: '0.14.0', trim: 9.5,
+    id: 'quantum', name: 'Quantum Keyboard', section: 'phenomena', world: 'rings', ready: true, version: '0.14.1', trim: 9.5,
     plugin: { code: 'Qntm', ready: true },
     tagline: 'Each key a wavepacket in a potential well: notes that collapse, return an octave up as the packet splits, and revive on the beat.',
     physics: 'Schrödinger equation · quantum revivals',
@@ -348,7 +348,7 @@ export const INSTRUMENTS = [
     accent: '#ef5a4a',
   },
   {
-    id: 'organ', name: 'Tonewheel Organ', section: 'electric', world: 'molten', ready: true, version: '0.17.0', trim: 2,
+    id: 'organ', name: 'Tonewheel Organ', section: 'electric', world: 'molten', ready: true, version: '0.17.1', trim: 2,
     plugin: { code: 'Tonw', ready: true },
     after: 'the Hammond B-3 and Leslie',
     tagline: '91 spinning gear-driven wheels, bouncing key contacts, a scanner on an LC delay line and a rotating Doppler horn.',
@@ -555,7 +555,7 @@ export const INSTRUMENTS = [
     accent: '#ff9fb0',
   },
   {
-    id: 'hydraulis', name: 'Hydraulis', section: 'traditional', world: 'giant', ready: true, version: '0.5.1', trim: 11.5,
+    id: 'hydraulis', name: 'Hydraulis', section: 'traditional', world: 'giant', ready: true, version: '0.5.2', trim: 11.5,
     plugin: { code: 'Hdls', ready: true },
     after: "Ctesibius’s water organ (3rd century BC), and the organs of Dion and Aquincum",
     tagline: 'The first keyboard: hand pumps fill a bowl standing in water, whose weight holds the wind steady, while the pump strokes and the water’s bounce still make it breathe.',
