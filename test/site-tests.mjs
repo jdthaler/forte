@@ -865,15 +865,19 @@ for (const i of ready) {
   });
   // how many controls the page shows (shared/layout.js): Minimal, which it opens on, about a row of them (what is on
   // the real instrument, then its own physics); Basic, the next few, about another row
-  test(`${i.name}: main names Minimal's controls, a row of them, and basic those Basic adds, each once, none every instrument has or already above the keys`, () => {
+  test(`${i.name}: main names Minimal's controls, a row of them, and basic those Basic adds (or all of Basic's, in order), each once, none every instrument has or already above the keys`, () => {
     const all = new Map(mod.GROUPS.flatMap((g) => g.params.map((p) => [p.id, { ...p, group: g.title }])));
     const { main = [], basic = [] } = INSTRUMENT, bank = new Set(mod.GROUPS.filter((g) => g.bank).flatMap((g) => g.params.map((p) => p.id)));
     // as the page opens, and drawn as sliders and menus do (six fit a row beside the volume at 1440 px): not
     // those drawn as the instrument has them, which stand together, nor a bank
     const row = (ids) => ids.filter((id) => { const p = all.get(id); return !p?.face && !bank.has(id) && (!p?.showIf || p.showIf(mod.DEFAULTS)); }).length;
     assert.ok(main.length >= 1 && row(main) <= 5, `${row(main)} sliders and menus in Minimal's row, with the volume`);
-    assert.ok(basic.length >= 1 && row(basic) >= 1 && row([...main, ...basic]) <= 11, `${row([...main, ...basic])} sliders and menus in Basic's two rows, with the volume`);
-    assert.equal(new Set([...main, ...basic]).size, main.length + basic.length, 'one is there twice');
+    const both = [...new Set([...main, ...basic])];
+    assert.ok(basic.length >= 1 && row(basic) >= 1 && row(both) <= 11, `${row(both)} sliders and menus in Basic's two rows, with the volume`);
+    // (a basic may name main's too, every one, and then it is Basic's whole order)
+    const again = main.filter((id) => basic.includes(id));
+    assert.ok(!again.length || again.length === main.length, `basic names ${again} of main's again, and not the rest`);
+    assert.ok(new Set(main).size === main.length && new Set(basic).size === basic.length && both.length > main.length, 'one is there twice');
     for (const id of [...main, ...basic]) {
       const p = all.get(id);
       assert.ok(p, `${id} is not a control`);
