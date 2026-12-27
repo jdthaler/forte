@@ -56,9 +56,10 @@
   <main id="instruments"></main>
 
   <footer class="foot">
-    <nav class="foot-links" aria-label="Credits and source">
+    <nav class="foot-links" aria-label="Credits, source and reset">
       <a class="button" href="credits/" data-sheet="credits">Credits</a>
       <a class="button" href="https://github.com/jdthaler/forte">GitHub</a>
+      <button type="button" class="button" data-sheet="reset">Reload and reset</button>
     </nav>
     <span>Vibe coded by Jesse Thaler · Forte <a href="https://github.com/jdthaler/forte/blob/live/CHANGELOG.md" id="forte-version">0.1.0</a> · <a href="https://github.com/jdthaler/forte/blob/live/LICENSE">MIT License</a></span>
     <span class="muted">Instrument names like Hammond, Rhodes and Wurlitzer belong to their owners; Forte’s instruments are physical models inspired by them.</span>
@@ -114,6 +115,27 @@
       <nav class="forte-notes-toc" aria-label="Contents"></nav>
       <article class="forte-notes-text"><p class="forte-notes-status">Loading…</p></article>
       <p class="forte-notes-src">Also <a href="credits/">a page of its own</a> · <a href="https://github.com/jdthaler/forte/blob/live/docs/PRIOR_ART.md">on GitHub</a></p>
+    </div>
+  </dialog>
+
+  <dialog class="forte-notes forte-sheet" id="reset" aria-labelledby="reset-title">
+    <div class="forte-notes-bar">
+      <div><span class="forte-notes-kicker">Start afresh</span><h2 id="reset-title">Reload and reset</h2></div>
+      <button type="button" class="forte-notes-close">Close ✕</button>
+    </div>
+    <div class="forte-notes-body" tabindex="-1">
+      <form class="forte-notes-text reset">
+        <p>This loads the latest version of Forte and puts every setting kept in this browser back to where a first visit finds it: the sound of each instrument, which views and controls show, the quality and the background motion, and all you chose for MIDI.</p>
+        <div class="reset-presets" id="reset-presets" hidden>
+          <p id="reset-mine"></p>
+          <label><input type="checkbox" id="reset-too"> <span id="reset-too-label"></span></label>
+        </div>
+        <div class="reset-acts">
+          <button type="submit" class="button reset-go">Reload and reset</button>
+          <button type="button" class="button" id="reset-cancel">Cancel</button>
+        </div>
+        <p class="reset-msg" id="reset-msg" role="status"></p>
+      </form>
     </div>
   </dialog>
 

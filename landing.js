@@ -1,11 +1,12 @@
 // landing.js — the front page: tabs for the kinds of instrument (from the registry's
 // SECTIONS; the URL's #hash remembers the choice), a search box (shared/search.js;
-// the URL's ?q=… remembers it), a Start here row with what is new, instrument cards with demo playback, and two overlays (About
-// and Credits, also at #about and #credits).
+// the URL's ?q=… remembers it), a Start here row with what is new, instrument cards with demo playback, and three overlays (About,
+// Credits, and Reload and reset, also at #about, #credits and #reset).
 
 import { INSTRUMENTS, SECTIONS, START, isNew, FORTE_VERSION } from './shared/registry.js';
 import { renderMarkdown } from './shared/markdown.js';
 import { FIELDS, words, hits, matches, correct } from './shared/search.js';
+import { savedPresets, clearSettings, resetOthers, newest, loadNewest } from './shared/reset.js';
 
 const $ = (s) => document.querySelector(s);
 const attr = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -15,7 +16,7 @@ let examples = {};
 let playing = null;
 
 const ALL = 'all';
-const SHEETS = ['about', 'credits']; // the overlays, by id and hash
+const SHEETS = ['about', 'credits', 'reset']; // the overlays, by id and hash
 let shown = ALL; // the tab, kept while the hash names an overlay
 const current = () => {
   const h = location.hash.slice(1);
@@ -232,6 +233,7 @@ window.addEventListener('hashchange', () => {
 function openSheet(id) {
   const d = $(`#${id}`);
   if (id === 'credits') loadCredits();
+  if (id === 'reset') offerReset();
   for (const o of SHEETS) if (o !== id) $(`#${o}`).close();
   if (!d.open) {
     if (d.showModal) d.showModal(); else d.setAttribute('open', '');
@@ -287,11 +289,56 @@ cbody.addEventListener('click', (e) => {
   cbody.querySelector(a.getAttribute('href'))?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 });
 
+// Reload and reset (shared/reset.js): the newest release first, and only once it is here are the
+// settings cleared, so a press without a network changes nothing. The player's own presets stay
+// unless their box is ticked: nothing brings them back.
+const reset = $('#reset'), RESET = 'forte/was-reset';
+let asked = 0; // which press this is: closing the window calls it off
+const resetSays = (text, busy = false) => { $('#reset-msg').textContent = text; reset.querySelector('.reset-go').disabled = busy; };
+function offerReset() {
+  let mine = [];
+  try { mine = savedPresets(localStorage); } catch { /* storage unavailable */ }
+  const names = mine.flatMap((m) => m.names.map((n) => `${n} (${INSTRUMENTS.find((i) => i.id === m.instrument)?.name ?? m.instrument})`));
+  const n = names.length, more = n - 6;
+  $('#reset-presets').hidden = !n;
+  $('#reset-mine').textContent = `Your ${n > 1 ? `${n} saved presets stay` : 'saved preset stays'}: ${names.slice(0, more > 1 ? 6 : n).join(', ')}${more > 1 ? ` and ${more} more` : ''}.`;
+  $('#reset-too').checked = false;
+  $('#reset-too-label').textContent = `Delete ${n > 1 ? 'them' : 'it'} too, for good`;
+  resetSays('');
+}
+reset.querySelector('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const press = ++asked, presets = $('#reset-too').checked;
+  resetSays('Getting the latest version…', true);
+  try { await newest(); } catch {
+    if (press === asked) resetSays('The latest version couldn’t be loaded, so nothing has changed. Try again when you are online.');
+    return;
+  }
+  if (press !== asked) return;
+  try { clearSettings({ presets }); sessionStorage.setItem(RESET, '1'); } catch { /* storage unavailable: nothing is kept */ }
+  history.replaceState(null, '', location.pathname);
+  loadNewest();
+  setTimeout(() => location.reload(), 5000); // (should the new release not answer)
+});
+reset.addEventListener('close', () => { asked++; });
+$('#reset-cancel').addEventListener('click', () => reset.close());
+// and once the page is back, what happened, for a few seconds
+function saysReset() {
+  try { if (!sessionStorage.getItem(RESET)) return; sessionStorage.removeItem(RESET); resetOthers(); } catch { return; }
+  const note = document.createElement('div');
+  note.className = 'forte-update';
+  note.setAttribute('role', 'status');
+  note.textContent = `Forte ${FORTE_VERSION}, with every setting back at its start.`;
+  document.body.append(note);
+  setTimeout(() => note.remove(), 6000);
+}
+
 $('#forte-version').textContent = FORTE_VERSION;
 $('#top-version').textContent = `v${FORTE_VERSION}`;
 $('#top-version').title = `Forte ${FORTE_VERSION}: what has changed`;
 $('#about-version').textContent = FORTE_VERSION;
 readQuery();
 render();
+saysReset();
 if (SHEETS.includes(location.hash.slice(1))) openSheet(location.hash.slice(1));
 fetch('examples/index.json').then((r) => (r.ok ? r.json() : {})).then((j) => { examples = j; render(); }).catch(() => {});

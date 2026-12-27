@@ -667,10 +667,10 @@ test('a control surface (data-control) is a control, not a view: never marked da
     }
   }
 });
-test('the landing page has the category tabs, the instrument list and the About and Credits overlays', () => {
+test('the landing page has the category tabs, the instrument list and the About, Credits and Reload and reset overlays', () => {
   const html = read('index.html');
-  for (const id of ['cats', 'instruments', 'about', 'credits']) assert.ok(html.includes(`id="${id}"`), `#${id}`);
-  for (const id of ['about', 'credits']) {
+  for (const id of ['cats', 'instruments', 'about', 'credits', 'reset']) assert.ok(html.includes(`id="${id}"`), `#${id}`);
+  for (const id of ['about', 'credits', 'reset']) {
     assert.ok(new RegExp(`<dialog[^>]* id="${id}"`).test(html), `#${id} is a dialog`);
     assert.ok(html.includes(`data-sheet="${id}"`), `a button opens #${id}`);
   }

@@ -24,6 +24,8 @@
     };
     if (document.body) show(); else addEventListener('DOMContentLoaded', show);
   });
+  // The front page's Reload and reset, pressed in another tab (shared/reset.js): this page lets its settings go too.
+  addEventListener('storage', function (e) { if (e.key === 'forte/reset' && e.newValue) location.reload(); });
 })();
 
 // Offline: the service worker (sw.js, at the site's root) keeps a copy of the released site, so the
@@ -41,7 +43,8 @@
 //     no text typed, and no part of the page busy (each cancels the 'forte-can-reload' event this
 //     sends the page while a key is held, its sound still rings, or a song, a tour or a rhythm
 //     plays or its card is open);
-//   - or when the player presses Reload on the note that says one is ready, shown meanwhile.
+//   - or when the player presses Reload on the note that says one is ready, shown meanwhile, or
+//     Reload and reset at the foot of the front page (shared/reset.js).
 // It takes over only when every other page open can reload too (sw.js asks each), so they all
 // move together; Reload takes over at once, and a page still in use then says so and reloads as
 // soon as it can. A page that reloaded by itself says Forte was updated.
@@ -108,7 +111,7 @@
     var el = document.createElement('div'), span = document.createElement('span');
     el.dataset.text = span.textContent = text;
     var reload = button('Reload', stale ? 'Reload this page with the new version' : 'Load the new version now', 'forte-update-go');
-    reload.addEventListener('click', function () { if (stale || !(reg && reg.waiting)) location.reload(); else leave(null, true); });
+    reload.addEventListener('click', load);
     var later = button('✕', 'Not now: it loads by itself once nobody is using this page', 'forte-update-close');
     later.setAttribute('aria-label', 'Not now');
     later.addEventListener('click', function () { closed = true; place(null); });
@@ -159,6 +162,7 @@
     clearTimeout(wait);
     wait = setTimeout(function () { if (to) go(); else refused(g); }, to ? 1500 : 4000);
   };
+  var load = function () { if (reg && reg.waiting) leave(null, true); else location.reload(); };
   var attempt = function () {
     if (going || !(ready || stale)) return;
     if (ready && !(reg && reg.waiting)) { ready = false; return; }
@@ -198,6 +202,25 @@
     reg.update().catch(function () {});
   };
   setInterval(check, 600e3);
+  // The front page's Reload and reset (shared/reset.js) asks for the newest release at once: get()
+  // resolves when it is downloaded and waiting, or when this page has it already, and rejects when the
+  // site can't be reached or a file doesn't come (null: there is no copy to renew yet); load() is the
+  // note's Reload.
+  window.forteRelease = {
+    get: function () {
+      if (!reg || !reg.active) return null;
+      checked = now();
+      return reg.update().then(function () {
+        var w = reg.installing;
+        return w && new Promise(function (done, fail) {
+          var look = function () { if (w.state === 'redundant') fail(new Error('The new release didn’t download')); else if (w.state !== 'installing') done(); };
+          w.addEventListener('statechange', look);
+          look();
+        });
+      });
+    },
+    load: load
+  };
   addEventListener('online', check);
   document.addEventListener('visibilitychange', function () {
     if (hidden()) hiddenAt = now();
