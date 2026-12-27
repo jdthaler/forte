@@ -444,7 +444,8 @@ const AT_ONCE = async () => {
 
 // An ⓘ (shared/info.js) opens a small window inside the page's, over it: nothing else on the page
 // moves or changes size. One at a time: another's replaces it, and Escape closes it. Tried on a
-// view's, a control's and, where one is in sight, the strip's.
+// view's (whose window opens right by the ⓘ, not beyond the view), a control's and, where one is in
+// sight, the strip's.
 const PLACES = () => JSON.stringify([...document.querySelectorAll('.param, #views .card, .forte-bar, details.group, body > footer')].filter((e) => e.checkVisibility())
   .map((e) => { const r = e.getBoundingClientRect(); return [e.id, r.width, r.height, Math.round(r.left + scrollX), Math.round(r.top + scrollY)]; }).concat(document.documentElement.scrollHeight));
 // What differs between two of those, for a failure to say
@@ -456,7 +457,9 @@ const moved = (before, after) => {
 };
 const INFO = () => {
   const p = document.querySelector('.forte-info-pop'), r = p?.checkVisibility() ? p.getBoundingClientRect() : null;
-  return { n: document.querySelectorAll('.forte-info[aria-expanded="true"]').length, title: r && p.querySelector('.forte-info-title').textContent, text: r && p.querySelector('.forte-info-text').textContent.trim(),
+  const b = document.querySelector('.forte-info[aria-expanded="true"]')?.getBoundingClientRect(); // how far the window is from its ⓘ
+  const far = r && b ? Math.round(Math.hypot(Math.max(0, r.left - b.right, b.left - r.right), Math.max(0, r.top - b.bottom, b.top - r.bottom))) : 0;
+  return { far, n: document.querySelectorAll('.forte-info[aria-expanded="true"]').length, title: r && p.querySelector('.forte-info-title').textContent, text: r && p.querySelector('.forte-info-text').textContent.trim(),
     inside: !!r && r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5 };
 };
 // (On a phone the header, the controls' bar and the keys stick over the page as it scrolls: the ⓘ is
@@ -491,6 +494,7 @@ async function infoWindows(tab) {
     const s = await tab.evaluate(INFO);
     if (s.n !== 1 || !s.title || !s.text) out.push(`the ⓘ of ${where} opens ${s.n} explanation(s)${s.title && !s.text ? ', with no text' : ''}`);
     else if (!s.inside) out.push(`the explanation of ${where} ("${s.title}") runs out of the window`);
+    else if (where === 'a view' && s.far > 24) out.push(`the explanation of ${where} ("${s.title}") opens ${s.far}px from its ⓘ`);
     const after = await tab.evaluate(PLACES);
     if (after !== before) out.push(`the ⓘ of ${where} moves the page (${moved(before, after)})`);
     last = s;

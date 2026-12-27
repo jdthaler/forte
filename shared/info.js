@@ -3,24 +3,27 @@
 // opening another closes it. It stays while you play the keys and use what it explains, so you can
 // read and listen at once, and goes with ✕, Escape, the same ⓘ again or a press anywhere else.
 //
-//   explains(button, { title, text, near, sides })
+//   explains(button, { title, text, near, by })
 //     button  the ⓘ (its aria-expanded follows)
 //     title   the window's title
 //     text    a string, or the elements that hold the explanation and any numbers, which wait where
 //             they are, out of sight, and move into the window while it is open: the page writes to
 //             them as ever, so what they say stays live
-//     near    what it explains (the control, the view): the window opens beside it, not over it,
-//             and moves with it as the page scrolls
-//     sides   where to try, in order: 'above', 'below', 'right', 'left' unless given. The window
-//             also keeps off the keys (and the MIDI panel in their place), and where it fits nowhere takes the roomier of above and below and scrolls
+//     near    what it explains (the control, the view): using it leaves the window open, and the
+//             window moves with it as the page scrolls
+//     by      what the window opens right by, and never over where it can help it: near, unless
+//             given. A view is large, so its window opens by the ⓘ itself. Above it, or else
+//             below, scrolling if it must; to its right or left where neither has the room (a
+//             phone held sideways). It keeps off the keys (and the MIDI panel in their place)
 
 import { unfocus } from './focus.js';
 
-const GAP = 8; // px, from what it explains and from the edges
-const LEAST = 130, MOST = 0.6; // with less room than this above and below (px, and of its height; a view's numbers want it all) it covers what it explains instead
+const GAP = 8; // px, from what it opens by and from the edges
+const LEAST = 130, MOST = 0.6; // it scrolls above or below in this much room (px), but goes to a side sooner if that is less than this much of its height
+const NARROW = 280; // px, the narrowest it gets to fit at a side
 
 let pop = null, title, text; // the window, made the first time one opens
-let open = null; // { button, near, sides, holes, at, tall }: where the elements it holds came from; where `near` was, and how tall its contents, when it was placed
+let open = null; // { button, near, by, holes, at, tall }: where the elements it holds came from; where `near` was, and how tall its contents, when it was placed
 
 function make() {
   const el = (tag, cls) => { const e = document.createElement(tag); e.className = cls; return e; };
@@ -53,31 +56,28 @@ function fill(from) {
 
 function place() {
   const keys = document.querySelector('body > footer'), s = pop.style, read = text.scrollTop;
-  s.left = s.top = '0px'; s.translate = s.maxHeight = '';
-  const n = open.near.getBoundingClientRect();
+  s.left = s.top = '0px'; s.translate = s.maxHeight = s.maxWidth = '';
+  const n = open.by.getBoundingClientRect();
   const right = innerWidth - GAP, floor = Math.min(innerHeight, keys?.offsetHeight ? keys.getBoundingClientRect().top : innerHeight) - GAP; // (a plugin's views have no keys)
-  // what it explains, as much of it as is in sight
+  // what it opens by, as much of it as is in sight
   const top = Math.min(Math.max(n.top, 0), floor), bottom = Math.max(Math.min(n.bottom, floor), top);
   const most = Math.max(LEAST, floor - GAP);
-  if (pop.offsetHeight > most) s.maxHeight = `${most}px`; // (the style sheet's own is lower on a tall window)
-  const w = pop.offsetWidth, h = pop.offsetHeight;
+  const fit = () => { if (pop.offsetHeight > most) s.maxHeight = `${most}px`; }; // (the style sheet's own is lower on a tall window)
+  fit();
+  let h = pop.offsetHeight;
   const room = { above: top - 2 * GAP, below: floor - bottom - GAP, left: n.left - 2 * GAP, right: right - n.right - GAP };
-  const clamp = (x, a, b) => Math.max(a, Math.min(x, b));
-  let side = open.sides.find((d) => room[d] >= (d === 'above' || d === 'below' ? h : w)), tall = h;
-  if (!side) {
-    side = room.above > room.below ? 'above' : 'below';
-    if (room[side] < Math.max(LEAST, (pop.classList.contains('numbers') ? 1 : MOST) * h)) side = 'over';
-    else { tall = room[side]; s.maxHeight = `${tall}px`; }
-  }
-  // beside it, below the line its ⓘ is on: the next view's title, and its ⓘ, stay in sight
-  const line = open.button.getBoundingClientRect().bottom + GAP;
-  if ((side === 'left' || side === 'right') && line + tall > floor && floor - line >= MOST * h) { tall = floor - line; s.maxHeight = `${tall}px`; }
-  const x = side === 'left' ? n.left - GAP - w : side === 'right' ? n.right + GAP : side === 'over' ? n.right - w - GAP : n.left;
-  const y = side === 'above' ? top - GAP - tall : side === 'below' ? bottom + GAP : line;
+  const roomier = room.above > room.below ? 'above' : 'below', wider = room.right >= Math.min(pop.offsetWidth, room.left) ? 'right' : 'left';
+  const side = ['above', 'below'].find((d) => room[d] >= h) ?? (room[roomier] >= Math.max(LEAST, MOST * h) ? roomier
+    : room[wider] >= Math.min(NARROW, pop.offsetWidth) ? wider : room[roomier] >= LEAST ? roomier : 'over');
+  if (side === wider && pop.offsetWidth > room[side]) { s.maxWidth = `${room[side]}px`; fit(); h = pop.offsetHeight; }
+  if (side === roomier && h > room[side]) { h = room[side]; s.maxHeight = `${h}px`; }
+  const w = pop.offsetWidth, clamp = (x, a, b) => Math.max(a, Math.min(x, b));
+  const x = side === 'left' ? n.left - GAP - w : side === 'right' ? n.right + GAP : n.left;
+  const y = side === 'above' ? top - GAP - h : side === 'below' ? bottom + GAP : side === 'over' ? open.button.getBoundingClientRect().bottom + GAP : top;
   s.left = `${clamp(x, GAP, right - w)}px`;
-  s.top = `${clamp(y, GAP, Math.max(GAP, floor - tall))}px`;
+  s.top = `${clamp(y, GAP, Math.max(GAP, floor - h))}px`;
   text.scrollTop = read;
-  open.at = n; open.tall = text.scrollHeight;
+  open.at = open.near.getBoundingClientRect(); open.tall = text.scrollHeight;
 }
 
 // While it is open it goes where what it explains goes, whatever moves that: the page or its panel
@@ -104,9 +104,7 @@ export function closeInfo() {
   pop.hidden = true;
 }
 
-const USUAL = ['above', 'below', 'right', 'left'];
-
-export function explains(button, { title: name, text: from, near, sides }) {
+export function explains(button, { title: name, text: from, near, by = near }) {
   button.setAttribute('aria-controls', 'forte-info-pop');
   button.setAttribute('aria-haspopup', 'dialog');
   button.addEventListener('click', () => {
@@ -115,7 +113,7 @@ export function explains(button, { title: name, text: from, near, sides }) {
     if (!again) {
       if (!pop) make();
       title.textContent = name;
-      open = { button, near, sides: sides ?? USUAL, holes: fill(from) };
+      open = { button, near, by, holes: fill(from) };
       const numbers = !!text.querySelector('.details');
       pop.classList.toggle('numbers', numbers);
       pop.classList.toggle('long', !numbers && text.textContent.length > 600);
