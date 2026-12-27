@@ -23,7 +23,7 @@ export const GROUPS = [
         hint: 'How far each note’s dome stands above its rim. The curvature couples its modes: struck hard, the fundamental pumps the octave, the octave the double octave, and so on up the note’s harmonics, so the tone blooms, brightens and wobbles. Flat: the note is linear, and every stroke has the same colour.' },
       { id: 't60', label: 'Ring time at C4', min: 0.2, max: 8, def: 1.3, log: true, fmt: s,
         hint: 'How long C4’s fundamental takes to fall 60 dB (steel, the rim and the air). Lower notes ring longer, higher ones less (as 1/√f).' },
-      { id: 'damping', label: 'Damping vs frequency', min: 0, max: 2, def: 0.5, step: 0.01, fmt: (v) => `σ ∝ f^${v.toFixed(2)}`,
+      { id: 'damping', label: 'Damping slope (how it grows with frequency)', min: 0, max: 2, def: 0.5, step: 0.01, fmt: (v) => `σ ∝ f^${v.toFixed(2)}`,
         hint: 'How much faster the upper modes die than the fundamental. On the two notes measured, the modes at the octave and the double octave die between a little slower and three times faster, which 0.5 runs through the middle of (0: all alike). Raise it for a duller, shorter tail.' },
       { id: 'fullRange', label: 'Full range (A0–C8)', type: 'checkbox', def: false,
         hint: 'Opens the keys beyond the steel band’s A1–F♯6, six bass to high tenor: notes carried on down to A0 and up to C8 with the same shape and tuning.' },

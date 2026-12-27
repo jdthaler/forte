@@ -19,8 +19,6 @@ export const GROUPS = [
         hint: 'Turbulence in the wind (its intensity, σ_u/U). Notes swell and fade as the gusts pass from one string of a key to the next; in strong gusts they also climb and fall between harmonics, the Aeolian harp’s sound.' },
       { id: 'gustTime', label: 'Gust time scale', min: 0.3, max: 6, def: 1.5, log: true, fmt: (v) => `${v.toFixed(2)} s`,
         showIf: (P) => P.gust > 0, hint: 'How long a gust lasts (the turbulence’s integral time scale). Faster eddies are weaker, falling as f^−5/3.' },
-      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => `${v.toFixed(2)} · opens ${(100 * (0.4 + 0.6 * v)).toFixed(0)} % in ${(300 * (1 / 30) ** v).toFixed(0)} ms`,
-        hint: 'How far and how fast a key slides its shutter open along its strings. A soft touch bares 40 % of them to the wind and sounds about 8 dB quieter than a hard one, which bares them all; opened slowly, the note starts later and more gently.' },
     ],
   },
   {
@@ -37,6 +35,8 @@ export const GROUPS = [
         hint: 'The string’s own losses (ζ = 1/2Q). Less damping locks harder and louder (the mass–damping, or Skop–Griffin, parameter falls) and rings longer after the shutter closes.' },
       { id: 'mass', label: 'String mass (winding)', min: 1, max: 8, def: 1, log: true, fmt: (v) => `× ${v.toFixed(2)} (m* = ${(744 * v).toFixed(0)})`,
         hint: 'A metal winding makes the string heavier without thickening it (tension rises to keep the pitch). The mass ratio m* grows: lock-in narrows, the wake grows the string more slowly and its swing falls.' },
+      { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => `${v.toFixed(2)} · opens ${(100 * (0.4 + 0.6 * v)).toFixed(0)} % in ${(300 * (1 / 30) ** v).toFixed(0)} ms`,
+        hint: 'How far and how fast a key slides its shutter open along its strings. A soft touch bares 40 % of them to the wind and sounds about 8 dB quieter than a hard one, which bares them all; opened slowly, the note starts later and more gently.' },
     ],
   },
   {

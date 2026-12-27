@@ -82,7 +82,7 @@ inline const ParamInfo kParams[p::count] = {
   {"curvature", "Face curvature (nonlinearity)", "Gongs", ParamKind::continuous, 0, 3, 1, 0.01, false, false, nullptr, 0, kFormat_curvature, 2},
   {"damping", "Damping hand", "Damping", ParamKind::choice, 0, 2, 0, 1, false, true, kChoices_damping, 3, nullptr, 0, kKeys_damping},
   {"t60", "Ring time at C4", "Damping", ParamKind::continuous, 0.5, 20, 6, 0, true, false, nullptr, 0, kFormat_t60, 2},
-  {"rolloff", "Damping vs frequency", "Damping", ParamKind::continuous, 0, 2, 1, 0.01, false, false, nullptr, 0, kFormat_rolloff, 1},
+  {"rolloff", "Damping slope (how it grows with frequency)", "Damping", ParamKind::continuous, 0, 2, 1, 0.01, false, false, nullptr, 0, kFormat_rolloff, 1},
   {"hand", "Hand damping", "Damping", ParamKind::continuous, 0.03, 1, 0.12, 0, true, false, nullptr, 0, kFormat_hand, 2},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},

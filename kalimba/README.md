@@ -113,7 +113,7 @@ mass (61 %, 19 % and 6.5 % of a cantilever's mass for the first three); the
 back segment's mode and the higher ones hardly move the supports.
 
 **The decay.** *Ring time* is C4's fundamental's, 6 s at the default. From tine to
-tine the fundamentals' losses rise as f₁^d, d being *Damping vs frequency* (0.8), and
+tine the fundamentals' losses rise as f₁^d, d being *Damping slope* (0.8), and
 within a tine the overtones' rise more steeply, as (f/f₁)^(2.1 d):
 
   σₙ = σ_C4 (f₁/f_C4)^d (fₙ/f₁)^(2.1 d), at most critical damping, σₙ = ωₙ

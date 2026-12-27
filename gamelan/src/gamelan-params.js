@@ -70,7 +70,7 @@ export const GROUPS = [
         hint: 'A metallophone rings for seconds, so its player stops each bar with the other hand as the next is struck (a chord, struck together, rings on). Space or the pedal lifts the hand. Gongs are left to ring.' },
       { id: 't60', label: 'Ring time at C4', min: 0.5, max: 20, def: 6, log: true, fmt: s,
         hint: 'How long C4’s note takes to fall 60 dB, in bronze. Lower notes ring longer, as 1/√f (the hanging gongs’ as 1/f: 32 s for a great gong at 62 Hz, as measured); a bonang’s kettles ring half as long.' },
-      { id: 'rolloff', label: 'Damping vs frequency', min: 0, max: 2, def: 1, step: 0.01, fmt: (v) => `σ ∝ f^${v.toFixed(2)}`,
+      { id: 'rolloff', label: 'Damping slope (how it grows with frequency)', min: 0, max: 2, def: 1, step: 0.01, fmt: (v) => `σ ∝ f^${v.toFixed(2)}`,
         hint: 'How much faster the overtones die than the note: at 1, C4’s second partial takes about 2 s to fade and its third 1 s, and the note hums on; at 0 every overtone rings as long as the note. A gong’s overtones take the rates measured on a gong ageng, to this power.' },
       { id: 'hand', label: 'Hand damping', min: 0.03, max: 1, def: 0.12, log: true, fmt: (v) => `T₆₀ ${s(v)}`,
         hint: 'How fast a hand on the bar or a stick on the gong stops it.' },

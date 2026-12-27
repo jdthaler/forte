@@ -63,8 +63,8 @@ inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const ParamInfo kParams[p::count] = {
   {"open", "Open rank", "Ranks", ParamKind::toggle, 0, 1, 1, 1, false, true, nullptr, 0, nullptr, 0},
   {"stopped", "Stopped rank", "Ranks", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
-  {"low", "Low stopped rank (an octave down)", "Ranks", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
-  {"high", "High stopped rank (an octave up)", "Ranks", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
+  {"low", "Low stopped (rank, an octave down)", "Ranks", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
+  {"high", "High stopped (rank, an octave up)", "Ranks", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
   {"effort", "Pumping effort", "Pumps and water", ParamKind::continuous, 0, 1, 0.5, 0.01, false, true, nullptr, 0, kFormat_effort, 1},
   {"pumps", "Pumps", "Pumps and water", ParamKind::choice, 0, 1, 1, 1, false, false, kChoices_pumps, 2, nullptr, 0, kKeys_pumps},
   {"rim", "Water over the rim (full wind)", "Pumps and water", ParamKind::continuous, 200, 2500, 700, 0, true, false, nullptr, 0, kFormat_rim, 1},
