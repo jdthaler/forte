@@ -1,17 +1,18 @@
-forte planets 0.6.0
-planet 0
-spin 10
-atten 0.29999999999999999
-mech 0
-strike 330
-depth 30
-mwTop 9.3000000000000007
-rupture 3
-distance 60
-azimuth 45
-lat 60
-sensor 0
-room 0.20000000000000001
+forte nmr 0.7.1
+sample 0
+tunes 0
+magnet 60
+shim 5
+profile 0
+t2 2
+t1 10
+flip 90
+train 0
+spacing 0.29999999999999999
+acquire 0
+channels 0
+noise -70
+room 0.25
 venue 1
 volume 0.80000000000000004
 pitch 0
@@ -33,4 +34,4 @@ glideOn 1
 slideOn 1
 pressOn 1
 liftOn 0
-preset 36
+preset 33

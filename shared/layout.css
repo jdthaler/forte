@@ -629,7 +629,7 @@ body[data-instrument] #toast .toast-action { pointer-events: auto; margin-left: 
   }
   /* the name, Tour and How it works need this much: the Quality and Panic go under them */
   body[data-instrument] .brand { flex: 1 1 250px; gap: 6px; }
-  body[data-instrument] .brand h1 { font-size: 20px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  body[data-instrument] .brand h1 { font-size: 20px; line-height: 30px; margin: -4px 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* (room for a g's tail, which overflow would cut) */
   body[data-instrument] > header .status { gap: 6px; margin-left: auto; }
   body[data-instrument] > header button { white-space: nowrap; }
   body[data-instrument] .pill { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

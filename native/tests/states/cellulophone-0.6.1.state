@@ -1,15 +1,19 @@
-forte chladni 0.6.0
-figure 2
-shift 0.40000000000000002
-finger 0
-force 30
-speed 0.059999999999999998
-rosin 1
-material 0
-thickness 1.5
-hold 0
-ring 1.2
-hand 0.40000000000000002
+forte cellulophone 0.6.1
+disc 0
+slot 0.14999999999999999
+wear 0.02
+hunt 5
+screen 3
+push 0
+tremolo 0
+tremRate 9
+keyTouch 0.69999999999999996
+mirror 8
+damping 0
+lamp 1
+cell 1
+drive 0.14999999999999999
+speaker 0
 room 0.29999999999999999
 venue 1
 volume 0.80000000000000004
@@ -32,4 +36,4 @@ glideOn 0
 slideOn 1
 pressOn 1
 liftOn 1
-preset 35
+preset 42

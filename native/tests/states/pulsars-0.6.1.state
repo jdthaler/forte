@@ -1,16 +1,15 @@
-forte clavichord 0.5.0
-press 1
-bebung 0
-rate 5
-mass 6
-fretting 0
-wire 0
-octave 0
-detune 1.5
-listing 1
-loss 1
-soundboard 0
-fullRange 0
+forte pulsars 0.6.1
+alpha 45
+sightline 0.29999999999999999
+core 0.40000000000000002
+height 200
+jitter 0.29999999999999999
+dm 150
+scatter 1
+freq 1374
+bandwidth 0.20999999999999999
+dedisp 1
+channels 96
 room 0.20000000000000001
 venue 1
 volume 0.80000000000000004
@@ -32,5 +31,5 @@ strikeOn 1
 glideOn 1
 slideOn 1
 pressOn 1
-liftOn 1
-preset 25
+liftOn 0
+preset 34

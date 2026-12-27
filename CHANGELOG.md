@@ -16,6 +16,103 @@ Releases up to Forte 0.3.0 are tagged in git as `forte-vX.Y.Z` or
 `<instrument>-vX.Y.Z`, for example `piano-v0.1.0`. Later releases are not
 tagged; this changelog and the commit titles record them.
 
+## 2026-12-27 — no knobs above the keys; a new look: every instrument over a world of its own
+
+### Forte 0.65.0
+- **The bar above the keys has pedals alone:** the sliders, menus and other switches that some instruments had there
+  are now with the rest of their controls, on Minimal, so the bar is alike on every page. What stays beside the
+  pedal is an instrument’s own pedal or what stands in for one: Una corda, the Fortepiano’s Moderator, the Viola
+  Organista’s dampers, the Tangent Clavier’s mute, and letting a pan, a drum or a kalimba ring.
+- A lever’s ⓘ stays beside its name on a phone, not on a line under it.
+- **A cleaner, stranger look, drawn from physics.** The views now stand on the dark of space, and under the controls turns a planet seen from orbit: a banded giant, copper land and green seas, a crust with light in its cracks, blue ice, dunes, or rings of light. Which one goes by what the instrument is made of. Turn every view off and the horizon rises to show the planet clearly. The controls and the keys are on dark glass over it.
+- **Nothing on a page is there to be puzzled over.** The star field, the rivets and screws, the lamps, and the tick marks that marked no value are gone. The knobs, switches and sliders are drawn one way on every page. Nothing has moved, and everything works as it did.
+- **Background motion**, in the CPU and latency menu: the planet turns slowly, fast, or not at all, on every page alike. It starts at Slow, or Off where your system asks for less motion.
+- **One lettering on every device:** names in EB Garamond, and everything else in one font that has every Greek letter, arrow and sign the pages use. Its digits are all of one width, so a value never moves what is beside it, in the views too.
+- **The front page, the credits and the not-found page** share the look, under a black hole drawn by following light round it.
+
+### Singing Dunes 0.5.1
+- **Push is with the other controls**, on Minimal, not above the keys; Sliding hiss is now one of Basic’s.
+
+### Chladni Plate 0.6.1
+- **Finger on a node is with the other controls**, on Minimal, not above the keys; Bow shift is now one of Basic’s.
+
+### Pulsars 0.6.1
+- **Dispersion measure is with the other controls**, on Minimal, not above the keys; Pulse-to-pulse jitter is now
+  one of Basic’s.
+
+### Ringing Planets 0.6.1
+- **Planet is with the other controls**, on Minimal, not above the keys; Distance from the quake is now one of
+  Basic’s, and Quake latitude is on Advanced.
+
+### Birdsong 0.5.1
+- **Syllable is with the other controls**, on Minimal, not above the keys; Mouth tuned to the note is now one of
+  Basic’s.
+
+### NMR Spin Echo 0.7.1
+- **Echo train is with the other controls**, on Minimal, not above the keys; Pulse angle is now one of Basic’s.
+
+### Singing Voice 0.6.1
+- **Vowel is with the other controls**, on Minimal, not above the keys; Tract length is now one of Basic’s, and
+  Breath off is on Advanced.
+
+### Clavecin électrique 0.3.1
+- **The globe is with the other controls**, on Minimal, not above the keys; Clapper’s radius is now one of Basic’s,
+  and Silk thread is on Advanced.
+
+### Steam Calliope 0.3.1
+- **Pressure pedal is with the other controls**, on Minimal, not above the keys.
+
+### Hurdy-Gurdy 0.6.1
+- **Crank speed is with the other controls**, on Minimal, not above the keys; the five strings are levers that stand
+  together beside it.
+
+### Clavicylinder 0.8.1
+- **Key pressure is with the other controls**, on Minimal, not above the keys; Where the glass touches the bar is
+  now one of Basic’s, and Cords off the nodes is on Advanced.
+
+### Tonewheel Organ 0.16.1
+- Its console, the drawbars, the tabs and the Leslie’s switch, is drawn in the new look, where it was before.
+
+### Ondes Martenot 0.5.1
+- **Keyboard vibrato is with the other controls**, on Minimal, not above the keys; Souffle is now one of Basic’s.
+
+### Telharmonium 0.6.1
+- **Swell pedal is with the other controls**, on Minimal, not above the keys.
+
+### Trautonium 0.8.1
+- **Volume pedal is with the other controls**, on Minimal, not above the keys.
+
+### Magnetic Resonator Piano 0.5.1
+- **Drive is with the other controls**, on Minimal, not above the keys; Phase error is now one of Basic’s, and Gap
+  to the string is on Advanced.
+
+### Cellulophone 0.6.1
+- **Key pushed back is with the other controls**, on Minimal, not above the keys; Damping arcs is now one of
+  Basic’s.
+
+### Clavichord 0.5.1
+- **Bebung is with the other controls**, on Minimal, not above the keys.
+
+### Marimba and Xylophone 0.6.1
+- **Roll is with the other controls**, on Minimal, not above the keys; Strike point is now one of Basic’s, with Roll
+  speed.
+
+### Brass 0.5.1
+- **Plunger mute is with the other controls**, on Minimal, not above the keys.
+
+### Cimbalom 0.5.1
+- **Tremolo is with the other controls**, on Minimal, not above the keys; Sympathetic strings is now one of Basic’s.
+
+### Hydraulis 0.5.1
+- **Pumping effort is with the other controls**, on Minimal, not above the keys; Water over the rim is now one of
+  Basic’s.
+
+### Musical Saw 0.5.1
+- **Vibrato is with the other controls**, on Minimal, not above the keys; Where it is played is now one of Basic’s.
+
+### Regal 0.4.1
+- **Tremulant and Wind pressure are with the other controls**, on Minimal, not above the keys.
+
 ## 2026-12-26 — simpler 2d CFTs; the 2d CFTs' struck rings sound every line their presets name; Virasoro and extended primaries on the 2d CFTs; 2d CFTs: a warm strike's lines as loud as the energy it leaves; ABRACADABRA's resonant readout; ABRACADABRA's search shows what the halo predicts; the Singing Arc hisses at Ayrton's currents, and sounds by the heat its gas gets; Background vibrations in place of PI Requests; a songbird's mouth; the black holes' chirp merges as the published one does; the Viola Organista's keys press as the wheels ask; the Brass plays every note, soft or loud, on mouthpieces of their real size; A second state on the Breit-Wigner Keyboard; a press brings back a particle that has decayed; the Bubble Organ's nozzles bubble no faster than they can, and stay in tune; the steam calliope's jets keep their momentum, and its bells warm to the dew point; the carillon's bells are as large, as long-ringing and as heavily struck as real ones; the RF cavity: even cavities in mono, warm niobium, an energy-recovery linac; the Celesta's bars send off their high overtones; the Celesta rings for seconds, over boxes that swell at once; the Cellulophone's chords make sum and difference tones, and its damping arcs follow the patent's drawing; the Chladni Plate plays soft and loud, and its sand is thrown as hard as the plate shakes; The Cimbalom's strings from the player's seat; the Cimbalom's real strings, on a board that no longer thuds; the Clavecin électrique’s repeated notes speak, and its bells give way; the Clavichord's soundboard loses energy to its own sound; Brass strings on the Clavichord; the Clavichord under the finger: strokes, pressure, Bebung and release as measured on real ones; the Clavicylinder's keys play soft and loud; the Tangent Clavier's tone tabs wired as a D6's, and strings that lose what steel wire loses; Minimal, Basic and Advanced controls, and the volume among them; control themes; Cristal Baschet: stop the rod with the finger; the Cristal Baschet's whole resonator; CUORE's thermistor as measured, and its pulses without aliasing; the Timpani and Tabla's tension follows Hooke's law, and the air's share of each mode; the Singing Dunes sing on every key; eight presets to start with, and Where to start in every How it works; faults found while making the presets: notes out of tune, howls and holes; the Fortepiano’s string lengths, glued soundboard and dampers; one look for the front page; a simpler front page; Future directions; the Gamelan's tubes, bars and great gong; The Glass Armonica's bowls on their spindle; the Glass Armonica's sound costs its bowls energy, and its harmonics go out at their own strength; gongs and tam-tams that ring as long as real ones; the Electric Grand's strings ring on, and its pickups are mono; the Free-Reed Organ's sound leaves by the reed's cell; the Harpsichord plucks where, and as hard as, measured harpsichords do; settings that do nothing are hidden; the Hurdy-Gurdy's strings at their real weight, and its tirant the right way round; the Huygens Keyboard's released chords let the next one lock; Hydraulis: three more ancient tunings; the hydraulis's pumpers keep up, and its open pipes sound from both ends; the hydrogen lamp's electrons fill every level, and its lines are as wide as they should be; the most interesting first; the ion chain whole in mono; the Kalimba's tines measured against real ones; view keys in the colours of their lines; the presets at the left, and the organ's scanner; room for long names; main controls on every instrument page; marimba and xylophone bars as long and as tuned as real ones, over tubes that fill as fast; MIDI in the keys' place, presets in two menus, and tidier strips; One magnet for the whole keyboard on NMR Spin Echo; the NMR's Receiver view draws the couplings' beat, and its echo trains keep their sign; the string keyboards lose Highest partial; views that are pictures, with the numbers behind their ⓘ; the Ondes Martenot’s nasillard, palme and ribbon; global settings under All controls; sixteen more pages open on the controls that change the sound most; pages open on the controls that change the sound most; Tonewheel Organ: the key click goes through the preamp; the Tonewheel Organ's vibrato, Leslie and contacts from the service manual and measurements; a view of what the Sticky-Pad Piano's pickup hears; the Sticky-Pad Piano's reeds against a recorded Pianet T; one piano string falls in two stages; the Ribbon Piano's bass strings ring on; the Pipe Organ's pipes, jets and tremulant; the Ringing Planets' fast spins, Mars's molten layer and the Moon's level; Ringing Planets' quake moves off the equator; Project 8’s electrons cool as they do in a real trap; pulsars with beams as narrow as measured; The Pyrophone's cold and hot gas; the Pyrophone's flames keep their strength as they move; the quantum keyboard's echoes under dephasing; A detector on the wall of the quantum box; Reduce Motion; the Reed Piano’s own circuit, and a harder hammer; the regal's open ends reflect as Levine and Schwinger's pipe; the magnetic resonator's coil can't outrun its amplifier; The Storage Ring's bunch from the side; the Storage Ring's kick comes back weaker each time, as a radiating beam's does; Hand damping on the Musical Saw; the musical saw speaks sooner, bows louder and slides while it rings; the Collider Showers' crystals bend at their real pitches, and no two electrons are quite alike; the Spring Keyboard's mallet fits its springs, and its thin wires lose heat; the Spring Keyboard's oil bath is a hand on the spring; a star can be let go of; the Star Keyboard's modes ring as long as Kepler's; Combinations stashed; Morph stashed; one look for every page; the plugins and the Forte app are stashed; Songs set aside; Page checks that wait for the page; a steel pan struck as softly, ringing as briefly and tied as firmly as measured ones; Sustain in place of Pedal held down; the Telharmonium's notes begin and end without a click, and its bare receiver rings; TESS's hiss is what the satellite measured; the Tine Piano's strike, bells and fork, against a recorded Mark I; Tours that open in words; the Trautonium's finger slides evenly along its wire; what the gap between bar and tube does on the vibraphone and the marimba; tubular bells that ring and balance as recorded ones do; the Early Universe's light fades without a gap, and its wells leave a hum; the vibraphone's tubes, cords and air; A shallower tremolo on the Vibraphone; views that say as much as you want, up to what a physicist needs; Views that show what sounds; Views that stay put; Singing Voice: four singers; the Singing Voice's tract loses sound all along, and its larynx tube rings; whistlers through the ionosphere, tweeks that fade as they bounce; the Wind Harp plays on as the wind changes
 
 ### Forte 0.64.0
