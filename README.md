@@ -581,6 +581,11 @@ no song, tour or rhythm is playing. Meanwhile a note at the bottom says a new
 version is ready, with **Reload** to take it at once; after a reload of its
 own, the page says Forte was updated.
 
+To start afresh, press **Reload and reset** at the bottom of the front page: it
+loads the latest version and puts every setting kept in the browser back to
+where a first visit finds it. Presets you saved stay, unless you tick that they
+go too.
+
 ## Plugins and the Forte app (stashed)
 
 Every instrument has also been a plugin for a DAW (AU, VST3 and CLAP) and a standalone app, and the

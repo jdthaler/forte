@@ -8,8 +8,10 @@
 // sw.js and download that file alone, and the release reaches them as shared/boot.js says: pages
 // in use hold it back and show a note with Reload, which takes it at once; a page still in use
 // then says so and reloads once hidden; a fresh page reloads into it by itself, and says so; and
-// it takes over on the way to the next page when the other page open is fresh. An address the
-// site doesn't have shows the 404 page offline.
+// it takes over on the way to the next page when the other page open is fresh. Then the front page's
+// Reload and reset (shared/reset.js): it brings a release at once and clears the settings, but the
+// player's own presets only when told to, and changes nothing without a network. An address the site
+// doesn't have shows the 404 page offline.
 //
 // Usage: node tools/check-offline.mjs [filter]    filter: only the instrument pages whose id has it
 // Needs Playwright, as tools/check-pages.mjs does. Exits 1 when a check fails.
@@ -214,6 +216,46 @@ await Promise.all([d.waitForEvent('load', { timeout: 10000 }), go(c)]).catch(() 
 if (!(await isNew(c))) fail('with the other page fresh, the new release did not take over on the way to the next page');
 if (!(await isNew(d))) fail('the fresh page didn\'t reload into the new release');
 await d.close();
+
+// 7. Reload and reset, at the foot of the front page, with another page open: a release that came out a
+// moment ago, every setting gone, the player's own presets kept, and the other page's settings gone too.
+{
+  const kept = (tab) => tab.evaluate(() => Object.keys(localStorage).filter((k) => k !== 'forte/offline' && !/\/unsure$/.test(k)).sort().join(' '));
+  const mine = 'forte/piano/presets/v1';
+  const set = (tab) => tab.evaluate((k) => {
+    localStorage.setItem(k, JSON.stringify([{ name: 'Glassy', values: {} }]));
+    localStorage.setItem('forte.quality', 'low'); localStorage.setItem('forte/controls/v2', 'advanced');
+  }, mine);
+  const press = async (tab, too) => {
+    await tab.click('.foot [data-sheet="reset"]');
+    if (!/Glassy \(/.test(await tab.textContent('#reset-mine'))) fail('Reload and reset doesn\'t name the presets saved here');
+    if (await tab.isChecked('#reset-too')) fail('Reload and reset would delete the player\'s own presets unasked');
+    if (too) await tab.check('#reset-too');
+    await tab.click('.reset-go');
+  };
+  await c.goto(url, { waitUntil: 'load' });
+  await set(c);
+  const e = await open('piano/', true);
+  await e.evaluate(() => { window.forteKept = true; });
+  site.down = true; // no network: nothing changes
+  await press(c, true);
+  await c.waitForFunction(() => /nothing has changed/.test(document.querySelector('#reset-msg').textContent), null, { timeout: 10000 }).catch(() => fail('Reload and reset without a network doesn\'t say so'));
+  if (!(await kept(c)).includes(mine) || !(await kept(c)).includes('forte.quality')) fail('Reload and reset cleared something without a network');
+  await c.click('#reset-cancel');
+  site.down = false;
+  release(4);
+  await Promise.all([c.waitForEvent('load', { timeout: 20000 }), press(c, false)]).catch((x) => fail(`Reload and reset: ${x.message.split('\n')[0]}`));
+  if (!(await noted(c, /every setting back at its start/))) fail('after Reload and reset, the front page doesn\'t say so');
+  if (!(await isNew(c))) fail('Reload and reset doesn\'t bring the new release');
+  await e.waitForFunction(() => !window.forteKept, null, { timeout: 5000 }).catch(() => fail('a page open in another tab keeps its settings after Reload and reset'));
+  await e.close();
+  if (await kept(c) !== mine) fail(`after Reload and reset the browser keeps "${await kept(c)}", not just the player's own presets`);
+  // the same release again: only the settings, and this time the presets with them
+  await set(c);
+  await Promise.all([c.waitForEvent('load', { timeout: 20000 }), press(c, true)]).catch((x) => fail(`Reload and reset, with the presets: ${x.message.split('\n')[0]}`));
+  await noted(c, /every setting back at its start/);
+  if (await kept(c) !== '') fail(`after Reload and reset with the presets too the browser keeps "${await kept(c)}"`);
+}
 if (errors.length) fail(`releases: ${[...new Set(errors)].slice(0, 4).join('; ')}`);
 
 // Offline after the releases: the copy is the last one, and it alone.
@@ -225,5 +267,5 @@ if (left !== 1) fail(`the copy keeps ${left} landing.js, not just the new releas
 
 await browser.close();
 server.close();
-console.log(fails.length ? `${fails.length} offline check${fails.length === 1 ? '' : 's'} failed` : `the site works offline (${PAGES.length} pages, and a release) in ${((performance.now() - t0) / 1000).toFixed(0)} s`);
+console.log(fails.length ? `${fails.length} offline check${fails.length === 1 ? '' : 's'} failed` : `the site works offline (${PAGES.length} pages, releases, and Reload and reset) in ${((performance.now() - t0) / 1000).toFixed(0)} s`);
 process.exit(fails.length ? 1 : 0);
