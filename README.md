@@ -143,8 +143,8 @@ the bar above the keys, swaps the two; the browser remembers which. A real
 keyboard still shows on the small one in the middle of that bar, and the lamp
 on MIDI lights as any device plays. At the panel's left are the devices plugged
 in, each with a lamp that lights as it plays, under the **MPE switch**
-(below), and **the MIDI settings**, One-way slide (below), Octave and
-Transpose; then what a controller's faders and pad move (on a Seaboard
+(below), and, while there is one, **the MIDI settings** its keys follow: Velocity
+curve, One-way slide (below), Octave and Transpose; then what a controller's faders and pad move (on a Seaboard
 RISE's drawing, while one is plugged in) and what each finger does (below);
 and folded under those, a RISE's own settings and an FC-300 (below). The
 button at the bar's right end hides the panel, as it hides the keys. Octave and
@@ -505,9 +505,8 @@ keys still play), and brings them back; while they are away, the small keyboard
 in the middle of the bar lights the notes that play.
 
 On **Advanced** come also the groups every instrument has: first Output (the
-volume, the room and the venue), and last **Velocity** (the computer keys' velocity, and
-with Web MIDI the MIDI keys' velocity curve, Soft, Normal or Hard, which every
-instrument shares) and Tuning.
+volume), and last Acoustics (the room and the venue), **Keyboard** (the computer
+keys' velocity) and Tuning.
 
 The presets come under headings: the instrument's own first (its stops, its
 makers, its real machines), then voices to play, other ways to play and to
@@ -526,13 +525,12 @@ file or opens one.
 435, 442, 443 or 466), the **temperament** (equal, ¼- and ⅙-comma
 meantone, Werckmeister III, Kirnberger III, Vallotti, Young, Pythagorean
 or just intonation) and the **root** it is built on (meantone on D is
-purest in D). **Custom** sets each note's cents from equal temperament
-by hand, or from a **Scala file** (`.scl`, twelve notes to the octave):
-*Load a Scala file* opens one. The instrument is retuned, not
-resampled: at 415 Hz the strings are slacker, the bars and bells cut for
-their new notes. Presets keep your tuning, but for the few that need one of
-their own (a baroque organ, a gamelan's scale): the next preset gives yours
-back. Your own presets and links carry it.
+purest in D). The instrument is retuned, not resampled: at 415 Hz the
+strings are slacker, the bars and bells cut for their new notes. Presets
+keep your tuning, but for the few that need one of their own (a baroque
+organ, a gamelan's scale, which the temperament then calls **The preset's
+own scale**): the next preset gives yours back. Your own presets and links
+carry it.
 
 **Quality** is for phones and older computers: press **CPU and Latency** at the
 top of the page (the share of the time the audio takes, and its delay; hover

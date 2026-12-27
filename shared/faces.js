@@ -18,6 +18,7 @@
 // fit on one line it stays the dropdown.
 
 import { controlOwns } from './focus.js';
+import { readout } from './readout.js';
 
 // a face's name: the label without its explanation, "(…)", or the name on the instrument
 const faceName = (p) => p.faceLabel ?? p.label.replace(/\s*\([^()]*\)\s*$/, '');
@@ -114,23 +115,23 @@ function pushButtons(wrap, p, select) {
 // how far along its slot a slider's cap is (any range: 0–1000, or a stop's index)
 export const fillOf = (input) => `${(100 * (+input.value - +input.min)) / Math.max(1, +input.max - +input.min)}%`;
 
-// A dropdown as a slider: a stop for each option, the option's name its readout, which keeps the room
-// the longest name takes (data-widest, as a slider's). The dropdown stays, out of sight, the control
-// the page sets and reads; the slider takes its id, so its label names the slider. show() follows it.
+// A dropdown as a slider: a stop for each option, the option's name its readout (shared/readout.js).
+// The dropdown stays, out of sight, the control the page sets and reads; the slider takes its id, so its
+// label names the slider. show() follows it.
 function listSlider(wrap, select, reset) {
   const lab = wrap.querySelector('label'), n = select.options.length;
   const row = document.createElement('div'), val = document.createElement('span'), range = document.createElement('input');
   row.className = 'row'; val.className = 'val';
-  val.dataset.widest = [...select.options].map((o) => o.text).sort((a, b) => b.length - a.length)[0] ?? '';
   range.type = 'range'; range.min = 0; range.max = Math.max(1, n - 1); range.step = 1;
   range.dataset.stops = ''; range.style.setProperty('--stops', Math.max(1, n - 1)); // its scale marks each option
   range.id = select.id; select.removeAttribute('id'); select.hidden = true; select.tabIndex = -1;
   row.append(lab, val);
   wrap.insertBefore(row, select);
   wrap.insertBefore(range, select);
+  const say = readout(val, [...select.options].map((o) => o.text));
   const show = () => {
     const i = Math.max(0, select.selectedIndex), text = select.options[i]?.text ?? '';
-    range.value = i; val.textContent = text;
+    range.value = i; say(text);
     range.setAttribute('aria-valuetext', text);
     range.style.setProperty('--fill', `${(100 * i) / Math.max(1, n - 1)}%`);
   };

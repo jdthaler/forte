@@ -43,7 +43,7 @@ export const GROUPS = [
     params: [
       { id: 'T1', label: 'Lifetime T₁', min: 0.2, max: 30, def: 4, log: true, fmt: s, hint: 'Population decays out of the packet (to the ground state): the note fades, revivals and all.' },
       { id: 'dephase', label: 'Dephasing Γ_φ (pure, the rate 1/T_φ)', min: 0, max: 10, def: 0, step: 0.01, fmt: (v) => (v > 0 ? `${v.toFixed(2)} s⁻¹ (T_φ ${s(1 / v)})` : 'off'),
-        hint: 'Noise on the well: coherence between levels k apart decays at k²Γ_φ. The echoes go, the finest first, and the one at T_rev/2 outlasts the one at T_rev; the attack is nearly as loud, but duller. Mod wheel.' },
+        hint: 'Noise on the well: coherence between levels k apart decays at k²Γ_φ, so neighbouring levels keep step for about T_φ = 1/Γ_φ. The echoes go, the finest first, and the one at T_rev/2 outlasts the one at T_rev; the attack is nearly as loud, but duller. Mod wheel.' },
       { id: 'release', label: 'Release quench', min: 0.02, max: 2, def: 0.3, log: true, fmt: s, hint: 'Lifting the key ionises the packet: its population leaves at 1/T.' },
       { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.75, step: 0.01, fmt: (v) => v.toFixed(2),
         hint: 'How hard the computer keys play (a MIDI keyboard’s velocity does the same): how loud the launched packet is heard. Its spread and its revivals, and so its tone, are the same at every velocity.' },

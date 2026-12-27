@@ -7,9 +7,9 @@
 // once it plays), that each toggle turns its view or
 // group of controls off and on (and on the desktop, that what's turned on is still on after a
 // reload, that each bar's fold button folds its panel away and back, and that the handle shares the
-// height), that a preset picked from the menu plays, that what every instrument has alike (Output,
-// Keyboard, Tuning) ends the Controls under Global settings, that no control's name takes two lines at any
-// level, that the MIDI panel is there only where the browser has Web MIDI, and MIDI | Keys out of sight until Enable MIDI; that MIDI then takes the keys' place with the
+// height), that a preset picked from the menu plays, that the volume is the first of the Controls at every level and
+// the rest that every instrument has alike (Acoustics, Keyboard, Tuning) the last, that no control's name takes two
+// lines at any level and that names, sliders, switches, buttons and menus side by side are level, that the MIDI panel is there only where the browser has Web MIDI, and MIDI | Keys out of sight until Enable MIDI; that MIDI then takes the keys' place with the
 // devices, the MPE switch, what each finger does and the MIDI settings in sight, that it folds away
 // and back and that Keys brings the keys back, that the views open on Basic, that Minimal leaves no word on them and
 // Advanced adds the numbers and tools, and that no picture is squeezed by them, and that the header has no MIDI status beside it, and
@@ -119,7 +119,7 @@ const COUNT = () => {
     viewsOn: n('.forte-view-toggles button[aria-pressed="true"]'),
     presetsMenu: [...document.querySelectorAll('.forte-controls-bar #preset')].filter((e) => e.checkVisibility()).length,
     presetKinds: document.querySelector('#preset-kind')?.checkVisibility() ? document.querySelector('#preset-kind').options.length : 0,
-    sharedGroups: [...document.querySelectorAll('#groups > *')].slice(-4).map((e) => (e.querySelector('summary') ?? e).textContent.trim()).filter((t, i) => t === ['Global settings', 'Output', 'Keyboard', 'Tuning'][i]).length,
+    sharedGroups: ((all) => ['Output', 'Acoustics', 'Keyboard', 'Tuning'].filter((t, i) => all.at(i && i - 4) === t))([...document.querySelectorAll('#groups > *')].map((e) => (e.querySelector('summary') ?? e).textContent.trim())).length,
     controllerGroups: [...document.querySelectorAll('#groups > .group > summary')].filter((e) => ['Expression', 'MPE and faders'].includes(e.textContent.trim())).length,
     midiPanel: n('.forte-midi'),
     listen: n('button[data-src]'),
@@ -143,9 +143,16 @@ const CLICK = { timeout: 10_000 };
 
 // A page has opened when it has fetched what it asks for and its own scripts have run. Half a second
 // with nothing to fetch can come before that on a busy runner (between a module and the ones it
-// imports), and a page counted then has no keys yet; its load event waits for its modules.
+// imports), and a page counted then has no keys yet. Its load event waits for its modules, but not for
+// what they do after awaiting the model's WebAssembly, which is to build the controls and the keys: so an
+// instrument's page has opened once it has both (without them in 30 s it is checked as it is, and fails).
 const QUIET = { waitUntil: 'networkidle', timeout: 30_000 };
-async function opened(tab, going) { await going; await tab.waitForLoadState('load', { timeout: 30_000 }); }
+const BUILT = () => !document.body.matches('[data-instrument]') || !!(document.querySelector('.wk') && document.querySelector('#preset option[value="__default"]'));
+async function opened(tab, going) {
+  await going;
+  await tab.waitForLoadState('load', { timeout: 30_000 });
+  await tab.waitForFunction(BUILT, null, { timeout: 30_000 }).catch(() => {});
+}
 
 // Listen on two cards in turn: each should say ■ Stop and play its own demo.
 async function listen(tab) {
@@ -197,6 +204,7 @@ const LEVEL = () => ({
   few: [...document.querySelectorAll('.forte-main .param')].map((p) => p.querySelector('[id^="p-"]')?.id),
   listed: document.querySelectorAll('#controls :is([data-main], [data-basic])').length,
   groups: [...document.querySelectorAll('#groups > [data-key]')].filter((g) => g.offsetParent !== null).length,
+  first: [...document.querySelectorAll('#groups .param')].find((p) => p.offsetParent !== null)?.querySelector('[id^="p-"]')?.id,
   home: [...document.querySelectorAll('#groups :is([data-main], [data-basic])')].filter((p) => p.closest('details.group')).length,
   on: [...document.querySelectorAll('.forte-levels button')].filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent).join(),
 });
@@ -215,15 +223,37 @@ const LONG_NAMES = () => {
   }
   return [...out];
 };
+// the controls out of line (Jesse, 2026-12-27: "a name and a slider, or a name and a toggle ... should probably be
+// vertically aligned"): among Minimal's and Basic's, side by side, the names are level and so is what they name; in
+// Advanced each control is a whole number of cells (shared/layout.css --cell-h) below the first of its line of groups
+const CROOKED = () => {
+  const out = [], mid = (e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; };
+  const cells = [...document.querySelectorAll('#controls .param:not([data-face])')].filter((p) => p.checkVisibility()).map((p) => {
+    const lab = p.querySelector('label, .forte-pedal-name'), what = [...p.querySelectorAll(':scope > :is(.forte-choice, select, input, button:not(.forte-info))')].find((e) => e.checkVisibility() && e.offsetHeight > 4);
+    return lab && what && { name: lab.textContent.trim(), y: mid(lab), at: mid(what), line: Math.round(p.closest('details.group')?.getBoundingClientRect().top ?? NaN) };
+  }).filter(Boolean).sort((a, b) => a.y - b.y);
+  const lines = new Map();
+  if (document.body.classList.contains('main-controls')) for (const c of cells) { const y = [...lines.keys()].find((k) => Math.abs(k - c.at) < 25) ?? c.at; lines.set(y, [...(lines.get(y) ?? []), c]); }
+  else for (const c of cells) lines.set(c.line, [...(lines.get(c.line) ?? []), c]);
+  const probe = document.querySelector('#controls').appendChild(Object.assign(document.createElement('i'), { style: 'position: absolute; height: var(--cell-h)' })), cell = probe.offsetHeight;
+  probe.remove();
+  for (const [first, ...rest] of lines.values()) for (const c of rest) {
+    const down = c.y - first.y, off = document.body.classList.contains('main-controls') ? down : down - cell * Math.round(down / cell);
+    if (Math.abs(off) > 1.5 || Math.abs(c.at - c.y - first.at + first.y) > 1.5) out.push(`${c.name} (${off.toFixed(0)} px, and ${(c.at - c.y - first.at + first.y).toFixed(0)} px under its name, from ${first.name})`);
+  }
+  return out;
+};
 async function controlLevels(tab) {
   const out = [];
   const names = async (level) => { const long = await tab.evaluate(LONG_NAMES); if (long.length) out.push(`on ${level}, names too long for a line: ${long.join('; ')}`); };
-  const show = async (level) => {
-    await tab.locator('.forte-levels button', { hasText: level }).click(CLICK); await tab.waitForTimeout(150);
+  const level = async (at) => { const off = await tab.evaluate(CROOKED); if (off.length) out.push(`on ${at}, controls out of line: ${off.join('; ')}`); };
+  const show = async (at) => {
+    await tab.locator('.forte-levels button', { hasText: at }).click(CLICK); await tab.waitForTimeout(150);
     const s = await tab.evaluate(LEVEL);
-    if (s.on !== level) out.push(`${level} pressed, ${s.on || 'nothing'} is on`);
-    if (await tab.evaluate(WIDE) > 0) out.push(`scrolls sideways on ${level}`);
-    await names(level);
+    if (s.on !== at) out.push(`${at} pressed, ${s.on || 'nothing'} is on`);
+    if (await tab.evaluate(WIDE) > 0) out.push(`scrolls sideways on ${at}`);
+    await names(at);
+    await level(at);
     return s;
   };
   const first = await tab.evaluate(LEVEL);
@@ -231,6 +261,7 @@ async function controlLevels(tab) {
   const basic = await show('Basic');
   if (!(basic.few.length > first.few.length) || basic.few[0] !== 'p-volume' || basic.groups || !first.few.every((id) => basic.few.includes(id))) out.push(`Basic shows ${basic.few.length} controls, ${basic.few[0]} the first, and ${basic.groups} groups, to Minimal's ${first.few.length}`);
   const every = await show('Advanced');
+  if (every.first !== 'p-volume') out.push(`Advanced opens with ${every.first}, not the volume`);
   if (every.few.length || !every.groups || every.home !== every.listed) out.push(`Advanced shows ${every.groups} groups, with ${every.home} of the ${every.listed} controls of Minimal and Basic back in them`);
   const again = await show('Minimal');
   if (again.few.join() !== first.few.join() || again.groups) out.push('Minimal, pressed again, does not bring its controls back');
@@ -400,14 +431,20 @@ async function presetsAndKeys(tab) {
 // MIDI in the keys' place (shared/layout.js, shared/midi-panel.js), where the browser has Web MIDI:
 // once it is on, MIDI | Keys over the keys swaps them for the devices plugged in, the MPE switch,
 // the MIDI settings and what each finger does. The button that hides the keys hides this too. It is
-// the MIDI status: the header shows none.
+// the MIDI status: the header shows none. The settings only a MIDI device's keys follow (the velocity curve,
+// Octave) show while one is plugged in, and only then (PLUG gives the page one that isn't there).
 const MIDI_PANEL = () => {
   const seen = (s) => !!document.querySelector(s)?.checkVisibility();
   return {
-    swap: seen('.forte-kbbar .forte-swap'), shown: seen('.forte-midi'), keys: seen('#keyboard'), status: seen('body > header #midi'),
-    missing: Object.entries({ 'the devices': '.forte-midi .forte-midi-devices', 'the MPE switch': '.forte-midi .forte-mpe-switch [role="switch"]', 'the settings': '.forte-midi #octave', 'what each finger does': '.forte-midi .forte-midi-finger' })
+    settings: ['touch', 'oneWaySlide', 'octave', 'transpose'].filter((id) => seen(`.forte-midi #${id}`)).length, swap: seen('.forte-kbbar .forte-swap'), shown: seen('.forte-midi'), keys: seen('#keyboard'), status: seen('body > header #midi'),
+    missing: Object.entries({ 'the devices': '.forte-midi .forte-midi-devices', 'the MPE switch': '.forte-midi .forte-mpe-switch [role="switch"]', 'what each finger does': '.forte-midi .forte-midi-finger' })
       .filter(([, s]) => !seen(s)).map(([name]) => name),
   };
+};
+const PLUG = (on) => {
+  const { inputs } = window.midiSeen;
+  if (on) inputs.set('check', { id: 'check', name: 'A keyboard', state: 'connected', onmidimessage: null }); else inputs.delete('check');
+  window.midiSeen.onstatechange();
 };
 async function midiPanel(tab) {
   const out = [], look = () => tab.evaluate(MIDI_PANEL);
@@ -415,6 +452,10 @@ async function midiPanel(tab) {
   const wide = async (how) => { if (await tab.evaluate(WIDE) > 0) out.push(`scrolls sideways with ${how}`); };
   let s = await look();
   if (s.swap || s.shown) out.push('MIDI | Keys, or the MIDI panel, shows before MIDI is on');
+  await tab.evaluate(() => { // the page's access to MIDI, where PLUG can plug a device in
+    const ask = navigator.requestMIDIAccess.bind(navigator);
+    navigator.requestMIDIAccess = async (o) => { const acc = await ask(o); return o?.sysex ? acc : (window.midiSeen = { inputs: new Map(acc.inputs), onstatechange: null }); };
+  });
   await press('#midi-btn');
   s = await look();
   if (!s.swap) { out.push('no MIDI | Keys over the keys once MIDI is on'); return out; }
@@ -424,6 +465,15 @@ async function midiPanel(tab) {
   if (!s.shown || s.keys) out.push(`MIDI doesn't take the keys' place (the panel ${s.shown ? 'shown' : 'hidden'}, the keys ${s.keys ? 'shown' : 'hidden'})`);
   else if (s.missing.length) out.push(`the MIDI panel is without ${s.missing.join(', ')}`);
   await wide('the MIDI panel in the keys\' place');
+  if (s.settings) out.push(`${s.settings} of the MIDI settings show with no MIDI device plugged in`);
+  if (await tab.evaluate(() => !!window.midiSeen)) {
+    await tab.evaluate(PLUG, true);
+    s = await look();
+    if (s.settings < 4) out.push(`${s.settings} of the 4 MIDI settings with a MIDI device plugged in`);
+    await wide('a MIDI device plugged in');
+    await tab.evaluate(PLUG, false);
+    if ((await look()).settings) out.push('the MIDI settings stay once the MIDI device is unplugged');
+  }
   await press('.forte-keys-fold');
   s = await look();
   if (s.shown || s.keys) out.push('the MIDI panel doesn\'t fold away');
@@ -782,7 +832,7 @@ function failures(r, instrument) {
   if (c.views && c.viewLevels !== 3) f.push(`the page opens with ${c.viewLevels} of the views' Minimal, Basic and Advanced`);
   if (!(c.mainControls > 1 && c.controlLevels === 3)) f.push(`the page opens on ${c.mainControls} controls (the volume and the descriptor's main), with ${c.controlLevels} of Minimal, Basic and Advanced`);
   if (!c.presetsMenu) f.push('no Presets menu on the controls\' bar');
-  if (c.sharedGroups < 4) f.push(`${c.sharedGroups} of Global settings, Output, Keyboard and Tuning, which every instrument has, in their places at the end of the Controls`);
+  if (c.sharedGroups < 4) f.push(`${c.sharedGroups} of the groups every instrument has in their places among the Controls (Output first; Acoustics, Keyboard and Tuning last)`);
   if (c.controllerGroups) f.push(`${c.controllerGroups} of Expression and MPE and faders among the Controls, not in the MIDI panel`);
   const midi = !SIZES.find((s) => s.name === r.size)?.ios; // (iOS sizes: no Web MIDI)
   if (midi && !c.midiPanel) f.push('no MIDI panel, with Web MIDI');

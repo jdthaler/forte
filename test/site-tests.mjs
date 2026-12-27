@@ -15,6 +15,8 @@ import { readNotes, parseNote, plan, bump, frontPage, dated } from '../tools/rel
 import { compare, stateOf, contractPath, STATES } from '../tools/contract.mjs';
 import { TOUCH, SOFT_PEDAL, touch, touched, createSostenuto, wheelValue, wheelMove, slideValue, FADERS, controllersOf, controlled, ccValue, SWITCHES, levelGain, pedalGain, onPedalGain, startMIDI, midiDeviceIs, keyShift, setShift, shiftOf, signed, OCTAVES, SEMITONES, rangeWarning } from '../shared/midi.js';
 import { buttonNames } from '../shared/faces.js';
+import { forms, oneValue } from '../shared/readout.js';
+import { sliderValue } from '../shared/moves.js';
 import { LATEST, SYSTEMS, archive, downloads, downloadLinks, withPlugins, parseRelease, releaseLine, fileName } from '../shared/plugins.js';
 import { script as installerScript, SETUP, APP_ID } from '../tools/windows-installer.mjs';
 import { TUNING_GROUP } from '../shared/tuning.js';
@@ -718,6 +720,25 @@ test('what a player reads has typeset quotes, ’ and ‘, never straight ones (
 });
 
 console.log('descriptors');
+test('a slider\'s value where there is less room for it: its explanations go first, then the words round its number', () => {
+  for (const [whole, ...less] of [
+    ['-1.9 dB'], ['off'], ['1.0×10⁻⁴'], ['8.5 mm/(N·s)'], ['0.20 × 10⁻³'], ['oo → aw 10 %', '10 %'],
+    ['0.120 L (1/8.3)', '0.120 L'], ['0.70 · hammer 2.50 m/s', '0.70'], ['damp · 45 %', '45 %'], ['1000 pF → 5.0 kHz', '1000 pF'],
+    ['tuned: 1 : 4 : 10', 'tuned'], ['off: only the flare', 'off'], ['10 % of the radius', '10 %'], ['12 ms at velocity 0.7', '12 ms'],
+    ['800 N at 1 mm (medium yarn)', '800 N at 1 mm', '800 N'], ['6.0 × speaking threshold', '6.0 ×'], ['× 1.0 real air', '× 1.0'],
+    ['Q = 2.0×10⁸', '2.0×10⁸'], ['up to 47 strokes/min', '47 strokes/min'], ['a = 1 − 1.0×10⁻⁶', '1 − 1.0×10⁻⁶'], ['bottom mouth × 0.50', '× 0.50'],
+  ]) assert.deepEqual(forms(whole), [whole, ...less]);
+});
+test('a slider shows one value: the second its format gives is its ⓘ\'s', () => {
+  for (const [whole, one] of [
+    ['0.50 rev/s · 30 rpm', '0.50 rev/s'], ['η = 4.0·10⁻⁴ (Q 2500)', 'η = 4.0·10⁻⁴'], ['1.0×10⁶ (2p lives 1.6 ms)', '1.0×10⁶'],
+    ['470 kΩ → 34 Hz', '470 kΩ'], ['0.120 L (1/8.3)', '0.120 L'], ['6.0 mm across at c², 0.96 g of brass', '6.0 mm across at c²'],
+    ['±12.0 ¢ (3.1 beats/s at A4)', '±12.0 ¢'], ['3.00 s⁻¹ (T_φ 333 ms)', '3.00 s⁻¹'],
+    // one value already: what it means in words, a condition, words before the value, a ratio, a law
+    ...['200 GPa (iron)', '30 N at 1 mm (soft yarn)', '12 ms at velocity 0.7', 'wet · 85 %', 'none (a perfect vacuum)', 'off',
+      'tuned: 1 : 4 : 10', '3 of 9 contacts', 'G ∝ 1 + (v/v₀)^0.60', '510,700×', '1.0e7 N/m', '1 / 30'].map((t) => [t, t]),
+  ]) assert.equal(oneValue(whole), one);
+});
 // instruments whose physics stops short of A0–C8 (each README says why)
 const RANGE_LIMITS = {
   bubbles: [57, 108], // below A3 a bubble would be over 3 cm across: a spherical cap, not the breathing sphere the model rings
@@ -775,9 +796,8 @@ for (const { id, dir } of described) {
     assert.deepEqual(titled('Output').map((g) => g.params.map((p) => p.id)), [['room', 'venue', 'volume']], 'one Output group: room, venue, volume');
     assert.deepEqual(titled('Tuning'), [TUNING_GROUP], 'the shared Tuning group');
     assert.deepEqual(titled('Expression').map((g) => g.params.map(({ def, ...p }) => p)), [EXPRESSION.params.map(({ def, ...p }) => p)], 'the shared Expression group (its defaults its own)');
-    // every control says what it does to the sound, as its ⓘ: all but the drawer's Room and Volume,
-    // and the custom temperament's notes after the first, whose hint speaks for the row
-    const bare = [...params.values()].filter((p) => !p.hint?.trim() && !['room', 'volume'].includes(p.id) && !/^cents([2-9]|1[01])$/.test(p.id));
+    // every control says what it does to the sound, as its ⓘ: all but the drawer's Room and Volume
+    const bare = [...params.values()].filter((p) => !p.hint?.trim() && !['room', 'volume'].includes(p.id) && p.control !== false);
     assert.deepEqual(bare.map((p) => p.id), [], 'controls without an ⓘ hint');
     assert.ok(!I.engine && !I.engineParams, 'the engine is the C++ (wasm), not JavaScript');
     assert.ok(I.wasm?.binary && has(new URL(I.wasm.binary).pathname.slice(R.pathname.length)), `wasm.binary ${I.wasm?.binary}`);
@@ -815,6 +835,20 @@ for (const i of ready) {
     for (const p of [...mod.GROUPS, ...(mod.CONSOLE_GROUPS ?? [])].flatMap((g) => g.params)) if (p.face !== undefined) {
       assert.equal(p.type, 'checkbox', p.id);
       assert.ok(['drawknob', 'lever', 'tab'].includes(p.face), `${p.id}: ${p.face}`);
+    }
+  });
+  // a slider's value, where there isn't the room for the whole of it (shared/readout.js)
+  test(`${i.name}: a value said shorter keeps its number, and is short`, () => {
+    for (const p of mod.GROUPS.flatMap((g) => g.params)) {
+      if (p.type === 'select' || p.type === 'checkbox') continue;
+      for (let k = 0; k <= 50; k++) {
+        const v = sliderValue(p, k / 50), all = forms(p.fmt ? String(p.fmt(v)) : String(v)), [whole] = all, least = all.at(-1);
+        assert.ok(all.every((t) => t && t === t.trim()), `${p.id}: ${all.join(' | ')}`);
+        assert.ok(all.every((t, n) => !n || t.length < all[n - 1].length), `${p.id}: ${all.join(' | ')}`);
+        // (what goes before a colon says it all: "tuned: 1 : 4 : 10")
+        if (/\d/.test(whole) && !/^[^\d:]+: /.test(whole)) assert.ok(whole.includes(least.match(/[\d.,]*\d/)?.[0] ?? '?'), `${p.id}: “${whole}” is said “${least}”`);
+        assert.ok(least.length <= 26, `${p.id}: “${whole}” is at the shortest “${least}”: begin it with its value`);
+      }
     }
   });
   // few options are push buttons, with short names; the few whose names don't shorten are dropdowns
@@ -859,7 +893,7 @@ for (const i of ready) {
       const names = g.params.map((p) => p.label.replace(/\s+\([^()]*\)$/, ''));
       for (const n of names) assert.ok(n.length <= 22, `“${n}” is ${n.length} characters`);
       assert.equal(new Set(names).size, names.length, `${g.title} names two controls alike: ${names.join(', ')}`);
-      // (velocity and Full range are in Global settings on the page; stops, levers and tabs stand side by side)
+      // (velocity and Full range are in Keyboard on the page, shared/layout.js; stops, levers and tabs stand side by side)
       const own = g.params.filter((p) => !['velocity', 'fullRange'].includes(p.id));
       assert.ok(own.length >= 2 || i.id === '2dcft', `${g.title} has ${own.length} of its own`);
       const most = Math.max(...presets.map((P) => own.filter((p) => !p.face && (!p.showIf || p.showIf(P))).length));
