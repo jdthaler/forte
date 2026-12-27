@@ -115,7 +115,7 @@ what a view draws) and for tools that make the C++'s data tables (`tools/*-nativ
 | `dropdown.js` | the panel a dropdown opens. The Presets menus' open by mouse or by finger; every other dropdown keeps the system's picker for a finger |
 | `preset-menus.js` | the presets as two menus: *Start here* (the descriptor's eight `picks`), the headings and *Your presets* in the first (`#preset-kind`), and in the second, `#preset`, those of the kind chosen, which open as it is chosen. `#preset` keeps every option, the other kinds' marked `data-off`; code that sets its value says so with a `forte-named` event on it. On a phone held upright there is one, `#preset`, which opens on the picks with the other headings folded |
 | `instrument.css`, `forte.css` | page layout; Forte nav and notes |
-| `world.js`, `worlds/` | the planet an instrument's controls stand over, and how it turns: `raiseWorld()`, which `layout.js` calls, `motion()`, `setMotion()` and `onMotion()`; the pictures of its ground ("The look, and the worlds", below) |
+| `world.js`, `planets.js` | the planet an instrument's controls stand over, and how it turns: `raiseWorld()`, which `layout.js` calls, `motion()`, `setMotion()` and `onMotion()`; what each instrument's planet is made of, and how it is drawn ("The look, and the worlds", below). `worlds/` has the front page's black hole |
 | `fonts/` | EB Garamond and Forte Sans, the site's two fonts |
 
 Every page uses the shell. The five oldest (the Ribbon Piano, Tonewheel Organ, Tine Piano, and
@@ -503,16 +503,17 @@ with nothing that could be taken for data, a control or a state). The views stan
 Under the controls turns a planet seen from orbit, and the controls and the keys are on dark glass over
 it. What differs from one instrument to the next is its world, which goes by what it is made of: the
 `world` in `shared/registry.js`, and `data-world` on the page's `<body>`, which `test/site-tests.mjs`
-checks against it. A world comes with its instrument and is never a setting.
+checks against it. Within its world every instrument has a planet of its own (Jesse, 2026-12-27), from a few
+numbers in `shared/planets.js`. A planet comes with its instrument and is never a setting.
 
 | world | seen from orbit | for |
 |---|---|---|
 | `giant` | a banded giant, its clouds like the grain of wood | strings, pipes, reeds, bars, bowed glass, the voice |
-| `copper` | copper land between green seas | bells, metal bars, brass, steam and flame |
+| `copper` | rock and ore, with seas, craters, mountains or clouds | bells, metal bars, brass, steam and flame |
 | `molten` | a dark crust, light in its cracks in the instrument's colour | pickups, valves, neon lamps, loudspeakers |
-| `ice` | cracked blue ice | the devices built to study physics |
-| `dunes` | sand in long dunes | sand, soap, springs, wind, birds |
-| `rings` | no ground, only rings of light in the instrument's colour | black holes, stars, atoms, fields |
+| `ice` | cracked ice, some with craters; an Earth for Collider Showers, a hot giant for TESS | the devices built to study physics |
+| `dunes` | sand in long dunes; a sea, a green land, a green giant, a grey moon | sand, soap, birds, wind, springs |
+| `rings` | no ground, only light in the instrument's colour, in the shape of its physics (`LOOKS`) | black holes, stars, atoms, fields |
 
 What to know before changing any of it:
 
@@ -524,8 +525,16 @@ What to know before changing any of it:
 - **It costs the sound nothing.** One canvas (WebGL 2) at 30 frames a second at most, started once the page
   has loaded; without a graphics processor it stands still. The glass is a dark tint over the page and the
   ground drawn out of focus under it: no `backdrop-filter` over a moving picture.
-- **The grounds** (`shared/worlds/`), and the front page's black hole, are computed by `tools/make-worlds.py`.
-  None is a photograph.
+- **The planets** (`shared/planets.js`) are drawn by the graphics processor when a page opens, from random
+  smooth hills and the planet's numbers: which kind of ground (`giant`, `rock`, `molten`, `ice`, `dunes`,
+  `light`), its `seed`, and how large, bent, cratered or cloudy it is and in which colours. So nothing is
+  downloaded, and a new instrument has a planet as soon as it has a `world`: its seed comes from its name
+  until `EACH` gives it numbers of its own. Do give it some, near what it is made of.
+- **A ground must have shape along the way it turns.** Streaks that run along the horizon look still
+  however fast they slide (Phenomena's first rings did): bend them, break them up, or put storms, craters
+  or spokes across them.
+- **The front page's black hole** (`shared/worlds/hole.webp`), which stands still, is computed by
+  `tools/make-hole.py`. Nothing here is a photograph.
 - **The lettering** is EB Garamond for names and headings (`--serif`) and Forte Sans for everything else
   (`--sans`; on a canvas `"Forte Sans", system-ui, sans-serif`, as `shared/plot.js` has it). Forte Sans is Jost
   with every Greek letter, arrow and sign of physics the pages use, made by `tools/make-fonts.py`: a sign it

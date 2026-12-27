@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { INSTRUMENTS, SECTIONS, START, isNew, FORTE_VERSION, TEMPLATE, WORLDS } from '../shared/registry.js';
+import { KINDS, LOOKS, planetOf } from '../shared/planets.js';
 import { ALSO, words, hits, matches, correct } from '../shared/search.js';
 import { ASSETS, notes } from '../tools/plugin-release.mjs';
 import { withTags, pictureOf, SITE_PAGES } from '../tools/make-previews.mjs';
@@ -321,15 +322,32 @@ test('ids are unique slugs; sections and accents are valid', () => {
   }
 });
 test('every page stands over its instrument\'s world, and has the shared look as its last stylesheet', () => {
-  const drawn = read('shared/world.js').match(/const WORLDS = \{([\s\S]*?)\n\};/)[1];
-  for (const w of Object.keys(WORLDS)) assert.ok(new RegExp(`^  ${w}: `, 'm').test(drawn), `${w}: shared/world.js draws it`);
-  for (const [, name] of drawn.matchAll(/(?:ground|light): '([^']+)'/g)) assert.ok(has(`shared/worlds/${name}.webp`), `shared/worlds/${name}.webp exists`);
   for (const i of [...ready, TEMPLATE]) {
     assert.ok(WORLDS[i.world], `${i.id}: world ${i.world}`);
     const page = i === TEMPLATE ? 'docs/template/index.html' : `${i.id}/index.html`, html = read(page);
     assert.match(html, new RegExp(`<body data-instrument="${i.id}" data-world="${i.world}"`), `${page}: its body says data-world="${i.world}"`);
     const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => m[1]);
     assert.match(sheets.at(-1), /\/shared\/layout\.css$/, `${page}: shared/layout.css is the last stylesheet`);
+  }
+});
+test('every instrument has a planet of its own, made of numbers its kind of ground knows', () => {
+  const seen = new Map();
+  for (const i of [...INSTRUMENTS, TEMPLATE]) {
+    const planet = planetOf(i.world, i.id), kind = KINDS[planet?.kind];
+    assert.ok(kind, `${i.id}: shared/planets.js has a ground for ${i.world}`);
+    assert.ok(!seen.has(planet.seed), `${i.id}: the same seed as ${seen.get(planet.seed)}`);
+    seen.set(planet.seed, i.id);
+    if (planet.look) assert.ok(LOOKS.includes(planet.look), `${i.id}: look ${planet.look}`);
+    for (const [name, value] of Object.entries(planet)) {
+      if (['seed', 'kind', 'look'].includes(name)) continue;
+      assert.ok(name in kind, `${i.id}: a ${planet.kind} planet has no ${name}`);
+      assert.equal(typeof value, typeof kind[name], `${i.id}: ${name}`);
+      if (typeof value === 'number') assert.ok(Number.isFinite(value), `${i.id}: ${name}`);
+      else if (value !== 'accent') {
+        assert.match(value, /^#[0-9a-f]{6}( #[0-9a-f]{6})*$/, `${i.id}: ${name}`);
+        assert.equal(value.length, kind[name] === 'accent' ? 7 : kind[name].length, `${i.id}: as many colours in its ${name} as its ground takes`);
+      }
+    }
   }
 });
 test('the shared look: its files exist, a slider keeps its fill and marks, and no legend is capitalised', () => {
