@@ -108,14 +108,14 @@ what a view draws) and for tools that make the C++'s data tables (`tools/*-nativ
 | `rise-sysex.js` | the RISE's settings over SysEx, as ROLI Dashboard reads and writes them (the protocol [GRAB](https://github.com/demixme/GRAB) decoded): the identify message and its reply parsed, one setting's `3D` message, the MIDI-mode, Press, octave and transpose RPNs and NRPNs, and `forForte()`, what *Set up for Forte* sends. Bytes only: `rise.js` does the sending. |
 | `mpe.js` | MPE (MIDI Polyphonic Expression), message for message as the plugins' `forte/mpe.h`: zones from the MPE Configuration Message, member channels' bend (±48 semitones unless RPN 0 says otherwise), pressure and CC74, the Auto/On/Off mode, and `bendRatio`, a note's bend along the keyboard's tuning. |
 | `focus.js` | who gets a key press: a control reached with Tab keeps the keys it uses (Space ticks a stop, arrows move a slider); one last touched with the mouse or a finger hands them back to the instrument. Every page's key handler asks `controlOwns(e)` first. After a click or a change, `unfocus(el)` lets go of the focus only if the pointer gave it: a control reached with Tab keeps it, so Tab goes on to the next one and a screen reader keeps its place. |
-| `info.js` | what an ⓘ opens: `explains(button, { title, text, near })` shows a hint or a caption in a small window over the page, beside what it explains and off the keys, so nothing moves. One at a time; it stays while you play the keys or use what it explains, and goes with ✕, Escape, the ⓘ again or a press elsewhere. `text` can be elements (a view's `.caption` and `.details`): they move into the window while it is open, so the page goes on writing to them, and back when it closes. |
+| `info.js` | what an ⓘ opens: `explains(button, { title, text, near, by })` shows a hint or a caption in a small window over the page, off the keys, so nothing moves: a control’s beside the control (`near`), a view’s right by its ⓘ (`by`). One at a time; it stays while you play the keys or use what it explains, and goes with ✕, Escape, the ⓘ again or a press elsewhere. `text` can be elements (a view's `.caption` and `.details`): they move into the window while it is open, so the page goes on writing to them, and back when it closes. |
 | `tour.js` | the guided tour of an instrument's physics: *Tour* in the header, before How it works, and the card that steps through `<slug>-tour.js` ("The guided tour", below) |
 | `vibrations.js` | **Background vibrations** on ABRACADABRA and CUORE: the pulse-tube cooler's thump and hiss and (CUORE) the sea, sounds of the page's own, in a group after the instrument's (`attachVibrations(shell, { id, cooler, sea })`, each what its ⓘ says) |
 | `notes.js`, `markdown.js` | **How it works**: the page's README in a dialog (button by the title, or a link to `…/#about`). Every README has a `## Where to start` section near its top, a table of the eight presets to try first (the descriptor's `picks`, in their order) and what to hear in each: the page folds every section after it under its heading, and turns that section's "§8" into a link to the heading "8. …" |
 | `dropdown.js` | the panel a dropdown opens. The Presets menus' open by mouse or by finger; every other dropdown keeps the system's picker for a finger |
 | `preset-menus.js` | the presets as two menus: *Start here* (the descriptor's eight `picks`), the headings and *Your presets* in the first (`#preset-kind`), and in the second, `#preset`, those of the kind chosen, which open as it is chosen. `#preset` keeps every option, the other kinds' marked `data-off`; code that sets its value says so with a `forte-named` event on it. On a phone held upright there is one, `#preset`, which opens on the picks with the other headings folded |
 | `instrument.css`, `forte.css` | page layout; Forte nav and notes |
-| `world.js`, `worlds/` | the planet an instrument's controls stand over, and how it turns: `raiseWorld()`, which `layout.js` calls, `motion()`, `setMotion()` and `onMotion()`; the pictures of its ground ("The look, and the worlds", below) |
+| `world.js`, `planets.js` | the planet an instrument's controls stand over, and how it turns: `raiseWorld()`, which `layout.js` calls, `motion()`, `setMotion()` and `onMotion()`; what each instrument's planet is made of, and how it is drawn ("The look, and the worlds", below). `worlds/` has the front page's black hole |
 | `fonts/` | EB Garamond and Forte Sans, the site's two fonts |
 
 Every page uses the shell. The five oldest (the Ribbon Piano, Tonewheel Organ, Tine Piano, and
@@ -370,9 +370,15 @@ its readout again whenever any setting changes (the 2d CFTs' Radius shows the R�
 holds). The widest text, the plugins' text for the value and the Seaboard's are still `fmt(v)`, so
 it must give the plain text without `P`.
 `type: 'select'` with `options: [[value, label], …]`, or `type: 'checkbox'`.
+Name it in 22 characters at most, what fits on a line beside its value, and put the rest in brackets at
+the end: `'Strike point (from the centre)'` is *Strike point* beside its slider at every level, and the whole
+name in its ⓘ, its tooltip and to a screen reader. What a physicist might like to know goes in the hint.
+Group what belongs together, in the order the energy goes (the exciter, what sounds, its losses, where you
+listen), two to eight to a group: a longer one splits, and one left alone joins its neighbour
+(`test/site-tests.mjs` checks both).
 `showIf: (P) => …` hides a control while no value of it changes the sound (Jesse, 2026-12-26;
 `test/idle-tests.mjs` tries every hidden one); a group whose controls can all be
-hidden says so, and its `empty: '…'` says how to bring them back (the arc's Talking arc). End `GROUPS` with `TUNING_GROUP`
+hidden says so, and its `empty: '…'` says how to bring them back (the gamelan's Gongs). End `GROUPS` with `TUNING_GROUP`
 (`shared/tuning.js`: pitch, temperament, its root and the custom cents) and keep its ids
 (`...TUNING_KEEP` in `keep`), and make the model's pitch target each key's equal-tempered
 frequency times `tuningOf(P).ratio(key)` (the generated `<slug>-params.h`; see The native port).
@@ -382,8 +388,7 @@ Keep `volume`
 as the chain's `venue`. The Output group is those three and nothing else,
 since it is alike for every
 instrument: an instrument's own pickups, swell pedal or stereo spread go
-in a group of their own (the Ribbon Piano's Listening, the bubbles'
-Hydrophones). Keep `velocity`
+in a group of their own (the Ribbon Piano's Listening). Keep `velocity`
 (the computer keyboard's strike velocity) if the instrument is
 velocity-sensitive. Presets override defaults. Make each preset show one
 physical idea, or be a voice worth playing, and give it a name that says what it is
@@ -397,7 +402,7 @@ idea needs it: leaving the preset puts it back, unless the player has moved it s
 
 Mark only the controls a player changes *while playing* with
 `perform: true`: stops and registrations, pedals and mutes, tremolo and
-vibrato, where the mallet strikes or the bow sits, the main physical knob
+vibrato, where the mallet strikes or the bow sits, the main physical control
 (the black hole's spin), and `volume`. The instrument's build (sizes,
 materials, losses), its voicing (felt hardness) and `room` are set once,
 so they stay in the Controls panel. The same flag fills the row above the
@@ -406,7 +411,7 @@ plugin window's keyboard.
 The page's strip, in the keyboard bar right above the keys, has only pedals and
 what stands in for one, marked `strip: true` as well: the piano's una
 corda, the clavier's mute, the viola organista's lifted dampers, the kalimba's
-and steel pan's let-ring. They are all switches. A knob, a slider or a menu never goes there, so that
+and steel pan's let-ring. They are all switches. A slider or a menu never goes there, so that
 the bar is alike on every page (Jesse, 2026-12-26), and neither does a switch that is no pedal (the
 regal's Tremulant, NMR's Echo train): what a player moves mid-phrase (a swell
 pedal, a crank's speed, a vowel) goes in `main`, among the first of Minimal's controls.
@@ -415,43 +420,49 @@ Controls panel too: `shared/layout.js` leaves a twin of
 it there (ids ending `-panel`), and the two move together, whichever is
 moved, and whatever the page sets (presets, Reset, MIDI). The page never sees
 the twin. `velocity` (the computer keys') is only in the
-panel's Velocity group. The pedal
+panel's Keyboard group. The pedal
 button has a twin as well, in the group with the dampers or pedals, else the
 keys. Held, the pedal is down while a finger is on it; tapped, it stays down
 until the next tap. The
 strip's switches light up when on, and one with a `hint` gets an ⓘ button that opens it
 (a tap, not a tooltip, so it works on a tablet). The
-strip drops a label's explanation, a trailing "(…)" or "= …", so put the
-name first: "Una corda (soft pedal)" shows as "Una corda" (the whole label
-stays in the tooltip, the ⓘ and the control's accessible name). On a touch
+strip drops a trailing "= …" too. On a touch
 screen the `velocity` parameter, which only the computer keys use, is
 hidden. Mark 3–10 of them,
 `volume` among them (`test/site-tests.mjs` checks). Leave the physics you
 set once (materials, dimensions, voicing) to the Controls panel and the
 presets.
 
-A control the real instrument has in a shape of its own can wear it: give
-the parameter `face` (`shared/faces.js`, styled in `shared/layout.css`), and
-the Controls panel draws it so. A checkbox can be a `'drawknob'` (an organ's
-or harmonium's stop: an ivory face that stands out when drawn), a `'lever'`
-(a harpsichord's hand stop, slid across), a `'tab'` (a Clavinet's rocker) or
-a `'toggle'` (an apparatus's bat-handle switch, its pilot lamp lit when on);
-a slider can be a `'knob'` (an amp's or a preamp's: drag up or right to turn
-it, Shift for fine, two taps for the default) or a `'dial'` (a supply's or
-a generator's knurled knob over a printed scale, its value in a readout); a
-dropdown can be a `'selector'` (a pointer knob over engraved positions: click
-a legend, click the knob to step, or drag it) or `'rockers'` (a bank of
-rocker tabs, one down at a time). A dropdown's legends are its options' names
-up to their explanation, or `shortLabels`, one to an option. The faces of a
-group come first, side by side; the input stays, out of sight, for the
-keyboard and screen readers. A face drops a label's trailing "(…)" as the
-strip does, or shows `faceLabel` instead (the harmonium's "8′" is "Principal
-8′" on its stop). Every page gives Output's `room` a knob and its `venue` a
-selector without being asked; every other slider is a fader lit up to its
-value and every other checkbox a lamp button. A checkbox in the strip that
+A value is a slider, a choice of up to four a row of push buttons and a longer
+one a dropdown, and on or off a switch, each with its name on top (in a set
+of switches, such as the Harpsichord's Registration, at the right), on every
+page (Jesse, 2026-12-27: knobs and rotary switches were fun, but no easier to
+use; "I just want things clean, not necessarily overly uniform"). The push
+buttons come by themselves (`pushButtons` in `shared/faces.js`), named by the
+options' names up to a "(", a ":" or a comma; where that is too long, or two
+come out alike, give `shortLabels`, one to an option, about 30 letters in all.
+The full names then stand behind the ⓘ. Where a row doesn't fit on one line
+(six controls side by side on a tablet) it is a dropdown there, so the options'
+own names still matter: a dropdown shows only the start of a long name when it
+is shut, so a name begins with what tells it from the others. A site test
+checks the short names, and lists the few choices that stay dropdowns.
+
+The exceptions are few: what a player of the real instrument pulls or
+presses, one for each sound it adds, and reads at a glance as a set. Such a
+checkbox takes `face` (`shared/faces.js`, styled in `shared/layout.css`), and
+the Controls panel draws it so: a `'drawknob'` (an organ's or harmonium's
+stop, solid when drawn), a `'lever'` (a harpsichord's hand stop, slid across)
+or a `'tab'` (a Clavinet's rocker). The Tonewheel Organ's drawbars and its
+percussion's tabs, on its own page, are the others. A site test holds `face` to
+these three, on a checkbox; an amp's knob, a supply's dial or a
+rotary selector is a slider or a choice like any other.
+The faces of a group come first, side by side; the input stays, out of sight,
+for the keyboard and screen readers. A face drops a label's trailing "(…)" as
+the strip does, or shows `faceLabel` instead (the harmonium's "8′" is
+"Principal 8′" on its stop). A checkbox in the strip that
 is a pedal (the vibraphone's, Una corda) takes `pedal: true` and is drawn as
 one. A long dropdown in an order of its own can take `slider: true`: it is
-drawn as a fader with a stop for each option, the option's name its readout
+drawn as a slider with a stop for each option, the option's name its readout
 (2d CFTs' theories in order of c).
 A dropdown that only sets other controls, a shortcut (2d CFTs' Named
 theory), is page-only (`pageOnly`, so no plugin parameter) with
@@ -463,7 +474,6 @@ following, and the plugins' window draws it too, from the page's own code,
 setting the plugin's parameters as a hand would. A page that builds its own controls calls `dress()` on each and its
 `show()` when the value changes. Faces change the page only: the plugins'
 windows and the native tables ignore them.
-Keep faces to what the instrument really has, a few to a group.
 
 ### Page and views
 
@@ -496,16 +506,17 @@ with nothing that could be taken for data, a control or a state). The views stan
 Under the controls turns a planet seen from orbit, and the controls and the keys are on dark glass over
 it. What differs from one instrument to the next is its world, which goes by what it is made of: the
 `world` in `shared/registry.js`, and `data-world` on the page's `<body>`, which `test/site-tests.mjs`
-checks against it. A world comes with its instrument and is never a setting.
+checks against it. Within its world every instrument has a planet of its own (Jesse, 2026-12-27), from a few
+numbers in `shared/planets.js`. A planet comes with its instrument and is never a setting.
 
 | world | seen from orbit | for |
 |---|---|---|
 | `giant` | a banded giant, its clouds like the grain of wood | strings, pipes, reeds, bars, bowed glass, the voice |
-| `copper` | copper land between green seas | bells, metal bars, brass, steam and flame |
+| `copper` | rock and ore, with seas, craters, mountains or clouds | bells, metal bars, brass, steam and flame |
 | `molten` | a dark crust, light in its cracks in the instrument's colour | pickups, valves, neon lamps, loudspeakers |
-| `ice` | cracked blue ice | the devices built to study physics |
-| `dunes` | sand in long dunes | sand, soap, springs, wind, birds |
-| `rings` | no ground, only rings of light in the instrument's colour | black holes, stars, atoms, fields |
+| `ice` | cracked ice, some with craters; an Earth for Collider Showers, a hot giant for TESS | the devices built to study physics |
+| `dunes` | sand in long dunes; a sea, a green land, a green giant, a grey moon | sand, soap, birds, wind, springs |
+| `rings` | no ground, only light in the instrument's colour, in the shape of its physics (`LOOKS`) | black holes, stars, atoms, fields |
 
 What to know before changing any of it:
 
@@ -517,8 +528,16 @@ What to know before changing any of it:
 - **It costs the sound nothing.** One canvas (WebGL 2) at 30 frames a second at most, started once the page
   has loaded; without a graphics processor it stands still. The glass is a dark tint over the page and the
   ground drawn out of focus under it: no `backdrop-filter` over a moving picture.
-- **The grounds** (`shared/worlds/`), and the front page's black hole, are computed by `tools/make-worlds.py`.
-  None is a photograph.
+- **The planets** (`shared/planets.js`) are drawn by the graphics processor when a page opens, from random
+  smooth hills and the planet's numbers: which kind of ground (`giant`, `rock`, `molten`, `ice`, `dunes`,
+  `light`), its `seed`, and how large, bent, cratered or cloudy it is and in which colours. So nothing is
+  downloaded, and a new instrument has a planet as soon as it has a `world`: its seed comes from its name
+  until `EACH` gives it numbers of its own. Do give it some, near what it is made of.
+- **A ground must have shape along the way it turns.** Streaks that run along the horizon look still
+  however fast they slide (Phenomena's first rings did): bend them, break them up, or put storms, craters
+  or spokes across them.
+- **The front page's black hole** (`shared/worlds/hole.webp`), which stands still, is computed by
+  `tools/make-hole.py`. Nothing here is a photograph.
 - **The lettering** is EB Garamond for names and headings (`--serif`) and Forte Sans for everything else
   (`--sans`; on a canvas `"Forte Sans", system-ui, sans-serif`, as `shared/plot.js` has it). Forte Sans is Jost
   with every Greek letter, arrow and sign of physics the pages use, made by `tools/make-fonts.py`: a sign it
@@ -564,9 +583,13 @@ What to know before changing any of it:
   with the menu of its kinds before it (`preset-menus.js`), sits at the left of the controls' bar, its Reset hidden (the menu gains
   "Default settings", which presses the page's `#reset`, and its blank says
   "Custom configuration"). `placeShared` keeps the groups every instrument has in one
-  place in the panel: Output first, its volume at the top, and last Velocity (which it builds: the `velocity`
-  parameter, the computer keys', moved from its group, and with Web MIDI the MIDI
-  keys' velocity curve, `midi.js` `touchControl`) and Tuning.
+  place in the panel, after the instrument's own, on a line of its own headed Global settings (Jesse,
+  2026-12-27): Output, its volume at the top; Keyboard, which it builds (the `velocity`
+  parameter, the computer keys', moved from its group; with Web MIDI the MIDI
+  keys' velocity curve, `midi.js` `touchControl`; and `fullRange`, where the instrument has it); and Tuning.
+  The volume is the first of Minimal's and Basic's controls all the same.
+- **No text that explains itself again and again.** What stays on the page is what is being read or set. The line in the
+  header that says what the instrument is (`.sub`) is shown in How it works, under the name (`notes.js`).
 - **The MIDI panel** (`.forte-midi`, `midi-panel.js`), in the footer, only
   where the browser has Web MIDI. Once MIDI is on (the body's `midi-on`; the
   header's *Enable MIDI* stays until then), **MIDI | Keys** at the right of
@@ -600,7 +623,7 @@ What to know before changing any of it:
   one stacks them; a short last row stretches across. At first only the cards
   marked `data-perform` (one or two: `test/site-tests.mjs` checks) are on,
   and their toggles come first. A card's `.caption` waits behind an ⓘ in
-  its title, and opens in a small window beside the view (`shared/info.js`),
+  its title, and opens in a small window right by that ⓘ (`shared/info.js`),
   with the view's numbers under it: its `.details`, a mode table, a string's
   length and tension, whatever the picture is drawn from. They stay live
   there while you play. A view is always a picture: text and tables are

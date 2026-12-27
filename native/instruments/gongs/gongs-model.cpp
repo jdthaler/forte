@@ -32,7 +32,6 @@ Spec specOf(const double *P) {
   Spec s;
   s.bc = P[p::bc] >= 0.5 ? 1 : 0;
   s.rise = P[p::rise];
-  s.terms = std::max(1, (int)std::lround(P[p::terms])); // (the page's are whole: a step of 50)
   s.asym = P[p::asym] / 100;
   return s;
 }

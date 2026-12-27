@@ -36,7 +36,7 @@ Part of [Forte](../README.md). Play it at <https://forte.jthaler.net/hurdygurdy/
 
 **Playing.** The hand starts the wheel when you press a key and stops it
 when you let go of the last one, the last tangent held down until the wheel
-has stopped. *Keep turning between notes* turns the crank with no key down,
+has stopped. *Keep turning* turns the crank with no key down,
 as a player does: the open chanterelles then sound G4 under the drones. Play
 legato, each key down before the last lets go, and the tangents pass the
 note on with no gap. The coups make the buzz: set *Coups per turn* for a
@@ -148,7 +148,7 @@ leaves it as soon as that force falls to zero. Each step
 
 with the string's impedance taken implicitly, so a = the wave arriving from
 the wheel reflects from a moving end. The dashpot c = 2ζ√(km) is set for the
-chosen coefficient of restitution (*Bounce on the soundboard*): since the
+chosen coefficient of restitution (*Chien bounce*): since the
 board cannot pull, ζ is not the free oscillator's but solves
 e = e^(−ζt)·|cos ωt − ζ sin ωt/ω| at the first ωt past π/2 where the
 contact force vanishes (Schwager and Pöschel 2007).

@@ -17,13 +17,15 @@
 namespace forte::nmr {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { sample, tunes, magnet, shim, profile, t2, t1, flip, train, spacing, acquire, channels, noise, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { sample, t2, t1, tunes, magnet, shim, profile, flip, train, spacing, acquire, channels, noise, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
 inline const char *const kChoices_sample[] = {"Ethanol in DMSO (its OH coupled)", "Ethanol in chloroform (its OH exchanging)", "Water (HDO in D₂O)", "Ethyl acetate in chloroform", "2-Propanol in chloroform"};
 inline const char *const kKeys_sample[] = {"ethanol", "ethanolFast", "water", "ethylAcetate", "propanol"};
 namespace sample_ { enum : int { ethanol, ethanolFast, water, ethylAcetate, propanol }; }
+inline const FormatSegment kFormat_t2[] = {{0.09999999999999999, "", " ms", 1000, 0, 0, false, false, false, false}, {9.999999999999998, "", " s", 1, 0, 2, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 1, false, false, false, false}};
+inline const FormatSegment kFormat_t1[] = {{0.09999999999999999, "", " ms", 1000, 0, 0, false, false, false, false}, {9.999999999999998, "", " s", 1, 0, 2, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 1, false, false, false, false}};
 inline const char *const kChoices_tunes[] = {"The magnet (each key its own)", "The receiver (one magnet for all)"};
 inline const char *const kKeys_tunes[] = {"magnet", "receiver"};
 namespace tunes_ { enum : int { magnet, receiver }; }
@@ -32,8 +34,6 @@ inline const FormatSegment kFormat_shim[] = {{9.999999999999998, "", " ppb", 1, 
 inline const char *const kChoices_profile[] = {"Lorentzian (a shimmed magnet)", "Gaussian", "A linear gradient along the tube"};
 inline const char *const kKeys_profile[] = {"lorentz", "gauss", "gradient"};
 namespace profile_ { enum : int { lorentz, gauss, gradient }; }
-inline const FormatSegment kFormat_t2[] = {{0.09999999999999999, "", " ms", 1000, 0, 0, false, false, false, false}, {9.999999999999998, "", " s", 1, 0, 2, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 1, false, false, false, false}};
-inline const FormatSegment kFormat_t1[] = {{0.09999999999999999, "", " ms", 1000, 0, 0, false, false, false, false}, {9.999999999999998, "", " s", 1, 0, 2, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_flip[] = {{kNoLimit, "", "°", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_spacing[] = {{0.09999999999999999, "", " ms", 1000, 0, 0, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 2, false, false, false, false}};
 inline const char *const kChoices_acquire[] = {"While the key is held", "Until the signal has gone"};
@@ -69,13 +69,13 @@ inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 
 inline const ParamInfo kParams[p::count] = {
   {"sample", "Sample", "The sample", ParamKind::choice, 0, 4, 0, 1, false, true, kChoices_sample, 5, nullptr, 0, kKeys_sample},
+  {"t2", "T₂ (spin–spin)", "The sample", ParamKind::continuous, 0.05, 20, 1, 0, true, false, nullptr, 0, kFormat_t2, 3},
+  {"t1", "T₁ (spin–lattice)", "The sample", ParamKind::continuous, 0.05, 30, 1.5, 0, true, false, nullptr, 0, kFormat_t1, 3},
   {"tunes", "The key sets", "The magnet", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_tunes, 2, nullptr, 0, kKeys_tunes},
   {"magnet", "Magnet", "The magnet", ParamKind::continuous, 20, 1000, 60, 0, true, false, nullptr, 0, kFormat_magnet, 2},
-  {"shim", "Field inhomogeneity (shim)", "The magnet", ParamKind::continuous, 0.2, 2000, 5, 0, true, true, nullptr, 0, kFormat_shim, 3},
+  {"shim", "Field spread (how well it is shimmed)", "The magnet", ParamKind::continuous, 0.2, 2000, 5, 0, true, true, nullptr, 0, kFormat_shim, 3},
   {"profile", "Field profile", "The magnet", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_profile, 3, nullptr, 0, kKeys_profile},
-  {"t2", "T₂ (spin–spin)", "Relaxation", ParamKind::continuous, 0.05, 20, 1, 0, true, false, nullptr, 0, kFormat_t2, 3},
-  {"t1", "T₁ (spin–lattice)", "Relaxation", ParamKind::continuous, 0.05, 30, 1.5, 0, true, false, nullptr, 0, kFormat_t1, 3},
-  {"flip", "Pulse angle at full velocity", "Pulses", ParamKind::continuous, 10, 180, 90, 1, false, false, nullptr, 0, kFormat_flip, 1},
+  {"flip", "Pulse angle (at full velocity)", "Pulses", ParamKind::continuous, 10, 180, 90, 1, false, false, nullptr, 0, kFormat_flip, 1},
   {"train", "Echo train (CPMG)", "Pulses", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
   {"spacing", "Echo time (pulse spacing)", "Pulses", ParamKind::continuous, 0.02, 2, 0.3, 0, true, true, nullptr, 0, kFormat_spacing, 2},
   {"acquire", "Receiver open", "The receiver", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_acquire, 2, nullptr, 0, kKeys_acquire},

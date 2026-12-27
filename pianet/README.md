@@ -118,8 +118,8 @@ equaliser are unknown. The tests hold the model to them:
 The rear of the key carries a holder. Foam connects it to the tacky face:
 a Kelvin–Voigt element (spring k_p = 0.6 N/mm in parallel with a dashpot
 c_p = 0.25 N·s/m), with the face itself taken as massless. At rest the pad
-presses on the reed 80 % of the way to the tip (the *Where the pad grabs
-the reed* knob, 50–95 %; a note's own slide moves it toward the clamp, to
+presses on the reed 80 % of the way to the tip (the *Grab point* knob, 50–95 %;
+a note's own slide moves it toward the clamp, to
 55 %) with 20 mN, bonded over a
 3 × 3 mm patch (equal-area disc, a₀ = 1.69 mm). A key stroke lifts the
 holder at a constant speed: 3 cm/s (pp) to 40 cm/s (ff), up to 5 mm. On
@@ -280,7 +280,7 @@ hard bass notes strike them.
 
 ### 6. Output
 
-An RC low-pass (the *Tone* knob) stands for the tone pot and cable. The
+An RC low-pass (the *Tone* slider) stands for the tone pot and cable. The
 optional valve combo is generic: asymmetric tanh clipping at 2×, then a
 10″ speaker's band-pass (80 Hz high-pass, cone resonance, a 2.4 kHz
 presence peak, 5 kHz roll-off). Switching it in or out crossfades over

@@ -356,7 +356,7 @@ bridge of a harpsichord ringing with a T₆₀ of about 4.5 s between 350 and
 6 cm at f³, as its two lowest partials below 4 kHz, with the string's own
 losses and drain into the board. Half a second after a key is let go they are
 all that is left, some 45 to 70 dB below the note. They are part of the
-*Sympathetic resonance* (section 10): off, they are off.
+*Sympathetic strings* (section 10): off, they are off.
 
 ### 9. Touch: what velocity changes
 
@@ -429,7 +429,7 @@ as above) and what the others drive: a *group* per string, its lowest 16
 partials below 4 kHz, meeting the bridge through cₙ = ±√(2σ_b), so that it
 drains at σ_b as the plucked string does. A group feels the bridge signal
 S = Σ c q̇ of every string and every other group, times κ (*Sympathetic
-resonance*: the share of the bridge's motion one string feels from another's,
+strings*: the share of the bridge's motion one string feels from another's,
 1 if they all met it at one point), and never its own string's voice: the
 front and back 8′ of one key drive each other. Under its damper a group
 decays faster by the felt's resistance at its point, R φₙ²/2 (at most ωₙ/2).
@@ -675,7 +675,7 @@ tools/render-harpsichord.mjs               node tools/render-harpsichord.mjs →
 * **Sympathetic strings are simpler than plucked ones.** A string that rings
   along is its lowest 16 partials below 4 kHz, with no plectrum, damper or
   buff touching it (under its damper it decays at a rate), and every string
-  meets the bridge at one point, scaled by *Sympathetic resonance*.
+  meets the bridge at one point, scaled by *Sympathetic strings*.
 * **The virginals and the lute-harpsichord are drawn from descriptions.**
   The virginals' plucking points, board, case and string lengths, the
   arpichordium's hooks, and the lute-harpsichord's scale and gut gauges are

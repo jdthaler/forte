@@ -57,11 +57,11 @@ inline const FormatSegment kFormat_cents10[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, false, false, true, true}};
 
 inline const ParamInfo kParams[p::count] = {
-  {"theory", "Theory", "What sets the pitch", ParamKind::choice, 0, 1, 0, 1, false, true, kChoices_theory, 2, nullptr, 0, kKeys_theory},
-  {"layerQ", "Layer Q (how well it traps)", "What sets the pitch", ParamKind::continuous, 5, 100, 30, 0, true, false, nullptr, 0, kFormat_layerQ, 2},
-  {"sorting", "Sorting (grain-size spread)", "Sand", ParamKind::continuous, 0.1, 1.5, 0.3, 0.01, false, false, nullptr, 0, kFormat_sorting, 5},
-  {"damp", "Water in the sand", "Sand", ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kFormat_damp, 2},
-  {"contact", "Collision length", "Sand", ParamKind::continuous, 0.1, 0.5, 0.25, 0.01, false, false, nullptr, 0, kFormat_contact, 1},
+  {"theory", "Theory", "The dune", ParamKind::choice, 0, 1, 0, 1, false, true, kChoices_theory, 2, nullptr, 0, kKeys_theory},
+  {"layerQ", "Layer Q (how well it traps)", "The dune", ParamKind::continuous, 5, 100, 30, 0, true, false, nullptr, 0, kFormat_layerQ, 2},
+  {"sorting", "Sorting (grain-size spread)", "The dune", ParamKind::continuous, 0.1, 1.5, 0.3, 0.01, false, false, nullptr, 0, kFormat_sorting, 5},
+  {"damp", "Water in the sand", "The dune", ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kFormat_damp, 2},
+  {"contact", "Collision length", "The dune", ParamKind::continuous, 0.1, 0.5, 0.25, 0.01, false, false, nullptr, 0, kFormat_contact, 1},
   {"speed", "Avalanche speed (full velocity)", "Avalanche", ParamKind::continuous, 0.1, 2.5, 1, 0.01, false, false, nullptr, 0, kFormat_speed, 1},
   {"push", "Push (more sand)", "Avalanche", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_push, 1},
   {"stop", "Stopping time", "Avalanche", ParamKind::continuous, 0.1, 3, 0.5, 0.01, false, false, nullptr, 0, kFormat_stop, 1},

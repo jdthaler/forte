@@ -62,7 +62,7 @@ inline const ParamInfo kParams[p::count] = {
   {"impact", "Impact parameter", "The planet", ParamKind::continuous, 0, 1.1, 0.3, 0.001, false, true, nullptr, 0, kFormat_impact, 2},
   {"periodA4", "Orbit at A4 (speed-up)", "The light curve", ParamKind::continuous, 0.05, 400, 1, 0, true, false, nullptr, 0, kFormat_periodA4, 6},
   {"scale", "Full scale", "The light curve", ParamKind::continuous, 0.00001, 1, 0.01, 0, true, false, nullptr, 0, kFormat_scale, 2},
-  {"noise", "Photon noise", "The light curve", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
+  {"noise", "Noise (of counting photons)", "The light curve", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.25, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},

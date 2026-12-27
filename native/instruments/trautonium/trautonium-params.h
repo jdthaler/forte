@@ -17,7 +17,7 @@
 namespace forte::trautonium {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { mode, glide, press, lift, supply, master, div1, sub1, div2, sub2, div3, sub3, div4, sub4, sync, slack, dry, f1, q1, g1, f2, q2, g2, f3, q3, g3, f4, q4, g4, swell, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { mode, glide, press, lift, swell, supply, master, sub1, div1, sub2, div2, sub3, div3, sub4, div4, sync, slack, dry, g1, f1, q1, g2, f2, q2, g3, f3, q3, g4, f4, q4, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -27,32 +27,32 @@ namespace mode_ { enum : int { keys, wire }; }
 inline const FormatSegment kFormat_glide[] = {{0.009999999999999998, "", " ms", 1000, 0, 1, false, false, false, false}, {0.9999999999999999, "", " ms", 1000, 0, 0, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_press[] = {{0.009999999999999998, "", " ms", 1000, 0, 1, false, false, false, false}, {kNoLimit, "", " ms", 1000, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_lift[] = {{0.009999999999999998, "", " ms", 1000, 0, 1, false, false, false, false}, {0.9999999999999999, "", " ms", 1000, 0, 0, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 2, false, false, false, false}};
+inline const FormatSegment kFormat_swell[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_supply[] = {{kNoLimit, "", " V", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_master[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
-inline const FormatSegment kFormat_div1[] = {{kNoLimit, "÷", "", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_sub1[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
-inline const FormatSegment kFormat_div2[] = {{kNoLimit, "÷", "", 1, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_div1[] = {{kNoLimit, "÷", "", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_sub2[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
-inline const FormatSegment kFormat_div3[] = {{kNoLimit, "÷", "", 1, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_div2[] = {{kNoLimit, "÷", "", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_sub3[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
-inline const FormatSegment kFormat_div4[] = {{kNoLimit, "÷", "", 1, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_div3[] = {{kNoLimit, "÷", "", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_sub4[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_div4[] = {{kNoLimit, "÷", "", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_sync[] = {{kNoLimit, "", " % of the swing", 100, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_slack[] = {{kNoLimit, "", " % slow", 100, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_dry[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_g1[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_f1[] = {{999.9999999999999, "", " Hz", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " kHz", 0.001, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_q1[] = {{kNoLimit, "Q ", "", 1, 0, 1, false, false, false, false}};
-inline const FormatSegment kFormat_g1[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_g2[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_f2[] = {{999.9999999999999, "", " Hz", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " kHz", 0.001, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_q2[] = {{kNoLimit, "Q ", "", 1, 0, 1, false, false, false, false}};
-inline const FormatSegment kFormat_g2[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_g3[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_f3[] = {{999.9999999999999, "", " Hz", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " kHz", 0.001, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_q3[] = {{kNoLimit, "Q ", "", 1, 0, 1, false, false, false, false}};
-inline const FormatSegment kFormat_g3[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_g4[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_f4[] = {{999.9999999999999, "", " Hz", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " kHz", 0.001, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_q4[] = {{kNoLimit, "Q ", "", 1, 0, 1, false, false, false, false}};
-inline const FormatSegment kFormat_g4[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
-inline const FormatSegment kFormat_swell[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const char *const kChoices_venue[] = {"Studio", "Room", "Recital hall", "Concert hall", "Cathedral"};
 inline const char *const kKeys_venue[] = {"studio", "room", "recital", "hall", "cathedral"};
@@ -78,36 +78,36 @@ inline const FormatSegment kFormat_cents10[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, false, false, true, true}};
 
 inline const ParamInfo kParams[p::count] = {
-  {"mode", "Playing", "Wire", ParamKind::choice, 0, 1, 0, 1, false, true, kChoices_mode, 2, nullptr, 0, kKeys_mode},
-  {"glide", "Finger slide (key to key)", "Wire", ParamKind::continuous, 0.005, 1.5, 0.15, 0, true, true, nullptr, 0, kFormat_glide, 3},
-  {"press", "Finger’s press (attack)", "Wire", ParamKind::continuous, 0.001, 0.3, 0.012, 0, true, false, nullptr, 0, kFormat_press, 2},
-  {"lift", "Finger’s lift (release)", "Wire", ParamKind::continuous, 0.002, 1, 0.03, 0, true, false, nullptr, 0, kFormat_lift, 3},
-  {"supply", "Supply voltage", "Lamp", ParamKind::continuous, 95, 400, 150, 0, true, false, nullptr, 0, kFormat_supply, 1},
+  {"mode", "Playing", "Wire and pedal", ParamKind::choice, 0, 1, 0, 1, false, true, kChoices_mode, 2, nullptr, 0, kKeys_mode},
+  {"glide", "Finger slide (key to key)", "Wire and pedal", ParamKind::continuous, 0.005, 1.5, 0.15, 0, true, true, nullptr, 0, kFormat_glide, 3},
+  {"press", "Finger’s press (attack)", "Wire and pedal", ParamKind::continuous, 0.001, 0.3, 0.012, 0, true, false, nullptr, 0, kFormat_press, 2},
+  {"lift", "Finger’s lift (release)", "Wire and pedal", ParamKind::continuous, 0.002, 1, 0.03, 0, true, false, nullptr, 0, kFormat_lift, 3},
+  {"swell", "Volume pedal", "Wire and pedal", ParamKind::continuous, 0, 1, 1, 0.01, false, true, nullptr, 0, kFormat_swell, 1},
+  {"supply", "Supply voltage", "Mixture", ParamKind::continuous, 95, 400, 150, 0, true, false, nullptr, 0, kFormat_supply, 1},
   {"master", "Master level", "Mixture", ParamKind::continuous, 0, 1, 1, 0.01, false, false, nullptr, 0, kFormat_master, 1},
-  {"div1", "Divider 1 (÷n)", "Mixture", ParamKind::continuous, 1, 24, 2, 1, false, false, nullptr, 0, kFormat_div1, 1},
   {"sub1", "Divider 1 level", "Mixture", ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kFormat_sub1, 1},
-  {"div2", "Divider 2 (÷n)", "Mixture", ParamKind::continuous, 1, 24, 3, 1, false, false, nullptr, 0, kFormat_div2, 1},
+  {"div1", "Divider 1 (÷n)", "Mixture", ParamKind::continuous, 1, 24, 2, 1, false, false, nullptr, 0, kFormat_div1, 1},
   {"sub2", "Divider 2 level", "Mixture", ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kFormat_sub2, 1},
-  {"div3", "Divider 3 (÷n)", "Mixture", ParamKind::continuous, 1, 24, 4, 1, false, false, nullptr, 0, kFormat_div3, 1},
-  {"sub3", "Divider 3 level", "Mixture", ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kFormat_sub3, 1},
-  {"div4", "Divider 4 (÷n)", "Mixture", ParamKind::continuous, 1, 24, 5, 1, false, false, nullptr, 0, kFormat_div4, 1},
-  {"sub4", "Divider 4 level", "Mixture", ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kFormat_sub4, 1},
-  {"sync", "Sync pulse", "Mixture", ParamKind::continuous, 0, 0.25, 0.03, 0.001, false, true, nullptr, 0, kFormat_sync, 1},
-  {"slack", "Dividers’ slack", "Mixture", ParamKind::continuous, 0, 0.15, 0.02, 0.001, false, false, nullptr, 0, kFormat_slack, 1},
-  {"dry", "Direct sawtooth", "Formants", ParamKind::continuous, 0, 1, 0.25, 0.01, false, false, nullptr, 0, kFormat_dry, 1},
-  {"f1", "Circuit 1 tuning", "Formants", ParamKind::continuous, 80, 6000, 500, 0, true, true, nullptr, 0, kFormat_f1, 2},
-  {"q1", "Circuit 1 resonance (Q)", "Formants", ParamKind::continuous, 1, 40, 8, 0, true, false, nullptr, 0, kFormat_q1, 1},
-  {"g1", "Circuit 1 level", "Formants", ParamKind::continuous, 0, 1, 1, 0.01, false, false, nullptr, 0, kFormat_g1, 1},
-  {"f2", "Circuit 2 tuning", "Formants", ParamKind::continuous, 80, 6000, 1400, 0, true, true, nullptr, 0, kFormat_f2, 2},
-  {"q2", "Circuit 2 resonance (Q)", "Formants", ParamKind::continuous, 1, 40, 8, 0, true, false, nullptr, 0, kFormat_q2, 1},
-  {"g2", "Circuit 2 level", "Formants", ParamKind::continuous, 0, 1, 0.6, 0.01, false, false, nullptr, 0, kFormat_g2, 1},
-  {"f3", "Circuit 3 tuning", "Formants", ParamKind::continuous, 80, 6000, 2600, 0, true, false, nullptr, 0, kFormat_f3, 2},
-  {"q3", "Circuit 3 resonance (Q)", "Formants", ParamKind::continuous, 1, 40, 10, 0, true, false, nullptr, 0, kFormat_q3, 1},
-  {"g3", "Circuit 3 level", "Formants", ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kFormat_g3, 1},
-  {"f4", "Circuit 4 tuning", "Formants", ParamKind::continuous, 80, 6000, 3600, 0, true, false, nullptr, 0, kFormat_f4, 2},
-  {"q4", "Circuit 4 resonance (Q)", "Formants", ParamKind::continuous, 1, 40, 12, 0, true, false, nullptr, 0, kFormat_q4, 1},
-  {"g4", "Circuit 4 level", "Formants", ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kFormat_g4, 1},
-  {"swell", "Volume pedal", "Pedal", ParamKind::continuous, 0, 1, 1, 0.01, false, true, nullptr, 0, kFormat_swell, 1},
+  {"div2", "Divider 2 (÷n)", "Mixture", ParamKind::continuous, 1, 24, 3, 1, false, false, nullptr, 0, kFormat_div2, 1},
+  {"sub3", "Divider 3 level", "Dividers 3 and 4", ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kFormat_sub3, 1},
+  {"div3", "Divider 3 (÷n)", "Dividers 3 and 4", ParamKind::continuous, 1, 24, 4, 1, false, false, nullptr, 0, kFormat_div3, 1},
+  {"sub4", "Divider 4 level", "Dividers 3 and 4", ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kFormat_sub4, 1},
+  {"div4", "Divider 4 (÷n)", "Dividers 3 and 4", ParamKind::continuous, 1, 24, 5, 1, false, false, nullptr, 0, kFormat_div4, 1},
+  {"sync", "Sync pulse", "Dividers 3 and 4", ParamKind::continuous, 0, 0.25, 0.03, 0.001, false, true, nullptr, 0, kFormat_sync, 1},
+  {"slack", "Dividers’ slack", "Dividers 3 and 4", ParamKind::continuous, 0, 0.15, 0.02, 0.001, false, false, nullptr, 0, kFormat_slack, 1},
+  {"dry", "Direct sawtooth", "Formant circuits 1 and 2", ParamKind::continuous, 0, 1, 0.25, 0.01, false, false, nullptr, 0, kFormat_dry, 1},
+  {"g1", "Circuit 1 level", "Formant circuits 1 and 2", ParamKind::continuous, 0, 1, 1, 0.01, false, false, nullptr, 0, kFormat_g1, 1},
+  {"f1", "Circuit 1 tuning", "Formant circuits 1 and 2", ParamKind::continuous, 80, 6000, 500, 0, true, true, nullptr, 0, kFormat_f1, 2},
+  {"q1", "Circuit 1 ring (its Q)", "Formant circuits 1 and 2", ParamKind::continuous, 1, 40, 8, 0, true, false, nullptr, 0, kFormat_q1, 1},
+  {"g2", "Circuit 2 level", "Formant circuits 1 and 2", ParamKind::continuous, 0, 1, 0.6, 0.01, false, false, nullptr, 0, kFormat_g2, 1},
+  {"f2", "Circuit 2 tuning", "Formant circuits 1 and 2", ParamKind::continuous, 80, 6000, 1400, 0, true, true, nullptr, 0, kFormat_f2, 2},
+  {"q2", "Circuit 2 ring (its Q)", "Formant circuits 1 and 2", ParamKind::continuous, 1, 40, 8, 0, true, false, nullptr, 0, kFormat_q2, 1},
+  {"g3", "Circuit 3 level", "Formant circuits 3 and 4", ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kFormat_g3, 1},
+  {"f3", "Circuit 3 tuning", "Formant circuits 3 and 4", ParamKind::continuous, 80, 6000, 2600, 0, true, false, nullptr, 0, kFormat_f3, 2},
+  {"q3", "Circuit 3 ring (its Q)", "Formant circuits 3 and 4", ParamKind::continuous, 1, 40, 10, 0, true, false, nullptr, 0, kFormat_q3, 1},
+  {"g4", "Circuit 4 level", "Formant circuits 3 and 4", ParamKind::continuous, 0, 1, 0, 0.01, false, false, nullptr, 0, kFormat_g4, 1},
+  {"f4", "Circuit 4 tuning", "Formant circuits 3 and 4", ParamKind::continuous, 80, 6000, 3600, 0, true, false, nullptr, 0, kFormat_f4, 2},
+  {"q4", "Circuit 4 ring (its Q)", "Formant circuits 3 and 4", ParamKind::continuous, 1, 40, 12, 0, true, false, nullptr, 0, kFormat_q4, 1},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},

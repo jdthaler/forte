@@ -144,7 +144,7 @@ rest leaves with the rebounding hammer). An ordinary implicit update loses
 0.3 ms in the treble. The felt filters the overtones out: after the
 strike, mode 2 is 35–60 dB below mode 1 at the pickup (A3 at ff: −38 dB), so
 nearly everything you hear above the fundamental comes from the pickup.
-**Hammer felt hardness** ×10 brings mode 2 up by 5 dB, which is hardly
+**Felt hardness** ×10 brings mode 2 up by 5 dB, which is hardly
 audible: the level and the first 30 ms above 2 kHz change by 0.3 dB or less.
 Moving the **Strike point** near the clamp (15 %) brings mode 2 to −16 dB,
 with a much smaller swing.
@@ -194,8 +194,8 @@ to 3.6 mm. Light solder, a strike near the tip or a rest height near ±2 mm
 reach it on hard bass notes, and the tip then bounces off the frame with a
 clack (tested: it never passes 5.8 mm).
 
-**The bark.** The reed rests 0.3 mm above the comb's mid-plane (**Reed height
-in the slot**), where C(y) is already bending over. A soft note swings A3's reed
+**The bark.** The reed rests 0.3 mm above the comb's mid-plane (**Reed
+height**), where C(y) is already bending over. A soft note swings A3's reed
 ±0.2 mm on a nearly straight stretch of the curve. A hard one swings it
 ±2.3 mm: down over the top of the curve, where C saturates and then
 falls again, and up past the steep flank onto the tail. The comb voltage
@@ -296,7 +296,7 @@ moves less than 3 nm (30 nm once damped). *Gap*, *Reed height* and *Tremolo dept
 a new setting with a 20 ms time constant: the slot's rest point and its
 C(y) table move smoothly under the sounding reeds (the table is blended
 from one block to the next), so the knobs do not click. *Solder mass*,
-*Strike point* and *Hammer felt hardness* re-cut the reeds and apply to new
+*Strike point* and *Felt hardness* re-cut the reeds and apply to new
 notes. A key struck again after one of them moved gets a new reed, and its
 old one fades out in about 20 ms.
 

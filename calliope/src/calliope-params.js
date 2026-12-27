@@ -38,33 +38,18 @@ export const GROUPS = [
     params: [
       { id: 'wall', label: 'Bell wall (copper)', min: 0.0003, max: 0.004, def: 0.001, log: true, fmt: (v) => `${(v * 1000).toFixed(1)} mm · warms in ${warmTime(v).toFixed(1)} s`,
         hint: 'The thickness of each bell’s rolled copper (Nichol’s). A bell sounds as the gas it holds lets it: cold, steam condenses on its wall and it is full of air, so it sounds about three semitones flat; as it warms it holds more steam, up to about half, and climbs to its note. A thicker wall takes longer to warm (the time shown is its time constant; the note comes within a quarter tone of its pitch in two or three times that) and longer to cool.' },
-      { id: 'held', label: 'Heat from the manifold', min: 0, max: 1, def: 0.97, step: 0.01, fmt: (v) => `idle bells ${(v * 100).toFixed(0)} % of the way to ${HOT} °C`,
+      { id: 'held', label: 'Manifold heat (that keeps the bells warm)', min: 0, max: 1, def: 0.97, step: 0.01, fmt: (v) => `idle bells ${(v * 100).toFixed(0)} % of the way to ${HOT} °C`,
         hint: 'How warm a resting bell stays, from the heat up its valve and the steam leaking past it. Bells left to cool sound flat when they are next played, and slide up to pitch as they warm: lower, and every note not played for a while starts further flat. At 0 a note starts about a semitone flat after a minute’s rest.' },
-      { id: 'start', label: 'Whistles at the start', type: 'select', def: 'warm', options: [['warm', 'Warm (just played)'], ['cold', 'Cold (just steamed up)']],
+      { id: 'start', label: 'Whistles start', type: 'select', def: 'warm', options: [['warm', 'Warm (just played)'], ['cold', 'Cold (just steamed up)']],
         hint: 'Cold: every bell starts at the air’s temperature, so each note starts about three semitones flat and climbs to pitch over about ten seconds of blowing; play each whistle a while to warm it, as calliope players do. Choosing it again starts the bells over.' },
-      { id: 'airTemp', label: 'Air temperature', min: -10, max: 40, def: 20, step: 0.5, fmt: (v) => `${v.toFixed(1)} °C`,
-        hint: 'The day’s air: what idle bells cool towards and cold ones start at (a colder bell is flatter), and the air’s absorption on the way to a distant listener.' },
-      { id: 'humidity', label: 'Humidity', min: 10, max: 100, def: 70, step: 1, fmt: (v) => `${v.toFixed(0)} %`,
-        hint: 'The air’s relative humidity, which sets how much of the high end it absorbs over a distance (ISO 9613-1): drier air takes more of the top. No effect on the deck.' },
-    ],
-  },
-  {
-    title: 'Keys',
-    params: [
-      { id: 'open', label: 'Valve: opening time', min: 1, max: 300, def: 6, log: true, fmt: (v) => `${v < 10 ? v.toFixed(1) : v.toFixed(0)} ms at velocity 0.7`,
-        hint: 'How long a key takes to lift its valve. A slow lift (over 100 ms or so) lets the steam swell in, so the whistle starts low and soft and slides up as the pressure under it rises; a quick one makes it speak at once. Velocity scales it (twice as fast per +0.3).' },
-      { id: 'close', label: 'Valve: closing time', min: 2, max: 300, def: 8, log: true, fmt: (v) => `${v < 10 ? v.toFixed(1) : v.toFixed(0)} ms`,
-        hint: 'How long the steam and its spring take to shut a valve when the key comes up. Slow (over 100 ms or so), and the note droops in pitch as it dies.' },
-      { id: 'travel', label: 'Valve: how far it opens', min: 0.05, max: 1, def: 1, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} % of its lift`,
-        hint: 'How far a key lifts its valve. Part way, the valve throttles the steam before the slit: a softer, flatter note (at a quarter of its lift, about 7 dB down and 40 cents flat), as an engineer quills a locomotive’s whistle. Under a fifth, hiss and hardly a note. A note’s own slide does this for one key.' },
-      { id: 'velocity', label: 'Velocity (computer keys)', min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => `${v.toFixed(2)} · valve opens in ${(2 ** ((0.7 - v) / 0.3)).toFixed(2)} × its time`, // ×2 per −0.3, as the engine's openTime
-        hint: 'Velocity only sets how fast the valve opens, which shapes the attack, not the level: a calliope plays at one loudness.' },
+      { id: 'fullRange', label: 'Full range (A0–C8)', type: 'checkbox', def: false,
+        hint: 'Opens the keys past the 32 whistles c¹–g³: the same scale carried on, down to a bell nearly half a metre across and three and a half metres long, which draws about 1.5 kg of steam a second.' },
     ],
   },
   {
     title: 'Voicing',
     params: [
-      { id: 'cutup', label: 'Bell height over the cup', min: 0.6, max: 1.6, def: 1, log: true, fmt: times,
+      { id: 'cutup', label: 'Bell height (over the cup)', min: 0.6, max: 1.6, def: 1, log: true, fmt: times,
         hint: 'The gap the steam jet crosses from its slit to the bell’s lip (the cut-up): the whistles are voiced at × 1. Lower, a little softer, and they speak on less steam: at × 0.6, on 5 psi. On 100 psi bells that low jump to their twelfth from about c¹ down. Higher, softer and slower to speak (about 5 dB down at × 1.3), and from about × 1.5 there is steam and no note. Applies to new notes.' },
       { id: 'gain', label: 'Jet gain', min: 0.4, max: 2.5, def: 1, log: true, fmt: (v) => `× ${v.toFixed(2)}`,
         hint: 'How strongly the jet amplifies what it picks up on its way to the lip. Less: slow, soft, pure speech. More: prompt speech, with more of the upper partials. Applies to new notes.' },
@@ -72,15 +57,31 @@ export const GROUPS = [
         hint: 'How far the bell’s lip sits off the jet’s centre line. Centred, the jet splits evenly and the tone is purer; set well off, it is a little louder and harsher. Applies to new notes.' },
       { id: 'noise', label: 'Steam hiss', min: 0, max: 4, def: 1, step: 0.05, fmt: times,
         hint: 'The turbulence of the steam jets: hiss in the tone, and the seed the oscillation grows from.' },
-      { id: 'fullRange', label: 'Full range (A0–C8)', type: 'checkbox', def: false,
-        hint: 'Opens the keys past the 32 whistles c¹–g³: the same scale carried on, down to a bell nearly half a metre across and three and a half metres long, which draws about 1.5 kg of steam a second.' },
     ],
   },
   {
-    title: 'Listening',
+    title: 'Keys',
+    params: [
+      { id: 'open', label: 'Valve: opening time', min: 1, max: 300, def: 6, log: true, fmt: (v) => `${v < 10 ? v.toFixed(1) : v.toFixed(0)} ms at velocity 0.7`,
+        hint: 'How long a key takes to lift its valve. A slow lift (over 100 ms or so) lets the steam swell in, so the whistle starts low and soft and slides up as the pressure under it rises; a quick one makes it speak at once. Velocity scales it (twice as fast per +0.3).' },
+      { id: 'close', label: 'Valve closing (time)', min: 2, max: 300, def: 8, log: true, fmt: (v) => `${v < 10 ? v.toFixed(1) : v.toFixed(0)} ms`,
+        hint: 'How long the steam and its spring take to shut a valve when the key comes up. Slow (over 100 ms or so), and the note droops in pitch as it dies.' },
+      { id: 'travel', label: 'Valve travel (how far it opens)', min: 0.05, max: 1, def: 1, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} % of its lift`,
+        hint: 'How far a key lifts its valve. Part way, the valve throttles the steam before the slit: a softer, flatter note (at a quarter of its lift, about 7 dB down and 40 cents flat), as an engineer quills a locomotive’s whistle. Under a fifth, hiss and hardly a note. A note’s own slide does this for one key.' },
+      { id: 'velocity', label: 'Velocity (computer keys)', min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => `${v.toFixed(2)} · valve opens in ${(2 ** ((0.7 - v) / 0.3)).toFixed(2)} × its time`, // ×2 per −0.3, as the engine's openTime
+        hint: 'Velocity only sets how fast the valve opens, which shapes the attack, not the level: a calliope plays at one loudness.' },
+    ],
+  },
+  {
+    title: 'The air, and where you listen',
     params: [
       { id: 'listen', label: 'Where you listen', perform: true, type: 'select', def: 'deck', options: [['deck', 'On the deck (10 m)'], ['levee', 'On the levee (200 m)'], ['river', 'Across the river (a mile)'], ['miles', 'Five miles off']],
+        shortLabels: ['Deck', 'Levee', 'Far bank', '5 miles'],
         hint: 'Calliopes are heard for miles. Further off, the air absorbs the high harmonics first (ISO 9613-1, at the air temperature and humidity above), and the river’s surface reflects a second copy that cancels some frequencies: on the levee the first notch falls near 1 kHz. The loss to spreading is made up, so the lowest notes arrive as loud as they left, and the time the sound takes to arrive is left out.' },
+      { id: 'airTemp', label: 'Air temperature', min: -10, max: 40, def: 20, step: 0.5, fmt: (v) => `${v.toFixed(1)} °C`,
+        hint: 'The day’s air: what idle bells cool towards and cold ones start at (a colder bell is flatter), and the air’s absorption on the way to a distant listener.' },
+      { id: 'humidity', label: 'Humidity', min: 10, max: 100, def: 70, step: 1, fmt: (v) => `${v.toFixed(0)} %`,
+        hint: 'The air’s relative humidity, which sets how much of the high end it absorbs over a distance (ISO 9613-1): drier air takes more of the top. No effect on the deck.' },
     ],
   },
   {

@@ -168,6 +168,8 @@ export class GongWasmEngine extends Base {
     for (const k of this.proxies.keys()) if (!live.has(k)) this.proxies.delete(k);
     return list;
   }
+  // how many gongs run their nonlinear coupling at once and how many of its terms are kept (tests), from the next setParams
+  limits(nl, terms) { Base.exports.gongs_limits(this.e, nl, terms); }
   // a voice in a given state, at rest (tests: free vibration of chosen modes)
   place(key, x0) {
     const x = Base.exports, s = scratch(x), n = Math.min(x0.length, 80);
@@ -189,12 +191,15 @@ export async function wasmModel() {
   const x = await ready(), s = scratch(x), params = nativeParams(BUILD), at = 8 * params.length;
   const setP = (P) => { s.f64(params.length).set(params.map((p) => nativeValue(p, P[p.id]))); return s.at; };
   const shells = new Map(); // by id
+  const TERMS = x.gongs_terms();
   const rArg = at + 8 * 96; // (after keyGong's results)
   return {
-    keyGong(key, P, fs) {
-      const ptr = x.gongs_key(setP(P), key, fs, s.at + at), o = s.f64(11 + 80, at);
+    TERMS, // the coupling terms the engine keeps
+    NL_VOICES: x.gongs_nl_voices(), // the gongs it runs on them at once, at High
+    keyGong(key, P, fs, terms = TERMS) { // (more of them: the tests)
+      const ptr = x.gongs_key(setP(P), terms, key, fs, s.at + at), o = s.f64(11 + 80, at);
       const Nv = o[8], g = { key, fs, f0: o[0], w0: o[1], a: o[2], h: o[3], mass: o[4], fsi: o[5], R: o[6], k: o[7], Nv, fc: o[9], cp: o[10], sigma: o.slice(11, 11 + Nv) };
-      const id = tablesId(P.bc, P.rise, P.terms, P.asym / 100);
+      const id = tablesId(P.bc, P.rise, terms, P.asym / 100);
       if (!shells.has(id)) {
         shells.set(id, shellObject(x, ptr));
         if (shells.size > 8) shells.delete(shells.keys().next().value);

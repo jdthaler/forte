@@ -17,13 +17,14 @@
 namespace forte::vibraphone {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { depth, eta, temp, fullRange, tubes, gap, detune, motor, speed, cd, twist, shaft2, hardness, mass, strike, across, speedMax, damp, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { depth, eta, temp, damp, fullRange, tubes, gap, detune, motor, speed, cd, twist, shaft2, hardness, mass, strike, across, speedMax, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
 inline const FormatSegment kFormat_depth[] = {{0, "none: a plain bar", "", 1, 0, -1, false, false, false, false}, {0.9999999999999999, "", " % of the tuned cut", 100, 0, 0, false, false, false, false}, {1, "tuned: ", " : 4 : 10", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " % of the tuned cut", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_eta[] = {{kNoLimit, "", "", 1, 0, 1, false, true, false, false, false, true}};
 inline const FormatSegment kFormat_temp[] = {{kNoLimit, "", " °C", 1, 0, 1, false, false, false, false}};
+inline const FormatSegment kFormat_damp[] = {{0.9999999999999999, "T₆₀ ", " s", 1, 0, 2, false, false, false, false}, {kNoLimit, "T₆₀ ", " s", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_gap[] = {{kNoLimit, "", " mm", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_detune[] = {{-0.5, "", " ¢", 1, 0, 0, false, false, true, false}, {0, "", " ¢", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " ¢", 1, 0, 0, false, false, true, false}};
 inline const char *const kChoices_motor[] = {"Running", "Off, discs open", "Off, discs closed"};
@@ -38,7 +39,6 @@ inline const FormatSegment kFormat_mass[] = {{kNoLimit, "", " g", 1, 0, 1, false
 inline const FormatSegment kFormat_strike[] = {{0.49999999999999994, "", " % from the end", 100, 0, 1, false, false, false, false}, {kNoLimit, "the centre", "", 1, 0.5, -1, false, false, false, false}};
 inline const FormatSegment kFormat_across[] = {{kNoLimit, "", " % of the half-width", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_speedMax[] = {{kNoLimit, "", " m/s", 1, 0, 1, false, false, false, false}};
-inline const FormatSegment kFormat_damp[] = {{0.9999999999999999, "T₆₀ ", " s", 1, 0, 2, false, false, false, false}, {kNoLimit, "T₆₀ ", " s", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const char *const kChoices_venue[] = {"Studio", "Room", "Recital hall", "Concert hall", "Cathedral"};
 inline const char *const kKeys_venue[] = {"studio", "room", "recital", "hall", "cathedral"};
@@ -64,11 +64,12 @@ inline const FormatSegment kFormat_cents10[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, false, false, true, true}};
 
 inline const ParamInfo kParams[p::count] = {
-  {"depth", "Undercut depth", "Bars", ParamKind::continuous, 0, 1.2, 1, 0.01, false, false, nullptr, 0, kFormat_depth, 4},
-  {"eta", "Internal friction η", "Bars", ParamKind::continuous, 0.00001, 0.001, 0.0001, 0, true, false, nullptr, 0, kFormat_eta, 1},
-  {"temp", "Air temperature", "Bars", ParamKind::continuous, 0, 40, 20, 0.5, false, false, nullptr, 0, kFormat_temp, 1},
-  {"fullRange", "Full range (A0–C8)", "Bars", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
-  {"tubes", "Resonator tubes", "Resonators", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
+  {"depth", "Undercut depth", "Bars and damper", ParamKind::continuous, 0, 1.2, 1, 0.01, false, false, nullptr, 0, kFormat_depth, 4},
+  {"eta", "Internal friction η", "Bars and damper", ParamKind::continuous, 0.00001, 0.001, 0.0001, 0, true, false, nullptr, 0, kFormat_eta, 1},
+  {"temp", "Air temperature", "Bars and damper", ParamKind::continuous, 0, 40, 20, 0.5, false, false, nullptr, 0, kFormat_temp, 1},
+  {"damp", "Damper felt", "Bars and damper", ParamKind::continuous, 0.05, 3, 0.3, 0, true, false, nullptr, 0, kFormat_damp, 2},
+  {"fullRange", "Full range (A0–C8)", "Bars and damper", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
+  {"tubes", "Resonators (a tube under each bar)", "Resonators", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
   {"gap", "Bar–tube gap", "Resonators", ParamKind::continuous, 5, 80, 36, 0, true, false, nullptr, 0, kFormat_gap, 1},
   {"detune", "Tube tuning", "Resonators", ParamKind::continuous, -200, 200, 0, 1, false, false, nullptr, 0, kFormat_detune, 3},
   {"motor", "Motor", "Motor", ParamKind::choice, 0, 2, 0, 1, false, true, kChoices_motor, 3, nullptr, 0, kKeys_motor},
@@ -80,8 +81,7 @@ inline const ParamInfo kParams[p::count] = {
   {"mass", "Mallet head mass", "Mallet", ParamKind::continuous, 5, 40, 12, 0.5, false, false, nullptr, 0, kFormat_mass, 1},
   {"strike", "Strike point", "Mallet", ParamKind::continuous, 0.02, 0.5, 0.45, 0.005, false, false, nullptr, 0, kFormat_strike, 2},
   {"across", "Off the centre line", "Mallet", ParamKind::continuous, 0, 0.9, 0.15, 0.01, false, false, nullptr, 0, kFormat_across, 1},
-  {"speedMax", "Mallet speed at full velocity", "Mallet", ParamKind::continuous, 0.5, 5, 3, 0.1, false, false, nullptr, 0, kFormat_speedMax, 1},
-  {"damp", "Damper felt", "Damper", ParamKind::continuous, 0.05, 3, 0.3, 0, true, false, nullptr, 0, kFormat_damp, 2},
+  {"speedMax", "Mallet speed (at full velocity)", "Mallet", ParamKind::continuous, 0.5, 5, 3, 0.1, false, false, nullptr, 0, kFormat_speedMax, 1},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.25, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},

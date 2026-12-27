@@ -662,7 +662,7 @@ void GongEngine::setParams(const double *p_) {
   std::array<double, p::count> old = P;
   std::copy(p_, p_ + p::count, P.begin());
   hasP = true;
-  shells.request(specOf(P.data())); // build (or fetch) the tables now, not at the next strike
+  shells.request(wanted()); // build (or fetch) the tables now, not at the next strike
   if (had && (old[p::eta] != P[p::eta] || old[p::radiation] != P[p::radiation] || old[p::thermal] != P[p::thermal] || old[p::release] != P[p::release])) {
     for (int i = 0; i < nv; i++) {
       Voice &v = *order[i];
@@ -708,7 +708,7 @@ void GongEngine::remove(int i) {
 
 void GongEngine::noteOn(int key, double velocity) {
   if (!hasP) return;
-  const Spec spec = specOf(P.data());
+  const Spec spec = wanted();
   if (!shells.find(spec)) { // the tables are being built: the note waits for them (a few ms)
     shells.request(spec);
     if (npending < (int)pending.size()) pending[npending++] = {key, velocity, false};
@@ -717,11 +717,11 @@ void GongEngine::noteOn(int key, double velocity) {
   start(key, velocity);
 }
 void GongEngine::start(int key, double velocity) {
-  const Shell *S = shells.find(specOf(P.data()));
+  const Shell *S = shells.find(wanted());
   if (!S) return;
   Voice *v = nullptr;
   for (int i = 0; i < nv && !v; i++) if (order[i]->key == key && !order[i]->killing && !order[i]->dead) v = order[i];
-  if (v) for (int id : {p::bc, p::rise, p::terms, p::asym, p::thick, p::material}) if (v->P[id] != P[id]) { v->killing = true; v->setDamping(); v = nullptr; break; }
+  if (v) for (int id : {p::bc, p::rise, p::asym, p::thick, p::material}) if (v->P[id] != P[id]) { v->killing = true; v->setDamping(); v = nullptr; break; }
   if (v && v->g.f0 != gongPitch(key, P.data())) { v->killing = true; v->setDamping(); v = nullptr; } // retuned: another gong, cut for the new pitch
   if (!v) v = add(key, *S);
   v->P = P; v->extra = 6.91 / P[p::release]; v->setOutput(P.data());
@@ -754,7 +754,7 @@ void GongEngine::allNotesOff() {
 
 Voice *GongEngine::place(int key, const double *x0, int n) {
   if (!hasP) return nullptr;
-  const Spec spec = specOf(P.data());
+  const Spec spec = wanted();
   shells.request(spec);
   const Shell *S = shells.find(spec);
   if (!S) return nullptr;
@@ -762,12 +762,13 @@ Voice *GongEngine::place(int key, const double *x0, int n) {
   v->setState(x0, n);
   return v;
 }
-bool GongEngine::ready() { return hasP && shells.find(specOf(P.data())); }
+bool GongEngine::ready() { return hasP && shells.find(wanted()); }
 
-// Polyphony of the expensive part: at most P.nlvoices gongs run their nonlinear coupling at once
-// (Quality: at most 2 at Medium and 1 at Low; the others ring on linearly, as they would later).
+// Polyphony of the expensive part: at most NL_VOICES gongs run their nonlinear coupling at once
+// (Quality: at most 2 at Medium and 1 at Low); past that the least nonlinear one rings on linearly,
+// as it would later.
 void GongEngine::limitNonlinear() {
-  const double cap = std::max(1.0, std::min(hasP ? P[p::nlvoices] : 4.0, pick(16.0, 2.0, 1.0)));
+  const int cap = std::max(1, std::min(nlVoices, (int)pick(16.0, 2.0, 1.0)));
   int count = 0;
   for (int i = 0; i < nv; i++) if (order[i]->nl && !order[i]->killing) count++;
   while (count > cap) {
@@ -792,7 +793,7 @@ void GongEngine::process(float *L, float *R, int n) {
     int j = 0;
     for (int i = 0; i < npending; i++) {
       const Pending q = pending[i];
-      if (hasP && shells.find(specOf(P.data()))) { start(q.key, q.vel); if (q.released) noteOff(q.key, -1); }
+      if (hasP && shells.find(wanted())) { start(q.key, q.vel); if (q.released) noteOff(q.key, -1); }
       else pending[j++] = q;
     }
     npending = j;

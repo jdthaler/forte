@@ -17,7 +17,7 @@
 namespace forte::stars {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { family, mass, speedup, spin, coreRatio, incl, driving, damping, letGo, slope, flare, growth, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { family, mass, speedup, spin, coreRatio, incl, driving, flare, growth, damping, slope, letGo, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -30,13 +30,13 @@ inline const FormatSegment kFormat_spin[] = {{kNoLimit, "", "", 1, 0, 1, false, 
 inline const FormatSegment kFormat_coreRatio[] = {{kNoLimit, "× ", "", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_incl[] = {{0, "", "° (pole-on)", 1, 0, 0, false, false, false, false}, {89.99999999999999, "", "°", 1, 0, 0, false, false, false, false}, {kNoLimit, "", "° (equator-on)", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_driving[] = {{0, "off: only the flare", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " dB", 20, 0, 1, true, false, false, false}};
+inline const FormatSegment kFormat_flare[] = {{0, "none", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
+inline const FormatSegment kFormat_growth[] = {{kNoLimit, "", " s", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_damping[] = {{0.9999999999999999, "× ", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "× ", "", 1, 0, 1, false, false, false, false}};
+inline const FormatSegment kFormat_slope[] = {{0, "off: one linewidth per star", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
 inline const char *const kChoices_letGo[] = {"Ring on, as a star would", "Die away in 1.5 s"};
 inline const char *const kKeys_letGo[] = {"ring", "damp"};
 namespace letGo_ { enum : int { ring, damp }; }
-inline const FormatSegment kFormat_slope[] = {{0, "off: one linewidth per star", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_flare[] = {{0, "none", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_growth[] = {{kNoLimit, "", " s", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const char *const kChoices_venue[] = {"Studio", "Room", "Recital hall", "Concert hall", "Cathedral"};
 inline const char *const kKeys_venue[] = {"studio", "room", "recital", "hall", "cathedral"};
@@ -66,14 +66,14 @@ inline const ParamInfo kParams[p::count] = {
   {"mass", "Mass of the track", "Stars", ParamKind::continuous, 0.9, 1.8, 1, 0.05, false, false, nullptr, 0, kFormat_mass, 1},
   {"speedup", "Speed-up K", "Stars", ParamKind::continuous, 350000, 1000000, 510700, 0, true, false, nullptr, 0, kFormat_speedup, 1},
   {"spin", "Rotation period", "Rotation and view", ParamKind::continuous, 0, 30, 1, 0.1, false, false, nullptr, 0, kFormat_spin, 1},
-  {"coreRatio", "Core spins faster by", "Rotation and view", ParamKind::continuous, 1, 30, 5, 0.5, false, false, nullptr, 0, kFormat_coreRatio, 1},
+  {"coreRatio", "Core spin (times the envelope’s)", "Rotation and view", ParamKind::continuous, 1, 30, 5, 0.5, false, false, nullptr, 0, kFormat_coreRatio, 1},
   {"incl", "Inclination", "Rotation and view", ParamKind::continuous, 0, 90, 60, 1, false, false, nullptr, 0, kFormat_incl, 3},
   {"driving", "Convective driving", "Convection", ParamKind::continuous, 0, 2, 1, 0.01, false, true, nullptr, 0, kFormat_driving, 2},
-  {"damping", "Damping (linewidths)", "Convection", ParamKind::continuous, 0.1, 10, 1, 0, true, false, nullptr, 0, kFormat_damping, 2},
-  {"letGo", "Let go", "Convection", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_letGo, 2, nullptr, 0, kKeys_letGo},
-  {"slope", "Linewidth slope", "Convection", ParamKind::continuous, 0, 2, 1, 0.01, false, false, nullptr, 0, kFormat_slope, 2},
   {"flare", "Flare kick (× the modes’ rms)", "Convection", ParamKind::continuous, 0, 3, 0.7, 0.01, false, true, nullptr, 0, kFormat_flare, 2},
   {"growth", "δ Scuti growth time", "Convection", ParamKind::continuous, 0.05, 2, 0.25, 0, true, false, nullptr, 0, kFormat_growth, 1},
+  {"damping", "Damping (linewidths)", "Damping", ParamKind::continuous, 0.1, 10, 1, 0, true, false, nullptr, 0, kFormat_damping, 2},
+  {"slope", "Linewidth slope", "Damping", ParamKind::continuous, 0, 2, 1, 0.01, false, false, nullptr, 0, kFormat_slope, 2},
+  {"letGo", "Let go", "Damping", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_letGo, 2, nullptr, 0, kKeys_letGo},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.25, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},

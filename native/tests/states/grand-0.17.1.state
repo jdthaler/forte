@@ -1,14 +1,14 @@
-forte grand 0.17.0
+forte grand 0.17.1
 hardness 0.25
 strike 0.5
+loss 0.25
 damper 5
 sympathy 0.25
 scale 0
 stringing 2
 detune 1.2
-stiffness 0
 stretch 1
-loss 0.25
+stiffness 0
 kc 1
 longi 1
 mount 0

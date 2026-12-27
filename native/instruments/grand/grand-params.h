@@ -17,12 +17,13 @@
 namespace forte::grand {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { hardness, strike, damper, sympathy, scale, stringing, detune, stiffness, stretch, loss, kc, longi, mount, gFrame, boardH, tilt, hRatio, kH, listen, pickH, rIn, bass, mid, treble, tremDepth, tremRate, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { hardness, strike, loss, damper, sympathy, scale, stringing, detune, stretch, stiffness, kc, longi, mount, gFrame, boardH, tilt, hRatio, kH, listen, pickH, rIn, bass, mid, treble, tremDepth, tremRate, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
 inline const FormatSegment kFormat_hardness[] = {{kNoLimit, "×", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_strike[] = {{kNoLimit, "", " L", 1, 0, 3, false, false, false, false}};
+inline const FormatSegment kFormat_loss[] = {{9.999999999999998, "×", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "×", "", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_damper[] = {{kNoLimit, "", " s⁻¹", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_sympathy[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const char *const kChoices_scale[] = {"CP-70 short scale (bass 0.68 m)", "Concert-grand scale (bass 2 m)"};
@@ -33,7 +34,6 @@ inline const char *const kKeys_stringing[] = {"cp70", "grand", "single"};
 namespace stringing_ { enum : int { cp70, grand, single }; }
 inline const FormatSegment kFormat_detune[] = {{kNoLimit, "", " ¢", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_stiffness[] = {{0, "none (ideal string)", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "×", "", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_loss[] = {{9.999999999999998, "×", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "×", "", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_longi[] = {{0, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "×", "", 1, 0, 2, false, false, false, false}};
 inline const char *const kChoices_mount[] = {"Iron frame, no soundboard (CP-70)", "A spruce soundboard (acoustic grand)"};
 inline const char *const kKeys_mount[] = {"frame", "board"};
@@ -76,32 +76,32 @@ inline const FormatSegment kFormat_cents10[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, false, false, true, true}};
 
 inline const ParamInfo kParams[p::count] = {
-  {"hardness", "Hammer hardness", "Action", ParamKind::continuous, 0.2, 5, 1, 0, true, false, nullptr, 0, kFormat_hardness, 1},
-  {"strike", "Strike position", "Action", ParamKind::continuous, 0.03, 0.5, 0.12, 0.001, false, false, nullptr, 0, kFormat_strike, 1},
-  {"damper", "Damper", "Action", ParamKind::continuous, 3, 80, 25, 0, true, false, nullptr, 0, kFormat_damper, 1},
-  {"sympathy", "Sympathetic resonance", "Action", ParamKind::continuous, 0, 1, 0.25, 0.01, false, false, nullptr, 0, kFormat_sympathy, 2},
+  {"hardness", "Hammer hardness", "Hammers and damping", ParamKind::continuous, 0.2, 5, 1, 0, true, false, nullptr, 0, kFormat_hardness, 1},
+  {"strike", "Strike position", "Hammers and damping", ParamKind::continuous, 0.03, 0.5, 0.12, 0.001, false, false, nullptr, 0, kFormat_strike, 1},
+  {"loss", "String losses", "Hammers and damping", ParamKind::continuous, 0.25, 12, 1, 0, true, false, nullptr, 0, kFormat_loss, 2},
+  {"damper", "Damper", "Hammers and damping", ParamKind::continuous, 3, 80, 25, 0, true, false, nullptr, 0, kFormat_damper, 1},
+  {"sympathy", "Resonance (the sympathetic strings)", "Hammers and damping", ParamKind::continuous, 0, 1, 0.25, 0.01, false, false, nullptr, 0, kFormat_sympathy, 2},
   {"scale", "Scale design", "Strings", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_scale, 2, nullptr, 0, kKeys_scale},
   {"stringing", "Strings per note", "Strings", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_stringing, 3, nullptr, 0, kKeys_stringing},
   {"detune", "Unison mistuning", "Strings", ParamKind::continuous, 0, 12, 1.2, 0.1, false, false, nullptr, 0, kFormat_detune, 1},
-  {"stiffness", "Wire bending stiffness", "Strings", ParamKind::continuous, 0, 4, 1, 0.01, false, false, nullptr, 0, kFormat_stiffness, 2},
   {"stretch", "Stretch tuning", "Strings", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
-  {"loss", "String losses", "Strings", ParamKind::continuous, 0.25, 12, 1, 0, true, false, nullptr, 0, kFormat_loss, 2},
+  {"stiffness", "Bending stiffness (of the wire)", "Strings", ParamKind::continuous, 0, 4, 1, 0.01, false, false, nullptr, 0, kFormat_stiffness, 2},
   {"kc", "Tension modulation (pitch glide)", "Strings", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
   {"longi", "Longitudinal modes (phantom partials)", "Strings", ParamKind::continuous, 0, 4, 1, 0.05, false, false, nullptr, 0, kFormat_longi, 2},
-  {"mount", "Bridge mounted on", "Bridge", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_mount, 2, nullptr, 0, kKeys_mount},
+  {"mount", "Bridge on (what it is mounted on)", "Bridge", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_mount, 2, nullptr, 0, kKeys_mount},
   {"gFrame", "Frame admittance", "Bridge", ParamKind::continuous, 0.000001, 0.003, 0.00005, 0, true, false, nullptr, 0, kFormat_gFrame, 7},
   {"boardH", "Soundboard thickness", "Bridge", ParamKind::continuous, 5, 16, 9, 0.1, false, false, nullptr, 0, kFormat_boardH, 1},
-  {"tilt", "Polarisation mixing angle", "Bridge", ParamKind::continuous, 0, 45, 6, 0.5, false, false, nullptr, 0, kFormat_tilt, 1},
-  {"hRatio", "Sideways / vertical admittance", "Bridge", ParamKind::continuous, 0.01, 1, 0.2, 0, true, false, nullptr, 0, kFormat_hRatio, 1},
-  {"kH", "Bridge sideways stiffness", "Bridge", ParamKind::continuous, 100000, 100000000, 10000000, 0, true, false, nullptr, 0, kFormat_kH, 1},
-  {"listen", "Piezo ↔ soundboard microphone", "Pickup", ParamKind::continuous, 0, 1, 1, 0.01, false, false, nullptr, 0, kFormat_listen, 3},
-  {"pickH", "Piezo sideways sensitivity", "Pickup", ParamKind::continuous, 0, 1, 0.25, 0.01, false, false, nullptr, 0, kFormat_pickH, 1},
-  {"rIn", "Preamp input resistance", "Pickup", ParamKind::continuous, 10, 10000, 470, 0, true, false, nullptr, 0, kFormat_rIn, 3},
-  {"bass", "Bass (shelf 120 Hz)", "EQ (preamp)", ParamKind::continuous, -15, 15, 0, 0.5, false, false, nullptr, 0, kFormat_bass, 3},
-  {"mid", "Middle (peak 1 kHz)", "EQ (preamp)", ParamKind::continuous, -15, 15, 0, 0.5, false, false, nullptr, 0, kFormat_mid, 3},
-  {"treble", "Treble (shelf 3.5 kHz)", "EQ (preamp)", ParamKind::continuous, -15, 15, 0, 0.5, false, false, nullptr, 0, kFormat_treble, 3},
-  {"tremDepth", "Tremolo depth", "Tremolo (preamp)", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_tremDepth, 2},
-  {"tremRate", "Tremolo rate", "Tremolo (preamp)", ParamKind::continuous, 0.8, 10, 5, 0.05, false, true, nullptr, 0, kFormat_tremRate, 1},
+  {"tilt", "Polarisation angle (of the mixing)", "Bridge", ParamKind::continuous, 0, 45, 6, 0.5, false, false, nullptr, 0, kFormat_tilt, 1},
+  {"hRatio", "Sideways give (admittance, of the vertical)", "Bridge", ParamKind::continuous, 0.01, 1, 0.2, 0, true, false, nullptr, 0, kFormat_hRatio, 1},
+  {"kH", "Sideways stiffness (of the bridge)", "Bridge", ParamKind::continuous, 100000, 100000000, 10000000, 0, true, false, nullptr, 0, kFormat_kH, 1},
+  {"listen", "Piezo ↔ microphone (at the soundboard)", "Pickup", ParamKind::continuous, 0, 1, 1, 0.01, false, false, nullptr, 0, kFormat_listen, 3},
+  {"pickH", "Piezo sideways (sensitivity)", "Pickup", ParamKind::continuous, 0, 1, 0.25, 0.01, false, false, nullptr, 0, kFormat_pickH, 1},
+  {"rIn", "Input resistance (of the preamp)", "Pickup", ParamKind::continuous, 10, 10000, 470, 0, true, false, nullptr, 0, kFormat_rIn, 3},
+  {"bass", "Bass (shelf 120 Hz)", "Preamp", ParamKind::continuous, -15, 15, 0, 0.5, false, false, nullptr, 0, kFormat_bass, 3},
+  {"mid", "Middle (peak 1 kHz)", "Preamp", ParamKind::continuous, -15, 15, 0, 0.5, false, false, nullptr, 0, kFormat_mid, 3},
+  {"treble", "Treble (shelf 3.5 kHz)", "Preamp", ParamKind::continuous, -15, 15, 0, 0.5, false, false, nullptr, 0, kFormat_treble, 3},
+  {"tremDepth", "Tremolo depth", "Preamp", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_tremDepth, 2},
+  {"tremRate", "Tremolo rate", "Preamp", ParamKind::continuous, 0.8, 10, 5, 0.05, false, true, nullptr, 0, kFormat_tremRate, 1},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.12, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},

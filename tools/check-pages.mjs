@@ -8,8 +8,8 @@
 // group of controls off and on (and on the desktop, that what's turned on is still on after a
 // reload, that each bar's fold button folds its panel away and back, and that the handle shares the
 // height), that a preset picked from the menu plays, that what every instrument has alike (Output,
-// Velocity, Tuning) ends the Controls, that the MIDI panel is there only where the browser has Web
-// MIDI, and MIDI | Keys out of sight until Enable MIDI; that MIDI then takes the keys' place with the
+// Keyboard, Tuning) ends the Controls under Global settings, that no control's name takes two lines at any
+// level, that the MIDI panel is there only where the browser has Web MIDI, and MIDI | Keys out of sight until Enable MIDI; that MIDI then takes the keys' place with the
 // devices, the MPE switch, what each finger does and the MIDI settings in sight, that it folds away
 // and back and that Keys brings the keys back, that the views open on Basic, that Minimal leaves no word on them and
 // Advanced adds the numbers and tools, and that no picture is squeezed by them, and that the header has no MIDI status beside it, and
@@ -119,7 +119,7 @@ const COUNT = () => {
     viewsOn: n('.forte-view-toggles button[aria-pressed="true"]'),
     presetsMenu: [...document.querySelectorAll('.forte-controls-bar #preset')].filter((e) => e.checkVisibility()).length,
     presetKinds: document.querySelector('#preset-kind')?.checkVisibility() ? document.querySelector('#preset-kind').options.length : 0,
-    sharedGroups: [...document.querySelectorAll('#groups > .group > summary')].map((e) => e.textContent.trim()).filter((t, i, all) => t === ({ 0: 'Output', [all.length - 2]: 'Velocity', [all.length - 1]: 'Tuning' })[i]).length,
+    sharedGroups: [...document.querySelectorAll('#groups > *')].slice(-4).map((e) => (e.querySelector('summary') ?? e).textContent.trim()).filter((t, i) => t === ['Global settings', 'Output', 'Keyboard', 'Tuning'][i]).length,
     controllerGroups: [...document.querySelectorAll('#groups > .group > summary')].filter((e) => ['Expression', 'MPE and faders'].includes(e.textContent.trim())).length,
     midiPanel: n('.forte-midi'),
     listen: n('button[data-src]'),
@@ -140,6 +140,12 @@ const WAV = (() => {
 })();
 // How long a click may wait for its target to be ready: seconds, on a runner busy with eight pages.
 const CLICK = { timeout: 10_000 };
+
+// A page has opened when it has fetched what it asks for and its own scripts have run. Half a second
+// with nothing to fetch can come before that on a busy runner (between a module and the ones it
+// imports), and a page counted then has no keys yet; its load event waits for its modules.
+const QUIET = { waitUntil: 'networkidle', timeout: 30_000 };
+async function opened(tab, going) { await going; await tab.waitForLoadState('load', { timeout: 30_000 }); }
 
 // Listen on two cards in turn: each should say ■ Stop and play its own demo.
 async function listen(tab) {
@@ -192,13 +198,30 @@ const LEVEL = () => ({
   home: [...document.querySelectorAll('#groups :is([data-main], [data-basic])')].filter((p) => p.closest('details.group')).length,
   on: [...document.querySelectorAll('.forte-levels button')].filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent).join(),
 });
+// the names among the controls that take two lines or are cut off (Jesse, 2026-12-27: "too long to fit in its space")
+const LONG_NAMES = () => {
+  const out = new Set();
+  for (const lab of document.querySelectorAll('#controls .param:not([data-face=drawknob], [data-face=tab]) label')) { // (engraved on a stop or a tab, a name may take two)
+    if (lab.offsetParent === null) continue;
+    const tops = [];
+    for (const t of lab.childNodes) {
+      if (t.nodeType !== Node.TEXT_NODE || !t.data.trim()) continue;
+      const r = document.createRange(); r.selectNodeContents(t);
+      for (const { top, height } of r.getClientRects()) if (!tops.some((y) => Math.abs(y - top) < height / 2)) tops.push(top);
+    }
+    if (tops.length > 1 || (lab.scrollWidth > lab.clientWidth + 1 && getComputedStyle(lab).overflowX !== 'visible')) out.add(lab.textContent.trim());
+  }
+  return [...out];
+};
 async function controlLevels(tab) {
   const out = [];
+  const names = async (level) => { const long = await tab.evaluate(LONG_NAMES); if (long.length) out.push(`on ${level}, names too long for a line: ${long.join('; ')}`); };
   const show = async (level) => {
     await tab.locator('.forte-levels button', { hasText: level }).click(CLICK); await tab.waitForTimeout(150);
     const s = await tab.evaluate(LEVEL);
     if (s.on !== level) out.push(`${level} pressed, ${s.on || 'nothing'} is on`);
     if (await tab.evaluate(WIDE) > 0) out.push(`scrolls sideways on ${level}`);
+    await names(level);
     return s;
   };
   const first = await tab.evaluate(LEVEL);
@@ -253,7 +276,7 @@ async function viewLevels(tab) {
 async function remembered(tab) {
   const out = [], levels = tab.locator('.forte-view-levels button');
   await levels.filter({ hasText: 'Advanced' }).click(CLICK);
-  await tab.reload({ waitUntil: 'networkidle' });
+  await opened(tab, tab.reload(QUIET));
   await tab.waitForTimeout(300);
   if ((await tab.evaluate(SAYS)).on !== 'Advanced') out.push('the views turned to Advanced are not on it after a reload');
   await levels.filter({ hasText: 'Basic' }).click(CLICK); // (what most people see: the rest is checked on it)
@@ -427,7 +450,8 @@ const AT_ONCE = async () => {
 
 // An ⓘ (shared/info.js) opens a small window inside the page's, over it: nothing else on the page
 // moves or changes size. One at a time: another's replaces it, and Escape closes it. Tried on a
-// view's, a control's and, where one is in sight, the strip's.
+// view's (whose window opens right by the ⓘ, not beyond the view), a control's and, where one is in
+// sight, the strip's.
 const PLACES = () => JSON.stringify([...document.querySelectorAll('.param, #views .card, .forte-bar, details.group, body > footer')].filter((e) => e.checkVisibility())
   .map((e) => { const r = e.getBoundingClientRect(); return [e.id, r.width, r.height, Math.round(r.left + scrollX), Math.round(r.top + scrollY)]; }).concat(document.documentElement.scrollHeight));
 // What differs between two of those, for a failure to say
@@ -439,7 +463,9 @@ const moved = (before, after) => {
 };
 const INFO = () => {
   const p = document.querySelector('.forte-info-pop'), r = p?.checkVisibility() ? p.getBoundingClientRect() : null;
-  return { n: document.querySelectorAll('.forte-info[aria-expanded="true"]').length, title: r && p.querySelector('.forte-info-title').textContent, text: r && p.querySelector('.forte-info-text').textContent.trim(),
+  const b = document.querySelector('.forte-info[aria-expanded="true"]')?.getBoundingClientRect(); // how far the window is from its ⓘ
+  const far = r && b ? Math.round(Math.hypot(Math.max(0, r.left - b.right, b.left - r.right), Math.max(0, r.top - b.bottom, b.top - r.bottom))) : 0;
+  return { far, n: document.querySelectorAll('.forte-info[aria-expanded="true"]').length, title: r && p.querySelector('.forte-info-title').textContent, text: r && p.querySelector('.forte-info-text').textContent.trim(),
     inside: !!r && r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5 };
 };
 // (On a phone the header, the controls' bar and the keys stick over the page as it scrolls: the ⓘ is
@@ -474,6 +500,7 @@ async function infoWindows(tab) {
     const s = await tab.evaluate(INFO);
     if (s.n !== 1 || !s.title || !s.text) out.push(`the ⓘ of ${where} opens ${s.n} explanation(s)${s.title && !s.text ? ', with no text' : ''}`);
     else if (!s.inside) out.push(`the explanation of ${where} ("${s.title}") runs out of the window`);
+    else if (where === 'a view' && s.far > 24) out.push(`the explanation of ${where} ("${s.title}") opens ${s.far}px from its ⓘ`);
     const after = await tab.evaluate(PLACES);
     if (after !== before) out.push(`the ⓘ of ${where} moves the page (${moved(before, after)})`);
     last = s;
@@ -661,7 +688,7 @@ async function viewPage(browser, url, page, size, at) {
   };
   try {
     step('loading the page');
-    await tab.goto(url + page, { waitUntil: 'networkidle', timeout: 30000 });
+    await opened(tab, tab.goto(url + page, QUIET));
     await tab.waitForTimeout(500);
     step('counting what the page shows');
     await sideways('loaded');
@@ -748,7 +775,7 @@ function failures(r, instrument) {
   if (!c.views) f.push('no toggles for the views');
   if (!(c.mainControls > 1 && c.controlLevels === 3)) f.push(`the page opens on ${c.mainControls} controls (the volume and the descriptor's main), with ${c.controlLevels} of Minimal, Basic and Advanced`);
   if (!c.presetsMenu) f.push('no Presets menu on the controls\' bar');
-  if (c.sharedGroups < 3) f.push(`${c.sharedGroups} of the groups every instrument has in their places among the Controls (Output first, Velocity and Tuning last)`);
+  if (c.sharedGroups < 4) f.push(`${c.sharedGroups} of Global settings, Output, Keyboard and Tuning, which every instrument has, in their places at the end of the Controls`);
   if (c.controllerGroups) f.push(`${c.controllerGroups} of Expression and MPE and faders among the Controls, not in the MIDI panel`);
   const midi = !SIZES.find((s) => s.name === r.size)?.ios; // (iOS sizes: no Web MIDI)
   if (midi && !c.midiPanel) f.push('no MIDI panel, with Web MIDI');

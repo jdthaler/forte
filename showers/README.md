@@ -219,7 +219,7 @@ under 1.3).
 
 **Losses.** Every mode rings for **Crystal Q** periods of its own (its
 amplitude decays at πf/Q), about 13 s for C4 at the default 1500. Letting go
-of a key presses a damper on the crystal (**Damper on release**, a Q of 25,
+of a key presses a damper on the crystal (**Release Q**, a Q of 25,
 0.2 s at C4); the pedal keeps the dampers off. The neighbours rung by a
 shower are not held, so the dampers stop them unless the pedal is down.
 

@@ -147,7 +147,7 @@ source 100 ms long makes the ψ(2S) some 30 dB weaker than a strike does (tested
 
 ### 4. From key to key
 
-How should the width change with the mass? **Width grows as Mⁿ** sets it, about A4:
+How should the width change with the mass? **Width power n** sets it, about A4:
 
   Γ(key) = (Γ/M)_A4 · M · (M / M_A4)^(n−1)
 

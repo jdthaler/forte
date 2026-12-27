@@ -10,12 +10,14 @@ const felt = (v) => (v < 60 ? 'very soft felt' : v < 200 ? 'soft felt' : v < 700
 
 export const GROUPS = [
   {
-    title: 'Bars',
+    title: 'Bars and dampers',
     params: [
       { id: 'thick', label: 'Bar thickness', min: 1, max: 5, def: 2.5, step: 0.05, fmt: (v) => `${(0.8 * v).toFixed(2)} mm at C4 → ${v.toFixed(2)} mm at C8`,
         hint: 'The steel bars are plain rectangles, 2 mm thick at the bottom and 2.5 mm at the top. Each is cut to the length that puts it on pitch, so a thicker bar is longer and heavier: a quieter note that rings longer, its overtones a little lowered by shear. Applies to the next strike.' },
       { id: 'eta', label: 'Internal friction η', min: 1e-6, max: 1e-3, def: 2e-5, log: true, fmt: sci,
         hint: 'The steel’s loss factor. Steel rings a long time on its own: what stops a celesta note is mostly the resonator box, the blocks under the bar and the damper.' },
+      { id: 'damp', label: 'Damper felt', min: 0.03, max: 3, def: 0.15, log: true, fmt: (v) => `T₆₀ ${v < 1 ? v.toFixed(2) : v.toFixed(1)} s`,
+        hint: 'The felt pad that rests on each bar until its key goes down: how fast it stops the fundamental once the key is let go. The pedal lifts every damper.' },
       { id: 'fullRange', label: 'Full range (A0–C8)', type: 'checkbox', def: false,
         hint: 'Opens the keys below the four-octave C4–C8 compass: bars cut from the C4 bar’s blank, longer and longer (62 cm at A0), each over its own box.' },
     ],
@@ -42,17 +44,10 @@ export const GROUPS = [
         hint: 'Where along the bar the hammer lands. A celesta’s hammers land near the centre: there the second mode (2.76 × the pitch, an inharmonic shimmer) has a node and stays silent; on mode 1’s node (22.4 %) the fundamental drops out.' },
       { id: 'across', label: 'Off the centre line', min: 0, max: 0.9, def: 0.1, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} % of the half-width`,
         hint: 'Striking towards a long edge twists the bar: its torsional modes join in, high and inharmonic.' },
-      { id: 'speedMax', label: 'Hammer speed at full velocity', min: 0.5, max: 5, def: 2.5, step: 0.1, fmt: (v) => `${v.toFixed(1)} m/s`,
+      { id: 'speedMax', label: 'Hammer speed (at full velocity)', min: 0.5, max: 5, def: 2.5, step: 0.1, fmt: (v) => `${v.toFixed(1)} m/s`,
         hint: 'The hammer’s speed for velocity 1. Faster strikes squash the felt further and stiffen it: louder and brighter, not just louder.' },
       { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.6, step: 0.01, fmt: (v) => v.toFixed(2),
-        hint: 'How hard the computer keys strike (a MIDI keyboard’s velocity does the same): the hammer’s speed, Hammer speed at full velocity × this. The felt stiffens as it squashes, so a faster hammer leaves sooner: louder, with more of the overtones’ glint.' },
-    ],
-  },
-  {
-    title: 'Dampers',
-    params: [
-      { id: 'damp', label: 'Damper felt', min: 0.03, max: 3, def: 0.15, log: true, fmt: (v) => `T₆₀ ${v < 1 ? v.toFixed(2) : v.toFixed(1)} s`,
-        hint: 'The felt pad that rests on each bar until its key goes down: how fast it stops the fundamental once the key is let go. The pedal lifts every damper.' },
+        hint: 'How hard the computer keys strike (a MIDI keyboard’s velocity does the same): the hammer’s speed, Hammer speed × this. The felt stiffens as it squashes, so a faster hammer leaves sooner: louder, with more of the overtones’ glint.' },
     ],
   },
   {

@@ -289,7 +289,7 @@ axis of family m (α a multiple of π/2m), only one member rings and there is
 no warble; halfway between (π/4m), both ring equally and the beat is
 complete. So no single strike angle silences every doublet. A founder or
 bell-hanger can only turn the bell to spare the partials that matter most.
-**Listener round the bell** turns the listening direction: each member
+**Listening angle** turns the listening direction: each member
 radiates in its own 2m-lobed pattern.
 
 ### 6. The clapper
@@ -424,7 +424,7 @@ heard and the estimate, with how far it lies from the nearest partial.
 Before Simpson (1895) argued that every partial of a bell should be tuned, and
 before founders learned to do it, most bells were tuned by their nominal (or
 strike) alone, and their other partials fell where the casting put them.
-**Historic, untuned bells** casts each bell with its wall off by a few per cent
+**Historic bells** casts each bell with its wall off by a few per cent
 in each of five regions (crown, shoulder, waist, lower waist, soundbow and lip),
 seeded by its key: rms 8 % × the knob. Each mode moves by d ln f = Σ s_g δ_g,
 the FEM's sensitivity of that mode to each region's thickness (tabulated; the

@@ -17,7 +17,7 @@
 namespace forte::whistlers {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { sferic, distance, iono, density, plasmapause, ducts, spread, receiver, echo, travel, chorus, element, release, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { sferic, distance, iono, density, plasmapause, ducts, spread, receiver, echo, travel, release, chorus, element, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -32,9 +32,9 @@ inline const char *const kChoices_receiver[] = {"At the other end of the line (1
 inline const char *const kKeys_receiver[] = {"conjugate", "source"};
 namespace receiver_ { enum : int { conjugate, source }; }
 inline const FormatSegment kFormat_echo[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_release[] = {{0.9999999999999999, "", " ms", 1000, 0, 0, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_chorus[] = {{0, "none", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " a second", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_element[] = {{0.9999999999999999, "", " ms", 1000, 0, 0, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_release[] = {{0.9999999999999999, "", " ms", 1000, 0, 0, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const char *const kChoices_venue[] = {"Studio", "Room", "Recital hall", "Concert hall", "Cathedral"};
 inline const char *const kKeys_venue[] = {"studio", "room", "recital", "hall", "cathedral"};
@@ -61,18 +61,18 @@ inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 
 inline const ParamInfo kParams[p::count] = {
   {"sferic", "Sferic (the lightning’s crack)", "The lightning", ParamKind::continuous, 0, 1, 0.3, 0.01, false, true, nullptr, 0, kFormat_sferic, 1},
-  {"distance", "Lightning’s distance", "The lightning", ParamKind::continuous, 200, 8000, 2000, 0, true, false, nullptr, 0, kFormat_distance, 2},
+  {"distance", "Distance (of the lightning)", "The lightning", ParamKind::continuous, 200, 8000, 2000, 0, true, false, nullptr, 0, kFormat_distance, 2},
   {"iono", "Ionosphere height", "The lightning", ParamKind::continuous, 60, 100, 85, 0.5, false, false, nullptr, 0, kFormat_iono, 1},
   {"density", "Plasma density", "The field line", ParamKind::continuous, 0.01, 10, 1, 0, true, false, nullptr, 0, kFormat_density, 2},
   {"plasmapause", "Plasmapause", "The field line", ParamKind::continuous, 2.5, 9, 4.7, 0.05, false, false, nullptr, 0, kFormat_plasmapause, 1},
   {"ducts", "Ducts", "The field line", ParamKind::continuous, 1, 5, 1, 1, false, true, nullptr, 0, kFormat_ducts, 2},
   {"spread", "Duct spacing", "The field line", ParamKind::continuous, 0, 0.05, 0.012, 0.001, false, false, nullptr, 0, kFormat_spread, 1},
-  {"receiver", "Receiver", "The echoes", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_receiver, 2, nullptr, 0, kKeys_receiver},
-  {"echo", "Echoes (the ionosphere’s reflection)", "The echoes", ParamKind::continuous, 0, 0.95, 0.35, 0.01, false, true, nullptr, 0, kFormat_echo, 1},
-  {"travel", "Real travel time", "The echoes", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
+  {"receiver", "Receiver", "The echoes and the receiver", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_receiver, 2, nullptr, 0, kKeys_receiver},
+  {"echo", "Echoes (the ionosphere’s reflection)", "The echoes and the receiver", ParamKind::continuous, 0, 0.95, 0.35, 0.01, false, true, nullptr, 0, kFormat_echo, 1},
+  {"travel", "Real delay (the trip along the field line)", "The echoes and the receiver", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
+  {"release", "Release (the receiver fades)", "The echoes and the receiver", ParamKind::continuous, 0.05, 8, 1.2, 0, true, false, nullptr, 0, kFormat_release, 2},
   {"chorus", "Chorus (held keys)", "Chorus", ParamKind::continuous, 0, 40, 0, 0.1, false, true, nullptr, 0, kFormat_chorus, 2},
-  {"element", "Chorus element length", "Chorus", ParamKind::continuous, 0.05, 2, 0.35, 0, true, false, nullptr, 0, kFormat_element, 2},
-  {"release", "Release (the receiver fades)", "Listening", ParamKind::continuous, 0.05, 8, 1.2, 0, true, false, nullptr, 0, kFormat_release, 2},
+  {"element", "Element length (of the chorus)", "Chorus", ParamKind::continuous, 0.05, 2, 0.35, 0, true, false, nullptr, 0, kFormat_element, 2},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.25, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},

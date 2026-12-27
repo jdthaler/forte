@@ -58,7 +58,7 @@ inline const FormatSegment kFormat_cents10[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, false, false, true, true}};
 
 inline const ParamInfo kParams[p::count] = {
-  {"coupling", "Coupling to photons (g)", "The axion", ParamKind::continuous, 1e-12, 0.000001, 5e-7, 0, true, true, nullptr, 0, kFormat_coupling, 1},
+  {"coupling", "Photon coupling (g)", "The axion", ParamKind::continuous, 1e-12, 0.000001, 5e-7, 0, true, true, nullptr, 0, kFormat_coupling, 1},
   {"halo", "Halo speed (v₀)", "The axion", ParamKind::continuous, 20, 3000, 220, 0, true, true, nullptr, 0, kFormat_halo, 1},
   {"stream", "Stream", "The axion", ParamKind::continuous, 0, 0.5, 0, 0.01, false, false, nullptr, 0, kFormat_stream, 2},
   {"streamSpeed", "Stream speed", "The axion", ParamKind::continuous, 100, 800, 420, 0, false, false, nullptr, 0, kFormat_streamSpeed, 1},

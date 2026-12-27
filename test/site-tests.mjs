@@ -7,12 +7,14 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { INSTRUMENTS, SECTIONS, START, isNew, FORTE_VERSION, TEMPLATE, WORLDS } from '../shared/registry.js';
+import { KINDS, LOOKS, planetOf } from '../shared/planets.js';
 import { ALSO, words, hits, matches, correct } from '../shared/search.js';
 import { ASSETS, notes } from '../tools/plugin-release.mjs';
 import { withTags, pictureOf, SITE_PAGES } from '../tools/make-previews.mjs';
 import { readNotes, parseNote, plan, bump, frontPage, dated } from '../tools/release.mjs';
 import { compare, stateOf, contractPath, STATES } from '../tools/contract.mjs';
 import { TOUCH, SOFT_PEDAL, touch, touched, createSostenuto, wheelValue, wheelMove, slideValue, FADERS, controllersOf, controlled, ccValue, SWITCHES, levelGain, pedalGain, onPedalGain, startMIDI, midiDeviceIs, keyShift, setShift, shiftOf, signed, OCTAVES, SEMITONES, rangeWarning } from '../shared/midi.js';
+import { buttonNames } from '../shared/faces.js';
 import { LATEST, SYSTEMS, archive, downloads, downloadLinks, withPlugins, parseRelease, releaseLine, fileName } from '../shared/plugins.js';
 import { script as installerScript, SETUP, APP_ID } from '../tools/windows-installer.mjs';
 import { TUNING_GROUP } from '../shared/tuning.js';
@@ -320,15 +322,32 @@ test('ids are unique slugs; sections and accents are valid', () => {
   }
 });
 test('every page stands over its instrument\'s world, and has the shared look as its last stylesheet', () => {
-  const drawn = read('shared/world.js').match(/const WORLDS = \{([\s\S]*?)\n\};/)[1];
-  for (const w of Object.keys(WORLDS)) assert.ok(new RegExp(`^  ${w}: `, 'm').test(drawn), `${w}: shared/world.js draws it`);
-  for (const [, name] of drawn.matchAll(/(?:ground|light): '([^']+)'/g)) assert.ok(has(`shared/worlds/${name}.webp`), `shared/worlds/${name}.webp exists`);
   for (const i of [...ready, TEMPLATE]) {
     assert.ok(WORLDS[i.world], `${i.id}: world ${i.world}`);
     const page = i === TEMPLATE ? 'docs/template/index.html' : `${i.id}/index.html`, html = read(page);
     assert.match(html, new RegExp(`<body data-instrument="${i.id}" data-world="${i.world}"`), `${page}: its body says data-world="${i.world}"`);
     const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => m[1]);
     assert.match(sheets.at(-1), /\/shared\/layout\.css$/, `${page}: shared/layout.css is the last stylesheet`);
+  }
+});
+test('every instrument has a planet of its own, made of numbers its kind of ground knows', () => {
+  const seen = new Map();
+  for (const i of [...INSTRUMENTS, TEMPLATE]) {
+    const planet = planetOf(i.world, i.id), kind = KINDS[planet?.kind];
+    assert.ok(kind, `${i.id}: shared/planets.js has a ground for ${i.world}`);
+    assert.ok(!seen.has(planet.seed), `${i.id}: the same seed as ${seen.get(planet.seed)}`);
+    seen.set(planet.seed, i.id);
+    if (planet.look) assert.ok(LOOKS.includes(planet.look), `${i.id}: look ${planet.look}`);
+    for (const [name, value] of Object.entries(planet)) {
+      if (['seed', 'kind', 'look'].includes(name)) continue;
+      assert.ok(name in kind, `${i.id}: a ${planet.kind} planet has no ${name}`);
+      assert.equal(typeof value, typeof kind[name], `${i.id}: ${name}`);
+      if (typeof value === 'number') assert.ok(Number.isFinite(value), `${i.id}: ${name}`);
+      else if (value !== 'accent') {
+        assert.match(value, /^#[0-9a-f]{6}( #[0-9a-f]{6})*$/, `${i.id}: ${name}`);
+        assert.equal(value.length, kind[name] === 'accent' ? 7 : kind[name].length, `${i.id}: as many colours in its ${name} as its ground takes`);
+      }
+    }
   }
 });
 test('the shared look: its files exist, a slider keeps its fill and marks, and no legend is capitalised', () => {
@@ -783,12 +802,32 @@ for (const i of ready) {
     for (const p of perform) assert.equal(p.perform, true, p.id);
   });
   // the page's strip above the keys has the pedals and what stands in for one, all switches (Jesse, 2026-12-26: no
-  // knobs there); the computer keys' velocity, marked so too, goes to the Velocity group (shared/layout.js)
+  // knobs there); the computer keys' velocity, marked so too, goes to the Keyboard group (shared/layout.js)
   test(`${i.name}: the strip above the keys (strip: true) has switches alone, two at most, and no slider or menu`, () => {
     const strip = mod.GROUPS.flatMap((g) => g.params).filter((p) => p.strip);
     for (const p of strip) if (p.id !== 'velocity') assert.equal(p.type, 'checkbox', `${p.id} is a ${p.type === 'select' ? 'menu' : 'slider'}: it goes in main or basic, with the controls`);
     assert.ok(strip.length <= 2, `${strip.length} controls in the strip: ${strip.map((p) => p.id)}`);
     for (const p of strip) assert.equal(p.perform, true, `${p.id} is in the strip but not marked perform`);
+  });
+  // a value is a slider, a choice push buttons or a dropdown, on or off a switch (Jesse, 2026-12-27); the exceptions, drawn as the
+  // instrument has them, are its stops, hand levers and tabs (shared/faces.js)
+  test(`${i.name}: no knob or rotary switch: a control drawn as the instrument has it (face) is a checkbox, a drawknob, a lever or a tab`, () => {
+    for (const p of [...mod.GROUPS, ...(mod.CONSOLE_GROUPS ?? [])].flatMap((g) => g.params)) if (p.face !== undefined) {
+      assert.equal(p.type, 'checkbox', p.id);
+      assert.ok(['drawknob', 'lever', 'tab'].includes(p.face), `${p.id}: ${p.face}`);
+    }
+  });
+  // few options are push buttons, with short names; the few whose names don't shorten are dropdowns
+  test(`${i.name}: a choice of up to four is push buttons, a short name to each option and no two alike`, () => {
+    const menus = ['planets.mech', 'planets.sensor', 'harpsichord.build'];
+    for (const p of [...mod.GROUPS, ...(mod.CONSOLE_GROUPS ?? [])].flatMap((g) => g.params)) {
+      if (p.shortLabels) assert.equal(p.shortLabels.length, p.options?.length, `${p.id}: shortLabels`);
+      if (p.type !== 'select' || p.slider || p.options.length > 4) { assert.equal(p.shortLabels, undefined, `${p.id} has no push buttons`); continue; }
+      const names = buttonNames(p), menu = menus.includes(`${i.id}.${p.id}`);
+      // (about what fits under a slider's width, 195 px, of 12.5 px letters)
+      if (menu) assert.ok(!names || names.join('').length > 32, `${p.id} is push buttons now: take it off the list`);
+      else assert.ok(names && names.join('').length <= 32, `${p.id}: ${names?.join(' | ') ?? 'two names alike'}: give it shortLabels`);
+    }
   });
   // how many controls the page shows (shared/layout.js): Minimal, which it opens on, about a row of them (what is on
   // the real instrument, then its own physics); Basic, the next few, about another row
@@ -806,6 +845,21 @@ for (const i of ready) {
       assert.ok(p, `${id} is not a control`);
       assert.ok(!p.strip, `${id} is above the keys already`);
       assert.ok(!['Output', 'Tuning', 'Expression'].includes(p.group), `${id} is in ${p.group}, which every instrument has`);
+    }
+  });
+  // Jesse, 2026-12-27: no panel "anomalously long", and no name "too long to fit in its space" (what is left over is in its ⓘ)
+  test(`${i.name}: two to eight controls to a group, each named in 22 characters at most before its brackets, no two alike`, () => {
+    const presets = [mod.DEFAULTS, ...mod.PRESETS.map((pr) => ({ ...mod.DEFAULTS, ...pr.p }))];
+    for (const g of mod.GROUPS) {
+      if (['Output', 'Tuning', 'Expression'].includes(g.title)) continue;
+      const names = g.params.map((p) => p.label.replace(/\s+\([^()]*\)$/, ''));
+      for (const n of names) assert.ok(n.length <= 22, `“${n}” is ${n.length} characters`);
+      assert.equal(new Set(names).size, names.length, `${g.title} names two controls alike: ${names.join(', ')}`);
+      // (velocity and Full range are in Global settings on the page; stops, levers and tabs stand side by side)
+      const own = g.params.filter((p) => !['velocity', 'fullRange'].includes(p.id));
+      assert.ok(own.length >= 2 || i.id === '2dcft', `${g.title} has ${own.length} of its own`);
+      const most = Math.max(...presets.map((P) => own.filter((p) => !p.face && (!p.showIf || p.showIf(P))).length));
+      assert.ok(g.bank || most <= (i.id === '2dcft' ? 9 : 8), `${g.title} shows ${most}`);
     }
   });
   test(`${i.name}: a note's own slide starts from its control's value, or is added to it by the engine (2d CFTs alone)`, () => {

@@ -59,7 +59,7 @@ inline const ParamInfo kParams[p::count] = {
   {"back", "Back length (clamp to bridge)", "Tines", ParamKind::continuous, 0, 1.5, 0.35, 0.01, false, false, nullptr, 0, kFormat_back, 2},
   {"thick", "Tine thickness", "Tines", ParamKind::continuous, 0.6, 2.5, 1.2, 0.05, false, false, nullptr, 0, kFormat_thick, 1},
   {"t60", "Ring time (C4 fundamental)", "Tines", ParamKind::continuous, 0.5, 30, 6, 0, true, false, nullptr, 0, kFormat_t60, 2},
-  {"damping", "Damping vs frequency", "Tines", ParamKind::continuous, 0, 2, 0.8, 0.01, false, false, nullptr, 0, kFormat_damping, 1},
+  {"damping", "Damping slope (how it grows with frequency)", "Tines", ParamKind::continuous, 0, 2, 0.8, 0.01, false, false, nullptr, 0, kFormat_damping, 1},
   {"fullRange", "Full range (A0–C8)", "Tines", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
   {"pluck", "Pluck point", "Thumb", ParamKind::continuous, 0.3, 1, 0.9, 0.005, false, false, nullptr, 0, kFormat_pluck, 1},
   {"thumb", "Release", "Thumb", ParamKind::continuous, 0.05, 5, 0.12, 0, true, false, nullptr, 0, kFormat_thumb, 4},
