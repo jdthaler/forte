@@ -1,16 +1,16 @@
-forte cimbalom 0.5.0
-build 0
-detune 8
-bridge 0.40000000000000002
-loss 0.5
-head 0
-mass 12
-stick 800
-strike 0.29999999999999999
-roll 0
-dampers 0
-sympathy 0.5
-room 0.25
+forte chladni 0.6.1
+figure 2
+shift 0.40000000000000002
+finger 0
+force 30
+speed 0.059999999999999998
+rosin 1
+material 0
+thickness 1.5
+hold 0
+ring 1.2
+hand 0.40000000000000002
+room 0.29999999999999999
 venue 1
 volume 0.80000000000000004
 pitch 0
@@ -32,4 +32,4 @@ glideOn 0
 slideOn 1
 pressOn 1
 liftOn 1
-preset 31
+preset 35

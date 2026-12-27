@@ -1,19 +1,18 @@
-forte cellulophone 0.6.0
-disc 0
-slot 0.14999999999999999
-wear 0.02
-hunt 5
-screen 3
-push 0
-tremolo 0
-tremRate 9
-keyTouch 0.69999999999999996
-mirror 8
-damping 0
-lamp 1
-cell 1
-drive 0.14999999999999999
-speaker 0
+forte clavicylinder 0.8.1
+press 6
+speed 1.8
+flywheel 3.5
+treadle 0.5
+wet 0.25
+layers 4
+grip 1
+thick 2.2999999999999998
+t60 2.5
+cords 0
+contact 0
+build 0
+board 0.59999999999999998
+fullRange 0
 room 0.29999999999999999
 venue 1
 volume 0.80000000000000004
@@ -36,4 +35,4 @@ glideOn 0
 slideOn 1
 pressOn 1
 liftOn 1
-preset 42
+preset 32

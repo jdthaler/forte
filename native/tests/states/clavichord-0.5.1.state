@@ -1,14 +1,17 @@
-forte dunes 0.5.0
-theory 1
-layerQ 45
-sorting 0.29999999999999999
-damp 0
-contact 0.25
-speed 2
-push 0
-stop 2.5
-hiss 0.14999999999999999
-room 0.14999999999999999
+forte clavichord 0.5.1
+press 1
+bebung 0
+rate 5
+mass 6
+fretting 0
+wire 0
+octave 0
+detune 1.5
+listing 1
+loss 1
+soundboard 0
+fullRange 0
+room 0.20000000000000001
 venue 1
 volume 0.80000000000000004
 pitch 0
@@ -30,4 +33,4 @@ glideOn 1
 slideOn 1
 pressOn 1
 liftOn 1
-preset 34
+preset 25
