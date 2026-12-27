@@ -778,7 +778,8 @@ function failures(r, instrument) {
   if (!c.defaultSettings) f.push('no "Default settings" among the presets');
   if (c.volume !== 1) f.push(`${c.volume} Volume controls in sight, not one`);
   if (!c.views) f.push('no toggles for the views');
-  if (c.viewsOn || c.viewLevels) f.push(`the page opens with ${c.viewsOn} views on, and ${c.viewLevels} of how much they say, not on its planet alone`);
+  if (c.viewsOn) f.push(`the page opens with ${c.viewsOn} views on, not on its planet`);
+  if (c.views && c.viewLevels !== 3) f.push(`the page opens with ${c.viewLevels} of the views' Minimal, Basic and Advanced`);
   if (!(c.mainControls > 1 && c.controlLevels === 3)) f.push(`the page opens on ${c.mainControls} controls (the volume and the descriptor's main), with ${c.controlLevels} of Minimal, Basic and Advanced`);
   if (!c.presetsMenu) f.push('no Presets menu on the controls\' bar');
   if (c.sharedGroups < 4) f.push(`${c.sharedGroups} of Global settings, Output, Keyboard and Tuning, which every instrument has, in their places at the end of the Controls`);

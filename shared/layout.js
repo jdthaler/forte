@@ -6,8 +6,8 @@
 //   views     a bar, then the pictures only, the ones turned on sharing the space in rows.
 //             The bar has a toggle for each view, the main ones first (cards marked
 //             data-perform). A tap turns it on or off; a page opens with none on, on the
-//             planet under it (shared/world.js). Then how much the views say (once one is
-//             on), and a button that folds them away;
+//             planet under it (shared/world.js). Then how much the views say, and a button
+//             that folds them away;
 //   controls  a bar, with the presets (and "Default settings", which stands in for the page's
 //             Reset button) at its left and at its right how many controls to show, Minimal | Basic |
 //             Advanced, and the button that hides them; then the Controls panel (#controls). Minimal,
@@ -247,7 +247,6 @@ function arrange() {
     v.toggle.setAttribute('aria-pressed', String(v.on()));
   }
   stage.style.setProperty('--rows', rows);
-  viewLevels.hidden = !n; // nothing for it to change
 }
 
 // Minimal | Basic | Advanced for the views, in their bar (on a phone held upright, under the views,
