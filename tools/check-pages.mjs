@@ -413,6 +413,7 @@ async function presetsAndKeys(tab) {
   await fold.click(CLICK).catch(() => {});
   await tab.waitForTimeout(250);
   if (await tab.evaluate(KEYS)) out.push('the keys don\'t fold away');
+  if (!(await tab.locator('.forte-kbmap').isVisible())) out.push('no small keyboard in the bar with the keys folded away');
   if (await tab.evaluate(WIDE) > 0) out.push('scrolls sideways with the keys folded away');
   await fold.click(CLICK).catch(() => {});
   await tab.waitForTimeout(250);
