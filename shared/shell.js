@@ -80,6 +80,8 @@
 // parameters it names. A parameter's dropdown may have offers(value, P) too, and shows(P), the option it
 // names when the settings leave no room for the one chosen (2d CFTs' A slide moves, which shows Rotation
 // where the theory has no mass to slide): the parameter keeps its value, for settings that have room again.
+// A parameter with control: false has no control on the page: only a preset, a link or a file sets it (the
+// notes of a preset's own scale, shared/tuning.js).
 
 import { createChain, ringing } from './chain.js';
 import { createKeyboard } from './keyboard.js';
@@ -546,7 +548,7 @@ export function createShell(cfg) {
     // faces first, side by side, then the rest (the page's order, not the parameters')
     for (const p of [...g.params].sort((a, b) => !!b.face - !!a.face)) {
       if (EXPRESSION_IDS.includes(p.id) && !responds(cfg, p.id)) continue; // a switch for what this instrument doesn't answer to (yet)
-      if (p.id === slides) continue;
+      if (p.id === slides || p.control === false) continue;
       const wrap = document.createElement('div');
       wrap.className = 'param';
       if (p.strip) wrap.dataset.perform = ''; // in the strip above the keys (shared/layout.js)
