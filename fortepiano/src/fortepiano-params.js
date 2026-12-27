@@ -27,8 +27,12 @@ export const GROUPS = [
   {
     title: 'Strings',
     params: [
-      { id: 'wire', label: 'Wire', type: 'select', def: 'walter', options: [['walter', 'Brass in the bass (to B), iron from c'], ['iron', 'Iron throughout'], ['brass', 'Brass throughout']], hint: 'Brass is denser, half as stiff and lossier than iron, so a brass string is less inharmonic and duller; the scale stays the same, though real brass would break on it from about middle C up. Applies to new notes.' },
-      { id: 'stringing', label: 'Strings per note', type: 'select', def: 'two', options: [['two', 'Two throughout'], ['three', 'Two, three from c² up'], ['one', 'One string everywhere']], hint: 'Unison strings beat against each other and share the bridge (Weinreich). One string: about 4 dB softer, a slower first fall and no aftersound. Three: from c² up the note starts stronger and falls faster. Applies to new notes.' },
+      { id: 'wire', label: 'Wire', type: 'select', def: 'walter', options: [['walter', 'Brass in the bass (to B), iron from c'], ['iron', 'Iron throughout'], ['brass', 'Brass throughout']],
+        shortLabels: ['Brass and iron', 'Iron', 'Brass'],
+        hint: 'Brass is denser, half as stiff and lossier than iron, so a brass string is less inharmonic and duller; the scale stays the same, though real brass would break on it from about middle C up. Applies to new notes.' },
+      { id: 'stringing', label: 'Strings per note', type: 'select', def: 'two', options: [['two', 'Two throughout'], ['three', 'Two, three from c² up'], ['one', 'One string everywhere']],
+        shortLabels: ['Two', 'Two and three', 'One'],
+        hint: 'Unison strings beat against each other and share the bridge (Weinreich). One string: about 4 dB softer, a slower first fall and no aftersound. Three: from c² up the note starts stronger and falls faster. Applies to new notes.' },
       { id: 'detune', label: 'Unison mistuning', min: 0, max: 12, step: 0.1, def: 1.5, fmt: (v) => `${v.toFixed(1)} ¢`, hint: 'Spread between a note’s strings (varies a little key to key, as a tuner’s would). A few cents: chorus; 10 ¢: honky-tonk. Applies to new notes.' },
       { id: 'stretch', label: 'Stretch tuning', type: 'checkbox', def: true, hint: 'Tune each octave beatless, as a tuner would: partial 2 of the lower note on the fundamental of the upper. The thin strings stretch the scale only a little. Off: every fundamental on its temperament, and the octaves beat, fastest in the treble. Applies to new notes.' },
       { id: 'stiffness', label: 'Bending stiffness (of the wire)', min: 0, max: 4, step: 0.01, def: 1, fmt: (v) => (v === 0 ? 'none (ideal string)' : x(v)), hint: 'Scales EI and so the inharmonicity B. 0 makes the partials exactly harmonic. Applies to new notes.' },

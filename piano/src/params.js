@@ -42,6 +42,7 @@ export const GROUPS = [
     params: [
       { id: 'shape', label: 'Cross-section', kind: 'model', type: 'select', def: 'round',
         options: Object.entries(SHAPES),
+        shortLabels: ['Round', 'Square', 'Triangle', 'Flat'],
         hint: 'The shape of the section, at the same area: the same mass, tension and pitch. A square or triangular bar bends a little stiffer than round wire; a flat ribbon has a stiff and a soft bending axis, two sets of partials. A flat face struck off centre (Strike offset) also twists: torsion.' },
       { id: 'aspect', label: 'Width : thickness (of the ribbon)', kind: 'model', min: 1, max: 60, def: 12, log: true,
         fmt: (v) => `${v.toFixed(v < 10 ? 1 : 0)} : 1`, showIf: ribbon,

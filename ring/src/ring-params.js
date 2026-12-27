@@ -53,7 +53,7 @@ export const GROUPS = [
     title: 'Pickup',
     params: [
       { id: 'pickup', label: 'Pickup', type: 'select', def: 'pair',
-        options: [['pair', 'Two pickups'], ['single', 'One pickup'], ['delta', 'Difference']],
+        options: [['pair', 'Two pickups'], ['single', 'One pickup'], ['delta', 'Difference']], shortLabels: ['Two', 'One', 'Difference'],
         hint: 'Each pickup is two plates, left and right of the beam. Two pickups: a plate of each on its own channel, a quarter of a betatron oscillation apart round the ring, so the oscillation moves between the ears. One pickup: one plate on both channels. Difference: its left plate minus its right, which hears only the oscillation, fading and recohering.' },
       { id: 'cutoff', label: 'Pickup cutoff', min: 10, max: 3000, def: 120, log: true, fmt: (v) => `${v.toFixed(0)} Hz`,
         hint: 'A pickup’s plate is a capacitor into a resistor: it passes the bunch’s harmonics above 1/(2πRC) and weakens those below.' },

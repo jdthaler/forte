@@ -13,6 +13,7 @@ export const GROUPS = [
     title: 'Gong',
     params: [
       { id: 'material', label: 'Material', type: 'select', def: 'bronze', options: [['bronze', 'Bell bronze'], ['steel', 'Steel'], ['aluminium', 'Aluminium']],
+        shortLabels: ['Bronze', 'Steel', 'Aluminium'],
         hint: 'Sets the wave speed (so the size for each pitch), the mass, and the thermoelastic loss. Steel is stiffer, so the same strike is less nonlinear.' },
       { id: 'thick', label: 'Thickness h/a (over the radius)', min: 0.003, max: 0.03, def: 0.01, log: true, fmt: (v) => `${(v * 1000).toFixed(1)} ‰`,
         hint: 'Thinner gongs bend further, in thicknesses, for the same strike: the nonlinearity grows as (a/h)². Tam-tams are ~4 ‰. At the same key a thinner gong is also smaller, and thinner than about 10 ‰ its overtones die much sooner.' },

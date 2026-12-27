@@ -40,6 +40,7 @@ export const GROUPS = [
     empty: 'Turn Resonators on to see the motor and its discs.',
     params: [
       { id: 'motor', label: 'Motor', perform: true, type: 'select', def: 'run', options: [['run', 'Running'], ['open', 'Off, discs open'], ['closed', 'Off, discs closed']],
+        shortLabels: ['Running', 'Open', 'Closed'],
         showIf: (P) => P.tubes, hint: 'The motor turns a shaft with a butterfly disc in every tube’s mouth. Stopped, the shaft turns to the chosen position and parks there. Open: steady, louder and shorter. Closed: quieter, and ringing two to five times as long.' },
       { id: 'speed', label: 'Shaft speed', perform: true, min: 0.5, max: 6, def: 2.25, step: 0.05, fmt: (v) => `${v.toFixed(2)} rev/s → ${(2 * v).toFixed(1)} Hz`, showIf: (P) => P.tubes && P.motor === 'run',
         hint: 'Each disc opens its tube twice per turn, so the tremolo runs at twice the shaft speed. The shaft takes a moment to spin up or down.' },

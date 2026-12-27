@@ -23,6 +23,7 @@ export const GROUPS = [
         hint: 'Which instrument the keys play. The whole gamelan gives each octave its own, as the ensemble does: the great gong and the kempul at the bottom, then the slenthem, demung, saron and peking, an octave apart.' },
       { id: 'laras', label: 'Tuning (laras)', type: 'select', def: 'gamelan',
         options: [['gamelan', 'Pélog on the white keys, sléndro on the black'], ['keyboard', 'The keyboard’s twelve notes']],
+        shortLabels: ['Pélog, sléndro', 'Twelve notes'],
         hint: 'A gamelan has two sets of instruments in two scales: pélog, seven unequal steps an octave, and sléndro, five nearly equal ones. Here pélog’s seven are the white keys (1 on C) and sléndro’s five the black, the two sharing a tone (pélog 6 = sléndro 6, on A and G♯). Neither fits twelve equal notes.' },
       { id: 'ombak', label: 'Paired tuning (ombak)', perform: true, min: 0, max: 15, def: 7.5, step: 0.1, fmt: (v) => (v === 0 ? 'off: one instrument' : `${v.toFixed(1)} Hz beats`),
         hint: 'In Bali every metallophone and kettle-gong row comes in a pair, one tuned a little low and its partner a little high, so each note beats: the shimmer, ombak (“wave”), at 6 to 10 Hz in the 49 gong kebyar measured in the 1970s. The beat is the same number of hertz all the way up, so low notes’ partners lie many cents apart and high notes’ only a few. Off: one instrument, as in Java. The mod wheel sets it.' },
@@ -65,6 +66,7 @@ export const GROUPS = [
     params: [
       { id: 'damping', label: 'Damping hand', perform: true, type: 'select', def: 'next',
         options: [['next', 'Each stroke stops the last note'], ['release', 'Letting go of a key stops it'], ['ring', 'Nothing stops a note']],
+        shortLabels: ['Next stroke', 'Key up', 'Never'],
         hint: 'A metallophone rings for seconds, so its player stops each bar with the other hand as the next is struck (a chord, struck together, rings on). Space or the pedal lifts the hand. Gongs are left to ring.' },
       { id: 't60', label: 'Ring time at C4', min: 0.5, max: 20, def: 6, log: true, fmt: s,
         hint: 'How long C4’s note takes to fall 60 dB, in bronze. Lower notes ring longer, as 1/√f (the hanging gongs’ as 1/f: 32 s for a great gong at 62 Hz, as measured); a bonang’s kettles ring half as long.' },

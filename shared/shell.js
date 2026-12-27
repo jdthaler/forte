@@ -91,7 +91,7 @@ import { attachPresets } from './user-presets.js';
 import { choosePreset } from './presets.js';
 import { connectQuality, qualityControl, cpuReadout } from './quality.js';
 import { showLatency } from './latency.js';
-import { dress } from './faces.js';
+import { dress, hintOf } from './faces.js';
 import { EXPRESSION_IDS, responds, slideOf } from './expression.js'; // the Expression switches
 import { createMoves, markSlider, pageMoves, sliderAt, sliderValue } from './moves.js'; // what the faders and MPE move, and its marks
 import { host, pluginAudio, pageValue, keysFrom } from './in-plugin.js';
@@ -584,7 +584,8 @@ export function createShell(cfg) {
       // control it is Strike point (shared/layout.css), and the whole in its ⓘ, its tooltip and to a screen reader
       const lab = wrap.dataset.face ? null : wrap.querySelector('label'), of = lab && GLOSS.exec(p.label);
       if (of) { const gloss = document.createElement('span'); gloss.className = 'gloss'; gloss.textContent = of[2]; lab.replaceChildren(of[1], gloss); lab.title = p.label; }
-      if (p.hint) { const h = document.createElement('div'); h.className = 'hint'; h.textContent = p.hint; wrap.appendChild(h); }
+      const h = hintOf(p, face);
+      if (h) wrap.appendChild(h);
       det.appendChild(wrap);
       controls.set(p.id, { p, input, val, wrap, face });
       if (p.stops && input.type === 'range') restop(controls.get(p.id));
@@ -640,13 +641,14 @@ export function createShell(cfg) {
   }
   // a dropdown's list, a shortcut's or a parameter's that offers(value, P): the options it offers with the settings as
   // they are, and the one it shows, shows(P) where it has one (what a choice the settings leave no room for comes to)
-  const offer = ({ p, input }) => {
+  const offer = ({ p, input, face }) => {
     const now = p.shows ? p.shows(shell.P) : shell.P[p.id];
     const list = p.options.filter(([k]) => k === now || p.offers(k, shell.P)).map(([k, name]) => [k, p.optionName?.(k, shell.P) ?? name]);
     if (list.map((o) => o.join('\t')).join('\n') !== [...input.options].map((o) => `${o.value}\t${o.textContent}`).join('\n')) {
       input.replaceChildren(...list.map(([k, name]) => new Option(name, k)));
     }
     input.value = now;
+    face?.show();
   };
   // a readout whose format reads the other settings (fmt(v, P), two arguments) is written again when they change
   const readOthers = (ids) => {

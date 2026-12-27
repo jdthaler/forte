@@ -15,11 +15,12 @@ export const GROUPS = [
   {
     title: 'Drum',
     params: [
-      { id: 'drum', label: 'Drum', type: 'select', perform: true, def: 0, options: DRUMS.map((d, i) => [i, d]),
+      { id: 'drum', label: 'Drum', type: 'select', perform: true, def: 0, options: DRUMS.map((d, i) => [i, d]), shortLabels: ['Timpani', 'Dayan', 'Bayan'],
         hint: 'Which drum every key is. Timpani: a calf or Mylar head on a copper kettle, sized and tightened so that its principal mode, (1,1), sounds the note. The tabla’s dayan: goatskin with a black syahi patch, tuned as players tune it, by its second harmonic, (1,1), an octave above the note. The bayan: the big bass drum of the pair, a looser head with a smaller patch, whose pitch the heel of the hand bends.' },
       { id: 'size', label: 'Drum size (× usual)', min: 0.6, max: 1.6, def: 1, log: true, fmt: times,
         hint: 'The head’s diameter against the usual drum for the note (a 66 cm kettle plays around D3, a 14 cm dayan around C♯4). A bigger head is tuned looser for the same note, so the air weighs more on it, and most on its lowest modes: the overtones spread wider above the note.' },
       { id: 'head', label: 'Head', type: 'select', def: 0, options: [[0, 'The drum’s own (Mylar on timpani, goatskin on tabla)'], [1, 'Mylar (polyester film)'], [2, 'Calfskin'], [3, 'Goatskin']],
+        shortLabels: ['Own', 'Mylar', 'Calf', 'Goat'],
         hint: 'The head’s weight, stiffness and losses. Mylar is light, stiff and rings long; calfskin is heavier and lossier, the timpani’s head before the 1950s; goatskin is the tabla’s.' },
       { id: 'loss', label: 'Head losses (× its own)', min: 0.1, max: 10, def: 1, log: true, fmt: times,
         hint: 'The head’s own internal friction, against what its material has. The air also takes energy away (the radiation, which the model works out mode by mode): low and simple modes lose most of theirs to it.' },
@@ -50,7 +51,7 @@ export const GROUPS = [
     params: [
       { id: 'air', label: 'Air on the head (× sea level)', min: 0, max: 3, def: 1, step: 0.01, fmt: (v) => (v < 0.005 ? 'none (vacuum)' : `${(1.2 * v).toFixed(2)} kg/m³`),
         hint: 'The density of the air that loads the head. It rides along with every mode and lowers it, the low ones most, and it takes their energy away as sound. The air is what pulls the timpani’s modes into a near-harmonic series: without it the head plays the bare Bessel ratios, 1 : 1.34 : 1.66 : 1.98, a clang, and rings far longer. (You still hear it, through ordinary air.)' },
-      { id: 'under', label: 'Under the head', type: 'select', def: 0, options: [[0, 'The kettle (or shell)'], [1, 'Open air']],
+      { id: 'under', label: 'Under the head', type: 'select', def: 0, options: [[0, 'The kettle (or shell)'], [1, 'Open air']], shortLabels: ['Kettle', 'Open air'],
         hint: 'A closed kettle pushes back on the modes that change its volume (the round ones, (0,n)), so the (0,1) thud rises, and its air rides along with the others. Open, the head has air on both sides and nothing to push back.' },
       { id: 'depth', label: 'Kettle depth (× its own)', min: 0.25, max: 4, def: 1, log: true, fmt: times, showIf: (P) => P.under === 0,
         hint: 'The depth of the kettle, taken as a cylinder holding the same air (a timpani’s is about two thirds of its radius). A shallow kettle is a stiffer spring for the round modes; a deep one lets its own resonances meet the head’s.' },

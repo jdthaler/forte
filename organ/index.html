@@ -60,19 +60,19 @@
           <input id="registration" aria-label="Registration" spellcheck="false" autocomplete="off">
         </div>
         <div class="swell-wrap">
+          <div class="ft">Swell</div>
           <div id="swell" class="swell" tabindex="0" role="slider" aria-label="Expression pedal" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="1" title="Expression (swell) pedal: drag, scroll or ↑ ↓">
             <div class="track"><div class="fill"></div><div class="shoe"></div></div>
           </div>
-          <div class="ft">Swell<br><b id="swell-read"></b></div>
+          <b id="swell-read" class="ft"></b>
         </div>
         <div class="switches">
           <div class="sw-group" data-group="perc">
-            <span class="sw-title">Percussion</span>
             <div class="tilts" id="perc">
-              <button class="tilt" data-k="percOn" aria-label="Percussion on"><span>On</span><span>Off</span></button>
-              <button class="tilt" data-k="percSoft" aria-label="Percussion soft"><span>Soft</span><span>Normal</span></button>
-              <button class="tilt" data-k="percFast" aria-label="Percussion fast decay"><span>Fast</span><span>Slow</span></button>
-              <button class="tilt" data-k="percThird" aria-label="Percussion on the third harmonic"><span>Third</span><span>Second</span></button>
+              <div><span class="tilt-name">Percussion</span><button class="tilt" data-k="percOn" aria-label="Percussion on"><span>On</span><span>Off</span></button></div>
+              <div><span class="tilt-name">Loudness</span><button class="tilt" data-k="percSoft" aria-label="Percussion soft"><span>Soft</span><span>Normal</span></button></div>
+              <div><span class="tilt-name">Decay</span><button class="tilt" data-k="percFast" aria-label="Percussion fast decay"><span>Fast</span><span>Slow</span></button></div>
+              <div><span class="tilt-name">Harmonic</span><button class="tilt" data-k="percThird" aria-label="Percussion on the third harmonic"><span>Third</span><span>Second</span></button></div>
             </div>
           </div>
         </div>

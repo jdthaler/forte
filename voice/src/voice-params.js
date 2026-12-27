@@ -37,7 +37,7 @@ export const GROUPS = [
       { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => v.toFixed(2),
         hint: 'How hard the computer keys sing. A key’s velocity sets how hard the lungs push; pressure (aftertouch) pushes harder still.' },
       { id: 'singer', label: 'Singer', type: 'select', def: 'one',
-        options: [['one', 'One singer, every key'], ['choir', 'By key: bass, tenor, alto, soprano']],
+        options: [['one', 'One singer, every key'], ['choir', 'By key: bass, tenor, alto, soprano']], shortLabels: ['One singer', 'By key'],
         hint: 'Who sings. One singer: one throat for the whole keyboard, as long as Tract length says, so every note has the same formants. By key: a bass sings up to A♭3, a tenor up to D4, an alto up to A♭4 and a soprano above, each with a throat of their own (18.5, 17, 15.5 and 14.5 cm). The higher the voice, the shorter the throat and the higher its formants, so a chord sounds like four people, and a scale changes colour where one hands over to the next.' },
       { id: 'fullRange', label: 'Full range (A0–C8)', type: 'checkbox', def: false,
         hint: 'Opens the keys beyond C2–C6, the span from a low bass to a soprano’s top C. Below, the folds flap so slowly that each pulse is heard alone (vocal fry); above, they are stretched far past any singer’s, toward the whistle register.' },

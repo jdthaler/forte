@@ -35,7 +35,7 @@ export const GROUPS = [
       { id: 'release', label: 'Free streaming (on release)', min: 0.05, max: 5, def: 0.5, log: true, fmt: secs,
         hint: 'Letting go of the key sets the light free (if recombination hasn’t yet): the photons stream away, and what reaches any one place comes from further and further off, crests and troughs together, so it averages out, the upper harmonics first. After this long the note has about a third of its strength (a tenth inside the plasma); after six times as long it is gone.' },
       { id: 'listener', label: 'Listen to', type: 'select', def: 'sky',
-        options: [['sky', 'The sky (the CMB)'], ['plasma', 'Inside the plasma']],
+        options: [['sky', 'The sky (the CMB)'], ['plasma', 'Inside the plasma']], shortLabels: ['The sky', 'The plasma'],
         hint: 'The sky: the temperature of each wave’s light as it reaches us, its climb out of the gravitational well included (the Sachs–Wolfe effect), so the note holds the pattern recombination leaves, as the microwave background does. Inside the plasma: the temperature where the wave is. Once the light is free the waves run out and leave a low, dark hum, light made a little hotter by its fall into gravity’s wells; the note ends by itself about three times as long after recombination as it took to reach it.' },
       { id: 'doppler', label: 'Doppler (shift, from the moving fluid)', type: 'checkbox', def: true, showIf: (P) => P.listener === 'sky',
         hint: 'The light of a fluid moving toward us is bluer, away redder. The fluid moves fastest a quarter cycle after it is most compressed, so the Doppler shift fills in each harmonic as its compression passes zero.' },

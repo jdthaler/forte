@@ -28,7 +28,7 @@ export const GROUPS = [
   {
     title: 'Instrument',
     params: [
-      { id: 'build', label: 'Instrument', type: 'select', options: BUILDS, def: 'cimbalom',
+      { id: 'build', label: 'Instrument', type: 'select', options: BUILDS, shortLabels: ['Cimbalom', 'Dulcimer'], def: 'cimbalom',
         hint: 'The concert cimbalom has four steel strings to a note in the treble and three copper-wound in the bass. The hammered dulcimer has two, and its treble bridge divides each string into two notes a fifth apart: strike one side and the other rings along.' },
       { id: 'detune', label: 'Unison spread', min: 0, max: 8, def: 1, step: 0.05, fmt: (v) => `${v.toFixed(2)} ¢`,
         hint: 'How far apart the tuner left the strings of each note. A little spread makes the note bloom and decay in two stages (the strings fall out of step and stop driving the bridge together); more beats.' },
@@ -41,7 +41,7 @@ export const GROUPS = [
   {
     title: 'Hammers',
     params: [
-      { id: 'head', label: 'Hammer head', type: 'select', options: HEADS, def: 'cotton', perform: true,
+      { id: 'head', label: 'Hammer head', type: 'select', options: HEADS, shortLabels: ['Cotton', 'Leather', 'Wood'], def: 'cotton', perform: true,
         hint: 'Cotton wool wound on the tips (the cimbalom’s) presses in gently and leaves the high partials out; leather is firmer; bare wood jumps at once and rings them: the bright, metallic dulcimer. All three stay on the strings for about two milliseconds.' },
       { id: 'mass', label: 'Hammer mass', min: 1, max: 40, def: 6, log: true, fmt: (v) => `${v.toFixed(1)} g`,
         hint: 'The hammer as the strings feel it, its head and the stick behind it: about 6 g for the cimbalom’s, 3 g for a dulcimer’s. Light hammers are thrown back by the wave reflected from the near bridge; heavy ones stay on longer and sound louder, darker and fuller.' },
@@ -58,7 +58,7 @@ export const GROUPS = [
     params: [
       { id: 'roll', label: 'Tremolo (strokes a second)', perform: true, min: 0, max: 20, def: 0, step: 0.5, fmt: (v) => (v > 0 ? `${v.toFixed(1)} /s` : 'off'),
         hint: 'The cimbalom’s tremolo: while a key is held, the two hammers strike it again and again, the hands alternating. Aftertouch sets how hard.' },
-      { id: 'dampers', label: 'Dampers', type: 'select', options: DAMPERS, def: 'keys', perform: true,
+      { id: 'dampers', label: 'Dampers', type: 'select', options: DAMPERS, shortLabels: ['Keys', 'Pedal', 'None'], def: 'keys', perform: true,
         hint: 'The concert cimbalom’s felt damper bar rests on every string until the pedal (Space) lifts it: notes are short unless the pedal is down. "Keys" lets a held key keep its own strings free too, as a keyboard player expects. The hammered dulcimer has no dampers: every string rings until it dies away.' },
       { id: 'sympathy', label: 'Resonance (the sympathetic strings)', perform: true, min: 0, max: 1, def: 0.5, step: 0.01, fmt: pct,
         hint: 'How much the undamped strings of the other notes ring along through the bridge they share: the cloud of sound around a dulcimer, or a cimbalom with the pedal down.' },

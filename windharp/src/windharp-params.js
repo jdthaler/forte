@@ -27,6 +27,7 @@ export const GROUPS = [
     title: 'Strings',
     params: [
       { id: 'tuning', label: 'Tuning', type: 'select', def: 'keys', options: [['keys', 'Each key’s strings cut for its note'], ['unison', 'Kircher: all strings in unison, gauges differ']],
+        shortLabels: ['Per key', 'Unison'],
         hint: `Each key cut for its note: its strings sound the note on harmonic n₀ at ${U_REF} m/s. Kircher’s harp: every string is tuned to the same note and only its thickness differs, so each key sounds the harmonic of the unison nearest its own note. Low keys share one: up to six semitones above the unison they all sound the unison itself.` },
       { id: 'n0', label: 'Harmonic n₀ (the one that sounds)', min: 2, max: 6, def: 3, step: 1, fmt: (v) => `${ORD[v]} harmonic`, showIf: (P) => P.tuning === 'keys',
         hint: 'Which harmonic of each string sounds the key’s note at the reference wind: its fundamental is the note ÷ n₀. Higher n₀ puts the harmonics closer together, so a change of wind moves the note by smaller intervals.' },

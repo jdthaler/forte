@@ -29,7 +29,7 @@ export const GROUPS = [
     title: 'The circuit',
     params: [
       { id: 'mode', label: 'Arcs', type: 'select', def: 'mono',
-        options: [['mono', 'One arc (Duddell)'], ['poly', 'Several arcs'], ['talk', 'Talking arc (Simon)']],
+        options: [['mono', 'One arc (Duddell)'], ['poly', 'Several arcs'], ['talk', 'Talking arc (Simon)']], shortLabels: ['One', 'Several', 'Talking'],
         hint: 'One arc: keys held together put their capacitors in parallel and the pitch drops. Several arcs: each key gets an arc lamp of its own. Talking arc: the keys play a singer into a microphone coupled to the arc.' },
       { id: 'arcs', label: 'Number of arcs', min: 2, max: 6, def: 4, step: 1, fmt: (v) => `${v} lamps`, showIf: (P) => P.mode === 'poly',
         hint: 'Arc lamps on the bench, each with its own coil and capacitors; a key takes a free one, or the longest-sounding.' },
@@ -38,7 +38,7 @@ export const GROUPS = [
       { id: 'coilR', label: 'Coil resistance', min: 0.02, max: 4, def: 0.3, log: true, fmt: (v) => `${v.toFixed(v < 1 ? 2 : 1)} Ω`,
         hint: 'The musical circuit’s loss. The arc sings only while its negative resistance outweighs it; near that edge the notes grow slowly and quietly.', showIf: (P) => P.mode !== 'talk' },
       { id: 'tune', label: 'Capacitors cut by', type: 'select', def: 'arc',
-        options: [['arc', 'the sounding note'], ['kelvin', 'Kelvin’s formula']],
+        options: [['arc', 'the sounding note'], ['kelvin', 'Kelvin’s formula']], shortLabels: ['The note', 'The formula'],
         hint: 'Kelvin’s formula 1/(2π√LC) ignores the arc: its thermal lag acts as a small inductance, and the notes sound flat: 1 % at C6, 2 % at C4 and 6 % at C3.', showIf: (P) => P.mode !== 'talk' },
       { id: 'voice', label: 'Microphone level', min: 0, max: 6, def: 2, step: 0.05, fmt: (v) => `${f2(v)} V`, showIf: (P) => P.mode === 'talk',
         hint: 'The EMF the microphone transformer puts into the arc circuit. The arc turns the current it drives into sound; too little arc current and the arc howls on its own.' },

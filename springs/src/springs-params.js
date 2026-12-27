@@ -30,6 +30,7 @@ export const GROUPS = [
       { id: 'helix', label: 'Helix angle', min: 1, max: 20, def: 3, step: 0.1, fmt: (v) => `${v.toFixed(1)}°`,
         hint: 'How steeply the coil climbs. Steeper coils couple the turning and the stretching waves: the chirps split in two and F_C moves.' },
       { id: 'drive', label: 'Beads driven', type: 'select', def: 'rotation', options: [['rotation', 'in rotation (a reverb tank’s)'], ['axial', 'along the axis']],
+        shortLabels: ['In rotation', 'Along the axis'],
         hint: 'What the transducers turn or push: the spring’s turning wave or its stretching (slinky) wave. That one is slower, so the spring is cut shorter to stay on its note, and its chirps stop lower (3.7, not 4.3 kHz, on C4).' },
     ],
   },

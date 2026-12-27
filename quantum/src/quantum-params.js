@@ -34,6 +34,7 @@ export const GROUPS = [
         showIf: notHO, hint: 'A short pump pulse excites many levels: a tight, bright packet that collapses fast. Below 1 it is a chord of a few Bohr lines.' },
       { id: 'detector', label: 'Detector', type: 'select', def: 'a',
         options: [['x', 'Electrode: dipole ⟨x⟩ (mellow)'], ['v', 'Coil: current ⟨ẋ⟩'], ['a', 'Antenna: radiated field ⟨ẍ⟩ (bright)'], ['w', 'One wall: the packet’s push on it']],
+        shortLabels: ['Electrode', 'Coil', 'Antenna', 'Wall'],
         hint: 'What listens to the packet. From electrode to coil to antenna, each weights the k-th Bohr harmonic by k more. In the square well all three hear only odd harmonics, and nothing at a quarter revival, when two copies of the packet move against each other. One wall is pushed once a bounce, so it has the even harmonics too, and at the quarter the copies hit it in turn: the note comes back an octave up. The other wells have no second wall to leave out, so there it sounds as the antenna does.' },
     ],
   },

@@ -1,15 +1,16 @@
-forte pulsars 0.6.0
-alpha 45
-sightline 0.29999999999999999
-core 0.40000000000000002
-height 200
-jitter 0.29999999999999999
-dm 150
-scatter 1
-freq 1374
-bandwidth 0.20999999999999999
-dedisp 1
-channels 96
+forte planets 0.6.1
+planet 0
+spin 10
+atten 0.29999999999999999
+mech 0
+strike 330
+depth 30
+mwTop 9.3000000000000007
+rupture 3
+distance 60
+azimuth 45
+lat 60
+sensor 0
 room 0.20000000000000001
 venue 1
 volume 0.80000000000000004
@@ -32,4 +33,4 @@ glideOn 1
 slideOn 1
 pressOn 1
 liftOn 0
-preset 34
+preset 36

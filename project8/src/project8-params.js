@@ -19,6 +19,7 @@ export const GROUPS = [
         hint: 'How loud the computer keys play an electron (a MIDI keyboard’s velocity does the same).' },
       { id: 'source', label: 'Source', type: 'select', def: 'krypton',
         options: [['krypton', 'Krypton-83m: the K line, 17.8 keV'], ['tritium', 'Tritium β decay'], ['energy', 'One energy (below)']],
+        shortLabels: ['Krypton', 'Tritium', 'One energy'],
         hint: 'Where the electrons come from. Krypton-83m’s K line gives every electron the same 17.824 keV, the line Project 8 calibrates with: every note on its key. Tritium gives each electron a random share of 18.6 keV, the rest going to an antineutrino: the slower the electron, the higher its frequency (a lighter relativistic mass), so each note is sharp of its key by 3.3 ¢ for every keV the neutrino took. The key is the endpoint, an electron that left the neutrino nothing.' },
       { id: 'energy', label: 'Energy', min: 1, max: 300, def: 30, log: true, fmt: (v) => `${v < 10 ? v.toFixed(2) : v.toFixed(1)} keV`, showIf: (P) => P.source === 'energy',
         hint: 'The electrons’ kinetic energy. A faster electron has more to lose, so its pitch climbs further as it cools: 3.5 % (60 ¢) from 17.8 keV, 59 % (8 semitones) from 300 keV, where its mass is 1.6 times its rest mass. In the antenna ring it is also brighter (its harmonics grow as β^n). The waveguide carries nothing below 17.5 GHz: electrons so heavy that they circle slower than that (from 270 keV at 0.959 T, 100 keV at 0.75 T) are silent there until they have cooled.' },

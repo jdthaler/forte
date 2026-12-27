@@ -31,7 +31,9 @@ export const GROUPS = [
   {
     title: 'Pickup',
     params: [
-      { id: 'pickup', label: 'Pickup', type: 'select', def: 'em', options: [['em', 'Electromagnetic (Pianet T)'], ['es', 'Electrostatic (Pianet N)']], hint: 'T: a magnet pole under each reed’s tip hears how fast it moves: a clear tone with a glassy attack. N: a charged plate at the tip hears where it is: more body in the bass and more twang.' },
+      { id: 'pickup', label: 'Pickup', type: 'select', def: 'em', options: [['em', 'Electromagnetic (Pianet T)'], ['es', 'Electrostatic (Pianet N)']],
+        shortLabels: ['Magnetic', 'Electrostatic'],
+        hint: 'T: a magnet pole under each reed’s tip hears how fast it moves: a clear tone with a glassy attack. N: a charged plate at the tip hears where it is: more body in the bass and more twang.' },
       { id: 'gap', label: 'Pole gap at C4', min: 1.3, max: 6, def: 3, log: true, fmt: mm, showIf: (P) => P.pickup === 'em', hint: 'Reed tip to magnet pole, voiced along the keyboard so that every key is about as loud and no reed reaches its pole. Every pole has the same magnet, so closer means more flux: louder (∝ 1/(ℓ + g)² for small swings), with more 2nd harmonic (bark) on the downswing. Closer than the default, hard bass notes strike their poles.' },
       { id: 'plateGap', label: 'Plate gap at C4', min: 0.35, max: 4, def: 0.7, log: true, fmt: mm, showIf: (P) => P.pickup === 'es', hint: 'Tip end to plate, voiced along the keyboard ∝ √swing. The plate edge is blurred over about one gap: closer = louder and harsher.' },
       { id: 'offset', label: 'Plate height (its edge, at C4)', min: 0, max: 2, def: 0.58, step: 0.01, fmt: mm, showIf: (P) => P.pickup === 'es', hint: 'At 0 the edge is level with the reed: odd harmonics only. Raise it and only the upswing sees the plate: the N’s fuzzy 2nd harmonic.' },
@@ -41,7 +43,9 @@ export const GROUPS = [
     title: 'Amp',
     params: [
       { id: 'tone', label: 'Tone (output RC)', perform: true, min: 500, max: 20000, def: 7000, log: true, fmt: (v) => (v >= 1000 ? `${(v / 1000).toFixed(1)} kHz` : `${v.toFixed(0)} Hz`), hint: 'Corner of the RC low-pass after the pickup (tone pot and cable). Below about 2 kHz the note turns duller; higher up it changes little.' },
-      { id: 'amp', label: 'Amplifier', type: 'select', def: 'off', options: [['off', 'Direct (DI)'], ['combo', 'Valve combo, 10″ speaker']], hint: 'Most Pianets had no speaker and went into whatever amp was at hand. The combo clips softly and rolls off the top.' },
+      { id: 'amp', label: 'Amplifier', type: 'select', def: 'off', options: [['off', 'Direct (DI)'], ['combo', 'Valve combo, 10″ speaker']],
+        shortLabels: ['Direct', 'Valve combo'],
+        hint: 'Most Pianets had no speaker and went into whatever amp was at hand. The combo clips softly and rolls off the top.' },
       { id: 'drive', label: 'Amp drive', perform: true, min: 0, max: 1, def: 0.35, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} %`, showIf: (P) => P.amp === 'combo', hint: 'Asymmetric valve clipping, then the speaker’s band-pass.' },
     ],
   },

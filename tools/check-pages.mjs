@@ -195,7 +195,7 @@ const LEVEL = () => ({
 // the names among the controls that take two lines or are cut off (Jesse, 2026-12-27: "too long to fit in its space")
 const LONG_NAMES = () => {
   const out = new Set();
-  for (const lab of document.querySelectorAll('#controls .param label')) {
+  for (const lab of document.querySelectorAll('#controls .param:not([data-face=drawknob]) label')) { // (a drawknob's is engraved on it, in two lines where it needs them)
     if (lab.offsetParent === null) continue;
     const tops = [];
     for (const t of lab.childNodes) {

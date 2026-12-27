@@ -13,6 +13,7 @@ export const GROUPS = [
     params: [
       { id: 'disc', label: 'Disc', type: 'select', def: '54',
         options: [['54', '54 slots on the C ring, as built'], ['216', '216 slots on the C ring (four times as fine)'], ['864', '864 slots on the C ring (sixteen times as fine)']],
+        shortLabels: ['54 slots', '216', '864'],
         hint: 'One disc an octave carries the twelve semitones as twelve rings of slots, and a ring sounds its slots times the disc’s turns a second. Slots come in whole numbers, so every ring but the one the motor is set by (A) is a little out of tune: up to 12 ¢ on Toulon’s 54-slot disc, "permanently out of tune", as Tom Rhea put it. A finer disc rounds closer.' },
       { id: 'slot', label: 'Slot width', min: 0.02, max: 0.9, def: 0.06, step: 0.005, log: true, fmt: (v) => `${(v * 100).toFixed(v < 0.1 ? 1 : 0)} % of the pitch`,
         hint: 'How wide each slot is, as a fraction of the distance from one slot to the next. The slot is the window’s scanning aperture: it averages the screen over its width, which dulls the harmonics (each by sinc(n × width)) and lets more light through. Narrow is bright and faint; wide is dull and loud; at 100 % the disc would be all open and silent.' },
@@ -54,6 +55,7 @@ export const GROUPS = [
     params: [
       { id: 'lamp', label: 'Lamps', type: 'select', def: 'battery',
         options: [['battery', 'Batteries: a steady light'], ['50', '50 Hz mains (Paris)'], ['60', '60 Hz mains']],
+        shortLabels: ['Batteries', '50 Hz', '60 Hz'],
         hint: 'The four tungsten lamps that light the discs. On alternating current the filament cools a little between the peaks, so its light ripples at twice the mains frequency (about 5 % at 50 Hz): every held note brings a 100 Hz hum with it, and sidebands 100 Hz either side.' },
       { id: 'cell', label: 'Photocell', type: 'select', def: 'potassium',
         options: [['potassium', 'Potassium (Toulon’s choice)'], ['selenium', 'Selenium (the cell Toulon ruled out)']],
@@ -62,6 +64,7 @@ export const GROUPS = [
         hint: 'How hard the photocell’s tiny current drives the valve amplifier. A valve’s curve bends, more one way than the other. So the notes of a chord make sum and difference tones, faint at first and plain at full drive, where the peaks are rounded off too. A single note gains a little second harmonic.' },
       { id: 'speaker', label: 'Loudspeaker', type: 'select', def: 'cone',
         options: [['cone', 'Moving-coil cone (Rice and Kellogg, 1925)'], ['horn', 'Horn loudspeaker'], ['none', 'None: the amplifier’s output']],
+        shortLabels: ['Cone', 'Horn', 'None'],
         hint: 'A cone in a baffle answers from its resonance near 90 Hz up to where its paper stops moving as one, near 4.5 kHz. A horn starts higher (its flare’s cut-off near 180 Hz) and its driver’s diaphragm rings near 2.2 kHz. Without one, the lowest notes keep their fundamentals.' },
     ],
   },
