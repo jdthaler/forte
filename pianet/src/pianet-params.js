@@ -40,9 +40,9 @@ export const GROUPS = [
   {
     title: 'Amp',
     params: [
-      { id: 'tone', face: 'knob', label: 'Tone (output RC)', perform: true, min: 500, max: 20000, def: 7000, log: true, fmt: (v) => (v >= 1000 ? `${(v / 1000).toFixed(1)} kHz` : `${v.toFixed(0)} Hz`), hint: 'Corner of the RC low-pass after the pickup (tone pot and cable). Below about 2 kHz the note turns duller; higher up it changes little.' },
+      { id: 'tone', label: 'Tone (output RC)', perform: true, min: 500, max: 20000, def: 7000, log: true, fmt: (v) => (v >= 1000 ? `${(v / 1000).toFixed(1)} kHz` : `${v.toFixed(0)} Hz`), hint: 'Corner of the RC low-pass after the pickup (tone pot and cable). Below about 2 kHz the note turns duller; higher up it changes little.' },
       { id: 'amp', label: 'Amplifier', type: 'select', def: 'off', options: [['off', 'Direct (DI)'], ['combo', 'Valve combo, 10″ speaker']], hint: 'Most Pianets had no speaker and went into whatever amp was at hand. The combo clips softly and rolls off the top.' },
-      { id: 'drive', face: 'knob', label: 'Amp drive', perform: true, min: 0, max: 1, def: 0.35, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} %`, showIf: (P) => P.amp === 'combo', hint: 'Asymmetric valve clipping, then the speaker’s band-pass.' },
+      { id: 'drive', label: 'Amp drive', perform: true, min: 0, max: 1, def: 0.35, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} %`, showIf: (P) => P.amp === 'combo', hint: 'Asymmetric valve clipping, then the speaker’s band-pass.' },
     ],
   },
   {

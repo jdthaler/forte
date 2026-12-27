@@ -36,8 +36,7 @@ export const GROUPS = [
   {
     title: 'Resonators',
     params: [
-      { id: 'resonator', label: 'Resonators', face: 'selector', perform: true, type: 'select', def: 'regal', options: RESONATORS,
-        shortLabels: ['Cylinder', 'Funnel', 'Apple', 'None'],
+      { id: 'resonator', label: 'Resonators', perform: true, type: 'select', def: 'regal', options: RESONATORS,
         hint: 'What sits on each reed’s shallot. A regal’s resonators are a small fraction of a pipe’s length, so the tongue sets the pitch and they only colour it, each with a formant of its own: a cylinder’s nasal buzz, a funnel’s open brightness, a capped ball’s muffled hum, or the bare shallot’s raw rasp. Each kind is retuned for its reeds.' },
       { id: 'resLength', label: 'Resonator length', min: 0.6, max: 1.7, def: 1, log: true, fmt: times,
         hint: 'Each resonator longer or shorter than the voicer cut it: its formant moves, longer darker and more nasal, shorter thinner and brighter. The reeds are retuned for it. Applies to new notes.' },

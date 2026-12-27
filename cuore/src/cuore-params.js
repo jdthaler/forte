@@ -25,7 +25,7 @@ export const GROUPS = [
   {
     title: 'The cryostat',
     params: [
-      { id: 'tbase', label: 'Heat sink temperature', perform: true, face: 'dial', min: 7, max: 20, def: 10, step: 0.01, fmt: (v) => `${v.toFixed(2)} mK`,
+      { id: 'tbase', label: 'Heat sink temperature', perform: true, min: 7, max: 20, def: 10, step: 0.01, fmt: (v) => `${v.toFixed(2)} mK`,
         hint: 'The temperature of the copper the crystals hang from, held by the dilution refrigerator. Colder, the crystal’s heat capacity (∝ T³) is smaller and its heat drains sooner: short, sharp pulses, a thinner and brighter note, and a little quieter, since the bias holds the thermistor’s electrons well above the crystal. Warmer, the pulses linger and the tone darkens at much the same loudness up to about 15 mK, where CUORE took its first data; past that the note fades (to a fifth at 20 mK). The mod wheel warms it to 20 mK.' },
       { id: 'clamp', label: 'Teflon holders', min: 1, max: 100, def: 10, log: true, fmt: (v) => `${v < 10 ? v.toFixed(1) : v.toFixed(0)} nW/K`,
         hint: 'The thermal conductance of the PTFE clips that hold each crystal in its copper frame, and of the frame’s link to the heat sink: the way the heat leaves. Firmer (more conductance) and each pulse drains faster: a shorter pulse, a brighter and quieter note with less pile-up. Looser and the heat lingers: louder and darker.' },

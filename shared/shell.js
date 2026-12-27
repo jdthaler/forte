@@ -91,7 +91,7 @@ import { attachPresets } from './user-presets.js';
 import { choosePreset } from './presets.js';
 import { connectQuality, qualityControl, cpuReadout } from './quality.js';
 import { showLatency } from './latency.js';
-import { dress, faceOf } from './faces.js';
+import { dress } from './faces.js';
 import { EXPRESSION_IDS, responds, slideOf } from './expression.js'; // the Expression switches
 import { createMoves, markSlider, pageMoves, sliderAt, sliderValue } from './moves.js'; // what the faders and MPE move, and its marks
 import { host, pluginAudio, pageValue, keysFrom } from './in-plugin.js';
@@ -544,7 +544,7 @@ export function createShell(cfg) {
     if (g.id) det.dataset.group = g.id;
     if (g.bank) det.dataset.bank = '';
     // faces first, side by side, then the rest (the page's order, not the parameters')
-    for (const p of [...g.params].sort((a, b) => !!faceOf(b) - !!faceOf(a))) {
+    for (const p of [...g.params].sort((a, b) => !!b.face - !!a.face)) {
       if (EXPRESSION_IDS.includes(p.id) && !responds(cfg, p.id)) continue; // a switch for what this instrument doesn't answer to (yet)
       if (p.id === slides) continue;
       const wrap = document.createElement('div');
@@ -579,7 +579,7 @@ export function createShell(cfg) {
       }
       // a face: the control drawn as the instrument has it (shared/faces.js), named without the
       // explanation; the whole label stays its accessible name
-      const face = dress(wrap, p, input, { reset: () => shell.setParam(p.id, p.def), toSlider });
+      const face = dress(wrap, p, input, { reset: () => shell.setParam(p.id, p.def) });
       // the brackets that end a name, "Strike point (from centre)", in a span of their own: among the
       // main controls it is Strike point (shared/layout.css), and the whole to a screen reader
       const lab = wrap.dataset.face ? null : wrap.querySelector('label'), of = lab && GLOSS.exec(p.label);
@@ -619,14 +619,14 @@ export function createShell(cfg) {
     }
   }
   // Where MPE has the sliders now (moves.marks): a mark on each for each finger that moves it, and its readout there
-  // while one does; its cap stays where it is set (shared/layout.css --marks, --trail, --ring)
+  // while one does; its cap stays where it is set (shared/layout.css --marks, --trail)
   function showMarks() {
     const now = moves.marks();
     for (const id of marked) {
       if (now.has(id)) continue;
       marked.delete(id);
       const c = controls.get(id);
-      for (const v of ['--marks', '--trail', '--ring']) c.wrap.style.removeProperty(v);
+      for (const v of ['--marks', '--trail']) c.wrap.style.removeProperty(v);
       delete c.wrap.dataset.moved;
       refresh(id);
     }

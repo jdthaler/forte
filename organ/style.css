@@ -179,9 +179,8 @@ canvas { width: 100%; flex: 1; min-height: 0; display: block; }
 
 .sw-group { display: flex; flex-direction: column; gap: 5px; margin: 0 0 12px; } /* heads its group in the Controls panel */
 .sw-title { color: var(--muted); font-size: 13px; }
-/* the console as the B-3 has it (shared/faces.js draws the vibrato knob): tilt tabs, each with both
-   its legends, the lit one what it is set to; the Leslie's half-moon, its lever left for slow and
-   right for fast; the generator's Run switch */
+details.group .sw-title { display: none; } /* its group's title says it */
+/* the percussion's tabs as the B-3 has them, each with both its legends, the lit one what it is set to */
 .tilts { display: flex; gap: 4px; flex-wrap: wrap; }
 body[data-instrument] .tilt {
   box-sizing: border-box; width: 50px; height: 68px; min-height: 0; padding: 3px; border-radius: 10px; overflow: hidden;
@@ -189,33 +188,8 @@ body[data-instrument] .tilt {
 }
 .tilt span { flex: 1; display: grid; place-items: center; width: 100%; border-radius: 7px; color: var(--muted); }
 .tilt.on span:first-child, .tilt:not(.on) span:last-child { background: var(--solid-flat); color: var(--solid-ink); }
-.vib-console, .leslie-console { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
-#vib { border-radius: 8px; }
-#vib:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-/* the half-moon and its lever, with a legend where the lever points for each */
-.moon { --tilt: 0deg; position: relative; width: 150px; height: 88px; flex: none; }
-.moon-body {
-  position: absolute; left: 31px; bottom: 0; width: 88px; height: 44px; border-radius: 44px 44px 5px 5px; pointer-events: none;
-  background: var(--fill-3);
-}
-.moon-lever {
-  position: absolute; left: 50%; bottom: 3px; width: 8px; height: 52px; margin-left: -4px; border-radius: 4px; pointer-events: none;
-  transform-origin: 50% 100%; transform: rotate(var(--tilt)); transition: transform 0.16s cubic-bezier(0.4, 1.5, 0.5, 1);
-  background: var(--solid-flat); box-shadow: 0 2px 4px rgb(0 0 0 / 0.45);
-}
-.moon.bypassed :is(.moon-body, .moon-lever) { opacity: 0.55; }
-/* each legend's button takes its third of the switch, so the switch itself is pressed */
-body[data-instrument] .moon button {
-  position: absolute; bottom: 0; width: 33.3%; height: 100%; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none;
-  display: flex; align-items: flex-start; justify-content: center; font-size: 12.5px; line-height: 1; color: var(--muted);
-}
-body[data-instrument] .moon button:is(:nth-of-type(1), :nth-of-type(3)) { padding-top: 34px; }
-body[data-instrument] .moon button.on { color: var(--text); }
-.moon button:nth-of-type(1) { left: 0; } .moon button:nth-of-type(2) { left: 33.3%; } .moon button:nth-of-type(3) { right: 0; }
-.motor-row { display: flex; align-items: center; gap: 12px; }
-body[data-instrument] .motor { min-height: 0; padding: 0; border: 0; background: none; }
-.motor:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 .readout { font-variant-numeric: tabular-nums; color: var(--muted); }
+.param.check > #shaft { margin-left: auto; } /* the generator's speed, beside its motor's switch */
 
 #analysis { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 12px; }
 #analysis th, #analysis td { padding: 3px 6px; text-align: right; border-bottom: 1px solid var(--line); }

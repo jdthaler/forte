@@ -790,6 +790,14 @@ for (const i of ready) {
     assert.ok(strip.length <= 2, `${strip.length} controls in the strip: ${strip.map((p) => p.id)}`);
     for (const p of strip) assert.equal(p.perform, true, `${p.id} is in the strip but not marked perform`);
   });
+  // a value is a slider, a choice a dropdown, on or off a switch (Jesse, 2026-12-27); the exceptions, drawn as the
+  // instrument has them, are its stops, hand levers and tabs (shared/faces.js)
+  test(`${i.name}: no knob or rotary switch: a control drawn as the instrument has it (face) is a checkbox, a drawknob, a lever or a tab`, () => {
+    for (const p of [...mod.GROUPS, ...(mod.CONSOLE_GROUPS ?? [])].flatMap((g) => g.params)) if (p.face !== undefined) {
+      assert.equal(p.type, 'checkbox', p.id);
+      assert.ok(['drawknob', 'lever', 'tab'].includes(p.face), `${p.id}: ${p.face}`);
+    }
+  });
   // how many controls the page shows (shared/layout.js): Minimal, which it opens on, about a row of them (what is on
   // the real instrument, then its own physics); Basic, the next few, about another row
   test(`${i.name}: main names Minimal's controls, a row of them, and basic those Basic adds, each once, none every instrument has or already above the keys`, () => {

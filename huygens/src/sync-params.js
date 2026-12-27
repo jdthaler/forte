@@ -20,7 +20,7 @@ export const GROUPS = [
       { id: 'rSrc', label: 'Rail-sag coupling', kind: 'engine', min: 0, max: 200e3, step: 1000, def: 0,
         fmt: (v) => (v === 0 ? 'off' : `${(v / 1000).toFixed(0)} kΩ`),
         hint: 'Slow coupling through the shared supply’s source resistance. Weak — compare it with the pulses.' },
-      { id: 'pitchHold', label: 'Pitch-hold supply servo', face: 'toggle', faceLabel: 'Pitch hold', kind: 'engine', type: 'checkbox', def: true,
+      { id: 'pitchHold', label: 'Pitch-hold supply servo', kind: 'engine', type: 'checkbox', def: true,
         hint: 'Pulses only advance lamps, so locked chords run sharp. The servo trims the supply voltage, which scales every period equally: a chord starts sharp and settles within about a second. Off, it stays sharp.' },
     ],
   },
@@ -43,7 +43,7 @@ export const GROUPS = [
   {
     id: 'circuit', title: 'Oscillator circuit',
     params: [
-      { id: 'vNom', label: 'Supply voltage', face: 'dial', kind: 'engine', min: 100, max: 400, step: 1, def: 150, fmt: (v) => `${v.toFixed(0)} V`,
+      { id: 'vNom', label: 'Supply voltage', kind: 'engine', min: 100, max: 400, step: 1, def: 150, fmt: (v) => `${v.toFixed(0)} V`,
         hint: 'Higher supply → straighter ramp (more sawtooth-like). A low one also locks chords more strongly: at 100 V a whole tone merges into one pitch.' },
       { id: 'vStrike', label: 'Lamp striking voltage', kind: 'engine', min: 70, max: 110, step: 0.5, def: 90, fmt: (v) => `${v.toFixed(1)} V`,
         hint: 'The voltage at which a neon lamp fires and dumps its capacitor. Nearer the supply, the charging curve bends further before it fires: a rounder, less sawtooth-like wave. Each resistor is recut to keep its pitch, and the pulses’ capture window moves with the voltages, so how readily chords lock changes too. Higher is louder.' },

@@ -316,7 +316,7 @@ function addGroups() {
 // main, shared/shell.js; the organ's switches), in that order. Basic's: those, then what it marks
 // data-basic (the descriptor's basic). While they alone are on show they stand in a box of their
 // own, each leaving a mark where it came from, to go back to with Advanced: the ones drawn as the
-// instrument has them (stops, tabs, knobs: shared/faces.js) by their groups, and so is a bank of
+// instrument has them (stops, levers, tabs: shared/faces.js) by their groups, and so is a bank of
 // sliders (data-bank: a manual of the Telharmonium's stops); the rest side by side.
 const homes = new Map(); // one of these controls → the mark where it came from
 let marked = new Set(); // what a tour's step is about (tourLayout.mark)
@@ -362,9 +362,9 @@ function placeMain() {
     if (set.childElementCount > 1) set.prepend(el('h3', '', name));
   }
   // the sliders first, so that the volume is always in the same place; beside them the boxes, which are
-  // about three sliders high, where they fit. A surface and a bank are wide: beside one goes a single
-  // column (a bank is one slider high), and more have a line of their own above it
-  const n = rest.childElementCount, most = surfaces.length ? 3 : boxes.some((b) => b.classList.contains('bank')) ? 1 : Infinity;
+  // about three sliders high, where they fit. A surface and a bank are wide: beside a surface go nine at
+  // most, three high, beside a bank (one slider high) one, and more have a line of their own above it
+  const n = rest.childElementCount, most = surfaces.length ? 9 : boxes.some((b) => b.classList.contains('bank')) ? 1 : Infinity;
   rest.style.setProperty('--columns', n > most ? 6 : Math.ceil(n / 3));
   mainBox.replaceChildren(...[rest, ...boxes].filter((b) => b.childElementCount));
 }

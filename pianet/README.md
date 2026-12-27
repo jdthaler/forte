@@ -280,7 +280,7 @@ hard bass notes strike them.
 
 ### 6. Output
 
-An RC low-pass (the *Tone* knob) stands for the tone pot and cable. The
+An RC low-pass (the *Tone* slider) stands for the tone pot and cable. The
 optional valve combo is generic: asymmetric tanh clipping at 2×, then a
 10″ speaker's band-pass (80 Hz high-pass, cone resonance, a 2.4 kHz
 presence peak, 5 kHz roll-off). Switching it in or out crossfades over

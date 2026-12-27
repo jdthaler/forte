@@ -16,12 +16,10 @@ export const GROUPS = [
     title: 'Drum',
     params: [
       { id: 'drum', label: 'Drum', type: 'select', perform: true, def: 0, options: DRUMS.map((d, i) => [i, d]),
-        shortLabels: ['Timpani', 'Dayan', 'Bayan'],
         hint: 'Which drum every key is. Timpani: a calf or Mylar head on a copper kettle, sized and tightened so that its principal mode, (1,1), sounds the note. The tabla’s dayan: goatskin with a black syahi patch, tuned as players tune it, by its second harmonic, (1,1), an octave above the note. The bayan: the big bass drum of the pair, a looser head with a smaller patch, whose pitch the heel of the hand bends.' },
       { id: 'size', label: 'Drum size (× usual)', min: 0.6, max: 1.6, def: 1, log: true, fmt: times,
         hint: 'The head’s diameter against the usual drum for the note (a 66 cm kettle plays around D3, a 14 cm dayan around C♯4). A bigger head is tuned looser for the same note, so the air weighs more on it, and most on its lowest modes: the overtones spread wider above the note.' },
       { id: 'head', label: 'Head', type: 'select', def: 0, options: [[0, 'The drum’s own (Mylar on timpani, goatskin on tabla)'], [1, 'Mylar (polyester film)'], [2, 'Calfskin'], [3, 'Goatskin']],
-        shortLabels: ['Own', 'Mylar', 'Calf', 'Goat'],
         hint: 'The head’s weight, stiffness and losses. Mylar is light, stiff and rings long; calfskin is heavier and lossier, the timpani’s head before the 1950s; goatskin is the tabla’s.' },
       { id: 'loss', label: 'Head losses (× its own)', min: 0.1, max: 10, def: 1, log: true, fmt: times,
         hint: 'The head’s own internal friction, against what its material has. The air also takes energy away (the radiation, which the model works out mode by mode): low and simple modes lose most of theirs to it.' },
@@ -34,7 +32,6 @@ export const GROUPS = [
     params: [
       { id: 'beater', label: 'Beater', type: 'select', perform: true, def: 0,
         options: [[0, 'The drum’s own (felt mallet on timpani, fingers on tabla)'], [1, 'Soft felt mallet'], [2, 'Hard felt mallet'], [3, 'Wooden mallet'], [4, 'Fingertip']],
-        shortLabels: ['Own', 'Soft', 'Hard', 'Wood', 'Finger'],
         hint: 'What strikes the head: its weight and how stiff its tip is, so how long it stays on the head. A soft mallet stays longest and reaches only the low modes; wood bounces off at once and reaches them all.' },
       { id: 'strike', label: 'Strike point (from centre)', perform: true, min: 0, max: 0.95, def: 0.72, step: 0.01, fmt: (v) => `${pct(v)} of the radius`,
         hint: 'Where the beater lands, from the centre (0) to the rim (the mod wheel). Timpanists play about a quarter of the way in from the rim, where the (0,1) thud is weak and the harmonic (m,1) modes strong; at the centre only the round modes sound: a dull thump. The tabla’s Tun strikes the centre of the syahi, its Na the rim.' },

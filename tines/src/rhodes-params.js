@@ -89,13 +89,13 @@ export const GROUPS = [
   {
     id: 'amp', title: 'Suitcase and amp',
     params: [
-      { id: 'tremDepth', face: 'knob', label: 'Stereo vibrato depth', perform: true, kind: 'engine', min: 0, max: 1, step: 0.01, def: 0, fmt: (v) => v.toFixed(2),
+      { id: 'tremDepth', label: 'Stereo vibrato depth', perform: true, kind: 'engine', min: 0, max: 1, step: 0.01, def: 0, fmt: (v) => v.toFixed(2),
         hint: 'How far the suitcase’s vibrato, really an auto-pan, swings the sound between the two speakers: at 1 each side falls silent in turn. 0: off.' },
-      { id: 'tremRate', face: 'knob', label: 'Stereo vibrato rate', perform: true, kind: 'engine', min: 0.5, max: 10, step: 0.05, def: 4, fmt: (v) => `${v.toFixed(2)} Hz`,
+      { id: 'tremRate', label: 'Stereo vibrato rate', perform: true, kind: 'engine', min: 0.5, max: 10, step: 0.05, def: 4, fmt: (v) => `${v.toFixed(2)} Hz`,
         hint: 'How fast the suitcase’s vibrato pans from one speaker to the other and back.' },
-      { id: 'drive', face: 'knob', label: 'Amp drive', kind: 'engine', min: 0, max: 1, step: 0.01, def: 0.15, fmt: (v) => v.toFixed(2),
+      { id: 'drive', label: 'Amp drive', kind: 'engine', min: 0, max: 1, step: 0.01, def: 0.15, fmt: (v) => v.toFixed(2),
         hint: 'How hard the power amp is driven into its soft clipping: loud notes’ peaks are rounded off, warm at first, then gritty. Below 0.02 it is a straight wire.' },
-      { id: 'tone', face: 'knob', label: 'Speaker top end', kind: 'engine', min: 1500, max: 14000, def: 6000, log: true, fmt: (v) => `${(v / 1000).toFixed(1)} kHz`,
+      { id: 'tone', label: 'Speaker top end', kind: 'engine', min: 1500, max: 14000, def: 6000, log: true, fmt: (v) => `${(v / 1000).toFixed(1)} kHz`,
         hint: 'The corner of the speakers’ roll-off (a second-order low-pass): the bell partials and the bark above it fall away. Lower is darker.' },
       { id: 'voicing', label: 'Register voicing', kind: 'pickup', min: -8, max: 4, step: 0.1, def: -3, fmt: (v) => `${v.toFixed(1)} dB/oct`,
         hint: 'Pickup emf ∝ frequency, so an unvoiced bass is quiet. Real instruments are balanced by voicing. Live.' },

@@ -30,7 +30,6 @@ export const GROUPS = [
     params: [
       { id: 'build', label: 'Instrument', type: 'select', def: 'double',
         options: [['double', 'Harpsichord (Flemish double, wire strings)'], ['muselar', 'Virginal: muselar (plucked near the middle)'], ['spinett', 'Virginal: spinett (plucked near one end)'], ['lauten', 'Lute-harpsichord (Lautenwerck: gut strings)']],
-        shortLabels: ['Harpsichord', 'Muselar', 'Spinett', 'Lute-harpsichord'],
         hint: 'The same jacks, plectra and strings, built three ways. A virginal has one set of strings running across a box, both of its bridges on the soundboard, so each string drives the board at both ends: the muselar plucks them near the middle (round, flute-like), the spinett near one end (bright). The lute-harpsichord, Bach’s Lautenwerck, is a harpsichord strung in gut on a shorter scale, with a brass 4′: the gut’s own losses soak up the upper partials, so the tone is darker and dies sooner, like a lute’s.' },
     ],
   },

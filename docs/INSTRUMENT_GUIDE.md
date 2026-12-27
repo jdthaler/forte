@@ -397,7 +397,7 @@ idea needs it: leaving the preset puts it back, unless the player has moved it s
 
 Mark only the controls a player changes *while playing* with
 `perform: true`: stops and registrations, pedals and mutes, tremolo and
-vibrato, where the mallet strikes or the bow sits, the main physical knob
+vibrato, where the mallet strikes or the bow sits, the main physical control
 (the black hole's spin), and `volume`. The instrument's build (sizes,
 materials, losses), its voicing (felt hardness) and `room` are set once,
 so they stay in the Controls panel. The same flag fills the row above the
@@ -406,7 +406,7 @@ plugin window's keyboard.
 The page's strip, in the keyboard bar right above the keys, has only pedals and
 what stands in for one, marked `strip: true` as well: the piano's una
 corda, the clavier's mute, the viola organista's lifted dampers, the kalimba's
-and steel pan's let-ring. They are all switches. A knob, a slider or a menu never goes there, so that
+and steel pan's let-ring. They are all switches. A slider or a menu never goes there, so that
 the bar is alike on every page (Jesse, 2026-12-26), and neither does a switch that is no pedal (the
 regal's Tremulant, NMR's Echo train): what a player moves mid-phrase (a swell
 pedal, a crank's speed, a vowel) goes in `main`, among the first of Minimal's controls.
@@ -430,28 +430,26 @@ hidden. Mark 3–10 of them,
 set once (materials, dimensions, voicing) to the Controls panel and the
 presets.
 
-A control the real instrument has in a shape of its own can wear it: give
-the parameter `face` (`shared/faces.js`, styled in `shared/layout.css`), and
-the Controls panel draws it so. A checkbox can be a `'drawknob'` (an organ's
-or harmonium's stop: an ivory face that stands out when drawn), a `'lever'`
-(a harpsichord's hand stop, slid across), a `'tab'` (a Clavinet's rocker) or
-a `'toggle'` (an apparatus's bat-handle switch, its pilot lamp lit when on);
-a slider can be a `'knob'` (an amp's or a preamp's: drag up or right to turn
-it, Shift for fine, two taps for the default) or a `'dial'` (a supply's or
-a generator's knurled knob over a printed scale, its value in a readout); a
-dropdown can be a `'selector'` (a pointer knob over engraved positions: click
-a legend, click the knob to step, or drag it) or `'rockers'` (a bank of
-rocker tabs, one down at a time). A dropdown's legends are its options' names
-up to their explanation, or `shortLabels`, one to an option. The faces of a
-group come first, side by side; the input stays, out of sight, for the
-keyboard and screen readers. A face drops a label's trailing "(…)" as the
-strip does, or shows `faceLabel` instead (the harmonium's "8′" is "Principal
-8′" on its stop). Every page gives Output's `room` a knob and its `venue` a
-selector without being asked; every other slider is a fader lit up to its
-value and every other checkbox a lamp button. A checkbox in the strip that
+A value is a slider, a choice a dropdown, and on or off a switch, on every
+page (Jesse, 2026-12-27: knobs and rotary switches were fun, but no easier to
+use). The exceptions are few: what a player of the real instrument pulls or
+presses, one for each sound it adds, and reads at a glance as a set. Such a
+checkbox takes `face` (`shared/faces.js`, styled in `shared/layout.css`), and
+the Controls panel draws it so: a `'drawknob'` (an organ's or harmonium's
+stop, solid when drawn), a `'lever'` (a harpsichord's hand stop, slid across)
+or a `'tab'` (a Clavinet's rocker). The Tonewheel Organ's drawbars and its
+percussion's tabs, on its own page, are the others. A site test holds `face` to
+these three, on a checkbox; an amp's knob, a supply's dial or a
+rotary selector is a slider or a dropdown. A dropdown shows only the start of
+a long name when it is shut, so an option's name begins with what tells it
+from the others.
+The faces of a group come first, side by side; the input stays, out of sight,
+for the keyboard and screen readers. A face drops a label's trailing "(…)" as
+the strip does, or shows `faceLabel` instead (the harmonium's "8′" is
+"Principal 8′" on its stop). A checkbox in the strip that
 is a pedal (the vibraphone's, Una corda) takes `pedal: true` and is drawn as
 one. A long dropdown in an order of its own can take `slider: true`: it is
-drawn as a fader with a stop for each option, the option's name its readout
+drawn as a slider with a stop for each option, the option's name its readout
 (2d CFTs' theories in order of c).
 A dropdown that only sets other controls, a shortcut (2d CFTs' Named
 theory), is page-only (`pageOnly`, so no plugin parameter) with
@@ -463,7 +461,6 @@ following, and the plugins' window draws it too, from the page's own code,
 setting the plugin's parameters as a hand would. A page that builds its own controls calls `dress()` on each and its
 `show()` when the value changes. Faces change the page only: the plugins'
 windows and the native tables ignore them.
-Keep faces to what the instrument really has, a few to a group.
 
 ### Page and views
 

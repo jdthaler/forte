@@ -63,7 +63,7 @@ dipole has a Bohr line:
 
   ⟨x⟩(t) − x̄ = Σ_{m<n} 2 c_m cₙ x_mn cos(ω_mn t),  ω_mn = (Eₙ − E_m)/ħ.
 
-The *Detector* knob picks what you listen to, and each choice is a real way
+The *Detector* menu picks what you listen to, and each choice is a real way
 of picking up an oscillating dipole, or of feeling the packet arrive:
 
 * **Electrode** (near field): ⟨x⟩ itself, AC-coupled. It measures the dipole
