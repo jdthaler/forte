@@ -143,9 +143,16 @@ const CLICK = { timeout: 10_000 };
 
 // A page has opened when it has fetched what it asks for and its own scripts have run. Half a second
 // with nothing to fetch can come before that on a busy runner (between a module and the ones it
-// imports), and a page counted then has no keys yet; its load event waits for its modules.
+// imports), and a page counted then has no keys yet. Its load event waits for its modules, but not for
+// what they do after awaiting the model's WebAssembly, which is to build the controls and the keys: so an
+// instrument's page has opened once it has both (without them in 30 s it is checked as it is, and fails).
 const QUIET = { waitUntil: 'networkidle', timeout: 30_000 };
-async function opened(tab, going) { await going; await tab.waitForLoadState('load', { timeout: 30_000 }); }
+const BUILT = () => !document.body.matches('[data-instrument]') || !!(document.querySelector('.wk') && document.querySelector('#preset option[value="__default"]'));
+async function opened(tab, going) {
+  await going;
+  await tab.waitForLoadState('load', { timeout: 30_000 });
+  await tab.waitForFunction(BUILT, null, { timeout: 30_000 }).catch(() => {});
+}
 
 // Listen on two cards in turn: each should say ■ Stop and play its own demo.
 async function listen(tab) {
