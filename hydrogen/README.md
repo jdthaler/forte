@@ -195,7 +195,7 @@ j's share, and with the levels' populations; Dirac's levels depend on j
 alone, so Hα's seven components fall at five frequencies. They are 0.3
 cm⁻¹ apart, 2 × 10⁻⁵ of the line, which on A3 is a beat every three
 minutes: inaudible, and narrower than the lines' widths. The
-*Fine-structure constant* knob is a what-if: α up to 40 times its value.
+*Fine structure α* is a what-if: α up to 40 times its value.
 The splitting grows as α², and the components are played as separate
 tones once they are more than 0.02 Hz apart. The Lamb shift (QED) is left
 out.
@@ -308,8 +308,8 @@ electronic state is a ladder of levels:
   is Fulcher-α, the red and orange lines of a hydrogen tube (its Q1 0–0
   at 601.83 nm, where d's energy is set). a³Σg⁺ empties into the
   repulsive b³Σu⁺, whose continuum is left out.
-- **The atoms**: hydrogen up to n = 20, as the hydrogen lamp's. The *Atoms
-  among the molecules* parameter sets their share of the light.
+- **The atoms**: hydrogen up to n = 20, as the hydrogen lamp's. The *Atoms in
+  the gas* parameter sets their share of the light.
 
 Each line is one transition, v′ J′ → v″ J″. The page names them by
 branch: the ground state's 1–0 S(1), the bands' B, C or d v′–v″ R, Q or P

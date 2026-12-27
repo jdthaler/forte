@@ -23,6 +23,8 @@ export const GROUPS = [
         hint: 'A phial half full of water, standing in water, joined to the conductor, as in Delaborde’s third experiment: it stores about 18 times the charge, so with the globe still six notes held take a minute to run the charge down by a third, where the bare conductor lasts four seconds.' },
       { id: 'leak', label: 'Charge holds for', min: 2, max: 3600, def: 600, log: true, fmt: (v) => (v < 120 ? `${v.toFixed(0)} s` : `${(v / 60).toFixed(0)} min`),
         hint: 'How long the charge takes to leak away into the air and along the silk with the globe still: long on a dry day, seconds on a damp one. Short, and the globe can hold only a low charge, however it is turned: soft, slow strokes.' },
+      { id: 'crack', label: 'Spark crack', min: 0, max: 0.01, def: 0.0005, step: 0.0001, fmt: (v) => (v > 0 ? `${(v * 100).toFixed(2)} % of each spark’s energy` : 'silent'),
+        hint: 'How much of each spark’s energy reaches you as its crack: the sparks between clapper and bell at every stroke, and the bigger one at the lever as a key goes down. Delaborde saw them in the dark; how much a spark this small gives the air is a choice for the ear here, not a measured figure. 0 leaves the bells alone.' },
     ],
   },
   {
@@ -30,9 +32,9 @@ export const GROUPS = [
     params: [
       { id: 'unison', label: 'Unison', min: 0, max: 20, def: 3, step: 0.5, fmt: (v) => `${v.toFixed(1)} ¢ apart`,
         hint: 'How far apart each note’s two bells are tuned. Delaborde hung two in unison for every note; no two bells are cast exactly alike, so they beat: at 3 ¢ about once a second at c². 0, and the clapper strikes one pitch.' },
-      { id: 'eta', label: 'Bronze loss factor η', min: 5e-5, max: 2e-3, def: 2.5e-4, log: true, fmt: (v) => v.toExponential(1),
+      { id: 'eta', label: 'Bronze loss η', min: 5e-5, max: 2e-3, def: 2.5e-4, log: true, fmt: (v) => v.toExponential(1),
         hint: 'The bell metal’s internal loss. Less, and each stroke rings longer, so the strokes run into one sustained, wavering tone; more, and each is a separate ting.' },
-      { id: 'strike', label: 'Where the clapper strikes', min: 0, max: 0.5, def: 0.06, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} % of the height above the lip`,
+      { id: 'strike', label: 'Strike point (where the clapper lands)', min: 0, max: 0.5, def: 0.06, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} % of the height above the lip`,
         hint: 'How high on the bowl the clapper strikes. The lip gives way most and swallows most of the clapper’s speed; higher up the wall is stiffer and sends it back sooner: at c³ about twelve strokes a second near the lip, seventeen a third of the way up, each a little softer. Higher still, other modes take over, and the bells up to c³ sound glassier.' },
     ],
   },
@@ -52,21 +54,14 @@ export const GROUPS = [
   {
     title: 'Keys',
     params: [
-      { id: 'travel', label: 'Key: the lever’s travel', min: 2, max: 200, def: 12, log: true, fmt: (v) => `${v < 10 ? v.toFixed(1) : v.toFixed(0)} ms at velocity 0.7`,
+      { id: 'travel', label: 'Lever travel time', min: 2, max: 200, def: 12, log: true, fmt: (v) => `${v < 10 ? v.toFixed(1) : v.toFixed(0)} ms at velocity 0.7`,
         hint: 'How long a key takes to lift its lever from the charged rod onto the earthed one, half a pouce away. The bell goes to earth in a spark as the lever nears the rod, and only then does its clapper start, so a slow key starts the note late. A softer touch takes longer: twice as long for every 0.15 of velocity; the lever falls back as the key comes up, twice as slowly for every 0.1 slower a lift.' },
-      { id: 'leverGap', label: 'Lever: stops short of earth', min: 0, max: 0.006, def: 0, step: 0.0001, fmt: (v) => (v > 0 ? `${mm(v)} short of the earthed rod` : 'on the earthed rod'),
+      { id: 'leverGap', label: 'Lever stops short (of earth)', min: 0, max: 0.006, def: 0, step: 0.0001, fmt: (v) => (v > 0 ? `${mm(v)} short of the earthed rod` : 'on the earthed rod'),
         hint: 'A key held part way: the lever stops short of the earthed rod. The bell sparks its charge away as the lever passes, then fills again from its clapper, stroke by stroke, until it can spark across the gap left: over a few seconds the tremolo slows and softens, and quickens again at each spark. Too wide a gap for the charge to jump, and the clapper never starts.' },
       { id: 'velocity', label: 'Velocity (computer keys)', min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => `${v.toFixed(2)} · the lever over in ${(2 ** ((0.7 - v) / 0.15)).toFixed(2)} × its time`,
         hint: 'How hard the computer keys play. A softer key brings the lever over more slowly, so the tremolo starts a little later.' },
       { id: 'fullRange', label: 'Full range (A0–C8)', type: 'checkbox', def: false,
         hint: 'Open the whole keyboard. Below c² the bells grow past a tenth of a metre and a third of a kilogram (c, two octaves lower, would be 43 cm across and 21 kg); above c⁴ they shrink to a couple of centimetres, ringing high and short.' },
-    ],
-  },
-  {
-    title: 'Listening',
-    params: [
-      { id: 'crack', label: 'Spark crack', min: 0, max: 0.01, def: 0.0005, step: 0.0001, fmt: (v) => (v > 0 ? `${(v * 100).toFixed(2)} % of each spark’s energy` : 'silent'),
-        hint: 'How much of each spark’s energy reaches you as its crack: the sparks between clapper and bell at every stroke, and the bigger one at the lever as a key goes down. Delaborde saw them in the dark; how much a spark this small gives the air is a choice for the ear here, not a measured figure. 0 leaves the bells alone.' },
     ],
   },
   {

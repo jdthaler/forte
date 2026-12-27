@@ -144,7 +144,7 @@ cloth.
 **Bridge and soundboard.** The strings end on a bridge on a soundboard of thin
 spruce, here a rectangle 1.45 × 0.82 m with bending stiffness
 D = 1.4·10⁹ h³ Pa·m³ and mass 600 h kg/m² for thickness h (the ribs smeared
-in; *Soundboard thickness*, 4 mm). It is glued down all round, so its edges are
+in; *Board thickness*, 4 mm). It is glued down all round, so its edges are
 clamped: each mode has the shape of a clamped beam's along either side, and the
 frequency Rayleigh's quotient gives that shape (Warburton 1954). At 4 mm its
 first mode is at 37 Hz; on simple supports it would be at 19. Real boards with
@@ -192,7 +192,7 @@ at once and a middle one in a fraction of a second, but a partial with a node
 under the pad rings on a moment: half a second after the key comes up, on a note
 held for a second, FF is down 23 dB and F 13, where c¹ is down 47 and c² 80.
 The right knee lever (Space, CC64) lifts them all; then every string is free to
-ring along with the sounding ones through the bridge (*Sympathetic resonance*:
+ring along with the sounding ones through the bridge (*Sympathetic strings*:
 each string's 16 lowest partials below 4 kHz, in its unison's in-phase motion).
 *Full range* adds the strings beyond FF–g³, and those above g³ have no dampers.
 
@@ -281,7 +281,7 @@ tools/render-fortepiano.mjs                      node tools/render-fortepiano.mj
   driven along the whole bridge, and its first mode lies
   higher. The board is driven one way: it does not pull
   the strings' frequencies or act back on them, and different keys couple only
-  through *Sympathetic resonance*. The microphones are in the far field, with
+  through *Sympathetic strings*. The microphones are in the far field, with
   no room (*Room* adds one).
 * **No action noise.** The knock of the key, the Kapsel and the back check is
   not modelled, nor the hammer shank's flex; the hammer strikes all its strings

@@ -17,7 +17,7 @@
 namespace forte::ondes {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { mode, glide, vibrato, vibRate, press, lift, balance, pull, drift, tO, tC, tg, tG, tN, width, octave, souffle, dP, dR, dM, dPalme, springT60, gongD, gongT60, palmeT60, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { mode, glide, vibrato, vibRate, press, lift, balance, pull, drift, tO, tC, tg, tG, tN, width, octave, souffle, dP, dPalme, palmeT60, dR, springT60, dM, gongD, gongT60, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -36,13 +36,13 @@ inline const FormatSegment kFormat_width[] = {{kNoLimit, "", " %", 100, 0, 0, fa
 inline const FormatSegment kFormat_octave[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_souffle[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_dP[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
-inline const FormatSegment kFormat_dR[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
-inline const FormatSegment kFormat_dM[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_dPalme[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_palmeT60[] = {{9.999999999999998, "", " s", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_dR[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_springT60[] = {{kNoLimit, "", " s", 1, 0, 1, false, false, false, false}};
+inline const FormatSegment kFormat_dM[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_gongD[] = {{kNoLimit, "", " cm", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_gongT60[] = {{9.999999999999998, "", " s", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 0, false, false, false, false}};
-inline const FormatSegment kFormat_palmeT60[] = {{9.999999999999998, "", " s", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const char *const kChoices_venue[] = {"Studio", "Room", "Recital hall", "Concert hall", "Cathedral"};
 inline const char *const kKeys_venue[] = {"studio", "room", "recital", "hall", "cathedral"};
@@ -82,17 +82,17 @@ inline const ParamInfo kParams[p::count] = {
   {"tg", "g (petit gambe)", "Timbres", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
   {"tG", "G (gambe)", "Timbres", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
   {"tN", "N (nasillard)", "Timbres", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
-  {"width", "Nasillard pulse width", "Timbres", ParamKind::continuous, 0.05, 0.5, 0.15, 0.01, false, false, nullptr, 0, kFormat_width, 1},
+  {"width", "Nasillard width (of its pulse)", "Timbres", ParamKind::continuous, 0.05, 0.5, 0.15, 0.01, false, false, nullptr, 0, kFormat_width, 1},
   {"octave", "8 (octaviant)", "Timbres", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_octave, 1},
   {"souffle", "S (souffle)", "Timbres", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_souffle, 1},
   {"dP", "Principal (D1)", "Diffuseurs", ParamKind::continuous, 0, 1, 1, 0.01, false, false, nullptr, 0, kFormat_dP, 1},
-  {"dR", "Résonance (D2): springs", "Diffuseurs", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_dR, 1},
-  {"dM", "Métallique (D3): tam-tam", "Diffuseurs", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_dM, 1},
-  {"dPalme", "Palme (D4): strings", "Diffuseurs", ParamKind::continuous, 0, 1, 0.3, 0.01, false, true, nullptr, 0, kFormat_dPalme, 1},
+  {"dPalme", "Palme (D4, strings)", "Diffuseurs", ParamKind::continuous, 0, 1, 0.3, 0.01, false, true, nullptr, 0, kFormat_dPalme, 1},
+  {"palmeT60", "Palme strings’ ring (T60)", "Diffuseurs", ParamKind::continuous, 0.5, 15, 3, 0, true, false, nullptr, 0, kFormat_palmeT60, 2},
+  {"dR", "Résonance (D2, springs)", "Diffuseurs", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_dR, 1},
   {"springT60", "Springs’ ring (T60)", "Diffuseurs", ParamKind::continuous, 0.3, 8, 2.5, 0, true, false, nullptr, 0, kFormat_springT60, 1},
+  {"dM", "Métallique (D3, tam-tam)", "Diffuseurs", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_dM, 1},
   {"gongD", "Tam-tam diameter", "Diffuseurs", ParamKind::continuous, 40, 75, 55, 1, false, false, nullptr, 0, kFormat_gongD, 1},
   {"gongT60", "Tam-tam’s ring (T60 at 1 kHz)", "Diffuseurs", ParamKind::continuous, 0.5, 15, 4, 0, true, false, nullptr, 0, kFormat_gongT60, 2},
-  {"palmeT60", "Palme strings’ ring (T60)", "Diffuseurs", ParamKind::continuous, 0.5, 15, 3, 0, true, false, nullptr, 0, kFormat_palmeT60, 2},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},

@@ -20,7 +20,7 @@ export const GROUPS = [
         hint: 'How hard the lightning strikes for the computer keys (a MIDI keyboard’s velocity does the same): its current, and so how loud its radio crack and its whistler are.' },
       { id: 'sferic', label: 'Sferic (the lightning’s crack)', perform: true, min: 0, max: 1, def: 0.3, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} %`,
         hint: 'How loud the lightning’s own radio crack is, heard straight along the ground between the Earth and the ionosphere: a click, then a tweek, a ping that slides down onto the waveguide’s cutoff (about 1.8 kHz at night) and its harmonics. 0: the whistler alone.' },
-      { id: 'distance', label: 'Lightning’s distance', min: 200, max: 8000, def: 2000, log: true, fmt: km, showIf: (P) => P.sferic > 0,
+      { id: 'distance', label: 'Distance (of the lightning)', min: 200, max: 8000, def: 2000, log: true, fmt: km, showIf: (P) => P.sferic > 0,
         hint: 'How far away the stroke is, along the ground. The farther, the longer the waveguide stretches the tweek: a near stroke is a click, a far one a drawn-out ping. How loud the stroke is, Sferic sets, whatever the distance.' },
       { id: 'iono', label: 'Ionosphere height', min: 60, max: 100, def: 85, step: 0.5, fmt: (v) => `${v.toFixed(1)} km`, showIf: (P) => P.sferic > 0,
         hint: 'The height the ionosphere reflects the crack from: about 85 km at night, 70 km by day. The waveguide between it and the ground cuts off below c / 2h, the note the tweeks ring down to (1.76 kHz at 85 km).' },
@@ -40,15 +40,17 @@ export const GROUPS = [
     ],
   },
   {
-    title: 'The echoes',
+    title: 'The echoes and the receiver',
     params: [
-      { id: 'receiver', label: 'Receiver', face: 'selector', shortLabels: ['Far end', 'Near'], type: 'select', def: 'conjugate',
-        options: [['conjugate', 'At the other end of the line (1, 3, 5 … hops)'], ['source', 'Near the lightning (2, 4, 6 … hops)']],
+      { id: 'receiver', label: 'Receiver', type: 'select', def: 'conjugate',
+        options: [['conjugate', 'At the other end of the line (1, 3, 5 … hops)'], ['source', 'Near the lightning (2, 4, 6 … hops)']], shortLabels: ['Far end', 'Near'],
         hint: 'At the field line’s other end, the whistler arrives after one hop, and its echoes after three, five and more. Near the lightning, it is heard only once it has come back, after two hops, twice as spread out.' },
       { id: 'echo', label: 'Echoes (the ionosphere’s reflection)', perform: true, min: 0, max: 0.95, def: 0.35, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} %`,
         hint: 'How much of the whistler the ionosphere at each end sends back up the field line. Each echo travels the line twice more, so it comes later, falls more slowly and is spread thinner: an echo train. Hold the key or the pedal for it: the first echo comes 14 s after the note at C4 and 2 s after it at C7, sooner in thinner plasma.' },
-      { id: 'travel', label: 'Real travel time', face: 'toggle', type: 'checkbox', def: false,
+      { id: 'travel', label: 'Real delay (the trip along the field line)', type: 'checkbox', def: false,
         hint: 'Off: the whistler starts as you press the key. On: you hear the lightning’s crack at once and the whistler only when it arrives, after its trip along the field line: a second at C7, seven at C4, over two minutes at the bottom of the keyboard. Hold the key or the pedal until it does.' },
+      { id: 'release', label: 'Release (the receiver fades)', min: 0.05, max: 8, def: 1.2, log: true, fmt: secs,
+        hint: 'Nothing stops a whistler on its way, so letting go of a key turns its receiver down instead, over this time. The pedal (Space) keeps the receivers open.' },
     ],
   },
   {
@@ -56,15 +58,8 @@ export const GROUPS = [
     params: [
       { id: 'chorus', label: 'Chorus (held keys)', perform: true, min: 0, max: 40, def: 0, step: 0.1, fmt: (v) => (v ? `${v.toFixed(1)} a second` : 'none'),
         hint: 'While a key is held, hot electrons injected into its field line (at dawn, after a substorm) sing rising tones near the equator: chorus. This is how many come a second; key pressure brings more, and the mod wheel sets it.' },
-      { id: 'element', label: 'Chorus element length', min: 0.05, max: 2, def: 0.35, log: true, fmt: secs, showIf: (P) => P.chorus > 0,
+      { id: 'element', label: 'Element length (of the chorus)', min: 0.05, max: 2, def: 0.35, log: true, fmt: secs, showIf: (P) => P.chorus > 0,
         hint: 'How long each rising chorus element takes to sweep from between an eighth and a third of the gyrofrequency up to nearly half of it, where it stops.' },
-    ],
-  },
-  {
-    title: 'Listening',
-    params: [
-      { id: 'release', label: 'Release (the receiver fades)', min: 0.05, max: 8, def: 1.2, log: true, fmt: secs,
-        hint: 'Nothing stops a whistler on its way, so letting go of a key turns its receiver down instead, over this time. The pedal (Space) keeps the receivers open.' },
     ],
   },
   {

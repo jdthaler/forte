@@ -11,7 +11,7 @@ that sit at the bell-like, inharmonic ratios of a pillbox's Bessel zeros. A
 bunch in step with the accelerating mode rings it almost alone. Out of step,
 or off the axis, or short, it rings the rest, and the passband's modes beat.
 Held keys send a train of bunches that builds the field up (**beam loading**)
-until the field squeezes the cells out of tune (**Lorentz-force detuning**),
+until the field squeezes the cells out of tune (**Lorentz detuning**),
 or until the niobium goes normal and the field collapses (**a quench**).
 Nothing is sampled: every mode's frequency, the kick a bunch gives it and the
 rate it loses its energy come from the cavity's geometry, the couplers and
@@ -88,7 +88,7 @@ a longitudinal node up and away from the others.
 ### 2. N cells: passbands
 
 The cells are coupled through their irises, each to its neighbours with a
-coupling k (**Cell-to-cell coupling**; TESLA's is 1.87 %). In the circuit
+coupling k (**Cell coupling**; TESLA's is 1.87 %). In the circuit
 model of Nagle, Knapp & Knapp (1967) each cell is a resonator, and cell n's
 field X_n obeys
 
@@ -165,7 +165,7 @@ Each mode's energy decays at 2πf/Q_L, its loaded Q from three things:
   0.2 s at 7 K and 0.01 s at 9 K; above T_c (**Helium bath**) the cavity is a
   normal metal, Q₀ ≈ 2 × 10⁵. Every key's walls are a 1.3 GHz cavity's.
 
-Letting go of a key pushes the coupler's antenna in to **Coupler on release**
+Letting go of a key pushes the coupler's antenna in to **Release Q**
 (3 × 10⁷), so the cavity rings out in about 0.15 s at C4. The pedal keeps it
 back.
 
@@ -194,7 +194,7 @@ The field's radiation pressure pushes the walls in at the equator and out at
 the irises, which lowers the frequency in proportion to the stored energy:
 Δf = −K E². TESLA's cavities detune by about 600 Hz at 25 MV/m, more than their
 bandwidth of 430 Hz (Aune et al. 2000), though of 1.3 GHz that is only 0.0008
-cents: to be heard, it is exaggerated here. **Lorentz-force detuning** gives the
+cents: to be heard, it is exaggerated here. **Lorentz detuning** gives the
 detuning, in cents, at the field one full-velocity bunch leaves. The walls do
 not follow the force at once: they are a mechanical resonator (**Mechanical
 resonance**, Q = 3), so a hard strike starts in tune, sags in about half a
@@ -209,7 +209,7 @@ beam, which is what limits a train's buildup on a real linac.
 If the field in any cell passes the **Quench field** (in units of a
 full-velocity bunch's), the niobium goes normal: the whole cavity's walls
 take the normal-conducting Q₀ and the field collapses in milliseconds. After
-**Recovery after a quench** the helium has it superconducting again, and a
+**Quench recovery** the helium has it superconducting again, and a
 train still running builds the field up again: a held note that pulses.
 
 ### 8. What you hear

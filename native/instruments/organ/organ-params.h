@@ -17,16 +17,13 @@
 namespace forte::organ {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { tuning, mains, inertia, spinUp, levels, relief, drift, crosstalk, leakage, loading, spread, bounce, contactTime, travel, percFastTau, percSlowTau, percLevel, sections, sectionDelay, scanRate, hornSlow, hornFast, drumSlow, drumFast, hornAccel, hornDecel, drumAccel, drumDecel, hornRadius, micDist, micSpread, crossover, balance, reflections, drive, expression, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, drawbar1, drawbar2, drawbar3, drawbar4, drawbar5, drawbar6, drawbar7, drawbar8, drawbar9, percOn, percSoft, percFast, percThird, vib, leslie, motor, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { tuning, levels, relief, drift, crosstalk, leakage, mains, inertia, spinUp, spread, bounce, contactTime, travel, loading, percFastTau, percSlowTau, percLevel, sections, sectionDelay, scanRate, rotorSlow, rotorFast, rotorInertia, crossover, balance, hornRadius, reflections, micDist, micSpread, drive, expression, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, drawbar1, drawbar2, drawbar3, drawbar4, drawbar5, drawbar6, drawbar7, drawbar8, drawbar9, percOn, percSoft, percFast, percThird, vib, leslie, motor, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
 inline const char *const kChoices_tuning[] = {"Hammond gear ratios (real)", "Exact equal temperament", "Ideal harmonics, one set per key"};
 inline const char *const kKeys_tuning[] = {"gears", "et", "harmonic"};
 namespace tuning_ { enum : int { gears, et, harmonic }; }
-inline const FormatSegment kFormat_mains[] = {{kNoLimit, "", " Hz", 1, 0, 1, false, false, false, false}};
-inline const FormatSegment kFormat_inertia[] = {{kNoLimit, "", " s", 1, 0, 1, false, false, false, false}};
-inline const FormatSegment kFormat_spinUp[] = {{kNoLimit, "", " s", 1, 0, 1, false, false, false, false}};
 inline const char *const kChoices_levels[] = {"B-3: measured levels, filters, tapering", "Flat: every wheel and key alike"};
 inline const char *const kKeys_levels[] = {"b3", "flat"};
 namespace levels_ { enum : int { b3, flat }; }
@@ -34,31 +31,29 @@ inline const FormatSegment kFormat_relief[] = {{kNoLimit, "", " % of the gap", 1
 inline const FormatSegment kFormat_drift[] = {{kNoLimit, "", " %", 1, 0, 0, false, false, true, false}};
 inline const FormatSegment kFormat_crosstalk[] = {{-79, "off", "", 1, -80, -1, false, false, false, false}, {kNoLimit, "", " dB", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_leakage[] = {{-89, "off", "", 1, -90, -1, false, false, false, false}, {kNoLimit, "", " dB", 1, 0, 0, false, false, false, false}};
-inline const FormatSegment kFormat_loading[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
+inline const FormatSegment kFormat_mains[] = {{kNoLimit, "", " Hz", 1, 0, 1, false, false, false, false}};
+inline const FormatSegment kFormat_inertia[] = {{kNoLimit, "", " s", 1, 0, 1, false, false, false, false}};
+inline const FormatSegment kFormat_spinUp[] = {{kNoLimit, "", " s", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_spread[] = {{kNoLimit, "", " ms", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_bounce[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_contactTime[] = {{kNoLimit, "", " µs", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_travel[] = {{kNoLimit, "", " of 9 contacts", 8.998248128682903, 0.007007485268360057, 0, false, false, false, false}};
+inline const FormatSegment kFormat_loading[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_percFastTau[] = {{kNoLimit, "", " s", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_percSlowTau[] = {{kNoLimit, "", " s", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_percLevel[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_sections[] = {{kNoLimit, "", "", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_sectionDelay[] = {{kNoLimit, "", " µs", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_scanRate[] = {{kNoLimit, "", " Hz", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_hornSlow[] = {{kNoLimit, "", " rpm", 59.99271446785241, 0.00801408536235663, 0, false, false, false, false}};
-inline const FormatSegment kFormat_hornFast[] = {{kNoLimit, "", " rpm", 59.998875745773006, 0.011236181846724596, 0, false, false, false, false}};
-inline const FormatSegment kFormat_drumSlow[] = {{kNoLimit, "", " rpm", 59.99271446785241, 0.00801408536235663, 0, false, false, false, false}};
-inline const FormatSegment kFormat_drumFast[] = {{kNoLimit, "", " rpm", 59.99808623555107, 0.051425416796657485, 0, false, false, false, false}};
-inline const FormatSegment kFormat_hornAccel[] = {{kNoLimit, "", " s", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_hornDecel[] = {{kNoLimit, "", " s", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_drumAccel[] = {{kNoLimit, "", " s", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_drumDecel[] = {{kNoLimit, "", " s", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_hornRadius[] = {{kNoLimit, "", " cm", 100, 0, 1, false, false, false, false}};
-inline const FormatSegment kFormat_micDist[] = {{kNoLimit, "", " m", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_micSpread[] = {{kNoLimit, "", "°", 1, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_rotorSlow[] = {{kNoLimit, "", " rpm", 59.99271446785241, 0.00801408536235663, 0, false, false, false, false}};
+inline const FormatSegment kFormat_rotorFast[] = {{kNoLimit, "", " rpm", 59.998875745773006, 0.011236181846724596, 0, false, false, false, false}};
+inline const FormatSegment kFormat_rotorInertia[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_crossover[] = {{kNoLimit, "", " Hz", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_balance[] = {{-0.01, "drum ", "%", -100, 0, 0, false, false, true, false}, {0.009999999999999998, "even", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "horn ", "%", 100, 0, 0, false, false, true, false}};
+inline const FormatSegment kFormat_hornRadius[] = {{kNoLimit, "", " cm", 100, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_reflections[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
+inline const FormatSegment kFormat_micDist[] = {{kNoLimit, "", " m", 1, 0, 2, false, false, false, false}};
+inline const FormatSegment kFormat_micSpread[] = {{kNoLimit, "", "°", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_drive[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_expression[] = {{0.9872162398137365, "", " dB", 40.02329644729183, -40.01164822364591, 0, false, false, false, false}, {0.99, "", " dB", 1, 0, 0, false, false, false, false}, {kNoLimit, "", " dB", 40.02329644729183, -40.01164822364591, 0, false, false, false, false}};
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
@@ -101,40 +96,35 @@ inline const char *const kKeys_leslie[] = {"bypass", "slow", "fast", "stop"};
 namespace leslie_ { enum : int { bypass, slow, fast, stop }; }
 
 inline const ParamInfo kParams[p::count] = {
-  {"tuning", "Tuning", "Tone generator", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_tuning, 3, nullptr, 0, kKeys_tuning},
-  {"mains", "Mains frequency", "Tone generator", ParamKind::continuous, 45, 65, 60, 0.1, false, false, nullptr, 0, kFormat_mains, 1},
-  {"inertia", "Coast-down time", "Tone generator", ParamKind::continuous, 1, 20, 6, 0, true, false, nullptr, 0, kFormat_inertia, 1},
-  {"spinUp", "Spin-up time", "Tone generator", ParamKind::continuous, 0.2, 5, 1.2, 0, true, false, nullptr, 0, kFormat_spinUp, 1},
-  {"levels", "Generator and wiring", "Tone generator", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_levels, 2, nullptr, 0, kKeys_levels},
-  {"relief", "Tooth relief", "Tone generator", ParamKind::continuous, 0, 0.6, 0.06, 0.005, false, false, nullptr, 0, kFormat_relief, 1},
-  {"drift", "Filter capacitor drift", "Tone generator", ParamKind::continuous, 0, 60, 0, 1, false, false, nullptr, 0, kFormat_drift, 1},
-  {"crosstalk", "Compartment crosstalk", "Tone generator", ParamKind::continuous, -80, -20, -48, 1, false, false, nullptr, 0, kFormat_crosstalk, 2},
-  {"leakage", "Background leakage", "Tone generator", ParamKind::continuous, -90, -40, -70, 1, false, false, nullptr, 0, kFormat_leakage, 2},
-  {"loading", "Busbar loading", "Tone generator", ParamKind::continuous, 0, 2, 0.25, 0.01, false, false, nullptr, 0, kFormat_loading, 1},
-  {"spread", "Contact timing spread", "Key contacts", ParamKind::continuous, 0, 6, 3, 0.05, false, false, nullptr, 0, kFormat_spread, 1},
+  {"tuning", "Tuning", "Tonewheels", ParamKind::choice, 0, 2, 0, 1, false, false, kChoices_tuning, 3, nullptr, 0, kKeys_tuning},
+  {"levels", "Generator and wiring", "Tonewheels", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_levels, 2, nullptr, 0, kKeys_levels},
+  {"relief", "Tooth relief", "Tonewheels", ParamKind::continuous, 0, 0.6, 0.06, 0.005, false, false, nullptr, 0, kFormat_relief, 1},
+  {"drift", "Capacitor drift (in the filters)", "Tonewheels", ParamKind::continuous, 0, 60, 0, 1, false, false, nullptr, 0, kFormat_drift, 1},
+  {"crosstalk", "Crosstalk (within a compartment)", "Tonewheels", ParamKind::continuous, -80, -20, -48, 1, false, false, nullptr, 0, kFormat_crosstalk, 2},
+  {"leakage", "Leakage (of every wheel, faintly)", "Tonewheels", ParamKind::continuous, -90, -40, -70, 1, false, false, nullptr, 0, kFormat_leakage, 2},
+  {"mains", "Mains frequency", "Generator motor", ParamKind::continuous, 45, 65, 60, 0.1, false, false, nullptr, 0, kFormat_mains, 1},
+  {"inertia", "Coast-down time", "Generator motor", ParamKind::continuous, 1, 20, 6, 0, true, false, nullptr, 0, kFormat_inertia, 1},
+  {"spinUp", "Spin-up time", "Generator motor", ParamKind::continuous, 0.2, 5, 1.2, 0, true, false, nullptr, 0, kFormat_spinUp, 1},
+  {"spread", "Contact spread (in time)", "Key contacts", ParamKind::continuous, 0, 6, 3, 0.05, false, false, nullptr, 0, kFormat_spread, 1},
   {"bounce", "Contact bounce", "Key contacts", ParamKind::continuous, 0, 2, 0.5, 0.01, false, false, nullptr, 0, kFormat_bounce, 1},
   {"contactTime", "Contact softness", "Key contacts", ParamKind::continuous, 0, 3000, 20, 1, false, false, nullptr, 0, kFormat_contactTime, 1},
-  {"travel", "Key travel: how far it goes down", "Key contacts", ParamKind::continuous, 0.1, 1, 1, 0.01, false, false, nullptr, 0, kFormat_travel, 1},
+  {"travel", "Key travel (how far it goes down)", "Key contacts", ParamKind::continuous, 0.1, 1, 1, 0.01, false, false, nullptr, 0, kFormat_travel, 1},
+  {"loading", "Busbar loading", "Key contacts", ParamKind::continuous, 0, 2, 0.25, 0.01, false, false, nullptr, 0, kFormat_loading, 1},
   {"percFastTau", "Fast decay τ", "Percussion", ParamKind::continuous, 0.03, 0.6, 0.15, 0, true, false, nullptr, 0, kFormat_percFastTau, 1},
   {"percSlowTau", "Slow decay τ", "Percussion", ParamKind::continuous, 0.2, 3, 0.6, 0, true, false, nullptr, 0, kFormat_percSlowTau, 1},
   {"percLevel", "Percussion level", "Percussion", ParamKind::continuous, 0, 2.5, 1, 0.01, false, false, nullptr, 0, kFormat_percLevel, 1},
   {"sections", "Delay-line sections", "Scanner vibrato", ParamKind::continuous, 4, 40, 18, 1, false, false, nullptr, 0, kFormat_sections, 1},
   {"sectionDelay", "Delay per LC section", "Scanner vibrato", ParamKind::continuous, 15, 150, 45, 1, false, false, nullptr, 0, kFormat_sectionDelay, 1},
   {"scanRate", "Scanner rate", "Scanner vibrato", ParamKind::continuous, 3, 12, 6.87, 0.01, false, false, nullptr, 0, kFormat_scanRate, 1},
-  {"hornSlow", "Horn slow", "Leslie speaker", ParamKind::continuous, 0.2, 2, 0.8, 0.01, false, false, nullptr, 0, kFormat_hornSlow, 1},
-  {"hornFast", "Horn fast", "Leslie speaker", ParamKind::continuous, 3, 9, 6.75, 0.01, false, false, nullptr, 0, kFormat_hornFast, 1},
-  {"drumSlow", "Drum slow", "Leslie speaker", ParamKind::continuous, 0.2, 2, 0.67, 0.01, false, false, nullptr, 0, kFormat_drumSlow, 1},
-  {"drumFast", "Drum fast", "Leslie speaker", ParamKind::continuous, 3, 8, 5.9, 0.01, false, false, nullptr, 0, kFormat_drumFast, 1},
-  {"hornAccel", "Horn spin-up τ", "Leslie speaker", ParamKind::continuous, 0.1, 4, 0.3, 0, true, false, nullptr, 0, kFormat_hornAccel, 1},
-  {"hornDecel", "Horn slow-down τ", "Leslie speaker", ParamKind::continuous, 0.1, 4, 0.33, 0, true, false, nullptr, 0, kFormat_hornDecel, 1},
-  {"drumAccel", "Drum spin-up τ", "Leslie speaker", ParamKind::continuous, 0.5, 12, 1.8, 0, true, false, nullptr, 0, kFormat_drumAccel, 1},
-  {"drumDecel", "Drum slow-down τ", "Leslie speaker", ParamKind::continuous, 0.5, 12, 1.6, 0, true, false, nullptr, 0, kFormat_drumDecel, 1},
-  {"hornRadius", "Horn radius", "Leslie speaker", ParamKind::continuous, 0.05, 0.35, 0.18, 0.005, false, false, nullptr, 0, kFormat_hornRadius, 1},
-  {"micDist", "Mic distance", "Leslie speaker", ParamKind::continuous, 0.5, 3, 0.8, 0, true, false, nullptr, 0, kFormat_micDist, 1},
-  {"micSpread", "Mic spread", "Leslie speaker", ParamKind::continuous, 0, 180, 120, 1, false, false, nullptr, 0, kFormat_micSpread, 1},
-  {"crossover", "Crossover", "Leslie speaker", ParamKind::continuous, 300, 2000, 800, 0, true, false, nullptr, 0, kFormat_crossover, 1},
-  {"balance", "Drum ↔ horn", "Leslie speaker", ParamKind::continuous, -1, 1, 0, 0.01, false, false, nullptr, 0, kFormat_balance, 3},
-  {"reflections", "Cabinet reflection", "Leslie speaker", ParamKind::continuous, 0, 0.9, 0.35, 0.01, false, false, nullptr, 0, kFormat_reflections, 1},
+  {"rotorSlow", "Slow speed", "Leslie rotors", ParamKind::continuous, 0.2, 2, 0.8, 0.01, false, false, nullptr, 0, kFormat_rotorSlow, 1},
+  {"rotorFast", "Fast speed", "Leslie rotors", ParamKind::continuous, 3, 9, 6.75, 0.01, false, false, nullptr, 0, kFormat_rotorFast, 1},
+  {"rotorInertia", "Rotor inertia", "Leslie rotors", ParamKind::continuous, 0.25, 4, 1, 0, true, false, nullptr, 0, kFormat_rotorInertia, 1},
+  {"crossover", "Crossover", "Leslie cabinet", ParamKind::continuous, 300, 2000, 800, 0, true, false, nullptr, 0, kFormat_crossover, 1},
+  {"balance", "Drum ↔ horn", "Leslie cabinet", ParamKind::continuous, -1, 1, 0, 0.01, false, false, nullptr, 0, kFormat_balance, 3},
+  {"hornRadius", "Horn radius", "Leslie cabinet", ParamKind::continuous, 0.05, 0.35, 0.18, 0.005, false, false, nullptr, 0, kFormat_hornRadius, 1},
+  {"reflections", "Cabinet reflection", "Leslie cabinet", ParamKind::continuous, 0, 0.9, 0.35, 0.01, false, false, nullptr, 0, kFormat_reflections, 1},
+  {"micDist", "Mic distance", "Leslie cabinet", ParamKind::continuous, 0.5, 3, 0.8, 0, true, false, nullptr, 0, kFormat_micDist, 1},
+  {"micSpread", "Mic spread", "Leslie cabinet", ParamKind::continuous, 0, 180, 120, 1, false, false, nullptr, 0, kFormat_micSpread, 1},
   {"drive", "Tube drive", "Amp", ParamKind::continuous, 0, 1, 0.15, 0.01, false, true, nullptr, 0, kFormat_drive, 1},
   {"expression", "Expression pedal", "Amp", ParamKind::continuous, 0, 1, 0.85, 0.01, false, false, nullptr, 0, kFormat_expression, 3},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.2, 0.01, false, false, nullptr, 0, kFormat_room, 1},
@@ -187,7 +177,7 @@ inline const PresetValue kPreset6[] = {{p::glideOn, 0}, {p::pressOn, 0}, {p::bal
 inline const PresetValue kPreset7[] = {{p::glideOn, 0}, {p::pressOn, 0}, {p::percLevel, 1.65}, {p::percFastTau, 0.07}, {p::contactTime, 0}, {p::spread, 5}, {p::bounce, 1}, {p::drawbar1, 6}, {p::drawbar2, 0}, {p::drawbar3, 6}, {p::drawbar4, 0}, {p::drawbar5, 0}, {p::drawbar6, 0}, {p::drawbar7, 0}, {p::drawbar8, 0}, {p::drawbar9, 0}, {p::percOn, 1}, {p::percSoft, 0}, {p::percFast, 1}, {p::percThird, 1}, {p::vib, 0}, {p::leslie, 1}, {p::motor, 1}};
 inline const PresetValue kPreset8[] = {{p::glideOn, 0}, {p::pressOn, 0}, {p::percLevel, 1.35}, {p::drive, 0.9}, {p::expression, 0.8}, {p::drawbar1, 8}, {p::drawbar2, 8}, {p::drawbar3, 8}, {p::drawbar4, 0}, {p::drawbar5, 0}, {p::drawbar6, 0}, {p::drawbar7, 0}, {p::drawbar8, 0}, {p::drawbar9, 0}, {p::percOn, 1}, {p::percSoft, 0}, {p::percFast, 1}, {p::percThird, 1}, {p::vib, 6}, {p::leslie, 0}, {p::motor, 1}};
 inline const PresetValue kPreset9[] = {{p::glideOn, 0}, {p::pressOn, 0}, {p::drawbar1, 6}, {p::drawbar2, 8}, {p::drawbar3, 8}, {p::drawbar4, 6}, {p::drawbar5, 0}, {p::drawbar6, 0}, {p::drawbar7, 0}, {p::drawbar8, 0}, {p::drawbar9, 0}, {p::percOn, 1}, {p::percSoft, 1}, {p::percFast, 0}, {p::percThird, 0}, {p::vib, 5}, {p::leslie, 1}, {p::motor, 1}};
-inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::pressOn, 0}, {p::contactTime, 3000}, {p::spread, 6}, {p::bounce, 0}, {p::sections, 28}, {p::scanRate, 4}, {p::drive, 0}, {p::hornSlow, 0.3}, {p::drumSlow, 0.3}, {p::drawbar1, 4}, {p::drawbar2, 0}, {p::drawbar3, 6}, {p::drawbar4, 7}, {p::drawbar5, 4}, {p::drawbar6, 6}, {p::drawbar7, 0}, {p::drawbar8, 3}, {p::drawbar9, 5}, {p::percOn, 0}, {p::percSoft, 0}, {p::percFast, 1}, {p::percThird, 1}, {p::vib, 6}, {p::leslie, 1}, {p::motor, 1}};
+inline const PresetValue kPreset10[] = {{p::glideOn, 0}, {p::pressOn, 0}, {p::contactTime, 3000}, {p::spread, 6}, {p::bounce, 0}, {p::sections, 28}, {p::scanRate, 4}, {p::drive, 0}, {p::rotorSlow, 0.3}, {p::drawbar1, 4}, {p::drawbar2, 0}, {p::drawbar3, 6}, {p::drawbar4, 7}, {p::drawbar5, 4}, {p::drawbar6, 6}, {p::drawbar7, 0}, {p::drawbar8, 3}, {p::drawbar9, 5}, {p::percOn, 0}, {p::percSoft, 0}, {p::percFast, 1}, {p::percThird, 1}, {p::vib, 6}, {p::leslie, 1}, {p::motor, 1}};
 inline const PresetValue kPreset11[] = {{p::glideOn, 0}, {p::pressOn, 0}, {p::drive, 0}, {p::drawbar1, 0}, {p::drawbar2, 0}, {p::drawbar3, 8}, {p::drawbar4, 2}, {p::drawbar5, 4}, {p::drawbar6, 0}, {p::drawbar7, 0}, {p::drawbar8, 0}, {p::drawbar9, 0}, {p::percOn, 0}, {p::percSoft, 0}, {p::percFast, 1}, {p::percThird, 1}, {p::vib, 3}, {p::leslie, 2}, {p::motor, 1}};
 inline const PresetValue kPreset12[] = {{p::glideOn, 0}, {p::pressOn, 0}, {p::drawbar1, 0}, {p::drawbar2, 0}, {p::drawbar3, 8}, {p::drawbar4, 0}, {p::drawbar5, 3}, {p::drawbar6, 0}, {p::drawbar7, 0}, {p::drawbar8, 0}, {p::drawbar9, 0}, {p::percOn, 0}, {p::percSoft, 0}, {p::percFast, 1}, {p::percThird, 1}, {p::vib, 3}, {p::leslie, 2}, {p::motor, 1}};
 inline const PresetValue kPreset13[] = {{p::glideOn, 0}, {p::pressOn, 0}, {p::drive, 0}, {p::venue, 2}, {p::drawbar1, 0}, {p::drawbar2, 0}, {p::drawbar3, 7}, {p::drawbar4, 5}, {p::drawbar5, 3}, {p::drawbar6, 1}, {p::drawbar7, 0}, {p::drawbar8, 0}, {p::drawbar9, 0}, {p::percOn, 0}, {p::percSoft, 0}, {p::percFast, 1}, {p::percThird, 1}, {p::vib, 0}, {p::leslie, 0}, {p::motor, 1}};
@@ -202,12 +192,12 @@ inline const PresetValue kPreset21[] = {{p::glideOn, 0}, {p::pressOn, 0}, {p::dr
 inline const PresetValue kPreset22[] = {{p::glideOn, 0}, {p::pressOn, 0}, {p::percFastTau, 0.12}, {p::percLevel, 1.65}, {p::drawbar1, 0}, {p::drawbar2, 0}, {p::drawbar3, 0}, {p::drawbar4, 0}, {p::drawbar5, 0}, {p::drawbar6, 0}, {p::drawbar7, 0}, {p::drawbar8, 0}, {p::drawbar9, 0}, {p::percOn, 1}, {p::percSoft, 0}, {p::percFast, 1}, {p::percThird, 0}, {p::vib, 0}, {p::leslie, 0}, {p::motor, 1}};
 inline const PresetValue kPreset23[] = {{p::glideOn, 0}, {p::pressOn, 0}, {p::percSlowTau, 3}, {p::percLevel, 2.5}, {p::drawbar1, 0}, {p::drawbar2, 0}, {p::drawbar3, 0}, {p::drawbar4, 0}, {p::drawbar5, 0}, {p::drawbar6, 0}, {p::drawbar7, 0}, {p::drawbar8, 0}, {p::drawbar9, 0}, {p::percOn, 1}, {p::percSoft, 0}, {p::percFast, 0}, {p::percThird, 1}, {p::vib, 0}, {p::leslie, 2}, {p::motor, 1}};
 inline const PresetValue kPreset24[] = {{p::glideOn, 0}, {p::pressOn, 0}, {p::percLevel, 2.5}, {p::percSlowTau, 1.6}, {p::drawbar1, 0}, {p::drawbar2, 0}, {p::drawbar3, 0}, {p::drawbar4, 0}, {p::drawbar5, 0}, {p::drawbar6, 0}, {p::drawbar7, 0}, {p::drawbar8, 0}, {p::drawbar9, 0}, {p::percOn, 1}, {p::percSoft, 0}, {p::percFast, 0}, {p::percThird, 0}, {p::vib, 4}, {p::leslie, 1}, {p::motor, 1}};
-inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::pressOn, 0}, {p::drive, 0.25}, {p::hornSlow, 0.2}, {p::drumSlow, 0.2}, {p::drawbar1, 8}, {p::drawbar2, 8}, {p::drawbar3, 8}, {p::drawbar4, 0}, {p::drawbar5, 0}, {p::drawbar6, 0}, {p::drawbar7, 0}, {p::drawbar8, 0}, {p::drawbar9, 8}, {p::percOn, 0}, {p::percSoft, 0}, {p::percFast, 1}, {p::percThird, 1}, {p::vib, 0}, {p::leslie, 2}, {p::motor, 1}};
+inline const PresetValue kPreset25[] = {{p::glideOn, 0}, {p::pressOn, 0}, {p::drive, 0.25}, {p::rotorSlow, 0.2}, {p::drawbar1, 8}, {p::drawbar2, 8}, {p::drawbar3, 8}, {p::drawbar4, 0}, {p::drawbar5, 0}, {p::drawbar6, 0}, {p::drawbar7, 0}, {p::drawbar8, 0}, {p::drawbar9, 8}, {p::percOn, 0}, {p::percSoft, 0}, {p::percFast, 1}, {p::percThird, 1}, {p::vib, 0}, {p::leslie, 2}, {p::motor, 1}};
 inline const PresetValue kPreset26[] = {{p::glideOn, 0}, {p::pressOn, 0}, {p::drive, 0.4}, {p::drawbar1, 8}, {p::drawbar2, 8}, {p::drawbar3, 8}, {p::drawbar4, 8}, {p::drawbar5, 0}, {p::drawbar6, 0}, {p::drawbar7, 0}, {p::drawbar8, 0}, {p::drawbar9, 8}, {p::percOn, 0}, {p::percSoft, 0}, {p::percFast, 1}, {p::percThird, 1}, {p::vib, 6}, {p::leslie, 3}, {p::motor, 1}};
 inline const PresetValue kPreset27[] = {{p::glideOn, 0}, {p::pressOn, 0}, {p::crossover, 300}, {p::balance, 1}, {p::drawbar1, 8}, {p::drawbar2, 8}, {p::drawbar3, 8}, {p::drawbar4, 8}, {p::drawbar5, 0}, {p::drawbar6, 0}, {p::drawbar7, 0}, {p::drawbar8, 0}, {p::drawbar9, 8}, {p::percOn, 0}, {p::percSoft, 0}, {p::percFast, 1}, {p::percThird, 1}, {p::vib, 0}, {p::leslie, 2}, {p::motor, 1}};
 inline const PresetValue kPreset28[] = {{p::glideOn, 0}, {p::pressOn, 0}, {p::crossover, 2000}, {p::balance, -1}, {p::drawbar1, 8}, {p::drawbar2, 8}, {p::drawbar3, 8}, {p::drawbar4, 8}, {p::drawbar5, 0}, {p::drawbar6, 0}, {p::drawbar7, 0}, {p::drawbar8, 0}, {p::drawbar9, 8}, {p::percOn, 0}, {p::percSoft, 0}, {p::percFast, 1}, {p::percThird, 1}, {p::vib, 0}, {p::leslie, 2}, {p::motor, 1}};
-inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::pressOn, 0}, {p::hornRadius, 0.35}, {p::hornFast, 9}, {p::crossover, 300}, {p::balance, 1}, {p::drawbar1, 0}, {p::drawbar2, 0}, {p::drawbar3, 8}, {p::drawbar4, 8}, {p::drawbar5, 0}, {p::drawbar6, 6}, {p::drawbar7, 0}, {p::drawbar8, 0}, {p::drawbar9, 4}, {p::percOn, 0}, {p::percSoft, 0}, {p::percFast, 1}, {p::percThird, 1}, {p::vib, 0}, {p::leslie, 2}, {p::motor, 1}};
-inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::pressOn, 0}, {p::hornRadius, 0.35}, {p::hornFast, 9}, {p::reflections, 0.8}, {p::micDist, 0.5}, {p::micSpread, 180}, {p::drawbar1, 8}, {p::drawbar2, 8}, {p::drawbar3, 8}, {p::drawbar4, 8}, {p::drawbar5, 0}, {p::drawbar6, 0}, {p::drawbar7, 0}, {p::drawbar8, 0}, {p::drawbar9, 8}, {p::percOn, 0}, {p::percSoft, 0}, {p::percFast, 1}, {p::percThird, 1}, {p::vib, 0}, {p::leslie, 2}, {p::motor, 1}};
+inline const PresetValue kPreset29[] = {{p::glideOn, 0}, {p::pressOn, 0}, {p::hornRadius, 0.35}, {p::rotorFast, 9}, {p::crossover, 300}, {p::balance, 1}, {p::drawbar1, 0}, {p::drawbar2, 0}, {p::drawbar3, 8}, {p::drawbar4, 8}, {p::drawbar5, 0}, {p::drawbar6, 6}, {p::drawbar7, 0}, {p::drawbar8, 0}, {p::drawbar9, 4}, {p::percOn, 0}, {p::percSoft, 0}, {p::percFast, 1}, {p::percThird, 1}, {p::vib, 0}, {p::leslie, 2}, {p::motor, 1}};
+inline const PresetValue kPreset30[] = {{p::glideOn, 0}, {p::pressOn, 0}, {p::hornRadius, 0.35}, {p::rotorFast, 9}, {p::reflections, 0.8}, {p::micDist, 0.5}, {p::micSpread, 180}, {p::drawbar1, 8}, {p::drawbar2, 8}, {p::drawbar3, 8}, {p::drawbar4, 8}, {p::drawbar5, 0}, {p::drawbar6, 0}, {p::drawbar7, 0}, {p::drawbar8, 0}, {p::drawbar9, 8}, {p::percOn, 0}, {p::percSoft, 0}, {p::percFast, 1}, {p::percThird, 1}, {p::vib, 0}, {p::leslie, 2}, {p::motor, 1}};
 inline const PresetValue kPreset31[] = {{p::glideOn, 0}, {p::pressOn, 0}, {p::sections, 40}, {p::sectionDelay, 81}, {p::expression, 0.92}, {p::drawbar1, 0}, {p::drawbar2, 0}, {p::drawbar3, 8}, {p::drawbar4, 8}, {p::drawbar5, 0}, {p::drawbar6, 0}, {p::drawbar7, 0}, {p::drawbar8, 0}, {p::drawbar9, 0}, {p::percOn, 0}, {p::percSoft, 0}, {p::percFast, 1}, {p::percThird, 1}, {p::vib, 3}, {p::leslie, 0}, {p::motor, 1}};
 inline const PresetValue kPreset32[] = {{p::glideOn, 0}, {p::pressOn, 0}, {p::drive, 0}, {p::room, 0.1}, {p::drawbar1, 8}, {p::drawbar2, 8}, {p::drawbar3, 8}, {p::drawbar4, 8}, {p::drawbar5, 8}, {p::drawbar6, 8}, {p::drawbar7, 8}, {p::drawbar8, 8}, {p::drawbar9, 8}, {p::percOn, 0}, {p::percSoft, 0}, {p::percFast, 1}, {p::percThird, 1}, {p::vib, 0}, {p::leslie, 0}, {p::motor, 1}};
 inline const PresetValue kPreset33[] = {{p::glideOn, 0}, {p::pressOn, 0}, {p::drive, 0}, {p::tuning, 2}, {p::room, 0.1}, {p::drawbar1, 8}, {p::drawbar2, 8}, {p::drawbar3, 8}, {p::drawbar4, 8}, {p::drawbar5, 8}, {p::drawbar6, 8}, {p::drawbar7, 8}, {p::drawbar8, 8}, {p::drawbar9, 8}, {p::percOn, 0}, {p::percSoft, 0}, {p::percFast, 1}, {p::percThird, 1}, {p::vib, 0}, {p::leslie, 0}, {p::motor, 1}};
@@ -234,7 +224,7 @@ inline const Preset kPresets[] = {
   {"Offbeat bubble: 60 6000 000, short percussion", kPreset7, 23},
   {"Into a guitar amp: 88 8000 000, no Leslie", kPreset8, 21},
   {"Slow procession: 68 8600 000, soft percussion", kPreset9, 18},
-  {"Pad without a click: 40 6746 035", kPreset10, 26},
+  {"Pad without a click: 40 6746 035", kPreset10, 25},
   {"Theatre organ: tibia with a sob, 00 8240 000", kPreset11, 19},
   {"Theatre flutes: 00 8030 000, Leslie fast", kPreset12, 18},
   {"French horn: 00 7531 000, no vibrato", kPreset13, 20},
@@ -249,7 +239,7 @@ inline const Preset kPresets[] = {
   {"Percussion alone: an electric mallet", kPreset22, 20},
   {"Percussion alone: a slow chime, Leslie fast", kPreset23, 20},
   {"Percussion alone: a slow bell", kPreset24, 20},
-  {"The first Leslies: tremolo or nothing", kPreset25, 21},
+  {"The first Leslies: tremolo or nothing", kPreset25, 20},
   {"Rotors on the brake: 88 8800 008, chorus only", kPreset26, 19},
   {"Horn only: the pitch sweeps", kPreset27, 20},
   {"Drum only: the loudness throbs", kPreset28, 20},

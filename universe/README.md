@@ -179,7 +179,7 @@ recombination sets in, when κ' falls and the photons' paths grow long.
 first wave would have taken 1.9 million years over a swing (1.7 × 10⁻¹⁴ Hz) at recombination, and had
 done half of one by then; harmonic m had done about m/2. So a key reads through the pattern
 at the speed that makes its fundamental the note, while the universe ages at a pace of
-your own (*Time to recombination*), and the vibration is heard as each harmonic's swell and fade.
+your own (*Recombination time*), and the vibration is heard as each harmonic's swell and fade.
 
 **The peaks** Planck measured are evenly spaced, but each about a quarter of a step
 low, by the kick gravity gives the waves and by the way they are projected onto the sky:
@@ -188,7 +188,7 @@ the whole numbers, k = mπ/r_s*.
 
 **The sky** (*Listen to*): each harmonic's temperature as its light reaches us,
 **Θ₀ + ψ**, the plasma's temperature with the light's climb out of the
-potential well (Sachs & Wolfe 1967), and its **Doppler shift**, the light of
+potential well (Sachs & Wolfe 1967), and its **Doppler**, the light of
 fluid moving toward or away from us, √3 Θ₁ = θ/(√3 k). The Doppler shift
 peaks a quarter cycle after the temperature, so it plays as the same
 harmonic's sine where the temperature is its cosine, and fills in each
@@ -217,12 +217,12 @@ recombination, nearly all of it in the fundamental. The wells stay for ages afte
 note fades out between j₀'s fourth and sixth zeros for the fundamental, about two and three times as long after
 recombination as it took to reach it. That end is ours, not the physics.
 
-**The clock** (*Time to recombination*): conformal time runs evenly through
+**The clock** (*Recombination time*): conformal time runs evenly through
 the note, from the beginning to recombination. Equality comes 40 % of the way
 in (τ_eq = 113 Mpc, τ* = 281 Mpc). The model stores each harmonic's wave at
 192 instants and the engine glides between them, every 32 samples.
 
-**Release** (*Free streaming on release*): letting go of the key sets the
+**Release** (*Free streaming*): letting go of the key sets the
 light free, recombined or not. The light that reaches one place left a sphere
 about it that grows, so crests and troughs come together and average out. From
 the temperature s = Θ₀ + ψ and Doppler shift V = √3 Θ₁ that a harmonic had, the
@@ -268,7 +268,7 @@ it no longer feels its baryons, and a slide changes nothing more.
   early, since there are few electrons to hold the light. **Heavy with
   baryons**: the odd harmonics stand well above the even ones, the third
   twice the fourth.
-* **Little dark matter** (*Dark matter density* down to 0.04): a late equality, the first four
+* **Little dark matter** (*Dark matter* down to 0.04): a late equality, the first four
   harmonics driven harder by radiation, the second most (2.5 dB). **Much dark matter** (0.6): the
   wells stay and hold the fluid's zero point low, the even harmonics sink by 5 to 6 dB where the
   odd ones lose 0 to 2.5, and the tone is hollow.

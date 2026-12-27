@@ -59,17 +59,17 @@ inline const FormatSegment kFormat_cents10[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, false, false, true, true}};
 
 inline const ParamInfo kParams[p::count] = {
-  {"alpha", "Magnetic inclination (α)", "The star", ParamKind::continuous, 0, 90, 45, 0.5, false, true, nullptr, 0, kFormat_alpha, 1},
+  {"alpha", "Magnetic tilt (inclination α)", "The star", ParamKind::continuous, 0, 90, 45, 0.5, false, true, nullptr, 0, kFormat_alpha, 1},
   {"sightline", "Sightline (impact β / ρ)", "The star", ParamKind::continuous, 0, 1.3, 0.3, 0.01, false, true, nullptr, 0, kFormat_sightline, 1},
   {"core", "Core emission", "The star", ParamKind::continuous, 0, 1, 0.4, 0.01, false, false, nullptr, 0, kFormat_core, 1},
   {"height", "Emission height", "The star", ParamKind::continuous, 20, 2000, 200, 0, true, false, nullptr, 0, kFormat_height, 1},
-  {"jitter", "Pulse-to-pulse jitter", "The star", ParamKind::continuous, 0, 2, 0.3, 0.01, false, true, nullptr, 0, kFormat_jitter, 1},
-  {"dm", "Dispersion measure (DM)", "The way here", ParamKind::continuous, 0.5, 1000, 20, 0, true, true, nullptr, 0, kFormat_dm, 1},
+  {"jitter", "Pulse jitter (from pulse to pulse)", "The star", ParamKind::continuous, 0, 2, 0.3, 0.01, false, true, nullptr, 0, kFormat_jitter, 1},
+  {"dm", "Dispersion (measure, DM)", "The way here", ParamKind::continuous, 0.5, 1000, 20, 0, true, true, nullptr, 0, kFormat_dm, 1},
   {"scatter", "Scattering (× the typical)", "The way here", ParamKind::continuous, 0.01, 100, 1, 0, true, false, nullptr, 0, kFormat_scatter, 2},
-  {"freq", "Observing frequency", "The telescope", ParamKind::continuous, 100, 5000, 1400, 0, true, true, nullptr, 0, kFormat_freq, 2},
+  {"freq", "Radio frequency (the telescope’s)", "The telescope", ParamKind::continuous, 100, 5000, 1400, 0, true, true, nullptr, 0, kFormat_freq, 2},
   {"bandwidth", "Bandwidth", "The telescope", ParamKind::continuous, 0.01, 0.6, 0.2, 0.01, false, false, nullptr, 0, kFormat_bandwidth, 1},
   {"dedisp", "Dedispersion", "The telescope", ParamKind::choice, 0, 2, 1, 1, false, true, kChoices_dedisp, 3, nullptr, 0, kKeys_dedisp},
-  {"channels", "Filterbank channels", "The telescope", ParamKind::continuous, 4, 4096, 256, 1, true, false, nullptr, 0, kFormat_channels, 1},
+  {"channels", "Channels (of the filterbank)", "The telescope", ParamKind::continuous, 4, 4096, 256, 1, true, false, nullptr, 0, kFormat_channels, 1},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.2, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},

@@ -320,7 +320,7 @@ r = (|V₄| + V₃²/E)/E (the largest value over each audio block, held for abo
 two periods of the strike tone, since V_nl itself nearly vanishes as the tone
 crosses zero):
 
-* r > 10⁻²: the 300 strongest couplings of the cos family (**Coupling terms**),
+* r > 10⁻²: the 300 strongest couplings of the cos family (`TERMS` in `gongs-model.h`),
   H̃ in shell coordinates ranked by √C_n|H̃|/(Ω_iΩ_j), each term's share of V when
   the modes share energy equally, each with its twins' terms;
 * 2×10⁻⁴ < r < 10⁻²: the 200 strongest only. That is weakly nonlinear motion
@@ -331,7 +331,7 @@ crosses zero):
   outlasts the ring), or r < 10⁻³ for a gong under −60 dB or 30 dB below the
   loudest: exact linear modal decay, about 15× cheaper.
 
-At most **Nonlinear voices** gongs (default 4) run their coupling at once.
+At most four gongs run their coupling at once (Quality: two at Medium, one at Low).
 Beyond that the least nonlinear one rings on linearly, carrying on from where it
 is: each mode keeps the frequency it had (timed from its last few zero crossings
 about its mean) and its mean position (a dome that has snapped through stays
@@ -345,7 +345,7 @@ free vibration has been timed for about 2.5 periods is handed over: at the cap,
 the two next in line keep timing theirs (so the cap may be exceeded for those
 periods). A gong whose coupling dies away by itself (r below 2×10⁻⁴, a 0.3 ¢
 shift) simply goes on as exact linear modes. The coupling tables for a setting of Dome rise,
-Coupling terms, Rim and Asymmetry take 3–5 ms to build; the engine builds them when the
+Rim and Asymmetry take 3–5 ms to build; the engine builds them when the
 setting changes.
 
 **In C++**: the engine and model are C++ (`native/instruments/gongs`), run as
@@ -413,7 +413,7 @@ its hum, at 125 Hz, for 34 s, longer than the real one's. Higher keys ring short
 
 The output is each mode's surface velocity, weighted by (σ_rad/σ_rad,tone)^(far/2),
 and by its shape at two points near the rim (r = 0.9a and 0.75a, 20° and 160°
-from the strike line, turning with it), which makes a decorrelated stereo pair. The **Microphone distance** knob
+from the strike line, turning with it), which makes a decorrelated stereo pair. The **Mic distance** knob
 sets "far". A close microphone (far = 0) hears the plate's own motion, dominated by
 the strike tone. In the room (far = 1) each mode is heard by the power it
 radiates, ∝ σ_rad⟨v²⟩. These gongs are smaller than the wavelength of their
@@ -541,9 +541,10 @@ tools/bench-gongs.mjs                node tools/bench-gongs.mjs: real-time load,
 ## Quality
 
 The Quality setting (for phones and older computers) trims the gong's most expensive physics, the
-nonlinear coupling between its modes. Medium lets at most two gongs run it at once and Low one
-(fewer if Nonlinear voices is set lower): the newest, wildest gongs keep their crash and pitch
-glide, and the calmer ones ring on linearly, as they would a little later anyway. Medium lets 12
+nonlinear coupling between its modes. High lets at most four gongs run it at once, Medium two
+and Low one: the newest, wildest gongs keep their crash and pitch glide, and
+the calmer ones ring on linearly, as they would a little later anyway. Medium
+lets 12
 gongs ring at once and Low 8 (High 16), and both let go of a gong once it has fallen 60 dB under
 the loudest one. Low also lets only one gong take extra substeps through a hard strike.
 

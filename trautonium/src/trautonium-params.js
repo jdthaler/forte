@@ -12,58 +12,60 @@ const hz = (v) => (v < 1000 ? `${v.toFixed(0)} Hz` : `${(v / 1000).toFixed(2)} k
 // The four dividers of Sala's Mixtur-Trautonium: each a lamp of its own, fired by every n-th pulse
 // of the master (1–24, as his rotary switches), mixed in at its own level.
 const divided = (P) => P.sub1 > 0 || P.sub2 > 0 || P.sub3 > 0 || P.sub4 > 0;
-const DIVIDERS = [2, 3, 4, 5].flatMap((def, i) => [
-  { id: `div${i + 1}`, label: `Divider ${i + 1} (÷n)`, min: 1, max: 24, def, step: 1, fmt: (v) => `÷${v.toFixed(0)}`, showIf: (P) => P[`sub${i + 1}`] > 0, hint: `The whole number that divider ${i + 1}’s lamp divides the master’s pulses by: it fires on every n-th of them and sounds the note’s n-th subharmonic, f/n. Sala set his on 24-position switches.` },
+const DIVIDERS = [2, 3, 4, 5].map((def, i) => [
   { id: `sub${i + 1}`, label: `Divider ${i + 1} level`, min: 0, max: 1, def: 0, step: 0.01, fmt: pct, hint: `How much of divider ${i + 1}’s sawtooth goes into the mixture. At zero it is switched out.` },
+  { id: `div${i + 1}`, label: `Divider ${i + 1} (÷n)`, min: 1, max: 24, def, step: 1, fmt: (v) => `÷${v.toFixed(0)}`, showIf: (P) => P[`sub${i + 1}`] > 0, hint: `The whole number that divider ${i + 1}’s lamp divides the master’s pulses by: it fires on every n-th of them and sounds the note’s n-th subharmonic, f/n. Sala set his on 24-position switches.` },
 ]);
 
 // Trautwein's resonant circuits: a coil and a rotary capacitor each, rung by every discharge of the lamps.
 const FORMANT_DEF = [[500, 8, 1], [1400, 8, 0.6], [2600, 10, 0], [3600, 12, 0]];
-const FORMANTS = FORMANT_DEF.flatMap(([f, q, g], i) => [
-  { id: `f${i + 1}`, label: `Circuit ${i + 1} tuning`, perform: i < 2, min: 80, max: 6000, def: f, log: true, fmt: hz, hint: i === 0
+const FORMANTS = FORMANT_DEF.map(([f, q, g], i) => [
+  { id: `g${i + 1}`, label: `Circuit ${i + 1} level`, min: 0, max: 1, def: g, step: 0.01, fmt: pct, hint: 'How much of this circuit goes to the amplifier. Trautwein’s first instrument had one resonant circuit, Telefunken’s version of 1933 room for a second, and Sala’s Mixtur-Trautonium four to a manual.' },
+  { id: `f${i + 1}`, label: `Circuit ${i + 1} tuning`, perform: i < 2, min: 80, max: 6000, def: f, log: true, fmt: hz, showIf: (P) => P[`g${i + 1}`] > 0, hint: i === 0
     ? 'The resonant frequency 1/2π√LC of the first circuit, turned with its rotary capacitor: fixed, whatever note is played, so it lifts whichever harmonics fall near it, as a vowel’s formant does. The mod wheel sweeps it up from here.'
     : `The resonant frequency 1/2π√LC of circuit ${i + 1}, turned with its rotary capacitor: fixed, whatever note is played.` },
-  { id: `q${i + 1}`, label: `Circuit ${i + 1} resonance (Q)`, min: 1, max: 40, def: q, log: true, fmt: (v) => `Q ${v.toFixed(1)}`, hint: 'How long the circuit rings after each discharge: a long ring sounds shrill, a short one round. It is the quality factor, √(L/C)/R: a high one also picks out the harmonics near its tuning more sharply. Each discharge rings it equally hard, so a sharper circuit rings longer and louder. Low notes ring it once a period, so a high Q sounds as a pitched click under them.' },
-  { id: `g${i + 1}`, label: `Circuit ${i + 1} level`, min: 0, max: 1, def: g, step: 0.01, fmt: pct, hint: 'How much of this circuit goes to the amplifier. Trautwein’s first instrument had one resonant circuit, Telefunken’s version of 1933 room for a second, and Sala’s Mixtur-Trautonium four to a manual.' },
+  { id: `q${i + 1}`, label: `Circuit ${i + 1} ring (its Q)`, min: 1, max: 40, def: q, log: true, fmt: (v) => `Q ${v.toFixed(1)}`, showIf: (P) => P[`g${i + 1}`] > 0, hint: 'How long the circuit rings after each discharge: a long ring sounds shrill, a short one round. It is the quality factor, √(L/C)/R: a high one also picks out the harmonics near its tuning more sharply. Each discharge rings it equally hard, so a sharper circuit rings longer and louder. Low notes ring it once a period, so a high Q sounds as a pitched click under them.' },
 ]);
 
 export const GROUPS = [
   {
-    title: 'Wire',
+    title: 'Wire and pedal',
     params: [
       { id: 'mode', label: 'Playing', type: 'select', def: 'keys', perform: true, options: [['keys', 'Keys: a wire for every key'], ['wire', 'One wire: the tone slides from key to key']], hint: 'The Trautonium is played on a resistance wire over a metal rail: wherever the finger presses the wire onto the rail sets the pitch, and a finger sliding along it glides. Keys gives every key a manual of its own, so chords play; One wire is the instrument as built, a single tone that slides to each key pressed while another is held, and back when it lets go.' },
       { id: 'glide', label: 'Finger slide (key to key)', perform: true, min: 0.005, max: 1.5, def: 0.15, log: true, fmt: time, showIf: (P) => P.mode === 'wire', hint: 'How long the finger takes to slide along the wire to the next key while the first is held, whether the two are a semitone or four octaves apart. It moves at a steady speed and the notes lie evenly along the wire, so every semitone on the way takes as long, high or low.' },
       { id: 'press', label: 'Finger’s press (attack)', min: 0.001, max: 0.3, def: 0.012, log: true, fmt: time, hint: 'How long a note takes to swell to about two thirds of its loudness, as the finger presses the wire onto the rail: longer is a softer, bowed start. The rail’s pressure sensor (Sala’s manuals) sets the loudness; velocity and aftertouch press harder. A hard key takes half as long, a soft one half as long again.' },
       { id: 'lift', label: 'Finger’s lift (release)', min: 0.002, max: 1, def: 0.03, log: true, fmt: time, hint: 'How long a released note takes to fall to about a third of its loudness, as the finger lets go: then the wire leaves the rail and the lamps stop.' },
       { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.75, step: 0.01, fmt: (v) => v.toFixed(2), hint: 'How hard the computer keys press the wire. Aftertouch presses harder still.' },
-    ],
-  },
-  {
-    title: 'Lamp',
-    params: [
-      { id: 'supply', label: 'Supply voltage', min: 95, max: 400, def: 150, log: true, fmt: (v) => `${v.toFixed(0)} V`, hint: 'The voltage the capacitor charges toward through the wire. The neon lamp strikes at 90 V and goes out at 60 V, as a small modern one does (Trautwein’s struck near 130 V). Near 90 V the charging curve bends over before the lamp fires; far above, the ramp is straight. The Lamps view shows the bend, but the ear hardly can: the jump back, which makes the harmonics, is the same. Every key is retuned for it, so the pitch stays.' },
+      { id: 'swell', label: 'Volume pedal', perform: true, min: 0, max: 1, def: 1, step: 0.01, fmt: pct, hint: 'The foot pedal that set the 1930 Trautonium’s loudness (MIDI CC11, expression).' },
     ],
   },
   {
     title: 'Mixture',
     params: [
+      { id: 'supply', label: 'Supply voltage', min: 95, max: 400, def: 150, log: true, fmt: (v) => `${v.toFixed(0)} V`, hint: 'The voltage the capacitor charges toward through the wire. The neon lamp strikes at 90 V and goes out at 60 V, as a small modern one does (Trautwein’s struck near 130 V). Near 90 V the charging curve bends over before the lamp fires; far above, the ramp is straight. The Lamps view shows the bend, but the ear hardly can: the jump back, which makes the harmonics, is the same. Every key is retuned for it, so the pitch stays.' },
       { id: 'master', label: 'Master level', min: 0, max: 1, def: 1, step: 0.01, fmt: pct, hint: 'How much of the master lamp, the one the wire tunes, goes into the mixture. At zero it still runs and fires the dividers, silently.' },
-      ...DIVIDERS,
+      ...DIVIDERS[0], ...DIVIDERS[1],
+    ],
+  },
+  {
+    title: 'Dividers 3 and 4',
+    params: [
+      ...DIVIDERS[2], ...DIVIDERS[3],
       { id: 'sync', label: 'Sync pulse', perform: true, min: 0, max: 0.25, def: 0.03, step: 0.001, fmt: (v) => `${(v * 100).toFixed(1)} % of the swing`, showIf: divided, hint: 'How far each of the master’s discharges lifts the dividers’ lamps toward striking, as a fraction of the lamp’s 30 V swing. A divider close enough to striking fires with the master. Too weak and the dividers slip out of step and drift flat; too strong and the high dividers fire a pulse early, ÷(n−1) instead of ÷n.' },
       { id: 'slack', label: 'Dividers’ slack', min: 0, max: 0.15, def: 0.02, step: 0.001, fmt: (v) => `${(v * 100).toFixed(1)} % slow`, showIf: divided, hint: 'How much slower than f/n each divider’s lamp would run on its own: its timing resistor is ganged to the wire, so it tracks the master. It must run a little slow for the master’s pulse to catch it; the sync pulse has to cover the slack.' },
     ],
   },
   {
-    title: 'Formants',
+    title: 'Formant circuits 1 and 2',
     params: [
       { id: 'dry', label: 'Direct sawtooth', min: 0, max: 1, def: 0.25, step: 0.01, fmt: pct, hint: 'How much of the mixture’s sawtooth goes to the amplifier around the resonant circuits.' },
-      ...FORMANTS,
+      ...FORMANTS[0], ...FORMANTS[1],
     ],
   },
   {
-    title: 'Pedal',
+    title: 'Formant circuits 3 and 4',
     params: [
-      { id: 'swell', label: 'Volume pedal', perform: true, min: 0, max: 1, def: 1, step: 0.01, fmt: pct, hint: 'The foot pedal that set the 1930 Trautonium’s loudness (MIDI CC11, expression).' },
+      ...FORMANTS[2], ...FORMANTS[3],
     ],
   },
   {

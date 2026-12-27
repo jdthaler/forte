@@ -20,7 +20,7 @@ export const GROUPS = [
       { id: 'rSrc', label: 'Rail-sag coupling', kind: 'engine', min: 0, max: 200e3, step: 1000, def: 0,
         fmt: (v) => (v === 0 ? 'off' : `${(v / 1000).toFixed(0)} kΩ`),
         hint: 'Slow coupling through the shared supply’s source resistance. Weak — compare it with the pulses.' },
-      { id: 'pitchHold', label: 'Pitch-hold supply servo', face: 'toggle', faceLabel: 'Pitch hold', kind: 'engine', type: 'checkbox', def: true,
+      { id: 'pitchHold', label: 'Pitch hold (supply servo)', kind: 'engine', type: 'checkbox', def: true,
         hint: 'Pulses only advance lamps, so locked chords run sharp. The servo trims the supply voltage, which scales every period equally: a chord starts sharp and settles within about a second. Off, it stays sharp.' },
     ],
   },
@@ -28,6 +28,7 @@ export const GROUPS = [
     id: 'tuning', title: 'Design tuning',
     params: [
       { id: 'tuning', label: 'Tuned to', kind: 'tune', type: 'select', def: 'et',
+        shortLabels: ['Equal', '5-limit just'],
         options: [['et', 'Equal temperament'], ['just', '5-limit just (fixed tonic)']],
         hint: 'What each key’s resistor is cut for before the coupling acts: equal temperament, or a 5-limit just scale above a fixed tonic (1, 16/15, 9/8, 6/5, 5/4, 4/3, 45/32, 3/2, 8/5, 5/3, 9/5, 15/8). Coupled, chords pull onto just ratios either way.' },
       { id: 'tonic', label: 'Just tonic', kind: 'tune', type: 'select', def: 0, options: PC.map((n, i) => [i, n]), showIf: (P) => P.tuning === 'just',
@@ -43,11 +44,11 @@ export const GROUPS = [
   {
     id: 'circuit', title: 'Oscillator circuit',
     params: [
-      { id: 'vNom', label: 'Supply voltage', face: 'dial', kind: 'engine', min: 100, max: 400, step: 1, def: 150, fmt: (v) => `${v.toFixed(0)} V`,
+      { id: 'vNom', label: 'Supply voltage', kind: 'engine', min: 100, max: 400, step: 1, def: 150, fmt: (v) => `${v.toFixed(0)} V`,
         hint: 'Higher supply → straighter ramp (more sawtooth-like). A low one also locks chords more strongly: at 100 V a whole tone merges into one pitch.' },
-      { id: 'vStrike', label: 'Lamp striking voltage', kind: 'engine', min: 70, max: 110, step: 0.5, def: 90, fmt: (v) => `${v.toFixed(1)} V`,
+      { id: 'vStrike', label: 'Striking voltage (of the lamps)', kind: 'engine', min: 70, max: 110, step: 0.5, def: 90, fmt: (v) => `${v.toFixed(1)} V`,
         hint: 'The voltage at which a neon lamp fires and dumps its capacitor. Nearer the supply, the charging curve bends further before it fires: a rounder, less sawtooth-like wave. Each resistor is recut to keep its pitch, and the pulses’ capture window moves with the voltages, so how readily chords lock changes too. Higher is louder.' },
-      { id: 'vExt', label: 'Lamp extinction voltage', kind: 'engine', min: 40, max: 85, step: 0.5, def: 60, fmt: (v) => `${v.toFixed(1)} V`,
+      { id: 'vExt', label: 'Extinction voltage (of the lamps)', kind: 'engine', min: 40, max: 85, step: 0.5, def: 60, fmt: (v) => `${v.toFixed(1)} V`,
         hint: 'The voltage at which a lamp’s glow goes out and its capacitor starts charging again. With the striking voltage it sets the sawtooth’s swing, which the pulse coupling is a share of, and how much of the charging curve each cycle uses. Each resistor is recut to keep its pitch. Lower is louder.' },
       { id: 'attack', label: 'Key attack', kind: 'engine', min: 0.001, max: 0.3, def: 0.004, log: true, fmt: (v) => `${(v * 1000).toFixed(0)} ms`,
         hint: 'How long a key takes to power its lamp up and key its output, as an organ keyer does. Velocity scales it: the softest key takes eight times as long, the hardest an eighth.' },

@@ -606,7 +606,7 @@ test('every preset-ish extreme stays stable', () => {
     P({ shape: 'triangle', hardness: 10, feltExp: 1, hammerMass: 4 }),
     P({ material: 'nylon', gauge: 2.5 }),
     P({ material: 'carbon', shape: 'ribbon', aspect: 30, offset: -1 }),
-    P({ hysteresis: 4e-4, hardness: 0.1, hammerWidth: 3 }),
+    P({ hysteresis: 4e-4, hardness: 0.1 }),
     P({ bridge: 10, bridgeH: 1, roll: 20, unisons: 3 }),
   ];
   for (const c of cases) for (const key of [21, 60, 108]) {

@@ -2,10 +2,10 @@
   "slug": "hydrogen",
   "params": [
     {"id":"gas","kind":"choice","def":"hydrogen","options":["hydrogen","helium","molecular"]},
+    {"id":"atoms","kind":"continuous","min":0,"max":100,"def":20,"step":1,"log":false},
     {"id":"excitation","kind":"choice","def":"discharge","options":["discharge","recombination","laser","thermal"]},
     {"id":"temperature","kind":"continuous","min":1000,"max":100000,"def":20000,"step":0,"log":true},
     {"id":"laserLevel","kind":"continuous","min":2,"max":30,"def":5,"step":1,"log":false},
-    {"id":"atoms","kind":"continuous","min":0,"max":100,"def":20,"step":1,"log":false},
     {"id":"caseB","kind":"toggle","def":false},
     {"id":"density","kind":"continuous","min":100,"max":1000000000000000000,"def":100000000,"step":0,"log":true},
     {"id":"glow","kind":"continuous","min":5,"max":2000,"def":60,"step":0,"log":true},

@@ -75,7 +75,7 @@ with no wind; there
 
   p_rim = ρ_w g x_rim (1 + A_in/A_out),
 
-and air escapes. **Water over the rim** sets p_rim (700 Pa by default, 71 mm
+and air escapes. **Water height** sets p_rim (700 Pa by default, 71 mm
 of water: 46 mm of fall inside and 26 mm of rise outside; Willberg's playing
 reconstruction sounds best at about 120 mm); **Cistern size**
 scales both areas, so a wider cistern takes more air for the same rise and

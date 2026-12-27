@@ -17,9 +17,10 @@ export const GROUPS = [
         hint: 'How fast the finger slides along the rod (velocity scales it: half as fast at 0.3, twice as fast at 0.9). Like a bow’s speed, it sets how loud the rod sings: the rod moves back and forth at about the finger’s speed. A faster stroke needs more pressure, so the pressure follows it. The mod wheel strokes up to twice as fast.' },
       { id: 'strokes', label: 'Strokes', type: 'select', def: 'back', perform: true,
         options: [['back', 'Back and forth along the rod'], ['down', 'Toward you, lifting between strokes'], ['endless', 'One endless stroke']],
+        shortLabels: ['Both ways', 'One way', 'Endless'],
         hint: 'A rod is 24 cm long, so a held note is a series of strokes, 20 cm each. Back and forth, the finger turns at each end and the tone dips for a moment as the rod reverses. Toward you, the finger lifts at the end and comes down again at the far end, as many players do: a small new start every stroke. One endless stroke is what no finger can do: an unbroken tone.' },
       { id: 'letgo', label: 'Letting go', type: 'select', def: 'lift',
-        options: [['lift', 'Lift the finger: the rod rings on'], ['stop', 'Stop it on the glass: the note ends']],
+        options: [['lift', 'Lift the finger: the rod rings on'], ['stop', 'Stop it on the glass: the note ends']], shortLabels: ['Ring on', 'Stop'],
         hint: 'What the finger does when its key comes up. Lifted, it leaves the rod ringing, for a second or more in the middle and longer in the bass, so the notes of a tune run into each other. Stopped on the glass, it holds the rod still, and the note ends in a fifth of a second or so: how players keep a tune clear.' },
       { id: 'wet', label: 'Finger wetness', min: 0, max: 1, def: 0.85, step: 0.01, fmt: (v) => `${v < 0.25 ? 'dry' : v < 0.6 ? 'damp' : 'wet'} · ${pct(v)}`,
         hint: 'Players dip their fingers in water. A wet fingertip on clean glass grips hard when still and lets go when it slides (static friction about 2, sliding 0.3), and that fall is what feeds the rod. Dry skin grips about as much sliding as still, so the rods stay silent, and the fingerprint’s ridges catch: a dry rub.' },
@@ -29,7 +30,7 @@ export const GROUPS = [
   {
     title: 'Rods and stems',
     params: [
-      { id: 'height', label: 'Rod’s place on the stem', min: 0.1, max: 0.5, def: 0.47, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} % of the way up`,
+      { id: 'height', label: 'Rod position (on the stem)', min: 0.1, max: 0.5, def: 0.47, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} % of the way up`,
         hint: 'Where the glass rod is clamped on its steel stem, between the collector below and the steel block that joins its top to a second shaft’s. A little below the middle keeps the bass even. Lower, the stem’s foot pulls harder on the collector, and the notes are louder, by about 5 dB at 30 %; there the lowest notes speak more slowly, and below 20 % most of the lower half do. The stems are cut again, longer, to keep every note in tune; where another of its modes would take the finger from the note, a rod gets another weight, or sits a little higher than you ask.' },
       { id: 'loss', label: 'Stem losses', min: 2e-4, max: 0.01, def: 9e-4, log: true, fmt: (v) => `ζ = ${(v * 100).toFixed(2)} % (Q ${(1 / (2 * v)).toFixed(0)})`,
         hint: 'How much of its motion the stem loses each cycle, in the steel and the bolted joints (0.09 % in Couineaux’s measured resonator). This is the note’s own loss; the resonator’s other modes lose at least five times as much. It sets the threshold (less loss, a lighter touch speaks) and how long a rod rings after the finger leaves it.' },
@@ -42,6 +43,7 @@ export const GROUPS = [
     params: [
       { id: 'radiator', label: 'Radiators', type: 'select', def: 'both',
         options: [['both', 'Cones and the flame'], ['cones', 'The fibreglass cones'], ['flame', 'The metal flame'], ['bare', 'None: the bare collector']],
+        shortLabels: ['Both', 'Cones', 'Flame', 'None'],
         hint: 'The rods barely move the air: the collector, the heavy bar their stems are bolted to, carries their vibration to radiators that do. The fibreglass cones are pistons: they bring out the bass (the big one at the low end, the small one at the high end). The flame is a tall cut steel sheet with hundreds of its own modes: a shimmering metal halo. Without them the bar alone is faint and thin.' },
       { id: 'whiskers', label: 'Whiskers', min: 0, max: 24, def: 24, step: 1, fmt: (v) => `${v.toFixed(0)} wires`,
         hint: 'Long steel wires, 0.6–1.5 m, fixed to the collector in three groups of eight. Where one of their stretching modes meets a harmonic of the note, the wire rings in sympathy and that harmonic blooms and lingers. The longest wire’s lowest is 880 Hz, so they are heard mostly from A5 up.' },

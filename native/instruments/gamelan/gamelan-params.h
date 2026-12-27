@@ -17,7 +17,7 @@
 namespace forte::gamelan {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { instrument, laras, ombak, thick, along, across, tubes, tubeTune, gongStrike, gongBeat, curvature, mallet, damping, t60, rolloff, hand, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { instrument, laras, ombak, mallet, thick, along, across, tubes, tubeTune, gongStrike, gongBeat, curvature, damping, t60, rolloff, hand, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -28,6 +28,7 @@ inline const char *const kChoices_laras[] = {"Pélog on the white keys, sléndro
 inline const char *const kKeys_laras[] = {"gamelan", "keyboard"};
 namespace laras_ { enum : int { gamelan, keyboard }; }
 inline const FormatSegment kFormat_ombak[] = {{0, "off: one instrument", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " Hz beats", 1, 0, 1, false, false, false, false}};
+inline const FormatSegment kFormat_mallet[] = {{kNoLimit, "", " ×", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_thick[] = {{kNoLimit, "", " ×", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_along[] = {{kNoLimit, "", " % of the half-length", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_across[] = {{kNoLimit, "", " % of the half-width", 100, 0, 0, false, false, false, false}};
@@ -36,7 +37,6 @@ inline const FormatSegment kFormat_tubeTune[] = {{-0.5, "", " ¢ off the note", 
 inline const FormatSegment kFormat_gongStrike[] = {{0, "on the boss", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " % of the way out", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_gongBeat[] = {{kNoLimit, "", " Hz on a 61.75 Hz gong", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_curvature[] = {{0, "flat: linear", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " ×", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_mallet[] = {{kNoLimit, "", " ×", 1, 0, 2, false, false, false, false}};
 inline const char *const kChoices_damping[] = {"Each stroke stops the last note", "Letting go of a key stops it", "Nothing stops a note"};
 inline const char *const kKeys_damping[] = {"next", "release", "ring"};
 namespace damping_ { enum : int { next, release, ring }; }
@@ -71,18 +71,18 @@ inline const ParamInfo kParams[p::count] = {
   {"instrument", "Instrument", "Gamelan", ParamKind::choice, 0, 4, 0, 1, false, false, kChoices_instrument, 5, nullptr, 0, kKeys_instrument},
   {"laras", "Tuning (laras)", "Gamelan", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_laras, 2, nullptr, 0, kKeys_laras},
   {"ombak", "Paired tuning (ombak)", "Gamelan", ParamKind::continuous, 0, 15, 7.5, 0.1, false, true, nullptr, 0, kFormat_ombak, 2},
+  {"mallet", "Mallet softness (× the instrument’s)", "Gamelan", ParamKind::continuous, 0.25, 4, 1, 0.01, true, false, nullptr, 0, kFormat_mallet, 1},
   {"thick", "Bar thickness (× the smith’s)", "Bars", ParamKind::continuous, 0.25, 3, 1, 0.01, true, false, nullptr, 0, kFormat_thick, 1},
   {"along", "Strike point (centre → end)", "Bars", ParamKind::continuous, 0, 0.9, 0.12, 0.01, false, true, nullptr, 0, kFormat_along, 1},
   {"across", "Off the long axis", "Bars", ParamKind::continuous, 0, 0.9, 0.15, 0.01, false, false, nullptr, 0, kFormat_across, 1},
   {"tubes", "Tube resonators", "Bars", ParamKind::continuous, 0, 2, 1, 0.01, false, false, nullptr, 0, kFormat_tubes, 2},
   {"tubeTune", "Tube tuning", "Bars", ParamKind::continuous, -300, 300, 0, 1, false, false, nullptr, 0, kFormat_tubeTune, 3},
-  {"gongStrike", "Strike point (boss → face)", "Gongs", ParamKind::continuous, 0, 1, 0.1, 0.01, false, true, nullptr, 0, kFormat_gongStrike, 2},
-  {"gongBeat", "The gong’s own ombak (2f₁ − f₂)", "Gongs", ParamKind::continuous, 0, 8, 2.25, 0.05, false, false, nullptr, 0, kFormat_gongBeat, 1},
+  {"gongStrike", "Gong strike point (boss → face)", "Gongs", ParamKind::continuous, 0, 1, 0.1, 0.01, false, true, nullptr, 0, kFormat_gongStrike, 2},
+  {"gongBeat", "Gong ombak (its own, 2f₁ − f₂)", "Gongs", ParamKind::continuous, 0, 8, 2.25, 0.05, false, false, nullptr, 0, kFormat_gongBeat, 1},
   {"curvature", "Face curvature (nonlinearity)", "Gongs", ParamKind::continuous, 0, 3, 1, 0.01, false, false, nullptr, 0, kFormat_curvature, 2},
-  {"mallet", "Mallet softness (× the instrument’s)", "Mallets", ParamKind::continuous, 0.25, 4, 1, 0.01, true, false, nullptr, 0, kFormat_mallet, 1},
   {"damping", "Damping hand", "Damping", ParamKind::choice, 0, 2, 0, 1, false, true, kChoices_damping, 3, nullptr, 0, kKeys_damping},
   {"t60", "Ring time at C4", "Damping", ParamKind::continuous, 0.5, 20, 6, 0, true, false, nullptr, 0, kFormat_t60, 2},
-  {"rolloff", "Damping vs frequency", "Damping", ParamKind::continuous, 0, 2, 1, 0.01, false, false, nullptr, 0, kFormat_rolloff, 1},
+  {"rolloff", "Damping slope (how it grows with frequency)", "Damping", ParamKind::continuous, 0, 2, 1, 0.01, false, false, nullptr, 0, kFormat_rolloff, 1},
   {"hand", "Hand damping", "Damping", ParamKind::continuous, 0.03, 1, 0.12, 0, true, false, nullptr, 0, kFormat_hand, 2},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},

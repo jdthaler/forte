@@ -130,7 +130,7 @@ hemisphere's B, where a ring's B would give 1.20 Hz. The engine integrates the
 Coriolis term implicitly (a 2×2 solve per doublet per sample), and free
 ringing decays at exactly the bowl's own loss rate whether it turns or not
 (tested). The spindle's speed follows the treadle through Franklin's flywheel
-(an 18-inch wheel with 25 lb of lead). *Treadle unevenness* adds the foot's
+(an 18-inch wheel with 25 lb of lead). *Uneven treadle* adds the foot's
 push once per turn.
 
 **The finger.** The finger is fixed in the room, and the rim slides under it

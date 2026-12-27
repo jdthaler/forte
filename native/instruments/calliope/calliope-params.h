@@ -17,7 +17,7 @@
 namespace forte::calliope {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { pressure, raise, boiler, water, steaming, line, wall, held, start, airTemp, humidity, open, close, travel, cutup, gain, offset, noise, fullRange, listen, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { pressure, raise, boiler, water, steaming, line, wall, held, start, fullRange, cutup, gain, offset, noise, open, close, travel, listen, airTemp, humidity, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -32,18 +32,18 @@ inline const FormatSegment kFormat_held[] = {{kNoLimit, "idle bells ", " % of th
 inline const char *const kChoices_start[] = {"Warm (just played)", "Cold (just steamed up)"};
 inline const char *const kKeys_start[] = {"warm", "cold"};
 namespace start_ { enum : int { warm, cold }; }
-inline const FormatSegment kFormat_airTemp[] = {{kNoLimit, "", " °C", 1, 0, 1, false, false, false, false}};
-inline const FormatSegment kFormat_humidity[] = {{kNoLimit, "", " %", 1, 0, 0, false, false, false, false}};
-inline const FormatSegment kFormat_open[] = {{9.999999999999998, "", " ms at velocity 0.7", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " ms at velocity 0.7", 1, 0, 0, false, false, false, false}};
-inline const FormatSegment kFormat_close[] = {{9.999999999999998, "", " ms", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " ms", 1, 0, 0, false, false, false, false}};
-inline const FormatSegment kFormat_travel[] = {{kNoLimit, "", " % of its lift", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_cutup[] = {{0.9999999999999999, "× ", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "× ", "", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_gain[] = {{kNoLimit, "× ", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_offset[] = {{kNoLimit, "", " jet widths", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_noise[] = {{0.9999999999999999, "× ", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "× ", "", 1, 0, 1, false, false, false, false}};
+inline const FormatSegment kFormat_open[] = {{9.999999999999998, "", " ms at velocity 0.7", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " ms at velocity 0.7", 1, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_close[] = {{9.999999999999998, "", " ms", 1, 0, 1, false, false, false, false}, {kNoLimit, "", " ms", 1, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_travel[] = {{kNoLimit, "", " % of its lift", 100, 0, 0, false, false, false, false}};
 inline const char *const kChoices_listen[] = {"On the deck (10 m)", "On the levee (200 m)", "Across the river (a mile)", "Five miles off"};
 inline const char *const kKeys_listen[] = {"deck", "levee", "river", "miles"};
 namespace listen_ { enum : int { deck, levee, river, miles }; }
+inline const FormatSegment kFormat_airTemp[] = {{kNoLimit, "", " °C", 1, 0, 1, false, false, false, false}};
+inline const FormatSegment kFormat_humidity[] = {{kNoLimit, "", " %", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const char *const kChoices_venue[] = {"Studio", "Room", "Recital hall", "Concert hall", "Cathedral"};
 inline const char *const kKeys_venue[] = {"studio", "room", "recital", "hall", "cathedral"};
@@ -76,19 +76,19 @@ inline const ParamInfo kParams[p::count] = {
   {"steaming", "Steaming rate", "Steam", ParamKind::continuous, 0.05, 5, 0.3, 0, true, false, nullptr, 0, kFormat_steaming, 2},
   {"line", "Steam line", "Steam", ParamKind::continuous, 0.025, 0.15, 0.065, 0, true, false, nullptr, 0, kFormat_line, 1},
   {"wall", "Bell wall (copper)", "Whistles", ParamKind::continuous, 0.0003, 0.004, 0.001, 0, true, false, nullptr, 0, kFormat_wall, 1},
-  {"held", "Heat from the manifold", "Whistles", ParamKind::continuous, 0, 1, 0.97, 0.01, false, false, nullptr, 0, kFormat_held, 1},
-  {"start", "Whistles at the start", "Whistles", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_start, 2, nullptr, 0, kKeys_start},
-  {"airTemp", "Air temperature", "Whistles", ParamKind::continuous, -10, 40, 20, 0.5, false, false, nullptr, 0, kFormat_airTemp, 1},
-  {"humidity", "Humidity", "Whistles", ParamKind::continuous, 10, 100, 70, 1, false, false, nullptr, 0, kFormat_humidity, 1},
-  {"open", "Valve: opening time", "Keys", ParamKind::continuous, 1, 300, 6, 0, true, false, nullptr, 0, kFormat_open, 2},
-  {"close", "Valve: closing time", "Keys", ParamKind::continuous, 2, 300, 8, 0, true, false, nullptr, 0, kFormat_close, 2},
-  {"travel", "Valve: how far it opens", "Keys", ParamKind::continuous, 0.05, 1, 1, 0.01, false, false, nullptr, 0, kFormat_travel, 1},
-  {"cutup", "Bell height over the cup", "Voicing", ParamKind::continuous, 0.6, 1.6, 1, 0, true, false, nullptr, 0, kFormat_cutup, 2},
+  {"held", "Manifold heat (that keeps the bells warm)", "Whistles", ParamKind::continuous, 0, 1, 0.97, 0.01, false, false, nullptr, 0, kFormat_held, 1},
+  {"start", "Whistles start", "Whistles", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_start, 2, nullptr, 0, kKeys_start},
+  {"fullRange", "Full range (A0–C8)", "Whistles", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
+  {"cutup", "Bell height (over the cup)", "Voicing", ParamKind::continuous, 0.6, 1.6, 1, 0, true, false, nullptr, 0, kFormat_cutup, 2},
   {"gain", "Jet gain", "Voicing", ParamKind::continuous, 0.4, 2.5, 1, 0, true, false, nullptr, 0, kFormat_gain, 1},
   {"offset", "Lip offset", "Voicing", ParamKind::continuous, 0, 1.5, 0.4, 0.01, false, false, nullptr, 0, kFormat_offset, 1},
   {"noise", "Steam hiss", "Voicing", ParamKind::continuous, 0, 4, 1, 0.05, false, false, nullptr, 0, kFormat_noise, 2},
-  {"fullRange", "Full range (A0–C8)", "Voicing", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
-  {"listen", "Where you listen", "Listening", ParamKind::choice, 0, 3, 0, 1, false, true, kChoices_listen, 4, nullptr, 0, kKeys_listen},
+  {"open", "Valve: opening time", "Keys", ParamKind::continuous, 1, 300, 6, 0, true, false, nullptr, 0, kFormat_open, 2},
+  {"close", "Valve closing (time)", "Keys", ParamKind::continuous, 2, 300, 8, 0, true, false, nullptr, 0, kFormat_close, 2},
+  {"travel", "Valve travel (how far it opens)", "Keys", ParamKind::continuous, 0.05, 1, 1, 0.01, false, false, nullptr, 0, kFormat_travel, 1},
+  {"listen", "Where you listen", "The air, and where you listen", ParamKind::choice, 0, 3, 0, 1, false, true, kChoices_listen, 4, nullptr, 0, kKeys_listen},
+  {"airTemp", "Air temperature", "The air, and where you listen", ParamKind::continuous, -10, 40, 20, 0.5, false, false, nullptr, 0, kFormat_airTemp, 1},
+  {"humidity", "Humidity", "The air, and where you listen", ParamKind::continuous, 10, 100, 70, 1, false, false, nullptr, 0, kFormat_humidity, 1},
   {"room", "Room (arena)", "Output", ParamKind::continuous, 0, 1, 0.15, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},

@@ -21,26 +21,13 @@ export function fmtSpin(u) {
 
 export const GROUPS = [
   {
-    id: 'hole', title: 'Black hole',
+    title: 'Black hole and merger',
     params: [
       { id: 'spinU', label: 'Spin', perform: true, kind: 'model', min: 0, max: 6, step: 0.005, def: uFromSpin(0.69), fmt: fmtSpin,
         hint: 'Kerr parameter a = J/M², on a log scale toward extremality. Slow holes go “thud”; near-extremal ones ring like bells. ↑ / ↓ keys, MIDI mod wheel.' },
-    ],
-  },
-  {
-    id: 'merger', title: 'How it was struck (a binary merger)',
-    params: [
       { id: 'massRatio', label: 'Mass ratio q', kind: 'model', min: 1, max: 20, def: 1.2, log: true, fmt: (v) => `${v.toFixed(2)} : 1`,
         hint: 'Equal masses excite only even-m modes. Lopsided mergers switch on (3,3), about a fifth above the note, and (2,1), below it, and are weaker: 20 : 1 is some 12 dB quieter.' },
-      { id: 'inclination', label: 'Viewing inclination ι', kind: 'model', min: 0, max: 180, step: 1, def: 30, fmt: (v) => `${v.toFixed(0)}°`,
-        hint: 'Angle between the spin axis and your line of sight. From over a pole (0° or 180°) you hear the (2,2) modes alone, as loud in both ears. From the side (90°) the note is some 10 dB quieter, the other modes stand out more, and the right ear loses the note.' },
-      { id: 't0', label: 'Ringdown start', kind: 'model', min: 0, max: 30, step: 0.5, def: 5, fmt: (v) => `${v.toFixed(1)} M after peak`,
-        hint: 'Start closer to the merger and the fast-dying overtones (2,2,1), (2,2,2) are still loud, and reshape the first cycle or two; start late and only the plain ring is left. In units of the hole’s mass M: 10 M is 3 ms at middle C.' },
-      { id: 'overtones', label: 'Overtone strength', kind: 'model', min: 0, max: 2, step: 0.01, def: 1, fmt: (v) => v.toFixed(2),
-        hint: 'How loud the two overtones of the (2,2) mode, (2,2,1) and (2,2,2), start against it. They die three and five times as fast, so they shape only the start: at most spins they partly cancel the note there, a softer onset; close to the limit (a = 0.999 and up) they add to it, a harder one. 0 leaves them out.' },
-      { id: 'retrograde', label: 'Counter-rotating modes', kind: 'model', min: 0, max: 1, step: 0.01, def: 0, fmt: (v) => v.toFixed(2),
-        hint: 'Modes travelling against the spin (m < 0), weakly excited in aligned mergers.' },
-      { id: 'inspiral', label: 'Play the inspiral first (chirp)', perform: true, kind: 'model', type: 'checkbox', def: false,
+      { id: 'inspiral', label: 'Inspiral first (chirp)', perform: true, kind: 'model', type: 'checkbox', def: false,
         hint: 'Plays the binary’s inspiral before the ringdown: the quadrupole chirp, f(t) = f₀(1 − t/τ_c)^(−3/8), rising to the innermost stable orbit, then faster and faster through the plunge and merger into the ring, the LIGO “whoop”. It lasts at most 2 s.' },
       { id: 'inspiralOct', label: 'Inspiral starts', kind: 'model', min: 0.25, max: 3, step: 0.05, def: 1.5,
         fmt: (v) => `${v.toFixed(2)} octaves below ISCO`, showIf: (P) => P.inspiral,
@@ -48,13 +35,26 @@ export const GROUPS = [
     ],
   },
   {
-    id: 'sound', title: 'Listening',
+    title: 'Ringdown',
     params: [
-      { id: 'stereo', label: 'Left = h₊, right = h× (polarisations)', kind: 'engine', type: 'checkbox', def: true,
+      { id: 't0', label: 'Ringdown start', kind: 'model', min: 0, max: 30, step: 0.5, def: 5, fmt: (v) => `${v.toFixed(1)} M after peak`,
+        hint: 'Start closer to the merger and the fast-dying overtones (2,2,1), (2,2,2) are still loud, and reshape the first cycle or two; start late and only the plain ring is left. In units of the hole’s mass M: 10 M is 3 ms at middle C.' },
+      { id: 'overtones', label: 'Overtone strength', kind: 'model', min: 0, max: 2, step: 0.01, def: 1, fmt: (v) => v.toFixed(2),
+        hint: 'How loud the two overtones of the (2,2) mode, (2,2,1) and (2,2,2), start against it. They die three and five times as fast, so they shape only the start: at most spins they partly cancel the note there, a softer onset; close to the limit (a = 0.999 and up) they add to it, a harder one. 0 leaves them out.' },
+      { id: 'retrograde', label: 'Retrograde modes (against the spin)', kind: 'model', min: 0, max: 1, step: 0.01, def: 0, fmt: (v) => v.toFixed(2),
+        hint: 'Modes travelling against the spin (m < 0), weakly excited in aligned mergers.' },
+    ],
+  },
+  {
+    title: 'Listening',
+    params: [
+      { id: 'inclination', label: 'Viewing angle ι (from the spin axis)', kind: 'model', min: 0, max: 180, step: 1, def: 30, fmt: (v) => `${v.toFixed(0)}°`,
+        hint: 'Angle between the spin axis and your line of sight. From over a pole (0° or 180°) you hear the (2,2) modes alone, as loud in both ears. From the side (90°) the note is some 10 dB quieter, the other modes stand out more, and the right ear loses the note.' },
+      { id: 'stereo', label: 'Stereo (h₊ left, h× right)', kind: 'engine', type: 'checkbox', def: true,
         hint: 'On: the left channel is the wave’s + polarisation and the right its × one, so the viewing inclination is heard in stereo (face-on the two are a quarter cycle apart; edge-on the (2,2) mode has no ×). Off: h₊ in both.' },
-      { id: 'releaseMute', label: 'Key release mutes', kind: 'engine', type: 'checkbox', def: false, hint: 'Unphysical, but handy for long near-extremal rings.' },
       { id: 'tone', label: 'Tone (low-pass)', perform: true, kind: 'mix', min: 500, max: 20000, def: 14000, log: true, fmt: (v) => `${(v / 1000).toFixed(1)} kHz`,
         hint: 'The corner of a low-pass on the output: the ring’s upper modes above it fall away. Lower is darker.' },
+      { id: 'releaseMute', label: 'Key release mutes', kind: 'engine', type: 'checkbox', def: false, hint: 'Unphysical, but handy for long near-extremal rings.' },
     ],
   },
   {

@@ -52,7 +52,7 @@ inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 
 inline const ParamInfo kParams[p::count] = {
   {"t60", "Ring time (fundamental)", "Bar", ParamKind::continuous, 0.2, 20, 3, 0, true, false, nullptr, 0, kFormat_t60, 1},
-  {"damping", "Damping vs frequency", "Bar", ParamKind::continuous, 0, 2, 1, 0.01, false, false, nullptr, 0, kFormat_damping, 1},
+  {"damping", "Damping slope (how it grows with frequency)", "Bar", ParamKind::continuous, 0, 2, 1, 0.01, false, false, nullptr, 0, kFormat_damping, 1},
   {"stretch", "Overtone stretch", "Bar", ParamKind::continuous, -0.1, 0.1, 0, 0.001, false, false, nullptr, 0, kFormat_stretch, 1},
   {"mallet", "Contact time", "Mallet", ParamKind::continuous, 0.05, 10, 0.8, 0, true, false, nullptr, 0, kFormat_mallet, 2},
   {"strike", "Strike point", "Mallet", ParamKind::continuous, 0, 0.5, 0.12, 0.005, false, true, nullptr, 0, kFormat_strike, 1},

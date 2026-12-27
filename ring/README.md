@@ -113,7 +113,7 @@ They do not stay in step, because their tunes differ:
 
   The signal falls by exp(−2D²) half way through each
   synchrotron period, and recovers completely at its end: a slow pulse in every
-  note, at the **Synchrotron frequency**.
+  note, at the **Synchrotron rate**.
 
   Radiation spoils the return. The phase a particle has gained is D times the
   distance (in bunch lengths) its arrival time has moved since injection, and the beam radiates in quanta
@@ -152,7 +152,7 @@ them up again; the octupoles wind them into a spiral.
 ### 4. The RF bucket: vibrato and key pressure
 
 The bunch sits in the RF cavity's voltage wave. A bunch injected early or late
-(**Injection phase error**) swings about the synchronous phase at the
+(**Phase error**) swings about the synchronous phase at the
 synchrotron frequency: its arrival time wobbles, and the harmonics with it, a
 vibrato that radiation damps in τs = τx/2 (an isomagnetic ring's damping
 partition, J_x = 1, J_s = 2). While it is off in time it is off in energy too, and the chromaticity
@@ -189,7 +189,7 @@ is gone in the **Scraper time**; the pedal keeps it stored.
   organ-like buzz whose brightness is the bunch length.
 * **Difference signal**: only the oscillation: each note a pulse train of
   recoherences, deeper with more chromaticity (the mod wheel). A longer
-  **Radiation damping time** makes more of them.
+  **Radiation damping** makes more of them.
 * **Octupoles on**: little chromaticity, strong detuning: the sidebands glide
   and die away without coming back.
 * **Near the half-integer**: the sidebands sit almost half way between the

@@ -183,7 +183,7 @@ left out. Space, and a pedal that is only a switch, send the ends alone.
 Every course the bar does not hold also rings along with the bridge, through
 `forte/sympathetic.h`: each key's course as its in-phase mode (its lowest eight partials),
 driven by the bridge signals of every sounding course but its own, with a share κ of the bridge's
-motion (0.5 at full **Sympathetic strings**). This is the haze around a dulcimer's notes.
+motion (0.5 at full **Resonance**). This is the haze around a dulcimer's notes.
 
 ### 6. The tremolo
 

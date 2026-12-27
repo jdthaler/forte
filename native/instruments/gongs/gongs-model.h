@@ -28,6 +28,7 @@ using table::NR;
 using table::NU;
 constexpr int NMAX = 80;   // transverse modes at most (the tables' 41 free, 35 clamped, with their twins: 77, 65)
 constexpr int NSMAX = 136; // in-plane modes at most (68, with their twins: 129)
+constexpr int TERMS = 300; // the coupling terms kept, of the cos family (each brings its twins'): the strongest (README §6)
 constexpr int LITE = 200; // the lite coupling set: the strongest terms, for weakly nonlinear motion
 
 struct Air { double rho, c; };
@@ -51,7 +52,7 @@ double interpR(const double *R, double r);
 struct Spec {
   int bc = 0;
   double rise = 0;
-  int terms = 600;
+  int terms = TERMS;
   double asym = 0;
   bool operator==(const Spec &) const = default;
 };

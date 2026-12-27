@@ -17,7 +17,7 @@
 namespace forte::telharmonium {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { shafts, intonation, top, tooth, voicing, droop, flywheel, keyTouch, split, tau, contact, draws, robbing, a1, a2, a3, a4, a5, a6, a7, a8, m1, m2, m3, m4, m5, m6, m7, m8, cable, distance, receiver, magnet, horn, swell, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { shafts, intonation, top, tooth, voicing, droop, flywheel, robbing, keyTouch, split, tau, contact, draws, a1, a2, a3, a4, a5, a6, a7, a8, m1, m2, m3, m4, m5, m6, m7, m8, swell, cable, distance, receiver, magnet, horn, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -32,12 +32,12 @@ inline const FormatSegment kFormat_tooth[] = {{kNoLimit, "", " %", 100, 0, 1, fa
 inline const FormatSegment kFormat_voicing[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_droop[] = {{kNoLimit, "", " ¢", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_flywheel[] = {{0.9999999999999999, "", " ms", 1000, 0, 0, false, false, false, false}, {kNoLimit, "", " s", 1, 0, 1, false, false, false, false}};
+inline const FormatSegment kFormat_robbing[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_keyTouch[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_split[] = {{kNoLimit, "", "", 1, 0, 0, false, false, false, true}};
 inline const FormatSegment kFormat_tau[] = {{kNoLimit, "", " ms", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_contact[] = {{0.049999999999999996, "instant", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " ms", 1, 0, 1, false, false, false, false}};
 inline const FormatSegment kFormat_draws[] = {{1.4999999999999998, "the ground tone alone", "", 1, 1, -1, false, false, false, false}, {2.4999999999999996, "the ", "nd (octave)", 1, 0, 0, false, false, false, false}, {3.4999999999999996, "the ", "rd (twelfth)", 1, 0, 0, false, false, false, false}, {4.499999999999999, "the ", "th (fifteenth)", 1, 0, 0, false, false, false, false}, {5.499999999999999, "the ", "th (seventeenth)", 1, 0, 0, false, false, false, false}, {6.499999999999999, "the ", "th (nineteenth)", 1, 0, 0, false, false, false, false}, {7.499999999999999, "the ", "th (flat twenty-first)", 1, 0, 0, false, false, false, false}, {kNoLimit, "the ", "th (twenty-second)", 1, 0, 0, false, false, false, false}};
-inline const FormatSegment kFormat_robbing[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, false}};
 inline const FormatSegment kFormat_a1[] = {{0.49999999999999994, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " of 8", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_a2[] = {{0.49999999999999994, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " of 8", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_a3[] = {{0.49999999999999994, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " of 8", 1, 0, 0, false, false, false, false}};
@@ -54,6 +54,7 @@ inline const FormatSegment kFormat_m5[] = {{0.49999999999999994, "off", "", 1, 0
 inline const FormatSegment kFormat_m6[] = {{0.49999999999999994, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " of 8", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_m7[] = {{0.49999999999999994, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " of 8", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_m8[] = {{0.49999999999999994, "off", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " of 8", 1, 0, 0, false, false, false, false}};
+inline const FormatSegment kFormat_swell[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const char *const kChoices_cable[] = {"Telephone cable under the streets (#19 gauge)", "Open wire on poles (long distance)"};
 inline const char *const kKeys_cable[] = {"cable", "open"};
 namespace cable_ { enum : int { cable, open }; }
@@ -63,7 +64,6 @@ inline const char *const kKeys_receiver[] = {"telephone", "arthur"};
 namespace receiver_ { enum : int { telephone, arthur }; }
 inline const FormatSegment kFormat_magnet[] = {{kNoLimit, "", "×", 1, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_horn[] = {{0.004999999999999999, "no horn", "", 1, 0, -1, false, false, false, false}, {kNoLimit, "", " m", 1, 0, 2, false, false, false, false}};
-inline const FormatSegment kFormat_swell[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const FormatSegment kFormat_room[] = {{kNoLimit, "", " %", 100, 0, 0, false, false, false, false}};
 inline const char *const kChoices_venue[] = {"Studio", "Room", "Recital hall", "Concert hall", "Cathedral"};
 inline const char *const kKeys_venue[] = {"studio", "room", "recital", "hall", "cathedral"};
@@ -91,39 +91,39 @@ inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const ParamInfo kParams[p::count] = {
   {"shafts", "Pitch-shafts", "Pitch-shafts", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_shafts, 2, nullptr, 0, kKeys_shafts},
   {"intonation", "Intonation", "Pitch-shafts", ParamKind::choice, 0, 1, 0, 1, false, true, kChoices_intonation, 2, nullptr, 0, kKeys_intonation},
-  {"top", "Highest harmonic alternator", "Pitch-shafts", ParamKind::continuous, 1000, 16000, 4000, 0, true, false, nullptr, 0, kFormat_top, 1},
+  {"top", "Highest alternator (for the harmonics)", "Pitch-shafts", ParamKind::continuous, 1000, 16000, 4000, 0, true, false, nullptr, 0, kFormat_top, 1},
   {"tooth", "Rotor-tooth error", "Pitch-shafts", ParamKind::continuous, 0, 0.1, 0.02, 0.001, false, false, nullptr, 0, kFormat_tooth, 1},
   {"voicing", "Field voicing", "Pitch-shafts", ParamKind::continuous, 0, 1, 0.9, 0.01, false, false, nullptr, 0, kFormat_voicing, 1},
-  {"droop", "Motor’s speed droop", "Pitch-shafts", ParamKind::continuous, 0, 60, 6, 0.1, false, false, nullptr, 0, kFormat_droop, 1},
-  {"flywheel", "Flywheel time constant", "Pitch-shafts", ParamKind::continuous, 0.2, 30, 3, 0, true, false, nullptr, 0, kFormat_flywheel, 2},
+  {"droop", "Motor’s speed droop", "Motor and buses", ParamKind::continuous, 0, 60, 6, 0.1, false, false, nullptr, 0, kFormat_droop, 1},
+  {"flywheel", "Flywheel (time constant)", "Motor and buses", ParamKind::continuous, 0.2, 30, 3, 0, true, false, nullptr, 0, kFormat_flywheel, 2},
+  {"robbing", "Bus load (robbing)", "Motor and buses", ParamKind::continuous, 0, 1, 0.15, 0.01, false, false, nullptr, 0, kFormat_robbing, 1},
   {"keyTouch", "Key touch", "Keys", ParamKind::continuous, 0, 1, 0.5, 0.01, false, false, nullptr, 0, kFormat_keyTouch, 1},
   {"split", "Melody manual from", "Keys", ParamKind::continuous, 36, 96, 60, 1, false, false, nullptr, 0, kFormat_split, 1},
-  {"tau", "Circuit time constant (L/R)", "Keys", ParamKind::continuous, 0.5, 40, 4, 0, true, false, nullptr, 0, kFormat_tau, 1},
+  {"tau", "Circuit lag (time constant L/R)", "Keys", ParamKind::continuous, 0.5, 40, 4, 0, true, false, nullptr, 0, kFormat_tau, 1},
   {"contact", "Relay contacts (closing time)", "Keys", ParamKind::continuous, 0, 20, 6, 0.1, false, false, nullptr, 0, kFormat_contact, 2},
-  {"draws", "Relay draws: harmonics up to", "Keys", ParamKind::continuous, 1, 8, 8, 1, false, false, nullptr, 0, kFormat_draws, 8},
-  {"robbing", "Bus load (robbing)", "Keys", ParamKind::continuous, 0, 1, 0.15, 0.01, false, false, nullptr, 0, kFormat_robbing, 1},
-  {"a1", "1st harmonic (ground tone)", "Manual I stops (accompaniment)", ParamKind::continuous, 0, 8, 8, 1, false, false, nullptr, 0, kFormat_a1, 2},
-  {"a2", "2nd harmonic (octave)", "Manual I stops (accompaniment)", ParamKind::continuous, 0, 8, 5, 1, false, false, nullptr, 0, kFormat_a2, 2},
-  {"a3", "3rd harmonic (twelfth)", "Manual I stops (accompaniment)", ParamKind::continuous, 0, 8, 3, 1, false, false, nullptr, 0, kFormat_a3, 2},
-  {"a4", "4th harmonic (fifteenth)", "Manual I stops (accompaniment)", ParamKind::continuous, 0, 8, 2, 1, false, false, nullptr, 0, kFormat_a4, 2},
-  {"a5", "5th harmonic (seventeenth)", "Manual I stops (accompaniment)", ParamKind::continuous, 0, 8, 1, 1, false, false, nullptr, 0, kFormat_a5, 2},
-  {"a6", "6th harmonic (nineteenth)", "Manual I stops (accompaniment)", ParamKind::continuous, 0, 8, 0, 1, false, false, nullptr, 0, kFormat_a6, 2},
-  {"a7", "7th harmonic (flat twenty-first)", "Manual I stops (accompaniment)", ParamKind::continuous, 0, 8, 0, 1, false, false, nullptr, 0, kFormat_a7, 2},
-  {"a8", "8th harmonic (twenty-second)", "Manual I stops (accompaniment)", ParamKind::continuous, 0, 8, 0, 1, false, false, nullptr, 0, kFormat_a8, 2},
-  {"m1", "1st harmonic (ground tone)", "Manual II stops (melody)", ParamKind::continuous, 0, 8, 6, 1, false, false, nullptr, 0, kFormat_m1, 2},
-  {"m2", "2nd harmonic (octave)", "Manual II stops (melody)", ParamKind::continuous, 0, 8, 8, 1, false, false, nullptr, 0, kFormat_m2, 2},
-  {"m3", "3rd harmonic (twelfth)", "Manual II stops (melody)", ParamKind::continuous, 0, 8, 7, 1, false, false, nullptr, 0, kFormat_m3, 2},
-  {"m4", "4th harmonic (fifteenth)", "Manual II stops (melody)", ParamKind::continuous, 0, 8, 6, 1, false, false, nullptr, 0, kFormat_m4, 2},
-  {"m5", "5th harmonic (seventeenth)", "Manual II stops (melody)", ParamKind::continuous, 0, 8, 5, 1, false, false, nullptr, 0, kFormat_m5, 2},
-  {"m6", "6th harmonic (nineteenth)", "Manual II stops (melody)", ParamKind::continuous, 0, 8, 4, 1, false, false, nullptr, 0, kFormat_m6, 2},
-  {"m7", "7th harmonic (flat twenty-first)", "Manual II stops (melody)", ParamKind::continuous, 0, 8, 2, 1, false, false, nullptr, 0, kFormat_m7, 2},
-  {"m8", "8th harmonic (twenty-second)", "Manual II stops (melody)", ParamKind::continuous, 0, 8, 3, 1, false, false, nullptr, 0, kFormat_m8, 2},
-  {"cable", "Line", "Line", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_cable, 2, nullptr, 0, kKeys_cable},
-  {"distance", "Distance", "Line", ParamKind::continuous, 0, 250, 0, 0.1, false, true, nullptr, 0, kFormat_distance, 2},
+  {"draws", "Relay draws (harmonics up to)", "Keys", ParamKind::continuous, 1, 8, 8, 1, false, false, nullptr, 0, kFormat_draws, 8},
+  {"a1", "1st (harmonic: ground tone)", "Manual I stops (accompaniment)", ParamKind::continuous, 0, 8, 8, 1, false, false, nullptr, 0, kFormat_a1, 2},
+  {"a2", "2nd (harmonic: octave)", "Manual I stops (accompaniment)", ParamKind::continuous, 0, 8, 5, 1, false, false, nullptr, 0, kFormat_a2, 2},
+  {"a3", "3rd (harmonic: twelfth)", "Manual I stops (accompaniment)", ParamKind::continuous, 0, 8, 3, 1, false, false, nullptr, 0, kFormat_a3, 2},
+  {"a4", "4th (harmonic: fifteenth)", "Manual I stops (accompaniment)", ParamKind::continuous, 0, 8, 2, 1, false, false, nullptr, 0, kFormat_a4, 2},
+  {"a5", "5th (harmonic: seventeenth)", "Manual I stops (accompaniment)", ParamKind::continuous, 0, 8, 1, 1, false, false, nullptr, 0, kFormat_a5, 2},
+  {"a6", "6th (harmonic: nineteenth)", "Manual I stops (accompaniment)", ParamKind::continuous, 0, 8, 0, 1, false, false, nullptr, 0, kFormat_a6, 2},
+  {"a7", "7th (harmonic: flat twenty-first)", "Manual I stops (accompaniment)", ParamKind::continuous, 0, 8, 0, 1, false, false, nullptr, 0, kFormat_a7, 2},
+  {"a8", "8th (harmonic: twenty-second)", "Manual I stops (accompaniment)", ParamKind::continuous, 0, 8, 0, 1, false, false, nullptr, 0, kFormat_a8, 2},
+  {"m1", "1st (harmonic: ground tone)", "Manual II stops (melody)", ParamKind::continuous, 0, 8, 6, 1, false, false, nullptr, 0, kFormat_m1, 2},
+  {"m2", "2nd (harmonic: octave)", "Manual II stops (melody)", ParamKind::continuous, 0, 8, 8, 1, false, false, nullptr, 0, kFormat_m2, 2},
+  {"m3", "3rd (harmonic: twelfth)", "Manual II stops (melody)", ParamKind::continuous, 0, 8, 7, 1, false, false, nullptr, 0, kFormat_m3, 2},
+  {"m4", "4th (harmonic: fifteenth)", "Manual II stops (melody)", ParamKind::continuous, 0, 8, 6, 1, false, false, nullptr, 0, kFormat_m4, 2},
+  {"m5", "5th (harmonic: seventeenth)", "Manual II stops (melody)", ParamKind::continuous, 0, 8, 5, 1, false, false, nullptr, 0, kFormat_m5, 2},
+  {"m6", "6th (harmonic: nineteenth)", "Manual II stops (melody)", ParamKind::continuous, 0, 8, 4, 1, false, false, nullptr, 0, kFormat_m6, 2},
+  {"m7", "7th (harmonic: flat twenty-first)", "Manual II stops (melody)", ParamKind::continuous, 0, 8, 2, 1, false, false, nullptr, 0, kFormat_m7, 2},
+  {"m8", "8th (harmonic: twenty-second)", "Manual II stops (melody)", ParamKind::continuous, 0, 8, 3, 1, false, false, nullptr, 0, kFormat_m8, 2},
+  {"swell", "Swell pedal", "Swell and line", ParamKind::continuous, 0, 1, 0.6, 0.01, false, true, nullptr, 0, kFormat_swell, 1},
+  {"cable", "Line", "Swell and line", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_cable, 2, nullptr, 0, kKeys_cable},
+  {"distance", "Distance", "Swell and line", ParamKind::continuous, 0, 250, 0, 0.1, false, true, nullptr, 0, kFormat_distance, 2},
   {"receiver", "Receiver", "Receivers", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_receiver, 2, nullptr, 0, kKeys_receiver},
   {"magnet", "Receiver magnet", "Receivers", ParamKind::continuous, 10, 2000, 200, 0, true, false, nullptr, 0, kFormat_magnet, 1},
   {"horn", "Horn length", "Receivers", ParamKind::continuous, 0, 3, 1.8, 0.01, false, false, nullptr, 0, kFormat_horn, 2},
-  {"swell", "Swell pedal", "Pedal", ParamKind::continuous, 0, 1, 0.6, 0.01, false, true, nullptr, 0, kFormat_swell, 1},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.3, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},

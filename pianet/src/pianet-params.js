@@ -15,7 +15,7 @@ export const GROUPS = [
       { id: 'rate', label: 'Rate exponent n', min: 0.1, max: 1, def: 0.6, step: 0.01, fmt: (v) => `G ∝ 1 + (v/v₀)^${v.toFixed(2)}`, hint: 'Viscoelastic tack: how much stronger the bond gets the faster it is peeled (n ≈ 0.6 for polyurethane rubber). Across the range, higher n gives more touch response (C4, pp to ff: 1 dB at 0.1, 7 dB at 1), though not at every step. Near 0.1 the bass inverts: ff comes out quieter than pp.' },
       { id: 'padK', label: 'Pad stiffness k_p', min: 0.1, max: 5, def: 0.6, log: true, fmt: (v) => `${v.toFixed(2)} N/mm`, hint: 'The foam behind the face. Stiffer foam loads the bond faster, so the middle and treble get louder; the heavy bass reeds cannot follow a stiff pad, so the bass is loudest near the default. Stiffer foam also grips the reed harder when it lands.' },
       { id: 'padC', label: 'Pad damping c_p', min: 0.01, max: 2, def: 0.25, log: true, fmt: (v) => `${v.toFixed(2)} N·s/m`, hint: 'Foam loss: how fast the landing pad chokes the reed. Too little and released notes ring on; this is the staccato "plink".' },
-      { id: 'grab', label: 'Where the pad grabs the reed', min: 0.5, max: 0.95, def: 0.8, step: 0.01, fmt: (v) => `${Math.round(v * 100)} % of the way to the tip`, hint: 'The pads start 80 % of the way along. Toward the clamp the reed is stiffer under the pad, so it lets go of a smaller swing, and the pad pulls harder on the overtones, which are strongest in the reed’s middle: a quieter, thinner note (C3 at 50 %: 7 dB down, its brightness up nearly half), and the landing pad chokes it less (with limp foam, released notes ring on). Toward the tip the swing is larger: louder, the tone much the same. Applies to new notes.' },
+      { id: 'grab', label: 'Grab point (of the pad on the reed)', min: 0.5, max: 0.95, def: 0.8, step: 0.01, fmt: (v) => `${Math.round(v * 100)} % of the way to the tip`, hint: 'The pads start 80 % of the way along. Toward the clamp the reed is stiffer under the pad, so it lets go of a smaller swing, and the pad pulls harder on the overtones, which are strongest in the reed’s middle: a quieter, thinner note (C3 at 50 %: 7 dB down, its brightness up nearly half), and the landing pad chokes it less (with limp foam, released notes ring on). Toward the tip the swing is larger: louder, the tone much the same. Applies to new notes.' },
       { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.7, step: 0.01, fmt: (v) => `${v.toFixed(2)} · key ${(3 * (40 / 3) ** v).toFixed(0)} cm/s`, hint: 'Key speed at the pad, 3 cm/s (pp) to 40 cm/s (ff). Slow keys also speak later: the pad has further to go.' },
     ],
   },
@@ -31,18 +31,22 @@ export const GROUPS = [
   {
     title: 'Pickup',
     params: [
-      { id: 'pickup', label: 'Pickup', type: 'select', def: 'em', options: [['em', 'Electromagnetic (Pianet T)'], ['es', 'Electrostatic (Pianet N)']], hint: 'T: a magnet pole under each reed’s tip hears how fast it moves: a clear tone with a glassy attack. N: a charged plate at the tip hears where it is: more body in the bass and more twang.' },
+      { id: 'pickup', label: 'Pickup', type: 'select', def: 'em', options: [['em', 'Electromagnetic (Pianet T)'], ['es', 'Electrostatic (Pianet N)']],
+        shortLabels: ['Magnetic', 'Electrostatic'],
+        hint: 'T: a magnet pole under each reed’s tip hears how fast it moves: a clear tone with a glassy attack. N: a charged plate at the tip hears where it is: more body in the bass and more twang.' },
       { id: 'gap', label: 'Pole gap at C4', min: 1.3, max: 6, def: 3, log: true, fmt: mm, showIf: (P) => P.pickup === 'em', hint: 'Reed tip to magnet pole, voiced along the keyboard so that every key is about as loud and no reed reaches its pole. Every pole has the same magnet, so closer means more flux: louder (∝ 1/(ℓ + g)² for small swings), with more 2nd harmonic (bark) on the downswing. Closer than the default, hard bass notes strike their poles.' },
       { id: 'plateGap', label: 'Plate gap at C4', min: 0.35, max: 4, def: 0.7, log: true, fmt: mm, showIf: (P) => P.pickup === 'es', hint: 'Tip end to plate, voiced along the keyboard ∝ √swing. The plate edge is blurred over about one gap: closer = louder and harsher.' },
-      { id: 'offset', label: 'Plate edge height at C4', min: 0, max: 2, def: 0.58, step: 0.01, fmt: mm, showIf: (P) => P.pickup === 'es', hint: 'At 0 the edge is level with the reed: odd harmonics only. Raise it and only the upswing sees the plate: the N’s fuzzy 2nd harmonic.' },
+      { id: 'offset', label: 'Plate height (its edge, at C4)', min: 0, max: 2, def: 0.58, step: 0.01, fmt: mm, showIf: (P) => P.pickup === 'es', hint: 'At 0 the edge is level with the reed: odd harmonics only. Raise it and only the upswing sees the plate: the N’s fuzzy 2nd harmonic.' },
     ],
   },
   {
     title: 'Amp',
     params: [
-      { id: 'tone', face: 'knob', label: 'Tone (output RC)', perform: true, min: 500, max: 20000, def: 7000, log: true, fmt: (v) => (v >= 1000 ? `${(v / 1000).toFixed(1)} kHz` : `${v.toFixed(0)} Hz`), hint: 'Corner of the RC low-pass after the pickup (tone pot and cable). Below about 2 kHz the note turns duller; higher up it changes little.' },
-      { id: 'amp', label: 'Amplifier', type: 'select', def: 'off', options: [['off', 'Direct (DI)'], ['combo', 'Valve combo, 10″ speaker']], hint: 'Most Pianets had no speaker and went into whatever amp was at hand. The combo clips softly and rolls off the top.' },
-      { id: 'drive', face: 'knob', label: 'Amp drive', perform: true, min: 0, max: 1, def: 0.35, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} %`, showIf: (P) => P.amp === 'combo', hint: 'Asymmetric valve clipping, then the speaker’s band-pass.' },
+      { id: 'tone', label: 'Tone (output RC)', perform: true, min: 500, max: 20000, def: 7000, log: true, fmt: (v) => (v >= 1000 ? `${(v / 1000).toFixed(1)} kHz` : `${v.toFixed(0)} Hz`), hint: 'Corner of the RC low-pass after the pickup (tone pot and cable). Below about 2 kHz the note turns duller; higher up it changes little.' },
+      { id: 'amp', label: 'Amplifier', type: 'select', def: 'off', options: [['off', 'Direct (DI)'], ['combo', 'Valve combo, 10″ speaker']],
+        shortLabels: ['Direct', 'Valve combo'],
+        hint: 'Most Pianets had no speaker and went into whatever amp was at hand. The combo clips softly and rolls off the top.' },
+      { id: 'drive', label: 'Amp drive', perform: true, min: 0, max: 1, def: 0.35, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} %`, showIf: (P) => P.amp === 'combo', hint: 'Asymmetric valve clipping, then the speaker’s band-pass.' },
     ],
   },
   {

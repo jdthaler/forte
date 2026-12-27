@@ -17,7 +17,7 @@
 namespace forte::clavichord {
 
 namespace p { // parameter indices, in the descriptor's order
-enum : int { press, bebung, rate, mass, fretting, wire, octave, detune, listing, loss, soundboard, fullRange, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
+enum : int { press, bebung, rate, mass, fretting, wire, octave, detune, fullRange, listing, loss, soundboard, room, venue, volume, pitch, temperament, tuningRoot, cents1, cents2, cents3, cents4, cents5, cents6, cents7, cents8, cents9, cents10, cents11, strikeOn, glideOn, slideOn, pressOn, liftOn, count };
 }
 
 constexpr double kNoLimit = INFINITY;
@@ -59,18 +59,18 @@ inline const FormatSegment kFormat_cents10[] = {{kNoLimit, "", " ¢", 1, 0, 2, f
 inline const FormatSegment kFormat_cents11[] = {{kNoLimit, "", " ¢", 1, 0, 2, false, false, true, true}};
 
 inline const ParamInfo kParams[p::count] = {
-  {"press", "Finger pressure on the key", "Touch", ParamKind::continuous, 0.5, 6, 2, 0, true, true, nullptr, 0, kFormat_press, 1},
+  {"press", "Finger pressure (on the key)", "Touch", ParamKind::continuous, 0.5, 6, 2, 0, true, true, nullptr, 0, kFormat_press, 1},
   {"bebung", "Bebung (finger vibrato)", "Touch", ParamKind::continuous, 0, 1, 0, 0.01, false, true, nullptr, 0, kFormat_bebung, 2},
   {"rate", "Bebung rate", "Touch", ParamKind::continuous, 2, 9, 5, 0.1, false, true, nullptr, 0, kFormat_rate, 1},
   {"mass", "Key and finger (mass at the tangent)", "Touch", ParamKind::continuous, 4, 40, 12, 0, true, false, nullptr, 0, kFormat_mass, 1},
   {"fretting", "Fretting", "Strings", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_fretting, 2, nullptr, 0, kKeys_fretting},
   {"wire", "Wire", "Strings", ParamKind::choice, 0, 1, 0, 1, false, false, kChoices_wire, 2, nullptr, 0, kKeys_wire},
-  {"octave", "4′ strings in the bass", "Strings", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
+  {"octave", "4′ strings (in the bass)", "Strings", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
   {"detune", "Unison spread (the pair)", "Strings", ParamKind::continuous, 0, 8, 1.5, 0.1, false, false, nullptr, 0, kFormat_detune, 1},
-  {"listing", "Listing cloth", "Strings", ParamKind::continuous, 0.02, 4, 1, 0, true, false, nullptr, 0, kFormat_listing, 1},
-  {"loss", "String losses (air and wire)", "Strings", ParamKind::continuous, 0.25, 4, 1, 0, true, false, nullptr, 0, kFormat_loss, 1},
-  {"soundboard", "Soundboard", "Strings", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
   {"fullRange", "Full range (A0–C8)", "Strings", ParamKind::toggle, 0, 1, 0, 1, false, false, nullptr, 0, nullptr, 0},
+  {"listing", "Listing cloth", "Damping and soundboard", ParamKind::continuous, 0.02, 4, 1, 0, true, false, nullptr, 0, kFormat_listing, 1},
+  {"loss", "String losses (air and wire)", "Damping and soundboard", ParamKind::continuous, 0.25, 4, 1, 0, true, false, nullptr, 0, kFormat_loss, 1},
+  {"soundboard", "Soundboard", "Damping and soundboard", ParamKind::toggle, 0, 1, 1, 1, false, false, nullptr, 0, nullptr, 0},
   {"room", "Room", "Output", ParamKind::continuous, 0, 1, 0.2, 0.01, false, false, nullptr, 0, kFormat_room, 1},
   {"venue", "Venue", "Output", ParamKind::choice, 0, 4, 1, 1, false, false, kChoices_venue, 5, nullptr, 0, kKeys_venue},
   {"volume", "Volume", "Output", ParamKind::continuous, 0, 2, 0.8, 0.01, false, true, nullptr, 0, kFormat_volume, 2},
