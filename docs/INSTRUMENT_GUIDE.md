@@ -632,7 +632,7 @@ What to know before changing any of it:
   never views of their own, and none sit under one (`test/site-tests.mjs`
   checks); a legend, and a readout of a few words in the title, may.
 - **How much a view says: Minimal | Basic | Advanced** (`shared/plot.js`; the switch, `.forte-view-levels`,
-  is at the right of the views' bar, on a phone held upright under the views, once a view is on, and the browser remembers it
+  is at the right of the views' bar, on a phone held upright under the views, whether or not a view is on (Jesse, 2026-12-27), and the browser remembers it
   for every page in `forte/view-level`). *Minimal* is the picture, its title and what can be dragged.
   *Basic*, as pages open, is for someone who has never read an axis: a few plain words, true ones, with no
   symbol, unit or number on an axis. *Advanced* must satisfy a physicist: every axis named, with its unit
