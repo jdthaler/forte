@@ -6,8 +6,8 @@
 //   views     a bar, then the pictures only, the ones turned on sharing the space in rows.
 //             The bar has a toggle for each view, the main ones first (cards marked
 //             data-perform). A tap turns it on or off; a page opens with none on, on the
-//             planet under it (shared/world.js). Then how much the views say (once one is
-//             on), and a button that folds them away;
+//             planet under it (shared/world.js). Then how much the views say, and a button
+//             that folds them away;
 //   controls  a bar, with the presets (and "Default settings", which stands in for the page's
 //             Reset button) at its left and at its right how many controls to show, Minimal | Basic |
 //             Advanced, and the button that hides them; then the Controls panel (#controls). Minimal,
@@ -247,7 +247,6 @@ function arrange() {
     v.toggle.setAttribute('aria-pressed', String(v.on()));
   }
   stage.style.setProperty('--rows', rows);
-  viewLevels.hidden = !n; // nothing for it to change
 }
 
 // Minimal | Basic | Advanced for the views, in their bar (on a phone held upright, under the views,
@@ -975,9 +974,10 @@ export function attachKeyboard(kb) {
     bar.classList.add('measure'); // nothing shrunk
     const W = bar.clientWidth, wide = (e) => (e?.offsetWidth ?? 0), right = wide(end), its = wide(strip);
     const alone = wide(play) - (strip.parentNode === play && its ? its + (play.childElementCount > 1 ? 6 : 0) : 0), left = alone + (its ? its + (alone ? 6 : 0) : 0); // the left side without the strip, and with
-    const map = middle.getClientRects().length > 0; // (not while the keys are folded away, or all on screen)
+    const map = middle.getClientRects().length > 0; // (not while the keys are all on screen)
+    const steps = prev.getClientRects().length > 0; // (not while the keys are away)
     bar.classList.remove('measure');
-    const need = map ? STEPS + LEAST_MAP : 0, room = (a, b) => W - a - b - (map ? 2 : 1) * GUTTER;
+    const need = map ? (steps ? STEPS : 0) + LEAST_MAP : 0, room = (a, b) => W - a - b - (map ? 2 : 1) * GUTTER;
     const stacked = stripped && room(left, right) < need, l = stacked ? alone : left;
     bar.classList.toggle('stacked', stacked);
     if (stripped) above(stacked);
@@ -1009,6 +1009,7 @@ export function attachKeyboard(kb) {
   let down = new Set(), silent = () => false;
   kb.onKeys((keys, unheard) => { down = keys; silent = unheard; draw(); });
   function draw() {
+    map.inert = !kbEl.clientWidth; // the keys away (folded, or MIDI in their place): a picture of what plays, with no window to move
     const dpr = window.devicePixelRatio || 1, r = map.getBoundingClientRect();
     if (!r.width) return;
     const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
@@ -1025,7 +1026,7 @@ export function attachKeyboard(kb) {
       g.fillStyle = colour(m + 1, '#1b1b1f');
       g.fillRect((i + 1) * per - per * 0.3, 0, per * 0.6, h * 0.6);
     });
-    if (!kbEl.clientWidth) return; // no keys on show: only what sounds
+    if (map.inert) return; // no keys on show: only what sounds
     // dim what is off the keyboard; frame what is on it
     const x0 = first * per, x1 = (first + count) * per;
     g.fillStyle = 'rgba(10, 10, 14, 0.62)';
@@ -1073,8 +1074,8 @@ export function attachKeyboard(kb) {
     fit(); draw();
   };
   // The keys, or the MIDI panel in their place, fold away (a MIDI keyboard plays, or nothing does), leaving
-  // the bar: the views and the controls take their room, and the computer keys still play. Every page
-  // remembers it alike.
+  // the bar, with the overview showing what plays: the views and the controls take their room, and the
+  // computer keys still play. Every page remembers it alike.
   const keysFold = button('');
   keysFold.className = 'forte-fold forte-keys-fold';
   keysFold.innerHTML = CHEVRON;
@@ -1089,7 +1090,7 @@ export function attachKeyboard(kb) {
   function unfold(show) {
     try { localStorage.setItem(KEYS, JSON.stringify({ folded: !show })); } catch { /* storage unavailable */ }
     foldKeys(!show);
-    if (show) requestAnimationFrame(() => fit()); else stack();
+    if (show) requestAnimationFrame(() => fit()); else fit(); // (away, it only draws the bar again)
     window.dispatchEvent(new Event('resize'));
   }
   keysFold.addEventListener('click', () => { unfold(body.classList.contains('keys-folded')); unfocus(keysFold); });

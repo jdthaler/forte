@@ -251,7 +251,7 @@ body[data-instrument] #views { display: flex; flex-direction: column; gap: 10px;
   grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 1), minmax(220px, 1fr));
 }
 .forte-stage > .card { min-height: 0; overflow: auto; }
-#views .forte-stage > .card[hidden], .forte-view-levels[hidden] { display: none; }
+#views .forte-stage > .card[hidden] { display: none; }
 /* a view has no ground of its own and no frame but a hairline: its picture is what is out there */
 body[data-instrument] #views .forte-stage > .card { padding: 12px 16px 10px; border: 0; border-radius: var(--panel-r); background: none; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.075); }
 body[data-instrument] #views .forte-stage > .card canvas { margin: 2px 0 0; border-radius: 6px; }
@@ -522,7 +522,7 @@ body[data-instrument] .forte-kbbar .forte-info { padding: 0; } /* a circle, not 
 .forte-kbmap:active { cursor: grabbing; }
 .forte-kbmap:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
 .forte-kbmap canvas { display: block; width: 100%; height: 100%; min-height: 0; }
-body:not(.midi-shown) .forte-kbbar.all-keys .forte-kbrange { display: none; } /* every key fits */
+body:not(.midi-shown, .keys-folded) .forte-kbbar.all-keys .forte-kbrange { display: none; } /* every key fits (with the keys away, the overview shows what plays) */
 .forte-kbsize { display: flex; gap: 2px; }
 /* MIDI | Keys, once MIDI is on: which of them is below the bar. MIDI's lamp lights as any device plays */
 body:not(.midi-on) .forte-kbbar .forte-swap { display: none; }
@@ -603,7 +603,7 @@ body[data-instrument] #toast .toast-action { pointer-events: auto; margin-left: 
   body[data-instrument] #views { padding: 10px 8px; }
   body[data-instrument] > main { grid-template-rows: none; grid-auto-rows: auto; }
   body[data-instrument] .forte-stage { flex: none; grid-template-rows: none; grid-auto-rows: max-content; }
-  .forte-stage:not(:has(> .card:not([hidden]))) { min-height: 30vh; min-height: 30svh; } /* no view on: room to see the world */
+  .forte-stage:not(:has(> .card:not([hidden]))) { min-height: 24vh; min-height: 24svh; } /* no view on: room to see the world, and the views' own Minimal, Basic and Advanced whole above the presets */
   body[data-instrument] #views .card { overflow-x: auto; } /* wide tables scroll inside their card */
   /* the bars: the toggles slide sideways when they don't fit */
   .forte-bar { gap: 8px; padding: 6px 8px 6px 0; }
@@ -664,11 +664,12 @@ body[data-instrument] #toast .toast-action { pointer-events: auto; margin-left: 
    never stacks it), so the views keep some height; the overview shrinks to a thumbnail */
 @media (max-width: 1050px) and (max-height: 500px) {
   .forte-kbbar { grid-template-columns: max-content minmax(0, 1fr) max-content; column-gap: 8px; }
-  .forte-kbbar:has(.forte-perform:not(:empty)) { grid-template-columns: minmax(0, 1fr) auto max-content; }
-  .forte-kbbar:has(.forte-perform:not(:empty)) .forte-kbplay { justify-self: stretch; }
+  /* (with the keys folded away the overview keeps its width: the key size and ◀ ▶ leave it room) */
+  body:not(.keys-folded) .forte-kbbar:has(.forte-perform:not(:empty)) { grid-template-columns: minmax(0, 1fr) auto max-content; }
+  body:not(.keys-folded) .forte-kbbar:has(.forte-perform:not(:empty)) .forte-kbplay { justify-self: stretch; }
   .forte-kbbar .forte-perform { flex: 1 1 auto; }
   .forte-perform .param { height: 40px; }
-  .forte-kbbar:has(.forte-perform:not(:empty)) .forte-kbmap { flex: none; width: 60px; min-width: 0; }
+  body:not(.keys-folded) .forte-kbbar:has(.forte-perform:not(:empty)) .forte-kbmap { flex: none; width: 60px; min-width: 0; }
   body[data-instrument] #keyboard { height: min(var(--kb-h, 115px), 24svh); } /* a third shorter than 36svh, for the views */
   .forte-controls-bar .forte-bar-tools { flex: 1 1 auto; } /* the presets take what the rest of the bar leaves */
   .forte-bar .forte-presets { flex: 1 1 150px; max-width: 270px; }
@@ -866,9 +867,9 @@ body[data-instrument] .forte-midi-devices li > select.forte-midi-what { min-widt
 .forte-midi-settings label > span { color: var(--muted); }
 .forte-midi-settings select { min-width: 0; width: 100%; }
 
-/* ---- the keys fold away (shared/layout.js): the bar stays, without its keys' own tools ------- */
+/* ---- the keys fold away (shared/layout.js): the bar stays, with the overview but without the keys' own tools ------- */
 body.keys-folded #keyboard,
-body.keys-folded .forte-kbrange, body:is(.keys-folded, .midi-shown) .forte-kbsize, body.midi-shown .forte-kbstep { display: none; }
+body:is(.keys-folded, .midi-shown) :is(.forte-kbsize, .forte-kbstep) { display: none; }
 body[data-instrument] .forte-kbbar .forte-keys-fold { width: 30px; padding: 0; }
 
 /* ---- a Seaboard RISE plugged in (shared/rise.js), drawn in the MIDI panel as PhuzzBox draws its pedal

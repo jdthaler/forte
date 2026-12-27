@@ -413,6 +413,7 @@ async function presetsAndKeys(tab) {
   await fold.click(CLICK).catch(() => {});
   await tab.waitForTimeout(250);
   if (await tab.evaluate(KEYS)) out.push('the keys don\'t fold away');
+  if (!(await tab.locator('.forte-kbmap').isVisible())) out.push('no small keyboard in the bar with the keys folded away');
   if (await tab.evaluate(WIDE) > 0) out.push('scrolls sideways with the keys folded away');
   await fold.click(CLICK).catch(() => {});
   await tab.waitForTimeout(250);
@@ -820,7 +821,8 @@ function failures(r, instrument) {
   if (!c.defaultSettings) f.push('no "Default settings" among the presets');
   if (c.volume !== 1) f.push(`${c.volume} Volume controls in sight, not one`);
   if (!c.views) f.push('no toggles for the views');
-  if (c.viewsOn || c.viewLevels) f.push(`the page opens with ${c.viewsOn} views on, and ${c.viewLevels} of how much they say, not on its planet alone`);
+  if (c.viewsOn) f.push(`the page opens with ${c.viewsOn} views on, not on its planet`);
+  if (c.views && c.viewLevels !== 3) f.push(`the page opens with ${c.viewLevels} of the views' Minimal, Basic and Advanced`);
   if (!(c.mainControls > 1 && c.controlLevels === 3)) f.push(`the page opens on ${c.mainControls} controls (the volume and the descriptor's main), with ${c.controlLevels} of Minimal, Basic and Advanced`);
   if (!c.presetsMenu) f.push('no Presets menu on the controls\' bar');
   if (c.sharedGroups < 4) f.push(`${c.sharedGroups} of the groups every instrument has in their places among the Controls (Output first; Acoustics, Keyboard and Tuning last)`);

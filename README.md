@@ -481,7 +481,7 @@ here*, eight to begin with; the headings the rest are under; your own) and
 opens its presets in the second (on a phone held upright, one menu, whose headings
 fold). The views' bar turns each view on or off. A page opens with none on, so that you see its
 planet, and remembers the ones you turn on. **Minimal**, **Basic** and **Advanced** at the right of
-that bar (on a phone held upright, under the views), there once a view is on, choose how much the views say, apart from the
+that bar (on a phone held upright, under the views) choose how much the views say, apart from the
 controls' own switch. Minimal is the pictures alone. Basic, as a page opens, adds a few plain words: which
 way is higher, what the moving thing is. Advanced is for a physicist: every axis with its name, unit and
 numbers, scale bars on the drawings, the values at the pointer, and small tools under each picture (hertz or
@@ -499,9 +499,10 @@ folds the views, or the controls, away. The keyboard's own bar, right above the 
 what stands in for one (a mute, a let-ring), and no other control.
 Explanations wait behind ⓘ buttons: each opens in a small window over the
 page, one at a time, and stays while you play and move what it explains, until
-you close it (✕, Escape or the same ⓘ) or press somewhere else. The button at the left of that bar
+you close it (✕, Escape or the same ⓘ) or press somewhere else. The button at the right end of that bar
 folds the keys away when a MIDI keyboard is doing the playing (the computer
-keys still play), and brings them back.
+keys still play), and brings them back; while they are away, the small keyboard
+in the middle of the bar lights the notes that play.
 
 On **Advanced** come also the groups every instrument has: first Output (the
 volume), and last Acoustics (the room and the venue), **Keyboard** (the computer

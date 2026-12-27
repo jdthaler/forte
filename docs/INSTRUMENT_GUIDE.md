@@ -647,7 +647,7 @@ What to know before changing any of it:
   never views of their own, and none sit under one (`test/site-tests.mjs`
   checks); a legend, and a readout of a few words in the title, may.
 - **How much a view says: Minimal | Basic | Advanced** (`shared/plot.js`; the switch, `.forte-view-levels`,
-  is at the right of the views' bar, on a phone held upright under the views, once a view is on, and the browser remembers it
+  is at the right of the views' bar, on a phone held upright under the views, whether or not a view is on (Jesse, 2026-12-27), and the browser remembers it
   for every page in `forte/view-level`). *Minimal* is the picture, its title and what can be dragged.
   *Basic*, as pages open, is for someone who has never read an axis: a few plain words, true ones, with no
   symbol, unit or number on an axis. *Advanced* must satisfy a physicist: every axis named, with its unit
@@ -688,7 +688,9 @@ What to know before changing any of it:
   button, which presses Space; in the window's middle the overview, with
   ◀ ▶; at its right the key size, MIDI | Keys and the button that hides the
   keys, leaving the bar, which every page remembers alike. (Every bar's hide
-  button is at its right end.) `stack()` measures the parts: where they don't
+  button is at its right end.) The overview is out of sight only while every key
+  fits on screen; with the keys hidden, or MIDI in their place, it is always
+  there and only shows what plays (`inert`: no window to drag, no ◀ ▶). `stack()` measures the parts: where they don't
   fit on one line (a phone held upright, a tablet, a narrow window) the strip
   takes a line of its own above the rest, and a phone short of room goes without
   ◀ ▶, then the half of MIDI | Keys that is showing, then the key size.
