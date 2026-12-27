@@ -88,7 +88,7 @@ animate(() => {
     y2: lv === 2 ? { lo: fLo, hi: fHi, scale: 'log', ticks: inView, format: (f) => harmonic(S.f.indexOf(f) + 1), name: 'harmonic of the string' } : null,
   });
   const { X, Y } = F2, { l: padL, t: padT } = F2.box, W = F2.box.r - padL, H = F2.box.b - padT;
-  ctx.font = '10px system-ui, sans-serif'; ctx.lineWidth = 1;
+  ctx.font = '10px "Forte Sans", system-ui, sans-serif'; ctx.lineWidth = 1;
   // no shedding below Re = 47
   const Uc = (RE_C * AIR.nu) / S.D;
   if (Uc > u0) { ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fillRect(padL, padT, Math.min(W, X(Uc) - padL), H); say(ctx, { basic: 'too slow', advanced: 'Re < 47' }, padL + 4, padT + 13, { color: css('--muted') }); }

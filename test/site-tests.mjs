@@ -6,7 +6,7 @@ import { readFileSync, existsSync, readdirSync, mkdtempSync, mkdirSync, writeFil
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { INSTRUMENTS, SECTIONS, START, isNew, FORTE_VERSION, TEMPLATE, THEMES } from '../shared/registry.js';
+import { INSTRUMENTS, SECTIONS, START, isNew, FORTE_VERSION, TEMPLATE, WORLDS } from '../shared/registry.js';
 import { ALSO, words, hits, matches, correct } from '../shared/search.js';
 import { ASSETS, notes } from '../tools/plugin-release.mjs';
 import { withTags, pictureOf, SITE_PAGES } from '../tools/make-previews.mjs';
@@ -319,32 +319,41 @@ test('ids are unique slugs; sections and accents are valid', () => {
     assert.ok(i.name && i.tagline && i.physics, i.id);
   }
 });
-test('every page has its instrument\'s theme: said on its body, and its stylesheet the last', () => {
+test('every page stands over its instrument\'s world, and has the shared look as its last stylesheet', () => {
+  const drawn = read('shared/world.js').match(/const WORLDS = \{([\s\S]*?)\n\};/)[1];
+  for (const w of Object.keys(WORLDS)) assert.ok(new RegExp(`^  ${w}: `, 'm').test(drawn), `${w}: shared/world.js draws it`);
+  for (const [, name] of drawn.matchAll(/(?:ground|light): '([^']+)'/g)) assert.ok(has(`shared/worlds/${name}.webp`), `shared/worlds/${name}.webp exists`);
   for (const i of [...ready, TEMPLATE]) {
-    assert.ok(THEMES[i.theme], `${i.id}: theme ${i.theme}`);
+    assert.ok(WORLDS[i.world], `${i.id}: world ${i.world}`);
     const page = i === TEMPLATE ? 'docs/template/index.html' : `${i.id}/index.html`, html = read(page);
-    assert.match(html, new RegExp(`<body data-instrument="${i.id}" data-theme="${i.theme}"`), `${page}: its body says data-theme="${i.theme}"`);
+    assert.match(html, new RegExp(`<body data-instrument="${i.id}" data-world="${i.world}"`), `${page}: its body says data-world="${i.world}"`);
     const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => m[1]);
-    assert.match(sheets.at(-1), new RegExp(`/shared/themes/${i.theme}\\.css$`), `${page}: its theme is the last stylesheet`);
-    assert.equal(sheets.filter((s) => s.includes('/themes/')).length, 1, `${page}: one theme`);
+    assert.match(sheets.at(-1), /\/shared\/layout\.css$/, `${page}: shared/layout.css is the last stylesheet`);
   }
 });
-test('a theme brings the files it names, touches themed pages only, and keeps a slider\'s fill and marks', () => {
-  for (const t of Object.keys(THEMES)) {
-    const f = `shared/themes/${t}.css`, css = read(f).replace(/\/\*[\s\S]*?\*\//g, '');
-    for (const [, u] of css.matchAll(/url\((?!["']?data:)["']?([^"')]+)/g)) assert.ok(has(`shared/themes/${u}`), `${f}: ${u} exists`);
-    // every rule is for a themed page, so none leaks if a page ever loads two
-    for (const [, sel] of css.matchAll(/(?:^|[}\n])\s*([^{}@\n]+?)\s*\{/g)) {
-      let flat = sel.replace(':where(body[data-theme])', 'body[data-theme]'); // then without what is in brackets, however deep
-      while (/\([^()]*\)/.test(flat)) flat = flat.replace(/\([^()]*\)/g, '');
-      for (const s of flat.split(',')) assert.match(s, /^\s*body\[data-theme\]/, `${f}: "${sel}" is not keyed on body[data-theme]`);
-    }
-    // a slider keeps its fill up to the cap, and the marks moves.js puts on it
+test('the shared look: its files exist, a slider keeps its fill and marks, and no legend is capitalised', () => {
+  for (const f of ['shared/forte.css', 'shared/layout.css', 'landing.css']) {
+    const css = read(f).replace(/\/\*[\s\S]*?\*\//g, ''), dir = f.includes('/') ? 'shared/' : '';
+    for (const [, u] of css.matchAll(/url\((?!["']?data:)["']?([^"')]+)/g)) assert.ok(has(dir + u), `${f}: ${u} exists`);
+    assert.ok(!/text-transform: uppercase/.test(css), `${f}: no capitals (they turn σ into Σ and ms into MS)`);
     for (const [, v] of css.matchAll(/--slot: ([^;]+);/g)) assert.ok(v.includes('var(--fill)'), `${f}: the slot is lit up to the cap`);
-    assert.ok(!/input\[type=range\][^{]*\{[^}]*[^-]background:/.test(css), `${f}: a slider's grounds go through --slot and --scale (shared/layout.css), which keep its marks`);
-    // legends are never capitalised: that turns σ into Σ and ms into MS
-    assert.ok(!/text-transform: uppercase/.test(css), `${f}: no capitals`);
   }
+  // 404.html is shown at any address, so it names its fonts from the site's root
+  for (const [, u] of read('404.html').matchAll(/url\(([^)]+)\)/g)) assert.ok(u.startsWith('/') && has(u.slice(1)), `404.html: ${u} exists`);
+});
+test('Forte Sans has every sign the pages\' own code writes', () => {
+  // (make-fonts.py lists the signs; what is in neither it nor plain Latin and Greek is the device's own font's)
+  const py = read('tools/make-fonts.py'), signs = new Set(py.match(/SIGNS = set\(map\(ord, ([\s\S]*?)\)\)/)[1]);
+  const plain = (c) => { const n = c.codePointAt(0); return n < 0x180 || (n >= 0x300 && n <= 0x3c9) || n === 0x3d5 || (n >= 0x2010 && n < 0x2028) || [0x218, 0x219, 0x21a, 0x21b, 0x2030, 0x2039, 0x203a, 0x20ac, 0x2122, 0x2212].includes(n); };
+  const missing = new Map();
+  for (const i of ready) {
+    const files = [`${i.id}/index.html`, ...readdirSync(new URL(`../${i.id}/src/`, import.meta.url)).filter((f) => /\.js$/.test(f) && !f.endsWith('wasm.js')).map((f) => `${i.id}/src/${f}`)];
+    for (const f of files) {
+      const text = read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$|\s\/\/ .*$/gm, '').replace(/<!--[\s\S]*?-->/g, '');
+      for (const c of text) if (!plain(c) && !signs.has(c)) missing.set(c, f);
+    }
+  }
+  assert.deepEqual([...missing].map(([c, f]) => `${c} (U+${c.codePointAt(0).toString(16)}) in ${f}`), [], 'add them to SIGNS in tools/make-fonts.py and make the font again');
 });
 test('five sections, each with a tab name and at least one ready instrument; ready ones listed first', () => {
   assert.equal(SECTIONS.length, 5);
@@ -773,11 +782,11 @@ for (const i of ready) {
     assert.ok(perform.some((p) => p.id === 'volume'), 'volume');
     for (const p of perform) assert.equal(p.perform, true, p.id);
   });
-  // the page's strip above the keys keeps to what matters mid-phrase: the computer keys' velocity, a
-  // pedal. The volume is with the controls, the first of them
-  test(`${i.name}: the strip above the keys (strip: true) is at most two controls, all performance controls, and not the volume`, () => {
+  // the page's strip above the keys has the pedals and what stands in for one, all switches (Jesse, 2026-12-26: no
+  // knobs there); the computer keys' velocity, marked so too, goes to the Velocity group (shared/layout.js)
+  test(`${i.name}: the strip above the keys (strip: true) has switches alone, two at most, and no slider or menu`, () => {
     const strip = mod.GROUPS.flatMap((g) => g.params).filter((p) => p.strip);
-    assert.ok(!strip.some((p) => p.id === 'volume'), 'volume');
+    for (const p of strip) if (p.id !== 'velocity') assert.equal(p.type, 'checkbox', `${p.id} is a ${p.type === 'select' ? 'menu' : 'slider'}: it goes in main or basic, with the controls`);
     assert.ok(strip.length <= 2, `${strip.length} controls in the strip: ${strip.map((p) => p.id)}`);
     for (const p of strip) assert.equal(p.perform, true, `${p.id} is in the strip but not marked perform`);
   });

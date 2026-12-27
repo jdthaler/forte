@@ -107,7 +107,7 @@ animate((t) => {
   ctx.globalAlpha = 1;
   // the bridge and the nut
   ctx.fillStyle = ink; ctx.fillRect(X(0) - 2, h * 0.1, 3, h * 0.8);
-  ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = muted; ctx.textAlign = 'left';
+  ctx.font = '10px "Forte Sans", system-ui, sans-serif'; ctx.fillStyle = muted; ctx.textAlign = 'left';
   // each string
   const amp = Math.min(1, rate / 2.5);
   order.forEach((id, i) => {

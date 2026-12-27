@@ -7,13 +7,16 @@
 //   connectQuality(node, { toast })  a page's engine (its forte-processor node): sent the choice
 //                                    now and whenever it changes; its CPU reports, watched for
 //                                    dropouts, suggest a lower setting (once a visit)
-//   qualityControl()                 the choice, in the header: what the CPU and latency readouts open
+//   qualityControl()                 the choice, in the header: what the CPU and latency readouts open, with
+//                                    how the world behind the page moves (shared/world.js) under it
 //   cpuReadout(el, load)             the CPU readout's text, "CPU 12 %", at a width that holds
 //                                    (the latency's beside it: shared/latency.js)
 
 import { unfocus } from './focus.js';
 import { QUALITY_LEVELS } from './wasm.js';
 import { latencyReadout, readoutText } from './latency.js';
+import { MOTIONS, motion, setMotion, onMotion } from './world.js';
+import { inPlugin } from './in-plugin.js';
 
 export const QUALITIES = [['high', 'High'], ['medium', 'Medium'], ['low', 'Low']];
 const KEY = 'forte.quality';
@@ -68,7 +71,7 @@ export function cpuReadout(el, load) {
 
 // The choice is behind the readouts, in the header: "CPU 12 % | Latency 21 ms" is one button (dashes until
 // the audio plays), the page's audio load and what to do about it in one place, and pressing it opens the
-// three choices. It is a <select> laid over the readouts, out of sight, so a finger, a keyboard and a
+// three choices, and the Background motion's three after them (the ones on are ticked: data-on, shared/dropdown.js). It is a <select> laid over the readouts, out of sight, so a finger, a keyboard and a
 // screen reader have it as they have any menu; its tooltip says what each readout would.
 const WHAT = { high: 'High: all of the physics', medium: 'Medium: less of it, if the sound crackles', low: 'Low: the least, for a slow device' };
 export function qualityControl() {
@@ -78,12 +81,22 @@ export function qualityControl() {
   const sel = document.createElement('select'), list = document.createElement('optgroup');
   sel.id = 'quality';
   sel.className = 'forte-quality';
-  sel.setAttribute('aria-label', 'CPU, latency and Quality');
+  sel.setAttribute('aria-label', 'CPU, latency, Quality and Background motion');
   list.label = 'Quality';
   for (const [id] of QUALITIES) list.append(new Option(WHAT[id], id));
   sel.append(list);
   sel.value = level;
-  sel.addEventListener('change', () => { setQuality(sel.value); unfocus(sel); });
+  // the motion's choices stand in the same menu, whose value is the Quality: picking one leaves that as it was
+  const moves = document.createElement('optgroup');
+  moves.label = 'Background motion';
+  for (const [id, name] of MOTIONS) moves.append(Object.assign(new Option(name, `motion:${id}`), { motion: id }));
+  const ticks = () => { for (const [i, o] of [...moves.children].entries()) { const on = o.motion === motion(); o.toggleAttribute('data-on', on); o.label = MOTIONS[i][1] + (on ? ' ✓' : ''); } };
+  if (!inPlugin) { sel.append(moves); ticks(); onMotion(ticks); }
+  sel.addEventListener('change', () => {
+    const { motion: m } = sel.selectedOptions[0] ?? {};
+    if (m) { sel.value = level; setMotion(m); } else setQuality(sel.value);
+    unfocus(sel);
+  });
   listeners.add((q) => { sel.value = q; });
   const pill = document.createElement('span'); // the readouts, with the choice over them
   pill.className = 'forte-load';

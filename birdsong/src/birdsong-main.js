@@ -172,7 +172,7 @@ animate(() => {
   resp.forEach(([x, g], i) => { const y = Y(Math.max(-DB, 20 * Math.log10(g / top))); if (i) ctx.lineTo(X(x), y); else ctx.moveTo(X(x), y); });
   ctx.stroke(); ctx.lineWidth = 1;
   // the trachea's resonances
-  ctx.fillStyle = muted; ctx.textAlign = 'center'; ctx.font = '10px system-ui, sans-serif';
+  ctx.fillStyle = muted; ctx.textAlign = 'center'; ctx.font = '10px "Forte Sans", system-ui, sans-serif';
   if (viewLevel() === 2) for (let n = 1; n <= 9; n += 2) { const fr = (n * model.C_AIR) / (4 * L); if (fr > F_HI) break; ctx.fillText('▾', X(fr), padT + 8); }
   // the harmonics: the labia's (faint) and out of the beak (bright), each relative to its loudest
   if (c.ok) {

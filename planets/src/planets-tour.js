@@ -49,6 +49,6 @@ The ★ is the quake and the ▲ the station.`,
     play: [note('C4', { dur: 4 }), { at: 4, set: { planet: 'moon' } }, note('C4', { at: 4.1, dur: 6 }), { at: 0, pedal: true }],
     text: `Neither has been heard ringing yet, but InSight’s marsquakes and Apollo’s moonquakes measured what is inside them, and the modes follow. Mars has a **liquid core** under a layer of molten rock, and a lossy mantle. The Moon is small and bone-dry: its rock hardly damps at all, so it rings far longer.
 
-Pick a planet on the keyboard bar and play.`,
+Pick a planet from the Planet menu and play.`,
   },
 ]);

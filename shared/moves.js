@@ -341,7 +341,7 @@ export function pageMoves(moves) { if (moves) page = moves; return page; }
  * from the cap to the marks, and --ring round a knob.
  */
 export function markSlider(wrap, at, base) {
-  // the cap's centre travels from half its width (--cap-w, which a theme sets) to that short of the end
+  // the cap's centre travels from half its width (--cap-w, shared/layout.css) to that short of the end
   const x = (u, d = 0) => `calc(var(--cap-w, 14px) * ${(0.5 - u).toFixed(4)} + ${d}px + ${(100 * u).toFixed(2)}%)`;
   const lo = Math.min(base, ...at), hi = Math.max(base, ...at), deg = (u) => (270 * u).toFixed(1);
   wrap.dataset.moved = '';

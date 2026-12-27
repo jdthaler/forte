@@ -35,7 +35,7 @@ export const INSTRUMENT = {
   aftertouch: 'the tangent presses harder: the note goes sharp', // what pressing into a held key does (aftertouch, MPE pressure: a Seaboard's Press)
   shows: { press: (x, P) => ({ press: P.press * (1 + 1.5 * x) }), glide: (s, P) => ({ press: P.press * (1 + 1.5 * Math.min(1, Math.max(0, s))) }) }, // what those come to on a control, for its mark (shared/moves.js)
   lift: 'how fast the tangent leaves the strings', // what a slow or a fast release does (release velocity: a Seaboard's Lift)
-  main: ['press', 'rate', 'fretting', 'listing'], // Minimal's controls, which its page opens on (shared/layout.js)
+  main: ['press', 'bebung', 'rate', 'fretting', 'listing'], // Minimal's controls, which its page opens on (shared/layout.js)
   basic: ['mass', 'octave', 'detune', 'loss', 'soundboard'], // those Basic adds
   faders: ['rate', 'listing', 'detune', 'press', 'bebung'], // a Seaboard RISE's faders 1–3, then its XY pad's X and Y (shared/midi.js)
   // the engine: the physics in C++ (native/instruments/clavichord), built as WebAssembly

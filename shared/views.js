@@ -151,7 +151,7 @@ export class SpectrogramView {
     if (this.lut && this.lutKey === accent + bg) return this.lut;
     const probe = document.createElement('canvas').getContext('2d');
     const rgb = (c) => { probe.fillStyle = '#000'; probe.fillStyle = c; const h = probe.fillStyle; return h[0] === '#' ? [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) : (h.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number); };
-    const a = rgb(bg).map((v) => v * 0.7), c = rgb(accent), b = c.map((v, i) => 0.35 * v + 0.65 * a[i]), d = c.map((v) => v + (255 - v) * 0.85);
+    const a = rgb(bg), c = rgb(accent), b = c.map((v, i) => 0.35 * v + 0.65 * a[i]), d = c.map((v) => v + (255 - v) * 0.85);
     const lut = new Uint8ClampedArray(256 * 3);
     for (let i = 0; i < 256; i++) {
       const t = i / 255, [p, q, u] = t < 0.35 ? [a, b, t / 0.35] : t < 0.75 ? [b, c, (t - 0.35) / 0.4] : [c, d, (t - 0.75) / 0.25];

@@ -27,7 +27,7 @@ export const GROUPS = [
         hint: 'A second rank of reeds an octave higher, half the size: a brighter, more singing regal.' },
       { id: 'regal16', face: 'drawknob', faceLabel: 'Sordun 16′', label: 'Sordun 16′ (an octave down)', perform: true, type: 'checkbox', def: false,
         hint: 'A rank of long reeds an octave lower, as in the bigger regals Praetorius describes: a dark, buzzing bass.' },
-      { id: 'tremulant', face: 'drawknob', faceLabel: 'Tremu­lant', label: 'Tremulant', perform: true, strip: true, type: 'checkbox', def: false,
+      { id: 'tremulant', face: 'drawknob', faceLabel: 'Tremu­lant', label: 'Tremulant', perform: true, type: 'checkbox', def: false,
         hint: 'A sprung pallet in the wind trunk that opens a vent a few times a second: the wind, and so every reed’s loudness and pitch, pulses.' },
       { id: 'tremRate', label: 'Tremulant rate', min: 3, max: 9, def: 5.5, step: 0.1, fmt: (v) => `${v.toFixed(1)} beats/s`, showIf: (P) => P.tremulant,
         hint: 'How fast the flap beats: set by its spring and weight.' },
@@ -46,7 +46,7 @@ export const GROUPS = [
   {
     title: 'Wind',
     params: [
-      { id: 'pressure', label: 'Wind pressure', perform: true, strip: true, min: 400, max: 1000, def: 600, log: true, fmt: pa,
+      { id: 'pressure', label: 'Wind pressure', perform: true, min: 400, max: 1000, def: 600, log: true, fmt: pa,
         hint: 'The weight on the bellows. More wind: louder, brassier and quicker to speak, since the tongue slaps harder; less, and the treble stops first. A reed sounds sharper on more wind, and the reeds are retuned as the weight changes; the wind’s own movements (a chord drawing it down, a bellows sinking, the tremulant) still move the pitch. Mod wheel up and aftertouch lean on the bellows (aftertouch up to a quarter more).' },
       { id: 'bellows', label: 'Bellows', type: 'select', def: 'hand', options: [['hand', 'Two wedge bellows, worked by hand'], ['blower', 'A steady blower and reservoir']],
         hint: 'A regal’s two weighted wedge bellows, one sinking while the calcant raises the other: the wind gives a little as a chord comes in, rises as a bellows sinks, and shakes when the other takes over. Or a modern blower’s steady wind.' },

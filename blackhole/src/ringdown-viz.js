@@ -34,7 +34,7 @@ export function drawPlane(cv, bank, a, excited, hands, { tools = {}, Msun = 60 }
   const { X, box: { t: top, b: bot } } = F, Y = (d) => F.Y(Math.max(0, d));
   // horizon frequency lines m·Ω_H
   const rp = 1 + Math.sqrt(1 - a * a), OmH = a / (2 * rp);
-  ctx.font = '10.5px system-ui, sans-serif'; ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(177,140,255,0.5)'; ctx.fillStyle = 'rgba(177,140,255,0.8)'; ctx.textAlign = 'center';
+  ctx.font = '10.5px "Forte Sans", system-ui, sans-serif'; ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(177,140,255,0.5)'; ctx.fillStyle = 'rgba(177,140,255,0.8)'; ctx.textAlign = 'center';
   for (let m = 1; m <= 4 && lv === 2; m++) {
     if (m * OmH > xMax) break;
     ctx.beginPath(); ctx.moveTo(X(m * OmH), top); ctx.lineTo(X(m * OmH), bot); ctx.stroke();
@@ -122,7 +122,7 @@ export function drawKerr(cv, a, iotaDeg, hands, { tools = {}, rPlusKm = 0 } = {}
     const unit = km ? 100 * Math.ceil(perKm / 100) / perKm : 1, y = h - 14;
     ctx.save(); ctx.strokeStyle = ctx.fillStyle = css('--text'); ctx.globalAlpha = 0.8; ctx.beginPath(); ctx.moveTo(cx - sc * 2.6, y); ctx.lineTo(cx - sc * 2.6 + sc * unit, y);
     for (const q of [0, unit]) { ctx.moveTo(cx - sc * 2.6 + sc * q, y - 4); ctx.lineTo(cx - sc * 2.6 + sc * q, y + 4); } ctx.stroke();
-    ctx.font = '10.5px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(km ? `${(unit * perKm).toFixed(0)} km` : `1 M (GM/c² = ${perKm.toFixed(0)} km)`, cx - sc * 2.6 + sc * unit + 8, y + 3.5); ctx.restore();
+    ctx.font = '10.5px "Forte Sans", system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(km ? `${(unit * perKm).toFixed(0)} km` : `1 M (GM/c² = ${perKm.toFixed(0)} km)`, cx - sc * 2.6 + sc * unit + 8, y + 3.5); ctx.restore();
   }
   const l = Math.min(L, h / 2 - 11);
   hands.handle({ x: cx + l * Math.sin(io), y: cy - l * Math.cos(io), params: ['inclination'], set: (x, y) => ({ inclination: (Math.atan2(Math.max(0, x - cx), cy - y) * 180) / Math.PI }) });

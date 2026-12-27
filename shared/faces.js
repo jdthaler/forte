@@ -1,11 +1,11 @@
 // faces.js — controls drawn as the instrument has them. A parameter with `face` is drawn in the
 // Controls panel as:
 //   on a checkbox  'drawknob' (a pipe organ's or a harmonium's stop), 'lever' (a harpsichord's hand
-//                  stop), 'tab' (a Clavinet's rocker) or 'toggle' (an apparatus's bat-handle switch,
-//                  with a pilot lamp);
-//   on a slider    'knob' (an amp's) or 'dial' (a lab supply's knurled knob over a printed scale,
+//                  stop), 'tab' (a Clavinet's rocker) or 'toggle' (an apparatus's switch, between its
+//                  two names);
+//   on a slider    'knob' (an amp's) or 'dial' (a lab supply's knob,
 //                  its value in a readout);
-//   on a dropdown  'selector' (a pointer knob that clicks between engraved positions) or 'rockers'
+//   on a dropdown  'selector' (a pointer knob that clicks between named positions) or 'rockers'
 //                  (a bank of rocker tabs, one down at a time).
 // The page's own input stays, out of sight, for the keyboard and screen readers; the face follows
 // it (dress() returns { show } for the page to call when the value changes, which a plain slider
@@ -20,7 +20,7 @@ export const faceOf = (p) => p.face ?? BY_ID[p.id];
 
 // a face's name: the label without its explanation, "(…)", or the name on the instrument
 const faceName = (p) => p.faceLabel ?? p.label.replace(/\s*\([^()]*\)\s*$/, '');
-// an engraved legend: the option's name up to its explanation ("Waveguide", not "Waveguide (TE₁₁)")
+// a legend: the option's name up to its explanation ("Waveguide", not "Waveguide (TE₁₁)")
 const legend = (name) => name.replace(/\s*[(:,·].*$/, '').trim() || name;
 
 // Give a parameter's .param its face, once the page has built it: wrap holds its label and input
@@ -61,7 +61,7 @@ export function dress(wrap, p, input, { reset = () => {}, toSlider = null } = {}
     const t = document.createElement('span');
     t.className = 'forte-toggle';
     t.setAttribute('aria-hidden', 'true');
-    t.innerHTML = '<span class="on-l">ON</span><span class="lamp"></span><span class="nut"></span><span class="bat"></span><span class="off-l">OFF</span>';
+    t.innerHTML = '<span class="on-l">On</span><i></i><span class="off-l">Off</span>';
     lab.prepend(t);
   }
   return null; // the checkboxes' faces are their label, restyled
@@ -104,34 +104,18 @@ function listSlider(wrap, select, reset) {
 
 // A knob for a range input (0–1000, as the pages build them): drag up or right to turn it (Shift
 // for fine), a double click or tap goes back to the default. show() follows the input's value;
-// zero (0–1) is where on the slider the ring starts to light. kind 'dial' draws a lab dial: a
-// knurled knob over a printed scale whose ticks light up to the value.
+// zero (0–1) is where on the slider the ring starts to light. kind 'dial' draws it larger.
 export function rotaryKnob(input, reset, zero = 0, kind = 'knob') {
   const el = document.createElement('div');
   el.className = kind === 'dial' ? 'forte-knob forte-dial' : 'forte-knob';
   el.setAttribute('aria-hidden', 'true');
   el.innerHTML = '<div class="forte-knob-cap"><span class="forte-knob-mark"></span></div>';
-  const ticks = [];
-  if (kind === 'dial') {
-    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 100 100');
-    for (let i = 0; i <= 30; i++) {
-      const a = ((-135 + i * 9) * Math.PI) / 180, major = i % 10 === 0, r0 = major ? 39 : 42.5;
-      const l = document.createElementNS(NS, 'line');
-      l.setAttribute('x1', 50 + r0 * Math.sin(a)); l.setAttribute('y1', 50 - r0 * Math.cos(a));
-      l.setAttribute('x2', 50 + 48 * Math.sin(a)); l.setAttribute('y2', 50 - 48 * Math.cos(a));
-      if (major) l.setAttribute('class', 'major');
-      svg.appendChild(l); ticks.push(l);
-    }
-    el.prepend(svg);
-  }
   // the ring lights from the zero (the left end, or the middle of a cut-and-boost EQ) to the value
   const show = () => {
     const t = +input.value / 1000, at = t * 270, from = zero * 270;
     el.style.setProperty('--turn', `${at - 135}deg`);
     el.style.setProperty('--a0', `${Math.min(at, from)}deg`);
     el.style.setProperty('--a1', `${Math.max(at, from)}deg`);
-    ticks.forEach((l, i) => l.classList.toggle('lit', i / 30 >= Math.min(t, zero) - 1e-9 && i / 30 <= Math.max(t, zero) + 1e-9));
   };
   input.addEventListener('input', show);
   let drag = null, tapped = 0;
@@ -159,7 +143,7 @@ export function rotaryKnob(input, reset, zero = 0, kind = 'knob') {
   return { el, show };
 }
 
-// A rotary selector: a pointer knob over engraved positions, as on an organ's vibrato or a
+// A rotary selector: a pointer knob over named positions, as on an organ's vibrato or a
 // receiver's front panel. Click a legend to go there, click the knob to step round, or drag it.
 // pick(i) is called with the position chosen; show(i) turns the knob to i.
 export function rotarySelector(labels, pick) {

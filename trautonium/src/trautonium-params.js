@@ -63,7 +63,7 @@ export const GROUPS = [
   {
     title: 'Pedal',
     params: [
-      { id: 'swell', label: 'Volume pedal', perform: true, strip: true, min: 0, max: 1, def: 1, step: 0.01, fmt: pct, hint: 'The foot pedal that set the 1930 Trautonium’s loudness (MIDI CC11, expression).' },
+      { id: 'swell', label: 'Volume pedal', perform: true, min: 0, max: 1, def: 1, step: 0.01, fmt: pct, hint: 'The foot pedal that set the 1930 Trautonium’s loudness (MIDI CC11, expression).' },
     ],
   },
   {

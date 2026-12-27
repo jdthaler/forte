@@ -495,8 +495,8 @@ double click on a ring puts its control back. The hand says what a view
 offers. Drag the handle on the controls' bar up for Basic and then
 Advanced, and further to share the height between the views and the
 controls; all the way down hides them. The chevron at the end of each bar
-folds the views, or the controls, away. What you reach for mid-phrase (a pedal, or what stands in for one) sits in
-the keyboard's own bar, right above the keys, with its name and its value.
+folds the views, or the controls, away. The keyboard's own bar, right above the keys, has the pedals and
+what stands in for one (a mute, a let-ring), and no other control.
 Explanations wait behind ⓘ buttons: each opens in a small window over the
 page, one at a time, and stays while you play and move what it explains, until
 you close it (✕, Escape or the same ⓘ) or press somewhere else. The button at the left of that bar

@@ -19,7 +19,7 @@ export const GROUPS = [
     params: [
       { id: 'press', label: 'Finger pressure on the key', perform: true, min: 0.5, max: 6, def: 2, log: true, fmt: (v) => `${v.toFixed(2)} N (${grams(v)})`,
         hint: 'How hard the finger holds the key down once it has struck. The tangent stays on the strings, so it holds them up, stretched: press harder and the note goes sharp, lighter and it goes slightly flat; its loudness and tone hardly change. The strings were tuned at 2 N.' },
-      { id: 'bebung', label: 'Bebung (finger vibrato)', perform: true, strip: true, min: 0, max: 1, def: 0, step: 0.01, fmt: (v) => (v === 0 ? 'off' : `± ${(v * 90).toFixed(0)} %`),
+      { id: 'bebung', label: 'Bebung (finger vibrato)', perform: true, min: 0, max: 1, def: 0, step: 0.01, fmt: (v) => (v === 0 ? 'off' : `± ${(v * 90).toFixed(0)} %`),
         hint: 'The clavichord’s own vibrato: the finger rocks its pressure on the held key, the tangent lifts the strings and lets them back, and the pitch wavers with it. How far the pressure swings (the mod wheel). With aftertouch or MPE pressure you can do it yourself.' },
       { id: 'rate', label: 'Bebung rate', perform: true, min: 2, max: 9, def: 5, step: 0.1, fmt: (v) => `${v.toFixed(1)} Hz`,
         showIf: (P) => P.bebung > 0, hint: 'How fast the finger rocks.' },

@@ -1,7 +1,7 @@
 // dropdown.js — what a dropdown opens, drawn as Forte's panels are. A <select> pressed with a
-// mouse or a trackpad opens a bevelled panel, as the instrument menu in the title does
-// (shared/forte.css): its choices in rows, the chosen one lit by a lamp in the instrument's colour,
-// its groups headed in small engraved capitals. A finger keeps the system's own picker (the iPhone's
+// mouse or a trackpad opens a panel, as the instrument menu in the title does
+// (shared/forte.css): its choices in rows, the chosen one ticked in the instrument's colour,
+// its groups under their headings. A finger keeps the system's own picker (the iPhone's
 // wheel, Android's sheet), and so does a dropdown opened from the keyboard (Tab, then Space or
 // Alt+Down), which screen readers know. The <select> stays the control: a pick sets its value
 // and fires its input and change events, as the system's list would, so no page changes.
@@ -10,44 +10,33 @@
 // picker can't fold. Beside a menu of its headings (shared/preset-menus.js) it lists one alone.
 // Imported by shared/layout.js on every page, and by the plugins' window (native/plugin/editor.html).
 
+const TICK = 'url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 12 10%22%3E%3Cpath d=%22M1.5 5.2 4.6 8.2 10.5 1.6%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E")';
 const CSS = `
 .forte-dropdown {
   position: fixed; z-index: 2147483000; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain;
-  padding: 5px; border-radius: 9px; border: 1px solid #060608;
-  background: var(--sheet, linear-gradient(180deg, #24242a, #18181c 90px));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), 0 12px 34px rgb(0 0 0 / 0.65), 0 2px 6px rgb(0 0 0 / 0.5);
-  font: 13px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text, #ebebef);
+  padding: 6px; border-radius: 13px; border: 1px solid rgb(255 255 255 / 0.12);
+  background: var(--sheet, #11131a); box-shadow: 0 14px 40px rgb(0 0 0 / 0.6);
+  font: 13px/1.3 var(--sans, system-ui, sans-serif); color: var(--text, #f2f2f0);
   -webkit-user-select: none; user-select: none;
 }
 .forte-dropdown:focus { outline: none; }
-.forte-dropdown-group {
-  margin: 7px 8px 3px; color: var(--sheet-muted, #8a8a96); font: 600 10.5px/1.2 "Arial Narrow", "Roboto Condensed", "Helvetica Neue", system-ui, sans-serif;
-  letter-spacing: 0.7px; text-transform: uppercase;
-}
+.forte-dropdown-group { margin: 8px 9px 3px; color: var(--muted, #a9abb2); font-size: 12px; line-height: 1.25; }
 .forte-dropdown.long .forte-dropdown-group { /* a long list keeps in sight the heading its rows are under */
-  position: sticky; top: -5px; z-index: 1; margin: 5px 0 1px; padding: 6px 8px 4px; background: var(--sheet-solid, #1b1b20);
+  position: sticky; top: -6px; z-index: 1; margin: 5px 0 1px; padding: 6px 9px 4px; background: var(--sheet, #11131a);
 }
 .forte-dropdown-group:first-child { margin-top: 3px; }
 .forte-dropdown-option {
-  position: relative; padding: 5px 12px 5px 26px; border-radius: 6px; cursor: pointer; white-space: nowrap;
-  overflow: hidden; text-overflow: ellipsis; border: 1px solid transparent;
+  position: relative; padding: 6px 12px 6px 28px; border-radius: 8px; cursor: pointer; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
 }
-.forte-dropdown-option::before { /* its lamp: dark, and lit for the one chosen */
-  content: ""; position: absolute; left: 9px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #34343a, #151518); box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.8), 0 1px 0 rgb(255 255 255 / 0.06);
+.forte-dropdown-option[aria-selected="true"]::before { /* the one chosen */
+  content: ""; position: absolute; left: 9px; top: 50%; width: 12px; height: 10px; margin-top: -5px; background: var(--accent, #f0b35a);
+  -webkit-mask: ${TICK} no-repeat center / contain; mask: ${TICK} no-repeat center / contain;
 }
-.forte-dropdown-option[aria-selected="true"]::before {
-  background: radial-gradient(circle at 40% 35%, #fff, var(--accent, #f0b35a) 55%);
-  box-shadow: 0 0 7px var(--accent, #f0b35a);
-}
-.forte-dropdown-option[aria-selected="true"] { color: var(--sheet-lit, #fff); }
-.forte-dropdown-option.active { /* the row the pointer or the arrows are on: pressed into the panel */
-  background: var(--sheet-press, linear-gradient(180deg, #111114, #1b1b20)); border-color: #060608;
-  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.7), 0 1px 0 rgb(255 255 255 / 0.05);
-}
+.forte-dropdown-option.active { background: rgb(255 255 255 / 0.1); } /* the row the pointer or the arrows are on */
 .forte-dropdown-option[aria-disabled="true"] { opacity: 0.45; cursor: default; }
 .forte-dropdown-fold { /* a heading that opens and shuts what is under it: how many there are, and its caret */
-  display: flex; align-items: center; gap: 8px; cursor: pointer; border-radius: 6px; border: 1px solid transparent;
+  display: flex; align-items: center; gap: 8px; cursor: pointer; border-radius: 8px;
 }
 .forte-dropdown-fold::after {
   content: ""; width: 5px; height: 5px; margin: 0 2px 0 0; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg);
@@ -56,10 +45,10 @@ const CSS = `
 .forte-dropdown-fold > :first-child { flex: 1; }
 .forte-dropdown-fold > :last-child { font-variant-numeric: tabular-nums; opacity: 0.8; }
 .forte-dropdown.folds .forte-dropdown-fold { margin: 2px 0 0; padding: 6px 8px; }
-.forte-dropdown-fold.active { color: var(--sheet-lit, #ebebef); border-color: #060608; background: var(--sheet-press, #111114); }
+.forte-dropdown-fold.active { color: var(--text, #f2f2f0); background: rgb(255 255 255 / 0.1); }
 .forte-dropdown.touch { font-size: 16px; -webkit-tap-highlight-color: transparent; touch-action: pan-y; }
 .forte-dropdown.touch .forte-dropdown-option { padding-block: 9px; white-space: normal; } /* no pointer to rest on a cut name */
-.forte-dropdown.touch .forte-dropdown-group { font-size: 12px; }
+.forte-dropdown.touch .forte-dropdown-group { font-size: 13px; }
 .forte-dropdown.touch .forte-dropdown-fold { padding-block: 12px; }
 /* a finger on the presets presses what is round them, and the system picker stays shut (openPresets) */
 @media (any-pointer: coarse) { .forte-presets { cursor: pointer; } .forte-presets > select { pointer-events: none; } }
@@ -144,10 +133,10 @@ function show(sel, touch = false) {
   const rows = [];
   const pointed = (entry) => entry.r.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch' && !entry.disabled) activate(rows.indexOf(entry)); });
   const row = (o, into, under = null) => {
-    const r = el('forte-dropdown-option', o.label || o.text);
+    const r = el('forte-dropdown-option', 'on' in o.dataset ? o.text : o.label || o.text);
     r.setAttribute('role', picks.length ? 'treeitem' : 'option');
     r.title = r.textContent;
-    r.setAttribute('aria-selected', String(o.selected));
+    r.setAttribute('aria-selected', String(o.selected || 'on' in o.dataset)); // (data-on: a second choice in one menu, shared/quality.js)
     const entry = { r, o, under, disabled: o.disabled || (o.parentElement?.tagName === 'OPTGROUP' && o.parentElement.disabled) };
     if (entry.disabled) r.setAttribute('aria-disabled', 'true');
     if (into === panel && o.dataset.pick && (!one || one === 'start')) r.dataset.pick = o.dataset.pick;

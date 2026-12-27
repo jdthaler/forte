@@ -174,7 +174,7 @@ animate(() => {
   ctx.fillStyle = 'rgb(150 100 55 / 0.16)'; ctx.beginPath();
   const near = map[0], far = map[map.length - 1];
   ctx.moveTo(X(near.ends[0]), h - foot); ctx.lineTo(X(far.ends[0]), top); ctx.lineTo(X(far.ends[1]), top); ctx.lineTo(X(near.ends[1]), h - foot); ctx.closePath(); ctx.fill();
-  ctx.font = '9px system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.font = '9px "Forte Sans", system-ui, sans-serif'; ctx.textAlign = 'center';
   const names = [];
   let shared = null;
   for (const c of map) {

@@ -10,9 +10,9 @@
   --accent-2: #6cc4ff;
   --accent-3: #7ddc9a;
   --warn: #ff6b6b;
-  --bar-brown: #7b4a2b;
-  --bar-white: #ebe5d8;
-  --bar-black: #1b1a19;
+  --bar-brown: #a8663d;
+  --bar-white: #ece8e1;
+  --bar-black: #55565c;
   --radius: 10px;
   color-scheme: dark;
 }
@@ -128,30 +128,28 @@ canvas { width: 100%; flex: 1; min-height: 0; display: block; }
   position: relative;
   width: 30px;
   height: 150px;
-  background: linear-gradient(#0b0a09, #15130f);
-  border-radius: 4px;
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8);
+  background: rgb(0 0 0 / 0.34);
+  border-radius: 6px;
   overflow: hidden;
 }
 .drawbar .rod {
   position: absolute;
-  left: 4px; right: 4px; top: 0;
+  left: 3px; right: 3px; top: 0;
   height: calc(14px + var(--v) * 15px);
-  border-radius: 0 0 5px 5px;
+  border-radius: 0 0 6px 6px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
   transition: height 0.06s linear;
-  background-image: repeating-linear-gradient(to bottom, transparent 0 14px, rgba(0, 0, 0, 0.18) 14px 15px);
 }
 .drawbar .rod span { font-size: 10px; font-weight: 700; padding-bottom: 2px; }
-.drawbar.brown .rod { background-color: var(--bar-brown); color: #f3dcc8; }
-.drawbar.white .rod { background-color: var(--bar-white); color: #3b342b; }
-.drawbar.black .rod { background-color: var(--bar-black); color: #d6d0c6; border: 1px solid #3a3530; }
+.drawbar.brown .rod { background-color: var(--bar-brown); color: #fff; }
+.drawbar.white .rod { background-color: var(--bar-white); color: #17181c; }
+.drawbar.black .rod { background-color: var(--bar-black); color: #fff; }
 .drawbar:focus-visible .slot { box-shadow: 0 0 0 2px var(--accent); }
 .drawbar .ft { margin-top: 5px; font-size: 11px; color: var(--muted); white-space: nowrap; }
-#registration { width: 130px; text-align: center; font: 600 14px ui-monospace, Menlo, monospace; letter-spacing: 1px; cursor: text; }
+#registration { width: 130px; text-align: center; font-weight: 500; font-size: 14px; letter-spacing: 1px; cursor: text; }
 
 /* expression (swell) pedal: the on-screen stand-in for ↑ ↓ and MIDI CC 11 */
 .swell-wrap { display: flex; flex-direction: column; align-items: center; gap: 5px; }
@@ -160,45 +158,37 @@ canvas { width: 100%; flex: 1; min-height: 0; display: block; }
   position: relative;
   width: 40px;
   height: 150px;
-  background: linear-gradient(#0b0a09, #15130f);
+  background: rgb(0 0 0 / 0.34);
   border-radius: 6px;
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8);
   overflow: hidden;
 }
 .swell .fill {
   position: absolute; left: 0; right: 0; bottom: 0;
   height: calc(var(--e) * 100%);
-  background: linear-gradient(to top, rgba(240, 179, 90, 0.12), rgba(240, 179, 90, 0.42));
+  background: color-mix(in srgb, var(--accent) 40%, transparent);
 }
 .swell .shoe {
-  position: absolute; left: 3px; right: 3px; height: 16px;
-  bottom: calc(var(--e) * (100% - 16px));
-  border: 1px solid #6b5c49;
-  border-radius: 4px;
-  background: repeating-linear-gradient(to bottom, #2c2722 0 2px, #3a332b 2px 4px);
+  position: absolute; left: 3px; right: 3px; height: 6px;
+  bottom: calc(var(--e) * (100% - 6px));
+  border-radius: 3px;
+  background: var(--solid-flat);
 }
 .swell:focus-visible .track { box-shadow: 0 0 0 2px var(--accent); }
 .swell-wrap .ft { font-size: 11px; color: var(--muted); text-align: center; white-space: nowrap; line-height: 1.3; }
 .swell-wrap .ft b { color: var(--text); font-weight: 600; }
 
 .sw-group { display: flex; flex-direction: column; gap: 5px; margin: 0 0 12px; } /* heads its group in the Controls panel */
-.sw-title { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; }
-/* the console as the B-3 has it (shared/faces.js draws the vibrato knob): ivory tilt tabs, each
-   with both its legends, the lit one pressed; the Leslie's half-moon, its lever left for slow and
+.sw-title { color: var(--muted); font-size: 13px; }
+/* the console as the B-3 has it (shared/faces.js draws the vibrato knob): tilt tabs, each with both
+   its legends, the lit one what it is set to; the Leslie's half-moon, its lever left for slow and
    right for fast; the generator's Run switch */
 .tilts { display: flex; gap: 4px; flex-wrap: wrap; }
 body[data-instrument] .tilt {
-  box-sizing: border-box; width: 50px; height: 74px; min-height: 0; padding: 6px 2px 8px; border-radius: 4px 4px 10px 10px;
-  display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-  font: 600 10px/1.05 var(--engrave); letter-spacing: 0.4px; text-transform: uppercase; color: #3b2f22; text-align: center;
-  background: linear-gradient(#cfc4ad, #f6efdf 38%, #fffaf0 62%, #e9dfca); border: 1px solid #1b140c;
-  box-shadow: 0 3px 0 #0d0905, 0 5px 6px rgba(0, 0, 0, 0.6); transition: background 0.12s, transform 0.12s;
+  box-sizing: border-box; width: 50px; height: 68px; min-height: 0; padding: 3px; border-radius: 10px; overflow: hidden;
+  display: flex; flex-direction: column; font-size: 11.5px; line-height: 1.1; text-align: center; background: var(--fill-1); color: var(--text);
 }
-body[data-instrument] .tilt.on { background: linear-gradient(#fffaf0, #e8dec8 38%, #f4ecdb 62%, #c9bea6); transform: translateY(1px); }
-.tilt span { opacity: 0.4; }
-.tilt.on span:first-child, .tilt:not(.on) span:last-child { opacity: 1; }
-body[data-instrument] .tilt.dark { background: linear-gradient(#211915, #3a2c22 38%, #4c3a2d 62%, #2b2019); color: #e9dccb; }
-body[data-instrument] .tilt.dark.on { background: linear-gradient(#4c3a2d, #2e231b 38%, #3c2e24 62%, #1d1612); }
+.tilt span { flex: 1; display: grid; place-items: center; width: 100%; border-radius: 7px; color: var(--muted); }
+.tilt.on span:first-child, .tilt:not(.on) span:last-child { background: var(--solid-flat); color: var(--solid-ink); }
 .vib-console, .leslie-console { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
 #vib { border-radius: 8px; }
 #vib:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -206,30 +196,24 @@ body[data-instrument] .tilt.dark.on { background: linear-gradient(#4c3a2d, #2e23
 .moon { --tilt: 0deg; position: relative; width: 150px; height: 88px; flex: none; }
 .moon-body {
   position: absolute; left: 31px; bottom: 0; width: 88px; height: 44px; border-radius: 44px 44px 5px 5px; pointer-events: none;
-  background: radial-gradient(circle at 50% 100%, #1d1d20 0 9px, transparent 10px), linear-gradient(#f2f3f5, #a7aab1 55%, #6b6e74); box-shadow: 0 0 0 1px #2a2a2e, 0 4px 6px rgba(0, 0, 0, 0.6);
+  background: var(--fill-3);
 }
 .moon-lever {
-  position: absolute; left: 50%; bottom: 3px; width: 12px; height: 52px; margin-left: -6px; border-radius: 6px 6px 4px 4px; pointer-events: none;
+  position: absolute; left: 50%; bottom: 3px; width: 8px; height: 52px; margin-left: -4px; border-radius: 4px; pointer-events: none;
   transform-origin: 50% 100%; transform: rotate(var(--tilt)); transition: transform 0.16s cubic-bezier(0.4, 1.5, 0.5, 1);
-  background: linear-gradient(90deg, #17171a, #4a4a52 45%, #1f1f23); box-shadow: 0 0 0 1px #0c0c0e, 0 3px 5px rgba(0, 0, 0, 0.55);
+  background: var(--solid-flat); box-shadow: 0 2px 4px rgb(0 0 0 / 0.45);
 }
-.moon-lever::after { content: ""; position: absolute; left: 50%; top: 6px; width: 2px; height: 18px; margin-left: -1px; border-radius: 1px; background: #f2f3f5; }
 .moon.bypassed :is(.moon-body, .moon-lever) { opacity: 0.55; }
 /* each legend's button takes its third of the switch, so the switch itself is pressed */
 body[data-instrument] .moon button {
   position: absolute; bottom: 0; width: 33.3%; height: 100%; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none;
-  display: flex; align-items: flex-start; justify-content: center; font: 600 11px/1 var(--engrave); letter-spacing: 1px; text-transform: uppercase; color: #8b8b96;
+  display: flex; align-items: flex-start; justify-content: center; font-size: 12.5px; line-height: 1; color: var(--muted);
 }
 body[data-instrument] .moon button:is(:nth-of-type(1), :nth-of-type(3)) { padding-top: 34px; }
-body[data-instrument] .moon button.on { color: var(--accent); }
+body[data-instrument] .moon button.on { color: var(--text); }
 .moon button:nth-of-type(1) { left: 0; } .moon button:nth-of-type(2) { left: 33.3%; } .moon button:nth-of-type(3) { right: 0; }
 .motor-row { display: flex; align-items: center; gap: 12px; }
 body[data-instrument] .motor { min-height: 0; padding: 0; border: 0; background: none; }
-.motor .forte-toggle .on-l { color: #7b7b86; }
-.motor.on .forte-toggle .on-l { color: var(--text); }
-.motor.on .forte-toggle .off-l { color: #7b7b86; }
-.motor.on .forte-toggle .bat { transform: scaleY(1); }
-.motor.on .forte-toggle .lamp { background: radial-gradient(circle at 40% 35%, #fff, var(--accent) 55%); box-shadow: 0 0 0 1.5px #2c2c32, 0 0 10px var(--accent); }
 .motor:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 .readout { font-variant-numeric: tabular-nums; color: var(--muted); }
 

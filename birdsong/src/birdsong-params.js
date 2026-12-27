@@ -26,7 +26,7 @@ export const GROUPS = [
   {
     title: 'Song',
     params: [
-      { id: 'syllable', label: 'Syllable', type: 'select', def: 'whistle', perform: true, strip: true,
+      { id: 'syllable', label: 'Syllable', type: 'select', def: 'whistle', perform: true,
         options: [['whistle', 'Whistle'], ['trill', 'Trill'], ['up', 'Upsweeps'], ['down', 'Downsweeps'], ['warble', 'Warble']],
         hint: 'The gesture the bird makes with its muscles while a key is held, repeated at the syllable rate, as a canary repeats one syllable through a phrase. Whistle holds the breath and the tension. Trill breathes in briefly between syllables (mini-breaths), so each starts afresh. Upsweeps and Downsweeps slide the tension through each syllable. Warble rocks the tension back and forth on one breath.' },
       { id: 'rate', label: 'Syllable rate', perform: true, min: 1, max: 40, def: 8, log: true, fmt: (v) => `${v.toFixed(1)} /s`, showIf: (P) => P.syllable !== 'whistle', hint: 'Syllables a second, in every syllable but Whistle. Canaries snatch a mini-breath between syllables at up to about 30 a second; faster, they pulse a single breath. The mod wheel raises it from here.' },
