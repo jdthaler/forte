@@ -1,13 +1,20 @@
-// readout.js — a slider's value, on the line its name is on (shared/layout.css: among Minimal's and Basic's
+// readout.js — a slider's value: one value, the one it sets (Jesse, 2026-12-27, of the Quantum Keyboard's
+// dephasing: "just one is needed"), though its format may give a second after it, "0.50 rev/s · 30 rpm" or
+// "4.0·10⁻⁴ (Q 2500)". It is on the line its name is on (shared/layout.css: among Minimal's and Basic's
 // controls, on a line of its own under the slider). It has the room the name leaves, right-aligned in it, so
 // nothing beside it moves as it changes, and never a second line, which would push the slider out of line with
 // the controls beside it (Jesse, 2026-12-27). Where the longest text it can show doesn't fit in that room, it says
-// less of it, at every place on its travel alike: "0.120 L (1/8.3)" is "0.120 L" and "10 % of the radius" is "10 %".
+// less of it, at every place on its travel alike: "10 % of the radius" is "10 %".
 // The whole is in its ⓘ and its tooltip, and is what a screen reader says.
 //
-//   forms(text)                  what it may say, the whole first and then less and less
+//   oneValue(text)               a format's text without its second value. Brackets with no number in them say what
+//                                the value means, "200 GPa (iron)", and stay, as a condition does, "12 ms at velocity 0.7"
+//   forms(text)                  what it may say, the most first and then less and less
 //   readout(val, texts, hint)    texts: every text its travel shows; hint: the ⓘ's, or null.
 //                                Returns say(text), which writes it
+
+const SECOND = /^(.*?\d.*?)\s*(?: \((?=[^()]*\d)[^()]*\)| [·→] .*\d.*|, .*\d.*)$/;
+export const oneValue = (text) => SECOND.exec(text)?.[1] ?? text;
 
 // the words that go on after a number and its unit
 const AFTER = /^(.*?\d.*?) (?:a|across|after|apart|at|behind|below|by|down|from|in|of|off|on|over|per|short|to|toward|up)(?: .*)?$/;
@@ -48,12 +55,12 @@ if (room) document.fonts?.ready.then(() => { const on = [...all.values()].filter
 
 const shape = (t) => t.replace(/\d/g, '0'); // digits are all as wide (tabular)
 export function readout(val, texts, hint = null) {
-  const every = [...texts].map(forms), most = Math.max(1, ...every.map((f) => f.length));
+  const says = (t) => forms(oneValue(t)), every = [...texts].map(says), most = Math.max(1, ...every.map((f) => f.length));
   const at = (f, k) => f[Math.min(k, f.length - 1)];
   const longest = Array.from({ length: most }, (_, k) => [...new Map(every.map((f) => [shape(at(f, k)), at(f, k)])).values()].sort((a, b) => b.length - a.length).slice(0, 12));
   let whole = '', k = 0, tight = false, line = null; // tight: even the shortest doesn't fit, and ends in …
   const write = () => {
-    const text = at(forms(whole), k), cut = tight || text !== whole;
+    const text = at(says(whole), k), cut = tight || text !== whole;
     val.textContent = text;
     if (cut) val.title = whole; else val.removeAttribute('title');
     if (!hint || (!cut && !line)) return;

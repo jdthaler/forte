@@ -93,7 +93,7 @@ import { connectQuality, qualityControl, cpuReadout } from './quality.js';
 import { showLatency } from './latency.js';
 import { dress, hintOf } from './faces.js';
 import { EXPRESSION_IDS, responds, slideOf } from './expression.js'; // the Expression switches
-import { readout } from './readout.js'; // a slider's value, in the room beside its name
+import { oneValue, readout } from './readout.js'; // a slider's value, in the room beside its name
 import { createMoves, markSlider, pageMoves, sliderAt, sliderValue } from './moves.js'; // what the faders and MPE move, and its marks
 import { host, pluginAudio, pageValue, keysFrom } from './in-plugin.js';
 
@@ -432,7 +432,7 @@ export function createShell(cfg) {
     if ($('#oct')) $('#oct').textContent = `${noteName(Math.max(LO, shell.base))}–${noteName(Math.min(HI, shell.base + 31))}`;
     if ($('#ctl-read') && cfg.arrows) {
       const p = ALL.find((q) => q.id === cfg.arrows.param);
-      $('#ctl-read').textContent = p.fmt ? p.fmt(shell.P[p.id]) : String(shell.P[p.id]);
+      $('#ctl-read').textContent = p.fmt ? oneValue(p.fmt(shell.P[p.id])) : String(shell.P[p.id]);
     }
   }
 

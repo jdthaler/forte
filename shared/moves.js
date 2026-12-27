@@ -32,6 +32,7 @@ import { FADERS, ccValue, controllersOf, oneWaySlide, mpeMode } from './midi.js'
 import { EXPRESSION, EXPRESSION_IDS, responds, slideOf } from './expression.js';
 import { TUNING_KEEP } from './tuning.js';
 import { unfocus } from './focus.js';
+import { oneValue } from './readout.js';
 
 export const DIMENSIONS = [
   ['strike', 'Strike', 'how fast a finger lands: the velocity'],
@@ -394,7 +395,7 @@ export function moveReach(moves, id, { domId = '' } = {}) {
     if (!p) { input.setAttribute('aria-valuetext', 'no control chosen'); return; }
     if (!dragging) input.value = Math.round(1000 * sliderAt(p, to));
     input.style.setProperty('--fill', `${+input.value / 10}%`);
-    const text = p.fmt ? p.fmt(to, moves.P()) : String(to); // (a format may read the other settings)
+    const text = p.fmt ? oneValue(p.fmt(to, moves.P())) : String(to); // (a format may read the other settings)
     val.textContent = text;
     input.setAttribute('aria-valuetext', text);
   };

@@ -1748,8 +1748,8 @@ inline const forte::FormatSegment kF866[] = {{kNoLimit, "", " ¢", 1, 0, 2, fals
 inline const Case kC866[] = {{-100, "−100.00 ¢"}, {-66.67, "−66.67 ¢"}, {-33.33, "−33.33 ¢"}, {0, "+0.00 ¢"}, {33.33, "+33.33 ¢"}, {66.67, "+66.67 ¢"}, {100, "+100.00 ¢"}};
 inline const forte::FormatSegment kF867[] = {{kNoLimit, "", "", 1, 0, 2, false, false, false, true}};
 inline const Case kC867[] = {{0, "0.00"}, {0.17, "0.17"}, {0.33, "0.33"}, {0.5, "0.50"}, {0.67, "0.67"}, {0.8300000000000001, "0.83"}, {1, "1.00"}};
-inline const forte::FormatSegment kF868[] = {{kNoLimit, "", " Pa", 1, 0, 0, false, false, false, false}};
-inline const Case kC868[] = {{200, "200 Pa"}, {304.68307578901647, "305 Pa"}, {464.15888336127784, "464 Pa"}, {707.1067811865476, "707 Pa"}, {1077.2173450159419, "1077 Pa"}, {1641.0494698636767, "1641 Pa"}, {2500, "2500 Pa"}, {700, "700 Pa"}};
+inline const forte::FormatSegment kF868[] = {{426.658696413206, "", " mm of water", 0.10193251459707102, 0.0096061998935796, 0, false, false, false, false}, {426.73499999999996, "", " mm of water", 0, 43, 0, false, false, false, false}, {kNoLimit, "", " mm of water", 0.10193251459707102, 0.0096061998935796, 0, false, false, false, false}};
+inline const Case kC868[] = {{200, "20 mm of water"}, {304.68307578901647, "31 mm of water"}, {464.15888336127784, "47 mm of water"}, {707.1067811865476, "72 mm of water"}, {1077.2173450159419, "110 mm of water"}, {1641.0494698636767, "167 mm of water"}, {2500, "255 mm of water"}, {700, "71 mm of water"}};
 inline const forte::FormatSegment kF869[] = {{0.9999999999999999, "× ", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "× ", "", 1, 0, 1, false, false, false, false}};
 inline const Case kC869[] = {{0.4, "× 0.40"}, {0.5428835233189814, "× 0.54"}, {0.7368062997280773, "× 0.74"}, {1, "× 1.0"}, {1.3572088082974532, "× 1.4"}, {1.8420157493201934, "× 1.8"}, {2.5, "× 2.5"}};
 inline const forte::FormatSegment kF870[] = {{0.9999999999999999, "× ", "", 1, 0, 2, false, false, false, false}, {kNoLimit, "× ", "", 1, 0, 1, false, false, false, false}};
@@ -4502,7 +4502,7 @@ inline const Vector kAll[] = {
   {"huygens.cents10", {"cents10", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF865, 1}, kC865, 7},
   {"huygens.cents11", {"cents11", "", "", forte::ParamKind::continuous, -100, 100, 0, 0.01, false, false, nullptr, 0, kF866, 1}, kC866, 7},
   {"hydraulis.effort", {"effort", "", "", forte::ParamKind::continuous, 0, 1, 0.5, 0.01, false, false, nullptr, 0, kF867, 1}, kC867, 7},
-  {"hydraulis.rim", {"rim", "", "", forte::ParamKind::continuous, 200, 2500, 700, 0, true, false, nullptr, 0, kF868, 1}, kC868, 8},
+  {"hydraulis.rim", {"rim", "", "", forte::ParamKind::continuous, 200, 2500, 700, 0, true, false, nullptr, 0, kF868, 3}, kC868, 8},
   {"hydraulis.cistern", {"cistern", "", "", forte::ParamKind::continuous, 0.4, 2.5, 1, 0, true, false, nullptr, 0, kF869, 2}, kC869, 7},
   {"hydraulis.gurgle", {"gurgle", "", "", forte::ParamKind::continuous, 0, 2, 1, 0.01, false, false, nullptr, 0, kF870, 2}, kC870, 7},
   {"hydraulis.push", {"push", "", "", forte::ParamKind::continuous, 2, 60, 10, 0, true, false, nullptr, 0, kF871, 2}, kC871, 8},

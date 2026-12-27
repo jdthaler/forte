@@ -33,7 +33,7 @@ export const GROUPS = [
       { id: 'pumps', label: 'Pumps', type: 'select', def: 'two', options: [['one', 'One pump (Hero)'], ['two', 'Two pumps, in turn (Vitruvius)']],
         shortLabels: ['One', 'Two'],
         hint: 'Hero describes one cylinder and piston; Vitruvius two, worked in turn by a rocking lever, so the strokes can come twice as often for the same effort. You hear it when the pipes draw more than one pump gives: at the default effort, one rank’s chords sound the same on either.' },
-      { id: 'rim', label: 'Water height (over the rim, at full wind)', min: 200, max: 2500, def: 700, log: true, fmt: pa,
+      { id: 'rim', label: 'Water height (over the rim, at full wind)', min: 200, max: 2500, def: 700, log: true, fmt: (v) => `${(v / 9.81).toFixed(0)} mm of water (${v.toFixed(0)} Pa)`, // (a height, so the water first)
         hint: 'How deep the inverted bowl (the pnigeus) stands in the cistern. The air in it pushes the water down inside and up outside; once the water inside reaches the rim, air bubbles out under it, so the depth sets the most wind the bowl can hold. The pipes are voiced for 700 Pa: more and they sound louder, brighter and sharp (at 1500 Pa, 7 cents at G3 and 24 at G5), and overblow when pushed.' },
       { id: 'cistern', label: 'Cistern size', min: 0.4, max: 2.5, def: 1, log: true, fmt: (v) => `${times(v)} (bowl ${(60 * Math.sqrt(v)).toFixed(0)} cm across)`,
         hint: 'The width of the bowl and the cistern. Wider water takes more air for the same rise in pressure, so each stroke and each chord moves the wind less, and the water under the rim bounces more slowly. A small cistern makes the wind wobble with every stroke.' },

@@ -363,11 +363,16 @@ Rules of thumb:
   fmt: (v) => `${v.toFixed(2)} mm`, hint: 'Closer = louder and more distorted.' }
 ```
 
+A slider shows one value, the one it sets (Jesse, 2026-12-27). Its format may give a second after it, in brackets
+or after ` · `, ` → ` or `, `: of `0.50 rev/s · 30 rpm` the slider shows *0.50 rev/s*, and the ⓘ and the tooltip
+the whole, as it is now. Brackets without a number (`200 GPa (iron)`) and conditions (`12 ms at velocity 0.7`) stay.
+So put first the value that says most by itself: a water height in millimetres, then in pascals.
+
 A slider's value has the room its name leaves on the line, and never a second line, which would push the
 slider out of line with the controls beside it (`shared/readout.js`; `shared/shell.js` gives it the text
 `fmt` writes at every slider stop). Where the longest of them doesn't fit, the value says less, at every stop
-alike: its explanations go (in brackets, after a colon, a comma, an arrow or a `·`), then the words after the
-number and its unit, then what leads up to the number. `0.120 L (1/8.3)` is *0.120 L*, `10 % of the
+alike: its explanations go (words in brackets, after a colon, a comma, an arrow or a `·`), then the words after the
+number and its unit, then what leads up to the number. `10 % of the
 radius` is *10 %*, `off: only the flare` is *off*. The whole is in its ⓘ and its tooltip, and is what a
 screen reader says. So begin a text with the value, and let the explanation follow.
 A format may take the other settings as a second argument, `fmt: (v, P) => …`: the page then writes

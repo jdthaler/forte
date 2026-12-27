@@ -15,7 +15,7 @@ import { readNotes, parseNote, plan, bump, frontPage, dated } from '../tools/rel
 import { compare, stateOf, contractPath, STATES } from '../tools/contract.mjs';
 import { TOUCH, SOFT_PEDAL, touch, touched, createSostenuto, wheelValue, wheelMove, slideValue, FADERS, controllersOf, controlled, ccValue, SWITCHES, levelGain, pedalGain, onPedalGain, startMIDI, midiDeviceIs, keyShift, setShift, shiftOf, signed, OCTAVES, SEMITONES, rangeWarning } from '../shared/midi.js';
 import { buttonNames } from '../shared/faces.js';
-import { forms } from '../shared/readout.js';
+import { forms, oneValue } from '../shared/readout.js';
 import { sliderValue } from '../shared/moves.js';
 import { LATEST, SYSTEMS, archive, downloads, downloadLinks, withPlugins, parseRelease, releaseLine, fileName } from '../shared/plugins.js';
 import { script as installerScript, SETUP, APP_ID } from '../tools/windows-installer.mjs';
@@ -728,6 +728,16 @@ test('a slider\'s value where there is less room for it: its explanations go fir
     ['800 N at 1 mm (medium yarn)', '800 N at 1 mm', '800 N'], ['6.0 × speaking threshold', '6.0 ×'], ['× 1.0 real air', '× 1.0'],
     ['Q = 2.0×10⁸', '2.0×10⁸'], ['up to 47 strokes/min', '47 strokes/min'], ['a = 1 − 1.0×10⁻⁶', '1 − 1.0×10⁻⁶'], ['bottom mouth × 0.50', '× 0.50'],
   ]) assert.deepEqual(forms(whole), [whole, ...less]);
+});
+test('a slider shows one value: the second its format gives is its ⓘ\'s', () => {
+  for (const [whole, one] of [
+    ['0.50 rev/s · 30 rpm', '0.50 rev/s'], ['η = 4.0·10⁻⁴ (Q 2500)', 'η = 4.0·10⁻⁴'], ['1.0×10⁶ (2p lives 1.6 ms)', '1.0×10⁶'],
+    ['470 kΩ → 34 Hz', '470 kΩ'], ['0.120 L (1/8.3)', '0.120 L'], ['6.0 mm across at c², 0.96 g of brass', '6.0 mm across at c²'],
+    ['±12.0 ¢ (3.1 beats/s at A4)', '±12.0 ¢'], ['3.00 s⁻¹ (T_φ 333 ms)', '3.00 s⁻¹'],
+    // one value already: what it means in words, a condition, words before the value, a ratio, a law
+    ...['200 GPa (iron)', '30 N at 1 mm (soft yarn)', '12 ms at velocity 0.7', 'wet · 85 %', 'none (a perfect vacuum)', 'off',
+      'tuned: 1 : 4 : 10', '3 of 9 contacts', 'G ∝ 1 + (v/v₀)^0.60', '510,700×', '1.0e7 N/m', '1 / 30'].map((t) => [t, t]),
+  ]) assert.equal(oneValue(whole), one);
 });
 // instruments whose physics stops short of A0–C8 (each README says why)
 const RANGE_LIMITS = {

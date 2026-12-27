@@ -24,6 +24,7 @@ import { FADERS, ccValue, mpeMode, signed } from './midi.js';
 import { IDENTIFY, parse, differences, forForte, faderLights, set as setting, PARAMS } from './rise-sysex.js';
 import { SLOTS, movePicker, pageMoves, slotHint } from './moves.js'; // what each fader moves here, and the dropdowns that choose it
 import { panelInfo } from './midi-panel.js';
+import { oneValue } from './readout.js';
 
 export const KEYS = 25;                 // a RISE 25's keywave: two octaves, C to C
 const FLASH = 0.6; // s: Strike and Lift stay lit this long
@@ -181,7 +182,7 @@ export function risePanel() {
     const P = moves.P(), x = ccValue(p, v, P);
     if (p.type === 'checkbox') return x ? 'on' : 'off';
     if (p.type === 'select') return p.options.find(([o]) => o === x)?.[1] ?? String(x);
-    try { return p.fmt ? String(p.fmt(x, P)) : String(+x.toPrecision(3)); } catch { return String(x); }
+    try { return p.fmt ? oneValue(String(p.fmt(x, P))) : String(+x.toPrecision(3)); } catch { return String(x); }
   };
   function labels() {
     for (const c of controls) {
