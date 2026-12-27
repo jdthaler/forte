@@ -647,34 +647,37 @@ function speak(p) {
 // "Dome rise". The whole name stays the control's name, its tooltip and its ⓘ's title.
 const shortLabel = (t) => t.replace(/\s*\([^()]*\)\s*$/, '').replace(/\s+=\s.*$/, '').trim() || t;
 
-// What every instrument has alike comes after the instrument's own groups, on a line of its own under
-// "Global settings" (Jesse, 2026-12-27), in the same order on every page: Output (the volume, the room and
-// the venue), Keyboard (the computer keys' velocity, where the browser has Web MIDI the MIDI keys' curve:
-// shared/midi.js touchControl, and Full range where the instrument has it), then Tuning.
-const SHARED = ['output', 'keyboard', 'tuning'];
+// What every instrument has alike, in the same places on every page (Jesse, 2026-12-27): the volume is the
+// first control of all, in Output, as it is on Minimal and Basic; the rest follow the instrument's own
+// groups: Acoustics (the room and the venue), Keyboard (the computer keys' velocity, where the browser has
+// Web MIDI the MIDI keys' curve: shared/midi.js touchControl, and Full range where the instrument has it), then Tuning.
+const LAST = ['acoustics', 'keyboard', 'tuning'];
 let velocityBox = null; // the Keyboard group's place for the computer keys' velocity (placeControls)
 let rangeBox = null; // and for the instrument's Full range
-let globalHead = null; // the line's heading
+let acoustics = null; // the group of the room and the venue, which the page builds in Output
 function placeShared() {
   const home = sidebar.querySelector('#groups');
   if (!home || inPlugin) return;
+  const group = (cls, name) => { const det = el('details', cls); det.open = true; det.append(el('summary', '', name)); return det; };
   if (!velocityBox) {
     velocityBox = el('div', 'forte-velocity-keys');
-    const det = el('details', 'group forte-velocity');
-    det.open = true;
     rangeBox = el('div', 'forte-velocity-keys');
-    det.append(el('summary', '', 'Keyboard'), velocityBox);
+    const det = group('group forte-velocity', 'Keyboard');
+    det.append(velocityBox);
     if (navigator.requestMIDIAccess) det.append(touchControl());
     det.append(rangeBox);
-    globalHead = el('h2', 'forte-global', 'Global settings');
-    home.append(globalHead, det);
+    acoustics = group('group', 'Acoustics');
+    home.append(acoustics, det);
   }
-  const title = (g) => g.querySelector('summary')?.textContent.trim().toLowerCase() ?? '', rank = (g) => SHARED.indexOf(title(g));
+  const title = (g) => g.querySelector('summary')?.textContent.trim().toLowerCase() ?? '', rank = (g) => LAST.indexOf(title(g));
   const output = [...home.children].find((g) => title(g) === 'output');
-  const volume = output?.querySelector('#p-volume')?.closest('.param');
-  if (volume && volume.previousElementSibling?.tagName !== 'SUMMARY') output.querySelector('summary').after(volume);
-  const last = [globalHead, ...[...home.children].filter((g) => rank(g) >= 0).sort((a, b) => rank(a) - rank(b))];
+  for (const id of ['p-room', 'p-venue']) {
+    const p = output?.querySelector(`#${id}`)?.closest('.param');
+    if (p) acoustics.append(p);
+  }
   // (moved only when they are out of place: the panel is watched for changes)
+  if (output && home.firstElementChild !== output) home.prepend(output);
+  const last = [...home.children].filter((g) => rank(g) >= 0).sort((a, b) => rank(a) - rank(b));
   if (last.some((g, i) => home.children[home.children.length - last.length + i] !== g)) home.append(...last);
 }
 // What only a controller plays, the Expression switches, is in the MIDI panel, beside what each finger

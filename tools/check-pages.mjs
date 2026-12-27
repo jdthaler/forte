@@ -7,9 +7,9 @@
 // once it plays), that each toggle turns its view or
 // group of controls off and on (and on the desktop, that what's turned on is still on after a
 // reload, that each bar's fold button folds its panel away and back, and that the handle shares the
-// height), that a preset picked from the menu plays, that what every instrument has alike (Output,
-// Keyboard, Tuning) ends the Controls under Global settings, that no control's name takes two lines at any
-// level, that the MIDI panel is there only where the browser has Web MIDI, and MIDI | Keys out of sight until Enable MIDI; that MIDI then takes the keys' place with the
+// height), that a preset picked from the menu plays, that the volume is the first of the Controls at every level and
+// the rest that every instrument has alike (Acoustics, Keyboard, Tuning) the last, that no control's name takes two
+// lines at any level, that the MIDI panel is there only where the browser has Web MIDI, and MIDI | Keys out of sight until Enable MIDI; that MIDI then takes the keys' place with the
 // devices, the MPE switch, what each finger does and the MIDI settings in sight, that it folds away
 // and back and that Keys brings the keys back, that the views open on Basic, that Minimal leaves no word on them and
 // Advanced adds the numbers and tools, and that no picture is squeezed by them, and that the header has no MIDI status beside it, and
@@ -119,7 +119,7 @@ const COUNT = () => {
     viewsOn: n('.forte-view-toggles button[aria-pressed="true"]'),
     presetsMenu: [...document.querySelectorAll('.forte-controls-bar #preset')].filter((e) => e.checkVisibility()).length,
     presetKinds: document.querySelector('#preset-kind')?.checkVisibility() ? document.querySelector('#preset-kind').options.length : 0,
-    sharedGroups: [...document.querySelectorAll('#groups > *')].slice(-4).map((e) => (e.querySelector('summary') ?? e).textContent.trim()).filter((t, i) => t === ['Global settings', 'Output', 'Keyboard', 'Tuning'][i]).length,
+    sharedGroups: ((all) => ['Output', 'Acoustics', 'Keyboard', 'Tuning'].filter((t, i) => all.at(i && i - 4) === t))([...document.querySelectorAll('#groups > *')].map((e) => (e.querySelector('summary') ?? e).textContent.trim())).length,
     controllerGroups: [...document.querySelectorAll('#groups > .group > summary')].filter((e) => ['Expression', 'MPE and faders'].includes(e.textContent.trim())).length,
     midiPanel: n('.forte-midi'),
     listen: n('button[data-src]'),
@@ -197,6 +197,7 @@ const LEVEL = () => ({
   few: [...document.querySelectorAll('.forte-main .param')].map((p) => p.querySelector('[id^="p-"]')?.id),
   listed: document.querySelectorAll('#controls :is([data-main], [data-basic])').length,
   groups: [...document.querySelectorAll('#groups > [data-key]')].filter((g) => g.offsetParent !== null).length,
+  first: [...document.querySelectorAll('#groups .param')].find((p) => p.offsetParent !== null)?.querySelector('[id^="p-"]')?.id,
   home: [...document.querySelectorAll('#groups :is([data-main], [data-basic])')].filter((p) => p.closest('details.group')).length,
   on: [...document.querySelectorAll('.forte-levels button')].filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent).join(),
 });
@@ -231,6 +232,7 @@ async function controlLevels(tab) {
   const basic = await show('Basic');
   if (!(basic.few.length > first.few.length) || basic.few[0] !== 'p-volume' || basic.groups || !first.few.every((id) => basic.few.includes(id))) out.push(`Basic shows ${basic.few.length} controls, ${basic.few[0]} the first, and ${basic.groups} groups, to Minimal's ${first.few.length}`);
   const every = await show('Advanced');
+  if (every.first !== 'p-volume') out.push(`Advanced opens with ${every.first}, not the volume`);
   if (every.few.length || !every.groups || every.home !== every.listed) out.push(`Advanced shows ${every.groups} groups, with ${every.home} of the ${every.listed} controls of Minimal and Basic back in them`);
   const again = await show('Minimal');
   if (again.few.join() !== first.few.join() || again.groups) out.push('Minimal, pressed again, does not bring its controls back');
@@ -780,7 +782,7 @@ function failures(r, instrument) {
   if (c.viewsOn || c.viewLevels) f.push(`the page opens with ${c.viewsOn} views on, and ${c.viewLevels} of how much they say, not on its planet alone`);
   if (!(c.mainControls > 1 && c.controlLevels === 3)) f.push(`the page opens on ${c.mainControls} controls (the volume and the descriptor's main), with ${c.controlLevels} of Minimal, Basic and Advanced`);
   if (!c.presetsMenu) f.push('no Presets menu on the controls\' bar');
-  if (c.sharedGroups < 4) f.push(`${c.sharedGroups} of Global settings, Output, Keyboard and Tuning, which every instrument has, in their places at the end of the Controls`);
+  if (c.sharedGroups < 4) f.push(`${c.sharedGroups} of the groups every instrument has in their places among the Controls (Output first; Acoustics, Keyboard and Tuning last)`);
   if (c.controllerGroups) f.push(`${c.controllerGroups} of Expression and MPE and faders among the Controls, not in the MIDI panel`);
   const midi = !SIZES.find((s) => s.name === r.size)?.ios; // (iOS sizes: no Web MIDI)
   if (midi && !c.midiPanel) f.push('no MIDI panel, with Web MIDI');

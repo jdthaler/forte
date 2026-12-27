@@ -583,12 +583,12 @@ What to know before changing any of it:
 - **What every instrument has alike.** The page's Presets menu (`.preset-row`),
   with the menu of its kinds before it (`preset-menus.js`), sits at the left of the controls' bar, its Reset hidden (the menu gains
   "Default settings", which presses the page's `#reset`, and its blank says
-  "Custom configuration"). `placeShared` keeps the groups every instrument has in one
-  place in the panel, after the instrument's own, on a line of its own headed Global settings (Jesse,
-  2026-12-27): Output, its volume at the top; Keyboard, which it builds (the `velocity`
-  parameter, the computer keys', moved from its group; with Web MIDI the MIDI
-  keys' velocity curve, `midi.js` `touchControl`; and `fullRange`, where the instrument has it); and Tuning.
-  The volume is the first of Minimal's and Basic's controls all the same.
+  "Custom configuration"). `placeShared` keeps what every instrument has in the
+  same places in the panel (Jesse, 2026-12-27): the volume, alone in Output, is the first control of all, as
+  it is on Minimal and Basic, and the rest follow the instrument's own groups: Acoustics (`room` and `venue`,
+  moved from Output); Keyboard, which it builds (the `velocity` parameter, the computer keys', moved from its
+  group; with Web MIDI the MIDI keys' velocity curve, `midi.js` `touchControl`; and `fullRange`, where the
+  instrument has it); and Tuning.
 - **No text that explains itself again and again.** What stays on the page is what is being read or set. The line in the
   header that says what the instrument is (`.sub`) is shown in How it works, under the name (`notes.js`).
 - **The MIDI panel** (`.forte-midi`, `midi-panel.js`), in the footer, only
