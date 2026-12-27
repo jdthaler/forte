@@ -141,6 +141,12 @@ const WAV = (() => {
 // How long a click may wait for its target to be ready: seconds, on a runner busy with eight pages.
 const CLICK = { timeout: 10_000 };
 
+// A page has opened when it has fetched what it asks for and its own scripts have run. Half a second
+// with nothing to fetch can come before that on a busy runner (between a module and the ones it
+// imports), and a page counted then has no keys yet; its load event waits for its modules.
+const QUIET = { waitUntil: 'networkidle', timeout: 30_000 };
+async function opened(tab, going) { await going; await tab.waitForLoadState('load', { timeout: 30_000 }); }
+
 // Listen on two cards in turn: each should say ■ Stop and play its own demo.
 async function listen(tab) {
   const out = [], buttons = tab.locator('button[data-src]');
@@ -253,7 +259,7 @@ async function viewLevels(tab) {
 async function remembered(tab) {
   const out = [], levels = tab.locator('.forte-view-levels button');
   await levels.filter({ hasText: 'Advanced' }).click(CLICK);
-  await tab.reload({ waitUntil: 'networkidle' });
+  await opened(tab, tab.reload(QUIET));
   await tab.waitForTimeout(300);
   if ((await tab.evaluate(SAYS)).on !== 'Advanced') out.push('the views turned to Advanced are not on it after a reload');
   await levels.filter({ hasText: 'Basic' }).click(CLICK); // (what most people see: the rest is checked on it)
@@ -665,7 +671,7 @@ async function viewPage(browser, url, page, size, at) {
   };
   try {
     step('loading the page');
-    await tab.goto(url + page, { waitUntil: 'networkidle', timeout: 30000 });
+    await opened(tab, tab.goto(url + page, QUIET));
     await tab.waitForTimeout(500);
     step('counting what the page shows');
     await sideways('loaded');
