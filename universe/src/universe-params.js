@@ -40,7 +40,7 @@ export const GROUPS = [
     title: 'Listening',
     params: [
       { id: 'listener', label: 'Listen to', type: 'select', def: 'sky',
-        options: [['sky', 'The sky (the CMB)'], ['plasma', 'Inside the plasma']],
+        options: [['sky', 'The sky (the CMB)'], ['plasma', 'Inside the plasma']], shortLabels: ['The sky', 'The plasma'],
         hint: 'The sky: the temperature of each wave’s light as it reaches us, its climb out of the gravitational well included (the Sachs–Wolfe effect), so the note holds the pattern recombination leaves, as the microwave background does. Inside the plasma: the temperature where the wave is. Once the light is free the waves run out and leave a low, dark hum, light made a little hotter by its fall into gravity’s wells; the note ends by itself about three times as long after recombination as it took to reach it.' },
       { id: 'doppler', label: 'Doppler shift', type: 'checkbox', def: true, showIf: (P) => P.listener === 'sky',
         hint: 'The light of a fluid moving toward us is bluer, away redder. The fluid moves fastest a quarter cycle after it is most compressed, so the Doppler shift fills in each harmonic as its compression passes zero.' },

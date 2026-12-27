@@ -17,7 +17,7 @@ export const GROUPS = [
     params: [
       { id: 'velocity', label: 'Velocity (computer keys)', perform: true, strip: true, min: 0.05, max: 1, def: 0.8, step: 0.01, fmt: (v) => v.toFixed(2),
         hint: 'How hard the computer keys play: the tip angle of the pulse that starts each note (a MIDI keyboard’s velocity does the same).' },
-      { id: 'sample', label: 'Sample', perform: true, face: 'selector', shortLabels: ['EtOH', 'EtOH fast', 'Water', 'EtOAc', 'iPrOH'], type: 'select', def: 'ethanol',
+      { id: 'sample', label: 'Sample', perform: true, type: 'select', def: 'ethanol',
         options: [
           ['ethanol', 'Ethanol in DMSO (its OH coupled)'],
           ['ethanolFast', 'Ethanol in chloroform (its OH exchanging)'],
@@ -31,8 +31,8 @@ export const GROUPS = [
   {
     title: 'The magnet',
     params: [
-      { id: 'tunes', label: 'The key sets', face: 'selector', shortLabels: ['Magnet', 'Receiver'], type: 'select', def: 'magnet',
-        options: [['magnet', 'The magnet (each key its own)'], ['receiver', 'The receiver (one magnet for all)']],
+      { id: 'tunes', label: 'The key sets', type: 'select', def: 'magnet',
+        options: [['magnet', 'The magnet (each key its own)'], ['receiver', 'The receiver (one magnet for all)']], shortLabels: ['Magnet', 'Receiver'],
         hint: 'How a key puts the sample’s lowest line on its note. The magnet: each key has a field of its own, so every line keeps its ratio to the note and the molecule is the same chord on every key. The receiver: every key shares one magnet, as in a real laboratory, and the key tunes the reference its signal is mixed down against. The lines then stand the same number of hertz above every note: a wide chord in the bass, a tight cluster in the treble.' },
       { id: 'magnet', label: 'Magnet', min: 20, max: 1000, def: 60, log: true, showIf: (P) => P.tunes === 'receiver',
         fmt: (v) => `${v < 100 ? v.toFixed(1) : v.toFixed(0)} MHz`,
@@ -40,8 +40,9 @@ export const GROUPS = [
       { id: 'shim', label: 'Field inhomogeneity (shim)', perform: true, min: 0.2, max: 2000, def: 5, log: true,
         fmt: (v) => (v < 10 ? `${v.toFixed(1)} ppb` : v < 1000 ? `${v.toFixed(0)} ppb` : `${(v / 1000).toFixed(2)} ppm`),
         hint: 'How far the field varies across the sample, in parts per billion of it: the width of every line. Spins in a slightly stronger field precess slightly faster, so they drift out of step and the note fades, in about 1/(π × width): a well-shimmed magnet (1 ppb) rings for a second, a bad one (500 ppb) for milliseconds. The width is a share of the field, so higher keys, in stronger magnets, fade faster. A π pulse (the pedal) brings this dephasing back as an echo. The mod wheel spoils the shim.' },
-      { id: 'profile', label: 'Field profile', face: 'selector', shortLabels: ['Lorentz', 'Gauss', 'Gradient'], type: 'select', def: 'lorentz',
+      { id: 'profile', label: 'Field profile', type: 'select', def: 'lorentz',
         options: [['lorentz', 'Lorentzian (a shimmed magnet)'], ['gauss', 'Gaussian'], ['gradient', 'A linear gradient along the tube']],
+        shortLabels: ['Lorentz', 'Gauss', 'Gradient'],
         hint: 'How the field is spread over the sample, which shapes how a note fades and its echo swells. Lorentzian: an exponential fade, the classic line shape. Gaussian: a fade that starts slowly and then falls fast. A linear gradient, as an imaging magnet applies, spreads the spins evenly over a band of frequencies, so the fade is a sinc: it dies, comes back weaker, dies again.' },
     ],
   },
@@ -68,11 +69,11 @@ export const GROUPS = [
   {
     title: 'The receiver',
     params: [
-      { id: 'acquire', label: 'Receiver open', face: 'selector', shortLabels: ['Key held', 'Until gone'], type: 'select', def: 'held',
-        options: [['held', 'While the key is held'], ['ring', 'Until the signal has gone']],
+      { id: 'acquire', label: 'Receiver open', type: 'select', def: 'held',
+        options: [['held', 'While the key is held'], ['ring', 'Until the signal has gone']], shortLabels: ['Key held', 'Until gone'],
         hint: 'While the key is held: each key’s receiver listens to its sample until the key comes up, like a key on an organ; hold it and press the pedal for an echo. Until the signal has gone: the receiver stays open after the key comes up, so every note rings out and still answers the pedal.' },
-      { id: 'channels', label: 'Receiver channels', face: 'selector', shortLabels: ['Quadrature', 'Real'], type: 'select', def: 'quadrature',
-        options: [['quadrature', 'Quadrature: real left, imaginary right'], ['real', 'The real channel alone, in both ears']],
+      { id: 'channels', label: 'Receiver channels', type: 'select', def: 'quadrature',
+        options: [['quadrature', 'Quadrature: real left, imaginary right'], ['real', 'The real channel alone, in both ears']], shortLabels: ['Quadrature', 'Real'],
         hint: 'A spectrometer mixes the signal down twice, with references 90° apart, to tell lines above the reference from lines below it. Quadrature puts those two channels in the two ears: each line arrives a quarter of its period later on the right. The real channel alone is mono.' },
       { id: 'noise', label: 'Receiver noise', min: -100, max: -20, def: -70, step: 1, fmt: (v) => (v <= -100 ? 'off' : `${v.toFixed(0)} dB`),
         hint: 'The thermal noise of the probe’s coil and preamplifier, while a key’s receiver is open, relative to a full note: its hiss is what a weak sample’s echoes sink into.' },

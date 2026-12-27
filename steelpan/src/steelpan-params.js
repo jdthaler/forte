@@ -13,6 +13,7 @@ export const GROUPS = [
     title: 'Note areas',
     params: [
       { id: 'tuning', label: 'Tuning', type: 'select', def: 'twelfth', options: [['twelfth', 'Octave and twelfth (1 : 2 : 3)'], ['double', 'Octave and double octave (1 : 2 : 4)'], ['raw', 'Untuned (as sunk)']],
+        shortLabels: ['1 : 2 : 3', '1 : 2 : 4', 'Untuned'],
         hint: 'What the tuner hammers the three lowest modes of every note to. Untuned, they stay where the note’s shape puts them, and the note sounds like a tin can.' },
       { id: 'accuracy', label: 'Tuner’s accuracy', min: 0, max: 30, def: 10, step: 0.5, fmt: (v) => `± ${v.toFixed(1)} ¢`, showIf: (P) => P.tuning !== 'raw',
         hint: 'How far each note’s octave and third partial may miss their targets (on measured pans they miss by 7 to 38 cents). What misses beats against the partials the dome makes itself and against the neighbours’.' },

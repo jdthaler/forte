@@ -14,6 +14,7 @@ import { withTags, pictureOf, SITE_PAGES } from '../tools/make-previews.mjs';
 import { readNotes, parseNote, plan, bump, frontPage, dated } from '../tools/release.mjs';
 import { compare, stateOf, contractPath, STATES } from '../tools/contract.mjs';
 import { TOUCH, SOFT_PEDAL, touch, touched, createSostenuto, wheelValue, wheelMove, slideValue, FADERS, controllersOf, controlled, ccValue, SWITCHES, levelGain, pedalGain, onPedalGain, startMIDI, midiDeviceIs, keyShift, setShift, shiftOf, signed, OCTAVES, SEMITONES, rangeWarning } from '../shared/midi.js';
+import { buttonNames } from '../shared/faces.js';
 import { LATEST, SYSTEMS, archive, downloads, downloadLinks, withPlugins, parseRelease, releaseLine, fileName } from '../shared/plugins.js';
 import { script as installerScript, SETUP, APP_ID } from '../tools/windows-installer.mjs';
 import { TUNING_GROUP } from '../shared/tuning.js';
@@ -807,6 +808,26 @@ for (const i of ready) {
     for (const p of strip) if (p.id !== 'velocity') assert.equal(p.type, 'checkbox', `${p.id} is a ${p.type === 'select' ? 'menu' : 'slider'}: it goes in main or basic, with the controls`);
     assert.ok(strip.length <= 2, `${strip.length} controls in the strip: ${strip.map((p) => p.id)}`);
     for (const p of strip) assert.equal(p.perform, true, `${p.id} is in the strip but not marked perform`);
+  });
+  // a value is a slider, a choice push buttons or a dropdown, on or off a switch (Jesse, 2026-12-27); the exceptions, drawn as the
+  // instrument has them, are its stops, hand levers and tabs (shared/faces.js)
+  test(`${i.name}: no knob or rotary switch: a control drawn as the instrument has it (face) is a checkbox, a drawknob, a lever or a tab`, () => {
+    for (const p of [...mod.GROUPS, ...(mod.CONSOLE_GROUPS ?? [])].flatMap((g) => g.params)) if (p.face !== undefined) {
+      assert.equal(p.type, 'checkbox', p.id);
+      assert.ok(['drawknob', 'lever', 'tab'].includes(p.face), `${p.id}: ${p.face}`);
+    }
+  });
+  // few options are push buttons, with short names; the few whose names don't shorten are dropdowns
+  test(`${i.name}: a choice of up to four is push buttons, a short name to each option and no two alike`, () => {
+    const menus = ['planets.mech', 'planets.sensor', 'harpsichord.build'];
+    for (const p of [...mod.GROUPS, ...(mod.CONSOLE_GROUPS ?? [])].flatMap((g) => g.params)) {
+      if (p.shortLabels) assert.equal(p.shortLabels.length, p.options?.length, `${p.id}: shortLabels`);
+      if (p.type !== 'select' || p.slider || p.options.length > 4) { assert.equal(p.shortLabels, undefined, `${p.id} has no push buttons`); continue; }
+      const names = buttonNames(p), menu = menus.includes(`${i.id}.${p.id}`);
+      // (about what fits under a slider's width, 195 px, of 12.5 px letters)
+      if (menu) assert.ok(!names || names.join('').length > 32, `${p.id} is push buttons now: take it off the list`);
+      else assert.ok(names && names.join('').length <= 32, `${p.id}: ${names?.join(' | ') ?? 'two names alike'}: give it shortLabels`);
+    }
   });
   // how many controls the page shows (shared/layout.js): Minimal, which it opens on, about a row of them (what is on
   // the real instrument, then its own physics); Basic, the next few, about another row

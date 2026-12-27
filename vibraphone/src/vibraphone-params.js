@@ -37,9 +37,10 @@ export const GROUPS = [
     title: 'Motor',
     empty: 'Turn Resonator tubes on (in Resonators) to see the motor and its discs.',
     params: [
-      { id: 'motor', label: 'Motor', face: 'selector', shortLabels: ['Run', 'Open', 'Closed'], perform: true, type: 'select', def: 'run', options: [['run', 'Running'], ['open', 'Off, discs open'], ['closed', 'Off, discs closed']],
+      { id: 'motor', label: 'Motor', perform: true, type: 'select', def: 'run', options: [['run', 'Running'], ['open', 'Off, discs open'], ['closed', 'Off, discs closed']],
+        shortLabels: ['Running', 'Open', 'Closed'],
         showIf: (P) => P.tubes, hint: 'The motor turns a shaft with a butterfly disc in every tube’s mouth. Stopped, the shaft turns to the chosen position and parks there. Open: steady, louder and shorter. Closed: quieter, and ringing two to five times as long.' },
-      { id: 'speed', label: 'Shaft speed', face: 'knob', perform: true, min: 0.5, max: 6, def: 2.25, step: 0.05, fmt: (v) => `${v.toFixed(2)} rev/s → ${(2 * v).toFixed(1)} Hz`, showIf: (P) => P.tubes && P.motor === 'run',
+      { id: 'speed', label: 'Shaft speed', perform: true, min: 0.5, max: 6, def: 2.25, step: 0.05, fmt: (v) => `${v.toFixed(2)} rev/s → ${(2 * v).toFixed(1)} Hz`, showIf: (P) => P.tubes && P.motor === 'run',
         hint: 'Each disc opens its tube twice per turn, so the tremolo runs at twice the shaft speed. The shaft takes a moment to spin up or down.' },
       { id: 'cd', label: 'Disc size', min: 0.3, max: 0.97, def: 0.4, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} % of the bore`,
         showIf: (P) => P.tubes, hint: 'How much of the mouth a disc covers face-on. Bigger discs close the tube further: a deeper tremolo, down to the low notes. At 40 % it swings A4 by about 7 dB, close to what was measured on a real one.' },

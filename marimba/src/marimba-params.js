@@ -14,7 +14,7 @@ export const GROUPS = [
   {
     title: 'Bars',
     params: [
-      { id: 'kind', label: 'Instrument', face: 'selector', perform: true, type: 'select', def: 'marimba', options: KINDS,
+      { id: 'kind', label: 'Instrument', perform: true, type: 'select', def: 'marimba', options: KINDS,
         hint: 'Both are rosewood bars over stopped tubes; they differ in how the bars are cut. The marimba’s wide, deep arch puts the first three modes at 1 : 4 : 10, two octaves and then three octaves and a third above the note: a round, mellow tone. The xylophone’s narrower bars have a shallower cut that puts the first overtone a twelfth up (1 : 3): bright and dry. On the short bars at the top of both, the overtones are left to fall closer to the note.' },
       { id: 'depth', label: 'Undercut depth', min: 0, max: 1.2, def: 1, step: 0.01, fmt: (v) => (v === 0 ? 'none: a plain bar' : v === 1 ? 'tuned' : `${(v * 100).toFixed(0)} % of the tuned cut`),
         hint: 'The arch cut under each bar. Tuned (100 %), the marimba’s modes sit at 1 : 4 : 10 and the xylophone’s at 1 : 3 (less in the top octaves); a plain bar rings at 1 : 2.76 : 5.40, not a chord. Each bar is cut to the length that keeps it on pitch. Applies to the next strike.' },

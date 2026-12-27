@@ -30,6 +30,7 @@ export const GROUPS = [
       { id: 'shafts', label: 'Pitch-shafts', type: 'select', def: 'twelve', options: [['twelve', 'Twelve, as Cahill designed'], ['eight', 'Eight, as built in 1906 (no C♯, F♯, G♯, B shafts)']],
         hint: 'Every key’s alternators sit on one of twelve steel shafts, one a pitch class, geared to the motor. Only eight were ever built (C, D, E♭, E, F, G, A, B♭): the missing notes were played from the alternators that make the just major thirds of A, D, E and G, so C♯, F♯, G♯ and B sound 13.7 ¢ flat of equal temperament. The scales of F and B♭ major use none of them.' },
       { id: 'intonation', label: 'Intonation', type: 'select', def: 'tempered', perform: true, options: [['tempered', 'Equal temperament: each key its own shaft'], ['pierce', 'Pierce’s just thirds: from the held key’s shaft']],
+        shortLabels: ['Equal', 'Just'],
         hint: 'The twelve shafts are geared in equal temperament, but each also carries its note’s 5th and 7th harmonics, a just major third and a just minor seventh above. Edwin Hall Pierce played thirds and sevenths on the keybanks wired to those: here a key a major third (or a minor seventh) above a key already held sounds from that key’s shaft, 5 : 4 (or 7 : 4), 13.7 ¢ flatter (31 ¢) than tempered. Fifths stay tempered, as Cahill and Pierce left them.' },
       { id: 'top', label: 'Highest harmonic alternator', min: 1000, max: 16000, def: 4000, log: true, fmt: hz,
         hint: 'The fastest alternator a shaft carries for the harmonics. Harmonics above it don’t exist, so high notes have fewer of them and the top octave is a bare sine (each key keeps its own alternator): the 1906 machine reached about 4 kHz (McAllister). Carry the shafts on to hear every key with all eight.' },
@@ -67,6 +68,7 @@ export const GROUPS = [
     title: 'Line',
     params: [
       { id: 'cable', label: 'Line', type: 'select', def: 'cable', options: [['cable', 'Telephone cable under the streets (#19 gauge)'], ['open', 'Open wire on poles (long distance)']],
+        shortLabels: ['Cable', 'Open wire'],
         hint: 'What carries the music from the switchboards to the listener. A city cable is mostly resistance and capacitance, so it loses the highs quickly with distance; open wire on poles is heavy copper far apart, and carries them almost as well as the lows.' },
       { id: 'distance', label: 'Distance', perform: true, min: 0, max: 250, def: 0, step: 0.1, fmt: (v) => (v < 0.05 ? 'in the hall' : `${v.toFixed(1)} km`),
         hint: 'How far the receivers are down the line: 0 is in Telharmonic Hall. The line is the telegrapher’s line, solved exactly: resistance and inductance along it, capacitance across it. The output transformer’s tap makes up the loss at 300 Hz (lifting nothing more than 6 dB), so a short line changes the tone, and a long city cable fades the music away, as it did. Cahill sent music over more than 160 km of open wire in 1904.' },
@@ -76,6 +78,7 @@ export const GROUPS = [
     title: 'Receivers',
     params: [
       { id: 'receiver', label: 'Receiver', type: 'select', def: 'telephone', options: [['telephone', 'Telephone receiver, Cahill’s thin diaphragm (1906)'], ['arthur', 'Arthur T. Cahill’s receiver (1911)']],
+        shortLabels: ['1906', '1911'],
         hint: 'A telephone receiver: a soft-iron diaphragm pulled by a coil around a permanent magnet. Cahill thinned it to 1/100 inch: a 5 cm disc of it rings near 1 kHz, so it is soft above. Arthur Cahill’s had a diaphragm ten times the area and three times as thick, near 300 Hz.' },
       { id: 'magnet', label: 'Receiver magnet', min: 10, max: 2000, def: 200, log: true, fmt: (v) => `${v.toFixed(0)}×`,
         hint: 'The permanent magnet’s flux, as the coil current that would match it, in units of one harmonic at a full stop. The pull goes as the square of the total flux, so the signal adds its own square: sum and difference tones that grow with the music, the "growling" of loud bass chords. A strong magnet keeps it linear.' },

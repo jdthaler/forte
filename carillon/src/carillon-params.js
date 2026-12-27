@@ -13,6 +13,7 @@ export const GROUPS = [
     title: 'Bells',
     params: [
       { id: 'profile', label: 'Bell profile', type: 'select', def: 'minor', options: [['minor', 'Minor-third bells (Hemony tradition)'], ['major', 'Major-third bells (Eijsbouts–TU Eindhoven)']],
+        shortLabels: ['Minor third', 'Major third'],
         hint: 'The rib, the bell’s cross-section, tuned by the FEM: hum, prime, tierce, quint and nominal at 0.5 : 1 : 1.2 : 1.5 : 2, or with the tierce a major third up, 1.25. Applies to the next strike of each bell.' },
       { id: 'historic', label: 'Historic, untuned bells', min: 0, max: 1, def: 0, step: 0.01, fmt: (v) => (v === 0 ? 'tuned (Simpson)' : `${(v * 100).toFixed(0)} % of a typical casting error`),
         hint: 'Bells as cast and never tuned: each region of the wall a few per cent off (seeded per bell), so every partial moves its own way against the nominal, and the casting is less round. Applies to the next strike.' },

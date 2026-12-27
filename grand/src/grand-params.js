@@ -28,8 +28,12 @@ export const GROUPS = [
   {
     title: 'Strings',
     params: [
-      { id: 'scale', label: 'Scale design', type: 'select', def: 'cp70', options: [['cp70', 'CP-70 short scale (bass 0.68 m)'], ['concert', 'Concert-grand scale (bass 2 m)']], hint: 'Same pitches, different lengths. Short bass strings must be thick and heavily wound, so they are very stiff: B ∝ d⁴/(T L²). Applies to new notes.' },
-      { id: 'stringing', label: 'Strings per note', type: 'select', def: 'cp70', options: [['cp70', 'CP-70: 1 (E1–F♯2), then 2'], ['grand', 'Acoustic grand: 1, 2, then 3'], ['single', 'One string everywhere']], hint: 'Unison strings beat against each other and share the bridge (Weinreich). Applies to new notes.' },
+      { id: 'scale', label: 'Scale design', type: 'select', def: 'cp70', options: [['cp70', 'CP-70 short scale (bass 0.68 m)'], ['concert', 'Concert-grand scale (bass 2 m)']],
+        shortLabels: ['CP-70', 'Concert grand'],
+        hint: 'Same pitches, different lengths. Short bass strings must be thick and heavily wound, so they are very stiff: B ∝ d⁴/(T L²). Applies to new notes.' },
+      { id: 'stringing', label: 'Strings per note', type: 'select', def: 'cp70', options: [['cp70', 'CP-70: 1 (E1–F♯2), then 2'], ['grand', 'Acoustic grand: 1, 2, then 3'], ['single', 'One string everywhere']],
+        shortLabels: ['CP-70', 'Acoustic', 'One'],
+        hint: 'Unison strings beat against each other and share the bridge (Weinreich). Applies to new notes.' },
       { id: 'detune', label: 'Unison mistuning', min: 0, max: 12, step: 0.1, def: 1.2, fmt: (v) => `${v.toFixed(1)} ¢`, hint: 'Spread between a note’s strings (varies a little key to key, as a tuner’s would). A few cents: chorus; 10 ¢: honky-tonk. Applies to new notes.' },
       { id: 'stiffness', label: 'Wire bending stiffness', min: 0, max: 4, step: 0.01, def: 1, fmt: (v) => (v === 0 ? 'none (ideal string)' : x(v)), hint: 'Scales EI and so the inharmonicity B. 0 makes the partials exactly harmonic. Applies to new notes.' },
       { id: 'stretch', label: 'Stretch tuning', type: 'checkbox', def: true, hint: 'Tune each octave beatless, as a tuner would: partial 2 of the lower note on the fundamental of the upper. Stiff strings then stretch the scale (CP-70: about −12 ¢ at E1, +17 ¢ at E7). Off: every fundamental on 12-TET, and the octaves beat. Applies to new notes.' },
@@ -42,7 +46,9 @@ export const GROUPS = [
   {
     title: 'Bridge',
     params: [
-      { id: 'mount', label: 'Bridge mounted on', type: 'select', def: 'frame', options: [['frame', 'Iron frame, no soundboard (CP-70)'], ['board', 'A spruce soundboard (acoustic grand)']], hint: 'A stiff, heavy frame barely moves, so the strings keep their energy and sustain long. A soundboard moves, drains them and radiates. Strings already sounding keep their old bridge: applies to new notes.' },
+      { id: 'mount', label: 'Bridge mounted on', type: 'select', def: 'frame', options: [['frame', 'Iron frame, no soundboard (CP-70)'], ['board', 'A spruce soundboard (acoustic grand)']],
+        shortLabels: ['Iron frame', 'Soundboard'],
+        hint: 'A stiff, heavy frame barely moves, so the strings keep their energy and sustain long. A soundboard moves, drains them and radiates. Strings already sounding keep their old bridge: applies to new notes.' },
       { id: 'gFrame', label: 'Frame admittance', min: 1e-6, max: 3e-3, def: 5e-5, log: true, fmt: (v) => `${sci(v)} s/kg`, showIf: (P) => !board(P), hint: 'Bridge velocity per newton. Each string loses σ = G·T/L to it. A soundboard is ~1e-3. Applies to new notes.' },
       { id: 'boardH', label: 'Soundboard thickness', min: 5, max: 16, step: 0.1, def: 9, fmt: (v) => `${v.toFixed(1)} mm`, showIf: board, hint: 'Thinner: more mobile (G ∝ 1/h²), so faster decay and denser, lower modes. The strings’ drain applies to new notes; the board itself changes at once.' },
       { id: 'tilt', label: 'Polarisation mixing angle', min: 0, max: 45, step: 0.5, def: 6, fmt: (v) => `${v.toFixed(1)}°`, hint: 'Angle between the hammer’s blow and the bridge’s stiff axis. It sets how much sideways (H) motion the strike starts: on a soundboard, the slowly decaying aftersound (the iron frame drains both directions about alike). Applies to new notes.' },
@@ -61,19 +67,19 @@ export const GROUPS = [
   {
     title: 'EQ (preamp)',
     params: [
-      { id: 'bass', face: 'knob', label: 'Bass (shelf 120 Hz)', min: -15, max: 15, step: 0.5, def: 0, fmt: db,
+      { id: 'bass', label: 'Bass (shelf 120 Hz)', min: -15, max: 15, step: 0.5, def: 0, fmt: db,
         hint: 'Boosts or cuts the low end below about 120 Hz, a first-order shelf. Applies to the piezo signal (the CP-70’s onboard EQ), not to the microphones.' },
-      { id: 'mid', face: 'knob', label: 'Middle (peak 1 kHz)', min: -15, max: 15, step: 0.5, def: 0, fmt: db,
+      { id: 'mid', label: 'Middle (peak 1 kHz)', min: -15, max: 15, step: 0.5, def: 0, fmt: db,
         hint: 'Boosts or cuts a broad band around 1 kHz (a second-order peak, Q 0.8). Applies to the piezo signal (the CP-70’s onboard EQ), not to the microphones.' },
-      { id: 'treble', face: 'knob', label: 'Treble (shelf 3.5 kHz)', min: -15, max: 15, step: 0.5, def: 0, fmt: db,
+      { id: 'treble', label: 'Treble (shelf 3.5 kHz)', min: -15, max: 15, step: 0.5, def: 0, fmt: db,
         hint: 'Boosts or cuts everything above about 3.5 kHz, a first-order shelf: the glassy edge of the attack. Applies to the piezo signal (the CP-70’s onboard EQ), not to the microphones.' },
     ],
   },
   {
     title: 'Tremolo (preamp)',
     params: [
-      { id: 'tremDepth', face: 'knob', label: 'Tremolo depth', perform: true, min: 0, max: 1, step: 0.01, def: 0, fmt: (v) => (v === 0 ? 'off' : `${(v * 100).toFixed(0)} %`), hint: 'The preamp’s stereo tremolo: an oscillator lights an LED beside each output’s photocell, in turn, and the photocell shunts that output. Played in stereo the sound swings from side to side; through one output it throbs. Photocells light fast and go dark slowly. Without it the instrument is mono. Applies to the piezo, not to the microphones.' },
-      { id: 'tremRate', face: 'knob', label: 'Tremolo rate', perform: true, min: 0.8, max: 10, step: 0.05, def: 5, fmt: (v) => `${v.toFixed(2)} Hz`, hint: 'How many times a second the sound goes left and back.' },
+      { id: 'tremDepth', label: 'Tremolo depth', perform: true, min: 0, max: 1, step: 0.01, def: 0, fmt: (v) => (v === 0 ? 'off' : `${(v * 100).toFixed(0)} %`), hint: 'The preamp’s stereo tremolo: an oscillator lights an LED beside each output’s photocell, in turn, and the photocell shunts that output. Played in stereo the sound swings from side to side; through one output it throbs. Photocells light fast and go dark slowly. Without it the instrument is mono. Applies to the piezo, not to the microphones.' },
+      { id: 'tremRate', label: 'Tremolo rate', perform: true, min: 0.8, max: 10, step: 0.05, def: 5, fmt: (v) => `${v.toFixed(2)} Hz`, hint: 'How many times a second the sound goes left and back.' },
     ],
   },
   {

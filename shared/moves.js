@@ -337,21 +337,19 @@ export function pageMoves(moves) { if (moves) page = moves; return page; }
 
 /**
  * Mark a slider's .param where its value has been moved to: at, places 0…1 along it (one a finger), from
- * where its cap stands (base). shared/layout.css draws them: --marks on the slider, --trail in its slot
- * from the cap to the marks, and --ring round a knob.
+ * where its cap stands (base). shared/layout.css draws them: --marks on the slider, and --trail in its slot
+ * from the cap to the marks.
  */
 export function markSlider(wrap, at, base) {
   // the cap's centre travels from half its width (--cap-w, shared/layout.css) to that short of the end
   const x = (u, d = 0) => `calc(var(--cap-w, 14px) * ${(0.5 - u).toFixed(4)} + ${d}px + ${(100 * u).toFixed(2)}%)`;
-  const lo = Math.min(base, ...at), hi = Math.max(base, ...at), deg = (u) => (270 * u).toFixed(1);
+  const lo = Math.min(base, ...at), hi = Math.max(base, ...at);
   wrap.dataset.moved = '';
   wrap.style.setProperty('--marks', at.map((u) => {
     const l = (d) => x(u, d);
     return `linear-gradient(90deg, transparent ${l(-4)}, var(--mark-glow) ${l(-1.5)}, var(--mark) ${l(-1.5)} ${l(1.5)}, var(--mark-glow) ${l(1.5)}, transparent ${l(4)})`;
   }).join(', '));
   wrap.style.setProperty('--trail', `linear-gradient(90deg, transparent ${x(lo)}, var(--mark-glow) ${x(lo)} ${x(hi)}, transparent ${x(hi)})`);
-  wrap.style.setProperty('--ring', [...at.map((u) => `conic-gradient(from -135deg, transparent ${deg(u) - 5}deg, var(--mark) ${deg(u) - 5}deg ${+deg(u) + 5}deg, transparent ${+deg(u) + 5}deg)`),
-    `conic-gradient(from -135deg, transparent ${deg(lo)}deg, var(--mark-glow) ${deg(lo)}deg ${deg(hi)}deg, transparent ${deg(hi)}deg)`].join(', '));
 }
 
 // ---- the dropdowns -----------------------------------------------------------------------------------

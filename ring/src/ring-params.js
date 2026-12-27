@@ -28,7 +28,7 @@ export const GROUPS = [
   {
     title: 'Lattice',
     params: [
-      { id: 'tune', label: 'Betatron tune (fraction)', face: 'dial', min: 0.05, max: 0.95, def: 0.31, step: 0.001, fmt: (v) => `Q = ${v.toFixed(3)}`,
+      { id: 'tune', label: 'Betatron tune (fraction)', min: 0.05, max: 0.95, def: 0.31, step: 0.001, fmt: (v) => `Q = ${v.toFixed(3)}`,
         hint: 'The fractional number of transverse oscillations per turn: where the sidebands sit between the harmonics. Near 0 or 1 they close in on the harmonics; near ½ they meet half way between them, an octave down.' },
       { id: 'chroma', label: 'Chromaticity', perform: true, min: 0, max: 60, def: 20, step: 0.1, fmt: (v) => `Q′ = ${v.toFixed(1)}`,
         hint: 'How much the tune changes with momentum. Particles of different momentum dephase, so the betatron sidebands fade within a synchrotron period, then come back as the synchrotron motion brings every particle’s momentum round again: recoherence. Each return is weaker, the more so the higher this is and the shorter the radiation damping. Given for the C4 ring; a bigger ring has more cells and more of it. The mod wheel turns it up.' },
@@ -41,7 +41,7 @@ export const GROUPS = [
   {
     title: 'RF',
     params: [
-      { id: 'synch', label: 'Synchrotron frequency', face: 'dial', min: 0.5, max: 20, def: 4, log: true, fmt: (v) => `${v.toFixed(2)} Hz`,
+      { id: 'synch', label: 'Synchrotron frequency', min: 0.5, max: 20, def: 4, log: true, fmt: (v) => `${v.toFixed(2)} Hz`,
         hint: 'How fast particles swing in energy in the RF bucket: the rate of the vibrato and of the recoherence. Pressing harder on a key raises the RF voltage, which raises it as √V.' },
       { id: 'bunch', label: 'Bunch length', min: 0.005, max: 0.15, def: 0.025, log: true, fmt: pct(1),
         hint: 'The bunch’s rms length as a share of the ring. A Gaussian bunch rolls the harmonics off as exp(−(2πnσ)²/2): short bunches are bright, long ones soft. More RF voltage (pressure) squeezes it as V^(−¼).' },
@@ -52,8 +52,8 @@ export const GROUPS = [
   {
     title: 'Pickup',
     params: [
-      { id: 'pickup', label: 'Pickup', face: 'selector', shortLabels: ['Two', 'One', 'Diff'], type: 'select', def: 'pair',
-        options: [['pair', 'Two pickups'], ['single', 'One pickup'], ['delta', 'Difference']],
+      { id: 'pickup', label: 'Pickup', type: 'select', def: 'pair',
+        options: [['pair', 'Two pickups'], ['single', 'One pickup'], ['delta', 'Difference']], shortLabels: ['Two', 'One', 'Difference'],
         hint: 'Each pickup is two plates, left and right of the beam. Two pickups: a plate of each on its own channel, a quarter of a betatron oscillation apart round the ring, so the oscillation moves between the ears. One pickup: one plate on both channels. Difference: its left plate minus its right, which hears only the oscillation, fading and recohering.' },
       { id: 'cutoff', label: 'Pickup cutoff', min: 10, max: 3000, def: 120, log: true, fmt: (v) => `${v.toFixed(0)} Hz`,
         hint: 'A pickup’s plate is a capacitor into a resistor: it passes the bunch’s harmonics above 1/(2πRC) and weakens those below.' },

@@ -80,6 +80,7 @@ export const GROUPS = [
     title: 'Listening',
     params: [
       { id: 'listen', label: 'Where you listen', perform: true, type: 'select', def: 'deck', options: [['deck', 'On the deck (10 m)'], ['levee', 'On the levee (200 m)'], ['river', 'Across the river (a mile)'], ['miles', 'Five miles off']],
+        shortLabels: ['Deck', 'Levee', 'Far bank', '5 miles'],
         hint: 'Calliopes are heard for miles. Further off, the air absorbs the high harmonics first (ISO 9613-1, at the air temperature and humidity above), and the river’s surface reflects a second copy that cancels some frequencies: on the levee the first notch falls near 1 kHz. The loss to spreading is made up, so the lowest notes arrive as loud as they left, and the time the sound takes to arrive is left out.' },
     ],
   },
