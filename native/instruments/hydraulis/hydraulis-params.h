@@ -67,7 +67,7 @@ inline const ParamInfo kParams[p::count] = {
   {"high", "High stopped (rank, an octave up)", "Ranks", ParamKind::toggle, 0, 1, 0, 1, false, true, nullptr, 0, nullptr, 0},
   {"effort", "Pumping effort", "Pumps and water", ParamKind::continuous, 0, 1, 0.5, 0.01, false, true, nullptr, 0, kFormat_effort, 1},
   {"pumps", "Pumps", "Pumps and water", ParamKind::choice, 0, 1, 1, 1, false, false, kChoices_pumps, 2, nullptr, 0, kKeys_pumps},
-  {"rim", "Water over the rim (full wind)", "Pumps and water", ParamKind::continuous, 200, 2500, 700, 0, true, false, nullptr, 0, kFormat_rim, 1},
+  {"rim", "Water height (over the rim, at full wind)", "Pumps and water", ParamKind::continuous, 200, 2500, 700, 0, true, false, nullptr, 0, kFormat_rim, 1},
   {"cistern", "Cistern size", "Pumps and water", ParamKind::continuous, 0.4, 2.5, 1, 0, true, false, nullptr, 0, kFormat_cistern, 2},
   {"gurgle", "Gurgle (air bubbling under the rim)", "Pumps and water", ParamKind::continuous, 0, 2, 1, 0.01, false, false, nullptr, 0, kFormat_gurgle, 2},
   {"push", "Slide: push time", "Keys", ParamKind::continuous, 2, 60, 10, 0, true, false, nullptr, 0, kFormat_push, 2},
