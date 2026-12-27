@@ -479,9 +479,9 @@ which for every instrument. At the left of
 the same bar are the **Presets**, in two menus: the first chooses a kind (*Start
 here*, eight to begin with; the headings the rest are under; your own) and
 opens its presets in the second (on a phone held upright, one menu, whose headings
-fold). The views' bar turns each view on or off; the main views are on at first, and
-the page remembers your choice. **Minimal**, **Basic** and **Advanced** at the right of
-that bar (on a phone held upright, under the views) choose how much the views say, apart from the
+fold). The views' bar turns each view on or off. A page opens with none on, so that you see its
+planet, and remembers the ones you turn on. **Minimal**, **Basic** and **Advanced** at the right of
+that bar (on a phone held upright, under the views), there once a view is on, choose how much the views say, apart from the
 controls' own switch. Minimal is the pictures alone. Basic, as a page opens, adds a few plain words: which
 way is higher, what the moving thing is. Advanced is for a physicist: every axis with its name, unit and
 numbers, scale bars on the drawings, the values at the pointer, and small tools under each picture (hertz or
@@ -580,6 +580,11 @@ background, or freshly opened, and no key is held, no sound still rings and
 no song, tour or rhythm is playing. Meanwhile a note at the bottom says a new
 version is ready, with **Reload** to take it at once; after a reload of its
 own, the page says Forte was updated.
+
+To start afresh, press **Reload and reset** at the bottom of the front page: it
+loads the latest version and puts every setting kept in the browser back to
+where a first visit finds it. Presets you saved stay, unless you tick that they
+go too.
 
 ## Plugins and the Forte app (stashed)
 

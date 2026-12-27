@@ -152,8 +152,6 @@ body[data-instrument] #views { grid-row: 2; grid-column: 1; }
 body[data-instrument] > main > .forte-controls-bar { grid-row: 3; }
 body[data-instrument] #controls { grid-row: 4; grid-column: 1; border-right: 0; }
 body[data-instrument].views-folded #views, body[data-instrument].controls-folded #controls { display: none; }
-#controls > .forte-no-view { margin: 10px 0; }
-#controls > .forte-no-view[hidden] { display: none; }
 /* the controls side by side, as many columns as fit */
 body[data-instrument] #groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); column-gap: 26px; align-items: start; }
 /* what every instrument has alike, on a line of its own (layout.js placeShared) */
@@ -259,7 +257,7 @@ body[data-instrument] #views { display: flex; flex-direction: column; gap: 10px;
   grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 1), minmax(220px, 1fr));
 }
 .forte-stage > .card { min-height: 0; overflow: auto; }
-#views .forte-stage > .card[hidden], .forte-no-view[hidden] { display: none; }
+#views .forte-stage > .card[hidden], .forte-view-levels[hidden] { display: none; }
 /* a view has no ground of its own and no frame but a hairline: its picture is what is out there */
 body[data-instrument] #views .forte-stage > .card { padding: 12px 16px 10px; border: 0; border-radius: var(--panel-r); background: none; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.075); }
 body[data-instrument] #views .forte-stage > .card canvas { margin: 2px 0 0; border-radius: 6px; }
@@ -268,7 +266,6 @@ body[data-instrument] .card :is(.tools button, select) { padding-block: 3px; bor
 body[data-instrument] .card .tools button { color: var(--muted); background: none; }
 body[data-instrument] .card .tools button:hover { color: var(--text); background: var(--fill-1); }
 body[data-instrument] .card .tools button:is([aria-pressed="true"], .on, .active) { color: var(--text); background: var(--fill-3); }
-.forte-no-view { grid-column: 1 / -1; align-self: start; margin: 4px 2px; color: var(--muted); font-size: 12.5px; }
 /* a view's caption and its numbers wait behind ⓘ in its title */
 #views .card.has-notes :is(.caption, .details) { display: none; }
 body[data-instrument] .card-head h2 .forte-info { margin-left: 7px; vertical-align: 1px; }
@@ -592,7 +589,7 @@ body[data-instrument] #toast .toast-action { pointer-events: auto; margin-left: 
   body[data-instrument] #views { padding: 10px 8px; }
   body[data-instrument] > main { grid-template-rows: none; grid-auto-rows: auto; }
   body[data-instrument] .forte-stage { flex: none; grid-template-rows: none; grid-auto-rows: max-content; }
-  .forte-stage:has(> .forte-no-view:not([hidden])) { min-height: 30vh; min-height: 30svh; } /* every view off: room to see the world */
+  .forte-stage:not(:has(> .card:not([hidden]))) { min-height: 30vh; min-height: 30svh; } /* no view on: room to see the world */
   body[data-instrument] #views .card { overflow-x: auto; } /* wide tables scroll inside their card */
   /* the bars: the toggles slide sideways when they don't fit */
   .forte-bar { gap: 8px; padding: 6px 8px 6px 0; }

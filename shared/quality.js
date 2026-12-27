@@ -32,13 +32,17 @@ function read() {
 export const quality = () => level;
 export function setQuality(q) {
   if (!QUALITY_LEVELS.includes(q) || q === level) return;
-  level = q;
   try { localStorage.setItem(KEY, q); } catch { /* private mode: for this page only */ }
+  take(q);
+}
+function take(q) {
+  if (q === level) return;
+  level = q;
   for (const n of nodes) n.port.postMessage({ type: 'quality', level });
   for (const f of listeners) f(level);
 }
 // another tab changed it: this one follows
-globalThis.addEventListener?.('storage', (e) => { if (e.key === KEY) setQuality(read()); });
+globalThis.addEventListener?.('storage', (e) => { if (e.key === KEY) take(read()); });
 
 // The engine's node: its quality now and on every change, and its CPU reports watched. Over budget
 // in three of the last six reports (about 1.5 s): the worst block took longer than the block lasts,

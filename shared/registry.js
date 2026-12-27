@@ -23,7 +23,7 @@
 // `plugin.ready` marks an instrument whose native port is built and released as plugins (it has
 // a native/instruments/<id>/ folder). The plugins are stashed (docs/ROADMAP.md): no page offers them.
 
-export const FORTE_VERSION = '0.66.0';
+export const FORTE_VERSION = '0.67.0';
 
 // Where each instrument's page keeps its settings in the browser.
 export const paramsStore = (id) => `forte/${id}/params/v1`;

@@ -114,6 +114,7 @@ what a view draws) and for tools that make the C++'s data tables (`tools/*-nativ
 | `notes.js`, `markdown.js` | **How it works**: the page's README in a dialog (button by the title, or a link to `…/#about`). Every README has a `## Where to start` section near its top, a table of the eight presets to try first (the descriptor's `picks`, in their order) and what to hear in each: the page folds every section after it under its heading, and turns that section's "§8" into a link to the heading "8. …" |
 | `dropdown.js` | the panel a dropdown opens. The Presets menus' open by mouse or by finger; every other dropdown keeps the system's picker for a finger |
 | `preset-menus.js` | the presets as two menus: *Start here* (the descriptor's eight `picks`), the headings and *Your presets* in the first (`#preset-kind`), and in the second, `#preset`, those of the kind chosen, which open as it is chosen. `#preset` keeps every option, the other kinds' marked `data-off`; code that sets its value says so with a `forte-named` event on it. On a phone held upright there is one, `#preset`, which opens on the picks with the other headings folded |
+| `reset.js` | the front page's *Reload and reset*: the newest release (`newest`, `loadNewest`; `boot.js` has the service worker's part) and every setting in the browser cleared but the player's own presets (`clearSettings`, `savedPresets`). It clears every key that begins `forte/` or `forte.`, so keep a new setting under one (`test/reset-tests.mjs` checks) |
 | `instrument.css`, `forte.css` | page layout; Forte nav and notes |
 | `world.js`, `planets.js` | the planet an instrument's controls stand over, and how it turns: `raiseWorld()`, which `layout.js` calls, `motion()`, `setMotion()` and `onMotion()`; what each instrument's planet is made of, and how it is drawn ("The look, and the worlds", below). `worlds/` has the front page's black hole |
 | `fonts/` | EB Garamond and Forte Sans, the site's two fonts |
@@ -620,9 +621,10 @@ What to know before changing any of it:
 - **The views: pictures only.** The views that are
   on share their panel in rows, as many abreast (up to four) as gives
   each the most room, so a short panel puts them side by side and a tall
-  one stacks them; a short last row stretches across. At first only the cards
-  marked `data-perform` (one or two: `test/site-tests.mjs` checks) are on,
-  and their toggles come first. A card's `.caption` waits behind an ⓘ in
+  one stacks them; a short last row stretches across. A page opens with
+  none on, on its planet (Jesse, 2026-12-27), and remembers the ones turned on.
+  The toggles of the cards marked `data-perform` (one or two:
+  `test/site-tests.mjs` checks) come first. A card's `.caption` waits behind an ⓘ in
   its title, and opens in a small window right by that ⓘ (`shared/info.js`),
   with the view's numbers under it: its `.details`, a mode table, a string's
   length and tension, whatever the picture is drawn from. They stay live
@@ -630,7 +632,7 @@ What to know before changing any of it:
   never views of their own, and none sit under one (`test/site-tests.mjs`
   checks); a legend, and a readout of a few words in the title, may.
 - **How much a view says: Minimal | Basic | Advanced** (`shared/plot.js`; the switch, `.forte-view-levels`,
-  is at the right of the views' bar, on a phone held upright under the views, and the browser remembers it
+  is at the right of the views' bar, on a phone held upright under the views, once a view is on, and the browser remembers it
   for every page in `forte/view-level`). *Minimal* is the picture, its title and what can be dragged.
   *Basic*, as pages open, is for someone who has never read an axis: a few plain words, true ones, with no
   symbol, unit or number on an axis. *Advanced* must satisfy a physicist: every axis named, with its unit
@@ -698,7 +700,7 @@ To fit in:
   or a `<div class="facts">` of `<span>`s, one to a line. Keep the readout in
   the title (`.muted`) short enough for one line with two views abreast.
 - Mark the one or two views that best show the instrument playing with
-  `data-perform` on their `.card`: they are the ones on at first. Draw them to
+  `data-perform` on their `.card`: their toggles come first. Draw them to
   read as pictures, and let their canvases stretch: a link's preview
   (`tools/make-previews.mjs`) shows them with no text.
 - Keep sliders, menus and buttons out of the views. A custom control

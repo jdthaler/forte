@@ -4,9 +4,10 @@
 //             works; audio, Enable MIDI (until MIDI is on: the MIDI panel is its
 //             status) and Panic;
 //   views     a bar, then the pictures only, the ones turned on sharing the space in rows.
-//             The bar has a toggle for each view (a tap turns it on or off: at first the
-//             main views, cards marked data-perform, are on and the rest off), then a
-//             button that folds the views away;
+//             The bar has a toggle for each view, the main ones first (cards marked
+//             data-perform). A tap turns it on or off; a page opens with none on, on the
+//             planet under it (shared/world.js). Then how much the views say (once one is
+//             on), and a button that folds them away;
 //   controls  a bar, with the presets (and "Default settings", which stands in for the page's
 //             Reset button) at its left and at its right how many controls to show, Minimal | Basic |
 //             Advanced, and the button that hides them; then the Controls panel (#controls). Minimal,
@@ -61,7 +62,7 @@ const prefs = (() => {
   const bool = (v, d) => (typeof v === 'boolean' ? v : d);
   const flags = (o) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([, v]) => typeof v === 'boolean'));
   return { // keep only well-formed stored values
-    views: flags(s.views), // each view turned on or off; the rest as the page has them
+    views: flags(s.views), // each view turned on or off; the rest are off (in a plugin's window, which has no planet, the main ones on)
     kb: SIZES.includes(s.kb) ? s.kb : touch ? 'l' : 'm',
     start: Number.isInteger(s.start) ? s.start : null, // the first key shown
   };
@@ -155,8 +156,7 @@ export const tourLayout = {
 const cards = viewsEl ? [...viewsEl.querySelectorAll('.card')] : [];
 const surfaces = cards.filter((c) => c.hasAttribute('data-control')); // controls, not views
 let shown = cards.filter((c) => !surfaces.includes(c));
-let main = shown.filter((c) => c.hasAttribute('data-perform'));
-if (!main.length) main = shown.filter((c) => c.querySelector('canvas')).slice(0, 2);
+const main = shown.filter((c) => c.hasAttribute('data-perform'));
 shown = [...main, ...shown.filter((c) => !main.includes(c))]; // the main ones first
 const viewName = (c, i) => c.dataset.view || c.querySelector('h2')?.textContent.trim() || `View ${i + 1}`;
 const viewKey = (c, i) => c.id || viewName(c, i).toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -166,7 +166,7 @@ const viewKey = (c, i) => c.id || viewName(c, i).toLowerCase().replace(/[^a-z0-9
 let touring = null;
 const views = shown.map((card, i) => {
   const key = viewKey(card, i);
-  return { card, key, name: viewName(card, i), on: () => (touring ? touring.has(key) : prefs.views[key] ?? main.includes(card)) };
+  return { card, key, name: viewName(card, i), on: () => (touring ? touring.has(key) : prefs.views[key] ?? (inPlugin && main.includes(card))) };
 });
 // A view's canvas is a picture to a screen reader: named by its view and described by its
 // caption (which waits behind the view's ⓘ).
@@ -180,7 +180,7 @@ for (const { card, key, name } of views) {
     if (cap) cv.setAttribute('aria-describedby', cap.id);
   });
 }
-let viewLevels = null, stage = null, hint = null;
+let viewLevels = null, stage = null;
 if (viewsEl && shown.length && mainEl) {
   bars.views = makeBar('views', 'Views', 'Views to show', viewsEl);
   for (const v of views) {
@@ -207,8 +207,7 @@ if (viewsEl && shown.length && mainEl) {
     viewLevels.append(b);
   }
   stage = el('div', 'forte-stage');
-  hint = el('p', 'forte-no-view', 'Every view is off: turn one on above.');
-  stage.append(...shown, hint);
+  stage.append(...shown);
   viewsEl.replaceChildren(stage);
   placeViewLevels();
   uprightQuery.addEventListener('change', placeViewLevels);
@@ -248,7 +247,7 @@ function arrange() {
     v.toggle.setAttribute('aria-pressed', String(v.on()));
   }
   stage.style.setProperty('--rows', rows);
-  hint.hidden = n > 0;
+  viewLevels.hidden = !n; // nothing for it to change
 }
 
 // Minimal | Basic | Advanced for the views, in their bar (on a phone held upright, under the views,

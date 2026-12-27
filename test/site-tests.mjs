@@ -655,7 +655,7 @@ test('every view is a picture: tables and lists of numbers wait behind its ⓘ (
   }
 });
 
-test('instrument pages mark the one or two views that are on at first (data-perform)', () => {
+test('instrument pages mark the one or two views that come first (data-perform)', () => {
   for (const i of [...ready, { id: 'docs/template' }]) {
     const n = (read(`${i.id}/index.html`).match(/<div class="card"[^>]* data-perform[\s>]/g) || []).length;
     assert.ok(n >= 1 && n <= 2, `${i.id}: ${n} views marked data-perform`);
@@ -668,10 +668,10 @@ test('a control surface (data-control) is a control, not a view: never marked da
     }
   }
 });
-test('the landing page has the category tabs, the instrument list and the About and Credits overlays', () => {
+test('the landing page has the category tabs, the instrument list and the About, Credits and Reload and reset overlays', () => {
   const html = read('index.html');
-  for (const id of ['cats', 'instruments', 'about', 'credits']) assert.ok(html.includes(`id="${id}"`), `#${id}`);
-  for (const id of ['about', 'credits']) {
+  for (const id of ['cats', 'instruments', 'about', 'credits', 'reset']) assert.ok(html.includes(`id="${id}"`), `#${id}`);
+  for (const id of ['about', 'credits', 'reset']) {
     assert.ok(new RegExp(`<dialog[^>]* id="${id}"`).test(html), `#${id} is a dialog`);
     assert.ok(html.includes(`data-sheet="${id}"`), `a button opens #${id}`);
   }
