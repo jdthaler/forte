@@ -633,7 +633,7 @@ function speak(p) {
   const c = p.querySelector('input, select'), val = p.querySelector('.val'), hint = p.querySelector('.hint');
   if (!c) return;
   if (c.type === 'range' && val) {
-    const say = () => { const t = val.textContent.trim(); if (t && c.getAttribute('aria-valuetext') !== t) c.setAttribute('aria-valuetext', t); };
+    const say = () => { const t = (val.title || val.textContent).trim(); if (t && c.getAttribute('aria-valuetext') !== t) c.setAttribute('aria-valuetext', t); };
     new MutationObserver(say).observe(val, { childList: true, characterData: true, subtree: true });
     say();
   }

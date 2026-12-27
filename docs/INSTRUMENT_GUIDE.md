@@ -94,7 +94,7 @@ what a view draws) and for tools that make the C++'s data tables (`tools/*-nativ
 | `views.js` | `fit`, `css`, `animate` (every view's loop: four times a second with Reduce Motion on), `SpectrumView` (live spectrum + model markers), `SpectrogramView` (scrolling spectrogram, the markers as ticks), `ScopeView` |
 | `handles.js` | views you can change: `handles(shell, canvas)` gives a view its white rings to drag (`handle`), its things to tap (`choice`) and its notes to press (`note`), each listed as the view draws it, with the label by the pointer, the hand in the view's title that says what can be done, touch, and a plugin window's parameters looked after. A view that fits its scale to what it shows holds it still under a drag with `steady`; one that draws only on a change asks `awake` each frame. Every page's views do it through this one file (see *To fit in*, below). |
 | `impulses.js` | the rooms: `roomIR` (the pages' original synthetic room) and the venues (`VENUES`: a studio and three halls built from their size, walls and air: image sources, then a tail decaying in each octave in Eyring's time) |
-| `tuning.js`, `tuning-ui.js` | the keyboard's tuning, the same on every instrument and in the plugins (`native/core` `tuning.h`): the pitch standard (A4), the temperament (equal, meantone, the well temperaments, Pythagorean, just, custom) on a root key, and a custom temperament's cents; `readScala` reads a Scala file (`.scl`) into them. `tuning-ui.js` is the pages' *Load a Scala file* button, which `user-presets.js` adds under Temperament. |
+| `tuning.js`, `tuning-ui.js` | the keyboard's tuning, the same on every instrument and in the plugins (`native/core` `tuning.h`): the pitch standard (A4), the temperament (equal, meantone, the well temperaments, Pythagorean, just, custom) on a root key, and a custom temperament's cents; `readScala` reads a Scala file (`.scl`) into them. `tuning-ui.js` is the pages' *Scala file* button, which `user-presets.js` adds under Temperament. |
 | `quality.js` | the Quality setting (High, Medium, Low): how much of its physics the engine plays, for phones and older computers. One choice per browser, for every page, chosen from the CPU and latency readouts in the header (`qualityControl()`: one button, a `<select>` laid over the two, with dashes until the audio plays, which has the Background motion too, `world.js`) and in no preset or link; `connectQuality(node)` sends it to the page's engine and suggests a lower setting when the audio drops out. `cpuReadout(el, load)` writes the CPU readout, its number at a width that holds. |
 | `latency.js` | the latency readout beside the CPU's (`latencyReadout()`, a dash at first; `showLatency(ctx)`, which the shell calls with each CPU report): the browser's audio buffer (`baseLatency`) and the audio device's share (`outputLatency`; a Safari before 18.4 has only the first, and the readout says ≥), in whole ms at a width that holds, its two shares in the tooltip. On wide screens the button reads "CPU 12 % \| Latency 21 ms"; where How it works is just its icon, the two readouts stack. A plugin's window has none: the host owns the latency. |
 | `registry.js`, `search.js` | the instrument list behind the landing page and the menus, with the sections, the front page's *Start here* row (`START`) and which instruments it marks New (`isNew`, six weeks from the day `tools/release.mjs` writes as `added`); `search.js` is the front page's search over it (word starts, without case or accents) and over `ALSO`, the other words people look for an instrument by that its card doesn't say, such as what sounds in it (add a new instrument's there) |
@@ -363,12 +363,16 @@ Rules of thumb:
   fmt: (v) => `${v.toFixed(2)} mm`, hint: 'Closer = louder and more distorted.' }
 ```
 
-A slider's value keeps the room its widest text takes (`shared/shell.js` runs `fmt` at every
-slider stop and sets it as the value's `data-widest`, `shared/layout.css`), so the box doesn't
-grow or shrink as it moves; a readout a page draws itself sets its own `data-widest`.
+A slider's value has the room its name leaves on the line, and never a second line, which would push the
+slider out of line with the controls beside it (`shared/readout.js`; `shared/shell.js` gives it the text
+`fmt` writes at every slider stop). Where the longest of them doesn't fit, the value says less, at every stop
+alike: its explanations go (in brackets, after a colon, a comma, an arrow or a `·`), then the words after the
+number and its unit, then what leads up to the number. `0.120 L (1/8.3)` is *0.120 L*, `10 % of the
+radius` is *10 %*, `off: only the flare` is *off*. The whole is in its ⓘ and its tooltip, and is what a
+screen reader says. So begin a text with the value, and let the explanation follow.
 A format may take the other settings as a second argument, `fmt: (v, P) => …`: the page then writes
 its readout again whenever any setting changes (the 2d CFTs' Radius shows the R² the Rational lock
-holds). The widest text, the plugins' text for the value and the Seaboard's are still `fmt(v)`, so
+holds). The texts it makes room for, the plugins' text for the value and the Seaboard's are still `fmt(v)`, so
 it must give the plain text without `P`.
 `type: 'select'` with `options: [[value, label], …]`, or `type: 'checkbox'`.
 Name it in 22 characters at most, what fits on a line beside its value, and put the rest in brackets at
@@ -447,6 +451,15 @@ The full names then stand behind the ⓘ. Where a row doesn't fit on one line
 own names still matter: a dropdown shows only the start of a long name when it
 is shut, so a name begins with what tells it from the others. A site test
 checks the short names, and lists the few choices that stay dropdowns.
+
+Every control is a cell of one height (`--cell-h` in `shared/layout.css`): its name on one line
+(`--name-h`) and what you move on the next (`--ctl-h`), centred in it. So side by side the names are level, and the
+sliders, switches, buttons and menus; and in Advanced every row of a column is level with its neighbours'
+(Jesse, 2026-12-27: "if you have a name and a slider, or a name and a toggle, the slide/toggle should
+probably be vertically aligned"). A slider's value ends its name's line in Advanced and on a phone held upright; among Minimal's
+and Basic's controls, six to a row, it is under the slider. What a page adds among the controls
+keeps to the cells: two levers are one, a row of tabs is one, a row of drawknobs one and a half, the Tonewheel
+Organ's percussion two. `tools/check-pages.mjs` fails on a control out of line, at every size and level.
 
 The exceptions are few: what a player of the real instrument pulls or
 presses, one for each sound it adds, and reads at a glance as a set. Such a

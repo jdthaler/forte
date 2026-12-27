@@ -1,7 +1,7 @@
 // tuning.js — the keyboard's tuning, the same for every instrument and, operation for operation,
 // in the plugins (native/core tuning.h): a pitch standard (A4 in Hz), a temperament built on a
 // root key, and a custom temperament that a Scala file (.scl) can fill. No DOM: the tests use it
-// in Node; shared/tuning-ui.js is the pages' "Load a Scala file" button.
+// in Node; shared/tuning-ui.js is the pages' "Scala file" button.
 //
 // A temperament gives each note of the octave its place above the root, in cents. The historical
 // ones are built from their circle of fifths: the eleven fifths from E♭ to G♯, each made narrower

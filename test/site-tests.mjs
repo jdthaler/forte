@@ -15,6 +15,8 @@ import { readNotes, parseNote, plan, bump, frontPage, dated } from '../tools/rel
 import { compare, stateOf, contractPath, STATES } from '../tools/contract.mjs';
 import { TOUCH, SOFT_PEDAL, touch, touched, createSostenuto, wheelValue, wheelMove, slideValue, FADERS, controllersOf, controlled, ccValue, SWITCHES, levelGain, pedalGain, onPedalGain, startMIDI, midiDeviceIs, keyShift, setShift, shiftOf, signed, OCTAVES, SEMITONES, rangeWarning } from '../shared/midi.js';
 import { buttonNames } from '../shared/faces.js';
+import { forms } from '../shared/readout.js';
+import { sliderValue } from '../shared/moves.js';
 import { LATEST, SYSTEMS, archive, downloads, downloadLinks, withPlugins, parseRelease, releaseLine, fileName } from '../shared/plugins.js';
 import { script as installerScript, SETUP, APP_ID } from '../tools/windows-installer.mjs';
 import { TUNING_GROUP } from '../shared/tuning.js';
@@ -718,6 +720,15 @@ test('what a player reads has typeset quotes, ’ and ‘, never straight ones (
 });
 
 console.log('descriptors');
+test('a slider\'s value where there is less room for it: its explanations go first, then the words round its number', () => {
+  for (const [whole, ...less] of [
+    ['-1.9 dB'], ['off'], ['1.0×10⁻⁴'], ['8.5 mm/(N·s)'], ['0.20 × 10⁻³'], ['oo → aw 10 %', '10 %'],
+    ['0.120 L (1/8.3)', '0.120 L'], ['0.70 · hammer 2.50 m/s', '0.70'], ['damp · 45 %', '45 %'], ['1000 pF → 5.0 kHz', '1000 pF'],
+    ['tuned: 1 : 4 : 10', 'tuned'], ['off: only the flare', 'off'], ['10 % of the radius', '10 %'], ['12 ms at velocity 0.7', '12 ms'],
+    ['800 N at 1 mm (medium yarn)', '800 N at 1 mm', '800 N'], ['6.0 × speaking threshold', '6.0 ×'], ['× 1.0 real air', '× 1.0'],
+    ['Q = 2.0×10⁸', '2.0×10⁸'], ['up to 47 strokes/min', '47 strokes/min'], ['a = 1 − 1.0×10⁻⁶', '1 − 1.0×10⁻⁶'], ['bottom mouth × 0.50', '× 0.50'],
+  ]) assert.deepEqual(forms(whole), [whole, ...less]);
+});
 // instruments whose physics stops short of A0–C8 (each README says why)
 const RANGE_LIMITS = {
   bubbles: [57, 108], // below A3 a bubble would be over 3 cm across: a spherical cap, not the breathing sphere the model rings
@@ -815,6 +826,20 @@ for (const i of ready) {
     for (const p of [...mod.GROUPS, ...(mod.CONSOLE_GROUPS ?? [])].flatMap((g) => g.params)) if (p.face !== undefined) {
       assert.equal(p.type, 'checkbox', p.id);
       assert.ok(['drawknob', 'lever', 'tab'].includes(p.face), `${p.id}: ${p.face}`);
+    }
+  });
+  // a slider's value, where there isn't the room for the whole of it (shared/readout.js)
+  test(`${i.name}: a value said shorter keeps its number, and is short`, () => {
+    for (const p of mod.GROUPS.flatMap((g) => g.params)) {
+      if (p.type === 'select' || p.type === 'checkbox') continue;
+      for (let k = 0; k <= 50; k++) {
+        const v = sliderValue(p, k / 50), all = forms(p.fmt ? String(p.fmt(v)) : String(v)), [whole] = all, least = all.at(-1);
+        assert.ok(all.every((t) => t && t === t.trim()), `${p.id}: ${all.join(' | ')}`);
+        assert.ok(all.every((t, n) => !n || t.length < all[n - 1].length), `${p.id}: ${all.join(' | ')}`);
+        // (what goes before a colon says it all: "tuned: 1 : 4 : 10")
+        if (/\d/.test(whole) && !/^[^\d:]+: /.test(whole)) assert.ok(whole.includes(least.match(/[\d.,]*\d/)?.[0] ?? '?'), `${p.id}: “${whole}” is said “${least}”`);
+        assert.ok(least.length <= 26, `${p.id}: “${whole}” is at the shortest “${least}”: begin it with its value`);
+      }
     }
   });
   // few options are push buttons, with short names; the few whose names don't shorten are dropdowns

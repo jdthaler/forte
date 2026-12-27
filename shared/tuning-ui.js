@@ -13,9 +13,11 @@ export function attachScala({ set, toast = () => {} }) {
   if (!wrap || document.querySelector('#scala-load')) return null;
   const box = document.createElement('div');
   box.className = 'param scala';
-  const btn = document.createElement('button');
-  btn.type = 'button'; btn.id = 'scala-load'; btn.textContent = 'Load a Scala file (.scl)…';
-  btn.title = 'Makes the custom temperament a Scala file’s scale: twelve notes to the octave, built on the temperament root';
+  const name = document.createElement('label'), btn = document.createElement('button');
+  name.textContent = 'Scala file'; // on top, as every control's
+  btn.type = 'button'; btn.id = 'scala-load'; btn.textContent = 'Load a .scl file…';
+  const hint = document.createElement('div');
+  hint.className = 'hint'; hint.textContent = 'Makes the custom temperament a Scala file’s scale: twelve notes to the octave, built on the temperament root.';
   const file = document.createElement('input');
   file.type = 'file'; file.accept = '.scl,text/plain'; file.hidden = true;
   const load = (text, fileName = '') => {
@@ -28,7 +30,7 @@ export function attachScala({ set, toast = () => {} }) {
   };
   btn.addEventListener('click', () => { file.value = ''; file.click(); unfocus(btn); });
   file.addEventListener('change', async () => { const f = file.files?.[0]; if (f) load(await f.text(), f.name); });
-  box.append(btn, file);
+  box.append(name, btn, file, hint);
   wrap.after(box);
   return { load };
 }

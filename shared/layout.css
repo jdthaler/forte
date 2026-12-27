@@ -223,13 +223,9 @@ body.main-controls #groups { display: none; }
 .forte-main-set.bank > h3 { grid-column: 1 / -1; }
 .forte-main-set:not(:has(> .param:not([hidden]))) { display: none; } /* the settings leave none of it */
 body.main-controls .forte-main .more-only { display: none; } /* not among these with the settings as they are (mainIf) */
-.forte-main-set > h3 { margin: 0 0 8px; font-size: 13px; font-weight: 500; color: var(--muted); }
-.forte-main-row { --cell: 195px; --gap: 26px; flex: 1 1 calc(var(--columns) * (var(--cell) + var(--gap)) - var(--gap)); min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(max(var(--cell), (100% - 5 * var(--gap)) / 6), 1fr)); gap: 0 var(--gap); align-items: end; }
+.forte-main-set > h3 { margin: 0; font-size: 13px; line-height: var(--name-h); font-weight: 500; color: var(--muted); }
+.forte-main-row { --cell: 195px; --gap: 26px; flex: 1 1 calc(var(--columns) * (var(--cell) + var(--gap)) - var(--gap)); min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(max(var(--cell), (100% - 5 * var(--gap)) / 6), 1fr)); gap: 0 var(--gap); align-items: start; }
 @media (max-width: 1240px) { .forte-main-row { --cell: 148px; --gap: 18px; } } /* six to a row on a tablet held sideways too */
-/* a menu's, push buttons' and a switch's names level with the sliders' */
-body[data-instrument] .forte-main-row > .param > select { margin-top: 6px; }
-body[data-instrument] .forte-main-row > .param > .forte-choice { margin-top: 5px; }
-body.main-controls #controls .forte-main-row > .param.check { padding-bottom: 15px; }
 body.main-controls #controls .forte-surface { flex: 0 1 auto; min-width: 0; margin: 0; }
 body.main-controls .forte-main > :not(.forte-surface, .forte-main-set, .forte-main-row) { flex: 0 1 auto; margin: 0; }
 .forte-main-set:has(> [data-face=lever]:nth-of-type(n+4)) { display: grid; grid-template-columns: repeat(2, minmax(0, auto)); gap: 0 min(26px, 4vw); } /* a long row of levers, in two */
@@ -302,10 +298,6 @@ details.group:not(:has(.param)) { display: none; } /* every control in it is in 
   flex: 0 1 auto; display: flex; align-items: center; gap: 7px; min-width: 0; height: 32px; margin: 0; padding: 0 10px;
   border-radius: 8px; background: var(--fill-1); font-size: 13px;
 }
-/* a slider's value keeps the room its widest value takes (shared/shell.js data-widest), so neither it
-   nor what sits beside it moves as the value changes; right-aligned, the digits stay put */
-.param .val[data-widest] { display: inline-block; text-align: right; }
-.param .val[data-widest]::after { content: attr(data-widest); display: block; height: 0; overflow: hidden; visibility: hidden; white-space: pre; }
 .forte-perform .param[hidden] { display: none; }
 .forte-perform .param .hint { display: none; }
 .forte-perform .param label { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; }
@@ -314,7 +306,7 @@ details.group:not(:has(.param)) { display: none; } /* every control in it is in 
 .forte-perform .param.check > label { cursor: pointer; color: var(--text); }
 .forte-perform .param.check:has(input:checked) { background: var(--fill-3); }
 /* the Scala file button under Temperament (shared/tuning-ui.js), as wide as the dropdown above it */
-body[data-instrument] .param.scala button { width: 100%; }
+#controls .param.scala > button { justify-self: stretch; }
 
 /* ⓘ: a hint or a caption opens in a small window over the page (shared/info.js) */
 body[data-instrument] .forte-info {
@@ -325,18 +317,11 @@ body[data-instrument] .forte-info {
 }
 body[data-instrument] .forte-info::after { content: ""; position: absolute; inset: -9px; } /* a finger-sized target */
 body[data-instrument] .forte-info:hover, body[data-instrument] .forte-info[aria-expanded="true"] { color: var(--accent); opacity: 1; }
-#controls .param .row .forte-info { margin-right: auto; } /* next to its label */
 /* the octaves' names on the white keys, dark enough to read (they were 2.9 : 1, now about 5 : 1) */
 body[data-instrument] .wk .c-label { color: #5f5c55; font-size: 10px; }
 body[data-instrument] :where(#controls, .forte-perform) .param label { font-size: 13.5px; font-weight: 500; }
 body[data-instrument] .param .val { color: color-mix(in srgb, var(--text) 88%, transparent); }
-body[data-instrument] details.group > summary { font-size: 13.5px; }
-/* a long readout ("2.50 mm at C4 → 2.00 mm at C8") that doesn't fit beside its label goes under it, so
-   the label keeps its line; side by side they squeezed it to a word a line */
-#controls .param:not([data-face]) .row { flex-wrap: wrap; row-gap: 0; }
-#controls .param:not([data-face]) .row > label { flex: 0 1 auto; max-width: calc(100% - 26px); }
-#controls .param:not([data-face]) .row > .val { flex: none; max-width: 100%; margin-left: auto; white-space: normal; text-align: right; }
-.forte-param-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+body[data-instrument] details.group > summary { padding-bottom: 7px; font-size: 13.5px; }
 #controls .param > .hint { display: none; }
 .forte-info-pop {
   position: fixed; z-index: 60; box-sizing: border-box; width: max-content; max-width: min(340px, calc(100vw - 16px)); max-height: min(62vh, 440px);
@@ -354,6 +339,7 @@ body[data-instrument] .forte-info-close {
 }
 body[data-instrument] .forte-info-close::after { content: ""; position: absolute; inset: -9px; } /* a finger-sized target */
 .forte-info-text { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 3px 12px 10px; user-select: text; -webkit-user-select: text; }
+.forte-info-text .whole { margin-bottom: 5px; font-weight: 500; font-variant-numeric: tabular-nums; } /* a value said in full, where its control has less room (shared/readout.js) */
 .forte-info-text .caption { margin: 0; color: inherit; font-size: inherit; }
 /* a view's numbers, under what it shows: a table, a list of terms, or facts one to a line */
 .forte-info-text .details { overflow-x: auto; font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -366,9 +352,38 @@ body[data-instrument] .forte-info-close::after { content: ""; position: absolute
 .details .facts > span { display: block; }
 .details td:first-child:not([colspan]) { white-space: nowrap; } /* a mode's colour and its name */
 
+/* ---- a control's cell: its name on one line and what you move on the next, each line the same height
+   whatever the control, and the cells one height too, so that side by side the names are level, and the
+   sliders, switches, push buttons and menus, and down the columns of Advanced every row (Jesse, 2026-12-27:
+   "a name and a slider, or a name and a toggle ... should probably be vertically aligned").
+   tools/check-pages.mjs checks it ---- */
+body[data-instrument] { --name-h: 22px; --ctl-h: 28px; --cell-gap: 12px; --cell-h: calc(var(--name-h) + var(--ctl-h) + var(--cell-gap)); }
+body[data-instrument] #controls .param:not([data-face], [hidden]) {
+  display: grid; grid-template: var(--name-h) var(--ctl-h) / auto auto minmax(0, 1fr); gap: 0 7px; align-items: center; justify-items: start;
+  margin: 0 0 var(--cell-gap); padding: 0;
+}
+#controls .param:not([data-face]) > :is(.row, .forte-param-head) { display: contents; }
+#controls .param:not([data-face]) :is(label, .forte-pedal-name) { grid-area: 1 / 1; white-space: nowrap; }
+#controls .param:not([data-face]) .forte-info { grid-area: 1 / 2; }
+/* its value, at the end of its name's line: in the room the name leaves, whatever it says (shared/readout.js) */
+#controls .param .val { grid-area: 1 / 3; justify-self: stretch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
+.forte-gauge { position: absolute; top: 0; left: 0; height: 0; overflow: hidden; visibility: hidden; font-variant-numeric: tabular-nums; }
+.forte-gauge > span { display: inline-block; white-space: pre; }
+body[data-instrument] #controls .param:not([data-face]) > :is(input, select, button:not(.forte-info), .forte-choice) { grid-area: 2 / 1 / auto / -1; margin: 0; }
+body[data-instrument] #controls .param:not([data-face]) > :is(input[type=range], select, .forte-choice) { justify-self: stretch; height: var(--ctl-h); min-height: 0; }
+body[data-instrument] #controls .param:not([data-face]) > button:not(.forte-info) { height: var(--ctl-h); min-height: 0; padding-block: 0; }
+/* among Minimal's and Basic's controls, six to a row, there isn't the room: under the slider, on a line that
+   those without a value leave free (a phone held upright has them one to a row, as Advanced's columns are) */
+@media (min-width: 601px) {
+  body.main-controls #controls .forte-main .param .val { grid-area: 3 / 1 / auto / -1; line-height: 16px; text-align: left; color: var(--muted); }
+  body.main-controls #controls .forte-main .param[data-moved] .val { color: var(--mark); }
+  /* the stops and tabs beside them start on the line of what you move, under their group's name */
+  .forte-main-set:not(.bank, :has(> h3)) { padding-top: var(--name-h); }
+}
+
 /* ---- faces (shared/faces.js): a control in the shape the instrument has it. The checkbox
    stays, out of sight but in the tab order; the face is its label ---------- */
-body[data-instrument] .param[data-face] { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 5px; vertical-align: top; margin: 4px 12px 14px 0; }
+body[data-instrument] .param[data-face] { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 5px; vertical-align: top; margin: 4px 8px 0 0; }
 body[data-instrument] .param[data-face][hidden] { display: none; }
 body[data-instrument] .param[data-face] > input { position: absolute; left: 50%; top: 0; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; opacity: 0; pointer-events: none; }
 body[data-instrument] .param[data-face]:has(> input:focus-visible) > label { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -376,22 +391,29 @@ body[data-instrument] .param[data-face]:not([data-face=lever]) .forte-info { pos
 body[data-instrument] .param[data-face] > label { cursor: pointer; user-select: none; -webkit-user-select: none; }
 body[data-instrument] .param[data-face=lever] > label { font-size: 13px; font-weight: 500; }
 
-/* a drawknob: its stop's name on a disc, solid when it is drawn */
+/* a drawknob: its stop's name on a disc, solid when it is drawn. A row of them is a cell and a half */
+body[data-instrument] .param[data-face=drawknob] { margin-bottom: calc(1.5 * var(--cell-h) - 78px); }
+/* (one row, before the rest of the group, two cells) */
+body[data-instrument] details.group > [data-face=drawknob]:nth-child(2):has(+ .param:not([data-face])) { margin-bottom: calc(2 * var(--cell-h) - 78px); }
 body[data-instrument] .param[data-face=drawknob] > label {
   box-sizing: border-box; width: 74px; height: 74px; padding: 6px; border-radius: 50%; display: grid; place-items: center; text-align: center;
   font: 500 11.5px/1.15 var(--sans); color: var(--muted); background: var(--fill-1); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.22); transition: background 0.12s;
 }
 body[data-instrument] .param[data-face=drawknob]:has(> input:checked) > label { color: var(--solid-ink); background: var(--solid-flat); box-shadow: var(--solid-shadow); }
 
-/* a harpsichord's hand stop: slid across to bring the row on; one of a set, so its name is at the right */
-body[data-instrument] .param[data-face=lever] { display: flex; flex-flow: row nowrap; align-items: center; margin: 0 0 9px; } /* its ⓘ beside its name, however narrow */
+@media (max-width: 1050px) and (max-height: 500px) { body[data-instrument] details.group > [data-face=drawknob]:nth-child(5):has(+ .param:not([data-face])) { margin-bottom: calc(2 * var(--cell-h) - 78px); } } /* (four to a row there) */
+
+/* a harpsichord's hand stop: slid across to bring the row on; one of a set, so its name is at the right. Two of them are a cell */
+body[data-instrument] .param[data-face=lever] { display: flex; flex-flow: row nowrap; align-items: center; height: var(--ctl-h); margin: 0 0 calc(var(--cell-h) / 2 - var(--ctl-h)); } /* its ⓘ beside its name, however narrow */
+/* (an odd number of them, before the rest of the group, leaves half a cell) */
+body[data-instrument] details.group > [data-face=lever]:nth-child(odd of [data-face=lever]:not([hidden])):nth-last-child(1 of [data-face=lever]:not([hidden])) { margin-bottom: calc(var(--cell-h) - var(--ctl-h)); }
 body[data-instrument] .param[data-face=lever] > label { position: relative; flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; }
 body[data-instrument] .param[data-face=lever] > label::after { content: ""; position: absolute; left: 2px; top: 50%; width: 16px; height: 16px; border-radius: 50%; background: var(--solid); box-shadow: var(--solid-shadow); transform: translateY(-50%); transition: transform 0.14s; }
 body[data-instrument] .param[data-face=lever]:has(> input:checked) > label::after { transform: translate(14px, -50%); }
 body[data-instrument] .param[data-face=lever]:has(> input:checked) > label::before { background: var(--accent); }
 
-/* a Clavinet's rocker tab: solid when on */
-body[data-instrument] .param[data-face=tab] { margin-right: 5px; }
+/* a Clavinet's rocker tab: solid when on. A row of them is a cell */
+body[data-instrument] .param[data-face=tab] { margin: 4px 5px calc(var(--cell-h) - 50px) 0; }
 body[data-instrument] .param[data-face=tab] > label {
   box-sizing: border-box; width: 58px; height: 46px; padding: 0 3px; border-radius: 8px; display: flex; align-items: center; justify-content: center; text-align: center;
   font: 500 11.5px/1.1 var(--sans); color: var(--muted); background: var(--fill-1); transition: background 0.1s;
@@ -403,7 +425,7 @@ body[data-instrument] .param[data-face=tab]:has(> input:checked) > label { color
 body[data-instrument] { --cap-w: 20px; }
 body[data-instrument] input[type=range] {
   --fill: 0%; --slot-h: 5px; --slot: linear-gradient(90deg, var(--accent) 0 var(--fill), rgb(0 0 0 / 0.5) var(--fill));
-  -webkit-appearance: none; appearance: none; --range-h: 28px; height: var(--range-h); margin: 3px 0 0; padding: 0; cursor: pointer;
+  -webkit-appearance: none; appearance: none; --range-h: 28px; height: var(--range-h); margin: 0; padding: 0; cursor: pointer;
   background: var(--marks, none), var(--scale, none);
 }
 /* a slider of a few values (data-stops, shared/shell.js): a mark under each, where the cap clicks in (--stops,
@@ -441,23 +463,18 @@ body[data-instrument] :is(#controls .param:not([data-face]) > input[type=checkbo
 body[data-instrument] :is(#controls .param:not([data-face]) > input[type=checkbox], .forte-midi-switch):checked::after { transform: translateX(14px); }
 body[data-instrument] :is(#controls .param:not([data-face]) > input[type=checkbox], .forte-midi-switch):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* its name on top, like every other control's, and it where a slider would be */
-#controls .param.check:not([data-face]) { display: grid; grid-template-columns: auto 1fr; justify-items: start; align-items: center; gap: 0 6px; }
-#controls .param.check:not([data-face]) > :is(label, .forte-info) { grid-row: 1; }
-#controls .param.check:not([data-face]) > input[type=checkbox] { grid-row: 2; grid-column: 1; margin: 7px 0 4px; }
-
 /* a choice of a few (shared/faces.js pushButtons): push buttons side by side, one of them down; the dropdown is out
    of sight but in the tab order, and back where they don't fit */
 .param[data-choice] { position: relative; }
 .param[data-choice=menu] > .forte-choice { display: none; }
 body[data-instrument] .param[data-choice=buttons] > select { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; opacity: 0; pointer-events: none; }
-.forte-choice { display: flex; box-sizing: border-box; min-width: 0; margin-top: 3px; padding: 2px; border-radius: 9px; background: var(--fill-1); }
+.forte-choice { display: flex; box-sizing: border-box; min-width: 0; padding: 2px; border-radius: 9px; background: var(--fill-1); }
 .forte-choice.measuring { position: absolute; visibility: hidden; width: max-content; }
 .forte-choice > span {
-  flex: 1 0 auto; padding: 5px; border-radius: 7px; font: 500 12.5px/1.3 var(--sans); text-align: center; white-space: nowrap; color: var(--muted);
+  flex: 1 0 auto; display: grid; place-items: center; padding: 0 5px; border-radius: 7px; font: 500 12.5px/1.3 var(--sans); white-space: nowrap; color: var(--muted);
   cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: background 0.1s;
 }
-@media (max-width: 1240px) { .forte-choice > span { padding: 5px 3px; font-size: 12px; } } /* (six to a row there too) */
+@media (max-width: 1240px) { .forte-choice > span { padding: 0 3px; font-size: 12px; } } /* (six to a row there too) */
 .forte-choice > span:hover { color: var(--text); }
 .forte-choice > span.on { color: var(--text); background: var(--fill-3); }
 .param[data-choice]:has(> select:focus-visible) > .forte-choice { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -479,7 +496,8 @@ body[data-instrument] .forte-reach input[type=range] { width: 100%; min-width: 0
 .forte-perform .param[data-pedal] { position: relative; }
 .forte-perform .param[data-pedal] > label { display: inline-flex; align-items: center; gap: 6px; }
 /* its twin in the Controls panel (layout.js placePedal): the name, then the pedal */
-body[data-instrument] .forte-pedal-param > button { margin-top: 6px; padding: 4px 12px; white-space: nowrap; touch-action: none; }
+body[data-instrument] .forte-pedal-param > button { padding: 0 12px; white-space: nowrap; touch-action: none; }
+.forte-pedal-name { font-size: 13.5px; font-weight: 500; }
 
 /* ---- the keyboard bar and the keys --------------------------------------------- */
 body[data-instrument] .kb-help { display: block; position: relative; margin: 0 0 7px; }
@@ -553,10 +571,10 @@ body[data-instrument] .bk.mute:not(.silent) { background: #3a3b3f; }
 
 /* touch screens: bigger targets, no computer-keyboard hints */
 @media (pointer: coarse) {
+  body[data-instrument] { --ctl-h: 36px; }
   body[data-instrument] input[type=range] { height: max(32px, var(--range-h)); }
   body[data-instrument] button, body[data-instrument] select { min-height: 36px; touch-action: manipulation; }
   body[data-instrument] .forte-kbbar button { min-height: 44px; } /* the pedal, ◀ ▶, − +: hit mid-phrase */
-  .forte-choice > span { min-height: 32px; display: grid; place-items: center; }
   .forte-perform .param { height: 44px; }
   body[data-instrument] .forte-kbbar .forte-info { min-height: 0; }
   .forte-kbmap { height: 34px; }

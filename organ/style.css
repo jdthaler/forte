@@ -177,14 +177,16 @@ canvas { width: 100%; flex: 1; min-height: 0; display: block; }
 .swell-wrap .ft { font-size: 11px; color: var(--muted); text-align: center; white-space: nowrap; }
 .swell-wrap b.ft { color: var(--text); font-weight: 600; }
 
-.sw-group { margin: 0 0 12px; } /* heads its group in the Controls panel */
+/* the percussion's tabs head their group in the Controls panel, two cells high; among Minimal's controls, as high as those beside them (shared/layout.css) */
+.sw-group { --tilt-h: calc(2 * (var(--cell-h) - var(--cell-gap)) - var(--name-h)); margin: 0 0 calc(2 * var(--cell-gap)); }
+.forte-main-row > .sw-group { --tilt-h: calc(var(--ctl-h) + 16px); margin-bottom: var(--cell-gap); }
 .forte-main-row > .sw-group { grid-column: span 2; }
 /* the percussion's tabs as the B-3 has them, each with its name on top and both its legends, the lit one what it is set to */
 .tilts { display: flex; gap: 4px 8px; flex-wrap: wrap; }
-.tilts > div { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.tilt-name { color: var(--muted); font-size: 11.5px; }
+.tilts > div { display: flex; flex-direction: column; align-items: center; }
+.tilt-name { color: var(--muted); font-size: 11.5px; line-height: var(--name-h); }
 body[data-instrument] .tilt {
-  box-sizing: border-box; width: 54px; height: 64px; min-height: 0; padding: 3px; border-radius: 10px; overflow: hidden;
+  box-sizing: border-box; width: 54px; height: var(--tilt-h); min-height: 0; padding: 3px; border-radius: 10px; overflow: hidden;
   display: flex; flex-direction: column; font-size: 11.5px; line-height: 1.1; text-align: center; background: var(--fill-1); color: var(--text);
 }
 .tilt span { flex: 1; display: grid; place-items: center; width: 100%; border-radius: 7px; color: var(--muted); }

@@ -9,7 +9,7 @@
 // reload, that each bar's fold button folds its panel away and back, and that the handle shares the
 // height), that a preset picked from the menu plays, that what every instrument has alike (Output,
 // Keyboard, Tuning) ends the Controls under Global settings, that no control's name takes two lines at any
-// level, that the MIDI panel is there only where the browser has Web MIDI, and MIDI | Keys out of sight until Enable MIDI; that MIDI then takes the keys' place with the
+// level and that names, sliders, switches, buttons and menus side by side are level, that the MIDI panel is there only where the browser has Web MIDI, and MIDI | Keys out of sight until Enable MIDI; that MIDI then takes the keys' place with the
 // devices, the MPE switch, what each finger does and the MIDI settings in sight, that it folds away
 // and back and that Keys brings the keys back, that the views open on Basic, that Minimal leaves no word on them and
 // Advanced adds the numbers and tools, and that no picture is squeezed by them, and that the header has no MIDI status beside it, and
@@ -215,15 +215,37 @@ const LONG_NAMES = () => {
   }
   return [...out];
 };
+// the controls out of line (Jesse, 2026-12-27: "a name and a slider, or a name and a toggle ... should probably be
+// vertically aligned"): among Minimal's and Basic's, side by side, the names are level and so is what they name; in
+// Advanced each control is a whole number of cells (shared/layout.css --cell-h) below the first of its line of groups
+const CROOKED = () => {
+  const out = [], mid = (e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; };
+  const cells = [...document.querySelectorAll('#controls .param:not([data-face])')].filter((p) => p.checkVisibility()).map((p) => {
+    const lab = p.querySelector('label, .forte-pedal-name'), what = [...p.querySelectorAll(':scope > :is(.forte-choice, select, input, button:not(.forte-info))')].find((e) => e.checkVisibility() && e.offsetHeight > 4);
+    return lab && what && { name: lab.textContent.trim(), y: mid(lab), at: mid(what), line: Math.round(p.closest('details.group')?.getBoundingClientRect().top ?? NaN) };
+  }).filter(Boolean).sort((a, b) => a.y - b.y);
+  const lines = new Map();
+  if (document.body.classList.contains('main-controls')) for (const c of cells) { const y = [...lines.keys()].find((k) => Math.abs(k - c.at) < 25) ?? c.at; lines.set(y, [...(lines.get(y) ?? []), c]); }
+  else for (const c of cells) lines.set(c.line, [...(lines.get(c.line) ?? []), c]);
+  const probe = document.querySelector('#controls').appendChild(Object.assign(document.createElement('i'), { style: 'position: absolute; height: var(--cell-h)' })), cell = probe.offsetHeight;
+  probe.remove();
+  for (const [first, ...rest] of lines.values()) for (const c of rest) {
+    const down = c.y - first.y, off = document.body.classList.contains('main-controls') ? down : down - cell * Math.round(down / cell);
+    if (Math.abs(off) > 1.5 || Math.abs(c.at - c.y - first.at + first.y) > 1.5) out.push(`${c.name} (${off.toFixed(0)} px, and ${(c.at - c.y - first.at + first.y).toFixed(0)} px under its name, from ${first.name})`);
+  }
+  return out;
+};
 async function controlLevels(tab) {
   const out = [];
   const names = async (level) => { const long = await tab.evaluate(LONG_NAMES); if (long.length) out.push(`on ${level}, names too long for a line: ${long.join('; ')}`); };
-  const show = async (level) => {
-    await tab.locator('.forte-levels button', { hasText: level }).click(CLICK); await tab.waitForTimeout(150);
+  const level = async (at) => { const off = await tab.evaluate(CROOKED); if (off.length) out.push(`on ${at}, controls out of line: ${off.join('; ')}`); };
+  const show = async (at) => {
+    await tab.locator('.forte-levels button', { hasText: at }).click(CLICK); await tab.waitForTimeout(150);
     const s = await tab.evaluate(LEVEL);
-    if (s.on !== level) out.push(`${level} pressed, ${s.on || 'nothing'} is on`);
-    if (await tab.evaluate(WIDE) > 0) out.push(`scrolls sideways on ${level}`);
-    await names(level);
+    if (s.on !== at) out.push(`${at} pressed, ${s.on || 'nothing'} is on`);
+    if (await tab.evaluate(WIDE) > 0) out.push(`scrolls sideways on ${at}`);
+    await names(at);
+    await level(at);
     return s;
   };
   const first = await tab.evaluate(LEVEL);
