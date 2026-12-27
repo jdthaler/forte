@@ -430,9 +430,20 @@ hidden. Mark 3–10 of them,
 set once (materials, dimensions, voicing) to the Controls panel and the
 presets.
 
-A value is a slider, a choice a dropdown, and on or off a switch, on every
+A value is a slider, a choice of up to four a row of push buttons and a longer
+one a dropdown, and on or off a switch, each with its name on top, on every
 page (Jesse, 2026-12-27: knobs and rotary switches were fun, but no easier to
-use). The exceptions are few: what a player of the real instrument pulls or
+use; "I just want things clean, not necessarily overly uniform"). The push
+buttons come by themselves (`pushButtons` in `shared/faces.js`), named by the
+options' names up to a "(", a ":" or a comma; where that is too long, or two
+come out alike, give `shortLabels`, one to an option, about 30 letters in all.
+The full names then stand behind the ⓘ. Where a row doesn't fit on one line
+(six controls side by side on a tablet) it is a dropdown there, so the options'
+own names still matter: a dropdown shows only the start of a long name when it
+is shut, so a name begins with what tells it from the others. A site test
+checks the short names, and lists the few choices that stay dropdowns.
+
+The exceptions are few: what a player of the real instrument pulls or
 presses, one for each sound it adds, and reads at a glance as a set. Such a
 checkbox takes `face` (`shared/faces.js`, styled in `shared/layout.css`), and
 the Controls panel draws it so: a `'drawknob'` (an organ's or harmonium's
@@ -440,9 +451,7 @@ stop, solid when drawn), a `'lever'` (a harpsichord's hand stop, slid across)
 or a `'tab'` (a Clavinet's rocker). The Tonewheel Organ's drawbars and its
 percussion's tabs, on its own page, are the others. A site test holds `face` to
 these three, on a checkbox; an amp's knob, a supply's dial or a
-rotary selector is a slider or a dropdown. A dropdown shows only the start of
-a long name when it is shut, so an option's name begins with what tells it
-from the others.
+rotary selector is a slider or a choice like any other.
 The faces of a group come first, side by side; the input stays, out of sight,
 for the keyboard and screen readers. A face drops a label's trailing "(…)" as
 the strip does, or shows `faceLabel` instead (the harmonium's "8′" is

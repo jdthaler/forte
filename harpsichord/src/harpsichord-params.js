@@ -37,7 +37,7 @@ export const GROUPS = [
     title: 'Registration',
     params: [
       { id: 'manual', showIf: winged, label: 'Play on', perform: true, type: 'select', def: 'lower',
-        options: [['lower', 'Lower manual (back 8′, 4′)'], ['upper', 'Upper manual (front 8′, lute)']],
+        options: [['lower', 'Lower manual (back 8′, 4′)'], ['upper', 'Upper manual (front 8′, lute)']], shortLabels: ['Lower', 'Upper'],
         hint: 'A French double: the upper manual plucks the front 8′ strings nearest the nut; the lower plucks the back 8′ (rounder) and the 4′. The keys here play whichever you choose.' },
       { id: 'coupler', showIf: winged, face: 'lever', label: 'Coupler', perform: true, type: 'checkbox', def: true,
         hint: 'The shove coupler: the lower manual’s keys lift the upper manual’s, so its jacks pluck as well. Two 8′s together, a little apart in pitch and plucking point.' },
@@ -59,7 +59,7 @@ export const GROUPS = [
     title: 'Plectra',
     params: [
       { id: 'material', label: 'Plectrum', type: 'select', def: 'delrin',
-        options: [['delrin', 'Delrin (flat, slippery: μ = 0.2)'], ['quill', 'Bird quill (tapered, μ = 0.3)']],
+        options: [['delrin', 'Delrin (flat, slippery: μ = 0.2)'], ['quill', 'Bird quill (tapered, μ = 0.3)']], shortLabels: ['Delrin', 'Quill'],
         hint: 'Its shape and its friction on the wire. A quill is cut thin towards the tip and grips the wire more, so at the same stiffness it holds the string a little longer and lets go a little harder: a touch louder.' },
       { id: 'stiff', label: 'Voicing: stiffness at the tip', min: 250, max: 2500, def: 1000, log: true, fmt: (v) => `${v.toFixed(0)} N/m`,
         hint: 'How stiff the voicer has left the plectra (about this value at the top of the keyboard; the slacker strings below get weaker ones). Stiffer plectra carry the string further before it slips off: louder, and a heavier touch. Too stiff, and a plectrum lifts its string to the jack rail without letting go: no pluck.' },

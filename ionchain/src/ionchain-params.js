@@ -39,7 +39,9 @@ export const GROUPS = [
     title: 'Cooling',
     params: [
       { id: 'cool', label: 'Laser cooling (key up)', min: 0.01, max: 5, def: 0.3, log: true, fmt: time, hint: 'When the key comes up the cooling laser comes on and Doppler cooling slows every ion it lights: the time for its motion to fall by e. While a key is held, or Space or the pedal holds it, the cooling stays off.' },
-      { id: 'coolOn', label: 'Cooling beam on', type: 'select', def: 'all', options: [['all', 'Every ion'], ['end', 'The end ion only (sympathetic cooling)']], hint: 'Cool every ion, or only the end one, as when one ion of another species cools the rest. Then each mode cools as much as it moves that ion, so modes in which the end ion barely moves ring on long after the others.' },
+      { id: 'coolOn', label: 'Cooling beam on', type: 'select', def: 'all', options: [['all', 'Every ion'], ['end', 'The end ion only (sympathetic cooling)']],
+        shortLabels: ['Every ion', 'End ion'],
+        hint: 'Cool every ion, or only the end one, as when one ion of another species cools the rest. Then each mode cools as much as it moves that ion, so modes in which the end ion barely moves ring on long after the others.' },
     ],
   },
   {

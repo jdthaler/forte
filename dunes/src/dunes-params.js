@@ -15,7 +15,7 @@ export const GROUPS = [
     title: 'What sets the pitch',
     params: [
       { id: 'theory', label: 'Theory', type: 'select', def: 'grains', perform: true,
-        options: [['grains', 'The grains, in step (Douady, Andreotti)'], ['layer', 'The dune’s layer, a waveguide (Vriend, Hunt)']],
+        options: [['grains', 'The grains, in step (Douady, Andreotti)'], ['layer', 'The dune’s layer, a waveguide (Vriend, Hunt)']], shortLabels: ['Grains', 'Layer'],
         hint: 'How dunes sing is still argued over, so this plays both sides. Grains: the avalanche’s sheared grains collide 0.4·√(g/d) times a second, and above a threshold the flowing layer’s own vibration pulls them into step, so the note is set by the grain size d (each key is a sand). Layer: the avalanche’s grains rattle at random, and a dry loose layer over firmer sand traps the waves and rings at its depth’s note (each key is a layer depth), with no threshold.' },
       { id: 'layerQ', label: 'Layer Q (how well it traps)', min: 5, max: 100, def: 30, log: true, fmt: (v) => v.toFixed(v < 10 ? 1 : 0),
         showIf: (P) => P.theory === 'layer',

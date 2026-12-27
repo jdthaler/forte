@@ -19,6 +19,7 @@ export const GROUPS = [
     params: [
       { id: 'tuning', label: 'Tuning', kind: 'gen', type: 'select', def: 'gears',
         options: [['gears', 'Hammond gear ratios (real)'], ['et', 'Exact equal temperament'], ['harmonic', 'Ideal harmonics, one set per key']],
+        shortLabels: ['Gears', 'Equal', 'Harmonic'],
         hint: 'Real: 12 gear pairs, shared wheels, tempered drawbar “harmonics”. Ideal: what drawbars pretend to be.' },
       { id: 'mains', label: 'Mains frequency', kind: 'gen', min: 45, max: 65, step: 0.1, def: 60, fmt: f1('Hz'),
         hint: 'The synchronous motor locks to the line: 50 Hz on a 60 Hz organ plays a minor third flat.' },
@@ -159,7 +160,7 @@ export const CONSOLE_GROUPS = [
         options: [['off', 'Off'], ['V1', 'V1'], ['V2', 'V2'], ['V3', 'V3'], ['C1', 'C1'], ['C2', 'C2'], ['C3', 'C3']],
         hint: 'V swings the pitch up and down seven times a second, further from V1 to V3; C mixes that with the steady sound, which shimmers.' },
       { id: 'leslie', label: 'Leslie', perform: true, type: 'select', def: CONSOLE_DEFAULTS.leslieOn ? CONSOLE_DEFAULTS.leslie : 'bypass',
-        options: [['bypass', 'Bypass'], ['slow', 'Slow'], ['fast', 'Fast'], ['stop', 'Stopped']],
+        options: [['bypass', 'Bypass'], ['slow', 'Slow'], ['fast', 'Fast'], ['stop', 'Stopped']], shortLabels: ['Bypass', 'Slow', 'Fast', 'Stop'],
         hint: 'Slow is a gentle swirl and Fast a throb about seven times a second; the treble gets to its new speed in about a second and the bass in about five.' },
       { id: 'motor', label: 'Motor', type: 'checkbox', def: CONSOLE_DEFAULTS.motor,
         hint: 'Off, the wheels coast to a stop, and pitch and loudness fall together.' },

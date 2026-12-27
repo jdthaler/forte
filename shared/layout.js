@@ -344,7 +344,8 @@ function placeMain() {
     const g = from.get(p), bank = !!g?.hasAttribute('data-bank');
     homes.set(p, document.createComment(''));
     p.replaceWith(homes.get(p));
-    if (!p.classList.contains('param')) boxes.push(p);
+    if (p.dataset.cell !== undefined) rest.append(p); // the page's own, among the rest
+    else if (!p.classList.contains('param')) boxes.push(p);
     else if (also.includes(p) || !(faced(p) || bank)) rest.append(p);
     else {
       let set = sets.get(g);

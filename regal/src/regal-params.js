@@ -36,7 +36,7 @@ export const GROUPS = [
   {
     title: 'Resonators',
     params: [
-      { id: 'resonator', label: 'Resonators', perform: true, type: 'select', def: 'regal', options: RESONATORS,
+      { id: 'resonator', label: 'Resonators', perform: true, type: 'select', def: 'regal', options: RESONATORS, shortLabels: ['Cylinder', 'Funnel', 'Apple', 'None'],
         hint: 'What sits on each reed’s shallot. A regal’s resonators are a small fraction of a pipe’s length, so the tongue sets the pitch and they only colour it, each with a formant of its own: a cylinder’s nasal buzz, a funnel’s open brightness, a capped ball’s muffled hum, or the bare shallot’s raw rasp. Each kind is retuned for its reeds.' },
       { id: 'resLength', label: 'Resonator length', min: 0.6, max: 1.7, def: 1, log: true, fmt: times,
         hint: 'Each resonator longer or shorter than the voicer cut it: its formant moves, longer darker and more nasal, shorter thinner and brighter. The reeds are retuned for it. Applies to new notes.' },
@@ -48,6 +48,7 @@ export const GROUPS = [
       { id: 'pressure', label: 'Wind pressure', perform: true, min: 400, max: 1000, def: 600, log: true, fmt: pa,
         hint: 'The weight on the bellows. More wind: louder, brassier and quicker to speak, since the tongue slaps harder; less, and the treble stops first. A reed sounds sharper on more wind, and the reeds are retuned as the weight changes; the wind’s own movements (a chord drawing it down, a bellows sinking, the tremulant) still move the pitch. Mod wheel up and aftertouch lean on the bellows (aftertouch up to a quarter more).' },
       { id: 'bellows', label: 'Bellows', type: 'select', def: 'hand', options: [['hand', 'Two wedge bellows, worked by hand'], ['blower', 'A steady blower and reservoir']],
+        shortLabels: ['By hand', 'Blower'],
         hint: 'A regal’s two weighted wedge bellows, one sinking while the calcant raises the other: the wind gives a little as a chord comes in, rises as a bellows sinks, and shakes when the other takes over. Or a modern blower’s steady wind.' },
       { id: 'pallet', label: 'Pallet: how far it opens', min: 0.01, max: 1, def: 1, log: true, fmt: (v) => `${(v * 100).toFixed(v < 0.1 ? 1 : 0)} %`,
         hint: 'How far a key opens its pallet, the valve between the wind and its reeds’ boots. Fully, the boot fills to the bellows’ pressure; part open, the pallet throttles the wind: a softer, duller note, and at a little the tongues barely beat. A player holds a key part way down to do this (a note’s own slide). Applies to the keys as they open.' },
@@ -63,6 +64,7 @@ export const GROUPS = [
       { id: 'thickness', label: 'Tongue thickness', min: 0.7, max: 1.4, def: 1, step: 0.01, fmt: times,
         hint: 'Thicker brass, recut longer to keep its note: a heavier tongue that the wind moves less, darker and slower to speak. Thinner: lighter, quicker and more fiery. Applies to new notes.' },
       { id: 'facing', label: 'Shallot facing', type: 'select', def: 'brass', options: [['brass', 'Bare brass: a hard slap'], ['leather', 'Leathered: a soft, padded close']],
+        shortLabels: ['Brass', 'Leather'],
         hint: 'What the tongue beats on. Bare brass stops the tongue dead and the flow with it: a bright, buzzing regal. A leathered shallot cushions the close: rounder and quieter, as some regals and later reed stops were voiced. Applies to new notes.' },
       { id: 'q', label: 'Tongue Q (mechanical)', min: 30, max: 400, def: 120, log: true, fmt: (v) => v.toFixed(0),
         hint: 'The brass tongue’s own losses, with its wedge and tuning wire. A lossier tongue needs more wind to start. Applies to new notes.' },

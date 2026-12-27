@@ -28,6 +28,7 @@ export const GROUPS = [
     id: 'tuning', title: 'Design tuning',
     params: [
       { id: 'tuning', label: 'Tuned to', kind: 'tune', type: 'select', def: 'et',
+        shortLabels: ['Equal', '5-limit just'],
         options: [['et', 'Equal temperament'], ['just', '5-limit just (fixed tonic)']],
         hint: 'What each key’s resistor is cut for before the coupling acts: equal temperament, or a 5-limit just scale above a fixed tonic (1, 16/15, 9/8, 6/5, 5/4, 4/3, 45/32, 3/2, 8/5, 5/3, 9/5, 15/8). Coupled, chords pull onto just ratios either way.' },
       { id: 'tonic', label: 'Just tonic', kind: 'tune', type: 'select', def: 0, options: PC.map((n, i) => [i, n]), showIf: (P) => P.tuning === 'just',
