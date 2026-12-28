@@ -10,8 +10,9 @@
 //   oneValue(text)               a format's text without its second value. Brackets with no number in them say what
 //                                the value means, "200 GPa (iron)", and stay, as a condition does, "12 ms at velocity 0.7"
 //   forms(text)                  what it may say, the most first and then less and less
-//   readout(val, texts, hint)    texts: every text its travel shows; hint: the ⓘ's, or null.
-//                                Returns say(text), which writes it
+//   readout(val, texts, hint)    texts: every text its travel shows, or a function that gives them, asked once the
+//                                value is first in sight (a slider has a thousand places, and most of a page's
+//                                sliders are on Advanced); hint: the ⓘ's, or null. Returns say(text), which writes it
 
 const SECOND = /^(.*?\d.*?)\s*(?: \((?=[^()]*\d)[^()]*\)| [·→] .*\d.*|, .*\d.*)$/;
 export const oneValue = (text) => SECOND.exec(text)?.[1] ?? text;
@@ -41,7 +42,7 @@ function measure(some) {
   if (!gauge) { gauge = document.createElement('div'); gauge.className = 'forte-gauge'; gauge.setAttribute('aria-hidden', 'true'); }
   document.body.append(gauge);
   gauge.style.font = getComputedStyle(some[0].val).font;
-  const lines = some.map((r) => r.longest.map((texts) => { const s = document.createElement('span'); s.textContent = texts.join('\n'); return s; }));
+  const lines = some.map((r) => (r.longest ??= r.find()).map((texts) => { const s = document.createElement('span'); s.textContent = texts.join('\n'); return s; }));
   gauge.replaceChildren(...lines.flat());
   some.forEach((r, i) => { r.widths = lines[i].map((s) => s.getBoundingClientRect().width); });
   gauge.remove();
@@ -55,9 +56,11 @@ if (room) document.fonts?.ready.then(() => { const on = [...all.values()].filter
 
 const shape = (t) => t.replace(/\d/g, '0'); // digits are all as wide (tabular)
 export function readout(val, texts, hint = null) {
-  const says = (t) => forms(oneValue(t)), every = [...texts].map(says), most = Math.max(1, ...every.map((f) => f.length));
-  const at = (f, k) => f[Math.min(k, f.length - 1)];
-  const longest = Array.from({ length: most }, (_, k) => [...new Map(every.map((f) => [shape(at(f, k)), at(f, k)])).values()].sort((a, b) => b.length - a.length).slice(0, 12));
+  const says = (t) => forms(oneValue(t)), at = (f, k) => f[Math.min(k, f.length - 1)];
+  const find = () => {
+    const every = [...(typeof texts === 'function' ? texts() : texts)].map(says);
+    return Array.from({ length: Math.max(1, ...every.map((f) => f.length)) }, (_, k) => [...new Map(every.map((f) => [shape(at(f, k)), at(f, k)])).values()].sort((a, b) => b.length - a.length).slice(0, 12));
+  };
   let whole = '', k = 0, tight = false, line = null; // tight: even the shortest doesn't fit, and ends in …
   const write = () => {
     const text = at(says(whole), k), cut = tight || text !== whole;
@@ -67,8 +70,8 @@ export function readout(val, texts, hint = null) {
     if (!line) { line = document.createElement('div'); line.className = 'whole'; line.setAttribute('aria-hidden', 'true'); hint.prepend(line); } // (the slider says it)
     line.textContent = whole; line.hidden = !cut;
   };
-  const r = { val, longest, widths: null, room: 0, fit() {
-    const fits = r.widths.findIndex((w) => w <= r.room + 0.5), to = fits < 0 ? most - 1 : fits;
+  const r = { val, find, longest: null, widths: null, room: 0, fit() {
+    const fits = r.widths.findIndex((w) => w <= r.room + 0.5), to = fits < 0 ? r.widths.length - 1 : fits;
     if (to !== k || tight !== fits < 0) { k = to; tight = fits < 0; write(); }
   } };
   all.set(val, r);

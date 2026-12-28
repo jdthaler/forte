@@ -49,7 +49,7 @@ export const SECTIONS = [
   { id: 'electric', title: 'Electric instruments', short: 'Electric',
     blurb: 'Pianos and organs that vibrate metal and listen to it with pickups: tonewheels, tines, reeds, strings and sticky pads, with their electronics modelled too.' },
   { id: 'traditional', title: 'Traditional instruments', short: 'Traditional',
-    blurb: 'Acoustic keyboards of strings, pipes, reeds and bars, rebuilt from their physics with every mechanism exposed as a knob.' },
+    blurb: 'Acoustic keyboards of strings, pipes, reeds and bars, rebuilt from their physics with every mechanism open to change.' },
 ];
 
 // The front page's Start here row: a few instruments for a first visit, easy to like and far apart

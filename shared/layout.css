@@ -515,7 +515,7 @@ body[data-instrument] .kb-help { display: block; position: relative; margin: 0 0
 body[data-instrument] .forte-kbbar.lone .forte-swap button[aria-pressed="true"] { display: none; } /* still short: of MIDI | Keys, the one that isn't shown */
 .forte-kbbar.tighter .forte-kbsize { display: none; } /* and still: the key size's − + too */
 body[data-instrument] .forte-kbbar button { padding: 3px 9px; white-space: nowrap; }
-body[data-instrument] .forte-kbbar .forte-info { padding: 0; } /* a circle, not a button's padding */
+body[data-instrument] .forte-kbbar button.forte-info { min-height: 0; padding: 0; } /* a circle, not a button's height and padding */
 .forte-kbbar button:disabled { opacity: 0.35; cursor: default; }
 /* the overview: the whole range, with the keys on screen framed */
 .forte-kbmap { flex: 1 1 0; min-width: 70px; max-width: 720px; height: 22px; border-radius: 4px; filter: saturate(0.9) brightness(0.88); overflow: hidden; cursor: grab; touch-action: none; outline: none; }
@@ -572,7 +572,6 @@ body[data-instrument] .bk.mute:not(.silent) { background: #3a3b3f; }
   body[data-instrument] button, body[data-instrument] select { min-height: 36px; touch-action: manipulation; }
   body[data-instrument] .forte-kbbar button { min-height: 44px; } /* the pedal, ◀ ▶, − +: hit mid-phrase */
   .forte-perform .param { height: 44px; }
-  body[data-instrument] .forte-kbbar .forte-info { min-height: 0; }
   .forte-kbmap { height: 34px; }
 }
 @media (any-hover: none) {

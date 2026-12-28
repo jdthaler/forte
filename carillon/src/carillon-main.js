@@ -17,7 +17,7 @@ const model = await wasmModel();
 const $ = (s) => document.querySelector(s);
 const TAU = 2 * Math.PI;
 const cents = (a, b) => 1200 * Math.log2(a / b);
-const spectrum = new SpectrumView($('#spectrum'), { fLo: 40, fHi: 16000 });
+const spectrum = new SpectrumView($('#spectrum'), { fLo: 40, fHi: 16000, before: () => strikeNote() });
 new SpectrogramView($('#spectrogram'), { spectrum });
 let focus = 60, sel = null, live = null, levelHist = [], atStrike = null;
 
@@ -199,24 +199,29 @@ animate(() => {
 }, bcv);
 
 // ---- the strike note: subharmonic summation on the partials as heard just after the strike -------------
+// The estimate, from the partials just after the last strike (or, before any, the model's prediction), and the lines the
+// spectrum marks: worked out when a view needs them.
+const struckNow = () => atStrike && live && live.key === focus && live.id === bellId();
+function strikeNote() {
+  if (!B) return null;
+  const src = struckNow() ? atStrike : null;
+  if (ESTIMATE && ESTIMATE.src === src) return ESTIMATE;
+  ESTIMATE = { ...model.strikeNote(src ? partialsFrom(src.amp) : model.struckPartials(B, shell.P).map((p, k) => ({ ...p, i: k }))), src };
+  spectrum.set(0, MODES.filter((m) => m.f < 16000).map((m) => ({ f: m.f, color: m.name ? '#d9b45f' : 'rgba(217,180,95,0.4)', alpha: m.name ? 0.85 : 0.5 })).concat(ESTIMATE.f > 0 ? [{ f: ESTIMATE.f, color: '#ff6b5a', alpha: 0.9 }] : []));
+  return ESTIMATE;
+}
 const scv = $('#strike'), strikeTools = viewTools(scv, { range: { label: 'Range', options: { d50: '50 dB', d80: '80 dB' } }, show: { label: 'Partials', options: { live: 'As heard', first: 'At the strike' } } });
 animate(() => {
   if (!B) return;
   const { ctx, w, h } = fit(scv);
   ctx.clearRect(0, 0, w, h);
-  const P = shell.P, liveNow = isLive(), struck = atStrike && live && live.key === focus && live.id === bellId();
-  // the estimate: from the partials just after the last strike (or, before any, the model's prediction)
-  if (!ESTIMATE || ESTIMATE.src !== (struck ? atStrike : null)) {
-    const parts = struck ? partialsFrom(atStrike.amp) : model.struckPartials(B, P).map((p, k) => ({ ...p, i: k }));
-    ESTIMATE = { ...model.strikeNote(parts), src: struck ? atStrike : null };
-  }
+  const P = shell.P, liveNow = isLive(), struck = struckNow(), est = strikeNote();
   const adv = viewLevel() === 2, parts = liveNow && !(adv && strikeTools.show === 'first') ? partialsFrom(live.amp) : struck ? partialsFrom(atStrike.amp) : model.struckPartials(B, P).map((p, k) => ({ ...p, i: k }));
   const fLo = 40, fHi = 12000, split = Math.round(0.42 * h), least = adv ? -strikeTools.range.slice(1) : -50;
   const S = frame(ctx, w, split, { x: null, y: { lo: 0, hi: 1, name: 'pitch strength', words: [null, 'likely pitch'], ticks: [0, 0.5, 1] } });
   const F = frame(ctx, w, h - split, { top: split, x: { lo: fLo, hi: fHi, scale: 'log', name: 'frequency', unit: 'Hz', words: ['low notes', 'high notes'] }, y: { lo: least, hi: 0, name: 'level', unit: 'dB', words: ['quiet', 'loud'] } });
   const { X, box: { b: botY } } = F;
   // pitch strength (of the estimate's input)
-  const est = ESTIMATE;
   if (est.curve) {
     const c = est.curve, cm = Math.max(...c, 1e-30);
     ctx.strokeStyle = css('--accent-2'); ctx.beginPath();
@@ -256,7 +261,6 @@ animate(() => {
     $('#strike-read').textContent = `${fmtHz(est.f)} Hz = ${noteName(kr)} ${off >= 0 ? '+' : ''}${off.toFixed(1)} ¢ · nominal ÷ 2 ${cn >= 0 ? '+' : ''}${cn.toFixed(1)} ¢ · nearest partial: ${near.name ? PARTIAL_NAMES[near.name] : `m = ${near.m}`}, ${dc.toFixed(0)} ¢ away${struck ? '' : ' (predicted)'}`;
   }
   F.read();
-  spectrum.set(0, MODES.filter((m) => m.f < 16000).map((m) => ({ f: m.f, color: m.name ? '#d9b45f' : 'rgba(217,180,95,0.4)', alpha: m.name ? 0.85 : 0.5 })).concat(est.f > 0 ? [{ f: est.f, color: '#ff6b5a', alpha: 0.9 }] : []));
 }, scv);
 
 update();

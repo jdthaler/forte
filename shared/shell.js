@@ -111,7 +111,7 @@ const HIGH_LBL = ['q', '2', 'w', '3', 'e', 'r', '5', 't', '6', 'y', '7', 'u', 'i
 
 let toastTimer = 0;
 // a note over the keys; with an action ([label, run]), a button that does it, and longer to reach
-export function toast(msg, action) {
+export function toast(msg, action, ms = action ? 9000 : 3500) {
   const t = $('#toast');
   if (!t) return;
   t.textContent = msg; t.hidden = false;
@@ -122,7 +122,7 @@ export function toast(msg, action) {
     t.append(' ', b);
   }
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.hidden = true; }, action ? 9000 : 3500);
+  toastTimer = setTimeout(() => { t.hidden = true; }, ms);
 }
 
 export function createShell(cfg) {
@@ -586,7 +586,7 @@ export function createShell(cfg) {
       const h = hintOf(p, face);
       if (h) wrap.appendChild(h);
       det.appendChild(wrap);
-      const write = val && readout(val, travel(p), h), say = val && ((text) => { write(text); input.setAttribute('aria-valuetext', text); });
+      const write = val && readout(val, () => travel(p), h), say = val && ((text) => { write(text); input.setAttribute('aria-valuetext', text); });
       controls.set(p.id, { p, input, val, wrap, face, say });
       if (p.stops && input.type === 'range') restop(controls.get(p.id));
     }

@@ -291,8 +291,8 @@ await test('a note out of range says so: the keys that play, the checkbox that o
   assert.equal(rangeWarning(20, 21, 108, { name: 'Viola Organista' }), 'Viola Organista: A♭0 is out of range (A0–C8).');
   assert.equal(rangeWarning(96, 29, 89, { open: 'Full range (A0–C8)' }), 'C7 is out of range (F1–F6). Tick Full range (A0–C8) to play it.');
   assert.equal(rangeWarning(110, 21, 108, { ...shiftOf() }), 'D8 is out of range (A0–C8).', 'nothing moved: nothing said of it');
-  assert.equal(rangeWarning(10, 21, 108, { octave: -1, transpose: 2 }), 'B♭-1 is out of range (A0–C8). MIDI keys play 1 octave down and 2 semitones up: Octave and Transpose are in the MIDI settings.');
-  assert.equal(rangeWarning(120, 21, 108, { octave: 2 }), 'C9 is out of range (A0–C8). MIDI keys play 2 octaves up: Octave and Transpose are in the MIDI settings.');
+  assert.equal(rangeWarning(10, 21, 108, { octave: -1, transpose: 2 }), 'B♭-1 is out of range (A0–C8). MIDI keys play 1 octave down and 2 semitones up: Octave and Transpose are in the MIDI panel, above the keys.');
+  assert.equal(rangeWarning(120, 21, 108, { octave: 2 }), 'C9 is out of range (A0–C8). MIDI keys play 2 octaves up: Octave and Transpose are in the MIDI panel, above the keys.');
 });
 
 await test('the latency readout adds the browser\'s buffer and the device\'s share, and says when the device isn\'t counted', () => {
