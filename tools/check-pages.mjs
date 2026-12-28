@@ -418,9 +418,10 @@ async function presetsAndKeys(tab) {
   const KEYS = () => document.querySelector('#keyboard')?.offsetHeight ?? 0;
   const fold = tab.locator('.forte-keys-fold');
   if (!(await fold.isVisible().catch(() => false))) { out.push('no button to fold the keys away'); return out; }
-  await fold.click(CLICK).catch(() => {});
+  let stopped = ''; // what kept the click from landing, if anything did
+  await fold.click(CLICK).catch((e) => { const log = e.message.replace(/\x1b\[\d+m/g, '').split('\n').map((l) => l.trim()); stopped = log.findLast((l) => /intercepts|not stable|not visible|outside/.test(l)) ?? log[0]; });
   await tab.waitForTimeout(250);
-  if (await tab.evaluate(KEYS)) out.push('the keys don\'t fold away');
+  if (await tab.evaluate(KEYS)) out.push(`the keys don't fold away${stopped && ` (the click: ${stopped.slice(0, 200)})`}`);
   if (!(await tab.locator('.forte-kbmap').isVisible())) out.push('no small keyboard in the bar with the keys folded away');
   if (await tab.evaluate(WIDE) > 0) out.push('scrolls sideways with the keys folded away');
   await fold.click(CLICK).catch(() => {});
