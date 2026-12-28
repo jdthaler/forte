@@ -87,7 +87,7 @@ what a view draws) and for tools that make the C++'s data tables (`tools/*-nativ
 | `worklet.js` | the generic AudioWorklet processor. It runs your engine's WebAssembly from the bytes the page sends, through its class's `globalThis` name. It also registers `forte-limiter`, the chain's limiter, so a page adds it before building the chain. |
 | `expression.js` | the Expression group every descriptor ends its `groups` with: switches for Strike (velocity), Glide (a note's own bend), Slide (its own CC74), Press (pressure) and Lift (release velocity), on by default except where they make little sense on the instrument: `expression(['glide', 'press'])` in a descriptor's groups turns those off by default (in the plugins too), and `offInPresets(PRESETS, ['glide', 'press'])` in every preset; players can turn any on or off. `expressionOf(I)` gives an instrument's group. A page shows those its instrument answers to (`responds`: `strike`, `mpe`, `modWheel`, `aftertouch` and `lift` from the descriptor; `slideOf`: the parameter a slide moves); the worklet applies them (`createGate`: off, Strike gives every note the computer keys' velocity, Lift a release with none, Glide, Slide and Press nothing, and a switch turned off lets go of the bend, slide or pressure it let through). They are not the engine's parameters (`nativeParams` leaves them out, and the WebAssembly's stop before them); the plugins have those the instrument answers to as its last parameters (`pluginParams`, `gen-native-params.mjs`), applied in `native/plugin/plugin.cpp`, and saved presets carry them. |
 | `wasm.js` | loads an instrument's WebAssembly in a page, the worklet or Node, and wraps it in a class with the engine contract (`wasmEngine`) |
-| `chain.js` | the output chain after the engine, built from the descriptor's `chain`: tone low-pass, body or soundboard, room, volume × trim, limiter. Every page uses it; the plugins rebuild it in C++. |
+| `chain.js` | the output chain after the engine, built from the descriptor's `chain`: tone low-pass, body or soundboard, room, volume × trim, limiter. Its `silence(on)` fades everything out for Panic, what needs no key too, until the next note. Every page uses it; the plugins rebuild it in C++. |
 | `limiter.js` | the limiter at the end of the chain: Web Audio's compressor curve and makeup gain without its 6 ms look-ahead, as the plugins' `limiter.cpp`, so a page adds no delay to a key |
 | `dsp.js` | `modeCoeffs` (exact two-pole modal resonator), `Biquad`, `OnePole`, `DCBlock`, `Delay` (fractional), `keyPan`, `keyFreq`, `sigmaFromT60` |
 | `linalg.js` | `symEig`, `genEig` (generalised symmetric), `cholesky` |
@@ -257,7 +257,7 @@ export class GongWasmEngine {
   noteOn(key, velocity, data) { … } // velocity 0..1; data: what the page offers with the note (its noteData), if anything
   noteOff(key, velocity) { … }      // velocity: MIDI release velocity 0..1, or undefined
   setSustain(at) { … }             // optional: the pedal, 0 (up) … 1 (down), as a continuous one sends it
-  allNotesOff() { … }              // optional (Panic)
+  allNotesOff() { … }              // optional (Panic, for which the output chain also falls silent until the next note)
   handle(msg) { … }                // optional: other messages, incl. MIDI { type: 'pressure', value, key } and { type: 'bend', value },
                                    // and MPE's { type: 'noteBend', key, value } and { type: 'slide', key, value } (below)
   setQuality(level) { … }          // 'high', 'medium' or 'low' (shared/quality.js; the C++'s Engine::quality)
@@ -597,7 +597,8 @@ What to know before changing any of it:
   page marks `data-main` itself comes first); on Basic, its `basic` ones too; on Advanced, every
   group (each `details.group`) with everything in its place. The first two take the height they
   need. The handle between the panels goes from one to the next as it is dragged up, then shares
-  the height, and all the way down it hides the controls. On a phone the chevron scrolls to the
+  the height (with no view on, the controls have most of it to begin with; the browser keeps that share and the one
+  with views on apart), and all the way down it hides the controls. On a phone the chevron scrolls to the
   controls and back. The browser remembers the choice for every page (`forte/controls/v2`), and a
   tour step's controls join Minimal's and Basic's while it
   shows them. Other code can add
@@ -983,7 +984,8 @@ Add the instrument to `shared/registry.js` with `ready: true, version: '0.1.0'` 
 AU code from its descriptor (`plugin: { code }`, which then leaves the descriptor)
 in one of the five sections (`phenomena` for physical phenomena, `devices` for the apparatus
 physicists build to study them, `experimental`, `electric` or `traditional`), in the place it earns there: the most striking or best
-known come first, and the README's table has the same order. Put the words people might look for it by, such as what sounds in it,
+known come first, and the README's table has the same order. Its `line` is what its card on the front page says: one sentence of 60
+characters at most that anyone can follow; its `tagline` says more, for the search and shared links. Put the words people might look for it by, such as what sounds in it,
 in `ALSO` (`shared/search.js`). Give it the `world` of what it is made of ("The look, and the worlds", above), and its page
 the same: the template's is `molten`, in its `<body>`. Then add a note to `changes/` with a
 `### <Name> (new)` section, which becomes its `CHANGELOG.md` entry when it is released. The landing page (its tabs and search) and

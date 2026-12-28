@@ -69,13 +69,14 @@ const prefs = (() => {
 })();
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(prefs)); } catch { /* storage unavailable */ } };
 // The views' share of the height the views and the controls have between them, on every page:
-// 0 folds the views away, 1 the controls; `open` is the share to go back to from either.
-const SPLIT = 'forte/split/v1', SHARE = 0.6;
+// 0 folds the views away, 1 the controls. The share to go back to from either is `open` with a view on,
+// and `empty` with none, when what is above the controls is the sky and the controls need the room more.
+const SPLIT = 'forte/split/v1', SHARE = 0.6, EMPTY = 0.3;
 const split = (() => {
   let s = {};
   try { s = JSON.parse(localStorage.getItem(SPLIT) || '{}') || {}; } catch { /* corrupt */ }
   const share = (v, d, ends) => (Number.isFinite(v) && v >= 0 && v <= 1 && (ends || (v > 0 && v < 1)) ? v : d);
-  return { views: share(s.views, SHARE, true), open: share(s.open, SHARE, false) };
+  return { views: share(s.views, SHARE, true), open: share(s.open, SHARE, false), empty: share(s.empty, EMPTY, false) };
 })();
 // How many controls the Controls panel shows: the same on every page.
 const CONTROLS = 'forte/controls/v2', LEVELS = ['minimal', 'basic', 'advanced'];
@@ -271,7 +272,7 @@ for (const id of LEVELS) {
   b.dataset.level = id;
   b.addEventListener('click', () => {
     setLevel(id);
-    if (share() === 1) setShare(split.open); else apply(); // hidden: back, as many as this
+    if (share() === 1) setShare(between()); else apply(); // hidden: back, as many as this
     unfocus(b);
     if (controlsBelow()) toControls();
   });
@@ -384,20 +385,29 @@ for (const { card, name } of views) {
 // ---------------------------------------------------------------------------
 // sharing the height: the views' share, as shown
 
+const anyView = () => views.some((v) => v.on());
+const between = () => split[anyView() ? 'open' : 'empty'];
+let viewsWereOn = null;
+// a first view on, or the last one off: to the share that goes with it
+function followViews() {
+  if (viewsWereOn === anyView()) return;
+  viewsWereOn = anyView();
+  if (split.views > 0 && split.views < 1) split.views = between();
+}
 function share() {
   const v = chosenShare();
-  return touring && v === 0 ? split.open : v; // a tour shows its views, folded or not
+  return touring && v === 0 ? between() : v; // a tour shows its views, folded or not
 }
 function chosenShare() {
   if (!bars.controls || inPlugin) return 1; // in a plugin's window, the views alone: the window has the controls
   if (!bars.views) return 0;
-  if (phoneQuery.matches && split.views === 1) return split.open; // a phone's page scrolls: its controls never fold
+  if (phoneQuery.matches && split.views === 1) return between(); // a phone's page scrolls: its controls never fold
   return groups.length ? split.views : 1;
 }
 function setShare(v, keep = true) {
   split.views = clamp(v, 0, 1);
   if (keep) {
-    if (split.views > 0 && split.views < 1) split.open = split.views;
+    if (split.views > 0 && split.views < 1) split[anyView() ? 'open' : 'empty'] = split.views;
     saveSplit();
   }
   apply();
@@ -425,7 +435,7 @@ if (bars.views && bars.controls) {
     const was = level, open = split.views;
     const [minimal, basic] = LEVELS.map((id) => {
       if (id === 'advanced') return 0;
-      level = id; if (split.views === 1) split.views = split.open;
+      level = id; if (split.views === 1) split.views = between();
       apply();
       return sidebar.getBoundingClientRect().height;
     });
@@ -452,7 +462,7 @@ if (bars.views && bars.controls) {
     if (drag.few) {
       const { minimal, basic } = drag.few, high = drag.from + drag.y - e.clientY; // what the controls need, and are given
       setLevel(high > basic + SNAP ? 'advanced' : high > (minimal + basic) / 2 ? 'basic' : 'minimal');
-      if (level !== 'advanced') { setShare(high < minimal / 2 ? 1 : split.open, false); return; }
+      if (level !== 'advanced') { setShare(high < minimal / 2 ? 1 : between(), false); return; }
     }
     if (v < SNAP) v = 0; else if (drag.total - v < SNAP) v = drag.total;
     setShare(v / drag.total, false);
@@ -464,7 +474,7 @@ if (bars.views && bars.controls) {
       drag = null; body.classList.remove('sharing');
       if (moved) { setShare(split.views); return; }
       // two taps on the handle: the usual share
-      if (onHandle && e.timeStamp - tapped < 400) { tapped = 0; setShare(SHARE); } else tapped = onHandle ? e.timeStamp : 0;
+      if (onHandle && e.timeStamp - tapped < 400) { tapped = 0; setShare(anyView() ? SHARE : EMPTY); } else tapped = onHandle ? e.timeStamp : 0;
     });
   }
   handle.addEventListener('keydown', (e) => {
@@ -475,7 +485,7 @@ if (bars.views && bars.controls) {
       const at = LEVELS.indexOf(level);
       if (to > split.views || e.key === 'End') {
         if (e.key === 'End' || at === 0 || split.views === 1) setShare(1); else { setLevel(LEVELS[at - 1]); apply(); }
-      } else if (split.views === 1) setShare(split.open);
+      } else if (split.views === 1) setShare(between());
       else {
         setLevel(e.key === 'Home' ? 'advanced' : LEVELS[at + 1]);
         setShare(e.key === 'Home' ? 0 : split.views);
@@ -488,14 +498,14 @@ if (bars.views && bars.controls) {
 // The views' button folds them away, and brings them back at the share they had, and so does the
 // controls'. A phone scrolls instead: up to the controls, and back to the views.
 function fold(kind) {
-  if (kind === 'views') { setShare(split.views === 0 ? split.open : 0); return; }
+  if (kind === 'views') { setShare(split.views === 0 ? between() : 0); return; }
   if (phoneQuery.matches) {
     if (controlsBelow()) { toControls(); return; }
-    if (split.views === 0) setShare(split.open);
+    if (split.views === 0) setShare(between());
     scrollTo({ top: 0, behavior: smoothly() });
     return;
   }
-  setShare(split.views === 1 ? split.open : 1);
+  setShare(split.views === 1 ? between() : 1);
 }
 const smoothly = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 for (const kind of ['views', 'controls']) {
@@ -819,6 +829,7 @@ function apply() {
   body.classList.toggle('no-views', !shown.length);
   addGroups();
   placeMain();
+  followViews();
   // the height, shared: a panel with no share folds away, leaving its bar; the main controls
   // take what they need, up to half
   const v = share(), mains = body.classList.contains('main-controls') && v > 0 && v < 1;

@@ -14,7 +14,7 @@ lands, the pickup's offset, how fast the black hole spins.
 ## Instruments
 
 The front page sorts them into five kinds, as here, and finds them by a search
-(name, origins, tagline, physics, or another word people know it by). A press on a card opens the
+(name, description, origins, physics, or another word people know it by). A press on a card opens the
 instrument, and Listen plays a demo. **Start here** at its top holds six to begin with, and an
 instrument is marked **New** for the six weeks after its first release.
 

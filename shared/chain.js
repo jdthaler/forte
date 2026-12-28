@@ -2,8 +2,8 @@
 // (in its descriptor, <slug>/src/<slug>-instrument.js). Every page uses it; the native
 // plugins rebuild the same chain in C++.
 //
-//   node → [tone low-pass] → [body: dry + soundboard convolution] → master (+ room) → limiter → pedal → out
-//   (pedal: the volume and expression pedals, CC7 and CC11, shared/midi.js pedalGain)
+//   node → hush → [tone low-pass] → [body: dry + soundboard convolution] → master (+ room) → limiter → pedal → hush → out
+//   (pedal: the volume and expression pedals, CC7 and CC11, shared/midi.js pedalGain; hush: silence(), for Panic)
 //
 // chain = {
 //   volume: id,            master gain = P[volume] × the registry's trim
@@ -73,11 +73,14 @@ export function ringing(ctx, analyser) {
 }
 
 // Build the chain on `ctx` after `node`. Returns the nodes, `tap` (the signal before the
-// body and room, for an analyser), apply(P, trim), which ramps the gains (20 ms), and dispose(),
-// which takes it off the speakers.
+// body and room, for an analyser), apply(P, trim), which ramps the gains (20 ms), silence(on), which
+// fades everything out, what needs no key (a drone, a hiss) and the room's tail with it, or lets it
+// sound again, and dispose(), which takes it off the speakers.
 export function createChain(ctx, node, chain, destination = ctx.destination) {
-  let tap = node, tone = null;
-  if (chain.tone) { tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.Q.value = TONE_Q; node.connect(tone); tap = tone; }
+  // shut at both ends: at the first nothing more goes into the views and the room, at the last its tail stops
+  const hush = [ctx.createGain(), ctx.createGain()];
+  let tap = node.connect(hush[0]), tone = null;
+  if (chain.tone) { tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.Q.value = TONE_Q; tap.connect(tone); tap = tone; }
   let bus = tap, dry = null, bodyGain = null;
   if (chain.body) {
     const body = ctx.createConvolver();
@@ -116,7 +119,7 @@ export function createChain(ctx, node, chain, destination = ctx.destination) {
   // the volume and expression pedals last, as a volume pedal after an amplifier: they turn the
   // whole sound down, the room's tail with it, and never push the limiter
   const pedal = ctx.createGain();
-  master.connect(limiter).connect(pedal).connect(destination);
+  master.connect(limiter).connect(pedal).connect(hush[1]).connect(destination);
   let first = true;
   const unpedal = onPedalGain((g) => {
     if (first) { pedal.gain.value = g; first = false; } else pedal.gain.setTargetAtTime(g, ctx.currentTime, 0.01);
@@ -129,9 +132,20 @@ export function createChain(ctx, node, chain, destination = ctx.destination) {
     if (roomGain) roomGain.gain.setTargetAtTime(g.room, t, 0.02);
     master.gain.setTargetAtTime(g.master, t, 0.02);
   };
+  let silent = false;
+  const silence = (on) => {
+    if (on === silent) return;
+    silent = on;
+    const t = ctx.currentTime;
+    for (const { gain } of hush) {
+      gain.cancelScheduledValues(t);
+      gain.setTargetAtTime(on ? 0 : 1, t, on ? 0.015 : 0.001); // gone in a tenth of a second; back before a note's attack is over
+      if (on) gain.setValueAtTime(0, t + 0.2);
+    }
+  };
   const dispose = () => {
     unpedal();
-    try { pedal.disconnect(); } catch { /* already */ }
+    try { hush[1].disconnect(); } catch { /* already */ }
   };
-  return { tap, tone, dry, bodyGain, master, roomGain, limiter, pedal, apply, dispose };
+  return { tap, tone, dry, bodyGain, master, roomGain, limiter, pedal, apply, silence, dispose };
 }

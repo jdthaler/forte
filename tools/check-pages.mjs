@@ -678,6 +678,41 @@ async function accessible(ctx, tab) {
   return out;
 }
 
+// What a page sends to the speakers, heard: window.heard() is its loudest sample just now.
+const HEAR = () => {
+  const connect = AudioNode.prototype.connect;
+  AudioNode.prototype.connect = function (to, ...rest) {
+    if (to instanceof AudioDestinationNode && !(this.context instanceof OfflineAudioContext)) {
+      const ear = this.context.createAnalyser(), x = new Float32Array(ear.fftSize = 2048);
+      connect.call(this, ear);
+      window.heard = () => { ear.getFloatTimeDomainData(x); return x.reduce((m, v) => Math.max(m, Math.abs(v)), 0); };
+    }
+    return connect.call(this, to, ...rest);
+  };
+};
+// Panic silences everything, what needs no key (drones, an arc's hiss) and the room's tail too, until the next key,
+// which sounds again.
+async function panic(tab) {
+  const r = await tab.evaluate(async () => {
+    const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+    const key = (type) => dispatchEvent(new KeyboardEvent(type, { code: 'KeyZ', key: 'z', bubbles: true }));
+    const sounds = async () => { let most = 0; for (let i = 0; i < 60 && most < 1e-3; i++) { await wait(100); most = Math.max(most, window.heard?.() ?? 0); } return most >= 1e-3; };
+    key('keydown');
+    const first = await sounds();
+    document.querySelector('#panic').click(); await wait(500);
+    const left = window.heard?.() ?? 0;
+    key('keyup'); key('keydown');
+    const again = await sounds();
+    key('keyup');
+    return { first, left, again };
+  });
+  const f = [];
+  if (!r.first) f.push('a key makes no sound');
+  if (r.left > 1e-5) f.push(`half a second after Panic it still sounds (${(20 * Math.log10(r.left)).toFixed(0)} dB)`);
+  if (r.first && !r.again) f.push('after Panic the next key makes no sound');
+  return f;
+}
+
 // A view can be the only one on (a page opens with none): alone, the spectrum's lines still follow the note played,
 // though the page may work them out as it draws another view (shared/views.js: before).
 async function spectrumAlone(tab) {
@@ -743,6 +778,7 @@ async function viewPage(browser, url, page, size, at) {
   const { name, ios, ...device } = size;
   const ctx = at.ctx = await browser.newContext({ ...device, deviceScaleFactor: 1 });
   if (ios) await ctx.addInitScript(() => { delete Navigator.prototype.requestMIDIAccess; });
+  await ctx.addInitScript(HEAR);
   const tab = await ctx.newPage();
   at.debug = await ctx.newCDPSession(tab); // for stuckIn()
   at.scripts = new Map();
@@ -815,6 +851,8 @@ async function viewPage(browser, url, page, size, at) {
       const q = await tab.evaluate(() => { const s = document.querySelector('#quality'); if (!s) return false; for (const v of ['low', 'medium', 'high']) { s.value = v; s.dispatchEvent(new Event('change')); } return true; });
       if (q) await tab.waitForTimeout(250);
     }
+    step('pressing Panic');
+    if (name === 'desktop' && counts.keys) broken.push(...await panic(tab));
     step('holding a key that plays nothing');
     if (counts.keys) broken.push(...await silentKey(tab));
     step('taking the guided tour');
