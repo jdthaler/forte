@@ -1242,12 +1242,9 @@ for (const name of ['AudioContext', 'webkitAudioContext']) {
 // latency all along (shared/latency.js).
 function warnLatency(ctx) {
   const { ms } = latencyOf(ctx);
-  const t = document.getElementById('toast');
-  if (ms < LATE_MS || !t || ctx.state !== 'running') return;
+  if (ms < LATE_MS || ctx.state !== 'running') return;
   try { if (sessionStorage.getItem('forte/latency-warned')) return; sessionStorage.setItem('forte/latency-warned', '1'); } catch { /* storage unavailable */ }
-  t.textContent = `The sound reaches you about ${ms} ms after each key. Bluetooth headphones and speakers add most of that: wired ones play much sooner.`;
-  t.hidden = false;
-  setTimeout(() => { t.hidden = true; }, 8000);
+  import('./shell.js').then(({ toast }) => toast(`The sound reaches you about ${ms} ms after each key. Bluetooth headphones and speakers add most of that: wired ones play much sooner.`, null, 8000), () => {});
 }
 // The browser lets a page sound once something on it is clicked or a key pressed. A key on the page is
 // that click; a MIDI key isn't, so with a keyboard plugged in as the page opens, "Start audio" shows

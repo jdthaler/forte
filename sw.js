@@ -55,8 +55,8 @@ self.addEventListener('message', (e) => {
     const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const others = open.filter((c) => c.id !== e.source?.id && c.frameType !== 'nested'); // (a frame goes with its page)
     const ok = !!e.data.force || (await Promise.all(others.map(idle))).every(Boolean);
+    e.ports[0]?.postMessage(ok); // (first: skipWaiting is done only once this release serves)
     if (ok) await self.skipWaiting();
-    e.ports[0]?.postMessage(ok);
   })());
 });
 const idle = (client) => new Promise((done) => {

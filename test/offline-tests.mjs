@@ -63,6 +63,25 @@ test('every file a page loads, and every module those import, is kept', () => {
   assert.deepEqual([...missing], []);
 });
 
+test('a page asks at once for every module that every instrument loads from shared/ (shared/boot.js)', () => {
+  const imports = (f, seen) => {
+    if (seen.has(f)) return seen;
+    seen.add(f);
+    for (const m of read(f).matchAll(/^\s*(?:import|export)\s[^'"]*?from\s+'([^']+)'|^\s*import\s+'([^']+)'/gm)) imports(new URL(m[1] ?? m[2], new URL(f, R)).href.slice(R.href.length), seen);
+    return seen;
+  };
+  const pages = ready.map((i) => {
+    const seen = new Set();
+    for (const m of read(`${i.id}/index.html`).matchAll(/<script type="module" src="([^"]+)"/g)) imports(new URL(m[1], new URL(`${i.id}/`, R)).href.slice(R.href.length), seen);
+    for (const f of [`${i.id}/src/${i.id}-instrument.js`, `${i.id}/src/${i.id}-wasm.js`]) assert.ok(seen.has(f), `${i.id} loads ${f}`);
+    assert.ok(files[`${i.id}/wasm/${i.id}.wasm`], `${i.id}/wasm/${i.id}.wasm`);
+    return seen;
+  });
+  const every = [...pages[0]].filter((f) => f.startsWith('shared/') && pages.every((p) => p.has(f))).map((f) => f.slice(7, -3)).sort();
+  const listed = JSON.parse(/var SHARED = (\[[^\]]*\])/.exec(read('shared/boot.js'))[1].replaceAll("'", '"'));
+  assert.deepEqual(listed, every);
+});
+
 console.log('the list');
 test('sw.js carries a list in the form tools/offline.mjs writes, and reads back what it wrote', () => {
   const sw = read('sw.js'), now = filesIn(sw);

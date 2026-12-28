@@ -136,7 +136,7 @@ export function rangeWarning(key, lo, hi, { name = '', open = '', octave = 0, tr
   const moved = shiftText({ octave, transpose });
   return `${name ? `${name}: ` : ''}${keyName(key)} is out of range (${keyName(lo)}–${keyName(hi)}).`
     + (open ? ` Tick ${open} to play it.` : '')
-    + (moved ? ` MIDI keys play ${moved}: Octave and Transpose are in the MIDI settings.` : '');
+    + (moved ? ` MIDI keys play ${moved}: Octave and Transpose are in the MIDI panel, above the keys.` : '');
 }
 
 // Without the User Activation API (older browsers), let the notes through as before.
