@@ -2,7 +2,7 @@
 // matches, and where to mark what matched.
 //
 // A query matches an instrument when each of its words starts a word somewhere in the
-// instrument's name, what it is after, its tagline, its physics, its section or the other words
+// instrument's name, its line, what it is after, its tagline, its physics, its section or the other words
 // people look for it by (ALSO), ignoring case and accents ("karman" finds Kármán, "rhodes" the
 // Tine Piano, "theremin" the Ondes Martenot). A word of four letters or more
 // that starts no word of any instrument is taken as a typing slip (correct): it stands for the
@@ -11,9 +11,9 @@
 
 import { SECTIONS } from './registry.js';
 
-// The text a card marks: the name, the tagline, and what it is after and the physics, which show
-// only where a word is found in them.
-export const FIELDS = ['name', 'after', 'tagline', 'physics'];
+// The text a card marks: the name and its line, and the tagline, what it is after and the physics,
+// which show only where a word is found in them.
+export const FIELDS = ['name', 'line', 'after', 'tagline', 'physics'];
 
 // What else people type for an instrument, which its card doesn't say: other names, what it is
 // close to where Forte hasn't the thing itself, where it is heard, what its physics is known for,

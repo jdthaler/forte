@@ -321,6 +321,8 @@ test('ids are unique slugs; sections and accents are valid', () => {
     assert.ok(SECTIONS.some((s) => s.id === i.section), `${i.id}: section ${i.section}`);
     assert.match(i.accent, /^#[0-9a-f]{6}$/i, i.id);
     assert.ok(i.name && i.tagline && i.physics, i.id);
+    // the front page's card says one short line, whole (tools/check-pages.mjs looks that it fits)
+    if (i.ready) assert.ok(/^\S.*[.]$/.test(i.line ?? '') && i.line.length <= 60, `${i.id}: a line for its card, 60 characters at most, ending in a full stop`);
   }
 });
 test('every page stands over its instrument\'s world, and has the shared look as its last stylesheet', () => {

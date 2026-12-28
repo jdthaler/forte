@@ -48,13 +48,14 @@ function listenButton(inst) {
   return demo ? `<button type="button" data-src="examples/${inst.id}/${demo.file}" data-name="${attr(inst.name)}" title="${attr(demo.title)}" aria-label="Listen to ${attr(inst.name)}">▶ Listen</button>` : '';
 }
 const NEW = '<span class="new">New</span>';
-// A card opens its instrument wherever it is pressed but on Listen. What it is after and its physics
-// show only where the search found something in them.
+// A card opens its instrument wherever it is pressed but on Listen. Its longer tagline, what it is after
+// and its physics show only where the search found something in them.
 function card(inst) {
   return `
     <article class="card ready" style="--c: ${inst.accent}" data-id="${inst.id}">
       <h3><a class="card-link" href="${inst.id}/" data-f="name">${attr(inst.name)}</a>${isNew(inst) ? ` ${NEW}` : ''}</h3>
-      <p data-f="tagline">${attr(inst.tagline)}</p>
+      <p data-f="line">${attr(inst.line)}</p>
+      <div class="also" data-f="tagline">${attr(inst.tagline)}</div>
       ${inst.after ? `<div class="also">after <span data-f="after">${attr(inst.after)}</span></div>` : ''}
       <div class="also" data-f="physics">${attr(inst.physics)}</div>
       <div class="actions">${listenButton(inst)}</div>
@@ -72,7 +73,7 @@ function startHere() {
     const inst = ready.find((i) => i.id === id);
     return `<article class="card" style="--c: ${inst.accent}"><h3><a class="card-link" href="${id}/">${attr(inst.name)}</a></h3><p>${attr(why)}</p><div class="actions">${listenButton(inst)}</div></article>`;
   }).join('')}</div>
-      ${news.length ? `<p class="news">${NEW} ${news.map((i) => `<a href="${i.id}/" style="--c: ${i.accent}" title="${attr(i.tagline)}">${attr(i.name)}</a>`).join(' ')}</p>` : ''}
+      ${news.length ? `<p class="news">${NEW} ${news.map((i) => `<a href="${i.id}/" style="--c: ${i.accent}" title="${attr(i.line)}">${attr(i.name)}</a>`).join(' ')}</p>` : ''}
     </section>`;
 }
 
