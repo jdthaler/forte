@@ -119,6 +119,15 @@ const lerp = (arr, u) => { const i = Math.max(0, Math.min(arr.length - 2, Math.f
 const cycleSec = () => (viewLevel() === 2 ? +jetTools.pace.slice(1) : 2); // seconds a cycle is drawn over
 const phaseNow = () => ((performance.now() / 1000) % cycleSec()) / cycleSec();
 let infoTimer = 0;
+// The focus key's last whole period, kept as its note dies away, or null until it has sounded: the jet and the loop
+// draw it, either of which can be the only one on.
+let read = null; // the message it was last taken from
+function heard() {
+  const mine = msg && msg.key === focus, live = mine && msg.n && msg.rank === shown && msg !== read ? msg : null, per = live ? period(live) : null;
+  if (live) read = live;
+  if (per && live.Uj > 0.5) frozen = { v: Float64Array.from(live.v), eta: Float64Array.from(live.eta), qin: Float64Array.from(live.qin), dp: Float64Array.from(live.dp), per, dt: live.dt, Uj: live.Uj, key: live.key, rank: live.rank };
+  return frozen && frozen.key === focus && frozen.rank === shown && mine ? frozen : null;
+}
 
 // ---- view 1: the jet in the mouth -------------------------------------------------------------------
 // A cut through the mouth turned on its side: the jet runs left to right from the flue to the
@@ -130,10 +139,7 @@ animate(() => {
   jetHands.begin(ctx);
   if (!model) return;
   if (performance.now() - infoTimer > 250) { infoTimer = performance.now(); info(); }
-  const g = model.geo, live = msg && msg.key === focus && msg.n && msg.rank === shown ? msg : null;
-  const per = live ? period(live) : null;
-  if (per && live.Uj > 0.5) frozen = { v: Float64Array.from(live.v), eta: Float64Array.from(live.eta), qin: Float64Array.from(live.qin), dp: Float64Array.from(live.dp), per, dt: live.dt, Uj: live.Uj, key: live.key, rank: live.rank };
-  const fr = frozen && frozen.key === focus && frozen.rank === shown && msg && msg.key === focus ? frozen : null;
+  const g = model.geo, fr = heard();
   let etaMax = 3 * g.b;
   if (fr) for (let i = 0; i < fr.eta.length; i++) etaMax = Math.max(etaMax, Math.abs(fr.eta[i]));
   // along the jet: the cut-up fills ~60 % of the width; across: the swing fills ~70 % of the height
@@ -212,7 +218,7 @@ const lcv = $('#loop');
 animate(() => {
   const { ctx, w, h } = fit(lcv);
   ctx.clearRect(0, 0, w, h);
-  const fr = frozen && msg && msg.key === focus && frozen.key === focus && frozen.rank === shown ? frozen : null;
+  const fr = heard();
   if (!fr) { say(ctx, { basic: 'play a key', advanced: 'play a key' }, 14, 20, { color: css('--muted') }); $('#loop-read').textContent = ''; return; }
   let vMax = 1e-6, pMax = 1e-6;
   const n = fr.v.length;

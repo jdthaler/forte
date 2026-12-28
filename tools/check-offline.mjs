@@ -71,6 +71,10 @@ const watch = (tab, errors) => {
   tab.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED|net::/.test(m.text())) errors.push(m.text()); });
 };
 const t0 = performance.now();
+// Nothing here waits for ever: an answer a page never gets is a failure, and so is a run that stops.
+let step = 'the first visit';
+const soon = (p, ms = 15000) => Promise.race([p, new Promise((_, no) => { setTimeout(() => no(new Error('no answer')), ms).unref(); })]);
+setTimeout(() => { fail(`stopped for good at: ${step}`); process.exit(1); }, 15 * 60e3).unref();
 
 // The first visit: the copy is made, and the page is under the service worker without a reload.
 const front = await ctx.newPage();
@@ -88,6 +92,7 @@ console.log(`copy made: ${made.kept} files in ${((performance.now() - t0) / 1000
 // Offline: every page loads from the copy, and its audio starts.
 site.down = true; site.asked = [];
 for (const page of PAGES) {
+  step = `${page || 'index'} offline`;
   const tab = await ctx.newPage(), errors = [];
   watch(tab, errors);
   try {
@@ -110,6 +115,7 @@ console.log(`${PAGES.length} pages offline in ${((performance.now() - t0) / 1000
 
 // An address the site doesn't have: the 404 page, offline too.
 {
+  step = 'a missing page';
   const tab = await ctx.newPage();
   const res = await tab.goto(`${url}no-such-page/`).catch(() => null);
   const text = await tab.textContent('h1').catch(() => '');
@@ -124,6 +130,7 @@ console.log(`${PAGES.length} pages offline in ${((performance.now() - t0) / 1000
 site.down = false;
 let mark = '';
 const release = (n) => {
+  step = `release ${n}`;
   mark = `\n// release ${n} ${Date.now()}\n`;
   site.over['landing.js'] = readFileSync(join(ROOT, 'landing.js'), 'utf8') + mark;
   files = { ...files, 'landing.js': hashOf(Buffer.from(site.over['landing.js'])) };
@@ -139,7 +146,7 @@ const open = async (path, inUse) => {
   await tab.goto(url + path, { waitUntil: 'load' });
   return tab;
 };
-const landing = (tab) => tab.evaluate(() => fetch('/landing.js').then((r) => r.text()));
+const landing = (tab) => soon(tab.evaluate(() => fetch('/landing.js').then((r) => r.text())));
 const isNew = async (tab) => (await landing(tab).catch(() => '')).includes(mark);
 const update = (tab) => tab.evaluate(async () => {
   const reg = await navigator.serviceWorker.ready;
@@ -259,6 +266,7 @@ await d.close();
 if (errors.length) fail(`releases: ${[...new Set(errors)].slice(0, 4).join('; ')}`);
 
 // Offline after the releases: the copy is the last one, and it alone.
+step = 'offline after the releases';
 site.down = true;
 await c.goto(url, { waitUntil: 'load' }).catch((e) => fail(`the front page doesn't open offline after the release: ${e.message.split('\n')[0]}`));
 if (!(await isNew(c))) fail('offline after the release, the copy is not the new release');

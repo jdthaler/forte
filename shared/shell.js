@@ -111,7 +111,7 @@ const HIGH_LBL = ['q', '2', 'w', '3', 'e', 'r', '5', 't', '6', 'y', '7', 'u', 'i
 
 let toastTimer = 0;
 // a note over the keys; with an action ([label, run]), a button that does it, and longer to reach
-export function toast(msg, action) {
+export function toast(msg, action, ms = action ? 9000 : 3500) {
   const t = $('#toast');
   if (!t) return;
   t.textContent = msg; t.hidden = false;
@@ -122,7 +122,7 @@ export function toast(msg, action) {
     t.append(' ', b);
   }
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.hidden = true; }, action ? 9000 : 3500);
+  toastTimer = setTimeout(() => { t.hidden = true; }, ms);
 }
 
 export function createShell(cfg) {
@@ -318,6 +318,7 @@ export function createShell(cfg) {
     shell.keys.set(key, true);
     if (shell.audio) shell.startAudio(); // resumes a suspended context; no await, so order is kept
     else try { await shell.startAudio(); } catch { return; }
+    shell.audio.chain?.silence(false); // (after Panic)
     moves.strike(key, hard); moves.flush(); // (the engine has what the strike moved before the note)
     for (const m of notes.strike(key, own)) shell.post(m);
     shell.post({ type: 'noteOn', key, velocity: vel, data: cfg.noteData?.(key, vel, moves.apply(shell.P), shell.audio.ctx.sampleRate) });
@@ -377,8 +378,9 @@ export function createShell(cfg) {
     if (!cfg.space) return;
     if (down) { setSustain(1, true); byPreset = true; } else if (byPreset) setSustain(0);
   }
-  // Panic lets go of everything, the pedal included
-  shell.panic = () => { sounding.clear(); quiet.clear(); latched.clear(); held.clear(); sost.clear(); soft = false; shell.keys.clearAll(); if (shell.pedal) setSustain(false); shell.post({ type: 'panic' }); moves.panic(); cfg.onPanic?.(); };
+  // Panic lets go of everything, the pedal included, and nothing sounds until the next key: not what needs no key
+  // either, a hurdy-gurdy's turning drones or an arc's hiss (Jesse, 2026-12-27)
+  shell.panic = () => { sounding.clear(); quiet.clear(); latched.clear(); held.clear(); sost.clear(); soft = false; shell.keys.clearAll(); if (shell.pedal) setSustain(false); shell.post({ type: 'panic' }); shell.audio?.chain?.silence(true); moves.panic(); cfg.onPanic?.(); };
 
   // ---- computer keyboard -----------------------------------------------------
   const codeToKey = (code) => { let i = LOW.indexOf(code); if (i >= 0) return shell.base + i; i = HIGH.indexOf(code); return i >= 0 ? shell.base + 12 + i : null; };
@@ -586,7 +588,7 @@ export function createShell(cfg) {
       const h = hintOf(p, face);
       if (h) wrap.appendChild(h);
       det.appendChild(wrap);
-      const write = val && readout(val, travel(p), h), say = val && ((text) => { write(text); input.setAttribute('aria-valuetext', text); });
+      const write = val && readout(val, () => travel(p), h), say = val && ((text) => { write(text); input.setAttribute('aria-valuetext', text); });
       controls.set(p.id, { p, input, val, wrap, face, say });
       if (p.stops && input.type === 'range') restop(controls.get(p.id));
     }

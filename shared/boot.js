@@ -28,6 +28,26 @@
   addEventListener('storage', function (e) { if (e.key === 'forte/reset' && e.newValue) location.reload(); });
 })();
 
+// An instrument's modules import one another four deep, so the browser would ask for them in four
+// rounds, and in a fifth for its model's WebAssembly: on a first visit over a slow network each
+// waits for the one before. They are asked for here, all at once: what every instrument's page
+// loads from shared/ (test/offline-tests.mjs keeps the list), and the three files each has of its own.
+(function () {
+  var SHARED = ['chain', 'dropdown', 'expression', 'faces', 'focus', 'handles', 'impulses', 'in-plugin', 'info', 'keyboard', 'latency', 'layout', 'markdown', 'midi', 'midi-panel', 'moves', 'mpe', 'nav', 'notes', 'planets', 'plot', 'preset-menus', 'presets', 'quality', 'readout', 'registry', 'shell', 'tour', 'tuning', 'under', 'user-presets', 'views', 'wasm', 'world'];
+  var me = document.currentScript, id = (/([^/]+)\/(?:index\.html)?$/.exec(location.pathname) || [])[1];
+  if (!me || me.getAttribute('src') !== '../shared/boot.js' || !id || id === 'credits') return;
+  var ask = function (rel, href, as) {
+    var l = document.createElement('link');
+    l.rel = rel; l.crossOrigin = 'anonymous'; if (as) l.as = as;
+    l.href = href;
+    document.head.appendChild(l);
+  };
+  ask('modulepreload', 'src/' + id + '-instrument.js');
+  ask('modulepreload', 'src/' + id + '-wasm.js');
+  ask('preload', 'wasm/' + id + '.wasm', 'fetch');
+  SHARED.forEach(function (m) { ask('modulepreload', '../shared/' + m + '.js'); });
+})();
+
 // Offline: the service worker (sw.js, at the site's root) keeps a copy of the released site, so the
 // pages, the home-screen app above all, open and play without a network. Only on the real site
 // (https), and not in a plugin's window (a frame: the plugin has its own copy). On localhost a copy
@@ -137,17 +157,23 @@
   addEventListener('load', told);
 
   // ---- moving to the new release ---------------------------------------------------------------
+  // To the next page. Asked of the old release just as it stops, it never comes (Chromium): then once more.
+  var visit = function (to) {
+    location.href = to;
+    var again = setTimeout(function () { location.href = to; }, 4000);
+    addEventListener('pagehide', function () { clearTimeout(again); }, { once: true }); // (Back can bring this page back as it was)
+  };
   var go = function () {
     if (!going) return;
     var g = going; going = null; clearTimeout(wait);
-    if (g.to) { location.href = g.to; return; }
+    if (g.to) { visit(g.to); return; }
     if (g.auto) try { sessionStorage.setItem('forte/updated', '1'); } catch (e) { /* no storage */ }
     location.reload();
   };
   var refused = function (g) {
     if (going !== g) return; // (Reload came since)
     going = null; clearTimeout(wait);
-    if (g.to) location.href = g.to; // on to the next page, with this release
+    if (g.to) visit(g.to); // on to the next page, with this release
     else show();
   };
   // Asks the waiting release to take over (sw.js), then goes to `to`, or reloads; force: whatever
@@ -157,10 +183,12 @@
     if (!next) return;
     var g = going = { to: to, auto: !to && !force };
     var ch = new MessageChannel();
-    ch.port1.onmessage = function (m) { if (!m.data) refused(g); }; // yes: controllerchange goes
+    // Yes: it takes over, and controllerchange goes, a moment later. Until then the old release is
+    // stopping, and what it is asked for can be lost, so nothing leaves on a clock of its own.
+    var limit = function (ms) { clearTimeout(wait); wait = setTimeout(function () { refused(g); }, ms); };
+    ch.port1.onmessage = function (m) { if (m.data) limit(6000); else refused(g); };
     next.postMessage({ type: 'forte-update', force: !!force }, [ch.port2]);
-    clearTimeout(wait);
-    wait = setTimeout(function () { if (to) go(); else refused(g); }, to ? 1500 : 4000);
+    limit(to ? 2500 : 4000);
   };
   var load = function () { if (reg && reg.waiting) leave(null, true); else location.reload(); };
   var attempt = function () {
@@ -233,12 +261,13 @@
   });
   // On the way to the next page of the site, a new release takes over first.
   document.addEventListener('click', function (e) {
-    if (!(reg && reg.waiting) || going || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!(going || (reg && reg.waiting)) || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var a = e.target.closest && e.target.closest('a[href]');
     if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
     var to = new URL(a.href, location.href);
     if (to.href.indexOf(reg.scope) !== 0 || (to.pathname === location.pathname && to.search === location.search)) return;
     e.preventDefault();
-    leave(to.href, false);
+    if (going) going.to = to.href; // one is taking over already: there, once it has
+    else leave(to.href, false);
   });
 })();

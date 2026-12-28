@@ -116,12 +116,9 @@ main { max-width: 1180px; margin: 0 auto; padding: 4px max(24px, env(safe-area-i
 .new { padding: 2px 7px; border-radius: 6px; background: rgb(255 255 255 / 0.14); color: var(--text); font: 500 11.5px/1.4 var(--sans); }
 .card .new { margin-left: 5px; padding: 2px 6px; font-size: 11px; vertical-align: 3px; white-space: nowrap; }
 .card p {
-  margin: 2px 0 0; font-size: 13.5px; line-height: 1.45;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  margin: 2px 0 0; font-size: 13.5px; line-height: 1.45; /* its line, always whole: 60 characters at most (test/site-tests.mjs) */
 }
-.start-row .card p { -webkit-line-clamp: 4; } /* why to begin with it: said whole */
-/* a search marks what it found: the whole line shows, and what the card is after or its physics where the word is there */
-.card p:has(mark) { display: block; }
+/* a search marks what it found: the card's longer tagline, what it is after or its physics shows where the word is there */
 .card .also { color: color-mix(in srgb, var(--c) 40%, white); font-size: 12px; }
 .card .also:not(:has(mark)) { display: none; }
 .card .actions { display: flex; gap: 8px; margin: auto 0 0 -10px; padding-top: 8px; align-items: center; flex-wrap: wrap; }
@@ -192,7 +189,6 @@ main { max-width: 1180px; margin: 0 auto; padding: 4px max(24px, env(safe-area-i
   .card { padding: 13px 14px 11px; }
   .card h3 { font-size: 18.5px; }
   .grid { grid-template-columns: 1fr 1fr; }
-  .card p { -webkit-line-clamp: 3; }
   .app-icon { width: 40px; height: 40px; border-radius: 9px; }
 }
 /* a phone's Start here row scrolls sideways, to the edges of the screen */

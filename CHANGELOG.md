@@ -16,6 +16,49 @@ Releases up to Forte 0.3.0 are tagged in git as `forte-vX.Y.Z` or
 `<instrument>-vX.Y.Z`, for example `piano-v0.1.0`. Later releases are not
 tagged; this changelog and the commit titles record them.
 
+## 2026-12-28 — more room for Advanced, a short line for each instrument, a Panic that silences everything; a site review: pages play sooner on a first visit, views that work alone, a Huygens release without its buzz
+
+### Forte 0.69.0
+- **Advanced has most of the height when no view is on.** On a 1366×768 laptop it opens with four rows of controls, where it
+  had two under an empty sky; the planet's horizon still shows above. With a view on, the views keep their larger share.
+  Each has its own share, kept as you last dragged it.
+- **Every instrument on the front page says what it is in one short line** ("Neon lamps that pull each other into tune."),
+  where 67 of the 68 descriptions were cut off after two lines. The longer ones are still found by the search, which shows
+  them where the word is in them.
+- **Panic silences everything until the next key,** as its button says: what sounds with no key held too, such as the
+  Hurdy-Gurdy's turning drones and the Singing Arc's hiss, and the room's tail. `tools/check-pages.mjs` presses it on every page.
+- **An instrument opened for the first time plays about a third sooner:** its page asks for all its files at once,
+  where the browser found them one behind another in five rounds. On a phone's 4G that is about a second. A page
+  also works out what its sliders have room to say only once they show, which was a third of its set-up.
+- **Going to another page as a new version of Forte takes over no longer stalls.** The browser could lose the page asked
+  for, if it was asked for just as the old version stopped (about one time in twenty on a slow computer). A page now
+  goes once the new version has taken over, and asks again if nothing comes.
+- The ⓘ of the pedals beside the keys is round in a low window, where it was squeezed to an ellipse.
+- The note that Bluetooth delays the sound stays up as long as it should, and no longer hides another note early.
+- The note for a key out of range says where Octave and Transpose are (in the MIDI panel, above the keys), and the front page no
+  longer speaks of knobs, which are sliders now.
+- `tools/check-pages.mjs` checks that the spectrum's lines follow the note with no other view on, and
+  `tools/check-offline.mjs` says where it stopped rather than waiting for an hour.
+
+### 2d CFTs 0.16.1
+- The Spectrum and the Spectrogram mark the ring's lines when no other view is on, and the page opens a quarter of a second
+  sooner: it works out what its first ring plays once a view shows it.
+
+### Quantum Keyboard 0.14.2
+- The Spectrum and the Spectrogram mark the packet's lines when no other view is on.
+
+### Huygens Keyboard 0.15.0
+- **A key let go fades whole.** A thin buzz stayed behind at the held note's level while the note under it died away, for about
+  nine release times: a quarter of a second at the default, and up to nine seconds on the slow pads. The band-limiting of
+  each lamp's reset left half of its correction out of the keyer.
+
+### Pipe Organ 0.13.1
+- The loop of pressure against flow at the mouth draws when it is the only view on. It said "play a key" whatever was
+  played, unless the jet was on too.
+
+### Carillon 0.12.1
+- The Spectrum and the Spectrogram mark the bell's partials and its strike note when no other view is on.
+
 ## 2026-12-27 — the 2d CFTs' Minimal and Basic controls; the controls in line; the small keyboard stays when the keys are hidden; one value on each slider; one number for the quantum keyboard's dephasing; Scala files and custom temperaments stashed; the MIDI settings only with a MIDI device; The views’ Minimal, Basic and Advanced always in sight; Volume first on Advanced again
 
 ### Forte 0.68.0

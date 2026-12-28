@@ -28,7 +28,7 @@ primaryList.of = (t, R) => {
 earLines.of = (o) => model.probeLines(o);
 
 const $ = (s) => document.querySelector(s);
-const spectrum = new SpectrumView($('#spectrum'));
+const spectrum = new SpectrumView($('#spectrum'), { before: () => playing() });
 new SpectrogramView($('#spectrogram'), { spectrum }); // its analyser, range and markers
 
 const now = () => performance.now() / 1000;
@@ -1665,5 +1665,3 @@ animate(() => {
   const lasts = operator ? ` · its pulse ${(P.pulse / note).toPrecision(2)} of one` : '';
   $('#string-read').textContent = `${noteName(focus)} · ${fieldText} · a trip round ${trip < 10 ? trip.toFixed(2) : trip.toFixed(1)} ms, here 1 s${lasts}`;
 }, $('#string'));
-
-playing();

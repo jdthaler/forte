@@ -132,7 +132,7 @@ double Osc::finish(const NeonEngine &eng, double t) {
   double cur = Vn - 0.5 * (vs + ve);
   if (jump != 0 && !std::isnan(jump)) {
     const double h = -jump;                  // downward step
-    prevOut += (h * d * d) / 2;              // polyBLEP, sample before
+    prevOut += (gate * h * d * d) / 2;       // polyBLEP, sample before (which the keyer has had: gate)
     cur += (-h * (1 - d) * (1 - d)) / 2;     // polyBLEP, sample after
   }
   const double keyed = prevOut;

@@ -393,6 +393,20 @@ await test('stereo spread follows the knob for notes already sounding', () => {
   assert.ok(before > 1.2 && Math.abs(o.panR / o.panL - 1) < 1e-12);
 });
 
+await test('a key let go fades whole: its peaks fall with its level, by e each release time, down to 60 dB (the resets\' band-limiting is keyed too)', () => {
+  const release = 0.4, e = new HuygensEngine(FS), n = FS / 10, L = new Float32Array(n), R = new Float32Array(n);
+  e.setParams({ ...DEFAULTS, kick: 0, pitchHold: 0, drift: 0, release });
+  const peak = () => { e.process(L, R, n); return L.reduce((m, x) => Math.max(m, Math.abs(x)), 0); };
+  e.noteOn(60, 1);
+  for (let i = 0; i < 19; i++) peak();
+  const held = peak();
+  e.noteOff(60);
+  for (let i = 0; i < 28; i++) { // the loudest of each tenth of a second is at its start
+    const want = held * Math.exp(-i / 10 / release), got = peak();
+    assert.ok(Math.abs(20 * Math.log10(got / want)) < 0.5, `${(i / 10).toFixed(1)} s after: ${(20 * Math.log10(got / held)).toFixed(1)} dB, not ${(20 * Math.log10(want / held)).toFixed(1)}`);
+  }
+});
+
 console.log('page');
 await test('the worklet posts at most 30 states a second, each with only the new firings', async () => {
   const sent = [];

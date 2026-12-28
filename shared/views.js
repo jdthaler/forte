@@ -55,15 +55,17 @@ function plainLine(canvas, text) {
 
 // Live spectrum: level against frequency, both logarithmic (or, by its tools on Advanced, linear).
 // set(f0, markers): faint harmonic grid on f0, and vertical markers [{ f, color?, alpha? }] for the
-// model's modes.
+// model's modes. A page that works them out only when a view needs them passes before(), which sets them: it
+// is asked at each frame this view or the spectrogram that follows it draws, as either can be the only one on.
 export class SpectrumView {
-  constructor(canvas, { fLo = 25, fHi = 20000, dbTop = -10, dbRange = 100 } = {}) {
-    Object.assign(this, { cv: canvas, fLo, fHi, dbTop, dbRange, analyser: null, f0: 0, markers: [], peak: 0 });
+  constructor(canvas, { fLo = 25, fHi = 20000, dbTop = -10, dbRange = 100, before = null } = {}) {
+    Object.assign(this, { cv: canvas, fLo, fHi, dbTop, dbRange, before, analyser: null, f0: 0, markers: [], peak: 0 });
     this.tools = viewTools(canvas, {
       freq: { label: 'Frequency', options: { log: 'Log', linear: 'Linear' } },
       level: { label: 'Level', options: { db: 'dB', linear: 'Linear' } },
     }, { hold: true });
     plainLine(canvas, 'every tone you hear now; the coloured lines are those to expect');
+    canvas.view = this; // (for tools/check-pages.mjs)
     animate(() => this.draw(), canvas);
   }
   setAnalyser(a) { this.analyser = a; this.fft = new Float32Array(a.frequencyBinCount); }
@@ -71,6 +73,7 @@ export class SpectrumView {
   // little under the plot's top: its shape is what it shows, not its height)
   set(f0, markers = [], behind = null) { this.f0 = f0; this.markers = markers; this.behind = behind; }
   draw() {
+    this.before?.();
     const { ctx, w, h } = fit(this.cv);
     ctx.clearRect(0, 0, w, h);
     const { fLo, fHi, dbTop, dbRange, tools } = this, advanced = viewLevel() === 2;
@@ -161,6 +164,7 @@ export class SpectrogramView {
     return lut;
   }
   draw(now) {
+    this.spectrum?.before?.();
     const { ctx, w, h } = fit(this.cv);
     const a = this.spectrum?.analyser ?? this.analyser;
     const markers = this.spectrum ? this.spectrum.markers : this.markers, f0 = this.spectrum ? this.spectrum.f0 : this.f0;

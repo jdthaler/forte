@@ -291,8 +291,8 @@ await test('a note out of range says so: the keys that play, the checkbox that o
   assert.equal(rangeWarning(20, 21, 108, { name: 'Viola Organista' }), 'Viola Organista: A♭0 is out of range (A0–C8).');
   assert.equal(rangeWarning(96, 29, 89, { open: 'Full range (A0–C8)' }), 'C7 is out of range (F1–F6). Tick Full range (A0–C8) to play it.');
   assert.equal(rangeWarning(110, 21, 108, { ...shiftOf() }), 'D8 is out of range (A0–C8).', 'nothing moved: nothing said of it');
-  assert.equal(rangeWarning(10, 21, 108, { octave: -1, transpose: 2 }), 'B♭-1 is out of range (A0–C8). MIDI keys play 1 octave down and 2 semitones up: Octave and Transpose are in the MIDI settings.');
-  assert.equal(rangeWarning(120, 21, 108, { octave: 2 }), 'C9 is out of range (A0–C8). MIDI keys play 2 octaves up: Octave and Transpose are in the MIDI settings.');
+  assert.equal(rangeWarning(10, 21, 108, { octave: -1, transpose: 2 }), 'B♭-1 is out of range (A0–C8). MIDI keys play 1 octave down and 2 semitones up: Octave and Transpose are in the MIDI panel, above the keys.');
+  assert.equal(rangeWarning(120, 21, 108, { octave: 2 }), 'C9 is out of range (A0–C8). MIDI keys play 2 octaves up: Octave and Transpose are in the MIDI panel, above the keys.');
 });
 
 await test('the latency readout adds the browser\'s buffer and the device\'s share, and says when the device isn\'t counted', () => {
@@ -321,6 +321,8 @@ test('ids are unique slugs; sections and accents are valid', () => {
     assert.ok(SECTIONS.some((s) => s.id === i.section), `${i.id}: section ${i.section}`);
     assert.match(i.accent, /^#[0-9a-f]{6}$/i, i.id);
     assert.ok(i.name && i.tagline && i.physics, i.id);
+    // the front page's card says one short line, whole (tools/check-pages.mjs looks that it fits)
+    if (i.ready) assert.ok(/^\S.*[.]$/.test(i.line ?? '') && i.line.length <= 60, `${i.id}: a line for its card, 60 characters at most, ending in a full stop`);
   }
 });
 test('every page stands over its instrument\'s world, and has the shared look as its last stylesheet', () => {

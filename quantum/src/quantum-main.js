@@ -15,7 +15,7 @@ import { wasmModel } from './quantum-wasm.js';
 const model = await wasmModel();
 
 const $ = (s) => document.querySelector(s);
-const spectrum = new SpectrumView($('#spectrum'));
+const spectrum = new SpectrumView($('#spectrum'), { before: () => ensure() });
 new SpectrogramView($('#spectrogram'), { spectrum });
 const LIVE_ONLY = new Set(['volume', 'room', 'velocity', 'T1', 'release']); // these don't change the views
 

@@ -16,7 +16,8 @@
 // that the keys fold away and come back, at every size, the guided tour (Tour in the header, each step showing its views, and every control
 // as it was once it ends; on the desktop and the phone), the views that can be changed
 // (shared/handles.js: each ring a view draws is inside it, dragged moves its control, and has the hand
-// that says so beside the view's title; on the desktop and the phone), what a screen reader finds (every
+// that says so beside the view's title; on the desktop and the phone), that the spectrum's lines follow the note with
+// no other view on (on the desktop), what a screen reader finds (every
 // control named in words, the views' canvases named, sliders' values said as shown; on the desktop
 // and the phone), and the front page's Listen buttons (one for each instrument with a demo and each in Start here, and two
 // in turn play).
@@ -677,6 +678,64 @@ async function accessible(ctx, tab) {
   return out;
 }
 
+// What a page sends to the speakers, heard: window.heard() is its loudest sample just now.
+const HEAR = () => {
+  const connect = AudioNode.prototype.connect;
+  AudioNode.prototype.connect = function (to, ...rest) {
+    if (to instanceof AudioDestinationNode && !(this.context instanceof OfflineAudioContext)) {
+      const ear = this.context.createAnalyser(), x = new Float32Array(ear.fftSize = 2048);
+      connect.call(this, ear);
+      window.heard = () => { ear.getFloatTimeDomainData(x); return x.reduce((m, v) => Math.max(m, Math.abs(v)), 0); };
+    }
+    return connect.call(this, to, ...rest);
+  };
+};
+// Panic silences everything, what needs no key (drones, an arc's hiss) and the room's tail too, until the next key,
+// which sounds again.
+async function panic(tab) {
+  const r = await tab.evaluate(async () => {
+    const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+    const key = (type) => dispatchEvent(new KeyboardEvent(type, { code: 'KeyZ', key: 'z', bubbles: true }));
+    const sounds = async () => { let most = 0; for (let i = 0; i < 60 && most < 1e-3; i++) { await wait(100); most = Math.max(most, window.heard?.() ?? 0); } return most >= 1e-3; };
+    key('keydown');
+    const first = await sounds();
+    document.querySelector('#panic').click(); await wait(500);
+    const left = window.heard?.() ?? 0;
+    key('keyup'); key('keydown');
+    const again = await sounds();
+    key('keyup');
+    return { first, left, again };
+  });
+  const f = [];
+  if (!r.first) f.push('a key makes no sound');
+  if (r.left > 1e-5) f.push(`half a second after Panic it still sounds (${(20 * Math.log10(r.left)).toFixed(0)} dB)`);
+  if (r.first && !r.again) f.push('after Panic the next key makes no sound');
+  return f;
+}
+
+// A view can be the only one on (a page opens with none): alone, the spectrum's lines still follow the note played,
+// though the page may work them out as it draws another view (shared/views.js: before).
+async function spectrumAlone(tab) {
+  const same = await tab.evaluate(async () => {
+    const view = document.querySelector('#spectrum')?.view;
+    if (!view) return false;
+    const card = view.cv.closest('.card'), cards = [...document.querySelectorAll('.forte-stage > .card')];
+    document.querySelectorAll('.forte-view-toggles button').forEach((b, i) => { if ((b.getAttribute('aria-pressed') === 'true') !== (cards[i] === card)) b.click(); });
+    await new Promise((r) => setTimeout(r, 300)); // what the views themselves change as they come and go
+    // (a slow machine may take a second or two to work out a note before it sounds)
+    const lines = () => JSON.stringify([view.f0, view.markers.map((m) => m.f)]), first = lines();
+    for (const code of ['KeyY', 'KeyZ']) {
+      const key = (type) => dispatchEvent(new KeyboardEvent(type, { code, key: code, bubbles: true }));
+      key('keydown');
+      for (let i = 0; i < 50 && lines() === first; i++) await new Promise((r) => setTimeout(r, 100));
+      key('keyup');
+      if (lines() !== first) return false;
+    }
+    return true;
+  });
+  return same ? ['with no other view on, the spectrum’s lines don’t follow the note'] : [];
+}
+
 // How long one page view may take. A view takes half a minute or so, two at most on a machine
 // loaded far past its cores; one that hangs (a call into a page whose renderer never answers waits for ever) fails by
 // name, with the step it was at, and its context is closed so the other views carry on.
@@ -719,6 +778,7 @@ async function viewPage(browser, url, page, size, at) {
   const { name, ios, ...device } = size;
   const ctx = at.ctx = await browser.newContext({ ...device, deviceScaleFactor: 1 });
   if (ios) await ctx.addInitScript(() => { delete Navigator.prototype.requestMIDIAccess; });
+  await ctx.addInitScript(HEAR);
   const tab = await ctx.newPage();
   at.debug = await ctx.newCDPSession(tab); // for stuckIn()
   at.scripts = new Map();
@@ -791,6 +851,8 @@ async function viewPage(browser, url, page, size, at) {
       const q = await tab.evaluate(() => { const s = document.querySelector('#quality'); if (!s) return false; for (const v of ['low', 'medium', 'high']) { s.value = v; s.dispatchEvent(new Event('change')); } return true; });
       if (q) await tab.waitForTimeout(250);
     }
+    step('pressing Panic');
+    if (name === 'desktop' && counts.keys) broken.push(...await panic(tab));
     step('holding a key that plays nothing');
     if (counts.keys) broken.push(...await silentKey(tab));
     step('taking the guided tour');
@@ -798,6 +860,8 @@ async function viewPage(browser, url, page, size, at) {
     step('playing a song');
     step('dragging the views’ rings');
     if ((name === 'desktop' || name === 'phone') && counts.hands) broken.push(...await rings(tab));
+    step('showing the spectrum alone');
+    if (name === 'desktop' && counts.views) broken.push(...await spectrumAlone(tab));
     step('done');
     return { page: page || 'index', size: name, counts, errors, wide, broken };
   } catch (e) {

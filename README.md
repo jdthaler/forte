@@ -7,14 +7,14 @@ Every sound in Forte is computed live in the browser from the equations of
 motion of its instrument: stiff strings and felt hammers, gear-driven
 tonewheels, steel tines in a magnetic field, neon lamps that pull each
 other into tune, black holes ringing down. There are no samples. You play
-with the computer keyboard, a touch screen or a MIDI keyboard, and you can turn the knobs
-that real instruments hide: the shape of the string, where the hammer
+with the computer keyboard, a touch screen or a MIDI keyboard, and you can change
+what real instruments hide: the shape of the string, where the hammer
 lands, the pickup's offset, how fast the black hole spins.
 
 ## Instruments
 
 The front page sorts them into five kinds, as here, and finds them by a search
-(name, origins, tagline, physics, or another word people know it by). A press on a card opens the
+(name, description, origins, physics, or another word people know it by). A press on a card opens the
 instrument, and Listen plays a demo. **Start here** at its top holds six to begin with, and an
 instrument is marked **New** for the six weeks after its first release.
 
