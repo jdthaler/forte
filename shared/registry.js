@@ -26,7 +26,7 @@
 // `plugin.ready` marks an instrument whose native port is built and released as plugins (it has
 // a native/instruments/<id>/ folder). The plugins are stashed (docs/ROADMAP.md): no page offers them.
 
-export const FORTE_VERSION = '0.68.0';
+export const FORTE_VERSION = '0.69.0';
 
 // Where each instrument's page keeps its settings in the browser.
 export const paramsStore = (id) => `forte/${id}/params/v1`;
@@ -81,7 +81,7 @@ export const INSTRUMENTS = [
     accent: '#b18cff',
   },
   {
-    id: '2dcft', name: '2d CFTs', section: 'phenomena', world: 'rings', ready: true, version: '0.16.0', added: '2026-12-12', trim: -2,
+    id: '2dcft', name: '2d CFTs', section: 'phenomena', world: 'rings', ready: true, version: '0.16.1', added: '2026-12-12', trim: -2,
     plugin: { code: 'Ckey', ready: true, ns: 'cft' },
     line: 'A conformal field theory on a ring, heated by each strike.',
     tagline: 'Every key a ring of a two-dimensional conformal field theory, from the Ising model through the whole catalog with central charge 1 to the known theories past it, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.',
@@ -89,7 +89,7 @@ export const INSTRUMENTS = [
     accent: '#8ef0d2',
   },
   {
-    id: 'quantum', name: 'Quantum Keyboard', section: 'phenomena', world: 'rings', ready: true, version: '0.14.1', trim: 9.5,
+    id: 'quantum', name: 'Quantum Keyboard', section: 'phenomena', world: 'rings', ready: true, version: '0.14.2', trim: 9.5,
     plugin: { code: 'Qntm', ready: true },
     line: 'Wavepackets in a well: notes that collapse and revive.',
     tagline: 'Each key a wavepacket in a potential well: notes that collapse, return an octave up as the packet splits, and revive on the beat.',
@@ -105,7 +105,7 @@ export const INSTRUMENTS = [
     accent: '#e6c15a',
   },
   {
-    id: 'huygens', name: 'Huygens Keyboard', section: 'phenomena', world: 'molten', ready: true, version: '0.14.0', trim: 9.5,
+    id: 'huygens', name: 'Huygens Keyboard', section: 'phenomena', world: 'molten', ready: true, version: '0.15.0', trim: 9.5,
     plugin: { code: 'Huyg', ready: true },
     line: 'Neon lamps that pull each other into tune.',
     tagline: 'Relaxation oscillators that pull each other into just intonation — Arnold tongues you can play.',
@@ -497,7 +497,7 @@ export const INSTRUMENTS = [
     accent: '#f4d39b',
   },
   {
-    id: 'pipes', name: 'Pipe Organ', section: 'traditional', world: 'giant', ready: true, version: '0.13.0', trim: 2,
+    id: 'pipes', name: 'Pipe Organ', section: 'traditional', world: 'giant', ready: true, version: '0.13.1', trim: 2,
     plugin: { code: 'Pipe', ready: true },
     after: 'the Baroque pipe organ',
     line: 'Jets of air at the mouths of the pipes, on a shared wind.',
@@ -524,7 +524,7 @@ export const INSTRUMENTS = [
     accent: '#d9b77e',
   },
   {
-    id: 'carillon', name: 'Carillon', section: 'traditional', world: 'copper', ready: true, version: '0.12.0', trim: 3.5,
+    id: 'carillon', name: 'Carillon', section: 'traditional', world: 'copper', ready: true, version: '0.12.1', trim: 3.5,
     plugin: { code: 'Carl', ready: true },
     after: 'the Flemish carillon (Hemony bells, 1650s)',
     line: 'Tower bells, heard at a pitch your ear makes up.',
