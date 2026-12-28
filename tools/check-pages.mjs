@@ -686,12 +686,17 @@ async function spectrumAlone(tab) {
     if (!view) return false;
     const card = view.cv.closest('.card'), cards = [...document.querySelectorAll('.forte-stage > .card')];
     document.querySelectorAll('.forte-view-toggles button').forEach((b, i) => { if ((b.getAttribute('aria-pressed') === 'true') !== (cards[i] === card)) b.click(); });
-    const lines = async (code) => {
+    await new Promise((r) => setTimeout(r, 300)); // what the views themselves change as they come and go
+    // (a slow machine may take a second or two to work out a note before it sounds)
+    const lines = () => JSON.stringify([view.f0, view.markers.map((m) => m.f)]), first = lines();
+    for (const code of ['KeyY', 'KeyZ']) {
       const key = (type) => dispatchEvent(new KeyboardEvent(type, { code, key: code, bubbles: true }));
-      key('keydown'); await new Promise((r) => setTimeout(r, 300)); key('keyup');
-      return JSON.stringify([view.f0, view.markers.map((m) => m.f)]);
-    };
-    return await lines('KeyZ') === await lines('KeyY');
+      key('keydown');
+      for (let i = 0; i < 50 && lines() === first; i++) await new Promise((r) => setTimeout(r, 100));
+      key('keyup');
+      if (lines() !== first) return false;
+    }
+    return true;
   });
   return same ? ['with no other view on, the spectrum’s lines don’t follow the note'] : [];
 }
