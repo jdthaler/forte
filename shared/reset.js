@@ -50,7 +50,11 @@ export async function newest() {
   const loaded = performance.getEntriesByType('resource').map((r) => r.name).filter((u) => u.startsWith(root.href));
   const todo = [...new Set([...loaded, ...listed])];
   await Promise.all(Array.from({ length: 6 }, async () => { // (as a browser does from one host)
-    for (let u; (u = todo.shift());) await (await fetch(u, { cache: 'reload' })).arrayBuffer();
+    for (let u; (u = todo.shift());) { // (what this page loaded may be gone from the newest release)
+      const r = await fetch(u, { cache: 'reload' });
+      if (!r.ok && listed.includes(u)) throw new Error(`${u}: HTTP ${r.status}`);
+      await r.arrayBuffer();
+    }
   }));
 }
 export function loadNewest() { if (window.forteRelease) window.forteRelease.load(); else location.reload(); }

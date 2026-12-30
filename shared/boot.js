@@ -1,17 +1,23 @@
 // boot.js — a classic (non-module) script loaded first on every page.
-// GitHub Pages lets browsers cache files for 10 minutes, so right after an update a
-// returning visitor can get new and old modules mixed together; a module then fails to
-// link and the page never starts. Say so, and offer a reload that first refreshes every
-// file the page loaded (a plain reload would reuse the stale cached copies).
+// A page whose files don't all come, or don't fit together, never starts, and looks as if it were
+// only empty. So it says so, and offers a reload that first refreshes every file the page loaded
+// (a plain reload would reuse stale cached copies). Two ways it happens:
+//   - a file didn't load: a script, a stylesheet, or the model's WebAssembly (a LoadError,
+//     shared/wasm.js), on a poor connection before the offline copy is made;
+//   - GitHub Pages lets browsers cache files for 10 minutes, so right after an update a returning
+//     visitor can get new and old modules mixed together, and one then fails to link.
 (function () {
+  var LOST = 'Part of this page didn’t load. ';
+  var MIXED = 'Forte was updated a moment ago and this page loaded a mix of old and new files. ';
   var shown = false;
-  addEventListener('error', function (e) {
-    if (shown || !/export|import|module/i.test(String(e.message))) return;
+  var warn = function (text) {
+    if (shown) return;
     shown = true;
     var show = function () {
       var bar = document.createElement('div');
       bar.className = 'forte-warning';
-      bar.textContent = 'Forte was updated a moment ago and this page loaded a mix of old and new files. ';
+      bar.setAttribute('role', 'alert');
+      bar.textContent = text;
       var b = document.createElement('button');
       b.type = 'button';
       b.textContent = 'Reload';
@@ -23,7 +29,17 @@
       document.body.prepend(bar);
     };
     if (document.body) show(); else addEventListener('DOMContentLoaded', show);
-  });
+  };
+  var lost = function (err) { return !!err && err.name === 'LoadError'; };
+  addEventListener('error', function (e) {
+    var el = e.target;
+    if (el && el !== window) { // an element's file, of the site's own (not a browser extension's)
+      var file = el.tagName === 'SCRIPT' ? el.src : el.tagName === 'LINK' && el.rel === 'stylesheet' ? el.href : '';
+      if (file.indexOf(location.origin) === 0) warn(LOST);
+    } else if (lost(e.error)) warn(LOST);
+    else if (/export|import|module/i.test(String(e.message))) warn(MIXED);
+  }, true); // (an element's error doesn't bubble)
+  addEventListener('unhandledrejection', function (e) { if (lost(e.reason)) warn(LOST); });
   // The front page's Reload and reset, pressed in another tab (shared/reset.js): this page lets its settings go too.
   addEventListener('storage', function (e) { if (e.key === 'forte/reset' && e.newValue) location.reload(); });
 })();
