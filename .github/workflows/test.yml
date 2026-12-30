@@ -14,14 +14,20 @@ concurrency:
   group: tests-${{ github.event_name }}-${{ github.ref }}${{ github.event_name == 'push' && format('-{0}', github.sha) || '' }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/live' }}
 
+# The token these jobs run with can only read the repository. Every action is named by its commit, as
+# in the other workflows: a tag can be moved to other code, a commit can't. To take a new version,
+# put its tag's commit here, and the tag beside it.
+permissions:
+  contents: read
+
 jobs:
   physics:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0 # the base branch, for the pull-request rules
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       # Into main: no version changes, and a note in changes/ when the site or the plugins change.
@@ -29,10 +35,14 @@ jobs:
       - name: Versions and release notes
         if: github.event_name == 'pull_request'
         run: node tools/release.mjs --check-pr "origin/${{ github.base_ref }}" "${{ github.event.pull_request.head.sha }}"
+      # what is likely a mistake in any script (tools/eslint.config.mjs)
+      - name: Lint
+        run: npm run setup && npm run lint
       - run: npm test
 
   # Every page at the phone, tablet and desktop sizes in headless Chromium (tools/check-pages.mjs):
-  # no errors, nothing scrolling sideways, the controls in their places. On a pull request, also
+  # no errors, nothing scrolling sideways, the controls in their places, nothing axe-core finds
+  # against the accessibility standard. On a pull request, also
   # every count that differs from its base, in the job's summary. The pages are split over two
   # machines, and a pull request compares with the counts its base's own run saved (each run on
   # main and live saves them) instead of opening the base's pages again; only when that run hasn't
@@ -48,23 +58,24 @@ jobs:
       matrix:
         shard: [1, 2]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0 # the base branch, for the comparison
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       # what Chromium needs from Ubuntu, downloaded once a runner image (.github/scripts/apt-install.sh)
       - name: Which runner image
         run: echo "APT_ARCHIVES=$RUNNER_TEMP/apt" >> "$GITHUB_ENV"; echo "APT_KEY=apt-pages-$ImageOS-$ImageVersion" >> "$GITHUB_ENV"
       - name: Cache the Ubuntu packages
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ${{ env.APT_ARCHIVES }}
           key: ${{ env.APT_KEY }}
           restore-keys: apt-pages-
-      - name: Playwright and Chromium
+      - name: Playwright and Chromium, and axe-core
         run: |
+          npm run setup
           npm install --no-save playwright@1.56.1
           deps=$(npx playwright install-deps --dry-run chromium | sed -n 's/.*apt-get install -y --no-install-recommends \([^"]*\).*/\1/p')
           [ -n "$deps" ] || { echo "::error::playwright install-deps --dry-run named no packages"; exit 1; }
@@ -76,13 +87,13 @@ jobs:
         run: echo "BASE_SHA=$(git rev-parse HEAD^1)" >> "$GITHUB_ENV"
       - name: The base's counts (first half)
         if: github.event_name == 'pull_request'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: pages-counts/1.json
           key: pages-counts-${{ env.BASE_SHA }}-1
       - name: The base's counts (second half)
         if: github.event_name == 'pull_request'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: pages-counts/2.json
           key: pages-counts-${{ env.BASE_SHA }}-2
@@ -100,7 +111,7 @@ jobs:
       # counts are what the page shows)
       - name: Keep the counts for the pull requests
         if: always() && github.event_name == 'push' && hashFiles(format('pages-counts/{0}.json', matrix.shard)) != ''
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: pages-counts/${{ matrix.shard }}.json
           key: pages-counts-${{ github.sha }}-${{ matrix.shard }}

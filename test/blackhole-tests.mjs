@@ -209,7 +209,7 @@ test('each key is tuned on its (2,2,0) mode; rendered pitch and decay match', ()
   assert.ok(Math.abs(m220.f / keyFreq(57) - 1) < 1e-9);
   v.modes = [m220];
   const e = new RingdownEngine(48000); e.noteOn(v.key, 1, v);
-  const n = 48000 * 0.3, L = new Float32Array(n), R = new Float32Array(n), bL = new Float32Array(128), bR = new Float32Array(128);
+  const n = 48000 * 0.3, L = new Float32Array(n), bL = new Float32Array(128), bR = new Float32Array(128);
   for (let s = 0; s < n; s += 128) { e.process(bL, bR, 128); L.set(bL.subarray(0, Math.min(128, n - s)), s); }
   const zc = []; for (let i = 1; i < n; i++) if (L[i - 1] < 0 && L[i] >= 0) zc.push(i - 1 + L[i - 1] / (L[i - 1] - L[i]));
   const f = (48000 * (zc.length - 1)) / (zc.at(-1) - zc[0]);

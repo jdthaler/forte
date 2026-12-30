@@ -2,7 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
-import { colourKey, frame, number, say, viewLevel, viewTools } from '../../shared/plot.js';
+import { frame, number, say, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './steelpan-instrument.js';
 import { wasmModel } from './steelpan-wasm.js';

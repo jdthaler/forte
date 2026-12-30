@@ -102,7 +102,7 @@ export function drawBif(cv, st) {
 export function drawTube(cv, s) {
   const { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
-  const N = s.eta.length, acc = css('--accent'), acc2 = css('--accent-2'), muted = css('--muted'), text = css('--text');
+  const N = s.eta.length, acc = css('--accent'), acc2 = css('--accent-2'), muted = css('--muted');
   const top = 14, bot = h - 18, tx = Math.min(w * 0.3, 120), tw = Math.min(46, w * 0.12);
   const Yx = (x) => bot - (bot - top) * x;
   s.hands?.begin(ctx);

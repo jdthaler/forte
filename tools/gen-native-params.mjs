@@ -23,7 +23,7 @@
 //        node tools/gen-native-params.mjs --report [slug…]   (any instrument: the format fit)
 
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
-import { loadInstrument, paramsOf } from './headless.mjs';
+import { loadInstrument } from './headless.mjs';
 import { INSTRUMENTS, TEMPLATE, FORTE_VERSION, byId } from '../shared/registry.js';
 import { PAGE_ONLY } from '../shared/wasm.js'; // parameters only a page uses: the computer keys' velocity
 import { EXPRESSION, EXPRESSION_IDS, expressionOf, unanswered, slideOf } from '../shared/expression.js'; // the Expression switches: last, those it answers to

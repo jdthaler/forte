@@ -7,7 +7,7 @@
 // through marimba-wasm.js.
 
 import assert from 'node:assert/strict';
-import { INSTRUMENT, DEFAULTS, COMPASS, KEY_MIN, KEY_MAX } from '../marimba/src/marimba-instrument.js';
+import { INSTRUMENT, DEFAULTS, KEY_MIN, KEY_MAX } from '../marimba/src/marimba-instrument.js';
 import { wasmModel } from '../marimba/src/marimba-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq } from '../shared/dsp.js';
@@ -30,7 +30,7 @@ const C_AIR = 343.2, RHO_AIR = 1.204;
 const between = (B, w, x) => { const n = B.xs.length - 1, u = Math.min(1, Math.max(0, x / B.geom.L)) * n, j = Math.min(n - 1, Math.floor(u)); return w[j] + (u - j) * (w[j + 1] - w[j]); };
 
 // Render through the engine, 128-sample blocks like the AudioWorklet. events: [t, fn(e)].
-function run(params, sec, events = [], quality, data) {
+function run(params, sec, events = [], quality) {
   const e = new MarimbaEngine(FS);
   if (quality) e.setQuality(quality);
   e.setParams(params);

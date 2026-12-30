@@ -21,7 +21,7 @@
 
 import { createMpe, MEMBER_BEND, slideFrom } from './mpe.js';
 import { FADERS, ccValue, mpeMode, signed } from './midi.js';
-import { IDENTIFY, parse, differences, forForte, faderLights, set as setting, PARAMS } from './rise-sysex.js';
+import { IDENTIFY, parse, differences, forForte, faderLights, set as setting } from './rise-sysex.js';
 import { SLOTS, movePicker, pageMoves, slotHint } from './moves.js'; // what each fader moves here, and the dropdowns that choose it
 import { panelInfo } from './midi-panel.js';
 import { oneValue } from './readout.js';
@@ -314,7 +314,7 @@ async function ports(name) {
 /** The RISE's settings (rise-sysex.js parse), or a rejection: 'denied', 'no port', 'no answer'. */
 async function identify(name) {
   let p;
-  try { p = await ports(name); } catch (e) { throw new Error(e?.name === 'SecurityError' || e?.name === 'NotAllowedError' ? 'denied' : e?.message || 'no port'); }
+  try { p = await ports(name); } catch (e) { throw new Error(e?.name === 'SecurityError' || e?.name === 'NotAllowedError' ? 'denied' : e?.message || 'no port', { cause: e }); }
   const { out, inp } = p;
   await inp.open?.();
   return new Promise((resolve, reject) => {

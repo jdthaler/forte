@@ -19,8 +19,9 @@
 // that says so beside the view's title; on the desktop and the phone), that the spectrum's lines follow the note with
 // no other view on (on the desktop), what a screen reader finds (every
 // control named in words, the views' canvases named, sliders' values said as shown; on the desktop
-// and the phone), and the front page's Listen buttons (one for each instrument with a demo and each in Start here, and two
-// in turn play).
+// and the phone), what axe-core finds against the accessibility standard (WCAG 2.1, levels A and AA: contrast, names,
+// roles, on the desktop and the phone, as the page opens and with every control and view on), and the front page's
+// Listen buttons (one for each instrument with a demo and each in Start here, and two in turn play).
 //
 // Usage: node tools/check-pages.mjs [--base <git ref>] [--base-json <files>] [--json <file>]
 //                                    [--shard k/n] [filter]
@@ -33,7 +34,8 @@
 //   --json f     write every page's counts to f
 //   --shard k/n  only every nth page, from the kth (1 ≤ k ≤ n): CI checks the pages on n machines
 //   --timeout s  fail a page view that takes longer than s seconds (300): one that hangs
-// Needs Playwright (the cloud sessions have it installed globally; CI installs it).
+// Needs Playwright (the cloud sessions have it installed globally; CI installs it), and axe-core
+// (npm run setup) for the accessibility standard, which it leaves out, and says so, without it.
 // Exits 1 when a check fails; differences from --base are reported, not failed.
 
 import { createServer } from 'node:http';
@@ -62,6 +64,9 @@ async function playwright() {
   return import(join(g, 'playwright', 'index.mjs'));
 }
 const { chromium, devices } = await playwright();
+const axe = await readFile(join(ROOT, 'tools/node_modules/axe-core/axe.min.js'), 'utf8').catch(() => null);
+if (!axe && process.env.CI) throw new Error('no axe-core: npm run setup first');
+if (!axe) console.log('The accessibility standard is not checked: axe-core is missing (npm run setup).');
 
 const PAGES = ['', 'credits/', 'docs/template/', ...INSTRUMENTS.filter((i) => i.ready).map((i) => `${i.id}/`)]
   .filter((p) => (p || 'index').includes(filter))
@@ -679,6 +684,23 @@ async function accessible(ctx, tab) {
   return out;
 }
 
+// What axe-core finds against the accessibility standard, WCAG 2.1 levels A and AA. It can't judge the contrast of what
+// stands on a picture (the planet), and leaves that out. Two names it takes for a mismatch are meant: “How it works” has
+// an i in a ring beside it, and the organ's two-way switches show both their sides and are named for what they switch.
+const MEANT = { 'label-content-name-mismatch': '.forte-about, .tilt' };
+async function standard(tab, state) {
+  if (!axe) return [];
+  await tab.evaluate(axe);
+  const found = await tab.evaluate(async (meant) => {
+    // (a colour on its way to another has a contrast of its own)
+    await Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => {})));
+    const { violations } = await window.axe.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'], resultTypes: ['violations'], restoreScroll: true });
+    return violations.map((v) => [v, v.nodes.map((n) => n.target.join(' ')).filter((sel) => !(meant[v.id] && document.querySelector(sel)?.matches(meant[v.id])))])
+      .filter(([, where]) => where.length).map(([v, where]) => `${v.help} (${v.id}): ${where.slice(0, 3).join(', ')}${where.length > 3 ? ` and ${where.length - 3} more` : ''}`);
+  }, MEANT);
+  return found.map((f) => `accessibility, ${state}: ${f}`);
+}
+
 // What a page sends to the speakers, heard: window.heard() is its loudest sample just now.
 const HEAR = () => {
   const connect = AudioNode.prototype.connect;
@@ -811,6 +833,8 @@ async function viewPage(browser, url, page, size, at) {
     await tab.waitForTimeout(150);
     step('reading the accessibility tree');
     if (name === 'desktop' || name === 'phone') broken.push(...await accessible(ctx, tab));
+    step('checking the accessibility standard');
+    if (name === 'desktop' || name === 'phone') broken.push(...await standard(tab, 'as it opens'));
     if (name === 'desktop') broken.push(...await tab.evaluate(LEGENDS));
     step('playing Listen');
     if (!page) broken.push(...await listen(tab));
@@ -832,6 +856,11 @@ async function viewPage(browser, url, page, size, at) {
     if (await toggles(tab, broken)) { await tab.waitForTimeout(250); await sideways('every view on'); }
     step('changing how much the views say');
     if (counts.views) broken.push(...await viewLevels(tab));
+    step('checking the accessibility standard with everything on');
+    if ((name === 'desktop' || name === 'phone') && counts.views) {
+      const level = (at) => tab.locator('.forte-view-levels button', { hasText: at }).click(CLICK);
+      await level('Advanced'); broken.push(...await standard(tab, 'every control and view on')); await level('Basic');
+    }
     step('reloading and folding');
     if (name === 'desktop' && counts.views) broken.push(...await remembered(tab));
     step('choosing a preset and folding the keys');

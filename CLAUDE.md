@@ -40,6 +40,10 @@ goes on as before.
 - `node tools/check-offline.mjs` opens every page offline from the service
   worker's copy (`sw.js`, `tools/offline.mjs`), starts its audio, and
   tries a release; the `pages` job runs it.
+- `npm run lint` checks every script for likely mistakes (ESLint,
+  `tools/eslint.config.mjs`). `npm run setup` installs it, and axe-core for
+  the page checks, into `tools/node_modules/` (once a clone). They are only
+  for the checks: the site still depends on nothing.
 - `CI=1 npm test` is what GitHub Actions runs: it skips the CPU-timing
   tests. They are calibrated on a desktop machine and fail on slow or
   shared ones, so when one fails, run the same test on `main` before
@@ -51,13 +55,14 @@ goes on as before.
    `live`. Behaviour that
    every page shares belongs in `shared/`.
 2. **Verify.**
-   - `CI=1 npm test` passes.
+   - `npm run lint` finds nothing, and `CI=1 npm test` passes.
    - `node tools/check-pages.mjs --base origin/main` passes when the change
      touches a page or `shared/`. It opens every page at the sizes below
      (with the menus, Controls and the views open, and audio started) and
      fails on console errors, sideways scrolling, perform controls, ⓘ
      buttons, "Default settings" or keys gone missing, or front-page Listen
-     buttons that are missing or don't play, and on a page view that hangs
+     buttons that are missing or don't play, on what axe-core finds against
+     the accessibility standard (WCAG 2.1 AA), and on a page view that hangs
      twice (over 300 s; each hang is listed with the step it was at and the
      JavaScript the page was running); it lists every
      count that differs from `main`, and each one should be one the change
@@ -94,7 +99,7 @@ goes on as before.
    is bumped. The body says why, what changed and how it was checked.
 5. **Pull request** into `main`, with *Why*, *What changed* and *Testing*
    sections.
-6. **CI.** `tests` (the JavaScript suites, the release-note rules and
+6. **CI.** `tests` (the linter, the JavaScript suites, the release-note rules and
    `pages`, every page in Chromium) and `native` (the WebAssembly, and the engines' native tests,
    in the job still called `plugins (linux)`) run on the
    pull request, once per push to it, and again on `main` after the merge. `native` builds nothing when a green run on

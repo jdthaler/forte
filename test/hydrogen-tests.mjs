@@ -46,12 +46,6 @@ function tone(x, f, a, b) {
   for (let i = a; i < b; i++) { const h = 0.5 - 0.5 * Math.cos((2 * Math.PI * (i - a)) / (b - a)); re += h * x[i] * Math.cos(w * i); im += h * x[i] * Math.sin(w * i); }
   return Math.hypot(re, im);
 }
-// The strongest frequency within ±20 ¢ of f0 in x[a, b) (golden-section search on tone).
-function peak(x, f0, a, b) {
-  let lo = f0 * 2 ** (-20 / 1200), hi = f0 * 2 ** (20 / 1200);
-  for (let i = 0; i < 40; i++) { const m1 = hi - 0.618 * (hi - lo), m2 = lo + 0.618 * (hi - lo); if (tone(x, m1, a, b) > tone(x, m2, a, b)) hi = m2; else lo = m1; }
-  return (lo + hi) / 2;
-}
 // A line's centre: the power-weighted mean frequency within ±hw Hz of f0 in x[a, b), however
 // wide the line and however its strength wanders.
 function centre(x, f0, hw, a, b) {

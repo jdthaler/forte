@@ -3,14 +3,13 @@
 //
 // Name demos NN-what-you-hear; the landing page plays the first one.
 
-import { INSTRUMENT, DEFAULTS, PRESETS } from '../clavier/src/clavier-instrument.js';
+import { INSTRUMENT, DEFAULTS } from '../clavier/src/clavier-instrument.js';
 import { loadEngine } from './engine.mjs';
 import { renderEngine, withRoom, saveExample } from './audio-util.mjs';
 
 const ClavierEngine = await loadEngine(INSTRUMENT);
 
 const FS = 48000, SLUG = 'clavier';
-const preset = (name, o = {}) => ({ ...DEFAULTS, ...PRESETS.find((p) => p.name.startsWith(name)).p, ...o });
 const play = (P, seconds, events) => { const e = new ClavierEngine(FS); e.setParams(P); return renderEngine(e, seconds, events, FS); };
 const cat = (...parts) => [0, 1].map((c) => Float64Array.from(parts.flatMap((p) => [...p[c]])));
 // Scale a part to a given RMS (the player's volume knob between A/B takes).

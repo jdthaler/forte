@@ -284,7 +284,7 @@ test('a hotter halo is sharper, as its hint says: about a quarter tone at 2000 k
 test('level: the louder of the axion and the channel\'s noise plays at 0.1 rms at full charge; a note peaks under 0.5', () => {
   const key = 69, [gl, gr] = keyPan(key);
   // noise only (an axion too faint to hear): rms 0.1 in the channel
-  const [L, R] = note(key, P({ coupling: 1e-12 }), 3);
+  const [L] = note(key, P({ coupling: 1e-12 }), 3);
   near(rms(L, FS, 3 * FS) / gl, 0.1, 0.012, 'noise only');
   // the axion only: rms 0.1 × |a|, so a note's mean square is 0.01 × the field's, which wanders
   let peak = 0;

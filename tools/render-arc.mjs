@@ -28,7 +28,7 @@ function tune(notes, bpm, t0 = 0.1, gap = 0.04) {
   return { ev, end: t };
 }
 
-const G4 = 67, A4 = 69, B4 = 71, C5 = 72, D5 = 74, E5 = 76, Fs4 = 66;
+const G4 = 67, A4 = 69, B4 = 71, C5 = 72, Fs4 = 66;
 const demos = [
   // Duddell played "God Save the Queen" on his arc at the Institution of Electrical Engineers in 1900:
   // its first phrase, on one arc at the values he printed (the preset with his name)

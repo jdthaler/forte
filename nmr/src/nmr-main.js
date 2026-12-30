@@ -164,7 +164,7 @@ const rxTools = viewTools($('#receiver'), { span: { label: 'Time', options: { s1
 animate(() => {
   const { ctx, w, h } = fit($('#receiver'));
   ctx.clearRect(0, 0, w, h);
-  const secs = viewLevel() === 2 ? +rxTools.span.slice(1) : WINDOW, t1 = now(), t0 = t1 - secs;
+  const secs = viewLevel() === 2 ? +rxTools.span.slice(1) : WINDOW, t1 = now();
   const F = axes(ctx, w, h, { x: { lo: -secs, hi: 0, name: 'time', unit: 's', words: ['earlier', 'now'] }, y: { lo: 0, hi: 1, name: 'signal |M⊥|', unit: 'of M₀', words: ['quiet', 'loud'] } });
   const X = (t) => F.X(t - t1), Y = (a) => F.Y(Math.min(1, Math.abs(a))), top = F.box.t;
   ctx.save(); ctx.beginPath(); ctx.rect(F.box.l, 0, F.box.r - F.box.l, h); ctx.clip();
@@ -202,7 +202,7 @@ animate(() => {
   const [lo, hi] = adv && specTools.zoom === 'one' ? [mine - one, mine + one] : [Math.min(...ppms) - 0.45, Math.max(...ppms) + 0.45]; // ppm
   const inHz = adv && specTools.unit === 'hz', at = (ppm) => (inHz ? ppm * 1e-6 * f0 + f00 : ppm);
   const F = axes(ctx, w, h, { x: { lo: at(hi), hi: at(lo), name: inHz ? 'frequency, as heard' : 'chemical shift δ', short: inHz ? 'frequency' : 'δ', unit: inHz ? 'Hz' : 'ppm', words: ['higher', 'lower'] }, y: { lo: 0, hi: 1.25, name: 'intensity, of the tallest', short: 'intensity', words: [null, 'louder'] } });
-  const { l: pad, r: right, t: top, b: base } = F.box, wide = right - pad, X = (ppm) => pad + ((hi - ppm) / (hi - lo)) * wide, hzPerPx = ((hi - lo) * 1e-6 * f0) / Math.max(1, wide);
+  const { l: pad, r: right, t: top } = F.box, wide = right - pad, X = (ppm) => pad + ((hi - ppm) / (hi - lo)) * wide, hzPerPx = ((hi - lo) * 1e-6 * f0) / Math.max(1, wide);
   const width = Math.max(widthOf(P, f0), 1.5 * hzPerPx); // Hz: at least a pixel or two
   const n = Math.max(2, Math.floor(wide)), ys = new Float64Array(n + 1);
   const gauss = P.profile === 'gauss', box = P.profile === 'gradient';

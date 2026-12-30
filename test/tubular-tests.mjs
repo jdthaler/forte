@@ -56,7 +56,7 @@ function peak(x, f0, a, b) {
   return (lo + hi) / 2;
 }
 const rms = (x, a = 0, b = x.length) => { let s = 0; for (let i = a; i < b; i++) s += x[i] * x[i]; return Math.sqrt(s / Math.max(1, b - a)); };
-const C4 = model.tube(60, P()), F5 = model.tube(77, P());
+const C4 = model.tube(60, P());
 
 console.log('physics');
 test('Cowper’s shear coefficient: 6(1+ν)/(7+6ν) for a solid circle, 2(1+ν)/(4+3ν) for a thin tube', () => {

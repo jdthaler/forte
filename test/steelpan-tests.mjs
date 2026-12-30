@@ -314,7 +314,7 @@ test('neighbours sing along in fourths and fifths, not when laid out chromatical
     } });
     return { best, who };
   };
-  const f = along('fifths'), c = along('chromatic');
+  const f = along('fifths');
   assert.ok(f.best > 0.01, `fifths: neighbour ${f.who} reaches ${f.best.toExponential(2)} h`);
   // chromatic: C5 and C3 (radial) still share the octave; the ring's own neighbours share nothing
   const ring = (layout) => { let best = 0; play(P({ letRing: true, layout, coupling: 0.004 }), 0.5, [[0, 'on', 60, 0.8]], { watch: (e) => { for (const k of layout === 'fifths' ? [55, 67] : [59, 61]) for (let p = 0; p < 3; p++) best = Math.max(best, e.amplitude(k, p)); } }); return best; };

@@ -1,5 +1,5 @@
 // clavier-tour.js — the guided tour of the tangent clavier's physics (shared/tour.js)
-import { tour, note, chord, run } from '../../shared/tour.js';
+import { tour, note, run } from '../../shared/tour.js';
 
 const riff = (at = 0) => [note('E3', { at, dur: 0.2 }), note('G3', { at: at + 0.3, dur: 0.15 }), note('A3', { at: at + 0.5, dur: 0.3 }), note('B3', { at: at + 0.9, dur: 0.15 }), note('D4', { at: at + 1.1, dur: 0.15 }), note('E4', { at: at + 1.3, dur: 0.5 })];
 

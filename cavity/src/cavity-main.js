@@ -2,7 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
-import { colourKey, frame, number, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
+import { frame, number, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './cavity-instrument.js';
 import { wasmModel, BAND_NAMES } from './cavity-wasm.js';

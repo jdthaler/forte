@@ -139,7 +139,7 @@ animate(() => {
   const { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
   if (!T) return;
-  const P = shell.P, acc = css('--accent'), acc2 = css('--accent-2'), grid = css('--grid'), muted = css('--muted');
+  const P = shell.P, acc = css('--accent'), acc2 = css('--accent-2'), muted = css('--muted');
   const profH = Math.max(30, h * (viewLevel() === 2 ? 0.38 : 0.45)), x0 = 10, x1 = w - 10, cy = profH / 2 + 2;
   const rMax = Math.sqrt(9e-4 / Math.PI), sy = (profH / 2 - 4) / rMax;
   ctx.fillStyle = acc2; ctx.globalAlpha = 0.75; ctx.beginPath();

@@ -2,7 +2,7 @@
 
 import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
-import { frame, number, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
+import { frame, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { TUNING_KEEP } from '../../shared/tuning.js';
 import { INSTRUMENT } from './brass-instrument.js';
@@ -81,7 +81,7 @@ animate(() => {
   if (!segs) return;
   const snap = bore && bore.key === focus ? bore : null, s = state && state.key === focus ? state : null;
   const total = snap ? snap.length : segs.reduce((a, t) => a + t.len, 0);
-  const adv = viewLevel() === 2, below = Math.round(0.34 * h + 6 + (viewLevel() ? 14 : 4)), quiet = { color: css('--muted') };
+  const below = Math.round(0.34 * h + 6 + (viewLevel() ? 14 : 4)), quiet = { color: css('--muted') };
   let peak = 1000;
   if (snap) { peak = 1; for (let i = 0; i < snap.pf.length; i++) peak = Math.max(peak, Math.abs(snap.pf[i]), Math.abs(snap.pb[i])); }
   const ten = 10 ** Math.floor(Math.log10(peak)), pk = ten * [1, 1.5, 2, 3, 5, 7, 10].find((m) => m * ten >= peak * 0.999), kPa = pk >= 1000; // a round full scale

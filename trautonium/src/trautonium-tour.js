@@ -1,5 +1,5 @@
 // trautonium-tour.js — the guided tour of the trautonium's physics (shared/tour.js)
-import { tour, note, chord, run } from '../../shared/tour.js';
+import { tour, note, run } from '../../shared/tour.js';
 
 export const TOUR = tour('trautonium', [
   {

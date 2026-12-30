@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { INSTRUMENT, DEFAULTS } from '../planets/src/planets-instrument.js';
 import { wasmModel } from '../planets/src/planets-wasm.js';
 import { PLANETS, massMoment, G } from '../planets/src/planets-models.js';
-import { spheroidal, toroidal, solvePlanet, modeProperties } from '../tools/planets-modes.mjs';
+import { spheroidal, toroidal, solvePlanet } from '../tools/planets-modes.mjs';
 import { loadEngine } from '../tools/engine.mjs';
 import { tunedFreq } from '../shared/tuning.js';
 

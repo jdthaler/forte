@@ -15,7 +15,7 @@ import { renderEngine, fft } from '../tools/audio-util.mjs';
 import { keyFreq } from '../shared/dsp.js';
 
 const FortepianoEngine = await loadEngine(INSTRUMENT);
-const { keyModel, boardModel, boardMobility, boardResponse, clampedFT, hammerSpeed } = await wasmModel();
+const { keyModel, boardModel, boardMobility, clampedFT, hammerSpeed } = await wasmModel();
 const [KEY_MIN, KEY_MAX] = INSTRUMENT.range;   // A0–C8, with Full range
 const [KEY_LO, KEY_HI] = INSTRUMENT.compass.keys; // FF–g³, Walter's compass
 // What the checks compare against, stated here rather than read from the model: the wires'
@@ -257,7 +257,7 @@ test('the bridge drains every partial at its model rate, up to 10 kHz, at 44.1 a
   for (const fs of [44100, 48000]) for (const key of [84, 91]) {
     // a full blow's pitch glide would move the partials off the frequencies the decay is read at;
     // the undamped strings, ringing along, would add to them
-    const p = P({ stringing: 'one', hardness: 3, kc: false, sympathy: 0, longi: 0 }), km = keyModel(key, p, null, fs);
+    const p = P({ stringing: 'one', hardness: 3, kc: false, sympathy: 0, longi: 0 }), km = keyModel(key, p, fs);
     const x = render(p, [[0, 'on', key, 1]], 1.2, fs).x;
     for (const pp of km.partials) {
       if (pp.f < 1500) continue;

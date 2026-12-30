@@ -26,7 +26,6 @@ function test(name, fn) {
 }
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const DRY = { dPalme: 0 }; // the principal loudspeaker alone
-const preset = (name) => P(PRESETS.find((p) => p.name.startsWith(name)).p);
 const bl = 128, bL = new Float32Array(bl), bR = new Float32Array(bl);
 
 function engine(params, quality, fs = FS) {

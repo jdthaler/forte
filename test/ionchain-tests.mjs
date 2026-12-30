@@ -307,7 +307,7 @@ await test('Slide: a note\'s own slide is its own trap\'s radial pull, taking it
   const ratios = (e, key) => sorted(e.voices.find((v) => v.key === key).modes.map((m) => (m.f / keyFreq(key)) ** 2));
   const same = (got, want, what) => want.forEach((l, m) => near(got[m], Math.max(l, 0.01), 1e-5 * Math.max(l, 1), `${what}: mode ${m}`));
   const { L, e } = play(base, events, 0.9);
-  assert.ok(zig[0] < 0.5 && Math.abs(line[0] - 1) < 1e-9, `the slide\'s pull makes a zigzag: ${zig[0]}, ${line[0]}`);
+  assert.ok(zig[0] < 0.5 && Math.abs(line[0] - 1) < 1e-9, `the slide's pull makes a zigzag: ${zig[0]}, ${line[0]}`);
   same(ratios(e, 57), zig, 'the slid note: the zigzag\'s modes');
   same(ratios(e, 64), line, 'the other note: the line\'s');
   let jump = 0, pk = 0;

@@ -28,7 +28,7 @@ export function drawPlane(cv, bank, a, excited, hands, { tools = {}, Msun = 60 }
   const hz = tools.freq === 'hz', perM = 1 / (2 * Math.PI * Msun * 4.925491e-6); // Mω = 1, in Hz
   const xMax = 2.1, yMax = 0.75, lv = viewLevel();
   const F = frame(ctx, w, h, {
-    x: { lo: 0, hi: xMax, name: hz ? 'frequency Re ω / 2π' : 'frequency Re Mω', unit: hz ? 'Hz' : '', words: ['lower', 'higher pitch'], ...(hz ? { ticks: [0, 100, 200, 300, 400, 500, 600, 700, 800, 1000, 1200, 1400, 1600, 2000, 3000, 4000, 6000].filter((f, i, t) => f / perM <= xMax && (f === 0 || f / perM / xMax > 0)).map((f) => f / perM), format: (v) => (v * perM).toFixed(0) } : {}) },
+    x: { lo: 0, hi: xMax, name: hz ? 'frequency Re ω / 2π' : 'frequency Re Mω', unit: hz ? 'Hz' : '', words: ['lower', 'higher pitch'], ...(hz ? { ticks: [0, 100, 200, 300, 400, 500, 600, 700, 800, 1000, 1200, 1400, 1600, 2000, 3000, 4000, 6000].filter((f) => f / perM <= xMax && (f === 0 || f / perM / xMax > 0)).map((f) => f / perM), format: (v) => (v * perM).toFixed(0) } : {}) },
     y: { lo: yMax, hi: 0, scale: 'sqrt', ticks: [0, 0.01, 0.05, 0.1, 0.2, 0.4, 0.7], format: (v) => String(v), name: 'damping −Im Mω, √ scale', words: ['dies at once', 'rings longer'] },
   });
   const { X, box: { t: top, b: bot } } = F, Y = (d) => F.Y(Math.max(0, d));
@@ -159,7 +159,7 @@ export class WaveView extends Lazy {
       if (m) say(ctx, { advanced: `(2,2,0): ${m.f.toFixed(1)} Hz, τ ${(m.tau * 1000).toFixed(2)} ms, Q ${m.Q.toFixed(1)}` }, box.r - 4, box.t + 12, { align: 'right', color: muted });
       say(ctx, { basic: 'the new hole rings like a bell…' }, box.l + (box.r - box.l) * 0.3, box.t + 14, { color: css('--text') });
       say(ctx, { basic: '…and is still' }, box.r - 6, F.Y(0) - 12, { align: 'right', color: css('--text') });
-      F.read((at, px, py) => { const u = (px - box.l) / (box.r - box.l), i = Math.round(u * (n - 1)), t = u * T, f = (q) => (q / mx).toFixed(3).replace('-', '−'); return `${tM ? `${(t / M).toFixed(1)} GM/c³` : `${t.toFixed(2)} ms`} · h₊ ${f(d.hp[i])} · h× ${f(d.hx[i])}`; });
+      F.read((at, px) => { const u = (px - box.l) / (box.r - box.l), i = Math.round(u * (n - 1)), t = u * T, f = (q) => (q / mx).toFixed(3).replace('-', '−'); return `${tM ? `${(t / M).toFixed(1)} GM/c³` : `${t.toFixed(2)} ms`} · h₊ ${f(d.hp[i])} · h× ${f(d.hx[i])}`; });
     } else {
       // Lorentzian lines: |Σ C₊/(γ + 2πi(f − f_n))|
       const fLo = 20, fHi = Math.min(20000, d.fs / 2);

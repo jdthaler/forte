@@ -16,7 +16,7 @@ import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq } from '../shared/dsp.js';
 
 const SpringEngine = await loadEngine(INSTRUMENT);
-const { tuneSpring, keySprings, dispersionCurve, modeSigma, pulseLength, pulseSpectrum, rodSolve } = await wasmModel();
+const { tuneSpring, keySprings, dispersionCurve, modeSigma, pulseLength, rodSolve } = await wasmModel();
 
 const FS = 48000;
 let failures = 0;

@@ -28,7 +28,7 @@
 // Choices are the player's, not the sound's: kept in this browser for each instrument (forte/<id>/moves/v1:
 // only what differs from the instrument's own), and no preset, link or song changes them.
 
-import { FADERS, ccValue, controllersOf, oneWaySlide, mpeMode } from './midi.js';
+import { FADERS, controllersOf, oneWaySlide, mpeMode } from './midi.js';
 import { EXPRESSION, EXPRESSION_IDS, responds, slideOf } from './expression.js';
 import { TUNING_KEEP } from './tuning.js';
 import { unfocus } from './focus.js';

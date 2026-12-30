@@ -97,7 +97,7 @@ class BowedString {
   }
 
   // phase 1: free step + bow. Returns nothing; leaves predicted bridge sums.
-  predict(eng, t) {
+  predict(eng) {
     const N = this.N, q = this.q, q1 = this.q1, PB = this.pb, CK = this.ck, DD = this.dd;
     const bowing = this.bowing;
     const A1 = bowing ? this.a1 : this.a1r, A2 = bowing ? this.a2 : this.a2r;

@@ -5,7 +5,6 @@ import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
 import { under } from '../../shared/under.js';
 
-const pa = (v) => `${v.toFixed(0)} Pa (${(v / 9.81).toFixed(0)} mm of water)`;
 const times = (v) => `× ${v < 1 ? v.toFixed(2) : v.toFixed(1)}`;
 // a pump's cycle at this effort, as hydraulis-model.h's strokeTime: 4 s down to 0.4 s
 export const strokeTime = (e) => 4 * 0.1 ** e;

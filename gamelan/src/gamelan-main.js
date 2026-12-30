@@ -34,7 +34,6 @@ const shell = createShell({
 });
 
 const DEGREE = (key) => { const d = model.larasDegree(key, shell.P.laras); return d > 0 ? `pélog ${d}` : d < 0 ? `sléndro ${-d}` : ''; };
-const KIND = { bend: 'bending', torsion: 'twisting', round: 'round', diameters: 'nodal diameters', rim: 'rim', air: 'tube' };
 const modeName = (m) => (m.kind === 'bend' ? `bending ${m.order}` : m.kind === 'torsion' ? `torsion ${m.order}` : m.kind === 'round' ? 'round' : m.kind === 'rim' ? `rim (${m.order},0)` : `(${m.order},1)`);
 
 function update() {

@@ -111,7 +111,7 @@ animate(() => {
   ctx.clearRect(0, 0, w, h);
   rowHands.begin(ctx);
   ctx.font = '10px "Forte Sans", system-ui, sans-serif';
-  const P = shell.P, R = rowGeom(w, h), n = R.hi - R.lo + 1, ink = css('--muted');
+  const R = rowGeom(w, h), n = R.hi - R.lo + 1, ink = css('--muted');
   if (!rowCache || rowCache.lo !== R.lo || rowCache.hi !== R.hi) {
     const D = [];
     for (let k = R.lo; k <= R.hi; k++) D.push(M.bell(freqOf(k), { fMax: 2000 }).D);

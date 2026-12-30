@@ -9,7 +9,6 @@ import { under } from '../../shared/under.js';
 export const hammerSpeed = (vel) => 0.2 * 20 ** Math.min(1, Math.max(0, vel));
 
 const x = (v) => `×${v < 1 ? v.toFixed(2) : v.toFixed(v < 10 ? 2 : 1)}`;
-const sci = (v) => { const e = Math.floor(Math.log10(v)); return `${(v / 10 ** e).toFixed(1)}e${e}`; };
 
 export const GROUPS = [
   {

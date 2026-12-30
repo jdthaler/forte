@@ -156,7 +156,7 @@ export function spheroidal(P, l, opts = {}) {
   const { map, nS, nP } = numberSpheroidal(P, els, l);
   const K = dense(nS), M = dense(nS), C = new Float64Array(nS * nP), A = dense(nP);
   const nb = P_ORDER + 1;
-  for (const [ei, e] of els.entries()) {
+  for (const [ei] of els.entries()) {
     const m = map[ei];
     for (const q of mat[ei]) {
       const { r, w, rho, mu, kappa, g, jac, B } = q;

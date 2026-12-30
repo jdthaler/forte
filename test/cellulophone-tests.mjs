@@ -317,7 +317,7 @@ test('the keyboard\'s tuning: at A = 415 Hz every note moves by the pitch (the r
 });
 test('a screen for each octave: the discs carry violin, horn, voix humaine, oboe, clarinet, flute and sine from the bass up', () => {
   assert.deepEqual(Array.from({ length: 9 }, (_, o) => M.octaveScreen(o)), ['violin', 'violin', 'horn', 'voix', 'oboe', 'clarinet', 'flute', 'sine', 'sine']);
-  const key = 57, f = discFreq(key), same = render(P({ ...CLEAN, screen: 'octaves' }), hold([key]), 1).x, voix = render(P({ ...CLEAN, screen: 'voix' }), hold([key]), 1).x;
+  const key = 57, same = render(P({ ...CLEAN, screen: 'octaves' }), hold([key]), 1).x, voix = render(P({ ...CLEAN, screen: 'voix' }), hold([key]), 1).x;
   for (let i = 0; i < same.length; i++) if (same[i] !== voix[i]) throw new Error(`A3 (octave 3) does not play the voix humaine: sample ${i}`);
 });
 test('the valves: the second harmonic leads the third as in a triode (Western Electric\'s 300B: 37 or 38 dB under where the second is 26 under), and two notes\' sum and difference tones stand 6 dB over it', () => {

@@ -237,7 +237,7 @@ animate(() => {
     ctx.strokeStyle = css('--text'); ctx.lineWidth = 1.5; ctx.beginPath();
     for (let i = 0; i <= n; i++) { const v = Math.max(vBot, Math.min(vTop, velShown[i])); if (i) ctx.lineTo(XX(i), Y(v)); else ctx.moveTo(XX(i), Y(v)); }
     ctx.stroke(); ctx.lineWidth = 1;
-    let from = -1, mid = -1, slip = -1; // the longest stretch stuck, and a slip, for the words
+    let mid = -1, slip = -1; // the longest stretch stuck, and a slip, for the words
     for (let i = 1, start = 0, most = 0; i <= n; i++) { const stuck = velShown[i] > 0.5 * vB; if (!stuck) { if (i - start > most) { most = i - start; mid = start + most / 2; } start = i + 1; if (slip < 0 && velShown[i] < 0.6 * hz.vSlip && i > n * 0.3) slip = i; } }
     if (mid > 0) say(ctx, { basic: 'stuck: dragged along by the wheel' }, XX(mid), Y(vB) - 9, { align: 'center' });
     if (slip > 0) say(ctx, { basic: 'lets go and snaps back' }, XX(slip), box.b - 5, { align: 'center' });
@@ -280,7 +280,7 @@ animate(() => {
   const { ctx, w, h } = fit(cvA);
   ctx.clearRect(0, 0, w, h);
   attackHands.begin(ctx);
-  const { NX, NY, rises, fracs, grid } = attackMap;
+  const { NX, NY, fracs, grid } = attackMap;
   const half = 0.5 / (NX - 1), step = (fracs[NY - 1] - fracs[0]) / (NY - 1); // (the cells' centres are at the ends of the ranges)
   const F = frame(ctx, w - 76, h, { lines: false, x: { lo: 150 ** -half, hi: 150 ** (1 + half), scale: 'log', name: 'force rise time', short: 'rise', unit: 'ms', words: ['a quick key', 'a slow one'] }, y: { lo: fracs[0] - step / 2, hi: fracs[NY - 1] + step / 2, name: 'force F / F_max', short: 'F / F_max', words: ['light', 'heavy'] } });
   const { l: pl, r: right, t: pt, b: floor } = F.box, W = right - pl, H = floor - pt, cw = W / NX, ch = H / NY, { X: XR, Y: YF } = F;
