@@ -11,7 +11,9 @@
 // it takes over on the way to the next page when the other page open is fresh. Then the front page's
 // Reload and reset (shared/reset.js): it brings a release at once and clears the settings, but the
 // player's own presets only when told to, and changes nothing without a network. An address the site
-// doesn't have shows the 404 page offline.
+// doesn't have shows the 404 page offline. Before all that, a visit that goes wrong with no copy yet:
+// when a file doesn't come, the page says so and its Reload brings it whole (shared/boot.js); and
+// whatever its stored settings hold, it opens.
 //
 // Usage: node tools/check-offline.mjs [filter]    filter: only the instrument pages whose id has it
 // Needs Playwright, as tools/check-pages.mjs does. Exits 1 when a check fails.
@@ -21,7 +23,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { extname, join, normalize, resolve, sep } from 'node:path';
-import { INSTRUMENTS } from '../shared/registry.js';
+import { INSTRUMENTS, paramsStore } from '../shared/registry.js';
 import { offlineFiles, withFiles, hashOf } from './offline.mjs';
 
 const filter = process.argv[2] || '';
@@ -41,14 +43,16 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
   '.m4a': 'audio/mp4', '.webmanifest': 'application/manifest+json' };
 
 // The checkout, with what `over` says in place of its files; `down` takes it off the network
-// (every connection dropped); `asked` counts what reached it.
-const site = { over: {}, down: false, asked: [] };
+// (every connection dropped), and `lost` one file: { file, how }, a status or 'dropped'; `asked`
+// counts what reached it.
+const site = { over: {}, down: false, asked: [], lost: null };
 let files = offlineFiles();
 site.over['sw.js'] = withFiles(readFileSync(join(ROOT, 'sw.js'), 'utf8'), files);
 const server = createServer(async (req, res) => {
   const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname).slice(1);
   site.asked.push(rel);
-  if (site.down) { req.socket.destroy(); return; }
+  if (site.down || (site.lost?.file === rel && site.lost.how === 'dropped')) { req.socket.destroy(); return; }
+  if (site.lost?.file === rel) { res.writeHead(site.lost.how).end('no'); return; }
   if (rel in site.over) { res.writeHead(200, { 'content-type': MIME[extname(rel)] }).end(site.over[rel]); return; }
   let path = normalize(join(ROOT, rel));
   if (!path.startsWith(ROOT + sep) && path !== ROOT) { res.writeHead(403).end(); return; }
@@ -75,6 +79,38 @@ const t0 = performance.now();
 let step = 'the first visit';
 const soon = (p, ms = 15000) => Promise.race([p, new Promise((_, no) => { setTimeout(() => no(new Error('no answer')), ms).unref(); })]);
 setTimeout(() => { fail(`stopped for good at: ${step}`); process.exit(1); }, 15 * 60e3).unref();
+
+// A visit with no copy to fall back on, and a file that doesn't come: the page would stay empty, so it
+// says why, and Reload brings it whole. One ordinary instrument's page stands for them all.
+{
+  const PAGE = 'kalimba', bare = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+  await bare.route((u) => !u.href.startsWith(url), (route) => route.abort());
+  const keys = (tab) => tab.waitForFunction(() => document.querySelector('#keyboard .wk'), null, { timeout: 10000 }).then(() => true, () => false);
+  for (const [file, how] of [[`${PAGE}/wasm/${PAGE}.wasm`, 503], [`${PAGE}/wasm/${PAGE}.wasm`, 'dropped'], ['shared/tuning.js', 503], [`${PAGE}/src/${PAGE}-main.js`, 'dropped'], ['shared/layout.css', 503]]) {
+    step = `${file} lost (${how})`;
+    const tab = await bare.newPage();
+    site.lost = { file, how };
+    await tab.goto(`${url}${PAGE}/`, { waitUntil: 'load' });
+    const said = await tab.waitForFunction(() => document.querySelector('.forte-warning')?.textContent, null, { timeout: 8000 }).then((h) => h.jsonValue(), () => '');
+    if (!/didn’t load/.test(said)) fail(`${file} lost (${how}): the page says "${said}", not that part of it didn't load`);
+    site.lost = null;
+    if (said) await Promise.all([tab.waitForEvent('load', { timeout: 20000 }), tab.click('.forte-warning button')]).catch((e) => fail(`${step}: Reload: ${e.message.split('\n')[0]}`));
+    if (!(await keys(tab)) || await tab.$('.forte-warning')) fail(`${step}: Reload doesn't bring the page whole`);
+    await tab.close();
+  }
+  // stored settings that are JSON but no settings (a page stopped at them once, at every load)
+  for (const stored of ['5', 'true', '"x"', 'null', '[]', '{"volume":"x"}', '{"a":']) {
+    step = `settings stored as ${stored}`;
+    const tab = await bare.newPage(), errors = [];
+    watch(tab, errors);
+    await tab.addInitScript(([k, v]) => localStorage.setItem(k, v), [paramsStore(PAGE), stored]);
+    await tab.goto(`${url}${PAGE}/`, { waitUntil: 'load' });
+    if (!(await keys(tab)) || errors.length) fail(`with its ${step}, the page doesn't open: ${errors[0] ?? 'no keys'}`);
+    await tab.close();
+  }
+  await bare.close();
+  console.log(`lost files and bad settings in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
+}
 
 // The first visit: the copy is made, and the page is under the service worker without a reload.
 const front = await ctx.newPage();

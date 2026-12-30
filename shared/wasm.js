@@ -35,6 +35,20 @@ export const QUALITY_LEVELS = ['high', 'medium', 'low'];
 
 const isNode = typeof process !== 'undefined' && !!process.versions?.node && typeof window === 'undefined';
 
+// A file's bytes, or a LoadError where it doesn't come (or the server answers with something else in its
+// place): the page says so and offers a reload (shared/boot.js).
+export async function loadBytes(url) {
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return await r.arrayBuffer();
+  } catch (e) {
+    const lost = new Error(`${String(url).split('/').pop()} didn’t load (${e.message})`, { cause: e });
+    lost.name = 'LoadError';
+    throw lost;
+  }
+}
+
 // Compile and instantiate synchronously (an AudioWorklet or Node may; a page's main thread may
 // not for anything but tiny modules, so it uses instantiateAsync). Imports are stubs: the
 // builds need none but Emscripten's memory-growth notice.
@@ -45,9 +59,7 @@ export function instantiate(bytes) {
   return instance.exports;
 }
 export async function instantiateAsync(url) {
-  let bytes;
-  if (isNode) bytes = (await import('node:fs')).readFileSync(new URL(url));
-  else bytes = await (await fetch(url)).arrayBuffer();
+  const bytes = isNode ? (await import('node:fs')).readFileSync(new URL(url)) : await loadBytes(url);
   const module = await WebAssembly.compile(bytes);
   const instance = await WebAssembly.instantiate(module, stubs(module));
   instance.exports._initialize?.();

@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { INSTRUMENTS } from '../shared/registry.js';
-import { savedPresets, clearSettings, siteFiles } from '../shared/reset.js';
+import { savedPresets, clearSettings, siteFiles, newest } from '../shared/reset.js';
 import { filesIn } from '../tools/offline.mjs';
 
 let failures = 0;
@@ -69,6 +69,28 @@ test('without an offline copy, it fetches the site\'s files as the pages ask for
   const sw = read('sw.js'), files = siteFiles(sw), listed = Object.keys(filesIn(sw));
   assert.equal(files.length, listed.length);
   for (const f of ['', 'piano/', 'credits/', '404.html', 'shared/boot.js', 'landing.js']) assert.ok(files.includes(f), f || 'the front page');
+});
+
+// newest() on a site of three files, each answering with the status given it (404 when none is)
+const fetched = async (status) => {
+  const root = new URL('../', import.meta.url).href, asked = [], real = globalThis.fetch;
+  globalThis.window = {};
+  globalThis.fetch = async (url) => {
+    const f = String(url).slice(root.length);
+    asked.push(f);
+    return new Response(f === 'sw.js' ? "  \"index.html\": '0a',\n  \"landing.js\": '0b',\n  \"shared/boot.js\": '0c',\n" : 'x', { status: status[f] ?? 404 });
+  };
+  try { await newest(); return { asked }; } catch (e) { return { asked, error: e.message }; } finally { globalThis.fetch = real; delete globalThis.window; }
+};
+const whole = { 'sw.js': 200, '': 200, 'landing.js': 200, 'shared/boot.js': 200 };
+const got = await fetched(whole), broken = await fetched({ ...whole, 'shared/boot.js': 503 }), none = await fetched({ ...whole, 'sw.js': 500 });
+test('it fetches each file of the newest release', () => {
+  assert.equal(got.error, undefined);
+  assert.deepEqual(got.asked.sort(), ['', 'landing.js', 'shared/boot.js', 'sw.js']);
+});
+test('a file the server doesn\'t give stops it, so nothing is cleared', () => {
+  assert.match(broken.error ?? '', /shared\/boot\.js: HTTP 503/);
+  assert.match(none.error ?? '', /sw\.js: HTTP 500/);
 });
 
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');

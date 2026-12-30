@@ -98,6 +98,7 @@ import { EXPRESSION_IDS, responds, slideOf } from './expression.js'; // the Expr
 import { oneValue, readout } from './readout.js'; // a slider's value, in the room beside its name
 import { createMoves, markSlider, pageMoves, sliderAt, sliderValue } from './moves.js'; // what the faders and MPE move, and its marks
 import { host, pluginAudio, pageValue, keysFrom } from './in-plugin.js';
+import { loadBytes } from './wasm.js';
 
 const $ = (s) => document.querySelector(s);
 const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
@@ -178,6 +179,7 @@ export function createShell(cfg) {
       if (!host && mark && !(Math.abs(Date.now() - +mark) < 1500) && localStorage.getItem(STORE)) { distrusted = true; localStorage.removeItem(STORE); }
       s = JSON.parse(localStorage.getItem(STORE) || 'null');
     } catch { /* corrupt */ }
+    if (typeof s !== 'object') s = null; // (valid JSON, but no settings: a number, say)
     const P = Object.fromEntries(ALL.map((p) => [p.id, s && p.id in s ? valid(p, s[p.id]) : p.def]));
     for (const [k, d] of Object.entries(CON?.defaults ?? {})) P[k] = structuredClone(s && sameShape(s[k], d) ? s[k] : d);
     if (s) unsure(); else sure();
@@ -217,7 +219,7 @@ export function createShell(cfg) {
       ctx = new AudioContext({ latencyHint: 'interactive' });
       if (!ctx.audioWorklet) throw new Error(window.isSecureContext ? 'this browser has no AudioWorklet support' : 'audio needs a secure page — open it with https://');
       // the engine's WebAssembly: its bytes go to the worklet, which compiles them
-      const bytes = await (await fetch(cfg.wasm.binary)).arrayBuffer();
+      const bytes = await loadBytes(cfg.wasm.binary);
       await ctx.audioWorklet.addModule(cfg.wasm.module);
       await ctx.audioWorklet.addModule(new URL('./worklet.js', import.meta.url)); // forte-processor, and the chain's limiter
       const node = new AudioWorkletNode(ctx, 'forte-processor', {
