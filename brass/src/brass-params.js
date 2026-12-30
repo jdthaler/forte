@@ -5,7 +5,6 @@ import { VENUE } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
 import { under } from '../../shared/under.js';
 
-const kpa = (v) => `${v.toFixed(1)} kPa`;
 const times = (v) => `× ${v < 1 ? v.toFixed(2) : v.toFixed(1)}`;
 const pct = (v) => `${(v * 100).toFixed(0)} %`;
 

@@ -466,7 +466,7 @@ const offersPrimary = (key, P) => {
   const list = listOf(P);
   return list ? +key.slice(1) <= list.length : key === 'n1';
 };
-const setsPrimary = (key, P) => {
+const setsPrimary = (key) => {
   if (key === 'lightest') return { probe: 'lightest' };
   if (key === 'sigma' || key === 'tau') return { probe: 'primary', twist: key };
   if (key in VERTEX) return { probe: 'primary', twist: 'untwisted', momentum: VERTEX[key][0], winding: VERTEX[key][1] };

@@ -222,7 +222,7 @@ test('a harder key is a brighter star: the dips grow as the velocity, the hiss o
   const sig = (v) => rms(render(57, quiet(), v, 1), 9600), hiss = (v) => rms(render(57, P({ impact: 1.1, tmag: 10 }), v, 1), 9600);
   assert.ok(Math.abs(sig(1) / sig(0.25) - 4) < 0.05, `signal ×${(sig(1) / sig(0.25)).toFixed(3)}`);
   const r = hiss(1) / hiss(0.25);
-  assert.ok(r > 1.6 && r < 2.1, `hiss ×${r.toFixed(3)} (√4 = 2, less where the sky\'s and the cameras\' noise count)`);
+  assert.ok(r > 1.6 && r < 2.1, `hiss ×${r.toFixed(3)} (√4 = 2, less where the sky's and the cameras' noise count)`);
 });
 test('a let-go planet finishes the dip it is in and stops while the light is steady: no click, silent after', () => {
   for (const k of [33, 57, 69]) {

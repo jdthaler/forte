@@ -72,20 +72,6 @@ function onsetOf(params, key, vel, sec, fs = FS) {
   const fin = amps.slice(-20).reduce((s, a) => s + a[1], 0) / 20, hit = amps.find(([, a]) => a > 0.5 * fin);
   return hit ? hit[0] : Infinity;
 }
-// the time (s) at which the rms over 10 ms windows first reaches half its final value
-function onsetTime(x, fs = FS) {
-  const W = Math.round(0.01 * fs), env = [];
-  for (let a = 0; a + W <= x.length; a += W) env.push(rms(x, a, a + W));
-  const fin = env.slice(-10).reduce((s, v) => s + v, 0) / 10, i = env.findIndex((v) => v > 0.5 * fin);
-  return i < 0 ? Infinity : (i * W) / fs;
-}
-// sounding frequency of x near f over [a, b): phase advance of the demodulated signal
-function freqAt(x, f, a, b, fs = FS) {
-  const m = 4096, ph = (s, fr) => { const w = (TAU * fr) / fs; let re = 0, im = 0; for (let i = s; i < s + m; i++) { const h = 0.5 - 0.5 * Math.cos((TAU * (i - s)) / m); re += h * x[i] * Math.cos(w * i); im -= h * x[i] * Math.sin(w * i); } return Math.atan2(im, re); };
-  const wrap = (d) => d - TAU * Math.round(d / TAU);
-  const f1 = f + (wrap(ph(a + 512, f) - ph(a, f)) * fs) / (TAU * 512);
-  return f1 + (wrap(ph(b - m, f1) - ph(a, f1)) * fs) / (TAU * (b - m - a));
-}
 // a voice's (first string's) locked harmonic and its swing Ŷ/D (0 if it is not locked)
 const lockOf = (e, v = e.voices[0]) => { if (!v) return { n: 0, amp: 0 }; const d = e.dominant(v); return { n: d.n, amp: d.amp / v.S.D }; };
 // the design of a key's first string, the one cut for the reference wind (the others of its course are thicker and thinner)

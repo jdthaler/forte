@@ -3,7 +3,7 @@
 //
 // Name demos NN-what-you-hear; the landing page plays the first one.
 
-import { INSTRUMENT, DEFAULTS, PRESETS } from '../ionchain/src/ionchain-instrument.js';
+import { INSTRUMENT, DEFAULTS } from '../ionchain/src/ionchain-instrument.js';
 import { loadEngine } from './engine.mjs';
 import { renderEngine, withRoom, saveExample } from './audio-util.mjs';
 
@@ -11,7 +11,6 @@ const IonChainEngine = await loadEngine(INSTRUMENT);
 
 const FS = 48000, SLUG = 'ionchain';
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
-const preset = (name, o = {}) => P({ ...PRESETS.find((p) => p.name.startsWith(name)).p, ...o });
 const play = (params, seconds, events) => { const e = new IonChainEngine(FS); e.setParams(params); return renderEngine(e, seconds, events, FS); };
 const note = (t, key, dur, vel = 0.7) => [[t, 'on', key, vel], [t + dur, 'off', key]];
 const cat = (...parts) => [0, 1].map((c) => Float64Array.from(parts.flatMap((p) => [...p[c]])));

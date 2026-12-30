@@ -59,7 +59,6 @@ if (!navigator.requestMIDIAccess) body.classList.add('no-midi'); // Safari, and 
 const prefs = (() => {
   let s = {};
   try { s = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch { /* corrupt */ }
-  const bool = (v, d) => (typeof v === 'boolean' ? v : d);
   const flags = (o) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([, v]) => typeof v === 'boolean'));
   return { // keep only well-formed stored values
     views: flags(s.views), // each view turned on or off; the rest are off (in a plugin's window, which has no planet, the main ones on)

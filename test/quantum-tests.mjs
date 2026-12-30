@@ -669,7 +669,7 @@ test('a note struck bent (its well squeezed) launches that much higher, within 3
   assert.ok(same(render(P(), [[0, 'msg', { type: 'noteBend', key: 60, value: 1 }], [0, 'on', 60, 1], [0.1, 'msg', { type: 'noteBend', key: 60, value: 1 }]], 0.3).L, plain), 'a bend of 1');
 });
 test('a bend while a packet rings glides its lines there and back: back at 1 its phases have moved on, its tune is the knob\'s again', () => {
-  const k = 60, f0 = keyFreq(k), pk = makePacket(k, P());
+  const k = 60;
   const { L } = render(P(), [[0, 'on', k, 1], [0.05, 'msg', { type: 'noteBend', key: k, value: 2 ** (5 / 12) }], [0.1, 'msg', { type: 'noteBend', key: k, value: 1 }]], 0.4);
   for (const x of L) assert.ok(Number.isFinite(x));
   assert.ok(!same(L, note(P(), k, 0.4).L), 'it moved');

@@ -1,5 +1,5 @@
 // hydraulis-tour.js — the guided tour of the hydraulis's physics (shared/tour.js)
-import { tour, note, chord, run } from '../../shared/tour.js';
+import { tour, chord, run } from '../../shared/tour.js';
 
 export const TOUR = tour('hydraulis', [
   {

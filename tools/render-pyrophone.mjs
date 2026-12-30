@@ -83,7 +83,7 @@ function bloom() {
 // has sung keeps singing after its key is released, until the power is lowered.
 function memory() {
   const arp = [60, 64, 67, 72, 76];
-  const ev = (P) => arp.flatMap((k, i) => hold(0.1 + 0.6 * i, 0.1 + 0.6 * i + 0.45, [k], 0.8));
+  const ev = () => arp.flatMap((k, i) => hold(0.1 + 0.6 * i, 0.1 + 0.6 * i + 0.45, [k], 0.8));
   const Pm = { ...D, keyup: 0.93 };
   return cat(play(D, 4.2, ev(D)), play(Pm, 7, [...ev(Pm), ...ramp(Pm, 5.4, 6.2, (u) => ({ keyup: lerp(0.93, 0.3, u) }))]));
 }

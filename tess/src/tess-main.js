@@ -158,7 +158,7 @@ animate(() => {
     x: { lo: -half * wide, hi: half * wide, name: phase ? 'phase, in years of the planet' : 'time from mid-transit', short: phase ? 'phase' : 'time', unit: phase ? '' : 'h', words: ['before', 'after'] },
     y: { lo: lo * times, hi: hi * times, name: 'change in brightness', short: 'brightness', unit: small ? 'ppm' : '%', words: ['dimmer', 'brighter'] },
   });
-  const X = (f) => F.X(f * wide), Y = (v) => F.Y(v * times), { l: x0, r: x1, t: y0, b: y1 } = F.box;
+  const X = (f) => F.X(f * wide), Y = (v) => F.Y(v * times), { r: x1, t: y0, b: y1 } = F.box;
   ctx.fillStyle = css('--accent-2'); ctx.globalAlpha = 0.5;
   if (!adv || curveTools.points === 'on') for (const [f, v] of data) { const yy = Y(v); if (yy >= y0 && yy <= y1) ctx.fillRect(X(f) - 1, yy - 1, 2, 2); }
   ctx.globalAlpha = 1; ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2; ctx.beginPath();

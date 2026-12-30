@@ -51,7 +51,7 @@ test('its reports: a pedal down and up, an expression pedal\'s position, its mod
 });
 
 test('its display: the manual\'s segments (d the top, c b the right, e f the left, g the bottom, a the middle), three digits right to left', () => {
-  const { DIGITS } = sx, A = 0x40, B = 0x20, C = 0x10, D = 0x08, E = 0x04, F = 0x02, G = 0x01;
+  const { DIGITS } = sx, A = 0x40, B = 0x20, C = 0x10, D = 0x08;
   assert.equal(DIGITS[8], 0x7f); assert.equal(DIGITS[1], B | C, 'a 1 is its right side');
   assert.equal(DIGITS[0], 0x7f & ~A, 'a 0 is all but the middle');
   assert.equal(DIGITS[7], D | C | B); assert.equal(DIGITS['-'], A);

@@ -123,7 +123,7 @@ animate(() => {
   ctx.clearRect(0, 0, w, h);
   steamHands.begin(ctx);
   ctx.font = '10px "Forte Sans", system-ui, sans-serif';
-  const P = shell.P, m = msg, ink = css('--muted'), copper = '#b87333', iron = '#5e5a55';
+  const P = shell.P, m = msg, ink = css('--muted'), iron = '#5e5a55';
   const pb = m ? psi(m.pb) : P.boiler / PSI, pm = m ? psi(m.pm) : Math.min(P.pressure, P.boiler) / PSI;
   const R = rowGeom(w, h, P);
   for (let key = R.lo; key <= R.hi; key++) steamHands.note({ box: [R.x0 + (key - R.lo) * R.cw, 0, R.x0 + (key - R.lo + 1) * R.cw, R.base + 8], key });

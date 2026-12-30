@@ -4,7 +4,6 @@ import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { frame, say, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
-import { tunedFreq } from '../../shared/tuning.js';
 import { INSTRUMENT } from './pulsars-instrument.js';
 import { wasmModel } from './pulsars-wasm.js';
 

@@ -754,7 +754,9 @@ To fit in:
   by its caption (`shared/layout.js`). A canvas elsewhere, in a control
   surface, needs `role="img"` and an `aria-label` of its own; a button
   drawn with a symbol needs an `aria-label`. `tools/check-pages.mjs` fails
-  on any control a screen reader can't name.
+  on any control a screen reader can't name, and on what axe-core finds
+  against the accessibility standard (WCAG 2.1 AA), such as text with less
+  than 4.5 : 1 of contrast.
 - Make drawing code survive a tiny canvas.
 - Write the README in the Markdown that `shared/markdown.js` renders for
   the notes: headings, paragraphs, lists, pipe tables, fenced code, inline
@@ -845,6 +847,8 @@ the whole file under ~30 s. Aim for 10–25 tests that cover:
 
 `npm test` runs every suite in parallel (`tools/test-all.mjs`) and
 reports all failures; `node tools/test-all.mjs <name>` runs a subset.
+`npm run lint` finds names never used or never defined, and other likely
+mistakes (`npm run setup` installs it, once a clone).
 
 The page itself is checked by `node tools/check-pages.mjs <slug>`: in
 headless Chromium at phone, tablet and desktop sizes, no console errors, no

@@ -156,7 +156,7 @@ export class PickupView {
     this.hands.begin(ctx);
     const D = this.D;
     if (!D) return;
-    const muted = css('--muted'), grid = css('--grid'), accent = css('--accent'), adv = viewLevel() === 2;
+    const grid = css('--grid'), accent = css('--accent'), adv = viewLevel() === 2;
     const wid = D.wid, span = 3.2 * wid, split = Math.round(h * 0.58), dmax = 0.86 / wid; // dmax: the slope's most, per m
     const F = frame(ctx, w, split, {
       x: { lo: -1000 * span, hi: 1000 * span, name: 'tine’s height at the magnet', short: 'height', unit: 'mm', words: ['below the magnet', 'above it'] },

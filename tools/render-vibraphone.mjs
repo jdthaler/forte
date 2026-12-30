@@ -3,7 +3,7 @@
 //
 // Name demos NN-what-you-hear; the landing page plays the first one.
 
-import { INSTRUMENT, DEFAULTS, PRESETS } from '../vibraphone/src/vibraphone-instrument.js';
+import { INSTRUMENT, DEFAULTS } from '../vibraphone/src/vibraphone-instrument.js';
 import { loadEngine } from './engine.mjs';
 import { renderEngine, withRoom, saveExample } from './audio-util.mjs';
 
@@ -11,7 +11,6 @@ const VibraphoneEngine = await loadEngine(INSTRUMENT);
 
 const FS = 48000, SLUG = 'vibraphone';
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
-const preset = (name, o = {}) => ({ ...DEFAULTS, ...PRESETS.find((p) => p.name.startsWith(name)).p, ...o });
 const play = (p, seconds, events) => { const e = new VibraphoneEngine(FS); e.setParams(p); return renderEngine(e, seconds, events, FS); };
 const notes = (t0, dt, keys, vel, len = dt) => keys.flatMap((k, i) => [[t0 + i * dt, 'on', k, vel], [t0 + i * dt + len, 'off', k]]);
 const chord = (t, keys, vel, len, spread = 0.012) => keys.flatMap((k, i) => [[t + i * spread, 'on', k, vel], [t + len, 'off', k]]);

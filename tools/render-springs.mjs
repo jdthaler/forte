@@ -16,7 +16,6 @@ const play = (p, seconds, events) => { const e = new SpringEngine(FS); e.setPara
 // notes: [time, key, length, velocity]
 const notes = (list) => list.flatMap(([t, k, len, v = 0.7]) => [[t, 'on', k, v], [t + len, 'off', k, 0.5]]);
 const cat = (...parts) => [0, 1].map((c) => Float64Array.from(parts.flatMap((p) => [...p[c]])));
-const rest = (s) => [new Float64Array(Math.round(s * FS)), new Float64Array(Math.round(s * FS))];
 
 // 1. A tune: a walking bass on the big springs under a melody on the small ones, two springs a key.
 function tune() {

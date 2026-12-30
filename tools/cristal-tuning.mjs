@@ -41,7 +41,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const worst = cents.reduce((w, c, i) => (Math.abs(c) > Math.abs(w[0]) ? [c, i + KEY_MIN] : w), [0, 0]);
   console.log(`keys ${KEY_MIN}–${KEY_MAX}: worst ${worst[0].toFixed(2)} ¢ at ${worst[1]}; mean |·| ${(cents.reduce((s, c) => s + Math.abs(c), 0) / cents.length).toFixed(2)} ¢`);
   if (process.argv.includes('--check')) process.exit(0);
-  const old = readFileSync(OUT, 'utf8').match(/CUT\[88\] = \{([^}]*)\}/)[1].split(',').map(Number).filter((x, i, a) => i < 88);
+  const old = readFileSync(OUT, 'utf8').match(/CUT\[88\] = \{([^}]*)\}/)[1].split(',').map(Number).filter((x, i) => i < 88);
   const flat = old.map((f, i) => f - cents[i]); // sounding c cents off: cut it c cents the other way
   const rows = [];
   for (let i = 0; i < 88; i += 11) rows.push('  ' + flat.slice(i, i + 11).map((x) => x.toFixed(2)).join(', ') + ',');

@@ -154,7 +154,7 @@ export class PickupView {
     this.hands.begin(ctx);
     const D = this.D;
     if (!D) return;
-    const muted = css('--muted'), grid = css('--grid'), accent = css('--accent'), acc2 = css('--accent-2'), adv = viewLevel() === 2;
+    const grid = css('--grid'), accent = css('--accent'), acc2 = css('--accent-2'), adv = viewLevel() === 2;
     const { T, y0 } = D, span = 4e-3, split = Math.round(h * 0.58);
     let cMax = 0, sMax = 0; // the most capacitance (F), and the steepest (F/m)
     for (let k = 0; k < T.n; k++) cMax = Math.max(cMax, T.c[k]);

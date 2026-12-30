@@ -624,6 +624,12 @@ cantilever ratios, Hammond gear tables, published Kerr quasinormal
 frequencies, Adler's locking range, and more. They then check that each
 engine plays what its model predicts.
 
+`npm run lint` checks every script for likely mistakes with ESLint, and
+`node tools/check-pages.mjs` opens every page in Chromium, checking it
+against the accessibility standard among much else. These two need tools
+from npm, which `npm run setup` puts in `tools/node_modules/`; the site
+itself needs nothing.
+
 ## Layout
 
 ```

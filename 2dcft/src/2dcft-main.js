@@ -4,7 +4,7 @@ import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { frame, say, textOnAdvanced, viewLevel, viewTools } from '../../shared/plot.js';
 import { INSTRUMENT } from './2dcft-instrument.js';
-import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, earLines, asFraction, massOn, massive, fluxOn, gauged, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName, chargeOf, keptQuench, boundaryStates, quenchEnd, pickupsOf, keyed, keyName, branchOf, lockOf, massNow, gaugeOn, dualOn, strikeOf, warmth } from './2dcft-params.js';
+import { MINIMALS, ISINGS, BEYONDS, ISOLATED as ISOLATED_NAMES, C1_IDS, SERIES, theoryId, member, controlsOf, mOf, lOf, radiusOf, primaryList, earLines, asFraction, massOn, fluxOn, gauged, minimalFlow, seriesFlow, primaryAt, familyHead, opened, stripEnds, endName, chargeOf, keptQuench, boundaryStates, quenchEnd, pickupsOf, keyed, keyName, branchOf, lockOf, massNow, gaugeOn, dualOn, strikeOf, warmth } from './2dcft-params.js';
 import { tunedFreq } from '../../shared/tuning.js';
 import { wasmModel } from './2dcft-wasm.js';
 import { handles } from '../../shared/handles.js';
@@ -1069,7 +1069,7 @@ const lineTools = viewTools($('#lines'), { across: { label: 'Across', options: {
 animate(() => {
   const { ctx, w, h } = fit($('#lines'));
   ctx.clearRect(0, 0, w, h);
-  const { ring, lines } = playing(), P = inNote(shell.P, ring);
+  const { ring, lines } = playing();
   const top = Math.max(8, Math.min(64, 20000 / ring.f)), lo = lines.some((l) => l.f < 0.99 * ring.f) ? 0.5 : 1; // (a hot ring's probe can sound under the note)
   const adv = viewLevel() === 2, hz = adv && lineTools.across === 'hz', linear = adv && lineTools.up === 'linear', ampOf = (l) => l.amp * (l.gl ? Math.max(Math.hypot(...l.gl), Math.hypot(...l.gr)) : 1);
   const most = linear ? Math.max(1e-3, ...lines.map(ampOf)) : 1;

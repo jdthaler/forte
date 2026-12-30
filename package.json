@@ -7,6 +7,8 @@
   "type": "module",
   "scripts": {
     "test": "node tools/test-all.mjs",
+    "setup": "npm --prefix tools ci",
+    "lint": "tools/node_modules/.bin/eslint -c tools/eslint.config.mjs .",
     "serve": "python3 -m http.server 8765"
   }
 }

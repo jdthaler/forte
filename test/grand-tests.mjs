@@ -289,7 +289,7 @@ test('the bridge drains every partial at its model rate, up to 10 kHz, at 44.1 a
   for (const fs of [44100, 48000]) for (const key of [84, 96]) {
     // a full blow's pitch glide would move the partials off the frequencies the decay is read at;
     // the undamped treble's strings, ringing along, would add to them
-    const p = P({ stringing: 'single', tilt: 0, gFrame: 3e-3, hardness: 3, kc: false, sympathy: 0 }), km = keyModel(key, p, null, fs);
+    const p = P({ stringing: 'single', tilt: 0, gFrame: 3e-3, hardness: 3, kc: false, sympathy: 0 }), km = keyModel(key, p, fs);
     const x = render(p, [[0, 'on', key, 1]], 1.2, fs).x;
     for (const pp of km.partials) {
       if (pp.f < 1500) continue;

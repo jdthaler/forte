@@ -335,7 +335,7 @@ test('Press after the note has died: a beam makes its state from nothing, at Pre
     }
   }
   // the press let go, the state dies at its own width; pressed again, it comes back; its key up, it does not
-  const f = 440, rho = P({ width: PARTICLES.rho }), rms = (x, t0, t1) => { const n0 = Math.round(t0 * FS), n1 = Math.round(t1 * FS); return Math.sqrt((2 * x.subarray(n0, n1).reduce((s, v) => s + v * v, 0)) / (n1 - n0)); };
+  const rho = P({ width: PARTICLES.rho }), rms = (x, t0, t1) => { const n0 = Math.round(t0 * FS), n1 = Math.round(t1 * FS); return Math.sqrt((2 * x.subarray(n0, n1).reduce((s, v) => s + v * v, 0)) / (n1 - n0)); };
   const x = play(rho, [[0, 'on', 69, 1], [at(1), 'pressure', 1, 69], [at(1.5), 'pressure', 0, 69], [at(2), 'pressure', 1, 69], [at(2.5), 'off', 69], [at(3), 'pressure', 0, 69], [at(3.1), 'pressure', 1, 69]], 3.6);
   near(rms(x, 1.2, 1.4), OUT, 0.01, 'pressed'); near(rms(x, 2.2, 2.4), OUT, 0.01, 'pressed again');
   for (const [t0, t1] of [[0.5, 1], [1.8, 2], [2.8, 3.6]]) assert.ok(x.subarray(Math.round(at(t0) * FS), Math.round(at(t1) * FS)).every((v) => v === 0), `silent from ${t0} to ${t1} s`);

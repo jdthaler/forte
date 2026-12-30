@@ -107,7 +107,7 @@ animate((t) => {
   if (!visible(cv)) return;
   const { ctx, w, h } = fit(cv);
   ctx.clearRect(0, 0, w, h);
-  const P = shell.P, { f, K, delta } = note(P), phi = cycle(delta, K), n = phi.length - 1;
+  const P = shell.P, { K, delta } = note(P), phi = cycle(delta, K), n = phi.length - 1;
   const acc = css('--accent'), acc2 = css('--accent-2'), grid = css('--grid'), muted = css('--muted');
   // the circle, with the phase's speed around it, and the phase now (one cycle every 1.6 s)
   const R = Math.max(4, Math.min(viewLevel() ? (h - 44) / 3.1 : h * 0.31, w * 0.13)), cx = R * 1.6 + 6, cy = viewLevel() ? Math.min(h - R * 1.5 - 4, h / 2 + 16) : h / 2;

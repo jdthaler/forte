@@ -273,7 +273,7 @@ test('from rest too, a hard key buzzes: its coup waits until the hand has the wh
 const pairLevels = (unison, key, sec = 8) => {
   const e = engine(P({ ...quiet, chanterelles: true, unison })), out = []; let sum = 0, n = 0;
   e.noteOn(key, 0.4); run(e, 1);
-  run(e, sec, FS, (x, i) => { for (let j = 0; j < bl; j++) sum += bL[j] ** 2 + bR[j] ** 2; if (++n === 12) { out.push(sum); sum = n = 0; } });
+  run(e, sec, FS, () => { for (let j = 0; j < bl; j++) sum += bL[j] ** 2 + bR[j] ** 2; if (++n === 12) { out.push(sum); sum = n = 0; } });
   return out;
 };
 test('the two chanterelles beat at the difference of their pitches, and fall into step when tuned closer than about 2 ¢', () => {

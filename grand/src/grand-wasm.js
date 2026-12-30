@@ -93,7 +93,7 @@ export async function wasmModel() {
   const x = await ready(), s = scratch(x), params = nativeParams(BUILD);
   return {
     Engine: GrandWasmEngine,
-    keyModel(m, P, board = null, fs = 48000) {
+    keyModel(m, P, fs = 48000) {
       const a = s.f64(params.length);
       params.forEach((p, i) => { a[i] = nativeValue(p, P[p.id]); });
       return unpackKey(x, x.grand_key_model(s.at, m, fs));
