@@ -190,7 +190,11 @@ animate(() => {
   ctx.clearRect(0, 0, w, h);
   const P = shell.P, c0 = c0Of(P), notes = Array.from({ length: 12 }, (_, pc) => model.keyNote(60 + pc, c0, P));
   const span = Math.max(5, ...notes.map((n) => Math.ceil(Math.abs(n.cents) / 5) * 5));
-  const F = frame(ctx, w, h, { lines: false, x: { lo: 0.5, hi: 12.5, name: 'note, and its slots', words: ['C', 'B'], ticks: NOTE_NAMES.map((_, i) => i + 1), format: (i) => NOTE_NAMES[i - 1] }, y: { lo: -span, hi: span, name: 'off the tuning', unit: '¢', words: ['flat', 'sharp'] } });
+  const F = frame(ctx, w, h, {
+    lines: false,
+    x: { lo: 0.5, hi: 12.5, name: 'note, and its slots', words: ['C', 'B'], ticks: NOTE_NAMES.map((_, i) => i + 1), format: (i) => NOTE_NAMES[i - 1] },
+    y: { lo: -span, hi: span, name: 'off the tuning', unit: '¢', words: ['flat', 'sharp'] },
+  });
   const { l: x0, r: x1, b: floor } = F.box, { Y } = F, bw = (x1 - x0) / 12;
   ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(x0, Y(0)); ctx.lineTo(x1, Y(0)); ctx.stroke();
   notes.forEach((n, pc) => {
