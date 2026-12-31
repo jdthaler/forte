@@ -1,6 +1,7 @@
 // pipes-main.js — the page: wires the shell to the engine and draws the views.
 
 import { createShell } from '../../shared/shell.js';
+import { buildAhead } from '../../shared/ahead.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { frame, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
@@ -8,7 +9,7 @@ import { keyFreq } from '../../shared/dsp.js';
 import { INSTRUMENT } from './pipes-instrument.js';
 import { RANKS, STOPS, CP, SPREAD, OFFSET_STOPPED, AIR, engaged, organName, footage } from './pipes-data.js';
 import { wasmModel } from './pipes-wasm.js';
-import { TUNING_KEEP, tuningCents, tuningRatio } from '../../shared/tuning.js';
+import { tuningRatio } from '../../shared/tuning.js';
 
 // The views draw what the engine plays: the WebAssembly model (the same physics as the engine, in C++).
 const M = await wasmModel();
@@ -25,39 +26,21 @@ new SpectrogramView($('#spectrogram'), { spectrum });
 // A key's six pipes (each voiced by a linear analysis, about a millisecond a key) go with its note
 // to the engine, built by the page's WebAssembly model, so the audio thread never voices them. Built
 // ahead, a key at a time, when the page is idle.
-const packed = new Map();
-const voicing = (P) => `${P.cutup}|${P.gain}|${P.offset}|${tuningCents(P).join()}`; // (the pipes are cut for the keyboard's tuning too)
-function keyData(key, P) {
-  const id = `${key}|${voicing(P)}`;
-  let d = packed.get(id);
-  if (!d) { d = M.keyModels(key, P); if (packed.size > 256) packed.clear(); packed.set(id, d); }
-  return d;
-}
-const noteData = (key, vel, P) => keyData(key, P);
-let warm = null;
-function warmUp() {
-  clearTimeout(warm);
-  const v = voicing(shell.P), keys = [];
-  const [lo, hi] = shell.P.fullRange ? INSTRUMENT.range : INSTRUMENT.compass.keys; // the keys that play
-  for (let k = lo; k <= hi; k++) if (!packed.has(`${k}|${v}`)) keys.push(k);
-  keys.sort((a, b) => Math.abs(a - focus) - Math.abs(b - focus));
-  const step = () => {
-    const k = keys.shift();
-    if (k === undefined || v !== voicing(shell.P)) return;
-    keyData(k, shell.P);
-    warm = setTimeout(step, 15);
-  };
-  warm = setTimeout(step, 200);
-}
+const ahead = buildAhead({
+  instrument: INSTRUMENT,
+  cut: ['cutup', 'gain', 'offset'],
+  build: (key, P) => M.keyModels(key, P),
+  now: () => ({ P: shell.P, key: focus }),
+});
 
 const shell = createShell({
   ...INSTRUMENT,
-  noteData,
+  noteData: ahead.noteData,
   base: 48,
   arrows: { param: 'velocity', step: 0.05 },
   onAudio: (a) => spectrum.setAnalyser(a.analyser),
   onNoteOn: (key) => { focus = key; shell.keys.focus?.(key); updateModel(); },
-  onParam: (id) => { if (['cutup', 'gain', 'offset', 'fullRange', '*', ...TUNING_KEEP].includes(id)) warmUp(); updateModel(); },
+  onParam: (id) => { ahead.changed(id); updateModel(); },
   onMessage: (m) => {
     if (m.type !== 'pipe') return;
     msg = m;
@@ -266,4 +249,4 @@ animate(() => {
 }, wcv);
 
 updateModel();
-warmUp();
+ahead.start();

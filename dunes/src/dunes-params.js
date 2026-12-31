@@ -1,7 +1,7 @@
 // dunes-params.js — the knobs. Every parameter has a physical meaning and
 // a unit; the hint says what it does to the sound.
 
-import { VENUE } from '../../shared/chain.js';
+import { VENUE, roomParam, volumeParam } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
 import { under } from '../../shared/under.js';
 
@@ -10,6 +10,7 @@ const pct = (v) => `${(v * 100).toFixed(0)} %`;
 export const SORTING_WORDS = [[0.35, 'very well sorted'], [0.5, 'well sorted'], [0.71, 'moderately well sorted'], [1, 'moderately sorted'], [2, 'poorly sorted'], [Infinity, 'very poorly sorted']];
 export const sortingWord = (v) => SORTING_WORDS.find(([top]) => v < top)[1];
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'The dune',
@@ -45,9 +46,9 @@ export const GROUPS = [
   {
     title: 'Output',
     params: [
-      { id: 'room', label: 'Room', min: 0, max: 1, def: 0.15, step: 0.01, fmt: pct },
+      roomParam(0.15),
       VENUE,
-      { id: 'volume', label: 'Volume', perform: true, min: 0, max: 2, def: 0.8, step: 0.01, fmt: (v) => `${(20 * Math.log10(Math.max(v, 1e-3))).toFixed(1)} dB` },
+      volumeParam(0.8),
     ],
   },
   TUNING_GROUP,
@@ -55,6 +56,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Voices to play', [
     { name: 'Desert sand, very well sorted: in step', p: {} },

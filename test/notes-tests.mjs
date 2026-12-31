@@ -6,10 +6,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { renderMarkdown, typesetQuotes } from '../shared/markdown.js';
 import { INSTRUMENTS } from '../shared/registry.js';
+import { test, done } from './suite.mjs';
 
-let failures = 0;
-function test(name, fn) {
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); } }
 const R = new URL('../', import.meta.url);
 const REPO = 'https://github.com/jdthaler/forte/blob/live/';
 const md = (src, o) => renderMarkdown(src, o).html;
@@ -128,5 +126,4 @@ for (const inst of INSTRUMENTS.filter((i) => i.ready)) {
   });
 }
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

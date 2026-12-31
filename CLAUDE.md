@@ -41,7 +41,11 @@ goes on as before.
   worker's copy (`sw.js`, `tools/offline.mjs`), starts its audio, and
   tries a release; the `pages` job runs it.
 - `npm run lint` checks every script for likely mistakes (ESLint,
-  `tools/eslint.config.mjs`). `npm run setup` installs it, and axe-core for
+  `tools/eslint.config.mjs`), and the lines a branch adds for length: 160
+  characters, where a text counts for 20 (`tools/long-lines.mjs`; the older
+  long lines are split as they are worked on). It ends with `npm run types`, which holds `shared/` and
+  the instruments' descriptors to `shared/types.js` (TypeScript as a checker only; the code stays
+  JavaScript). `npm run setup` installs ESLint and TypeScript, and axe-core for
   the page checks, into `tools/node_modules/` (once a clone). They are only
   for the checks: the site still depends on nothing.
 - `CI=1 npm test` is what GitHub Actions runs: it skips the CPU-timing

@@ -1,7 +1,7 @@
 // fortepiano-params.js — the knobs. Every parameter has a physical meaning and a
 // unit; the hint says what it does to the sound.
 
-import { VENUE } from '../../shared/chain.js';
+import { VENUE, roomParam, volumeParam } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
 import { under } from '../../shared/under.js';
 
@@ -10,6 +10,7 @@ export const hammerSpeed = (vel) => 0.2 * 20 ** Math.min(1, Math.max(0, vel));
 
 const x = (v) => `×${v < 1 ? v.toFixed(2) : v.toFixed(v < 10 ? 2 : 1)}`;
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Hammers',
@@ -52,9 +53,9 @@ export const GROUPS = [
   {
     title: 'Output',
     params: [
-      { id: 'room', label: 'Room', min: 0, max: 1, step: 0.01, def: 0.18, fmt: (v) => `${(v * 100).toFixed(0)} %` },
+      roomParam(0.18),
       VENUE,
-      { id: 'volume', label: 'Volume', perform: true, min: 0, max: 2, step: 0.01, def: 0.8, fmt: (v) => `${(20 * Math.log10(Math.max(v, 1e-3))).toFixed(1)} dB` },
+      volumeParam(0.8),
     ],
   },
   TUNING_GROUP,
@@ -62,6 +63,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Voices to play', [
     { name: 'Viennese fortepiano, after Walter', p: {} },

@@ -10,11 +10,8 @@ import { riseModel, KEYS } from '../shared/rise.js';
 import { DIMENSIONS } from '../shared/moves.js';
 import { FADERS, riseProgram } from '../shared/midi.js';
 import * as sx from '../shared/rise-sysex.js';
+import { test, done } from './suite.mjs';
 
-let failures = 0;
-function test(name, fn) {
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} vs ${b}`);
 const clock = () => { let t = 0; return { now: () => t, at: (s) => { t = s; } }; };
 const bend = (ch, semis, range = 48) => { const b = Math.round((semis / range) * 8191) + 8192; return [0xe0 | ch, b & 127, b >> 7]; };
@@ -168,5 +165,4 @@ test('the panel\'s model ignores SysEx and clock', () => {
   assert.equal(m.fingers.size, 0); assert.ok(Number.isNaN(m.last.glide));
 });
 
-if (failures) { console.log(`\n${failures} failed`); process.exit(1); }
-console.log('\nall passed');
+await done();

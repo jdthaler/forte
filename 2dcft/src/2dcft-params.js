@@ -3,7 +3,7 @@
 // sized so that its lightest state's energy is the key's note; a strike heats it, and what is
 // heard is its thermal spectrum, each line at its state's energy, as loud as the energy it holds.
 
-import { VENUE } from '../../shared/chain.js';
+import { VENUE, roomParam, volumeParam } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
 import { under } from '../../shared/under.js';
 
@@ -189,6 +189,7 @@ export const radiusOf = (P) => {
 // The theories with names of their own, for the Named theory list (a page's alone): [key, name, its controls in each
 // family it is in]. Choosing one sets the controls for it in the family on show, where it is one of it, else in the
 // first; the list shows the name of the theory the controls name (namedOf), or none.
+/** @type {[key: string, name: string, ...controls: any[]][]} */
 export const NAMED_THEORIES = [
   ['ising', 'Ising model: c = ½', { theory: 'minimal', series: 'A', m: 3 }, { theory: 'parafermions', k: 2 }, { theory: 'coset', ck: 1, cl: 1 }, { theory: 'fermions', fermion: 'ising' }],
   ['tricritical', 'Tricritical Ising model: c = 7/10', { theory: 'minimal', series: 'A', m: 4 }, { theory: 'superconformal', m: 3 }, { theory: 'coset', ck: 1, cl: 2 }],
@@ -202,7 +203,7 @@ export const NAMED_THEORIES = [
   ['ising2', 'Ising², two Ising models: c = 1', { theory: 'orbifold', radius: Math.SQRT2 }, { theory: 'ising', series: 'A', m: 3 }],
   ['z4', 'ℤ₄ parafermions: c = 1', { theory: 'orbifold', radius: SQRT3 }, { theory: 'parafermions', k: 4 }],
   ['potts4', 'Four-state Potts model: c = 1', { theory: 'orbifold', radius: 2 }],
-  ...ISOLATED.map(([id, name]) => [id, `${name}: c = 1`, { theory: 'isolated', isolated: id }]),
+  .../** @type {any[]} */ (ISOLATED.map(([id, name]) => [id, `${name}: c = 1`, { theory: 'isolated', isolated: id }])),
   ['z5', 'ℤ₅ parafermions: c = 8/7, the lowest known above 1', { theory: 'parafermions', k: 5 }],
   ['tt', 'Tricritical Ising²: c = 7/5', { theory: 'tt' }],
 ];
@@ -519,7 +520,7 @@ export const familyHead = (t, R, h, hb, pinned = false) => {
       // ((m, n) and (−m, −n) have one family: the first with a positive m, or n)
       if (m || n) take(h - (m / R + n * R) ** 2 / 4, hb - (m / R - n * R) ** 2 / 4, { probe: 'primary', momentum: m, winding: n, ...(t === 'orbifold' && { twist: 'untwisted' }) }, Math.abs(m) + Math.abs(n) + (m < 0 || (!m && n < 0) ? 0.5 : 0));
     }
-    if (t === 'orbifold') for (const [twist, h0] of [['sigma', 1 / 16], ['tau', 9 / 16]]) take(h - h0, hb - h0, { probe: 'primary', twist });
+    if (t === 'orbifold') for (const [twist, h0] of Object.entries({ sigma: 1 / 16, tau: 9 / 16 })) take(h - h0, hb - h0, { probe: 'primary', twist });
   } else (primaryList.of?.(t, t === 'orbifold' ? R : null) ?? []).slice(0, 48).forEach((f, i) => take(h - f.h, hb - f.hb, { probe: 'primary', primary: i + 1 }));
   return best?.c ?? null;
 };
@@ -716,6 +717,7 @@ const earName = (key, P) => {
 };
 const EAR_HINT = 'The operator the pickups read, when T + T̄ strikes the ring; the list offers what the theory has. The right pickup reads the mirror image of the left’s: a mirror exchanges the left movers and the right movers, so T and T̄, and ∂X and ∂̄X, are one in each ear. A pickup hears what its operator and the strike’s share, Σ (p_a − p_b) ⟨a|O′|b⟩⟨b|T + T̄|a⟩, so an operator that moves the ring between other states than T + T̄ does is silent. A line of T at level k carries ⟨[L_k, L₋ₖ]⟩ = 2k⟨h⟩ + c(k³ − k)/12, and of T̄ the same with ⟨h̄⟩. T hears the left movers’ lines alone, T̄ the right movers’, and T − T̄, the momentum density, the left’s less the right’s: on a ring that does not turn the two are alike, so at the strike point T − T̄ is silent, and Rotation brings it in. On the circle, ∂X∂̄X (the modulus) hears a line by k⟨p_L p_R⟩: silent at R = 1, where momentum and winding weigh alike, and on a cold ring without a Flux; ∂X and ∂̄X hear k⟨p_L⟩ and k⟨p_R⟩, silent without a Flux. On the Ising model of the free fermions (Family), ε hears a line by k⟨ε⟩/2, the ring’s one-point function of ε, from its σ states: silent on a cold ring, sounding as it warms (Ring temperature). Both the modulus and ε are loudest at a Ring temperature near 0.2 quanta, about 15 dB under T + T̄, and fade again as it rises: by modular invariance a hot ring is a cold one seen the other way round, and holds them as little. Each is normalised as T + T̄ is, and levelled with it. Where one is silent with the settings (under a ten-thousandth of T + T̄’s sound at the strike point), the list says so, and why.';
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'The mode',
@@ -921,9 +923,9 @@ export const GROUPS = [
   {
     title: 'Output',
     params: [
-      { id: 'room', label: 'Room', min: 0, max: 1, def: 0.25, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} %` },
+      roomParam(0.25),
       VENUE,
-      { id: 'volume', label: 'Volume', perform: true, min: 0, max: 2, def: 0.8, step: 0.01, fmt: (v) => `${(20 * Math.log10(Math.max(v, 1e-3))).toFixed(1)} dB` },
+      volumeParam(0.8),
     ],
   },
   TUNING_GROUP,
@@ -938,6 +940,7 @@ export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((
 // radii where the self-dual point is R = 1 (his r × √2). The isolated theories have no radius:
 // there the radius and the mod wheel change nothing.
 // The presets, under a heading each in the Presets menu (group).
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Central charge 1: the catalog', [
     { name: 'Golden radius: a bell', p: {} },

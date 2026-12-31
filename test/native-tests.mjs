@@ -13,12 +13,8 @@ import { Limiter, CEILING } from '../shared/limiter.js';
 import { LIMITER } from '../shared/chain.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { scripts, play, summarise, compare, referenceFile, toleranceFor } from '../tools/render-reference.mjs';
+import { test, done } from './suite.mjs';
 
-let failures = 0;
-async function test(name, fn) {
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { await fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const R = new URL('../', import.meta.url);
 const slugs = ['template', ...INSTRUMENTS.filter((i) => i.ready).map((i) => i.id)];
 
@@ -116,5 +112,4 @@ for (const slug of ported) {
   });
 }
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

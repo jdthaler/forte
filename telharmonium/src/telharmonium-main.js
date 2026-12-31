@@ -6,12 +6,12 @@ import { frame, say, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
 import { INSTRUMENT } from './telharmonium-instrument.js';
 import { wasmModel } from './telharmonium-wasm.js';
+import { NOTE_NAMES } from '../../shared/dsp.js';
 import { tunedFreq } from '../../shared/tuning.js';
 
 // The views draw what the engine plays: its model, from the same C++, built as WebAssembly.
 const model = await wasmModel();
 const { HARMONICS } = model;
-const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 
 const $ = (s) => document.querySelector(s);
 const spectrum = new SpectrumView($('#spectrum'), { fLo: 25, fHi: 12000 });
@@ -56,7 +56,7 @@ function harmonicsOf(key, P) {
 
 function update() {
   const P = shell.P, k = harmonicsOf(focus, P);
-  $('#focus-name').textContent = `${noteName(focus)} · ${NAMES[k.shaft]} shaft`;
+  $('#focus-name').textContent = `${noteName(focus)} · ${NOTE_NAMES[k.shaft]} shaft`;
   spectrum.set(k.base, k.harmonics.filter((x) => x.exists && x.level > 0).map((x) => ({ f: x.f, alpha: 0.25 + 0.7 * x.level })));
   info();
 }
@@ -69,7 +69,7 @@ function info() {
   const on = k.harmonics.filter((x) => x.exists && x.level > 0);
   const rows = [
     ['note', `${fmtHz(k.base)} · ${just}`],
-    ['alternator', `${teeth1906(k.teeth)} teeth on the ${NAMES[k.shaft]} shaft (turning ${rpm.toFixed(0)} rpm, counted as the 1906 C-shaft’s)`],
+    ['alternator', `${teeth1906(k.teeth)} teeth on the ${NOTE_NAMES[k.shaft]} shaft (turning ${rpm.toFixed(0)} rpm, counted as the 1906 C-shaft’s)`],
     ['harmonics', on.length ? on.map((x) => `${x.h}: ${fmtHz(x.f)} (${x.level >= 0.999 ? 'full' : `${dB(x.level).toFixed(0)} dB`})`).join(' · ') : 'every stop off'],
     ['missing', k.harmonics.filter((x) => !x.exists).map((x) => x.h).join(', ') || 'none: the shaft carries all eight'],
     ['manual', `${k.manual ? 'II (melody)' : 'I (accompaniment)'}, on its own line`],
@@ -103,7 +103,7 @@ animate((t) => {
   const ink = css('--text'), muted = css('--muted'), grid = css('--grid'), acc = css('--accent');
   for (let pc = 0; pc < 12; pc++) {
     const y = headroom + (pc + 0.5) * rowH, missing = eight && !model.built(pc);
-    say(ctx, { basic: NAMES[pc], advanced: NAMES[pc] }, 4, y + 3.5, { size: Math.min(11, rowH), color: missing ? muted : ink });
+    say(ctx, { basic: NOTE_NAMES[pc], advanced: NOTE_NAMES[pc] }, 4, y + 3.5, { size: Math.min(11, rowH), color: missing ? muted : ink });
     ctx.strokeStyle = missing ? grid : muted; ctx.setLineDash(missing ? [3, 4] : []);
     ctx.lineWidth = Math.max(1, rowH * 0.12);
     ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(right, y); ctx.stroke();

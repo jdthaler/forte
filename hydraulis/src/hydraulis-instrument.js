@@ -11,6 +11,7 @@ export { GROUPS, DEFAULTS, PRESETS };
 export const KEY_LO = 55, KEY_HI = 79;   // G3–G5: two octaves (Aquincum's thirteen keys spanned about a twelfth)
 export const KEY_MIN = 21, KEY_MAX = 108; // A0–C8, with the full range open
 
+/** @type {import('../../shared/types.js').Instrument} */
 export const INSTRUMENT = {
   id: 'hydraulis',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)

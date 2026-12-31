@@ -22,6 +22,8 @@
 //                   control has it (pluginValue); gesture(i, on) round it, so the host records it; and
 //   note(key, vel)  a note played in a view (vel 0: let go)
 
+/** @import { Instrument } from './types.js' */
+
 export const host = (() => {
   try { return window.parent !== window ? window.parent.forteViews ?? null : null; } catch { return null; } // another origin's frame: not ours
 })();
@@ -157,6 +159,7 @@ export function graph() {
 // The page's audio, from the plugin: { ctx, node, analyser, chain, … } as shell.startAudio makes
 // them. wasm: the descriptor's (its module and class, for the messages); onUpdate(u) hears each
 // of the window's polls before the engine's messages go to node.port.onmessage.
+/** @type {(wasm: Instrument['wasm'], onUpdate: (update: any) => void) => Promise<any>} */
 export async function pluginAudio(wasm, onUpdate) {
   fs = host.fs || fs;
   let translate = null;
@@ -207,7 +210,7 @@ export function keysFrom({ on, off, pedal }) {
 
 // The computer's keys play the window's instrument: the frame passes them on to the window.
 if (inPlugin) {
-  for (const type of ['keydown', 'keyup']) {
+  for (const type of /** @type {const} */ (['keydown', 'keyup'])) {
     addEventListener(type, (e) => {
       if (e.target?.closest?.('input, select, textarea')) return;
       e.preventDefault(); e.stopImmediatePropagation();

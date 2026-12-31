@@ -4,9 +4,7 @@
 import assert from 'node:assert/strict';
 import { measureAll, TARGET } from '../tools/loudness.mjs';
 import { INSTRUMENTS, byId } from '../shared/registry.js';
-
-let failures = 0;
-function test(name, fn) { try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); } }
+import { test, done } from './suite.mjs';
 
 const rows = await measureAll();
 console.log(`loudness of one default C4, target ${TARGET} LUFS (momentary max)`);
@@ -24,5 +22,4 @@ for (const r of rows) {
   });
 }
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

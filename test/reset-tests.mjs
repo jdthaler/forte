@@ -7,11 +7,8 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { INSTRUMENTS } from '../shared/registry.js';
 import { savedPresets, clearSettings, siteFiles, newest } from '../shared/reset.js';
 import { filesIn } from '../tools/offline.mjs';
+import { test, done } from './suite.mjs';
 
-let failures = 0;
-function test(name, fn) {
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const R = new URL('../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, R), 'utf8');
 
@@ -93,5 +90,4 @@ test('a file the server doesn\'t give stops it, so nothing is cleared', () => {
   assert.match(none.error ?? '', /sw\.js: HTTP 500/);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

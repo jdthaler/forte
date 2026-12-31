@@ -12,18 +12,13 @@ import { INSTRUMENT } from '../bubbles/src/bubbles-instrument.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { wasmModel } from '../bubbles/src/bubbles-wasm.js';
 import { DEFAULTS, GROUPS, PRESETS } from '../bubbles/src/bubbles-params.js';
+import { test, done } from './suite.mjs';
 
 const BubbleEngine = await loadEngine(INSTRUMENT);
 const { ambient, nozzleEnv, keyRadius, riseSpeed, riseDistance, fastestRate, peakPressure, snapGain, ...model } = await wasmModel();
 const acoustics = (R, env) => model.acoustics(R, env, {});
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const cents = (a, b) => 1200 * Math.log2(a / b);
 const rel = (a, b) => Math.abs(a / b - 1);
@@ -645,5 +640,4 @@ test('CPU: ten held keys at 48 kHz in well under 30 % of real time (default rate
   }
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

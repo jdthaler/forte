@@ -6,7 +6,7 @@
 //       'play'   → how the computer keyboard plays
 
 import { MATERIALS, SHAPES } from './materials.js';
-import { VENUE } from '../../shared/chain.js';
+import { VENUE, roomParam, volumeParam } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
 import { under } from '../../shared/under.js';
 
@@ -17,6 +17,7 @@ const touchOf = (speed) => Math.log(speed / 0.25) / Math.log(24);
 
 const ribbon = (P) => P.shape === 'ribbon';
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'String',
@@ -133,9 +134,9 @@ export const GROUPS = [
   {
     id: 'output', title: 'Output', open: false,
     params: [
-      { id: 'room', label: 'Room', kind: 'mix', min: 0, max: 1, step: 0.01, def: 0.25, fmt: (v) => `${(v * 100).toFixed(0)} %` },
+      roomParam(0.25, { kind: 'mix' }),
       VENUE,
-      { id: 'volume', label: 'Volume', perform: true, kind: 'mix', min: 0, max: 2, step: 0.01, def: 0.8, fmt: (v) => `${(20 * Math.log10(Math.max(v, 1e-3))).toFixed(1)} dB` },
+      volumeParam(0.8, { kind: 'mix' }),
     ],
   },
   TUNING_GROUP,
@@ -144,6 +145,7 @@ export const GROUPS = [
 export const ALL_PARAMS = GROUPS.flatMap((g) => g.params);
 export const DEFAULTS = Object.fromEntries(ALL_PARAMS.map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Voices to play', [
     { name: 'Concert grand (steel wire)', p: {} },

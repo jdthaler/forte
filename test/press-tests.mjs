@@ -11,11 +11,7 @@
 
 import assert from 'node:assert/strict';
 import { player } from '../tools/headless.mjs';
-
-let failures = 0;
-async function test(name, fn) {
-  try { await fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
+import { test, done } from './suite.mjs';
 
 const fs = 24000, AT = 0.3, END = 2.5;
 const HOW = {
@@ -102,5 +98,4 @@ await test(`a note's own press (MPE) sets the level it holds, in place of the st
   assert.deepEqual(wrong, []);
 });
 
-if (failures) { console.log(`\n${failures} failed`); process.exit(1); }
-console.log('\nall passed');
+await done();

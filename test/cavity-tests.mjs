@@ -12,16 +12,12 @@ import { wasmModel } from '../cavity/src/cavity-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq } from '../shared/dsp.js';
 import { symEig } from '../shared/linalg.js';
+import { test, done } from './suite.mjs';
 
 const CavityEngine = await loadEngine(INSTRUMENT);
 const Model = await wasmModel();
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); } }
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const QUIET = { lorentz: 0, offset: 0, qhom: 1e6 }; // the effects a test is not about, out of the way
 
@@ -579,5 +575,4 @@ test('CPU: ten voices, a held bunch train, faster than real time ×4', () => {
   assert.ok(x > 4, `×${x.toFixed(1)} real time`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

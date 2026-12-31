@@ -12,6 +12,7 @@ import { INSTRUMENT } from '../harpsichord/src/harpsichord-instrument.js';
 import { wasmModel } from '../harpsichord/src/harpsichord-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { DEFAULTS, GROUPS, PRESETS, KEY_LO, KEY_HI, ROWS, BUILDS } from '../harpsichord/src/harpsichord-params.js';
+import { test, done } from './suite.mjs';
 
 const HarpsichordEngine = await loadEngine(INSTRUMENT);
 const {
@@ -67,12 +68,6 @@ function releaseForceClosed(EI, len, Kz, o, mu = 0) {
 const uniform = (kTip, overlap, mu = 0, fore = 1, len = 3.5e-3) => ({ len, overlap, s0: len - overlap, kTip, EI0: (kTip * len ** 3) / 3, tau: 0, mu, fore });
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const cents = (a, b) => 1200 * Math.log2(a / b);
 const near = (a, b, tol, what = '') => assert.ok(Math.abs(a - b) <= tol * Math.abs(b), `${what} ${a} vs ${b} (±${(tol * 100).toFixed(2)} %)`);
@@ -777,5 +772,4 @@ test('CPU: 10 keys of 8′ 8′ 4′ coupled (30 strings) at 48 kHz in under 30 
   assert.ok(load < 0.3, `${(load * 100).toFixed(1)} % of real time`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

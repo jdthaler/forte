@@ -6,11 +6,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { INSTRUMENTS } from '../shared/registry.js';
 import { kept, offlineFiles, withFiles, filesIn, differences, hashOf } from '../tools/offline.mjs';
+import { test, done } from './suite.mjs';
 
-let failures = 0;
-function test(name, fn) {
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const R = new URL('../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, R), 'utf8');
 const ready = INSTRUMENTS.filter((i) => i.ready);
@@ -46,6 +43,8 @@ test('every file a page loads, and every module those import, is kept', () => {
     const u = new URL(ref.split('#')[0].split('?')[0], new URL(from, R));
     return u.href.startsWith(R.href) ? decodeURIComponent(u.href.slice(R.href.length)) : null;
   };
+  // ({import('…') names a type in a comment, shared/types.js: no page loads it)
+  const IMPORTED = /^\s*(?:import|export)\s[^'"]*?from\s+'([^']+)'|^\s*import\s+'([^']+)'|(?<!\{)\bimport\('(\.[^']+)'\)/gm;
   const visit = (f, from) => {
     if (f === null || seen.has(f)) return;
     seen.add(f);
@@ -55,7 +54,7 @@ test('every file a page loads, and every module those import, is kept', () => {
     if (f.endsWith('.html')) {
       for (const m of text.matchAll(/<(?:script|link|img)\b[^>]*?\b(?:src|href)="([^"]+)"/g)) visit(local(m[1], f), f);
     } else if (f.endsWith('.js')) {
-      for (const m of text.matchAll(/^\s*(?:import|export)\s[^'"]*?from\s+'([^']+)'|^\s*import\s+'([^']+)'|\bimport\('(\.[^']+)'\)/gm)) visit(local(m[1] ?? m[2] ?? m[3], f), f);
+      for (const m of text.matchAll(IMPORTED)) visit(local(m[1] ?? m[2] ?? m[3], f), f);
     }
   };
   for (const p of ['', 'credits/', ...ready.map((i) => `${i.id}/`)]) visit(p, 'the site');
@@ -112,5 +111,4 @@ test('every page registers the service worker (shared/boot.js first in its head)
   assert.match(read('shared/boot.js'), /serviceWorker\.register/);
 });
 
-if (failures) { console.log(`\n${failures} failure(s)`); process.exit(1); }
-console.log('\nall offline tests passed');
+await done();

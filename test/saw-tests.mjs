@@ -11,17 +11,12 @@ import { wasmModel } from '../saw/src/saw-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { tunedFreq } from '../shared/tuning.js';
 import { solveTrapped } from '../tools/saw-native-table.mjs';
+import { test, done } from './suite.mjs';
 
 const SawEngine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const P = (o = {}) => ({ ...DEFAULTS, vibrato: 0, ...o }); // still knees unless a test shakes them
 const keyF = (k, o) => tunedFreq(P(o), k);
 const cents = (a, b) => 1200 * Math.log2(a / b);
@@ -326,5 +321,4 @@ test('CPU: ten bowed saws play at least 10 times faster than real time', () => {
   assert.ok(ms < 2000 / 10, `${ms.toFixed(0)} ms for 2 s`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

@@ -12,16 +12,12 @@ import { wasmModel } from '../cuore/src/cuore-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { tunedFreq } from '../shared/tuning.js';
 import { keyPan } from '../shared/dsp.js';
+import { test, done } from './suite.mjs';
 
 const CuoreEngine = await loadEngine(INSTRUMENT);
 const model = await wasmModel();
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  const t0 = performance.now(); try { fn(); console.log("  ok  ", name, process.env.TIMES ? `${(performance.now() - t0).toFixed(0)} ms` : ""); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); } }
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const MEV = 1.602176634e-13, KB = 1.380649e-23, NA = 6.02214076e23;
 const C = model.constants;
@@ -364,5 +360,4 @@ test('Quality: past 24 crystals at Medium and 12 at Low the oldest\'s heater sto
   assert.ok(!slow.every((v, i) => v === slowMed[i]), 'at a larger speed-up Medium takes fewer steps');
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

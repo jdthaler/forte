@@ -32,7 +32,7 @@
   };
   var lost = function (err) { return !!err && err.name === 'LoadError'; };
   addEventListener('error', function (e) {
-    var el = e.target;
+    var el = /** @type {any} */ (e.target);
     if (el && el !== window) { // an element's file, of the site's own (not a browser extension's)
       var file = el.tagName === 'SCRIPT' ? el.src : el.tagName === 'LINK' && el.rel === 'stylesheet' ? el.href : '';
       if (file.indexOf(location.origin) === 0) warn(LOST);
@@ -49,7 +49,13 @@
 // waits for the one before. They are asked for here, all at once: what every instrument's page
 // loads from shared/ (test/offline-tests.mjs keeps the list), and the three files each has of its own.
 (function () {
-  var SHARED = ['chain', 'dropdown', 'expression', 'faces', 'focus', 'handles', 'impulses', 'in-plugin', 'info', 'keyboard', 'latency', 'layout', 'markdown', 'midi', 'midi-panel', 'moves', 'mpe', 'nav', 'notes', 'planets', 'plot', 'preset-menus', 'presets', 'quality', 'readout', 'registry', 'shell', 'tour', 'tuning', 'under', 'user-presets', 'views', 'wasm', 'world'];
+  var SHARED = [
+    'chain', 'dropdown', 'dsp', 'expression', 'faces', 'focus', 'handles', 'impulses', 'in-plugin', 'info',
+    'keyboard', 'latency', 'layout', 'markdown', 'midi', 'midi-panel', 'moves', 'mpe', 'nav', 'notes', 'planets',
+    'plot', 'preset-menus', 'presets', 'quality', 'readout', 'registry', 'shell', 'shell-audio', 'shell-controls',
+    'shell-midi', 'shell-notes', 'shell-plugin', 'shell-settings', 'shell-typing', 'toast', 'tour', 'tuning', 'under',
+    'user-presets', 'views', 'wasm', 'world'
+  ];
   var me = document.currentScript, id = (/([^/]+)\/(?:index\.html)?$/.exec(location.pathname) || [])[1];
   if (!me || me.getAttribute('src') !== '../shared/boot.js' || !id || id === 'credits') return;
   var ask = function (rel, href, as) {
@@ -256,11 +262,11 @@
       checked = now();
       return reg.update().then(function () {
         var w = reg.installing;
-        return w && new Promise(function (done, fail) {
+        return w && /** @type {Promise<void>} */ (new Promise(function (done, fail) {
           var look = function () { if (w.state === 'redundant') fail(new Error('The new release didn’t download')); else if (w.state !== 'installing') done(); };
           w.addEventListener('statechange', look);
           look();
-        });
+        }));
       });
     },
     load: load

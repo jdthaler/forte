@@ -9,6 +9,7 @@ import { EXPRESSION } from '../../shared/expression.js';
 export { GROUPS, DEFAULTS, PRESETS };
 export { HORNS } from './brass-params.js';
 
+/** @type {import('../../shared/types.js').Instrument} */
 export const INSTRUMENT = {
   id: 'brass',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)

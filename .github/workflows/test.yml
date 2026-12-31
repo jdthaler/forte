@@ -35,7 +35,7 @@ jobs:
       - name: Versions and release notes
         if: github.event_name == 'pull_request'
         run: node tools/release.mjs --check-pr "origin/${{ github.base_ref }}" "${{ github.event.pull_request.head.sha }}"
-      # what is likely a mistake in any script (tools/eslint.config.mjs)
+      # what is likely a mistake in any script (tools/eslint.config.mjs), a new line too long, and what isn't as shared/types.js has it
       - name: Lint
         run: npm run setup && npm run lint
       - run: npm test

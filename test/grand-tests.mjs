@@ -13,6 +13,7 @@ import { loadEngine } from '../tools/engine.mjs';
 import { DEFAULTS, GROUPS } from '../grand/src/grand-params.js';
 import { renderEngine, fft } from '../tools/audio-util.mjs';
 import { keyFreq } from '../shared/dsp.js';
+import { test, done } from './suite.mjs';
 
 const GrandEngine = await loadEngine(INSTRUMENT);
 const { keyModel, boardModel, boardMobility, boardResponse, sinFT } = await wasmModel();
@@ -28,11 +29,6 @@ const octaveStretch = (B) => 1200 * Math.log2(Math.sqrt(1 + 4 * B) / Math.sqrt(1
 
 const FS = 48000, TAU = 2 * Math.PI;
 const t00 = performance.now();
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); } }
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const cents = (a, b) => 1200 * Math.log2(a / b);
 
@@ -715,5 +711,4 @@ test('CPU follows the sound: died-away partials stop being integrated; the page 
 });
 
 console.log(`\n${((performance.now() - t00) / 1000).toFixed(1)} s`);
-console.log(failures ? `${failures} FAILED` : 'all passed');
-process.exit(failures ? 1 : 0);
+await done();

@@ -15,8 +15,11 @@
 // `mpe.slide` (with a parameter to slide: slideOf), Press where it has `aftertouch` or `mpe.press`,
 // and Lift where it has `lift` (what a slow or a fast release does).
 
+/** @import { Group } from './types.js' */
+
 export const EXPRESSION_IDS = ['strikeOn', 'glideOn', 'slideOn', 'pressOn', 'liftOn'];
 
+/** @type {Group} */
 export const EXPRESSION = {
   id: 'expression',
   title: 'Expression',

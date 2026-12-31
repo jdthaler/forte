@@ -11,6 +11,7 @@ export { GROUPS, DEFAULTS, PRESETS };
 // The highest Bohr line a packet keeps: 20 kHz, or 0.45 fs at a low sample rate.
 export const fMax = (fs) => Math.min(20000, 0.45 * fs);
 
+/** @type {import('../../shared/types.js').Instrument} */
 export const INSTRUMENT = {
   id: 'quantum',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)

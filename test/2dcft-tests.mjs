@@ -21,6 +21,7 @@ import { tunedFreq } from '../shared/tuning.js';
 import { slideValue } from '../shared/midi.js';
 import { slideOf } from '../shared/expression.js';
 import { wardTable, familyDensity, probeDensity, outcomes, fieldState, fieldGrid, fieldEnergy, seed } from '../2dcft/src/2dcft-sheet.js';
+import { test, done } from './suite.mjs';
 
 const Engine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
@@ -28,11 +29,6 @@ const C1 = M.THEORIES.slice(0, 5); // the c = 1 catalog; the minimal models foll
 const MINIMAL_IDS = M.THEORIES.slice(5, 65), ISINGS = M.THEORIES.slice(65, 125), BEYOND = M.THEORIES.slice(125);
 
 const FS = 48000, TAU = 2 * Math.PI, OUT = 0.04, BL = 128, DEG = Math.PI / 180;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); } }
 const P = (o = {}) => ({ ...DEFAULTS, pickup: 0, ...o }); // (the pickups together at the strike, unless a test sets them apart)
 const near = (a, b, rel, what) => assert.ok(Math.abs(a - b) <= rel * Math.abs(b), `${what}: ${a} vs ${b} (± ${(100 * rel).toPrecision(2)} %)`);
 const cents = (a, b) => 1200 * Math.log2(a / b);
@@ -3812,5 +3808,4 @@ test('the two keyboards in the engine: the Potts model\'s eight keys and W₃\'s
   assert.ok(lineDb(y, 792, 0.05, 0.5) > -60 && lineDb(y, 792, 0.9, 1.4) < lineDb(y, 792, 0.05, 0.5) - 40, 'a key W₃ has not falls silent');
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

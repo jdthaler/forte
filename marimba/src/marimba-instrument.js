@@ -16,6 +16,7 @@ export const COMPASS = { marimba: [36, 96], xylophone: [65, 108] };
 // what makes little sense on it: off by default and in its presets (shared/expression.js)
 const OFF = ['glide', 'lift'];
 
+/** @type {import('../../shared/types.js').Instrument} */
 export const INSTRUMENT = {
   id: 'marimba',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)

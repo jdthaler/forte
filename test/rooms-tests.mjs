@@ -9,11 +9,8 @@ import { FS_SHIM, webAudioIR } from '../tools/audio-util.mjs';
 import { INSTRUMENTS } from '../shared/registry.js';
 import { choosePreset } from '../shared/presets.js';
 import { loadInstrument } from '../tools/headless.mjs';
+import { test, done } from './suite.mjs';
 
-let failures = 0;
-function test(name, fn) {
-  return Promise.resolve().then(fn).then(() => console.log('  ok  ', name), (e) => { failures++; console.log('  FAIL', name, '\n       ', e.message); });
-}
 const FS = 48000, halls = VENUES.filter((v) => v.size);
 const irs = new Map(halls.map((v) => [v.id, venueIR(FS_SHIM(FS), v.id)]));
 const energy = (x, a = 0, b = x.length) => { let e = 0; for (let i = a; i < b; i++) e += x[i] * x[i]; return e; };
@@ -107,5 +104,4 @@ await test('every instrument with a room offers the venue beside it, keeps it ac
   }
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

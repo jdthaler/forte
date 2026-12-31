@@ -9,11 +9,8 @@ import { createMoves, moveAll, sliderAt, sliderValue, farEnd, SLOTS, DIMENSIONS,
 import { FADERS, ccValue, controlled, controllersOf, pageMpe, setMpeMode } from '../shared/midi.js';
 import { EXPRESSION_IDS, responds, slideOf } from '../shared/expression.js';
 import { player, defaultsOf, loadInstrument, paramsOf } from '../tools/headless.mjs';
+import { test, done } from './suite.mjs';
 
-let failures = 0;
-async function test(name, fn) {
-  try { await fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const near = (a, b, eps, what) => assert.ok(Math.abs(a - b) <= eps, `${what}: ${a} against ${b}`);
 
 // a page's storage and clock, as far as the moves use them
@@ -250,5 +247,4 @@ await test('and what it says of a glide is a slider in its range, the control’
   for (const I of shown.filter((J) => J.shows.press)) assert.ok(responds(I, 'pressOn'), I.id);
 });
 
-console.log(failures ? `\n${failures} failed` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

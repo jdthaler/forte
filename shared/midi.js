@@ -61,6 +61,9 @@
 
 import { unfocus } from './focus.js';
 import { MODES, createMpe, bendRatio } from './mpe.js';
+import { noteName } from './dsp.js';
+import { toast } from './toast.js';
+/** @import { Group, Message, Params } from './types.js' */
 
 const KEY = 'forte/midi/v1';
 const TOUCH_KEY = 'forte/touch/v1';
@@ -130,19 +133,16 @@ const shiftText = ({ octave: o, transpose: t } = shift) => {
 // play; name: the instrument's, where there is more than one; open: the label of the checkbox that
 // would play it (a historical compass's Full range); octave and transpose: how far Octave and
 // Transpose moved it, a MIDI key's (shiftOf())
-const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-const keyName = (m) => NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
 export function rangeWarning(key, lo, hi, { name = '', open = '', octave = 0, transpose = 0 } = {}) {
   const moved = shiftText({ octave, transpose });
-  return `${name ? `${name}: ` : ''}${keyName(key)} is out of range (${keyName(lo)}–${keyName(hi)}).`
+  return `${name ? `${name}: ` : ''}${noteName(key)} is out of range (${noteName(lo)}–${noteName(hi)}).`
     + (open ? ` Tick ${open} to play it.` : '')
     + (moved ? ` MIDI keys play ${moved}: Octave and Transpose are in the MIDI panel, above the keys.` : '');
 }
 
 // Without the User Activation API (older browsers), let the notes through as before.
 const mayPlay = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
-// (shell.js is imported here only when needed: the tools import this module in Node)
-const needClick = () => import('./shell.js').then(({ toast }) => toast('MIDI is on: click the page once to let the browser make sound'));
+const needClick = () => toast('MIDI is on: click the page once to let the browser make sound');
 
 /**
  * A foot controller's switches as the pedals Forte knows: CC80 (General Purpose 5) is the
@@ -181,7 +181,7 @@ export function choosePreset(n) {
   if (!sel) return;
   const presets = presetChoices();
   const o = presets[n];
-  import('./shell.js').then(({ toast }) => toast(o ? `Preset ${n + 1}: ${o.text}` : `No preset ${n + 1} here (there are ${presets.length})`), () => {});
+  toast(o ? `Preset ${n + 1}: ${o.text}` : `No preset ${n + 1} here (there are ${presets.length})`);
   if (!o) return;
   sel.value = o.value;
   sel.dispatchEvent(new Event('change', { bubbles: true }));
@@ -283,6 +283,8 @@ function rise(fn) {
  * startMIDI({ onMIDI, status, button, controllers }): controllers is the page's map of the
  * controllers its instrument takes (controllersOf): one it maps (an organ's CC11) is the
  * instrument's and not the shared one's.
+ * @param {{ onMIDI: (e: { data: Uint8Array | number[] }) => void, status?: (text: string) => void, button?: HTMLElement | null,
+ *   controllers?: Record<number, any> }} how
  */
 export function startMIDI({ onMIDI, status = () => {}, button = null, controllers = {} }) {
   if (!navigator.requestMIDIAccess) { status('No Web MIDI in this browser (try Chrome, Edge or Firefox)'); return; }
@@ -355,7 +357,7 @@ export function startMIDI({ onMIDI, status = () => {}, button = null, controller
       for (const id of [...feet]) if (!acc.inputs.has(id)) { feet.delete(id); foot((f) => f.input(id, '', false)); }
       status(names.length ? `MIDI: ${names.join(', ')}` : 'MIDI: no devices');
       tell();
-      if (names.length && !said && keyShift()) import('./shell.js').then(({ toast }) => toast(`MIDI keys play ${shiftText()}: Octave and Transpose are in the MIDI panel, above the keys`), () => {});
+      if (names.length && !said && keyShift()) toast(`MIDI keys play ${shiftText()}: Octave and Transpose are in the MIDI panel, above the keys`);
       said ||= names.length > 0;
       // no FC-300 known, and a device not asked yet: ask, where SysEx is allowed already
       const fresh = [...acc.inputs.values()].filter((inp) => inp.state !== 'disconnected' && !seaboards.has(inp.id) && !sought.has(inp.id));
@@ -571,8 +573,8 @@ export function mpeSwitch() {
   };
   const flip = () => {
     setMpeMode(mpe === 'off' ? 'auto' : 'off');
-    import('./shell.js').then(({ toast }) => toast(mpe === 'off' ? 'MPE off: a controller plays notes alone, its glide, slide and press move nothing'
-      : 'MPE on: each finger bends, slides and presses its own note, where the instrument lets it'), () => {});
+    toast(mpe === 'off' ? 'MPE off: a controller plays notes alone, its glide, slide and press move nothing'
+      : 'MPE on: each finger bends, slides and presses its own note, where the instrument lets it');
   };
   sw.addEventListener('click', () => { flip(); unfocus(sw); });
   name.addEventListener('click', () => sw.click());
@@ -590,8 +592,10 @@ export function midiSettings(ids = ['touch', 'oneWaySlide', 'octave', 'transpose
   const box = document.createElement('div');
   box.className = 'forte-midi-settings';
   box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'MIDI settings');
+  /** @type {(n: number) => [number, string][]} */
   const steps = (n) => Array.from({ length: 2 * n + 1 }, (_, i) => [i - n, signed(i - n)]);
-  for (const [id, name, title, options, value, set] of [
+  /** @type {[id: string, name?: string, title?: string, options?: any[], value?: any, set?: (v: string) => void][]} */
+  const rows = [
     ['touch', 'Velocity curve', 'How hard a MIDI key has to be struck, on every instrument. Soft makes a light touch louder, Hard asks for a firmer one; Normal is the velocity as the keyboard sends it.',
       TOUCH.map((t, i) => [i, t.name]), touchIndex, (v) => setTouch(+v)],
     ['mpe'],
@@ -601,7 +605,8 @@ export function midiSettings(ids = ['touch', 'oneWaySlide', 'octave', 'transpose
       steps(OCTAVES), shift.octave, (v) => setShift({ octave: +v })],
     ['transpose', 'Transpose', 'Plays the MIDI keys up to twelve semitones higher or lower, so a piece fingered in one key sounds in another. The keys on the screen and the computer keys play what they show.',
       steps(SEMITONES).map(([v, t]) => [v, v ? `${t} semitone${Math.abs(v) > 1 ? 's' : ''}` : t]), shift.transpose, (v) => setShift({ transpose: +v })],
-  ]) {
+  ];
+  for (const [id, name, title, options, value, set] of rows) {
     if (!ids.includes(id)) continue;
     if (id === 'mpe') { const sw = mpeSwitch(); box.append(sw); continue; }
     const row = document.createElement('label');
@@ -698,6 +703,8 @@ export function createSostenuto() {
  * notes hold sets the level a note holds at: forte/engine.h notePressure).
  * moves (shared/moves.js) hears them all, and has those the player gave a control of their own (moves.takes)
  * to itself: the engine isn't sent them. notes.settle(d) lets go of what the engine was sent of dimension d.
+ * @param {{ post: (m: Message) => void, params: () => Params, slide?: any, modWheel?: any,
+ *   groups?: Group[], moves?: any }} how
  */
 export function pageMpe({ post, params, slide, modWheel, groups = [], moves = null }) {
   const wheel = slide ?? (modWheel && (typeof modWheel === 'string' ? { param: modWheel } : modWheel));
@@ -724,7 +731,7 @@ export function pageMpe({ post, params, slide, modWheel, groups = [], moves = nu
       gathering = null;
       if (mpe.active() !== on) {
         on = mpe.active();
-        if (mpe.mode === 'auto') import('./shell.js').then(({ toast }) => toast(on ? `MPE on: each note on a channel of its own (${mpe.members(0) + mpe.members(1)} channels)` : 'MPE off'));
+        if (mpe.mode === 'auto') toast(on ? `MPE on: each note on a channel of its own (${mpe.members(0) + mpe.members(1)} channels)` : 'MPE off');
       }
       return { own, with: got?.length ? got : undefined };
     },
@@ -746,6 +753,7 @@ export function pageMpe({ post, params, slide, modWheel, groups = [], moves = nu
  * A controller's five touch controls, as a Seaboard RISE sends them in its MIDI mode (white
  * lights; ROLI Dashboard can move them to other CCs): three faders, then the XY pad's X and Y.
  * An instrument's descriptor gives each a parameter in `faders` ([fader 1, 2, 3, X, Y]).
+ * @type {[number, string][]}
  */
 export const FADERS = [[107, 'Fader 1'], [109, 'Fader 2'], [111, 'Fader 3'], [113, 'Pad X'], [114, 'Pad Y']];
 
@@ -797,7 +805,7 @@ export function tellFader(cc, p) {
   const f = FADERS.find(([n]) => n === cc);
   if (!f || !p || told.has(cc)) return;
   told.add(cc);
-  import('./shell.js').then(({ toast }) => toast(`${f[1]} (CC${cc}): ${p.label}`));
+  toast(`${f[1]} (CC${cc}): ${p.label}`);
 }
 
 /** Turn MIDI on without a click when this site turned it on before and the browser still grants it. */

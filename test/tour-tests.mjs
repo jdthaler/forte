@@ -9,11 +9,8 @@ import { INSTRUMENTS } from '../shared/registry.js';
 import { presetParams, valid, complete } from '../shared/presets.js';
 import { renderMarkdown } from '../shared/markdown.js';
 import { midi, note, chord, run, score, length } from '../shared/tour.js';
+import { test, done } from './suite.mjs';
 
-let failures = 0;
-async function test(name, fn) {
-  try { await fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message.replace(/\n/g, '\n        ')); }
-}
 const R = new URL('../', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, R), 'utf8');
 
@@ -104,5 +101,4 @@ for (const P of PAGES) {
   });
 }
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

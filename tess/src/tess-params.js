@@ -3,13 +3,14 @@
 // Exoplanet Survey Satellite (TESS) sees it: the star's light, dimmed once an orbit, is played
 // as sound, sped up so that the planet's year is the key's note.
 
-import { VENUE } from '../../shared/chain.js';
+import { VENUE, roomParam, volumeParam } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
 import { under } from '../../shared/under.js';
 
 const ppm = (v) => (v >= 0.01 ? `${(v * 100).toFixed(1)} %` : `${(v * 1e6).toFixed(0)} ppm`);
 const days = (v) => (v < 1 ? `${(v * 24).toFixed(1)} hours` : `${v.toFixed(2)} days`);
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'The star',
@@ -50,9 +51,9 @@ export const GROUPS = [
   {
     title: 'Output',
     params: [
-      { id: 'room', label: 'Room', min: 0, max: 1, def: 0.25, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} %` },
+      roomParam(0.25),
       VENUE,
-      { id: 'volume', label: 'Volume', perform: true, min: 0, max: 2, def: 0.8, step: 0.01, fmt: (v) => `${(20 * Math.log10(Math.max(v, 1e-3))).toFixed(1)} dB` },
+      volumeParam(0.8),
     ],
   },
   TUNING_GROUP,
@@ -62,6 +63,7 @@ export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((
 
 // Real systems TESS found, with the numbers of their discovery papers (the NASA Exoplanet
 // Archive's solutions; see the README): each preset puts the planet's own year on A4.
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Planets round other stars', [
     { name: 'A hot Jupiter round a Sun-like star', p: {} },

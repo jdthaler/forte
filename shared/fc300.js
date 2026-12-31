@@ -263,7 +263,7 @@ export function fc300Panel() {
   async function find() {
     const acc = await access();
     const names = new Set(inputs.values()), wanted = prefs().name;
-    const outs = live(acc.outputs).sort((a, b) => (names.has(b.name) || b.name === wanted) - (names.has(a.name) || a.name === wanted));
+    const outs = live(acc.outputs).sort((a, b) => Number(names.has(b.name) || b.name === wanted) - Number(names.has(a.name) || a.name === wanted));
     for (const out of outs) {
       const got = await new Promise((resolve) => {
         const ins = live(acc.inputs);

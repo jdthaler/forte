@@ -5,7 +5,7 @@
 //       'mix'    → Web Audio graph (room, volume)
 
 import { DRAWBARS } from './tonewheels.js';
-import { VENUE } from '../../shared/chain.js';
+import { VENUE, roomParam, volumeParam } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
 import { under } from '../../shared/under.js';
 
@@ -13,6 +13,7 @@ const f1 = (u) => (v) => `${v.toFixed(1)} ${u}`;
 const f2 = (u) => (v) => `${v.toFixed(2)} ${u}`;
 const db = (v, off = -80) => (v <= off + 1 ? 'off' : `${v.toFixed(0)} dB`);
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     id: 'gen', title: 'Tonewheels',
@@ -122,9 +123,9 @@ export const GROUPS = [
   {
     id: 'output', title: 'Output',
     params: [
-      { id: 'room', label: 'Room', kind: 'mix', min: 0, max: 1, step: 0.01, def: 0.2, fmt: (v) => `${(v * 100).toFixed(0)} %` },
+      roomParam(0.2, { kind: 'mix' }),
       VENUE,
-      { id: 'volume', label: 'Volume', perform: true, kind: 'mix', min: 0, max: 2, step: 0.01, def: 0.8, fmt: (v) => `${(20 * Math.log10(Math.max(v, 1e-3))).toFixed(1)} dB` },
+      volumeParam(0.8, { kind: 'mix' }),
     ],
   },
   TUNING_GROUP,
@@ -140,6 +141,7 @@ export const CONSOLE_DEFAULTS = {
 // shared/wasm.js): the page keeps it in P as CONSOLE_DEFAULTS has it, and get(P) gives these
 // parameters' values from such a P. The Leslie's one switch has the bypass, the two speeds, and
 // the rotors stopped (the engine's brake: any speed but slow or fast).
+/** @type {import('../../shared/types.js').Group[]} */
 export const CONSOLE_GROUPS = [
   {
     id: 'drawbars', title: 'Drawbars',
@@ -167,6 +169,7 @@ export const CONSOLE_GROUPS = [
     ],
   },
 ];
+/** @type {import('../../shared/types.js').Console} */
 export const CONSOLE = {
   groups: CONSOLE_GROUPS,
   defaults: CONSOLE_DEFAULTS,
@@ -191,6 +194,7 @@ export const DEFAULTS = {
 
 const reg = (s) => s.replace(/\s/g, '').split('').map(Number);
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Jazz, gospel and rock', [
     { name: 'Jazz trio: 88 8000 000, third percussion, fast', p: { drawbars: reg('888000000'), percOn: true, percThird: true, percFast: true, vib: 'C3', leslie: 'slow' } },

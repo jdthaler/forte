@@ -15,17 +15,12 @@ import { SEG, segment, curve, hum, sigmas } from '../abracadabra/src/abracadabra
 import { TOUR } from '../abracadabra/src/abracadabra-tour.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq, keyPan } from '../shared/dsp.js';
+import { test, done } from './suite.mjs';
 
 const Engine = await loadEngine(INSTRUMENT);
 const M = await wasmModel(), K = M.constants;
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} vs ${b} (± ${tol})`);
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const C = 299792.458; // km/s
@@ -454,5 +449,4 @@ test('CPU: ten keys with a stream and the noise render well faster than real tim
   assert.ok(load < 0.15, `load ${(100 * load).toFixed(1)} %`);
 });
 
-if (failures) { console.log(`\n${failures} failed`); process.exit(1); }
-console.log('\nall passed');
+await done();

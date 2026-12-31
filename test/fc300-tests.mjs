@@ -9,11 +9,8 @@ import assert from 'node:assert/strict';
 import * as sx from '../shared/fc300-sysex.js';
 import { footModel, drive, face, PEDALS } from '../shared/fc300.js';
 import { createInput, volumePedal, pedalVolume, pedalGain, setLevel } from '../shared/midi.js';
+import { test, done } from './suite.mjs';
 
-let failures = 0;
-function test(name, fn) {
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const hex = (m) => m.map((b) => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
 const clock = () => { let t = 0; return { now: () => t, at: (s) => { t = s; } }; };
 
@@ -158,5 +155,4 @@ test('a device\'s CC7 moves the Volume control where the page has one; a song\'s
   } finally { volumePedal(null); setLevel(7, 127); setLevel(11, 127); }
 });
 
-if (failures) { console.log(`\n${failures} failing`); process.exit(1); }
-console.log('\nall passed');
+await done();

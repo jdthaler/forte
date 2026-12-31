@@ -87,7 +87,7 @@ function pushButtons(wrap, p, select) {
     const to = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.code];
     if (!to || wrap.dataset.choice !== 'buttons' || !controlOwns(e)) return;
     e.preventDefault();
-    row.children[select.selectedIndex + to]?.click();
+    /** @type {HTMLElement} */ (row.children[select.selectedIndex + to])?.click();
   });
   let made = '', need = 0; // the options it has buttons for, and the width they take
   const fit = () => {
@@ -122,8 +122,8 @@ function listSlider(wrap, select, reset) {
   const lab = wrap.querySelector('label'), n = select.options.length;
   const row = document.createElement('div'), val = document.createElement('span'), range = document.createElement('input');
   row.className = 'row'; val.className = 'val';
-  range.type = 'range'; range.min = 0; range.max = Math.max(1, n - 1); range.step = 1;
-  range.dataset.stops = ''; range.style.setProperty('--stops', Math.max(1, n - 1)); // its scale marks each option
+  range.type = 'range'; range.min = '0'; range.max = String(Math.max(1, n - 1)); range.step = '1';
+  range.dataset.stops = ''; range.style.setProperty('--stops', range.max); // its scale marks each option
   range.id = select.id; select.removeAttribute('id'); select.hidden = true; select.tabIndex = -1;
   row.append(lab, val);
   wrap.insertBefore(row, select);
@@ -131,7 +131,7 @@ function listSlider(wrap, select, reset) {
   const say = readout(val, [...select.options].map((o) => o.text));
   const show = () => {
     const i = Math.max(0, select.selectedIndex), text = select.options[i]?.text ?? '';
-    range.value = i; say(text);
+    range.value = String(i); say(text);
     range.setAttribute('aria-valuetext', text);
     range.style.setProperty('--fill', `${(100 * i) / Math.max(1, n - 1)}%`);
   };

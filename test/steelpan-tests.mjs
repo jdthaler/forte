@@ -10,16 +10,12 @@ import { INSTRUMENT, DEFAULTS, PRESETS, GROUPS, KEY_LO, KEY_HI } from '../steelp
 import { wasmModel } from '../steelpan/src/steelpan-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq } from '../shared/dsp.js';
+import { test, done } from './suite.mjs';
 
 const SteelPanEngine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); } }
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const cents = (a, b) => 1200 * Math.log2(a / b);
 const dB = (x) => 20 * Math.log10(Math.max(x, 1e-12));
@@ -493,5 +489,4 @@ test('CPU: 10 notes and their neighbours render faster than 5× real time', () =
   assert.ok(ms < (1000 * sec) / 5, `${ms.toFixed(0)} ms for ${sec} s`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

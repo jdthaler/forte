@@ -3,7 +3,7 @@
 // whistler's nose (the frequency that arrives first) is the note: the top keys are field lines
 // about four Earth radii out, in the plasmasphere, and the bottom ones reach twenty and more.
 
-import { VENUE } from '../../shared/chain.js';
+import { VENUE, roomParam, volumeParam } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
 import { under } from '../../shared/under.js';
 
@@ -12,6 +12,7 @@ const secs = (v) => (v < 1 ? `${(v * 1000).toFixed(0)} ms` : `${v.toFixed(v < 10
 // the plasmapause's L and the Kp that puts it there (Carpenter & Anderson 1992: L = 5.6 − 0.46 Kp)
 const pause = (v) => { const kp = (5.6 - v) / 0.46; return kp >= 0 && kp <= 9 ? `L = ${v.toFixed(2)} (Kp ${kp.toFixed(1)})` : `L = ${v.toFixed(2)}`; };
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'The lightning',
@@ -65,9 +66,9 @@ export const GROUPS = [
   {
     title: 'Output',
     params: [
-      { id: 'room', label: 'Room', min: 0, max: 1, def: 0.25, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} %` },
+      roomParam(0.25),
       VENUE,
-      { id: 'volume', label: 'Volume', perform: true, min: 0, max: 2, def: 0.8, step: 0.01, fmt: (v) => `${(20 * Math.log10(Math.max(v, 1e-3))).toFixed(1)} dB` },
+      volumeParam(0.8),
     ],
   },
   TUNING_GROUP,
@@ -75,6 +76,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Whistlers to play', [
     { name: 'Whistlers at night (Kp 2)', p: {} },

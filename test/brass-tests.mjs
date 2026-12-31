@@ -13,6 +13,7 @@ import { wasmModel } from '../brass/src/brass-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { fft } from '../tools/audio-util.mjs';
 import { keyFreq } from '../shared/dsp.js';
+import { test, done } from './suite.mjs';
 
 const BrassEngine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
@@ -21,12 +22,6 @@ const FS = 48000, C = 343, RHO = 1.2, TAU = 2 * Math.PI, LOSS = 3e-5;
 const [LO, HI] = INSTRUMENT.range;
 const COMPASS = { trombone: [40, 72], trumpet: [54, 84], flugelhorn: [52, 79] }; // E2–C5, F♯3–C6, E3–G5
 const compass = (horn) => { const [a, b] = COMPASS[horn]; return Array.from({ length: b - a + 1 }, (_, i) => a + i); };
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const cents = (a, b) => 1200 * Math.log2(a / b);
 
@@ -529,5 +524,4 @@ test('CPU: eight held notes (trombone, mezzo-forte, B♭1 to F4) at 48 kHz in un
   console.log(`        (${(100 * load).toFixed(1)} % of real time)`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

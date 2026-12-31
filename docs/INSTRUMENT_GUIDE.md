@@ -82,14 +82,18 @@ what a view draws) and for tools that make the C++'s data tables (`tools/*-nativ
 | file | what |
 |---|---|
 | `boot.js` | the first script in every page's `<head>`, a classic one: it offers a reload when one of a page's files didn't load, or when the page loaded a mix of two releases' files, and registers the service worker, `sw.js` at the root, which keeps a copy of the released site for working offline (on https only, so not on `localhost`). The copy is every page and everything a page loads: a page, its scripts, styles, WebAssembly, data and README, the icons; not the demos or the link pictures. Its list is `tools/offline.mjs`'s, by file type, so a new instrument needs nothing; a page that loads a new kind of file (a font, say) needs it added there, and `test/offline-tests.mjs` says so. `node tools/check-offline.mjs` opens every page offline, and one page with a file missing. A new release reaches a page on the way to the next page, or by a reload as soon as nobody is using it (hidden or fresh, with nothing going on), or from **Reload** on the note it shows meanwhile; a part of a page that a reload would cut short cancels the `forte-can-reload` event on `document` while it is busy (a key or the pedal held, the sound still ringing (`chain.js` `ringing`), a song, tour or rhythm playing), and `midi.js` tells it of MIDI playing the page with `forte-activity`. |
-| `shell.js` | everything common to instrument pages: audio graph (room, volume, tone, limiter, analyser), computer keyboard and on-screen keys, MIDI (notes, velocity through the touch curve, CC64, CC66 sostenuto, CC67 soft pedal, CC1, pitch bend), parameter sidebar with presets and local storage, octave shift, toasts. See the header for the config. |
+| `shell.js` | everything common to instrument pages: `createShell` puts its parts together and holds the settings they share (`shell.P`, changed only through `setParam`, `set` and `setAll`). See the header for the config. |
+| `shell-settings.js`, `shell-audio.js`, `shell-notes.js`, `shell-typing.js`, `shell-midi.js`, `shell-controls.js`, `shell-plugin.js` | the shell's parts, one job each: the settings kept in the browser; the audio graph (room, volume, tone, limiter, analyser) and the messages to the engine; keys and pedals, whoever plays them, and Panic; the computer's keyboard and its octave; MIDI (notes, velocity through the touch curve, CC64, CC66 sostenuto, CC67 soft pedal, CC1, pitch bend); the sliders, menus and boxes, and what each shows; and the page in a plugin's window |
+| `toast.js` | `toast(text, action?)`, the line over the keys that says what just happened |
 | `in-plugin.js` | the page inside a plugin's window (its *Views* pane, `native/plugin/editor.html`): with `?plugin` in a frame of that window, the page shows only its views, and they draw what the plugin plays. `pluginAudio` stands in for the audio graph: its analyser reads the plugin's sound as Web Audio's would, and its node's port hears the engine's messages, translated by the engine class's `translate` (`wasm.js`). `shell.js` uses it by itself; the five pages with their own controls call `follow()` with how to set their parameters and play their keys. |
 | `worklet.js` | the generic AudioWorklet processor. It runs your engine's WebAssembly from the bytes the page sends, through its class's `globalThis` name. It also registers `forte-limiter`, the chain's limiter, so a page adds it before building the chain. |
 | `expression.js` | the Expression group every descriptor ends its `groups` with: switches for Strike (velocity), Glide (a note's own bend), Slide (its own CC74), Press (pressure) and Lift (release velocity), on by default except where they make little sense on the instrument: `expression(['glide', 'press'])` in a descriptor's groups turns those off by default (in the plugins too), and `offInPresets(PRESETS, ['glide', 'press'])` in every preset; players can turn any on or off. `expressionOf(I)` gives an instrument's group. A page shows those its instrument answers to (`responds`: `strike`, `mpe`, `modWheel`, `aftertouch` and `lift` from the descriptor; `slideOf`: the parameter a slide moves); the worklet applies them (`createGate`: off, Strike gives every note the computer keys' velocity, Lift a release with none, Glide, Slide and Press nothing, and a switch turned off lets go of the bend, slide or pressure it let through). They are not the engine's parameters (`nativeParams` leaves them out, and the WebAssembly's stop before them); the plugins have those the instrument answers to as its last parameters (`pluginParams`, `gen-native-params.mjs`), applied in `native/plugin/plugin.cpp`, and saved presets carry them. |
+| `types.js` | what an instrument, a parameter, a page's config, the shell and an engine are, for the type check and an editor (JSDoc; no page loads it) |
 | `wasm.js` | loads an instrument's WebAssembly in a page, the worklet or Node, and wraps it in a class with the engine contract (`wasmEngine`); fetch a binary with its `loadBytes`, whose `LoadError` `boot.js` turns into the offer to reload |
 | `chain.js` | the output chain after the engine, built from the descriptor's `chain`: tone low-pass, body or soundboard, room, volume × trim, limiter. Its `silence(on)` fades everything out for Panic, what needs no key too, until the next note. Every page uses it; the plugins rebuild it in C++. |
 | `limiter.js` | the limiter at the end of the chain: Web Audio's compressor curve and makeup gain without its 6 ms look-ahead, as the plugins' `limiter.cpp`, so a page adds no delay to a key |
-| `dsp.js` | `modeCoeffs` (exact two-pole modal resonator), `Biquad`, `OnePole`, `DCBlock`, `Delay` (fractional), `keyPan`, `keyFreq`, `sigmaFromT60` |
+| `ahead.js` | `buildAhead`: what a note needs worked out before it sounds (a bar's modes, a pipe's voicing), built by the page a key at a time from the last one played, and kept until a control changes how the keys are cut |
+| `dsp.js` | `modeCoeffs` (exact two-pole modal resonator), `Biquad`, `OnePole`, `DCBlock`, `Delay` (fractional), `keyPan`, `keyFreq`, `noteName`, `sigmaFromT60` |
 | `linalg.js` | `symEig`, `genEig` (generalised symmetric), `cholesky` |
 | `views.js` | `fit`, `css`, `animate` (every view's loop: four times a second with Reduce Motion on), `SpectrumView` (live spectrum + model markers), `SpectrogramView` (scrolling spectrogram, the markers as ticks), `ScopeView` |
 | `handles.js` | views you can change: `handles(shell, canvas)` gives a view its white rings to drag (`handle`), its things to tap (`choice`) and its notes to press (`note`), each listed as the view draws it, with the label by the pointer, the hand in the view's title that says what can be done, touch, and a plugin window's parameters looked after. A view that fits its scale to what it shows holds it still under a drag with `steady`; one that draws only on a change asks `awake` each frame. Every page's views do it through this one file (see *To fit in*, below). |
@@ -136,6 +140,11 @@ instrument without its page. The page spreads it into `createShell`; the Node to
 play the instrument from it (`tools/headless.mjs`); `tools/gen-native-params.mjs` turns it into
 the C++ tables of the native plugins (docs/PLUGINS.md). It must not touch the DOM, Web Audio or
 browser globals when it is imported.
+
+`shared/types.js` lists every field it may have, and every field of a parameter, a group and a preset, with
+a line on each. The `/** @type … */` line over `INSTRUMENT`, `GROUPS` and `PRESETS` holds them to it:
+`npm run types` finds a field misspelt, missing or of the wrong kind, and an editor such as VS Code shows the
+list as you write. A new field goes into `types.js` first.
 
 ```js
 export const INSTRUMENT = {
@@ -348,7 +357,9 @@ Rules of thumb:
 * **No allocation in `process`.** Allocate per voice, at note-on.
 * **Expensive setup** (eigen-solves, tables) belongs in the model. Cache it
   per key and parameter version. If it is slow (> 5 ms), build it on the
-  page with the WebAssembly model and send it with the page's `noteData`.
+  page with the WebAssembly model and send it with the page's `noteData`:
+  `buildAhead` (`shared/ahead.js`) keeps it and builds every key's while nothing
+  else happens.
 * **Numerical stability.** Prefer exact discretisations (`modeCoeffs`) or
   implicit/symplectic schemes. Solve nonlinear contacts implicitly
   (Newton), and oversample nonlinear stages when they alias.
@@ -396,10 +407,10 @@ leaves a parameter without a control on the page, for a preset to set. End `GROU
 (`shared/tuning.js`: pitch, temperament, its root and the notes of a preset's own scale) and keep its ids
 (`...TUNING_KEEP` in `keep`), and make the model's pitch target each key's equal-tempered
 frequency times `tuningOf(P).ratio(key)` (the generated `<slug>-params.h`; see The native port).
-Keep `volume`
-(0–2, def ≈ 0.8) and `room` (0–1) in an *Output* group, with `VENUE`
-(`shared/chain.js`, the room's space) right after `room`, in `keep` and
-as the chain's `venue`. The Output group is those three and nothing else,
+Keep `roomParam(0.3)`,
+`VENUE` (the room's space) and `volumeParam(0.8)`, all from `shared/chain.js`
+(the number is where each starts), in an *Output* group, in that order, and all three
+in `keep` and in the `chain`. The Output group is those three and nothing else,
 since it is alike for every
 instrument: an instrument's own pickups, swell pedal or stereo spread go
 in a group of their own (the Ribbon Piano's Listening). Keep `velocity`
@@ -817,7 +828,9 @@ template's, which is to be rewritten for the new instrument.
 ### Tests
 
 Copy the pattern in `test/template-tests.mjs`. Each file is a plain Node
-script that prints `ok`/`FAIL` lines and exits non-zero on failure. Get the
+script that runs its tests with `test(name, fn)` from `test/suite.mjs` and
+ends with `await done()`: it prints `ok`/`FAIL` lines and exits non-zero on
+failure. Get the
 engine class with `await loadEngine(INSTRUMENT)` (`tools/engine.mjs`) and the
 model with the `wasmModel()` of `<slug>-wasm.js`: both are the C++, built as
 WebAssembly. Check them against independent physics, written in the test
@@ -847,8 +860,13 @@ the whole file under ~30 s. Aim for 10–25 tests that cover:
 
 `npm test` runs every suite in parallel (`tools/test-all.mjs`) and
 reports all failures; `node tools/test-all.mjs <name>` runs a subset.
-`npm run lint` finds names never used or never defined, and other likely
-mistakes (`npm run setup` installs it, once a clone).
+`npm run lint` finds names never used or never defined, other likely
+mistakes (`npm run setup` installs it, once a clone), and new lines over 160
+characters, where a text counts for 20 (`tools/long-lines.mjs`). Last it runs
+`npm run types`: TypeScript reads `shared/` and the descriptors, with their
+parameters and presets, against `shared/types.js` (`tools/tsconfig.json`). The code stays plain
+JavaScript: what the check can't work out by itself, a JSDoc comment says. A page's own scripts
+and the engines' `<slug>-wasm.js` aren't checked.
 
 The page itself is checked by `node tools/check-pages.mjs <slug>`: in
 headless Chromium at phone, tablet and desktop sizes, no console errors, no

@@ -7,6 +7,7 @@ import { wasmModel } from '../blackhole/src/blackhole-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { DEFAULTS, uFromSpin } from '../blackhole/src/ringdown-params.js';
 import { header as tableHeader, headerFile } from '../tools/blackhole-native-table.mjs';
+import { test, done } from './suite.mjs';
 
 const RingdownEngine = await loadEngine(INSTRUMENT);
 // the model the views call, in the same C++: the QNM bank (the table, interpolated), a key's voice
@@ -15,11 +16,6 @@ const { bank, swsh, spheroidal, strainCurve, keyVoice } = await wasmModel();
 const MSUN_S = 4.925490947e-6;                            // G M☉ / c³ in seconds
 const keyFreq = (m) => 440 * 2 ** ((m - 69) / 12);
 
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); } }
 const close = (z, re, im, tol) => Math.abs(z.re - re) < tol && Math.abs(z.im - im) < tol;
 const table = JSON.parse(readFileSync(new URL('../blackhole/data/qnm-table.json', import.meta.url)));
 
@@ -554,5 +550,4 @@ test('CPU: a strike with its own spin builds its black hole (the modes and their
   assert.ok(ms < 0.5, `${ms.toFixed(3)} ms (a block is 2.7 ms)`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

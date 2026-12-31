@@ -9,6 +9,7 @@ import { INSTRUMENT } from '../piano/src/piano-instrument.js';
 import { wasmModel } from '../piano/src/piano-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { fft } from '../tools/audio-util.mjs';
+import { test, done } from './suite.mjs';
 
 const PianoEngine = await loadEngine(INSTRUMENT);
 const { keyModel, sectionProps } = await wasmModel();
@@ -20,13 +21,6 @@ const voiceData = (key, P, fs = FS) => keyModel(key, P, fs).data;
 const BRIDGE_G = 6e-4;
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real[- ]time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); }
-  catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const rel = (a, b) => Math.abs(a - b) / Math.abs(b);
 
@@ -644,5 +638,4 @@ test('model computation time (taper uses Ritz)', () => {
   console.log(`        uniform: all 88 keys ${(t1 - t0).toFixed(1)} ms; tapered: 5 keys ${(t2 - t1).toFixed(1)} ms`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

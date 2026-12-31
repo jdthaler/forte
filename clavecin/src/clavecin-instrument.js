@@ -14,6 +14,7 @@ export const KEY_MIN = 21, KEY_MAX = 108; // A0–C8, with the full range open
 // what makes little sense on it: off by default and in its presets (shared/expression.js)
 const OFF = ['press'];
 
+/** @type {import('../../shared/types.js').Instrument} */
 export const INSTRUMENT = {
   id: 'clavecin',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)

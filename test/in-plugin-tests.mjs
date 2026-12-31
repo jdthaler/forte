@@ -10,11 +10,8 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { inPlugin, hear, graph, fft, pageValue, pluginValue, keysFrom } from '../shared/in-plugin.js';
 import { INSTRUMENTS } from '../shared/registry.js';
 import { loadInstrument } from '../tools/headless.mjs';
+import { test, done } from './suite.mjs';
 
-let failures = 0;
-async function test(name, fn) {
-  try { await fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} vs ${b} (± ${tol})`);
 const b64 = (x) => Buffer.from(new Float32Array(x).buffer).toString('base64');
 // The views' playhead moves on in real time, as the plugin's sound comes in: hear, then wait
@@ -148,5 +145,4 @@ await test('the translators that read the engine\'s memory read the plugin\'s da
   assert.deepEqual([...e.data], echo.map(Math.fround));
 });
 
-if (failures) { console.log(`\n${failures} failed`); process.exit(1); }
-console.log('\nall in-plugin tests passed');
+await done();

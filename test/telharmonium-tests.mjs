@@ -9,17 +9,12 @@ import { INSTRUMENT, DEFAULTS, PRESETS } from '../telharmonium/src/telharmonium-
 import { wasmModel } from '../telharmonium/src/telharmonium-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { tunedFreq } from '../shared/tuning.js';
+import { test, done } from './suite.mjs';
 
 const TelharmoniumEngine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const preset = (name, o = {}) => P({ ...PRESETS.find((p) => p.name.startsWith(name)).p, ...o });
 const stops = (m, a) => Object.fromEntries(a.map((v, i) => [`${m}${i + 1}`, v]));
@@ -522,5 +517,4 @@ test(`Slide: a key's relay draws its harmonics from the ground tone up, as many 
   }
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

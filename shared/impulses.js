@@ -106,6 +106,7 @@ export function butterworth(high, f, fs) {
   const b0 = (high ? 1 + c : 1 - c) / 2 / a0;
   return [b0, (high ? -2 : 2) * b0, b0, (-2 * c) / a0, (1 - al) / a0];
 }
+/** @type {(coefficients: number[], x: Float64Array<ArrayBuffer>) => Float64Array<ArrayBuffer>} */
 function filter([b0, b1, b2, a1, a2], x) {
   let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
   for (let i = 0; i < x.length; i++) {

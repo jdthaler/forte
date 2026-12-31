@@ -14,6 +14,7 @@ import { loadEngine } from '../tools/engine.mjs';
 import { DEFAULTS, GROUPS, PRESETS, LO, HI, KEY_MIN, KEY_MAX, STRENGTH, MUTE_R } from '../clavier/src/clavier-params.js';
 import { symEig } from '../shared/linalg.js';
 import { keyFreq } from '../shared/dsp.js';
+import { test, done } from './suite.mjs';
 
 const ClavierEngine = await loadEngine(INSTRUMENT);
 const { stringDesign, keyModel, releasedFreqs, pickupWeight, pickupX, pickupMix, pressureCents, lossSigma, toneResponse } = await wasmModel();
@@ -47,13 +48,6 @@ const tensionCents = (S, dT) => 600 * Math.log2((S.T + dT + (Math.PI ** 2 * S.EI
 const duffingShift = (S, n, A) => { const k = (n * Math.PI) / S.L; return (3 * S.EA * k * k * A * A) / (32 * S.T); };
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  const t0 = performance.now();
-  try { fn(); console.log('  ok  ', name, `(${((performance.now() - t0) / 1000).toFixed(1)} s)`); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const cents = (a, b) => 1200 * Math.log2(a / b);
 
@@ -575,5 +569,4 @@ test('CPU: 10 bass voices (the most modes) render well under real time', () => {
   assert.ok(load < 0.3, `${(100 * load).toFixed(1)} %`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

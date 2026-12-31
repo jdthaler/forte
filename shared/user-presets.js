@@ -23,6 +23,7 @@ import { unfocus } from './focus.js';
 import { presetParams, presetFile, readPresetFile, linkHash, readLinkHash, complete, cleanName } from './presets.js';
 import { byId, INSTRUMENTS } from './registry.js';
 import { sheet, show } from './notes.js';
+/** @import { Instrument } from './types.js' */
 
 const NAMES = Object.fromEntries(INSTRUMENTS.map((i) => [i.id, i.name]));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -33,6 +34,10 @@ const USER = '__user:';
 // { instrument, params, get() → every parameter's value, set(values, { swap }) as choosing a preset would (swap: fade across it) }
 export const pageState = {};
 
+/**
+ * @param {{ instrument: Instrument & { name?: string }, get: () => any, set: (values: any, how?: any) => void,
+ *   values?: (P: any) => any, defaults?: any, toast?: (text: string) => void }} how
+ */
 export function attachPresets({ instrument: I, get, set, values = (P) => P, defaults = null, toast = () => {} }) {
   const sel = document.querySelector('#preset');
   if (!sel) return null;

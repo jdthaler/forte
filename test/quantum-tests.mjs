@@ -11,16 +11,12 @@ import { wasmModel } from '../quantum/src/quantum-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { symEig } from '../shared/linalg.js';
 import { keyFreq } from '../shared/dsp.js';
+import { test, done } from './suite.mjs';
 
 const QuantumEngine = await loadEngine(INSTRUMENT);
 const { makePacket } = await wasmModel();
 
 const FS = 48000, PI = Math.PI;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); } }
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const cents = (a, b) => 1200 * Math.log2(a / b);
 const rel = (a, b) => Math.abs(a / b - 1);
@@ -822,5 +818,4 @@ test('CPU: 10 voices render well under real time', () => {
   assert.ok(def < 0.3 && worst < 0.4, `${def}, ${worst}`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

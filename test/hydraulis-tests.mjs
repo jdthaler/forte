@@ -15,16 +15,12 @@ import { loadEngine } from '../tools/engine.mjs';
 import { freqAt } from '../tools/pipes-tuning.mjs';
 import { keyFreq } from '../shared/dsp.js';
 import { TUNING_KEEP, TUNING_PARAMS, tunedFreq } from '../shared/tuning.js';
+import { test, done } from './suite.mjs';
 
 const HydraulisEngine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
 
 const FS = 48000, RHO_W = 1000, G = 9.81;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); } }
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const cents = (a, b) => 1200 * Math.log2(a / b);
 const near = (a, b, tol, what) => assert.ok(Math.abs(a / b - 1) < tol, `${what}: ${a} against ${b}`);
@@ -389,5 +385,4 @@ test('CPU: ten held keys of the open and stopped ranks (20 pipes) with the wind 
   console.log(`        (${(100 * load).toFixed(1)} % of real time)`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

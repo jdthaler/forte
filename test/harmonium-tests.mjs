@@ -19,6 +19,7 @@ import { DEFAULTS, GROUPS, PRESETS } from '../harmonium/src/harmonium-params.js'
 import { fft } from '../tools/audio-util.mjs';
 import { keyFreq } from '../shared/dsp.js';
 import { TUNING_PARAMS, TUNING_KEEP } from '../shared/tuning.js';
+import { test, done } from './suite.mjs';
 
 const HarmoniumEngine = await loadEngine(INSTRUMENT);
 const { reedModel, threshold, equilibrium, linearRoot, cassotto, gapWidth, rankFreq, modeShape } = await wasmModel();
@@ -56,12 +57,6 @@ function tipMassRoots(mu, n = 2) {
 const cx = (re, im) => ({ re, im });
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const cents = (a, b) => 1200 * Math.log2(a / b);
 const rel = (a, b) => Math.abs(a / b - 1);
@@ -607,5 +602,4 @@ test('CPU: ten held keys with the three-reed musette (30 reeds) at 48 kHz in und
   console.log(`        (${(100 * load).toFixed(1)} % of real time for 30 reeds)`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

@@ -4,12 +4,13 @@
 // frequency; 'mix' → Web Audio graph.
 
 import { PC } from './tuning.js';
-import { VENUE } from '../../shared/chain.js';
+import { VENUE, roomParam, volumeParam } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
 import { under } from '../../shared/under.js';
 
 const cents = (v) => `${v.toFixed(1)} ¢`;
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     id: 'coupling', title: 'Coupling',
@@ -70,9 +71,9 @@ export const GROUPS = [
   {
     id: 'output', title: 'Output',
     params: [
-      { id: 'room', label: 'Room', kind: 'mix', min: 0, max: 1, step: 0.01, def: 0.3, fmt: (v) => `${(v * 100).toFixed(0)} %` },
+      roomParam(0.3, { kind: 'mix' }),
       VENUE,
-      { id: 'volume', label: 'Volume', perform: true, kind: 'mix', min: 0, max: 2, step: 0.01, def: 0.7, fmt: (v) => `${(20 * Math.log10(Math.max(v, 1e-3))).toFixed(1)} dB` },
+      volumeParam(0.7, { kind: 'mix' }),
     ],
   },
   TUNING_GROUP,
@@ -81,6 +82,7 @@ export const GROUPS = [
 export const ALL_PARAMS = GROUPS.flatMap((g) => g.params);
 export const DEFAULTS = Object.fromEntries(ALL_PARAMS.map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('How strongly the lamps pull', [
     { name: 'Coupled neon lamps (5.5 %): triads lock pure', p: {} },

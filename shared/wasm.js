@@ -11,6 +11,7 @@
 //   const e = new XWasmEngine(sampleRate);                // then as any engine
 
 import { EXPRESSION_IDS, expressionOf, unanswered } from './expression.js';
+/** @import { Console, Engine, Group } from './types.js' */
 
 // The engine's parameters, in the order the native tables have them (tools/gen-native-params.mjs):
 // the descriptor's, less those only a page uses (the computer keys' velocity) and the Expression
@@ -55,17 +56,20 @@ export async function loadBytes(url) {
 export function instantiate(bytes) {
   const module = new WebAssembly.Module(bytes);
   const instance = new WebAssembly.Instance(module, stubs(module));
-  instance.exports._initialize?.();
-  return instance.exports;
+  const exports = /** @type {any} */ (instance.exports);
+  exports._initialize?.();
+  return exports;
 }
 export async function instantiateAsync(url) {
   const bytes = isNode ? (await import('node:fs')).readFileSync(new URL(url)) : await loadBytes(url);
   const module = await WebAssembly.compile(bytes);
   const instance = await WebAssembly.instantiate(module, stubs(module));
-  instance.exports._initialize?.();
-  return instance.exports;
+  const exports = /** @type {any} */ (instance.exports);
+  exports._initialize?.();
+  return exports;
 }
 function stubs(module) {
+  /** @type {WebAssembly.Imports} */
   const imports = {};
   for (const { module: m, name, kind } of WebAssembly.Module.imports(module)) {
     if (kind !== 'function') throw new Error(`the WebAssembly imports ${m}.${name} (${kind})`);
@@ -81,6 +85,11 @@ const cString = (x, p) => { const b = new Uint8Array(x.memory.buffer); let s = '
 // of its .wasm }. A console (the descriptor's: state the page keeps in P beside the groups, such as
 // the organ's drawbars) gives its parameters from every P set so far, from its defaults on. `messages(m, engine)`, if given, turns an engine's posted Message ({ type, key,
 // values }) into what its page expects, or into nothing (null) while it gathers several.
+/**
+ * @param {{ id: string, groups: Group[], binary: () => string, console?: Console,
+ *   pageOnly?: string[], name?: string }} I
+ * @param {{ messages?: (m: any, engine: any) => any }} [how]
+ */
 export function wasmEngine(I, { messages } = {}) {
   const params = nativeParams(I);
   let x = null;
@@ -90,6 +99,7 @@ export function wasmEngine(I, { messages } = {}) {
     if (ids.join() !== params.map((p) => p.id).join()) throw new Error(`${I.id}: the WebAssembly’s parameters (${ids}) are not the descriptor’s; rebuild it`);
     return exports;
   };
+  /** @implements {Engine} */
   class WasmEngine {
     // The page's main thread and Node: load the build (once).
     static async ready() { x ??= check(await instantiateAsync(I.binary())); return x; }
@@ -106,6 +116,8 @@ export function wasmEngine(I, { messages } = {}) {
     constructor(fs) {
       if (!x) throw new Error(`${I.id}: the WebAssembly is not loaded (await ready() or load(bytes))`);
       this.fs = fs;
+      this.consoleState = undefined;
+      this.post = undefined; // the worklet's, to its page
       this.h = x.forte_create(fs);
     }
     setParams(P) {
