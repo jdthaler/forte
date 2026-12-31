@@ -6,11 +6,7 @@
 import assert from 'node:assert/strict';
 import { loadInstrument, defaultsOf, withPreset } from '../tools/headless.mjs';
 import { loadEngine } from '../tools/engine.mjs';
-
-let failures = 0;
-async function test(name, fn) {
-  try { await fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
+import { test, done } from './suite.mjs';
 
 // the worklet's globals, then the worklet itself
 const FS = 48000;
@@ -142,5 +138,4 @@ await test('an engine that fails (a NaN, or a throw) is replaced by a fresh one 
   assert.equal(told.length, 2); assert.match(told[1].message, /out of bounds/); assert.equal(told[1].failed, true);
 });
 
-if (failures) { console.log(`\n${failures} failed`); process.exit(1); }
-console.log('\nall passed');
+await done();

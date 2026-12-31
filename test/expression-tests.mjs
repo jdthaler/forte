@@ -11,11 +11,7 @@ import { EXPRESSION, EXPRESSION_IDS, expressionOf, responds, unanswered, createG
 import { nativeParams, pluginParams } from '../shared/wasm.js';
 import { presetParams } from '../shared/presets.js';
 import { loadInstrument } from '../tools/headless.mjs';
-
-let failures = 0;
-async function test(name, fn) {
-  try { await fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
+import { test, done } from './suite.mjs';
 
 // the worklet, with an engine that writes down what it is given
 globalThis.sampleRate = 48000;
@@ -184,5 +180,4 @@ await test('the gate alone: a P with no switches (an older page\'s, a second ins
   assert.deepEqual(out, []);
 });
 
-if (failures) { console.log(`\n${failures} failed`); process.exit(1); }
-console.log('\nall passed');
+await done();

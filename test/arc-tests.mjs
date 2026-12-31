@@ -25,6 +25,7 @@ import { wasmModel } from '../arc/src/arc-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { byId } from '../shared/registry.js';
 import { DEFAULTS, GROUPS, PRESETS } from '../arc/src/arc-params.js';
+import { test, done } from './suite.mjs';
 
 const ArcEngine = await loadEngine(INSTRUMENT);
 const { arcOp, staticV, circuit, linearAnalysis, thresholdR, thresholdCurrent, upperLimit, steadyNote, capFor, hissCurrent } = await wasmModel();
@@ -32,12 +33,6 @@ const { arcOp, staticV, circuit, linearAnalysis, thresholdR, thresholdCurrent, u
 const keyCaps = (p) => ({ key: tuneKey(p), lo: KEY_LO, caps: Float64Array.from({ length: KEY_HI - KEY_LO + 1 }, (_, i) => capFor(KEY_LO + i, p)) });
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const trim = 10 ** (byId('arc').trim / 20); // the page's gain on the pressure
 const cents = (a, b) => 1200 * Math.log2(a / b);
@@ -537,5 +532,4 @@ test('Strike: how hard the key closes its contact. A soft key eases it shut and 
   assert.deepEqual(run(P(), [[0, 'on', 60, NaN]], 0.3).L, run(P(), [[0, 'on', 60, 0.75]], 0.3).L, 'no velocity: as 0.75');
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

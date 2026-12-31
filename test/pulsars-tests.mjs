@@ -14,6 +14,7 @@ import { INSTRUMENT, DEFAULTS, PRESETS } from '../pulsars/src/pulsars-instrument
 import { wasmModel, engineProbe } from '../pulsars/src/pulsars-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { tunedFreq } from '../shared/tuning.js';
+import { test, done } from './suite.mjs';
 
 const Engine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
@@ -21,12 +22,6 @@ const probe = await engineProbe();
 const K = M.constants;
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} vs ${b} (± ${tol})`);
 const P = (o = {}) => ({ ...DEFAULTS, jitter: 0, ...o });
 const cents = (a, b) => 1200 * Math.log2(a / b);
@@ -333,5 +328,4 @@ test('CPU: twenty held pulsars render well faster than real time', () => {
   assert.ok(ms < 2000 * 0.3, `${ms.toFixed(0)} ms for 2 s`);
 });
 
-if (failures) { console.log(`\n${failures} failed`); process.exit(1); }
-console.log('\nall passed');
+await done();

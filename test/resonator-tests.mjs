@@ -12,16 +12,12 @@ import { wasmModel } from '../resonator/src/resonator-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq } from '../shared/dsp.js';
 import { tunedFreq } from '../shared/tuning.js';
+import { test, done } from './suite.mjs';
 
 const ResonatorEngine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); } }
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 
 // Play a script through the engine in 128-sample blocks, like the AudioWorklet: events at
@@ -294,5 +290,4 @@ test('CPU: ten notes, struck and driven, render well faster than real time', () 
   assert.ok(r < 0.3, `${(100 * r).toFixed(0)} % of real time`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

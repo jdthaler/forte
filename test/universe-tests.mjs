@@ -15,16 +15,12 @@ import { INSTRUMENT, DEFAULTS, PRESETS } from '../universe/src/universe-instrume
 import { wasmModel } from '../universe/src/universe-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq } from '../shared/dsp.js';
+import { test, done } from './suite.mjs';
 
 const Engine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); } }
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 
 // Render through the engine in 128-sample blocks like the AudioWorklet; events [t, fn(engine)].
@@ -423,5 +419,4 @@ test('CPU: ten held voices render well faster than real time', () => {
   assert.ok(x > 8, `${x.toFixed(1)}× real time`);
 });
 
-if (failures) { console.log(`\n${failures} failed`); process.exit(1); }
-console.log('\nall passed');
+await done();

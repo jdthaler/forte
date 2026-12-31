@@ -6,11 +6,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { INSTRUMENTS } from '../shared/registry.js';
 import { kept, offlineFiles, withFiles, filesIn, differences, hashOf } from '../tools/offline.mjs';
+import { test, done } from './suite.mjs';
 
-let failures = 0;
-function test(name, fn) {
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const R = new URL('../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, R), 'utf8');
 const ready = INSTRUMENTS.filter((i) => i.ready);
@@ -112,5 +109,4 @@ test('every page registers the service worker (shared/boot.js first in its head)
   assert.match(read('shared/boot.js'), /serviceWorker\.register/);
 });
 
-if (failures) { console.log(`\n${failures} failure(s)`); process.exit(1); }
-console.log('\nall offline tests passed');
+await done();

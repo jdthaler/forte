@@ -6,17 +6,13 @@
 // Run: node test/handles-tests.mjs
 
 import assert from 'node:assert/strict';
+import { test, done } from './suite.mjs';
 
 const element = () => ({ style: {}, classList: { add() {}, contains: () => false }, setAttribute() {}, append() {}, replaceChildren() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 80, height: 20 }) });
 globalThis.document = { body: element(), createElement: element, documentElement: { dataset: {} } };
 globalThis.getComputedStyle = () => ({ getPropertyValue: () => '#fff' });
 globalThis.innerWidth = 1000;
 const { tidy, distance, take, say, handles } = await import('../shared/handles.js');
-
-let failures = 0;
-function test(name, fn) {
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 
 const strike = { id: 'strike', label: 'Strike point', min: 0, max: 0.5, step: 0.05, def: 0.1, fmt: (v) => `${(100 * v).toFixed(0)} %` };
 const figure = { id: 'figure', label: 'Figure', type: 'select', def: 'a', options: [['a', 'A cross'], ['b', 'A ring']] };
@@ -162,5 +158,4 @@ test('a note drawn plays while it is pressed', () => {
   assert.deepEqual(v.sets, []);
 });
 
-if (failures) { console.log(`\n${failures} failed`); process.exit(1); }
-console.log('\nall handles tests passed');
+await done();

@@ -20,6 +20,7 @@ import { DEFAULTS, GROUPS, PRESETS } from '../reeds/src/reeds-params.js';
 import { renderEngine } from '../tools/audio-util.mjs';
 import { readFileSync } from 'node:fs';
 import { nativeTable, headerFile } from '../tools/reeds-native-table.mjs';
+import { test, done } from './suite.mjs';
 
 const ReedEngine = await loadEngine(INSTRUMENT);
 const { keyModel: modelAt, capCurve, pickupNode, electrostaticShift, traceStrike, losslessStrike, reedFEM } = await wasmModel();
@@ -46,12 +47,7 @@ function tipMassRoots(mu, j, n = 4) {
 }
 
 const FS = 48000, TAU = 2 * Math.PI;
-let failures = 0;
 const t00 = performance.now();
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); } }
 const note = (s) => console.log(`        ${s}`);
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const DRY = { output: 'direct', drive: 0, tremDepth: 0 };
@@ -506,5 +502,4 @@ test('CPU: 10 sounding voices at ≤ 30 % of real time', () => {
 });
 
 console.log(`\n${((performance.now() - t00) / 1000).toFixed(1)} s`);
-console.log(failures ? `${failures} FAILED` : 'all passed');
-process.exit(failures ? 1 : 0);
+await done();

@@ -23,17 +23,8 @@ import { TUNING_GROUP } from '../shared/tuning.js';
 import { EXPRESSION, slideOf } from '../shared/expression.js';
 import { latencyOf, latencyHint, LATE_MS } from '../shared/latency.js';
 import { strays, fix as typesetFile } from '../tools/apostrophes.mjs';
+import { test, done } from './suite.mjs';
 
-let failures = 0;
-function test(name, fn) { // returns a promise for an async test
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  const fail = (e) => { failures++; console.log('  FAIL', name, '\n       ', e.message); };
-  try {
-    const r = fn();
-    if (r?.then) return r.then(() => console.log('  ok  ', name), fail);
-    console.log('  ok  ', name);
-  } catch (e) { fail(e); } }
 const R = new URL('../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, R), 'utf8');
 const has = (p) => existsSync(new URL(p, R));
@@ -923,5 +914,4 @@ for (const i of ready) {
   });
 }
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

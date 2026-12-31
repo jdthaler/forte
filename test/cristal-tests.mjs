@@ -10,17 +10,12 @@ import { wasmModel } from '../cristal/src/cristal-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { rodPitch } from '../tools/cristal-tuning.mjs';
 import { keyFreq } from '../shared/dsp.js';
+import { test, done } from './suite.mjs';
 
 const CristalEngine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const P = (o = {}) => ({ ...DEFAULTS, strokes: 'endless', ...o });
 const cents = (a, b) => 1200 * Math.log2(a / b);
 const bl = 128, bL = new Float32Array(bl), bR = new Float32Array(bl);
@@ -369,5 +364,4 @@ test('CPU: ten rods render faster than 5× real time', () => {
   assert.ok(x > 5, `${x.toFixed(1)}× real time`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

@@ -14,17 +14,12 @@ import { FIGURES } from '../chladni/src/chladni-params.js';
 import { wasmModel } from '../chladni/src/chladni-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq } from '../shared/dsp.js';
+import { test, done } from './suite.mjs';
 
 const ChladniEngine = await loadEngine(INSTRUMENT);
 const phys = await wasmModel();
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const cents = (a, b) => 1200 * Math.log2(a / b);
 
@@ -299,5 +294,4 @@ test('CPU: ten bowed plates run well under real time (under 30 % of a core)', ()
   assert.ok(load < 0.3, `${(load * 100).toFixed(0)} % of real time`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

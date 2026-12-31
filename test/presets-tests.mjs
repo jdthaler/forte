@@ -8,11 +8,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { FORMAT, choosePreset, presetParams, presetFile, readPresetFile, linkHash, readLinkHash, complete, pick, valid } from '../shared/presets.js';
 import { INSTRUMENTS, byId } from '../shared/registry.js';
 import { loadInstrument, withPreset } from '../tools/headless.mjs';
+import { test, done } from './suite.mjs';
 
-let failures = 0;
-function test(name, fn) {
-  return Promise.resolve().then(fn).then(() => console.log('  ok  ', name), (e) => { failures++; console.log('  FAIL', name, '\n       ', e.message); });
-}
 const R = new URL('../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, R), 'utf8');
 const ported = INSTRUMENTS.filter((i) => i.plugin?.ready);
@@ -154,4 +151,4 @@ await test('the organ\'s console goes into a preset as its parameters and comes 
   }
 });
 
-if (failures) { console.log(`\n${failures} failed`); process.exit(1); }
+await done();

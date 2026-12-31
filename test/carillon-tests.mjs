@@ -23,6 +23,7 @@ import { nativeTable, headerFile } from '../tools/carillon-native-table.mjs';
 import { elements, radiate, bellRadiation } from '../tools/carillon-radiation.mjs';
 import { readFileSync } from 'node:fs';
 import { DEFAULTS, GROUPS, PRESETS } from '../carillon/src/carillon-params.js';
+import { test, done } from './suite.mjs';
 
 const CarillonEngine = await loadEngine(INSTRUMENT);
 const { bellOf, bellModes, clapperOf, hertzTime, clapperSpeed, strikeNote, struckPartials, doubletSplit, airAbsorption } = await wasmModel();
@@ -30,12 +31,6 @@ const [KEY_LO, KEY_HI] = INSTRUMENT.compass.keys, [KEY_MIN, KEY_MAX] = INSTRUMEN
 const cents = (a, b) => 1200 * Math.log2(a / b);
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const ribOf = (profile, register) => BELL_TABLE.ribs.find((r) => r.profile === profile && r.register === register);
 
@@ -545,5 +540,4 @@ test('CPU: 24 bells ringing (a passage struck over 3 s) at 48 kHz in under 30 % 
   assert.ok(load < 0.3, `${(100 * load).toFixed(1)} %`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

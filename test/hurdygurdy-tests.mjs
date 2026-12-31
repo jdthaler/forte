@@ -12,17 +12,12 @@ import { wasmModel } from '../hurdygurdy/src/hurdygurdy-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { fft } from '../tools/audio-util.mjs';
 import { tunedFreq } from '../shared/tuning.js';
+import { test, done } from './suite.mjs';
 
 const Engine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} vs ${b} (± ${tol})`);
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const preset = (name) => P(PRESETS.find((p) => p.name.startsWith(name)).p);
@@ -384,5 +379,4 @@ test('CPU: the six strings on the wheel, buzzing, render well faster than real t
   assert.ok(dt < 0.4, `${((dt / 2) * 100).toFixed(1)} % of real time`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

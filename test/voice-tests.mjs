@@ -16,17 +16,12 @@ import { SINGERS, singerOf, tractLength } from '../voice/src/voice-params.js';
 import { wasmModel } from '../voice/src/voice-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { tunedFreq } from '../shared/tuning.js';
+import { test, done } from './suite.mjs';
 
 const VoiceEngine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} vs ${b} (± ${tol})`);
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const STEADY = { vibrato: 0, jitter: 0 }; // a note held dead still, to measure
@@ -493,5 +488,4 @@ test('CPU: ten singers render well faster than real time', () => {
   assert.ok(ms < 2000 / 3, `${ms.toFixed(0)} ms for 2 s`);
 });
 
-if (failures) { console.log(`\n${failures} failed`); process.exit(1); }
-console.log('\nall passed');
+await done();

@@ -6,11 +6,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { RATE, COOLER, coolerHits, SEA, swell, surfAt } from '../shared/vibrations.js';
+import { test, done } from './suite.mjs';
 
-let failures = 0;
-async function test(name, fn) {
-  try { await fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const src = read('shared/vibrations.js');
 
@@ -61,5 +58,4 @@ await test('ABRACADABRA has the cooler, CUORE the cooler and the sea, and Panic 
   for (const page of [abra, cuore]) assert.match(page, /onPanic: [^\n]*vibrations\.stop\(\)/);
 });
 
-console.log(failures ? `\n${failures} failed` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

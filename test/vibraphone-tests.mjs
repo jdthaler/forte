@@ -23,17 +23,12 @@ import { readFileSync } from 'node:fs';
 import { barTableHeader } from '../tools/vibraphone-bars.mjs';
 import { push, endCorrection, discMass } from './tube-gap.mjs';
 import { rectDipole, lineOfDipoles, twoFaces } from './bar-radiation.mjs';
+import { test, done } from './suite.mjs';
 
 const VibraphoneEngine = await loadEngine(INSTRUMENT);
 const { barModel, tubeGeometry, tubeState, coupling, voiceData } = await wasmModel();
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const cents = (a, b) => 1200 * Math.log2(a / b);
 
@@ -588,5 +583,4 @@ test('CPU: 10 sounding bars at 48 kHz, motor running, in well under 30 % of real
   assert.ok(load < 0.3, `${(100 * load).toFixed(1)} %`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

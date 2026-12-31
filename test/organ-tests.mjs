@@ -6,6 +6,7 @@ import { INSTRUMENT } from '../organ/src/organ-instrument.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { wasmModel } from '../organ/src/organ-wasm.js';
 import { DEFAULTS } from '../organ/src/organ-params.js';
+import { test, done } from './suite.mjs';
 
 const OrganEngine = await loadEngine(INSTRUMENT);
 const DRUM = { slow: 40.2 / 48, fast: 354 / 405 }; // the drum's rpm to the horn's (a 122's, organ/README.md)
@@ -13,12 +14,6 @@ const M = await wasmModel();
 const { gearFreq, centsOff, keyWheel, keyAnalysis, wheelSpec } = M;
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real[- ]time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 
 function engine(params) {
@@ -557,5 +552,4 @@ test('Press: the newest held key\'s press opens the swell pedal the rest of the 
   assert.ok(half > 1.3 * level(plain) && half < 0.8 * level(open), 'part way');
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

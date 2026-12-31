@@ -14,11 +14,8 @@ import { wheelValue, slideValue } from '../shared/midi.js';
 import { loadInstrument, defaultsOf, Player } from '../tools/headless.mjs';
 import { loadEngine } from '../tools/engine.mjs';
 import { fft } from '../tools/audio-util.mjs';
+import { test, done } from './suite.mjs';
 
-let failures = 0;
-async function test(name, fn) {
-  try { await fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} vs ${b} (± ${tol})`);
 const only = process.argv.slice(2);
 
@@ -323,5 +320,4 @@ for (const slug of slugs) {
   });
 }
 
-if (failures) { console.log(`\n${failures} failed`); process.exit(1); }
-console.log('\nall passed');
+await done();

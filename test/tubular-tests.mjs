@@ -10,17 +10,12 @@ import { wasmModel } from '../tubular/src/tubular-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq } from '../shared/dsp.js';
 import { genEig } from '../shared/linalg.js';
+import { test, done } from './suite.mjs';
 
 const TubularEngine = await loadEngine(INSTRUMENT);
 const model = await wasmModel();
 
 const FS = 48000, TAU = 2 * Math.PI;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const cents = (a, b) => 1200 * Math.log2(a / b);
 
@@ -360,5 +355,4 @@ test('CPU: ten ringing tubes render faster than 5× real time', () => {
   assert.ok(ms < 4000 / 5, `${ms.toFixed(0)} ms for 4 s`);
 });
 
-if (failures) { console.log(`\n${failures} FAILED`); process.exit(1); }
-console.log('\nall passed');
+await done();

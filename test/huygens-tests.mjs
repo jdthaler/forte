@@ -11,13 +11,12 @@ import { DEFAULTS, PRESETS } from '../huygens/src/sync-params.js';
 import { kickFor, tongue, captureBound } from '../huygens/src/sync-theory.js';
 import { stairPoint, QMAX } from '../huygens/src/staircase.js';
 import { FiringLog, pairLock } from '../huygens/src/lock-analysis.js';
+import { test, done } from './suite.mjs';
 
 const HuygensEngine = await loadEngine(INSTRUMENT);
 const model = await wasmModel(), { tunedFreq, deltaOf, lockRatio } = model;
 
 const FS = 48000;
-let failures = 0;
-async function test(name, fn) { try { await fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); } }
 const c = (r) => 1200 * Math.log2(r);
 const CIRCUIT = [DEFAULTS.vNom, DEFAULTS.vStrike, DEFAULTS.vExt];
 const delta = (kick, circ = CIRCUIT) => deltaOf(kick, ...circ);
@@ -631,5 +630,4 @@ await test('Strike: how hard the key closes its circuit, as how fast its lamp\'s
   assert.ok(t[0] > t[3], `onsets ${ms} ms`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

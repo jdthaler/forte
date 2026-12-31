@@ -9,17 +9,12 @@ import assert from 'node:assert/strict';
 import { INSTRUMENT, DEFAULTS } from '../dunes/src/dunes-instrument.js';
 import { wasmModel } from '../dunes/src/dunes-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
+import { test, done } from './suite.mjs';
 
 const DunesEngine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const QUIET = { hiss: 0 }; // the song alone, for measuring
 const cents = (a, b) => 1200 * Math.log2(a / b);
@@ -281,5 +276,4 @@ test('CPU: ten avalanches in step render faster than real time with a wide margi
   assert.ok(share < 0.25, `${(share * 100).toFixed(1)} % of real time`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

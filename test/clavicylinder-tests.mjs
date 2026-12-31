@@ -11,17 +11,13 @@ import { INSTRUMENT, DEFAULTS, GROUPS, PRESETS } from '../clavicylinder/src/clav
 import { wasmModel } from '../clavicylinder/src/clavicylinder-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq } from '../shared/dsp.js';
+import { test, done } from './suite.mjs';
 
 const ClavicylinderEngine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
 const [KEY_LO, KEY_HI] = INSTRUMENT.compass.keys; // C2–F6, Chladni's compass
 
 const FS = 48000, PI = Math.PI, E_IRON = 200e9, RHO = 7700;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); } }
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const cents = (a, b) => 1200 * Math.log2(a / b);
 const near = (x, y, tol, what) => assert.ok(Math.abs(x - y) <= tol, `${what}: ${x} vs ${y}`);
@@ -434,5 +430,4 @@ test('CPU: 10 bars held at once render well under real time', () => {
   console.log(`        10 voices: ${(frac * 100).toFixed(1)} % of real time`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

@@ -20,6 +20,7 @@ import { keyFreq } from '../shared/dsp.js';
 import { TUNING_PARAMS, TUNING_KEEP } from '../shared/tuning.js';
 import { readFileSync } from 'node:fs';
 import { header as tableHeader } from '../tools/gongs-native-table.mjs';
+import { test, done } from './suite.mjs';
 
 // The engine. A test's parameters can also say how many gongs run their nonlinear coupling at once
 // (nlvoices) and how many of its terms are kept (terms): limits of the engine's, not controls.
@@ -30,13 +31,6 @@ const { keyGong, interpR, backbone, TERMS, NL_VOICES } = await wasmModel();
 const NU = TABLE.nu;
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  const t = performance.now();
-  try { fn(); console.log('  ok  ', name, `(${((performance.now() - t) / 1000).toFixed(1)} s)`); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const cents = (r) => 1200 * Math.log2(r);
 // The shell modes and couplings for an edge, a dome rise, a number of terms and an asymmetry, as the C++ builds them.
@@ -786,5 +780,4 @@ test('no audio block much costlier than the rest: worst block of an fff melody (
   assert.ok(worst < 8 * base, `worst block ${(worst / base).toFixed(1)}× the one-gong block`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

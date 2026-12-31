@@ -14,16 +14,12 @@ import { wasmModel } from '../kalimba/src/kalimba-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq } from '../shared/dsp.js';
 import { genEig } from '../shared/linalg.js';
+import { test, done } from './suite.mjs';
 
 const KalimbaEngine = await loadEngine(INSTRUMENT);
 const model = await wasmModel();
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); } }
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const near = (a, b, tol, what = '') => assert.ok(Math.abs(a - b) <= tol, `${what} ${a} vs ${b} (±${tol})`);
 
@@ -365,5 +361,4 @@ test('CPU: a tine’s overtones cost no more once they have died away (no subnor
   assert.ok(late < 2 * early, `${late.toFixed(1)} ms a half second after 4 s, ${early.toFixed(1)} at the start`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

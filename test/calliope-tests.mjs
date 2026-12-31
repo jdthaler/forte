@@ -18,16 +18,12 @@ import { loadEngine } from '../tools/engine.mjs';
 import { freqAt as freqAtRaw } from '../tools/pipes-tuning.mjs';
 import { keyFreq } from '../shared/dsp.js';
 import { TUNING_KEEP, TUNING_PARAMS } from '../shared/tuning.js';
+import { test, done } from './suite.mjs';
 
 const CalliopeEngine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
 
 const FS = 48000, PSI = 6894.757, P_A = 101325, T0 = 273.15;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); } }
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const cents = (a, b) => 1200 * Math.log2(a / b);
 const dB = (a, b) => 20 * Math.log10(a / b);
@@ -399,5 +395,4 @@ test('CPU: ten held whistles with the boiler, the line and the listener at 48 kH
   console.log(`        (${(100 * load).toFixed(1)} % of real time)`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

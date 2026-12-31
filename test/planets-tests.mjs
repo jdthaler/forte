@@ -12,17 +12,12 @@ import { PLANETS, massMoment, G } from '../planets/src/planets-models.js';
 import { spheroidal, toroidal, solvePlanet } from '../tools/planets-modes.mjs';
 import { loadEngine } from '../tools/engine.mjs';
 import { tunedFreq } from '../shared/tuning.js';
+import { test, done } from './suite.mjs';
 
 const PlanetEngine = await loadEngine(INSTRUMENT);
 const model = await wasmModel();
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const TAU = 2 * Math.PI;
 
@@ -320,5 +315,4 @@ test('CPU: ten great moonquakes ring at once on under 30 % of a core', () => {
   assert.ok(ms < 300, `${(ms / 10).toFixed(0)} % of a core`);
 });
 
-console.log(failures ? `\n${failures} failed` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();
