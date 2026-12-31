@@ -45,6 +45,7 @@ import { midiPanel, panelPrefs } from './midi-panel.js';
 import { latencyOf, LATE_MS } from './latency.js';
 import { raiseWorld } from './world.js';
 import { noteName } from './dsp.js';
+import { toast } from './toast.js';
 
 const body = document.body;
 installDropdowns(); // what a dropdown opens, as a panel (shared/dropdown.js)
@@ -1253,7 +1254,7 @@ function warnLatency(ctx) {
   const { ms } = latencyOf(ctx);
   if (ms < LATE_MS || ctx.state !== 'running') return;
   try { if (sessionStorage.getItem('forte/latency-warned')) return; sessionStorage.setItem('forte/latency-warned', '1'); } catch { /* storage unavailable */ }
-  import('./shell.js').then(({ toast }) => toast(`The sound reaches you about ${ms} ms after each key. Bluetooth headphones and speakers add most of that: wired ones play much sooner.`, null, 8000), () => {});
+  toast(`The sound reaches you about ${ms} ms after each key. Bluetooth headphones and speakers add most of that: wired ones play much sooner.`, null, 8000);
 }
 // The browser lets a page sound once something on it is clicked or a key pressed. A key on the page is
 // that click; a MIDI key isn't, so with a keyboard plugged in as the page opens, "Start audio" shows

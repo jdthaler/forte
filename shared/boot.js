@@ -49,7 +49,13 @@
 // waits for the one before. They are asked for here, all at once: what every instrument's page
 // loads from shared/ (test/offline-tests.mjs keeps the list), and the three files each has of its own.
 (function () {
-  var SHARED = ['chain', 'dropdown', 'dsp', 'expression', 'faces', 'focus', 'handles', 'impulses', 'in-plugin', 'info', 'keyboard', 'latency', 'layout', 'markdown', 'midi', 'midi-panel', 'moves', 'mpe', 'nav', 'notes', 'planets', 'plot', 'preset-menus', 'presets', 'quality', 'readout', 'registry', 'shell', 'tour', 'tuning', 'under', 'user-presets', 'views', 'wasm', 'world'];
+  var SHARED = [
+    'chain', 'dropdown', 'dsp', 'expression', 'faces', 'focus', 'handles', 'impulses', 'in-plugin', 'info',
+    'keyboard', 'latency', 'layout', 'markdown', 'midi', 'midi-panel', 'moves', 'mpe', 'nav', 'notes', 'planets',
+    'plot', 'preset-menus', 'presets', 'quality', 'readout', 'registry', 'shell', 'shell-audio', 'shell-controls',
+    'shell-midi', 'shell-notes', 'shell-plugin', 'shell-settings', 'shell-typing', 'toast', 'tour', 'tuning', 'under',
+    'user-presets', 'views', 'wasm', 'world'
+  ];
   var me = document.currentScript, id = (/([^/]+)\/(?:index\.html)?$/.exec(location.pathname) || [])[1];
   if (!me || me.getAttribute('src') !== '../shared/boot.js' || !id || id === 'credits') return;
   var ask = function (rel, href, as) {

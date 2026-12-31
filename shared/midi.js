@@ -62,6 +62,7 @@
 import { unfocus } from './focus.js';
 import { MODES, createMpe, bendRatio } from './mpe.js';
 import { noteName } from './dsp.js';
+import { toast } from './toast.js';
 
 const KEY = 'forte/midi/v1';
 const TOUCH_KEY = 'forte/touch/v1';
@@ -140,8 +141,7 @@ export function rangeWarning(key, lo, hi, { name = '', open = '', octave = 0, tr
 
 // Without the User Activation API (older browsers), let the notes through as before.
 const mayPlay = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
-// (shell.js is imported here only when needed: the tools import this module in Node)
-const needClick = () => import('./shell.js').then(({ toast }) => toast('MIDI is on: click the page once to let the browser make sound'));
+const needClick = () => toast('MIDI is on: click the page once to let the browser make sound');
 
 /**
  * A foot controller's switches as the pedals Forte knows: CC80 (General Purpose 5) is the
@@ -180,7 +180,7 @@ export function choosePreset(n) {
   if (!sel) return;
   const presets = presetChoices();
   const o = presets[n];
-  import('./shell.js').then(({ toast }) => toast(o ? `Preset ${n + 1}: ${o.text}` : `No preset ${n + 1} here (there are ${presets.length})`), () => {});
+  toast(o ? `Preset ${n + 1}: ${o.text}` : `No preset ${n + 1} here (there are ${presets.length})`);
   if (!o) return;
   sel.value = o.value;
   sel.dispatchEvent(new Event('change', { bubbles: true }));
@@ -354,7 +354,7 @@ export function startMIDI({ onMIDI, status = () => {}, button = null, controller
       for (const id of [...feet]) if (!acc.inputs.has(id)) { feet.delete(id); foot((f) => f.input(id, '', false)); }
       status(names.length ? `MIDI: ${names.join(', ')}` : 'MIDI: no devices');
       tell();
-      if (names.length && !said && keyShift()) import('./shell.js').then(({ toast }) => toast(`MIDI keys play ${shiftText()}: Octave and Transpose are in the MIDI panel, above the keys`), () => {});
+      if (names.length && !said && keyShift()) toast(`MIDI keys play ${shiftText()}: Octave and Transpose are in the MIDI panel, above the keys`);
       said ||= names.length > 0;
       // no FC-300 known, and a device not asked yet: ask, where SysEx is allowed already
       const fresh = [...acc.inputs.values()].filter((inp) => inp.state !== 'disconnected' && !seaboards.has(inp.id) && !sought.has(inp.id));
@@ -570,8 +570,8 @@ export function mpeSwitch() {
   };
   const flip = () => {
     setMpeMode(mpe === 'off' ? 'auto' : 'off');
-    import('./shell.js').then(({ toast }) => toast(mpe === 'off' ? 'MPE off: a controller plays notes alone, its glide, slide and press move nothing'
-      : 'MPE on: each finger bends, slides and presses its own note, where the instrument lets it'), () => {});
+    toast(mpe === 'off' ? 'MPE off: a controller plays notes alone, its glide, slide and press move nothing'
+      : 'MPE on: each finger bends, slides and presses its own note, where the instrument lets it');
   };
   sw.addEventListener('click', () => { flip(); unfocus(sw); });
   name.addEventListener('click', () => sw.click());
@@ -723,7 +723,7 @@ export function pageMpe({ post, params, slide, modWheel, groups = [], moves = nu
       gathering = null;
       if (mpe.active() !== on) {
         on = mpe.active();
-        if (mpe.mode === 'auto') import('./shell.js').then(({ toast }) => toast(on ? `MPE on: each note on a channel of its own (${mpe.members(0) + mpe.members(1)} channels)` : 'MPE off'));
+        if (mpe.mode === 'auto') toast(on ? `MPE on: each note on a channel of its own (${mpe.members(0) + mpe.members(1)} channels)` : 'MPE off');
       }
       return { own, with: got?.length ? got : undefined };
     },
@@ -796,7 +796,7 @@ export function tellFader(cc, p) {
   const f = FADERS.find(([n]) => n === cc);
   if (!f || !p || told.has(cc)) return;
   told.add(cc);
-  import('./shell.js').then(({ toast }) => toast(`${f[1]} (CC${cc}): ${p.label}`));
+  toast(`${f[1]} (CC${cc}): ${p.label}`);
 }
 
 /** Turn MIDI on without a click when this site turned it on before and the browser still grants it. */
