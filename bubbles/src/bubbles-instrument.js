@@ -9,6 +9,7 @@ import { EXPRESSION } from '../../shared/expression.js';
 
 export { GROUPS, DEFAULTS, PRESETS };
 
+/** @type {import('../../shared/types.js').Instrument} */
 export const INSTRUMENT = {
   id: 'bubbles',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)

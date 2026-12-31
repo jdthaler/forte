@@ -14,6 +14,7 @@ export const KEY_LO = 33, KEY_HI = 90; // A1–F♯6
 // what makes little sense on it: off by default and in its presets (shared/expression.js)
 const OFF = ['glide', 'lift'];
 
+/** @type {import('../../shared/types.js').Instrument} */
 export const INSTRUMENT = {
   id: 'steelpan',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)

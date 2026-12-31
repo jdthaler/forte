@@ -166,7 +166,7 @@ const viewKey = (c, i) => c.id || viewName(c, i).toLowerCase().replace(/[^a-z0-9
 let touring = null;
 const views = shown.map((card, i) => {
   const key = viewKey(card, i);
-  return { card, key, name: viewName(card, i), on: () => (touring ? touring.has(key) : prefs.views[key] ?? (inPlugin && main.includes(card))) };
+  return { card, key, toggle: null, name: viewName(card, i), on: () => (touring ? touring.has(key) : prefs.views[key] ?? (inPlugin && main.includes(card))) };
 });
 // A view's canvas is a picture to a screen reader: named by its view and described by its
 // caption (which waits behind the view's ⓘ).
@@ -1017,7 +1017,7 @@ export function attachKeyboard(kb) {
   });
   map.addEventListener('pointermove', (e) => { if (drag) show(drag.first + (e.clientX - drag.x) / drag.per); });
   for (const ev of ['pointerup', 'pointercancel']) map.addEventListener(ev, () => { drag = null; });
-  let down = new Set(), silent = () => false;
+  let down = new Set(), silent = /** @type {(m: number) => boolean} */ (() => false);
   kb.onKeys((keys, unheard) => { down = keys; silent = unheard; draw(); });
   function draw() {
     map.inert = !kbEl.clientWidth; // the keys away (folded, or MIDI in their place): a picture of what plays, with no window to move
@@ -1234,7 +1234,7 @@ const contexts = new Set();
 for (const name of ['AudioContext', 'webkitAudioContext']) {
   const Base = window[name];
   if (!Base) continue;
-  window[name] = class extends Base {
+  window[name] = class extends /** @type {typeof AudioContext} */ (Base) {
     constructor(...a) {
       super(...a);
       contexts.add(this);

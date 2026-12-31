@@ -22,6 +22,7 @@ export const FIGURES = [
   'A cross with an X in each quarter',
 ];
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Figure',
@@ -65,6 +66,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Figures in the sand', [
     { name: 'The diagonals', p: {} },

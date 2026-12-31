@@ -97,7 +97,8 @@ export function createKeyboard(root, { lo, hi, onDown, onUp, onPressure }) {
   // the silent keys held that are not on screen, named at the edge they lie beyond, the nearest first
   function beyond() {
     const off = [...new Set([...isSilent, ...isDown])].filter((m) => (m < wLo || m > wHi) && unheard(m)).sort((a, b) => a - b);
-    for (const [side, keys] of [['low', off.filter((m) => m < wLo).reverse()], ['high', off.filter((m) => m > wHi)]]) {
+    const beyond = { low: off.filter((m) => m < wLo).reverse(), high: off.filter((m) => m > wHi) };
+    for (const [side, keys] of Object.entries(beyond)) {
       let tag = root.querySelector(`.kb-beyond.${side}`);
       if (!keys.length) { tag?.remove(); continue; }
       if (!tag) { tag = document.createElement('span'); tag.className = `kb-beyond ${side}`; root.appendChild(tag); }

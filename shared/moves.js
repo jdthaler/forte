@@ -33,6 +33,7 @@ import { EXPRESSION, EXPRESSION_IDS, responds, slideOf } from './expression.js';
 import { TUNING_KEEP } from './tuning.js';
 import { unfocus } from './focus.js';
 import { oneValue } from './readout.js';
+/** @import { Instrument, Params } from './types.js' */
 
 export const DIMENSIONS = [
   ['strike', 'Strike', 'how fast a finger lands: the velocity'],
@@ -42,7 +43,10 @@ export const DIMENSIONS = [
   ['lift', 'Lift', 'how fast a finger leaves: the release velocity'],
 ];
 const DIMS = DIMENSIONS.map(([id]) => id);
-/** The slots, in order: { id, name, tag, cc } a fader or the pad's X or Y; { id, name, dim } a dimension. */
+/**
+ * The slots, in order: { id, name, tag, cc } a fader or the pad's X or Y; { id, name, dim } a dimension.
+ * @type {{ id: string, name: string, tag?: string, cc?: number, dim?: boolean }[]}
+ */
 export const SLOTS = [
   ...FADERS.map(([cc, name], i) => ({ id: ['fader1', 'fader2', 'fader3', 'padX', 'padY'][i], name, tag: i < 3 ? String(i + 1) : name.slice(-1), cc })),
   ...DIMENSIONS.map(([id, name]) => ({ id, name, dim: true })),
@@ -93,6 +97,9 @@ const isSlider = (p) => !p.type && !p.stops;
  * choices ('' : nowhere). mode() and oneWay(): MPE's mode and what a slide down does without room for it.
  * In a plugin's window (native/plugin/editor.html) the plugin keeps the choices and moves the controls
  * (native/plugin/moves.h): chose(slot id) hands it one made here, and follow() takes what it says.
+ * @param {{ I: Instrument, P: () => Params, shown?: (id: string) => boolean,
+ *   set?: (id: string, value: any) => void, changed?: () => void, paint?: () => void, store?: string,
+ *   mode?: () => any, oneWay?: () => any, chose?: (id: string) => void }} how
  */
 export function createMoves({ I, P, shown = () => true, set = () => {}, changed = () => {}, paint = () => {}, store = `forte/${I.id}/moves/v1`, mode = mpeMode, oneWay = oneWaySlide, chose = () => {} }) {
   const groups = [...I.groups, ...(I.console?.groups ?? [])];
@@ -102,7 +109,9 @@ export function createMoves({ I, P, shown = () => true, set = () => {}, changed 
   const desk = new Set((I.console?.groups ?? []).flatMap((g) => g.params.map((p) => p.id)));
   const own = controllersOf(I);          // CC → what the descriptor gives it
   const map = { ...own };                // … and what it moves now (the page's `controllers`)
-  const slideP = byId.get(slideOf(I)?.param), choice = byId.get(I.mpe?.slide?.choice); // choice: the dropdown that picks what its own slide moves (2d CFTs)
+  const slideP = byId.get(slideOf(I)?.param);
+  // the dropdown that picks what its own slide moves (2d CFTs)
+  const choice = byId.get(/** @type {any} */ (I.mpe?.slide)?.choice);
   const can = (slot, p) => !!p && !never.has(p.id) && p !== choice && (!slot.dim || isSlider(p));
 
   // ---- the choices, kept in this browser ----
@@ -222,7 +231,7 @@ export function createMoves({ I, P, shown = () => true, set = () => {}, changed 
         if (most) add(s.at(most, Q));
       };
       if (slideP && !moves.takes('slide') && isOn('slide')) {
-        const its = I.shows?.slide, one = its?.of === 'newest';
+        const its = I.shows?.slide, one = typeof its === 'object' && its.of === 'newest';
         for (const f of one ? [newest()] : fingers.values()) if (f && !Number.isNaN(f.own) && f.slide) add(typeof its === 'function' ? its(f.own, Q) : { [slideP.id]: f.own });
       }
       shows('glide', (f) => f.glide);
@@ -281,7 +290,7 @@ export function createMoves({ I, P, shown = () => true, set = () => {}, changed 
      * A plugin's (its poll, native/plugin/plugin.cpp movesValue): what each slot moves, { slot id: as chosen has it },
      * and touch, its fingers and amounts ({ f, a, ch }; null: none).
      */
-    follow({ choices, touch } = {}) {
+    follow({ choices, touch } = /** @type {{ choices?: any, touch?: any }} */ ({})) {
       if (choices) {
         for (const id of Object.keys(chosen)) delete chosen[id];
         Object.assign(chosen, choices);

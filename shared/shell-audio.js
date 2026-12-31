@@ -8,6 +8,7 @@ import { showLatency } from './latency.js';
 import { host, pluginAudio } from './in-plugin.js';
 import { loadBytes } from './wasm.js';
 import { toast } from './toast.js';
+/** @import { Config, Params, Shell } from './types.js' */
 
 const $ = (s) => document.querySelector(s);
 const pct = (x) => `${(x * 100).toFixed(0)} %`;
@@ -28,6 +29,7 @@ function showLoad({ load, peak, voices }) {
  * Gives the shell its startAudio, post, sendParams and applyMix. `played()` is the settings as they are played:
  * with what a fader-like dimension has moved, moved (shared/moves.js).
  * Returns whenOn(fn), which runs fn now, or once the audio that is starting is on, in order; never while it is off.
+ * @param {{ cfg: Config, shell: Shell, settings: any, played: () => Params }} how
  */
 export function createAudio({ cfg, shell, settings, played }) {
   let starting = null;

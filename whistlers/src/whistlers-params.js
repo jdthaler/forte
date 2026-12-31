@@ -12,6 +12,7 @@ const secs = (v) => (v < 1 ? `${(v * 1000).toFixed(0)} ms` : `${v.toFixed(v < 10
 // the plasmapause's L and the Kp that puts it there (Carpenter & Anderson 1992: L = 5.6 − 0.46 Kp)
 const pause = (v) => { const kp = (5.6 - v) / 0.46; return kp >= 0 && kp <= 9 ? `L = ${v.toFixed(2)} (Kp ${kp.toFixed(1)})` : `L = ${v.toFixed(2)}`; };
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'The lightning',
@@ -75,6 +76,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Whistlers to play', [
     { name: 'Whistlers at night (Kp 2)', p: {} },

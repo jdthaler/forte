@@ -18,6 +18,7 @@ export function fmtSpin(u) {
   return `a = 1 − ${(1 - a).toExponential(1).replace('e-', '×10⁻').replace(/⁻(\d)/, (_, d) => '⁻' + '⁰¹²³⁴⁵⁶⁷⁸⁹'[d])}`;
 }
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Black hole and merger',
@@ -70,6 +71,7 @@ export const GROUPS = [
 export const ALL_PARAMS = GROUPS.flatMap((g) => g.params);
 export const DEFAULTS = Object.fromEntries(ALL_PARAMS.map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Real black holes', [
     { name: 'GW150914-like remnant (a = 0.69, q = 1.2)', p: {} },

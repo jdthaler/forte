@@ -43,6 +43,8 @@ test('every file a page loads, and every module those import, is kept', () => {
     const u = new URL(ref.split('#')[0].split('?')[0], new URL(from, R));
     return u.href.startsWith(R.href) ? decodeURIComponent(u.href.slice(R.href.length)) : null;
   };
+  // ({import('…') names a type in a comment, shared/types.js: no page loads it)
+  const IMPORTED = /^\s*(?:import|export)\s[^'"]*?from\s+'([^']+)'|^\s*import\s+'([^']+)'|(?<!\{)\bimport\('(\.[^']+)'\)/gm;
   const visit = (f, from) => {
     if (f === null || seen.has(f)) return;
     seen.add(f);
@@ -52,7 +54,7 @@ test('every file a page loads, and every module those import, is kept', () => {
     if (f.endsWith('.html')) {
       for (const m of text.matchAll(/<(?:script|link|img)\b[^>]*?\b(?:src|href)="([^"]+)"/g)) visit(local(m[1], f), f);
     } else if (f.endsWith('.js')) {
-      for (const m of text.matchAll(/^\s*(?:import|export)\s[^'"]*?from\s+'([^']+)'|^\s*import\s+'([^']+)'|\bimport\('(\.[^']+)'\)/gm)) visit(local(m[1] ?? m[2] ?? m[3], f), f);
+      for (const m of text.matchAll(IMPORTED)) visit(local(m[1] ?? m[2] ?? m[3], f), f);
     }
   };
   for (const p of ['', 'credits/', ...ready.map((i) => `${i.id}/`)]) visit(p, 'the site');

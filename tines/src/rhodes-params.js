@@ -15,6 +15,7 @@ const x = (v) => `×${v < 1 ? v.toFixed(2) : v.toFixed(v < 10 ? 2 : 0)}`;
 export const hammerSpeed = (v) => 0.25 * 20 ** v;
 const touchOf = (speed) => Math.log(speed / 0.25) / Math.log(20);
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     id: 'tine', title: 'Tine',
@@ -115,6 +116,7 @@ export const GROUPS = [
 export const ALL_PARAMS = GROUPS.flatMap((g) => g.params);
 export const DEFAULTS = Object.fromEntries(ALL_PARAMS.map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Voices to play', [
     { name: 'Stage piano (default voicing)', p: {} },

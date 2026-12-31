@@ -17,7 +17,7 @@ const API = 'https://api.github.com/repos/jdthaler/forte/releases/latest';
 // the formats, by the names the archives (and the downloads' Makefile) use
 export const FORMATS = { au: 'AU', vst3: 'VST3', clap: 'CLAP', app: 'app' };
 
-// [system, archive suffix, formats]
+/** @type {[system: string, suffix: string, formats: string[]][]} */
 export const SYSTEMS = [
   ['macOS', 'macos.zip', ['au', 'vst3', 'clap', 'app']],
   ['Windows', 'windows.zip', ['vst3', 'clap', 'app']],

@@ -2,6 +2,7 @@
 // `shell.base`, Space for the pedal, ← → for the octave and ↑ ↓ for one control (cfg.arrows).
 
 import { controlOwns } from './focus.js';
+/** @import { Config, Param, Shell } from './types.js' */
 
 const LOW = ['KeyZ', 'KeyS', 'KeyX', 'KeyD', 'KeyC', 'KeyV', 'KeyG', 'KeyB', 'KeyH', 'KeyN', 'KeyJ', 'KeyM', 'Comma', 'KeyL', 'Period', 'Semicolon', 'Slash'];
 const LOW_LBL = ['z', 's', 'x', 'd', 'c', 'v', 'g', 'b', 'h', 'n', 'j', 'm', ',', 'l', '.', ';', '/'];
@@ -10,7 +11,11 @@ const HIGH_LBL = ['q', '2', 'w', '3', 'e', 'r', '5', 't', '6', 'y', '7', 'u', 'i
 
 const writing = (t) => t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && !['range', 'checkbox'].includes(t.type)));
 
-/** `plays` and `notes` as createNotes has them; `moved()` after the octave has changed. */
+/**
+ * `plays` and `notes` as createNotes has them; `moved()` after the octave has changed.
+ * @param {{ cfg: Config, shell: Shell, params: Param[],
+ *   plays: { lo: number, hi: number }, notes: any, moved: () => void }} how
+ */
 export function createTyping({ cfg, shell, params, plays, notes, moved }) {
   const held = new Map(); // the computer key down → the note it plays
   let spaceHeld = false;  // the real Space bar (the on-screen pedal sends synthetic events)
@@ -58,7 +63,10 @@ export function createTyping({ cfg, shell, params, plays, notes, moved }) {
     if (controlOwns(e)) return;
     // a <select> picked from with the pointer would swallow note keys, or step to the next preset
     // on an arrow: hand them back
-    if (e.target?.tagName === 'SELECT') { if (e.code === 'Space' || e.code.startsWith('Arrow') || keyOf(e.code) !== null) e.target.blur(); else return; }
+    if (e.target?.tagName === 'SELECT') {
+      if (e.code !== 'Space' && !e.code.startsWith('Arrow') && keyOf(e.code) === null) return;
+      /** @type {HTMLSelectElement} */ (e.target).blur();
+    }
     if (e.code === 'Space' && cfg.space) { e.preventDefault(); if (e.isTrusted) spaceHeld = true; if (!e.repeat) notes.setSustain(true); return; }
     if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') { e.preventDefault(); shiftOctave(e.code === 'ArrowLeft' ? -12 : 12); return; }
     if (cfg.arrows && (e.code === 'ArrowUp' || e.code === 'ArrowDown')) { e.preventDefault(); nudge(e.code === 'ArrowUp'); return; }

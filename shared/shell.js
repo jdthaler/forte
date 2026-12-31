@@ -108,6 +108,7 @@ import { createTyping } from './shell-typing.js';
 import { createMidi } from './shell-midi.js';
 import { createControls } from './shell-controls.js';
 import { createFollower } from './shell-plugin.js';
+/** @import { Config, Param, Shell } from './types.js' */
 
 export { noteName, keyFreq, toast };
 
@@ -115,6 +116,7 @@ const $ = (s) => document.querySelector(s);
 
 // The shortcuts (above) followed: one chosen sets the others, and after any change each names what they are now.
 // Returns the config with that done before the page's own onParam.
+/** @type {(cfg: Config, shortcuts: Param[], shell: Shell) => Config} */
 function withShortcuts(cfg, shortcuts, shell) {
   if (!shortcuts.length) return cfg;
   let following = false;
@@ -130,13 +132,17 @@ function withShortcuts(cfg, shortcuts, shell) {
   return { ...cfg, onParam: (id, v, ...rest) => { follow(id, v); cfg.onParam?.(id, v, ...rest); } };
 }
 
+/**
+ * @param {Config} config
+ * @returns {Shell}
+ */
 export function createShell(config) {
   const RANGE = config.range || [36, 96];
   const ALL = config.groups.flatMap((g) => g.params), SHORTCUTS = ALL.filter((p) => p.sets && p.shows);
   const CON = config.console ?? null, DESK = CON ? CON.groups.flatMap((g) => g.params) : [];
   const DEFAULTS = { ...Object.fromEntries(ALL.map((p) => [p.id, p.def])), ...structuredClone(CON?.defaults ?? {}) };
   const settings = createSettings({ id: config.id, params: ALL, desk: CON?.defaults });
-  const shell = { P: settings.P, DEFAULTS, ALL, audio: null, base: config.base ?? 48, sustain: false, pedal: 0 };
+  const shell = /** @type {Shell} */ ({ P: settings.P, DEFAULTS, ALL, audio: null, base: config.base ?? 48, sustain: false, pedal: 0 });
   const cfg = withShortcuts(config, SHORTCUTS, shell);
   /** The settings by parameter, a console's state among them. */
   shell.values = () => (CON ? { ...shell.P, ...CON.get(shell.P) } : shell.P);

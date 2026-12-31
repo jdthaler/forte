@@ -25,6 +25,7 @@ export const SENSORS = [
   ['horizontal', 'How far north (left) and east (right)'],
 ];
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Planet',
@@ -80,6 +81,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Earth’s great quakes', [
     { name: 'Earth: a great megathrust quake', p: {} },

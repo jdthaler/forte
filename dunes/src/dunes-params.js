@@ -10,6 +10,7 @@ const pct = (v) => `${(v * 100).toFixed(0)} %`;
 export const SORTING_WORDS = [[0.35, 'very well sorted'], [0.5, 'well sorted'], [0.71, 'moderately well sorted'], [1, 'moderately sorted'], [2, 'poorly sorted'], [Infinity, 'very poorly sorted']];
 export const sortingWord = (v) => SORTING_WORDS.find(([top]) => v < top)[1];
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'The dune',
@@ -55,6 +56,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Voices to play', [
     { name: 'Desert sand, very well sorted: in step', p: {} },

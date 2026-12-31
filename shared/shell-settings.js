@@ -3,6 +3,7 @@
 
 import { paramsStore } from './registry.js';
 import { host } from './in-plugin.js';
+/** @import { Param, Params } from './types.js' */
 
 // a console's state as P keeps it: a stored value of the same shape as its default
 const sameShape = (v, d) => typeof v === typeof d && Array.isArray(v) === Array.isArray(d) && (!Array.isArray(d) || v.length === d.length);
@@ -16,6 +17,7 @@ const valid = (p, v) => {
 /**
  * The settings of the instrument `id`: `params` are its parameters, `desk` its console's defaults (shell.js).
  * `P` is what was stored, or the defaults; `distrusted` says the page froze at the stored ones, which it then left.
+ * @param {{ id: string, params: Param[], desk?: Params }} how
  */
 export function createSettings({ id, params, desk = {} }) {
   const STORE = paramsStore(id);

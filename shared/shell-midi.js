@@ -2,10 +2,13 @@
 // inputs and cleans their notes. Also the volume pedal (CC7), and the mod wheel's rest.
 
 import { startMIDI, pageMIDI, volumePedal, pedalVolume, wheelMove, SOFT_PEDAL, touched, controlled, tellFader } from './midi.js';
+/** @import { Config, Param, Shell } from './types.js' */
 
 /**
  * `notes` is createNotes's, `mpe` midi.js pageMpe's, `moves` the page's (shared/moves.js); `desk` the console's
  * parameters (cfg.console); `velocity(v)` a velocity 0 … 1 in the engine's units.
+ * @param {{ cfg: Config, shell: Shell, settings: any, params: Param[],
+ *   desk: Param[], notes: any, mpe: any, moves: any, velocity: (v: number) => number }} how
  */
 export function createMidi({ cfg, shell, settings, params, desk, notes, mpe, moves, velocity }) {
   const ccs = moves.map, last = {}; // the descriptor's controllers, and the faders as the player has them
@@ -17,6 +20,7 @@ export function createMidi({ cfg, shell, settings, params, desk, notes, mpe, mov
   // The wheel rests at 0, so rest = where the control stands and full = its maximum (a resting
   // wheel must neither drag the instrument to the bottom of its range nor undo its preset).
   function turnWheel(at) {
+    /** @type {{ param: string, max?: number }} */
     const mw = typeof cfg.modWheel === 'string' ? { param: cfg.modWheel } : cfg.modWheel;
     const p = params.find((q) => q.id === mw.param);
     wheel = wheelMove(p, at, mw.max ?? p.max, shell.P[p.id], wheel);

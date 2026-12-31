@@ -25,6 +25,7 @@ export const PARTICLES = {
   upsilon: 54.02e-6 / 9.4604,   // Υ(1S)
 };
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Resonance',
@@ -58,6 +59,7 @@ export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((
 
 const of = (x) => Number(x.toPrecision(3));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Particles', [
     { name: 'φ meson: 0.42 % wide, a soft mallet', p: {} },

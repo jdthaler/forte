@@ -5,10 +5,14 @@ import { ringing } from './chain.js';
 import { createSostenuto, rangeWarning, shiftOf } from './midi.js';
 import { sliderAt } from './moves.js';
 import { toast } from './toast.js';
+/** @import { Config, Param, Shell } from './types.js' */
 
 /**
  * `plays` is what plays now: { lo, hi, names }, the lowest and highest key, and the keys that play among them with
  * their names where not all are notes (cfg.keyNames), or null. `mpe` is midi.js pageMpe's, `whenOn` createAudio's.
+ * @param {{ cfg: Config, shell: Shell, params: Param[],
+ *   range: [number, number], plays: { lo: number, hi: number, names: Map<number, string> | null }, moves: any, mpe: any,
+ *   whenOn: (fn: () => void) => void }} how
  */
 export function createNotes({ cfg, shell, params, range, plays, moves, mpe, whenOn }) {
   const sounding = new Map(); // key → how many hands are on it

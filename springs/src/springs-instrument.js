@@ -10,6 +10,7 @@ export { GROUPS, DEFAULTS, PRESETS };
 export const KEY_LO = 36, KEY_HI = 84; // C2–C6: the span the pan is drawn on
 export const KEY_MIN = 21, KEY_MAX = 96; // A0–C7: what it plays (springs-model.h says why it stops at C7)
 
+/** @type {import('../../shared/types.js').Instrument} */
 export const INSTRUMENT = {
   id: 'springs',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)

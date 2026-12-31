@@ -48,6 +48,7 @@ export const note = (k, { at = 0, dur = 1, vel = 0.6 } = {}) => ({ key: midi(k),
 // keys together ('C4 E4 G4', or an array)
 export const chord = (ks, o = {}) => keysOf(ks).map((k) => note(k, o));
 // keys one after another, every `step` seconds; each holds for `dur` (default: until the next)
+/** @type {(ks: string | (string | number)[], o?: { at?: number, step?: number, dur?: number, vel?: number }) => any[]} */
 export const run = (ks, { at = 0, step = 0.4, dur, vel = 0.6 } = {}) =>
   keysOf(ks).map((k, i) => note(k, { at: at + i * step, dur: dur ?? step * 0.95, vel }));
 

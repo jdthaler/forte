@@ -19,6 +19,7 @@
 
 import { soundboardIR, venueIR, venueGain, venueOf, VENUES } from './impulses.js';
 import { onPedalGain } from './midi.js';
+/** @import { Param } from './types.js' */
 
 export const LIMITER = { threshold: -3, knee: 3, ratio: 12, attack: 0.002, release: 0.15 };
 export const ROOM = { seconds: 2.0, gain: 0.6 };
@@ -26,6 +27,7 @@ export const TONE_Q = 0.6;
 
 // The venue parameter, for an instrument's Output group beside `room` (and in its `keep`). kind
 // 'mix': the older pages apply the chain, not the engine, when it changes.
+/** @type {Param} */
 export const VENUE = {
   id: 'venue', label: 'Venue', type: 'select', kind: 'mix', def: 'room', options: VENUES.map((v) => [v.id, v.name]),
   hint: 'The space the room reverb is. Room is Forte’s original room; the studio and the halls are built from their physics: image sources for the early reflections, then a tail that dies away in each octave in the time the room’s size, walls and air give it (Eyring).',
@@ -33,7 +35,9 @@ export const VENUE = {
 
 // The room's and the volume's own parameters, the same on every instrument but for where they start
 // (`more`: what an instrument says otherwise, e.g. its label).
+/** @type {(def: number, more?: Partial<Param>) => Param} */
 export const roomParam = (def, more) => ({ id: 'room', label: 'Room', min: 0, max: 1, def, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} %`, ...more });
+/** @type {(def: number, more?: Partial<Param>) => Param} */
 export const volumeParam = (def, more) => ({
   id: 'volume', label: 'Volume', perform: true, min: 0, max: 2, def, step: 0.01, fmt: (v) => `${(20 * Math.log10(Math.max(v, 1e-3))).toFixed(1)} dB`, ...more,
 });
@@ -98,7 +102,9 @@ export function createChain(ctx, node, chain, destination = ctx.destination) {
   }
   const master = ctx.createGain(), limiter = createLimiter(ctx, { ...LIMITER, ...chain.limiter });
   bus.connect(master);
-  let roomGain = null, useVenue = () => {};
+  let roomGain = null;
+  /** @type {(id: string | null) => void} */
+  let useVenue = () => {};
   if (chain.room) {
     // Each venue's response is built once, the first time it is chosen. A new choice gets its own
     // convolver; the one it replaces stops hearing the bus and rings out its tail, then goes.

@@ -25,6 +25,7 @@ export function indexPlayed(m, most = 5) {
 }
 const mhz = (v) => (v >= 1000 ? `${(v / 1000).toFixed(2)} GHz` : `${v.toFixed(0)} MHz`);
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'The star',
@@ -79,6 +80,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Pulsars to hear', [
     { name: 'Millisecond pulsars at 1.4 GHz', p: {} },

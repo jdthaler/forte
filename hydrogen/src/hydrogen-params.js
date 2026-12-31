@@ -15,6 +15,7 @@ const pow10 = (v, unit = '') => {
 const ns = (v) => (v < 9.95 ? `${v.toFixed(1)} ns` : v < 999.5 ? `${v.toFixed(0)} ns` : `${(v / 1000).toFixed(2)} µs`);
 const ALPHA_INV = 137.035999084;
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'The lamp',
@@ -77,6 +78,7 @@ export const GROUPS = [
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
 // Each preset shows one idea.
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Hydrogen', [
     { name: 'A hydrogen lamp: the Balmer series', p: {} },

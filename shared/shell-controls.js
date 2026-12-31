@@ -6,6 +6,7 @@ import { EXPRESSION_IDS, responds } from './expression.js'; // the Expression sw
 import { unfocus } from './focus.js';
 import { markSlider, sliderAt, sliderValue } from './moves.js';
 import { readout } from './readout.js'; // a slider's value, in the room beside its name
+/** @import { Config, Shell } from './types.js' */
 
 const toSlider = (p, v) => 1000 * sliderAt(p, v), fromSlider = (p, t) => sliderValue(p, t / 1000);
 const nearest = (list, v) => list.reduce((b, x, i) => (Math.abs(x - v) < Math.abs(list[b] - v) ? i : b), 0);
@@ -33,11 +34,12 @@ function gloss(label, name) {
   label.replaceChildren(of[1], span); label.title = name;
 }
 
+/** @param {{ cfg: Config, shell: Shell, moves: any }} how */
 export function createControls({ cfg, shell, moves }) {
   const controls = new Map();  // id → { p, input, val, wrap, face, say, stops? }
   const marked = new Set();    // those MPE is moving now
   const groupNotes = [];       // [what an empty group says, its parameters' ids]
-  const slides = cfg.mpe?.slide?.choice; // the dropdown for what a slide moves: in the MIDI panel, as Slide's (shared/moves.js)
+  const slides = /** @type {any} */ (cfg.mpe?.slide)?.choice; // the dropdown for what a slide moves: in the MIDI panel, as Slide's (shared/moves.js)
 
   // A slider that picks one of a few values (stops: true, every step from min to max; or stops(P), the values the
   // other settings allow, in order): a position for each, one apart, which its cap clicks into and its scale marks
@@ -75,7 +77,7 @@ export function createControls({ cfg, shell, moves }) {
   const slider = (p, wrap) => {
     wrap.innerHTML = `<div class="row"><label for="p-${p.id}">${p.label}</label><span class="val"></span></div>`;
     const input = document.createElement('input');
-    input.type = 'range'; input.min = 0; input.max = 1000; input.step = 1; input.id = `p-${p.id}`;
+    input.type = 'range'; input.min = '0'; input.max = '1000'; input.step = '1'; input.id = `p-${p.id}`;
     if (p.stops) input.dataset.stops = '';
     input.addEventListener('input', () => {
       const c = controls.get(p.id);
@@ -106,10 +108,12 @@ export function createControls({ cfg, shell, moves }) {
     if (g.id) det.dataset.group = g.id;
     if (g.bank) det.dataset.bank = '';
     // faces first, side by side, then the rest (the page's order, not the parameters')
-    for (const p of [...g.params].sort((a, b) => !!b.face - !!a.face)) {
+    for (const p of [...g.params].sort((a, b) => Number(!!b.face) - Number(!!a.face))) {
       if (EXPRESSION_IDS.includes(p.id) && !responds(cfg, p.id)) continue; // a switch for what this instrument doesn't answer to (yet)
       if (p.id === slides || p.control === false) continue;
-      const { hint, ...c } = control(p);
+      const { hint, ...made } = control(p);
+      /** @type {typeof made & { say?: (text: string) => void, stops?: number[] }} */
+      const c = made;
       det.appendChild(c.wrap);
       if (c.val) {
         const write = readout(c.val, () => travel(p), hint);
@@ -128,7 +132,7 @@ export function createControls({ cfg, shell, moves }) {
   }
   for (const g of cfg.groups) if (!g.params.every((p) => p.id === slides)) document.querySelector('#groups').appendChild(group(g));
   // Minimal's controls, the volume first, and those Basic adds (shared/layout.js shows them, in this order)
-  for (const [which, ids] of [['main', ['volume', ...(cfg.main ?? [])]], ['basic', cfg.basic ?? []]]) {
+  for (const [which, ids] of Object.entries({ main: ['volume', ...(cfg.main ?? [])], basic: cfg.basic ?? [] })) {
     ids.forEach((id, i) => { const c = controls.get(id); if (c) c.wrap.dataset[which] = i; });
   }
 

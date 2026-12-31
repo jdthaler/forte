@@ -9,6 +9,7 @@ const times = (v) => `× ${v < 1 ? v.toFixed(2) : v.toFixed(1)}`;
 // a pump's cycle at this effort, as hydraulis-model.h's strokeTime: 4 s down to 0.4 s
 export const strokeTime = (e) => 4 * 0.1 ** e;
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Ranks',
@@ -83,6 +84,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('The ranks', [
     { name: 'Open rank: bronze pipes, bright and reedy', p: {} },

@@ -11,6 +11,7 @@ const mm = (v) => `${(v * 1000).toFixed(1)} mm`;
 const brass = 8500; // kg/m³
 export const ballMass = (r) => (4 / 3) * Math.PI * r ** 3 * brass;
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Electricity',
@@ -77,6 +78,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Voices to play', [
     { name: 'Delaborde’s clavecin, the globe kept turning', p: {} },

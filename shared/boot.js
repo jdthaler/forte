@@ -32,7 +32,7 @@
   };
   var lost = function (err) { return !!err && err.name === 'LoadError'; };
   addEventListener('error', function (e) {
-    var el = e.target;
+    var el = /** @type {any} */ (e.target);
     if (el && el !== window) { // an element's file, of the site's own (not a browser extension's)
       var file = el.tagName === 'SCRIPT' ? el.src : el.tagName === 'LINK' && el.rel === 'stylesheet' ? el.href : '';
       if (file.indexOf(location.origin) === 0) warn(LOST);
@@ -262,11 +262,11 @@
       checked = now();
       return reg.update().then(function () {
         var w = reg.installing;
-        return w && new Promise(function (done, fail) {
+        return w && /** @type {Promise<void>} */ (new Promise(function (done, fail) {
           var look = function () { if (w.state === 'redundant') fail(new Error('The new release didn’t download')); else if (w.state !== 'installing') done(); };
           w.addEventListener('statechange', look);
           look();
-        });
+        }));
       });
     },
     load: load

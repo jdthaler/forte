@@ -10,6 +10,7 @@ const secs = (v) => `${v.toFixed(v < 10 ? 1 : 0)} s`;
 const hz = (v) => `${v.toFixed(1)} Hz`;
 const cm = (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)} cm`;
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Playing',
@@ -58,6 +59,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Voices to play', [
     { name: 'Bowed saw', p: {} },

@@ -8,6 +8,7 @@ import { under } from '../../shared/under.js';
 const s = (v) => `${v < 1 ? v.toFixed(2) : v.toFixed(1)} s`;
 const BARS = ['gangsa', 'saron', 'ensemble'], GONGS = ['bonang', 'gong', 'ensemble'];
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Gamelan',
@@ -89,6 +90,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Bali', [
     { name: 'Gangsa pair: the shimmer', p: {} },

@@ -7,6 +7,7 @@ import { under } from '../../shared/under.js';
 
 const f1 = (v) => v.toFixed(1), f2 = (v) => v.toFixed(2);
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'The arc',
@@ -57,6 +58,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Voices to play', [
     { name: 'Duddell’s singing arc', p: { current: 3.5, gap: 1.5, coil: 14.75, coilR: 0.44, tau: 12, restrike: 1.8 } },

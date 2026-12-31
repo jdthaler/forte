@@ -10,6 +10,7 @@ import { under } from '../../shared/under.js';
 
 const gev = (v) => (v >= 1000 ? `${(v / 1000).toFixed(v < 10000 ? 2 : 1)} TeV` : v >= 10 ? `${v.toFixed(0)} GeV` : `${v.toFixed(1)} GeV`);
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'The particle',
@@ -64,6 +65,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('What strikes the crystal', [
     { name: 'CMS crystal, 50 GeV electrons', p: {} },

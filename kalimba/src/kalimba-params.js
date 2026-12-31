@@ -8,6 +8,7 @@ import { under } from '../../shared/under.js';
 const ms = (v) => `${v < 1 ? v.toFixed(2) : v.toFixed(1)} ms`;
 const thumb = (v) => (v < 0.3 ? 'thumbnail' : v < 1.5 ? 'nail and flesh' : 'flesh');
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Tines',
@@ -63,6 +64,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Voices to play', [
     { name: 'Box kalimba', p: {} },

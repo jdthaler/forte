@@ -14,6 +14,7 @@ export const sci = (v, digits = 1) => {
   return `${m}×10${e.replace('+', '').replace('-', '⁻').replace(/\d/g, (d) => SUP[d])}`;
 };
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'The axion',
@@ -65,6 +66,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('The experiment', [
     { name: 'ABRACADABRA-10 cm and a strongly coupled axion', p: {} },

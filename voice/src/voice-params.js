@@ -22,6 +22,7 @@ export const SINGERS = [['bass', 56, 18.5], ['tenor', 62, 17], ['alto', 68, 15.5
 export const singerOf = (key) => SINGERS.find(([, last]) => key <= last);
 export const tractLength = (P, key) => (P.singer === 'choir' ? singerOf(key)[2] : P.length);
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Singing',
@@ -84,6 +85,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Singers', [
     { name: 'Baritone singing ah', p: {} },

@@ -24,6 +24,7 @@ export const DAMPERS = [
   ['none', 'No dampers (the dulcimer)'],
 ];
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Instrument',
@@ -77,6 +78,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Voices to play', [
     { name: 'Concert cimbalom, cotton hammers', p: {} },

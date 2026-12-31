@@ -10,6 +10,7 @@ import { under } from '../../shared/under.js';
 const ppm = (v) => (v >= 0.01 ? `${(v * 100).toFixed(1)} %` : `${(v * 1e6).toFixed(0)} ppm`);
 const days = (v) => (v < 1 ? `${(v * 24).toFixed(1)} hours` : `${v.toFixed(2)} days`);
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'The star',
@@ -62,6 +63,7 @@ export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((
 
 // Real systems TESS found, with the numbers of their discovery papers (the NASA Exoplanet
 // Archive's solutions; see the README): each preset puts the planet's own year on A4.
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Planets round other stars', [
     { name: 'A hot Jupiter round a Sun-like star', p: {} },

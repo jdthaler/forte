@@ -139,7 +139,7 @@ export function risePanel() {
     const row = el('div', 'forte-rise-lrow'), value = el('span', 'forte-rise-lval'), slot = SLOTS.find((s) => s.cc === n).id;
     row.append(el('b', '', tag), moves ? movePicker(moves, slot) : el('span', 'forte-rise-llabel', 'each instrument’s own'), value);
     legend.append(row);
-    return { n, name, tag, slot, row, value };
+    return { n, name, tag, slot, row, value, f: null };
   });
   const faders = controls.slice(0, 3).map((c) => {
     const f = el('div', 'forte-rise-fader');
@@ -333,6 +333,7 @@ const granted = async () => {
 };
 
 const SENS = [['strike', 'Strike'], ['glide', 'Glide'], ['slide', 'Slide'], ['pressSens', 'Press', 'press'], ['lift', 'Lift']];
+/** @type {(nameOf: () => string, onSettings?: (settings: any) => void, onCyan?: () => void) => any} */
 function settingsSection(nameOf, onSettings = () => {}, onCyan = () => {}) {
   const box = el('details', 'forte-rise-own');
   const h = el('summary', '', 'The RISE’s own settings');

@@ -10,6 +10,7 @@ const head = (v) => (v < 120 ? 'soft yarn' : v < 400 ? 'medium-soft yarn' : v < 
 
 export const KINDS = [['marimba', 'Marimba (1 : 4 : 10)'], ['xylophone', 'Xylophone (1 : 3)']];
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Bars',
@@ -74,6 +75,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Marimba', [
     { name: 'Marimba: medium yarn mallets', p: {} },

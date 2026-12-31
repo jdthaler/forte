@@ -8,6 +8,7 @@ import { under } from '../../shared/under.js';
 const s = (v) => (v < 1 ? `${(v * 1000).toFixed(0)} ms` : `${v.toFixed(v < 10 ? 2 : 1)} s`);
 const notHO = (P) => P.potential !== 'harmonic';
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Well',
@@ -73,6 +74,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('The wells', [
     { name: 'Square well, revivals on the beat', p: {} },

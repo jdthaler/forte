@@ -41,7 +41,7 @@ for (const slot of document.querySelectorAll('[data-forte-nav]')) {
     for (const inst of INSTRUMENTS.filter((i) => i.section === sec.id)) {
       const a = document.createElement(inst.ready ? 'a' : 'span');
       a.className = `forte-menu-item${inst.id === here ? ' current' : ''}${inst.ready ? '' : ' soon'}`;
-      if (inst.ready) a.href = `${root}${inst.id}/`;
+      if (inst.ready) a.setAttribute('href', `${root}${inst.id}/`);
       if (inst.id === here) a.setAttribute('aria-current', 'page');
       a.style.setProperty('--dot', inst.accent);
       a.innerHTML = `<i></i><b>${inst.name}</b><span>${inst.after ? `after ${inst.after}` : inst.physics}${inst.ready ? '' : ' · in the workshop'}</span>`;

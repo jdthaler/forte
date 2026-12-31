@@ -59,7 +59,8 @@ function plainLine(canvas, text) {
 // is asked at each frame this view or the spectrogram that follows it draws, as either can be the only one on.
 export class SpectrumView {
   constructor(canvas, { fLo = 25, fHi = 20000, dbTop = -10, dbRange = 100, before = null } = {}) {
-    Object.assign(this, { cv: canvas, fLo, fHi, dbTop, dbRange, before, analyser: null, f0: 0, markers: [], peak: 0 });
+    this.cv = canvas; this.fLo = fLo; this.fHi = fHi; this.dbTop = dbTop; this.dbRange = dbRange; this.before = before;
+    this.analyser = null; this.f0 = 0; this.markers = []; this.peak = 0;
     this.tools = viewTools(canvas, {
       freq: { label: 'Frequency', options: { log: 'Log', linear: 'Linear' } },
       level: { label: 'Level', options: { db: 'dB', linear: 'Linear' } },
@@ -131,8 +132,16 @@ export class SpectrumView {
 // puts the loudest recent level at the top (for a sound with no fixed level). On Advanced it has a key
 // to its colours, and tools for its time, range and scale.
 export class SpectrogramView {
+  /**
+   * @param {any} canvas
+   * @param {{ spectrum?: SpectrumView | null, fLo?: number, fHi?: number, dbTop?: number, dbRange?: number, secs?: number,
+   *   log?: boolean, ticks?: ((lo: number, hi: number) => { f: number, text: string }[]) | null, auto?: boolean, unit?: string,
+   *   write?: (f: number) => string }} [how]
+   */
   constructor(canvas, { spectrum = null, fLo, fHi, dbTop, dbRange = 80, secs = 6, log = true, ticks = null, auto = false, unit = 'Hz', write = hz } = {}) {
-    Object.assign(this, { cv: canvas, spectrum, secs, log, ticks, auto, unit, write, ref: -80, analyser: null, f0: 0, markers: [], img: null, t: 0, acc: 0 });
+    this.cv = canvas; this.spectrum = spectrum; this.secs = secs; this.log = log; this.ticks = ticks; this.auto = auto;
+    this.unit = unit; this.write = write;
+    this.ref = -80; this.analyser = null; this.f0 = 0; this.markers = []; this.img = null; this.t = 0; this.acc = 0;
     this.fLo = fLo ?? spectrum?.fLo ?? 40;
     this.fHi = fHi ?? spectrum?.fHi ?? 16000;
     this.dbTop = dbTop ?? (spectrum ? spectrum.dbTop - 10 : -20);
@@ -153,7 +162,12 @@ export class SpectrogramView {
     const accent = css('--accent'), bg = css('--card') || '#1a1a1e';
     if (this.lut && this.lutKey === accent + bg) return this.lut;
     const probe = document.createElement('canvas').getContext('2d');
-    const rgb = (c) => { probe.fillStyle = '#000'; probe.fillStyle = c; const h = probe.fillStyle; return h[0] === '#' ? [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) : (h.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number); };
+    const rgb = (c) => {
+      probe.fillStyle = '#000'; probe.fillStyle = c;
+      const h = String(probe.fillStyle);
+      if (h[0] === '#') return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+      return (h.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
+    };
     const a = rgb(bg), c = rgb(accent), b = c.map((v, i) => 0.35 * v + 0.65 * a[i]), d = c.map((v) => v + (255 - v) * 0.85);
     const lut = new Uint8ClampedArray(256 * 3);
     for (let i = 0; i < 256; i++) {
@@ -244,7 +258,7 @@ export class SpectrogramView {
 // Oscilloscope, triggered on a rising zero crossing; `periods` cycles of f0 if set.
 export class ScopeView {
   constructor(canvas, { ms = 20 } = {}) {
-    Object.assign(this, { cv: canvas, ms, analyser: null, f0: 0, periods: 3 });
+    this.cv = canvas; this.ms = ms; this.analyser = null; this.f0 = 0; this.periods = 3;
     this.tools = viewTools(canvas, { time: { label: 'Time', options: { ms: 'ms', periods: 'Periods' } } }, { hold: true });
     animate(() => this.draw(), canvas);
   }

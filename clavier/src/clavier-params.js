@@ -17,6 +17,7 @@ const mm = (v) => `${v < 1 ? v.toFixed(2) : v.toFixed(1)} mm`;
 const cm = (v) => `${v.toFixed(1)} cm`;
 export const strikeSpeed = (vel) => 0.3 + 3.7 * vel;   // m/s at the tangent
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Key and tangent',
@@ -89,6 +90,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Voices to play', [
     { name: 'D6: both pickups, medium and treble', p: {} },

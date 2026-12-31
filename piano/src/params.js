@@ -17,6 +17,7 @@ const touchOf = (speed) => Math.log(speed / 0.25) / Math.log(24);
 
 const ribbon = (P) => P.shape === 'ribbon';
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'String',
@@ -144,6 +145,7 @@ export const GROUPS = [
 export const ALL_PARAMS = GROUPS.flatMap((g) => g.params);
 export const DEFAULTS = Object.fromEntries(ALL_PARAMS.map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Voices to play', [
     { name: 'Concert grand (steel wire)', p: {} },

@@ -11,6 +11,7 @@ const ms = (v) => (v < 0.01 ? `${(v * 1000).toFixed(1)} ms` : `${(v * 1000).toFi
 const khz = (v) => (v < 1000 ? `${v.toFixed(0)} Hz` : `${(v / 1000).toFixed(2)} kHz`);
 const num = (d) => (v) => v.toFixed(d);
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Syrinx',
@@ -57,6 +58,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Birds', [
     { name: 'Canary whistle (Hopf onset)', p: {} },

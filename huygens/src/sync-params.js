@@ -10,6 +10,7 @@ import { under } from '../../shared/under.js';
 
 const cents = (v) => `${v.toFixed(1)} ¢`;
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     id: 'coupling', title: 'Coupling',
@@ -81,6 +82,7 @@ export const GROUPS = [
 export const ALL_PARAMS = GROUPS.flatMap((g) => g.params);
 export const DEFAULTS = Object.fromEntries(ALL_PARAMS.map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('How strongly the lamps pull', [
     { name: 'Coupled neon lamps (5.5 %): triads lock pure', p: {} },

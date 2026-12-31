@@ -8,6 +8,7 @@ import { under } from '../../shared/under.js';
 
 const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th'];
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Wind',
@@ -51,6 +52,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Voices to play', [
     { name: 'Aeolian harp: a steady wind', p: {} },

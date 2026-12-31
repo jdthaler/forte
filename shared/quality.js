@@ -47,6 +47,7 @@ globalThis.addEventListener?.('storage', (e) => { if (e.key === KEY) take(read()
 // The engine's node: its quality now and on every change, and its CPU reports watched. Over budget
 // in three of the last six reports (about 1.5 s): the worst block took longer than the block lasts,
 // or the engine averaged over 70 % of it, which a phone's audio thread rarely survives.
+/** @type {(node: AudioWorkletNode, how?: { toast?: (text: string) => void }) => () => void} */
 export function connectQuality(node, { toast = () => {} } = {}) {
   nodes.add(node);
   node.port.postMessage({ type: 'quality', level });
@@ -62,7 +63,7 @@ export function connectQuality(node, { toast = () => {} } = {}) {
     toast(`The audio is struggling on this device. Press CPU at the top and choose Quality: ${next}.`);
   });
   node.port.start?.();
-  return () => nodes.delete(node);
+  return () => { nodes.delete(node); };
 }
 
 // The CPU readout: "CPU 12 %", its number in the room three digits take (data-widest,
@@ -94,10 +95,15 @@ export function qualityControl() {
   const moves = document.createElement('optgroup');
   moves.label = 'Background motion';
   for (const [id, name] of MOTIONS) moves.append(Object.assign(new Option(name, `motion:${id}`), { motion: id }));
-  const ticks = () => { for (const [i, o] of [...moves.children].entries()) { const on = o.motion === motion(); o.toggleAttribute('data-on', on); o.label = MOTIONS[i][1] + (on ? ' ✓' : ''); } };
+  const ticks = () => {
+    for (const [i, o] of /** @type {HTMLOptionElement[]} */ ([...moves.children]).entries()) {
+      const on = o.motion === motion();
+      o.toggleAttribute('data-on', on); o.label = MOTIONS[i][1] + (on ? ' ✓' : '');
+    }
+  };
   if (!inPlugin) { sel.append(moves); ticks(); onMotion(ticks); }
   sel.addEventListener('change', () => {
-    const { motion: m } = sel.selectedOptions[0] ?? {};
+    const m = sel.selectedOptions[0]?.motion;
     if (m) { sel.value = level; setMotion(m); } else setQuality(sel.value);
     unfocus(sel);
   });

@@ -12,6 +12,7 @@ const dB = (v) => `${(20 * Math.log10(Math.max(v, 1e-3))).toFixed(1)} dB`;
 const kfmt = (v) => `${(Math.round(v / 100) * 100).toLocaleString('en-US')}×`;
 const spinFmt = (v) => (v === 0 ? 'none' : `${(25.4 / v).toFixed(v > 25.4 ? 2 : 1)} d (× ${v < 10 ? v.toFixed(1) : v.toFixed(0)} Sun)`);
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Stars',
@@ -73,6 +74,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Kinds of star', [
     { name: 'The Sun’s track (1 M☉)', p: {} },

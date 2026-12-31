@@ -6,6 +6,7 @@ import { TUNING_GROUP } from '../../../shared/tuning.js';
 
 const ms = (v) => `${v < 1 ? v.toFixed(2) : v.toFixed(1)} ms`;
 
+/** @type {import('../../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Bar',
@@ -37,6 +38,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../../shared/types.js').Preset[]} */
 export const PRESETS = [
   { name: 'Rosewood bar', p: {} },
   { name: 'Steel bar, hard mallet', p: { t60: 12, damping: 0.3, mallet: 0.15 } },

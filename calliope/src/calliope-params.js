@@ -14,6 +14,7 @@ export const warmTime = (t) => (8960 * 385 * t) / 1500;
 export const coolTime = (t) => (8960 * 385 * t) / 15;
 const HOT = 82; // °C: how warm a blowing bell gets, the dew point of what its jet brings it (tHot)
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Steam',
@@ -97,6 +98,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('On the river', [
     { name: 'Riverboat calliope: 40 psi, warm whistles', p: {} },

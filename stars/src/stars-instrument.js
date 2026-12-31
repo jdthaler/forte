@@ -9,6 +9,7 @@ import { EXPRESSION } from '../../shared/expression.js';
 export { GROUPS, DEFAULTS, PRESETS };
 export const KEY_LO = 21, KEY_HI = 108; // A0–C8
 
+/** @type {import('../../shared/types.js').Instrument} */
 export const INSTRUMENT = {
   id: 'stars',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)

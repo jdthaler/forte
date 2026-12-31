@@ -5,6 +5,7 @@ import { VENUE, roomParam, volumeParam } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
 import { under } from '../../shared/under.js';
 
+/** @type {[number, number]} */
 export const RANGE = [67, 91];  // the keys: the open chanterelles (G4) and the 24 tangents above, to G6
 export const WHEEL_D = 0.15;    // m: the wheel's diameter (hurdygurdy-model.h)
 // the coups a turn, as the select's keys (hurdygurdy-model.h COUPS)
@@ -14,6 +15,7 @@ const pct = (v) => `${(v * 100).toFixed(0)} %`;
 const ms = (v) => (v < 1 ? `${(v * 1000).toFixed(0)} ms` : `${v.toFixed(2)} s`);
 const speed = (v) => `${v.toFixed(2)} turns/s · ${(Math.PI * WHEEL_D * v * 100).toFixed(0)} cm/s`;
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Crank',
@@ -99,6 +101,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Tunes and drones', [
     { name: 'Vielle à roue: drones in G', p: {} },

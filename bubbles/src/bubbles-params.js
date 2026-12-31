@@ -8,6 +8,7 @@ import { under } from '../../shared/under.js';
 const depthFmt = (v) => (v < 1 ? `${(v * 100).toFixed(0)} cm` : v < 10 ? `${v.toFixed(2)} m` : `${v.toFixed(1)} m`);
 const atm = (v) => `${v.toFixed(2)} atm${v < 0.995 ? ' (partial vacuum)' : ''}`;
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Tank',
@@ -63,6 +64,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Voices to play', [
     { name: 'Brook: air bubbles 30 cm down in water', p: {} },

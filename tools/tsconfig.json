@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "allowJs": true, "checkJs": true, "noEmit": true, "strict": false, "skipLibCheck": true, "types": [],
+    "target": "esnext", "module": "esnext", "moduleResolution": "bundler", "lib": ["esnext", "dom", "dom.iterable"]
+  },
+  "include": ["types.d.ts", "../shared/*.js", "../*/src/*-instrument.js", "../docs/template/src/*-instrument.js"]
+}

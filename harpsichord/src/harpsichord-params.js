@@ -24,6 +24,7 @@ const winged = (P) => !isVirginal(P); // the wing-shaped ones: the harpsichord a
 // Velocity 0..1 → jack speed: 6 cm/s (pp) … 60 cm/s (ff).
 export const jackSpeed = (vel) => 0.06 * 10 ** Math.min(1, Math.max(0, vel));
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Instrument and stops',
@@ -115,6 +116,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Voices to play', [
     { name: 'Two 8′ stops coupled: the usual sound', p: {} },

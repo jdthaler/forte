@@ -11,6 +11,7 @@ import { under } from '../../shared/under.js';
 
 const sec = (v) => (v < 0.1 ? `${(v * 1000).toFixed(0)} ms` : v < 10 ? `${v.toFixed(2)} s` : `${v.toFixed(1)} s`);
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'The sample',
@@ -87,6 +88,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Molecules as chords', [
     { name: 'Ethanol: a chord of three groups', p: {} },

@@ -88,6 +88,7 @@ what a view draws) and for tools that make the C++'s data tables (`tools/*-nativ
 | `in-plugin.js` | the page inside a plugin's window (its *Views* pane, `native/plugin/editor.html`): with `?plugin` in a frame of that window, the page shows only its views, and they draw what the plugin plays. `pluginAudio` stands in for the audio graph: its analyser reads the plugin's sound as Web Audio's would, and its node's port hears the engine's messages, translated by the engine class's `translate` (`wasm.js`). `shell.js` uses it by itself; the five pages with their own controls call `follow()` with how to set their parameters and play their keys. |
 | `worklet.js` | the generic AudioWorklet processor. It runs your engine's WebAssembly from the bytes the page sends, through its class's `globalThis` name. It also registers `forte-limiter`, the chain's limiter, so a page adds it before building the chain. |
 | `expression.js` | the Expression group every descriptor ends its `groups` with: switches for Strike (velocity), Glide (a note's own bend), Slide (its own CC74), Press (pressure) and Lift (release velocity), on by default except where they make little sense on the instrument: `expression(['glide', 'press'])` in a descriptor's groups turns those off by default (in the plugins too), and `offInPresets(PRESETS, ['glide', 'press'])` in every preset; players can turn any on or off. `expressionOf(I)` gives an instrument's group. A page shows those its instrument answers to (`responds`: `strike`, `mpe`, `modWheel`, `aftertouch` and `lift` from the descriptor; `slideOf`: the parameter a slide moves); the worklet applies them (`createGate`: off, Strike gives every note the computer keys' velocity, Lift a release with none, Glide, Slide and Press nothing, and a switch turned off lets go of the bend, slide or pressure it let through). They are not the engine's parameters (`nativeParams` leaves them out, and the WebAssembly's stop before them); the plugins have those the instrument answers to as its last parameters (`pluginParams`, `gen-native-params.mjs`), applied in `native/plugin/plugin.cpp`, and saved presets carry them. |
+| `types.js` | what an instrument, a parameter, a page's config, the shell and an engine are, for the type check and an editor (JSDoc; no page loads it) |
 | `wasm.js` | loads an instrument's WebAssembly in a page, the worklet or Node, and wraps it in a class with the engine contract (`wasmEngine`); fetch a binary with its `loadBytes`, whose `LoadError` `boot.js` turns into the offer to reload |
 | `chain.js` | the output chain after the engine, built from the descriptor's `chain`: tone low-pass, body or soundboard, room, volume × trim, limiter. Its `silence(on)` fades everything out for Panic, what needs no key too, until the next note. Every page uses it; the plugins rebuild it in C++. |
 | `limiter.js` | the limiter at the end of the chain: Web Audio's compressor curve and makeup gain without its 6 ms look-ahead, as the plugins' `limiter.cpp`, so a page adds no delay to a key |
@@ -139,6 +140,11 @@ instrument without its page. The page spreads it into `createShell`; the Node to
 play the instrument from it (`tools/headless.mjs`); `tools/gen-native-params.mjs` turns it into
 the C++ tables of the native plugins (docs/PLUGINS.md). It must not touch the DOM, Web Audio or
 browser globals when it is imported.
+
+`shared/types.js` lists every field it may have, and every field of a parameter, a group and a preset, with
+a line on each. The `/** @type … */` line over `INSTRUMENT`, `GROUPS` and `PRESETS` holds them to it:
+`npm run types` finds a field misspelt, missing or of the wrong kind, and an editor such as VS Code shows the
+list as you write. A new field goes into `types.js` first.
 
 ```js
 export const INSTRUMENT = {
@@ -856,7 +862,11 @@ the whole file under ~30 s. Aim for 10–25 tests that cover:
 reports all failures; `node tools/test-all.mjs <name>` runs a subset.
 `npm run lint` finds names never used or never defined, other likely
 mistakes (`npm run setup` installs it, once a clone), and new lines over 160
-characters, where a text counts for 20 (`tools/long-lines.mjs`).
+characters, where a text counts for 20 (`tools/long-lines.mjs`). Last it runs
+`npm run types`: TypeScript reads `shared/` and the descriptors, with their
+parameters and presets, against `shared/types.js` (`tools/tsconfig.json`). The code stays plain
+JavaScript: what the check can't work out by itself, a JSDoc comment says. A page's own scripts
+and the engines' `<slug>-wasm.js` aren't checked.
 
 The page itself is checked by `node tools/check-pages.mjs <slug>`: in
 headless Chromium at phone, tablet and desktop sizes, no console errors, no

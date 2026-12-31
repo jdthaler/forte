@@ -11,6 +11,7 @@ const times = (v) => `${v.toFixed(2)} ×`;
 // The drums, in the order of drums-model.cpp's DRUMS.
 export const DRUMS = ['Timpani', 'Tabla: dayan (right hand)', 'Tabla: bayan (left hand)'];
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Drum',
@@ -85,6 +86,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Timpani', [
     { name: 'Timpani, felt mallets', p: {} },

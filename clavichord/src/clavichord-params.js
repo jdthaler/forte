@@ -13,6 +13,7 @@ export const OCTAVE_TOP = 52;             // the highest key with a 4′ string
 export const tangentSpeed = (vel) => 0.12 * 10 ** Math.min(1, Math.max(0, vel));
 const grams = (n) => `${((n * 1000) / 9.81).toFixed(0)} g`;
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Touch',
@@ -70,6 +71,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Voices to play', [
     { name: 'Unfretted: two strings to every key', p: {} },

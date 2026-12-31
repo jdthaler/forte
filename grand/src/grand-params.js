@@ -14,6 +14,7 @@ const sci = (v) => { const e = Math.floor(Math.log10(v)); return `${(v / 10 ** e
 const ohms = (k) => (k >= 1000 ? `${(k / 1000).toFixed(k < 1e4 ? 2 : 1)} MΩ` : `${k.toFixed(0)} kΩ`);
 const board = (P) => P.mount === 'board';
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Hammers and damping',
@@ -84,6 +85,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Voices to play', [
     { name: 'CP-70', p: {} },

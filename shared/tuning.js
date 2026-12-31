@@ -18,6 +18,7 @@
 // instrument sounds as it did until its tuning changes.
 
 import { NOTE_NAMES } from './dsp.js';
+/** @import { Group, Param } from './types.js' */
 
 const LOG2 = (x) => Math.log(x) / Math.LN2;
 export const PURE_FIFTH = 1200 * LOG2(3 / 2);
@@ -26,6 +27,7 @@ export const SYNTONIC_COMMA = 1200 * LOG2(81 / 80);             // four pure fif
 export const SCHISMA = PYTHAGOREAN_COMMA - SYNTONIC_COMMA;
 
 // The pitch standards, by A4 (Hz). 440 and 415 come first: the harpsichord had them, in that order.
+/** @type {[number, string][]} */
 export const PITCHES = [
   [440, 'A = 440 Hz (modern)'],
   [415, 'A = 415 Hz (baroque pitch)'],
@@ -81,25 +83,30 @@ export const INTERVALS = ['Minor 2nd', 'Major 2nd', 'Minor 3rd', 'Major 3rd', 'P
 export const CENTS_RANGE = 100;
 const signedCents = (v) => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(2)} ¢`;
 
+/** @type {Param} */
 export const PITCH = {
   id: 'pitch', label: 'Pitch', type: 'select', def: 440, options: PITCHES,
   hint: 'The pitch standard: what A above middle C sounds at. Forte’s instruments are built at 440 Hz; at another pitch the same strings, bars or pipes are retuned to it (at 415 a string’s tension is 11 % lower).',
 };
+/** @type {Param} */
 export const TEMPERAMENT = {
   id: 'temperament', label: 'Temperament', type: 'select', def: 'equal', options: TEMPERAMENTS.map((t) => [t.id, t.name]),
   offers: (id) => id !== 'custom', optionName: (id) => (id === 'custom' ? 'The preset’s own scale' : undefined), // (listed while it plays)
   hint: 'How the octave is shared out. Equal temperament makes every fifth and third a little out of tune, the same in every key. Meantone makes eight major thirds pure (C–E, F–A, …) at the cost of a wolf fifth G♯–E♭; the well temperaments (Werckmeister, Kirnberger, Vallotti, Young) can play in every key, each key with its own colour; Pythagorean tuning makes the fifths pure, just intonation the chords on the root. A few presets bring a scale of their own, listed here while it plays.',
 };
+/** @type {Param} */
 export const TUNING_ROOT = {
   id: 'tuningRoot', label: 'Temperament root', type: 'select', def: 0, options: NOTE_NAMES.map((n, i) => [i, n]),
   showIf: (P) => P.temperament !== 'equal',
   hint: 'The key the temperament is built on, where its C would be: a meantone or just tuning on D is purest in D. A4 stays at the pitch standard.',
 };
+/** @type {Param[]} */
 export const CENTS = INTERVALS.map((name, i) => ({
   id: `cents${i + 1}`, label: `${name} (custom)`, min: -CENTS_RANGE, max: CENTS_RANGE, def: 0, step: 0.01, fmt: signedCents,
   control: false, // a preset sets it (shared/shell.js)
 }));
 export const TUNING_PARAMS = [PITCH, TEMPERAMENT, TUNING_ROOT, ...CENTS];
+/** @type {Group} */
 export const TUNING_GROUP = { title: 'Tuning', open: false, params: TUNING_PARAMS };
 export const TUNING_KEEP = TUNING_PARAMS.map((p) => p.id); // kept when a preset is chosen
 

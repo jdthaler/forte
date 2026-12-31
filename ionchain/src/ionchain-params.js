@@ -8,6 +8,7 @@ import { under } from '../../shared/under.js';
 const time = (v) => (v < 1 ? `${(v * 1000).toFixed(v < 0.01 ? 1 : 0)} ms` : `${v.toFixed(v < 10 ? 2 : 1)} s`);
 const deg = (v) => `${v.toFixed(0)}°`;
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Crystal',
@@ -56,6 +57,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Chains of ions', [
     { name: 'Five calcium ions, the end one kicked', p: {} },

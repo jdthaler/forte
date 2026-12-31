@@ -15,6 +15,7 @@ export const HORNS = [
   ['flugelhorn', 'Flugelhorn in B♭ (mostly cone)'],
 ];
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Horn',
@@ -57,6 +58,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Trombone', [
     { name: 'Tenor trombone', p: {} },

@@ -5,12 +5,14 @@ import { VENUE, roomParam, volumeParam } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
 import { under } from '../../shared/under.js';
 
+/** @type {[number, number]} */
 export const RANGE = [21, 98]; // the keys: A0–D7
 export const KEY_LO = 36, KEY_HI = 84; // C2–C6: the 49 strings the bridge and board are drawn on
 
 const pct = (v) => `${(v * 100).toFixed(0)} %`;
 const ms = (v) => `${v < 10 ? v.toFixed(1) : v.toFixed(0)} ms`;
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Wheel',
@@ -64,6 +66,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Voices to play', [
     { name: 'Viola organista', p: {} },

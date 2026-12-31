@@ -12,6 +12,7 @@ const secs = (v) => `${v.toFixed(v < 10 ? 1 : 0)} s`;
 
 // The timbre switches of the drawer, as Loriod's method names them: each a circuit that shapes
 // the beat note, any of them on at once.
+/** @type {[id: string, label: string, def: boolean, faceLabel: string, hint: string][]} */
 const TIMBRES = [ // id, label, default, its tab's legend, hint
   ['tO', 'O (onde)', true, 'O onde', 'The beat note as the detector gives it: nearly a sine, with as much of its own harmonics as the detector balance lets through.'],
   ['tC', 'C (creux)', false, 'C creux', 'Hollow: the beat note through a rectifier that passes one half of each cycle, so the fundamental comes with its even harmonics (2, 4, 6, … falling as 1/n²).'],
@@ -20,6 +21,7 @@ const TIMBRES = [ // id, label, default, its tab's legend, hint
   ['tN', 'N (nasillard)', false, 'N nasillard', 'Nasal: a narrow pulse each cycle through a filter that takes most of the fundamental, so its harmonics carry the note, the more the lower it is.'],
 ];
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Playing',
@@ -49,7 +51,7 @@ export const GROUPS = [
   {
     title: 'Timbres',
     params: [
-      ...TIMBRES.map(([id, label, def, faceLabel, hint]) => ({ id, label, type: 'checkbox', def, face: 'tab', faceLabel, hint })),
+      ...TIMBRES.map(([id, label, def, faceLabel, hint]) => ({ id, label, type: /** @type {const} */ ('checkbox'), def, face: 'tab', faceLabel, hint })),
       { id: 'width', label: 'Nasillard width (of its pulse)', min: 0.05, max: 0.5, def: 0.15, step: 0.01, fmt: pct, showIf: (P) => P.tN, hint: 'The share of each cycle the nasillard’s pulse is on. Narrower is thinner and more nasal; at half, only the odd harmonics are left.' },
       { id: 'octave', label: '8 (octaviant)', perform: true, min: 0, max: 1, def: 0, step: 0.01, fmt: pct, hint: 'The octave above, from a full-wave rectifier: |cos φ| repeats twice a cycle. Its slider mixes it in.' },
       { id: 'souffle', label: 'S (souffle)', perform: true, min: 0, max: 1, def: 0, step: 0.01, fmt: pct, hint: 'Breath: pink noise of no pitch, mixed with the note under the intensity key.' },
@@ -81,6 +83,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Voices to play', [
     { name: 'Ondes Martenot (principal and palme)', p: {} },

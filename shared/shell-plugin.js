@@ -2,8 +2,13 @@
 // plugin's values, keys and pedal, and sends nothing of its own.
 
 import { host, pageValue, keysFrom } from './in-plugin.js';
+/** @import { Config, Param, Shell } from './types.js' */
 
-/** `desk` is the console's parameters (cfg.console). Returns what takes the plugin's messages (shell.fromPlugin). */
+/**
+ * `desk` is the console's parameters (cfg.console). Returns what takes the plugin's messages (shell.fromPlugin).
+ * @param {{ cfg: Config, shell: Shell, params: Param[],
+ *   desk: Param[], controls: any, rebound: () => void, updateHelp: () => void }} how
+ */
 export function createFollower({ cfg, shell, params, desk, controls, rebound, updateHelp }) {
   const con = cfg.console;
   // The plugin's parameters, by its index: the page's own (a console's or the plugin's own, such as

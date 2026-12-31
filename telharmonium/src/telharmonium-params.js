@@ -22,6 +22,7 @@ const stops = (prefix, defs, manual) => defs.map((def, i) => ({
     : `The stop on ${manual}’s bus of ${ORD[i]} harmonics: the alternators with ${i + 1} times the teeth of each key’s own (${i === 1 || i === 3 || i === 7 ? 'its octaves, from' : 'a just interval above it, on'} the same pitch-shaft), all through one coil. Each step is 3 dB; 0 opens the bus. The softer the stop, the more each note on the bus robs the others.`,
 }));
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Pitch-shafts',
@@ -107,6 +108,7 @@ export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((
 
 const both = (v) => Object.fromEntries(v.flatMap((x, i) => [[`a${i + 1}`, x], [`m${i + 1}`, x]]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Voices to play', [
     { name: 'Telharmonic Hall, 1906: flute and oboe', p: {} },

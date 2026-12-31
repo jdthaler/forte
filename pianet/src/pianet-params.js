@@ -7,6 +7,7 @@ import { under } from '../../shared/under.js';
 
 const mm = (v) => `${v.toFixed(2)} mm`;
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Pad and bond',
@@ -62,6 +63,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Voices to play', [
     { name: 'Pianet T: silicone pads, magnetic pickups', p: {} },
