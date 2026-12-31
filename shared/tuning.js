@@ -17,13 +17,13 @@
 // frequency ratio to equal temperament at A = 440 Hz, which is exactly 1 at the defaults, so an
 // instrument sounds as it did until its tuning changes.
 
+import { NOTE_NAMES } from './dsp.js';
+
 const LOG2 = (x) => Math.log(x) / Math.LN2;
 export const PURE_FIFTH = 1200 * LOG2(3 / 2);
 export const PYTHAGOREAN_COMMA = 1200 * LOG2(531441 / 524288); // twelve pure fifths over seven octaves
 export const SYNTONIC_COMMA = 1200 * LOG2(81 / 80);             // four pure fifths over a pure major third and two octaves
 export const SCHISMA = PYTHAGOREAN_COMMA - SYNTONIC_COMMA;
-
-export const NOTE_NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 
 // The pitch standards, by A4 (Hz). 440 and 415 come first: the harpsichord had them, in that order.
 export const PITCHES = [

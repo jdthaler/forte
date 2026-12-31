@@ -1,7 +1,8 @@
 // tubular-main.js — the page: wires the shell to the engine and draws the views.
 
 import { createShell, noteName } from '../../shared/shell.js';
-import { TUNING_KEEP, tuningRatio } from '../../shared/tuning.js';
+import { buildAhead } from '../../shared/ahead.js';
+import { tuningRatio } from '../../shared/tuning.js';
 import { keyFreq } from '../../shared/dsp.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { frame as axes, number, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
@@ -22,40 +23,21 @@ let focus = 69, live = null, ePeak = 0;
 // The tubes' modes (a few ms each) are sent with each note, packed by the model, so the audio
 // thread never builds a tube. Built ahead, a key at a time, when the page is idle. A tube is cut
 // for its metal, section and cap, the microphones' distance and the keyboard's tuning.
-const packed = new Map();
-const CUT = ['material', 'diameter', 'wall', 'cap', 'distance', ...TUNING_KEEP];
-const cutOf = (P) => CUT.map((id) => P[id]).join('|');
-function dataFor(key, P) {
-  const id = `${key}|${cutOf(P)}`;
-  let d = packed.get(id);
-  if (!d) { d = model.voiceData(key, P); if (packed.size > 256) packed.clear(); packed.set(id, d); }
-  return d;
-}
-const noteData = (key, vel, P) => dataFor(key, P);
-let warm = null;
-function warmUp() {
-  clearTimeout(warm);
-  const P = { ...shell.P }, cut = cutOf(P), keys = [];
-  const [lo, hi] = P.fullRange ? INSTRUMENT.range : INSTRUMENT.compass.keys; // the keys that play
-  for (let k = lo; k <= hi; k++) if (!packed.has(`${k}|${cut}`)) keys.push(k);
-  keys.sort((a, b) => Math.abs(a - focus) - Math.abs(b - focus));
-  const step = () => {
-    const k = keys.shift();
-    if (k === undefined || cut !== cutOf(shell.P)) return;
-    dataFor(k, P);
-    warm = setTimeout(step, 15);
-  };
-  warm = setTimeout(step, 200);
-}
+const ahead = buildAhead({
+  instrument: INSTRUMENT,
+  cut: ['material', 'diameter', 'wall', 'cap', 'distance'],
+  build: (key, P) => model.voiceData(key, P),
+  now: () => ({ P: shell.P, key: focus }),
+});
 
 const shell = createShell({
   ...INSTRUMENT,
-  noteData,
+  noteData: ahead.noteData,
   base: 60, // Z = C4: the orchestral set starts there
   arrows: { param: 'velocity', step: 0.05 },
   onAudio: (a) => spectrum.setAnalyser(a.analyser),
   onNoteOn: (key) => { focus = key; shell.keys.focus(key); update(); },
-  onParam: (id) => { if (CUT.includes(id) || id === 'fullRange' || id === '*') warmUp(); update(); },
+  onParam: (id) => { ahead.changed(id); update(); },
   onMessage: (m) => {
     if (m.type !== 'tube') return;
     if (!live || m.key !== live.key || m.E > ePeak) ePeak = m.E; else ePeak *= 0.9995;
@@ -103,7 +85,7 @@ function update() {
 // ---- the frame: the tubes to scale, the struck one bending ---------------------------------------
 const lengths = new Map();
 function lengthOf(k, P) { // the tube's length for the knobs, without building its modes
-  const id = `${k}|${cutOf(P)}`;
+  const id = `${k}|${ahead.cutOf(P)}`;
   if (!lengths.has(id)) { if (lengths.size > 512) lengths.clear(); lengths.set(id, model.cutLength(P.material, P.diameter, P.wall, P.cap, keyFreq(k) * tuningRatio(P, k))); }
   return lengths.get(id);
 }
@@ -207,4 +189,4 @@ animate(() => {
 }, lcv);
 
 update();
-warmUp();
+ahead.start();

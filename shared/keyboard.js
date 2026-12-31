@@ -29,10 +29,10 @@
 //                          band of stripes along the key's front edge, one row per instrument
 
 import { attachKeyboard } from './layout.js';
+import { noteName } from './dsp.js';
 
 const BLACK = new Set([1, 3, 6, 8, 10]);
-const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-export const noteName = (m) => NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
+export { noteName };
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
 export function createKeyboard(root, { lo, hi, onDown, onUp, onPressure }) {

@@ -19,8 +19,7 @@ export const SHAPES = {
   ribbon:   'Flat ribbon (rectangle)',
 };
 
-const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-export function noteName(m) { return NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1); }
+export { noteName } from '../../shared/dsp.js';
 
 // At most this many partials per family (CPU), as the model caps them, and none above 12 kHz.
 // This cap binds from A0 to A1: the stretched partials of A0 stop at 5.6 kHz, C1's at

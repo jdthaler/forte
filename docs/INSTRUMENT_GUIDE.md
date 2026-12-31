@@ -89,7 +89,8 @@ what a view draws) and for tools that make the C++'s data tables (`tools/*-nativ
 | `wasm.js` | loads an instrument's WebAssembly in a page, the worklet or Node, and wraps it in a class with the engine contract (`wasmEngine`); fetch a binary with its `loadBytes`, whose `LoadError` `boot.js` turns into the offer to reload |
 | `chain.js` | the output chain after the engine, built from the descriptor's `chain`: tone low-pass, body or soundboard, room, volume × trim, limiter. Its `silence(on)` fades everything out for Panic, what needs no key too, until the next note. Every page uses it; the plugins rebuild it in C++. |
 | `limiter.js` | the limiter at the end of the chain: Web Audio's compressor curve and makeup gain without its 6 ms look-ahead, as the plugins' `limiter.cpp`, so a page adds no delay to a key |
-| `dsp.js` | `modeCoeffs` (exact two-pole modal resonator), `Biquad`, `OnePole`, `DCBlock`, `Delay` (fractional), `keyPan`, `keyFreq`, `sigmaFromT60` |
+| `ahead.js` | `buildAhead`: what a note needs worked out before it sounds (a bar's modes, a pipe's voicing), built by the page a key at a time from the last one played, and kept until a control changes how the keys are cut |
+| `dsp.js` | `modeCoeffs` (exact two-pole modal resonator), `Biquad`, `OnePole`, `DCBlock`, `Delay` (fractional), `keyPan`, `keyFreq`, `noteName`, `sigmaFromT60` |
 | `linalg.js` | `symEig`, `genEig` (generalised symmetric), `cholesky` |
 | `views.js` | `fit`, `css`, `animate` (every view's loop: four times a second with Reduce Motion on), `SpectrumView` (live spectrum + model markers), `SpectrogramView` (scrolling spectrogram, the markers as ticks), `ScopeView` |
 | `handles.js` | views you can change: `handles(shell, canvas)` gives a view its white rings to drag (`handle`), its things to tap (`choice`) and its notes to press (`note`), each listed as the view draws it, with the label by the pointer, the hand in the view's title that says what can be done, touch, and a plugin window's parameters looked after. A view that fits its scale to what it shows holds it still under a drag with `steady`; one that draws only on a change asks `awake` each frame. Every page's views do it through this one file (see *To fit in*, below). |
@@ -348,7 +349,9 @@ Rules of thumb:
 * **No allocation in `process`.** Allocate per voice, at note-on.
 * **Expensive setup** (eigen-solves, tables) belongs in the model. Cache it
   per key and parameter version. If it is slow (> 5 ms), build it on the
-  page with the WebAssembly model and send it with the page's `noteData`.
+  page with the WebAssembly model and send it with the page's `noteData`:
+  `buildAhead` (`shared/ahead.js`) keeps it and builds every key's while nothing
+  else happens.
 * **Numerical stability.** Prefer exact discretisations (`modeCoeffs`) or
   implicit/symplectic schemes. Solve nonlinear contacts implicitly
   (Newton), and oversample nonlinear stages when they alias.
@@ -396,10 +399,10 @@ leaves a parameter without a control on the page, for a preset to set. End `GROU
 (`shared/tuning.js`: pitch, temperament, its root and the notes of a preset's own scale) and keep its ids
 (`...TUNING_KEEP` in `keep`), and make the model's pitch target each key's equal-tempered
 frequency times `tuningOf(P).ratio(key)` (the generated `<slug>-params.h`; see The native port).
-Keep `volume`
-(0–2, def ≈ 0.8) and `room` (0–1) in an *Output* group, with `VENUE`
-(`shared/chain.js`, the room's space) right after `room`, in `keep` and
-as the chain's `venue`. The Output group is those three and nothing else,
+Keep `roomParam(0.3)`,
+`VENUE` (the room's space) and `volumeParam(0.8)`, all from `shared/chain.js`
+(the number is where each starts), in an *Output* group, in that order, and all three
+in `keep` and in the `chain`. The Output group is those three and nothing else,
 since it is alike for every
 instrument: an instrument's own pickups, swell pedal or stereo spread go
 in a group of their own (the Ribbon Piano's Listening). Keep `velocity`

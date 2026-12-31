@@ -31,6 +31,13 @@ export const VENUE = {
   hint: 'The space the room reverb is. Room is Forte’s original room; the studio and the halls are built from their physics: image sources for the early reflections, then a tail that dies away in each octave in the time the room’s size, walls and air give it (Eyring).',
 };
 
+// The room's and the volume's own parameters, the same on every instrument but for where they start
+// (`more`: what an instrument says otherwise, e.g. its label).
+export const roomParam = (def, more) => ({ id: 'room', label: 'Room', min: 0, max: 1, def, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} %`, ...more });
+export const volumeParam = (def, more) => ({
+  id: 'volume', label: 'Volume', perform: true, min: 0, max: 2, def, step: 0.01, fmt: (v) => `${(20 * Math.log10(Math.max(v, 1e-3))).toFixed(1)} dB`, ...more,
+});
+
 // The gains the chain sets from the parameters (what `apply` ramps to).
 export function chainGains(chain, P, trim = 1) {
   const g = { master: chain.volume ? P[chain.volume] * trim : 1 };

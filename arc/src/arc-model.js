@@ -35,9 +35,7 @@ import { TUNING_KEEP } from '../../shared/tuning.js';
 
 export const TAU = 2 * Math.PI;
 export const KEY_LO = 21, KEY_HI = 108; // A0–C8
-export const keyFreq = (m) => 440 * 2 ** ((m - 69) / 12);
-const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-export const noteName = (m) => NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
+export { keyFreq, noteName } from '../../shared/dsp.js';
 
 // Ayrton's constants for solid carbons (positive 11 mm, negative 9 mm), V = a + b·l + (c + d·l)/I.
 // (The Electric Arc, 1902, eq. 3, p. 184)
