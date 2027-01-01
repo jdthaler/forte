@@ -26,7 +26,7 @@
 // `plugin.ready` marks an instrument whose native port is built and released as plugins (it has
 // a native/instruments/<id>/ folder). The plugins are stashed (docs/ROADMAP.md): no page offers them.
 
-export const FORTE_VERSION = '0.69.1';
+export const FORTE_VERSION = '0.70.0';
 
 // Where each instrument's page keeps its settings in the browser.
 export const paramsStore = (id) => `forte/${id}/params/v1`;
@@ -226,7 +226,7 @@ export const INSTRUMENTS = [
     accent: '#9fb4ff',
   },
   {
-    id: 'storagering', name: 'Storage Ring', section: 'devices', world: 'ice', ready: true, version: '0.9.0', trim: -0.5,
+    id: 'storagering', name: 'Storage Ring', section: 'devices', world: 'ice', ready: true, version: '0.9.1', trim: -0.5,
     plugin: { code: 'Stor', ready: true },
     line: 'An accelerator’s beam, kicked and heard as it goes round.',
     tagline: 'Every key a particle accelerator’s storage ring, heard through a beam pickup: kicked bunches whose oscillation fades and recoheres.',
@@ -234,7 +234,7 @@ export const INSTRUMENTS = [
     accent: '#6ec6ff',
   },
   {
-    id: 'cyclotron', name: 'Vortex Cyclotron', section: 'devices', world: 'ice', ready: true, version: '0.1.0', trim: -1.5,
+    id: 'cyclotron', name: 'Vortex Cyclotron', section: 'devices', world: 'ice', ready: true, version: '0.1.0', added: '2027-01-01', trim: -1.5,
     plugin: { code: 'Vort', ready: true },
     line: 'A beam so strong that it curls up into a whirlpool.',
     tagline: 'Every key a cyclotron, whose beam is so strong that each bunch curls up into a ball under its own charge: held notes open up as it winds, and the harder you play, the sooner.',
@@ -298,7 +298,7 @@ export const INSTRUMENTS = [
     accent: '#ff7b6b',
   },
   {
-    id: 'organista', name: 'Viola Organista', section: 'experimental', world: 'giant', ready: true, version: '0.15.0', trim: 3,
+    id: 'organista', name: 'Viola Organista', section: 'experimental', world: 'giant', ready: true, version: '0.15.1', trim: 3,
     plugin: { code: 'Viol', ready: true },
     after: "Leonardo da Vinci’s design (1488)",
     line: 'Leonardo’s keyboard of strings bowed by rosined wheels.',
@@ -397,7 +397,7 @@ export const INSTRUMENTS = [
     accent: '#ef5a4a',
   },
   {
-    id: 'tonewheel', name: 'Tonewheel Organ', section: 'electric', world: 'molten', ready: true, version: '0.17.1', trim: 2,
+    id: 'tonewheel', name: 'Tonewheel Organ', section: 'electric', world: 'molten', ready: true, version: '0.17.2', trim: 2,
     plugin: { code: 'Tonw', ready: true },
     after: 'the Hammond B-3 and Leslie',
     line: '91 spinning tonewheels, through a whirling speaker.',
@@ -415,7 +415,7 @@ export const INSTRUMENTS = [
     accent: '#e8a0c8',
   },
   {
-    id: 'tangent', name: 'Tangent Clavier', section: 'electric', world: 'molten', ready: true, version: '0.13.0', trim: 4.5,
+    id: 'tangent', name: 'Tangent Clavier', section: 'electric', world: 'molten', ready: true, version: '0.13.1', trim: 4.5,
     plugin: { code: 'Clav', ready: true },
     after: 'the Hohner Clavinet',
     line: 'Strings pinned to an anvil by rubber tips, all twang.',
@@ -460,7 +460,7 @@ export const INSTRUMENTS = [
     accent: '#e8b25c',
   },
   {
-    id: 'electricgrand', name: 'Electric Grand', section: 'electric', world: 'molten', ready: true, version: '0.17.1', trim: 3.5,
+    id: 'electricgrand', name: 'Electric Grand', section: 'electric', world: 'molten', ready: true, version: '0.17.2', trim: 3.5,
     plugin: { code: 'EGrd', ready: true },
     after: 'the Yamaha CP-70',
     line: 'A stage grand: real strings, and pickups for a soundboard.',
@@ -469,7 +469,7 @@ export const INSTRUMENTS = [
     accent: '#7fb2ff',
   },
   {
-    id: 'stickypad', name: 'Sticky-Pad Piano', section: 'electric', world: 'molten', ready: true, version: '0.16.0', trim: -4.5,
+    id: 'stickypad', name: 'Sticky-Pad Piano', section: 'electric', world: 'molten', ready: true, version: '0.16.1', trim: -4.5,
     plugin: { code: 'Pnet', ready: true },
     after: 'the Hohner Pianet',
     line: 'Sticky pads that pluck steel reeds, with no hammers.',
@@ -487,7 +487,7 @@ export const INSTRUMENTS = [
     accent: '#f0c46a',
   },
   {
-    id: 'ribbon', name: 'Ribbon Piano', section: 'traditional', world: 'giant', ready: true, version: '0.20.0', trim: 3,
+    id: 'ribbon', name: 'Ribbon Piano', section: 'traditional', world: 'giant', ready: true, version: '0.20.1', trim: 3,
     plugin: { code: 'Ribn', ready: true },
     after: 'the concert grand',
     line: 'A concert grand, until you swap its strings for ribbons.',
@@ -577,7 +577,7 @@ export const INSTRUMENTS = [
     accent: '#c8784a',
   },
   {
-    id: 'timpani', name: 'Timpani and Tabla', section: 'traditional', world: 'giant', ready: true, version: '0.5.0', trim: 8,
+    id: 'timpani', name: 'Timpani and Tabla', section: 'traditional', world: 'giant', ready: true, version: '0.5.1', trim: 8,
     plugin: { code: 'Drum', ready: true },
     line: 'Kettledrums and tabla, and why their skins sound in tune.',
     tagline: 'Every key a drumhead: a timpani whose kettle and air pull its Bessel modes into a near-harmonic series, or a tabla whose black syahi patch does the same, as Raman found. Press into the bayan to make it swoop.',
@@ -621,7 +621,7 @@ export const INSTRUMENTS = [
     accent: '#e0955a',
   },
   {
-    id: 'freereed', name: 'Free-Reed Organ', section: 'traditional', world: 'giant', ready: true, version: '0.13.0', trim: -1.5,
+    id: 'freereed', name: 'Free-Reed Organ', section: 'traditional', world: 'giant', ready: true, version: '0.13.1', trim: -1.5,
     plugin: { code: 'Harm', ready: true },
     after: 'the harmonium and the accordion',
     line: 'Brass reeds and a bellows: harmonium and accordion.',
