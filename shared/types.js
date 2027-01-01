@@ -108,7 +108,7 @@
  * @property {boolean} [partPedal] its dampers can rest part way
  * @property {string | { param: string, max: number }} [modWheel] what CC1 moves
  * @property {{ bend: number, way?: 'up' | 'down', press?: boolean,
- *   slide?: boolean | string | { param?: string, max?: number, choice?: string, oneWay?: boolean } }} [mpe] what a note's own expression does
+ *   slide?: boolean | string | { param?: string, max?: number, min?: number, choice?: string, oneWay?: boolean } }} [mpe] what a note's own expression does
  * @property {string} [glide] what each does, in words: a note's own bend,
  * @property {string} [aftertouch] a press into a held key,
  * @property {string} [lift] a slow or a fast release,

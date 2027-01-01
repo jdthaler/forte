@@ -26,7 +26,7 @@ instruments/<slug>/                 a ported instrument: engine, model, generate
                                     template, bubbles, vibraphone, carillon, glass, gongs, piano,
                                     harpsichord, grand, clavier, bowed, tines, reeds,
                                     pianet, harmonium, pipes, huygens, arc, pyrophone,
-                                    windharp, blackhole, quantum, stars, springs, organ, ring, celesta, cavity, showers,
+                                    windharp, blackhole, quantum, stars, springs, organ, ring, cyclotron, celesta, cavity, showers,
                                     whistlers, universe, project8, abracadabra, tess, clavicylinder,
                                     hydrogen, trautonium, hydraulis, cuore, hurdygurdy, ionchain, telharmonium,
                                     resonator, regal, chladni, ondes, cellulophone, voice, birdsong,

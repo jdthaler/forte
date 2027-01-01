@@ -110,7 +110,7 @@ inline const PresetValue kPreset2[] = {{p::current, 0.4}, {p::climb, 1}};
 inline const PresetValue kPreset3[] = {{p::edge, 1}, {p::current, 0.2}, {p::width, 9}, {p::height, 20}, {p::climb, 0.5}, {p::grow, 1.3}};
 inline const PresetValue kPreset4[] = {{p::current, 0.06}, {p::width, 2}, {p::length, 0.07}, {p::height, 4}, {p::edge, 0.3}, {p::swirl, 0.3}, {p::climb, 1}, {p::grow, 1.2}, {p::slit, 60}};
 inline const PresetValue kPreset5[] = {{p::current, 0.07}, {p::length, 0.07}, {p::width, 8}, {p::climb, 5}, {p::grow, 4}, {p::extract, 0.5}};
-inline const PresetValue kPreset6[] = {{p::current, 0.3}, {p::length, 0.005}, {p::width, 2}, {p::height, 5}, {p::edge, 0}, {p::swirl, 0.5}, {p::harmonic, 2}, {p::climb, 0.4}, {p::grow, 6}, {p::jaw, 30}};
+inline const PresetValue kPreset6[] = {{p::current, 0.3}, {p::length, 0.005}, {p::width, 2}, {p::height, 5}, {p::edge, 0}, {p::swirl, 0.5}, {p::harmonic, 2}, {p::climb, 0.4}, {p::grow, 6}, {p::jaw, 30}, {p::cutoff, 500}};
 inline const PresetValue kPreset7[] = {{p::harmonic, 2}, {p::length, 0.09}, {p::width, 6}, {p::current, 0.1}, {p::edge, 0.2}, {p::climb, 1.2}, {p::grow, 2.5}, {p::slit, 20}};
 inline const PresetValue kPreset8[] = {{p::harmonic, 2}, {p::phase, 35}, {p::length, 0.05}, {p::width, 6}, {p::current, 0.04}, {p::climb, 2}, {p::grow, 3}};
 inline const PresetValue kPreset9[] = {{p::jaw, 26}, {p::current, 0.2}, {p::length, 0.05}, {p::climb, 0.8}};
@@ -120,7 +120,7 @@ inline const PresetValue kPreset12[] = {{p::probe, 26}, {p::slit, 12}, {p::spaci
 inline const PresetValue kPreset13[] = {{p::spacing, 50}, {p::slit, 20}, {p::edge, 1}, {p::width, 8}, {p::length, 0.05}, {p::height, 16}, {p::current, 0.12}, {p::climb, 0.8}, {p::grow, 1.8}};
 inline const PresetValue kPreset14[] = {{p::spacing, 0}, {p::slit, 80}};
 inline const PresetValue kPreset15[] = {{p::climb, 0.05}, {p::grow, 1.5}, {p::length, 0.015}, {p::width, 10}, {p::edge, 0}, {p::extract, 0.05}, {p::cutoff, 40}};
-inline const PresetValue kPreset16[] = {{p::current, 0.02}, {p::length, 0.11}, {p::width, 14}, {p::grow, 1}, {p::climb, 0.05}, {p::swirl, 4}, {p::cutoff, 10}, {p::extract, 0.15}};
+inline const PresetValue kPreset16[] = {{p::current, 0.02}, {p::length, 0.05}, {p::width, 14}, {p::grow, 1}, {p::climb, 0.05}, {p::swirl, 6}, {p::slit, 80}, {p::cutoff, 10}, {p::extract, 0.15}};
 inline const PresetValue kPreset17[] = {{p::current, 0.12}, {p::length, 0.08}, {p::width, 7}, {p::height, 18}, {p::edge, 1}, {p::climb, 2.5}, {p::grow, 2}, {p::swirl, 2.5}, {p::spacing, 30}, {p::extract, 0.8}};
 inline const PresetValue kPreset18[] = {{p::lifetime, 0.9}, {p::length, 0.008}, {p::width, 6}, {p::climb, 0.1}, {p::grow, 2}, {p::edge, 0}, {p::extract, 0.2}, {p::cutoff, 300}};
 inline const PresetValue kPreset19[] = {{p::length, 0.03}, {p::width, 14}, {p::climb, 0.25}, {p::grow, 2}, {p::swirl, 3}, {p::spacing, 0}, {p::slit, 60}, {p::cutoff, 20}, {p::extract, 0.08}};
@@ -133,7 +133,7 @@ inline const Preset kPresets[] = {
   {"A sharp oval that keeps turning", kPreset3, 6},
   {"Beads that swirl and merge", kPreset4, 9},
   {"A slow bloom", kPreset5, 6},
-  {"IsoDAR: a tiny, tight bunch", kPreset6, 10},
+  {"IsoDAR: a tiny, tight bunch", kPreset6, 11},
   {"4th harmonic: an arc winds into arms", kPreset7, 8},
   {"Off the crest: a leaning bunch", kPreset8, 7},
   {"Tight collimators: the core alone", kPreset9, 4},
@@ -143,7 +143,7 @@ inline const Preset kPresets[] = {
   {"A cup on either side", kPreset13, 9},
   {"The whole beam at once", kPreset14, 2},
   {"Reed organ: no climb at all", kPreset15, 7},
-  {"Soft flute", kPreset16, 8},
+  {"Soft flute", kPreset16, 9},
   {"Slow strings", kPreset17, 10},
   {"Plucked wire", kPreset18, 8},
   {"Deep bass", kPreset19, 9},
@@ -164,16 +164,16 @@ inline forte::Tuning tuningOf(const double *P) {
 inline InstrumentInfo info(Engine *(*create)(double fs), double (*midiVelocity)(double) = nullptr) {
   return InstrumentInfo{
     .slug = "cyclotron", .name = "Vortex Cyclotron", .version = FORTE_INSTRUMENT_VERSION,
-    .description = "", .auSubtype = "Vort",
+    .description = "Every key a cyclotron, whose beam is so strong that each bunch curls up into a ball under its own charge: held notes open up as it winds, and the harder you play, the sooner.", .auSubtype = "Vort",
     .vst3Id = {0x2b, 0x79, 0x1b, 0xd5, 0x1d, 0xd8, 0xef, 0x83, 0x98, 0xdb, 0x19, 0xd2, 0xdb, 0x9a, 0xc8, 0x74},
     .params = kParams, .paramCount = p::count,
     .presets = kPresets, .presetCount = 22,
     .keep = kKeep, .keepCount = 17,
     .keyLo = 21, .keyHi = 108, .space = Space::sustain,
     .modWheel = p::probe, .modWheelMax = 40,
-    .slide = p::probe, .slideMax = 40, .slideMin = -40,
+    .slide = p::probe, .slideMax = 40, .slideMin = -30,
     .controllers = kControllers, .controllerCount = 5,
-    .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2, .roomGain = 0.6, .venue = p::venue, .tone = -1, .trimDb = 0},
+    .chain = {.volume = p::volume, .room = p::room, .roomSeconds = 2, .roomGain = 0.6, .venue = p::venue, .tone = -1, .trimDb = -1.5},
     .midiVelocity = midiVelocity, .create = create,
   };
 }

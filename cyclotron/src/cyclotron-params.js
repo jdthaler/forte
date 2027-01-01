@@ -89,7 +89,8 @@ export const PRESETS = [
     { name: 'A slow bloom', p: { current: 0.07, length: 0.07, width: 8, climb: 5, grow: 4, extract: 0.5 } },
   ]),
   ...under('The machine', [
-    { name: 'IsoDAR: a tiny, tight bunch', p: { current: 0.3, length: 0.005, width: 2, height: 5, edge: 0, swirl: 0.5, harmonic: '4', climb: 0.4, grow: 6, jaw: 30 } },
+    { name: 'IsoDAR: a tiny, tight bunch', p: { current: 0.3, length: 0.005, width: 2,
+      height: 5, edge: 0, swirl: 0.5, harmonic: '4', climb: 0.4, grow: 6, jaw: 30, cutoff: 500 } },
     { name: '4th harmonic: an arc winds into arms', p: { harmonic: '4', length: 0.09, width: 6, current: 0.1, edge: 0.2, climb: 1.2, grow: 2.5, slit: 20 } },
     { name: 'Off the crest: a leaning bunch', p: { harmonic: '4', phase: 35, length: 0.05, width: 6, current: 0.04, climb: 2, grow: 3 } },
     { name: 'Tight collimators: the core alone', p: { jaw: 26, current: 0.2, length: 0.05, climb: 0.8 } },
@@ -103,7 +104,7 @@ export const PRESETS = [
   ]),
   ...under('Voices to play', [
     { name: 'Reed organ: no climb at all', p: { climb: 0.05, grow: 1.5, length: 0.015, width: 10, edge: 0, extract: 0.05, cutoff: 40 } },
-    { name: 'Soft flute', p: { current: 0.02, length: 0.11, width: 14, grow: 1, climb: 0.05, swirl: 4, cutoff: 10, extract: 0.15 } },
+    { name: 'Soft flute', p: { current: 0.02, length: 0.05, width: 14, grow: 1, climb: 0.05, swirl: 6, slit: 80, cutoff: 10, extract: 0.15 } },
     { name: 'Slow strings', p: { current: 0.12, length: 0.08, width: 7, height: 18, edge: 1, climb: 2.5, grow: 2, swirl: 2.5, spacing: 30, extract: 0.8 } },
     { name: 'Plucked wire', p: { lifetime: 0.9, length: 0.008, width: 6, climb: 0.1, grow: 2, edge: 0, extract: 0.2, cutoff: 300 } },
     { name: 'Deep bass', p: { length: 0.03, width: 14, climb: 0.25, grow: 2, swirl: 3, spacing: 0, slit: 60, cutoff: 20, extract: 0.08 } },

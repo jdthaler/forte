@@ -27,11 +27,11 @@ void CyclotronEngine::setParams(const double *p) {
   hasParams = true;
 }
 
-// The velocity a note's charge is as great as now: its strike's, and what its key's pressure adds, or
-// (MPE's own pressure) sets in its place (forte/press.h Held).
+// The velocity a note's charge is as great as now: its strike's, or in its place its own pressure's once
+// that comes (MPE's: forte/press.h Held), and what its key's pressure adds.
 double CyclotronEngine::heldAt(const Voice &v) const {
   const double p = pressed.of(v.key), base = v.held.vel(v.strike, p);
-  return v.held.own ? std::max(base, 0.0) : base + p * std::max(1.25 - base, 0.25);
+  return base + p * std::max(1.25 - base, 0.25);
 }
 
 void CyclotronEngine::listen(Voice &v, Table &t) {

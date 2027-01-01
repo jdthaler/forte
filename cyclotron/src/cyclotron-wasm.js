@@ -24,7 +24,8 @@ export async function wasmModel() {
     // on by `seconds`, struck at velocity v, in steps of at most eps of a radian of its core's turning; how many
     run(v, P, seconds, eps = 0.35) { return x.cyclotron_beam_run(this.ptr, v, put(P), seconds, eps); }
     release(seconds) { x.cyclotron_beam_release(this.ptr, seconds); }
-    // left and charge: shares; orbit, cx, cy, spreadX, spreadY: mm; spin: rad/s; time: s; mid, broad: mm, how far out its particles go round, over the orbit (mean, rms)
+    // left and charge: shares; orbit, cx, cy, spreadX, spreadY: mm; spin: rad/s; time: s;
+    // mid, broad: mm, how far out its particles go round, over the orbit (mean, rms)
     get state() {
       x.cyclotron_beam_state(this.ptr, after);
       const [left, orbit, cx, cy, spreadX, spreadY, spin, charge, time, mid, broad] = new Float64Array(x.memory.buffer, after, 11);
@@ -33,7 +34,8 @@ export async function wasmModel() {
     // x0, y0, x1, y1, …: each particle's place outward and forward of the reference orbit's, mm (NaN: lost). Valid until the next call.
     get particles() { return new Float32Array(x.memory.buffer, x.cyclotron_beam_particles(this.ptr), 2 * x.cyclotron_beam_count(this.ptr)); }
     // what the two cups hear in a turn: inner, outer, inner, …, the reference orbit's own moment first. Valid until the next call.
-    pulse(P, f, { probe = P.probe, top = 17000 } = {}) { return new Float32Array(x.memory.buffer, x.cyclotron_beam_pulse(this.ptr, put(P), probe, f, top), 2 * PAIRS); }
+    pulse(P, f, { probe = P.probe, top = 17000 } = {}) { return new Float32Array(x.memory.buffer,
+      x.cyclotron_beam_pulse(this.ptr, put(P), probe, f, top), 2 * PAIRS); }
     drop() { x.cyclotron_beam_drop(this.ptr); this.ptr = 0; }
   }
   return {

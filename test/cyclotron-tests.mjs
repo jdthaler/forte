@@ -74,16 +74,19 @@ await test('the guiding centres go where whole orbits do: 400 particles, each pu
   // height between them, which has √2 times the spread
   const sd = Math.SQRT2 * p.height, STEP = 0.25, force = Float64Array.from({ length: 1600 }, (_, i) => {
     const r = Math.max(i * STEP, 1e-3); let s = 0;
-    for (let u = -5; u <= 5; u += 0.005) { const z = u * sd; s += (Math.exp((-u * u) / 2) * 0.005 * r) / (r * r + z * z + 1) ** 1.5; } // (a millimetre's softening)
+    for (let u = -5; u <= 5; u += 0.005) { const z = u * sd;
+      s += (Math.exp((-u * u) / 2) * 0.005 * r) / (r * r + z * z + 1) ** 1.5; } // (a millimetre's softening)
     return s / Math.sqrt(TAU);
   });
   const volume = 5 ** 1.5 * p.width * (p.length * TAU * 100) * p.height, S = (Model.chargeShare(C4, 1, p) * w * w * volume) / 4 / N;
-  const x = new Float64Array(N), y = new Float64Array(N), vx = new Float64Array(N), vy = new Float64Array(N), ax = new Float64Array(N), ay = new Float64Array(N);
+  const x = new Float64Array(N), y = new Float64Array(N), vx = new Float64Array(N),
+    vy = new Float64Array(N), ax = new Float64Array(N), ay = new Float64Array(N);
   for (let i = 0; i < N; i++) { x[i] = start[2 * i]; y[i] = start[2 * i + 1]; }
   const push = () => {
     ax.fill(0); ay.fill(0);
     for (let i = 0; i < N; i++) for (let j = 0; j < i; j++) {
-      const dx = x[i] - x[j], dy = y[i] - y[j], r = Math.sqrt(dx * dx + dy * dy) + 1e-9, u = r / STEP, k = Math.min(1598, u | 0), g = (S * (force[k] + (u - k) * (force[k + 1] - force[k]))) / r;
+      const dx = x[i] - x[j], dy = y[i] - y[j], r = Math.sqrt(dx * dx + dy * dy) + 1e-9, u = r / STEP,
+        k = Math.min(1598, u | 0), g = (S * (force[k] + (u - k) * (force[k + 1] - force[k]))) / r;
       ax[i] += g * dx; ay[i] += g * dy; ax[j] -= g * dx; ay[j] -= g * dy;
     }
   };
@@ -117,7 +120,12 @@ await test('Kirchhoff’s vortex: a tall, sharp-edged oval turns as a whole, at 
   const a = 2, l = 2 * 0.004 * TAU * 100, volume = 5 ** 1.5 * (a / 2) * (l / 2) * 20, strength = volume * Model.turnRate(C4, Model.chargeShare(C4, 1, p));
   // as tall as it is, its particles drift round each other as 2D vortices do, Γ/(2πr), Γ = 2√π·strength/height
   const zeta = (2 * Math.sqrt(Math.PI) * strength) / 20 / (Math.PI * a * l), want = (zeta * a * l) / (a + l) ** 2;
-  const lean = () => { const q = b.particles; let xx = 0, yy = 0, xy = 0, mx = 0, my = 0; const n = q.length / 2; for (let i = 0; i < n; i++) { mx += q[2 * i] / n; my += q[2 * i + 1] / n; } for (let i = 0; i < n; i++) { const u = q[2 * i] - mx, v = q[2 * i + 1] - my; xx += u * u; yy += v * v; xy += u * v; } return Math.atan2(2 * xy, xx - yy) / 2; };
+  const lean = () => { // the direction of its long axis
+    const q = b.particles, n = q.length / 2; let xx = 0, yy = 0, xy = 0, mx = 0, my = 0;
+    for (let i = 0; i < n; i++) { mx += q[2 * i] / n; my += q[2 * i + 1] / n; }
+    for (let i = 0; i < n; i++) { const u = q[2 * i] - mx, v = q[2 * i + 1] - my; xx += u * u; yy += v * v; xy += u * v; }
+    return Math.atan2(2 * xy, xx - yy) / 2;
+  };
   let turned = 0, last = lean(); const T = 1.5 / want;
   for (let i = 0; i < 40; i++) { b.run(1, p, T / 40, 0.1); const t = lean(); let d = t - last; d -= Math.PI * Math.round(d / Math.PI); turned += d; last = t; }
   near(Math.abs(turned) / T, want, 0.05, 'rad/s');
@@ -125,14 +133,16 @@ await test('Kirchhoff’s vortex: a tall, sharp-edged oval turns as a whole, at 
 });
 
 await test('without charge nothing turns: every particle keeps its place in the turn, and the bunch gets narrower as its orbit grows', () => {
-  const p = P({ current: 0, edge: 0, climb: 0.5, grow: 3 }), b = new Model.Beam().inject(C4, p), before = angles(Float64Array.from(b.particles), b.state.orbit), s0 = b.state;
+  const p = P({ current: 0, edge: 0, climb: 0.5, grow: 3 }), b = new Model.Beam().inject(C4, p),
+    before = angles(Float64Array.from(b.particles), b.state.orbit), s0 = b.state;
   b.run(1, p, 1);
   const s1 = b.state, after = angles(b.particles, s1.orbit);
   near(s1.orbit, 3 * s0.orbit, 1e-6, 'the last orbit');
   assert.ok(before.every((a, i) => Math.abs(a - after[i]) < 1e-5), 'angles');
   // R² grows alike for all, so two orbits a distance apart come closer as 1/R
   let d0 = 0, d1 = 0; const q = b.particles;
-  for (let i = 0; i < q.length; i += 2) if (Math.abs(after[i / 2]) < 0.05) { const r = Math.hypot(s1.orbit + q[i], q[i + 1]); d1 += Math.abs(r - s1.orbit); d0++; }
+  for (let i = 0; i < q.length; i += 2) if (Math.abs(after[i / 2]) < 0.05) { const r = Math.hypot(s1.orbit + q[i], q[i + 1]);
+    d1 += Math.abs(r - s1.orbit); d0++; }
   assert.ok(d1 / d0 < (1.1 * p.width * Math.sqrt(2 / Math.PI)) / 3, `${d1 / d0} mm from the orbit, on average`);
   b.drop();
 });
@@ -148,9 +158,13 @@ await test('a round bunch is steady: it keeps its size for 20 s', () => {
 await test('a long thin bunch breaks up into beads, which merge until few are left', () => {
   const p = { ...P(PRESETS.find((q) => q.name.startsWith('Beads')).p), grow: 1, climb: 0.05 }, b = new Model.Beam().inject(C4, p);
   const beads = () => { // the peaks along the orbit, over a third of the tallest, with a dip of a half between two
-    const h = new Float64Array(120), q = b.particles, R = b.state.orbit; for (const a of angles(q, R)) { const k = Math.floor((a * R) / 3 + 60); if (k >= 0 && k < 120) h[k]++; }
+    const h = new Float64Array(120), q = b.particles, R = b.state.orbit;
+    for (const a of angles(q, R)) { const k = Math.floor((a * R) / 3 + 60); if (k >= 0 && k < 120) h[k]++; }
     const g = h.map((v, i) => (h[i - 1] ?? 0) + 2 * v + (h[i + 1] ?? 0)), top = Math.max(...g); let n = 0, low = 0, high = 0;
-    for (const v of g) { if (high) { if (v > high) high = v; if (v < high / 2) { n++; high = 0; low = v; } } else { low = Math.min(low, v); if (v > top / 3 && v > 2 * low) high = v; } }
+    for (const v of g) {
+      if (high) { high = Math.max(high, v); if (v < high / 2) { n++; high = 0; low = v; } } // down the far side: counted
+      else { low = Math.min(low, v); if (v > top / 3 && v > 2 * low) high = v; }
+    }
     return n;
   };
   assert.equal(beads(), 1);
@@ -162,13 +176,20 @@ await test('a long thin bunch breaks up into beads, which merge until few are le
 });
 
 await test('the charge: no more than the machine’s limit, whatever is asked of it; twice the frequency takes half the share for the same turning', () => {
-  for (const f of [27.5, 262, 4186]) for (const o of [{}, { width: 1, length: 0.004, height: 2 }]) assert.ok(Model.chargeShare(f, 1, P({ ...o, current: 0.4 })) < 0.4);
+  for (const f of [27.5, 262, 4186]) for (const o of [{}, { width: 1, length: 0.004, height: 2 }]) {
+    assert.ok(Model.chargeShare(f, 1, P({ ...o, current: 0.4 })) < 0.4);
+  }
   near(Model.turnRate(1000, Model.chargeShare(1000, 0.5, P())), Model.turnRate(2000, Model.chargeShare(2000, 0.5, P())), 0.05, 'the same turning an octave up');
   assert.ok(Model.chargeShare(262, 1, P()) > Model.chargeShare(262, 0.5, P()));
 });
 
 await test('high harmonics of the RF slow down a long bunch’s ends: with the voltage’s crest on its middle, the head and tail fall behind onto smaller orbits', () => {
-  const outOf = (harmonic) => { const p = P({ current: 0, harmonic, length: 0.05, edge: 0, climb: 0.5, grow: 2 }), b = new Model.Beam().inject(C4, p); b.run(1, p, 0.6); const q = b.particles, R = b.state.orbit, th = angles(q, R); let e = 0, n = 0; th.forEach((a, i) => { if (Math.abs(Math.abs(a) - 0.35) < 0.05) { e += Math.hypot(R + q[2 * i], q[2 * i + 1]) - R; n++; } }); b.drop(); return e / n; };
+  const outOf = (harmonic) => { // how far out those 0.35 rad from the middle are, mm
+    const p = P({ current: 0, harmonic, length: 0.05, edge: 0, climb: 0.5, grow: 2 }), b = new Model.Beam().inject(C4, p); b.run(1, p, 0.6);
+    const q = b.particles, R = b.state.orbit; let e = 0, n = 0;
+    angles(q, R).forEach((a, i) => { if (Math.abs(Math.abs(a) - 0.35) < 0.05) { e += Math.hypot(R + q[2 * i], q[2 * i + 1]) - R; n++; } });
+    b.drop(); return e / n;
+  };
   const R0 = Model.firstOrbit(C4), want = (h) => Math.sqrt(R0 * R0 * (1 + 3 * Math.cos(h * 0.35))) - 2 * R0; // R² grows by cos(hθ) of the crest's
   for (const h of ['1', '2', '4']) assert.ok(Math.abs(outOf(h) - want(+h)) < 3.5, `harmonic ${h}: ${outOf(h)} mm, want ${want(+h)}`);
 });
@@ -180,11 +201,14 @@ await test('what the cups hear is the particles going by: each harmonic is the s
   for (const [c, off] of [[0, -10], [1, 10]]) for (const m of [1, 3, 8, 20, 40]) {
     let re = 0, im = 0, sum = 0;
     for (let i = 0; i < n; i++) {
-      const u = (Math.hypot(s.orbit + q[2 * i], q[2 * i + 1]) - s.orbit - s.mid - 6 - off) / (24 * 0.9239), g = Math.max(0, 1 - u * u) ** 2, a = Math.atan2(q[2 * i + 1], s.orbit + q[2 * i]);
+      const u = (Math.hypot(s.orbit + q[2 * i], q[2 * i + 1]) - s.orbit - s.mid - 6 - off) / (24 * 0.9239),
+        g = Math.max(0, 1 - u * u) ** 2, a = Math.atan2(q[2 * i + 1], s.orbit + q[2 * i]);
       re += g * Math.cos(m * a); im += g * Math.sin(m * a); sum += g;
     }
-    const want = (2 * Math.hypot(re, im) / (sum + 0.12 * n)) * Math.exp(-((m * 3) ** 2) / s.orbit ** 2 / 2 - (TAU * m * f * 20e-6) ** 2 / 2) * (m * f) / Math.hypot(m * f, 300);
-    let wr = 0, wi = 0; for (let i = 0; i < N; i++) { wr += wave[2 * i + c] * Math.cos((TAU * m * i) / N); wi += wave[2 * i + c] * Math.sin((TAU * m * i) / N); }
+    const own = (m * 3) / s.orbit, late = TAU * m * f * 20e-6; // the particles' own circles, and the cup's response
+    const want = ((2 * Math.hypot(re, im)) / (sum + 0.12 * n)) * Math.exp(-(own ** 2 + late ** 2) / 2) * ((m * f) / Math.hypot(m * f, 300));
+    let wr = 0, wi = 0;
+    for (let i = 0; i < N; i++) { wr += wave[2 * i + c] * Math.cos((TAU * m * i) / N); wi += wave[2 * i + c] * Math.sin((TAU * m * i) / N); }
     assert.ok(Math.abs((2 * Math.hypot(wr, wi)) / N - want) < 0.004, `cup ${c}, harmonic ${m}: ${(2 * Math.hypot(wr, wi)) / N} against ${want}`);
   }
   b.drop();
@@ -202,14 +226,17 @@ await test('each key sounds its pitch, A0 to C8, and nothing but its harmonics',
 });
 
 await test('the engine plays its model: the harmonics of a held note are those of the same beam’s pulse', () => {
-  const key = 57, f = keyFreq(key), p = P({ edge: 0, spacing: 0, lifetime: 600 }), [x] = note(key, p, 2.4), b = new Model.Beam().inject(f, p); b.run(0.7, p, 2.2);
-  const wave = b.pulse(p, f), N = Model.PAIRS, mine = (m) => { let c = 0, s = 0; for (let i = 0; i < N; i++) { c += wave[2 * i] * Math.cos((TAU * m * i) / N); s += wave[2 * i] * Math.sin((TAU * m * i) / N); } return Math.hypot(c, s); };
+  const key = 57, f = keyFreq(key), p = P({ edge: 0, spacing: 0, lifetime: 600 }),
+    [x] = note(key, p, 2.4), b = new Model.Beam().inject(f, p); b.run(0.7, p, 2.2);
+  const wave = b.pulse(p, f), N = Model.PAIRS, mine = (m) => { let c = 0, s = 0;
+    for (let i = 0; i < N; i++) { c += wave[2 * i] * Math.cos((TAU * m * i) / N); s += wave[2 * i] * Math.sin((TAU * m * i) / N); } return Math.hypot(c, s); };
   const heard = (m) => tone(x, m * f, at(2), at(2.35));
   for (const m of [2, 4, 8, 12]) assert.ok(Math.abs(db(heard(m) / heard(1)) - db(mine(m) / mine(1))) < 1, `harmonic ${m}: ${db(heard(m) / heard(1))} dB against ${db(mine(m) / mine(1))}`);
   b.drop();
 });
 
-const bright = (x, f, t) => { let a = 0, b = 0; for (let m = 1; m * f < 9000; m++) { const v = tone(x, m * f, at(t), at(t + 0.1)) ** 2; a += v; b += v * m * f; } return b / a; };
+const bright = (x, f, t) => { let a = 0, b = 0;
+  for (let m = 1; m * f < 9000; m++) { const v = tone(x, m * f, at(t), at(t + 0.1)) ** 2; a += v; b += v * m * f; } return b / a; };
 await test('a note opens up as its bunch winds up, sooner the harder it is struck; with no charge it stays as it began', () => {
   const f = keyFreq(60), run = (o, v) => note(60, P(o), 2.2, v)[0];
   const soft = run({}, 0.3), hard = run({}, 1), none = run({ current: 0 }, 1);
@@ -227,7 +254,8 @@ await test('Press: aftertouch adds beam, and a note’s own pressure (MPE) sets 
   const own = (v, p) => rms(note(60, P(), 2.4, v, [[0.05, (e) => e.handle({ type: 'pressure', key: 60, value: p, own: true })]])[0], 1.9, 2.3);
   assert.ok(Math.abs(db(own(0.3, 0.7) / own(1, 0.7))) < 1.5, `soft and hard strikes under the same press: ${db(own(0.3, 0.7) / own(1, 0.7))} dB`);
   assert.ok(db(own(0.7, 1) / own(0.7, 0.3)) > 8, 'a harder press holds it louder');
-  const plain = rms(note(60, P(), 2, 0.5)[0], 1.5, 1.9), leant = rms(note(60, P(), 2, 0.5, [[0.5, (e) => e.handle({ type: 'pressure', key: 60, value: 1 })]])[0], 1.5, 1.9);
+  const plain = rms(note(60, P(), 2, 0.5)[0], 1.5, 1.9),
+    leant = rms(note(60, P(), 2, 0.5, [[0.5, (e) => e.handle({ type: 'pressure', key: 60, value: 1 })]])[0], 1.5, 1.9);
   assert.ok(db(leant / plain) > 6, `${db(leant / plain)} dB`);
 });
 
@@ -243,26 +271,32 @@ await test('the beam’s lifetime: an uncharged beam’s level falls by e in it'
 });
 
 await test('the key’s end: the septum takes the beam out in the extraction time, sooner after a fast lift; the pedal keeps it circling', () => {
-  const end = (o, v) => { const x = note(60, P({ extract: 0.3, ...o }), 3, 0.7, [[1, (e) => e.noteOff(60, v)]])[0]; let i = x.length - 1; while (i > 0 && Math.abs(x[i]) < 1e-5) i--; return i / FS - 1; };
+  const end = (o, v) => { const x = note(60, P({ extract: 0.3, ...o }), 3, 0.7, [[1, (e) => e.noteOff(60, v)]])[0];
+    let i = x.length - 1; while (i > 0 && Math.abs(x[i]) < 1e-5) i--; return i / FS - 1; };
   const mid = end({}, -1), fast = end({}, 1), slow = end({}, 0);
   assert.ok(mid > 0.15 && mid < 0.36, `${mid} s`);
   assert.ok(fast < 0.5 * mid && slow > 2.5 * mid, `fast ${fast}, slow ${slow} s`);
-  const held = render(P(), 2.5, [[0, (e) => e.setSustain(true)], [0.01, (e) => e.noteOn(60, 0.7)], [0.1, (e) => e.noteOff(60)], [1.5, (e) => e.setSustain(false)]])[0];
+  const held = render(P(), 2.5, [[0, (e) => e.setSustain(true)], [0.01, (e) => e.noteOn(60, 0.7)],
+    [0.1, (e) => e.noteOff(60)], [1.5, (e) => e.setSustain(false)]])[0];
   assert.ok(rms(held, 1.2, 1.4) > 1e-3 && rms(held, 2.2, 2.4) < 1e-6);
 });
 
 await test('bends: the wheel two semitones, a note’s own up to 48, and its probe under its slide', () => {
-  const f = keyFreq(60), bent = (m, r) => { const x = note(60, P(), 1, 0.7, [[0.2, (e) => e.handle(m)]])[0]; return tone(x, f * r, at(0.6), at(0.9)) / tone(x, f, at(0.6), at(0.9)); };
+  const f = keyFreq(60), bent = (m, r) => { const x = note(60, P(), 1, 0.7, [[0.2, (e) => e.handle(m)]])[0];
+    return tone(x, f * r, at(0.6), at(0.9)) / tone(x, f, at(0.6), at(0.9)); };
   assert.ok(bent({ type: 'bend', value: 1 }, 2 ** (2 / 12)) > 50);
   assert.ok(bent({ type: 'noteBend', key: 60, value: 1.5 }, 1.5) > 50);
   const apart = (x, y) => { const d = x.map((v, i) => v - y[i]); return rms(d, 0.6, 0.9) / rms(y, 0.6, 0.9); };
-  const mid = note(60, P(), 1)[0], out = note(60, P(), 1, 0.7, [[0.2, (e) => e.handle({ type: 'slide', key: 60, value: 40 })]])[0], set = note(60, P({ probe: 40 }), 1)[0];
+  const mid = note(60, P(), 1)[0], out = note(60, P(), 1, 0.7, [[0.2, (e) => e.handle({ type: 'slide', key: 60, value: 40 })]])[0],
+    set = note(60, P({ probe: 40 }), 1)[0];
   assert.ok(apart(set, mid) > 0.3, `out of the core it is another tone: ${apart(set, mid)}`);
   assert.ok(apart(out, set) < 0.05, `the slide is the Probe position: ${apart(out, set)}`);
 });
 
 await test('a sharp oval keeps turning: its upper harmonics swing for as long as it is held, a smooth bunch’s hardly', () => {
-  const f = keyFreq(48), swing = (o) => { const x = note(48, P(o), 5, 0.8)[0]; let lo = Infinity, hi = 0; for (let t = 2.5; t < 4.9; t += 0.02) { const v = tone(x, 14 * f, at(t), at(t) + Math.round((6 * FS) / f)); lo = Math.min(lo, v); hi = Math.max(hi, v); } return db(hi / lo); };
+  const f = keyFreq(48), swing = (o) => { const x = note(48, P(o), 5, 0.8)[0]; let lo = Infinity, hi = 0;
+    for (let t = 2.5; t < 4.9; t += 0.02) { const v = tone(x, 14 * f, at(t), at(t) + Math.round((6 * FS) / f));
+      lo = Math.min(lo, v); hi = Math.max(hi, v); } return db(hi / lo); };
   const sharp = swing(PRESETS.find((q) => q.name.startsWith('A sharp oval')).p), smooth = swing({ edge: 0, width: 16 });
   assert.ok(sharp > 6, `sharp: ${sharp} dB`);
   assert.ok(smooth < 3, `smooth: ${smooth} dB`);
@@ -272,7 +306,8 @@ await test('nothing clicks: a key struck again, a chord past the last voice, and
   const slope = (x, a, b) => { let m = 0; for (let i = at(a) + 1; i < at(b); i++) m = Math.max(m, Math.abs(x[i] - x[i - 1])); return m; };
   const soft = { length: 0.1, width: 20, grow: 1, climb: 0.05, current: 0, swirl: 6 }; // a wave with no edges of its own
   const plain = slope(note(60, P(soft), 1)[0], 0.1, 0.9);
-  const again = note(60, P(soft), 1, 0.7, [[0.5, (e) => e.noteOn(60, 0.7)]])[0], moved = note(60, P(soft), 1, 0.7, [[0.5, (e) => e.setParams(P({ ...soft, probe: 20, slit: 10 }))]])[0];
+  const again = note(60, P(soft), 1, 0.7, [[0.5, (e) => e.noteOn(60, 0.7)]])[0],
+    moved = note(60, P(soft), 1, 0.7, [[0.5, (e) => e.setParams(P({ ...soft, probe: 20, slit: 10 }))]])[0];
   assert.ok(slope(again, 0.1, 0.9) < 2.2 * plain, `struck again: ${slope(again, 0.1, 0.9)} of ${plain}`);
   assert.ok(slope(moved, 0.1, 0.9) < 2.2 * plain, `settings moved: ${slope(moved, 0.1, 0.9)} of ${plain}`);
 });
@@ -285,7 +320,8 @@ await test('Quality: High keeps 16 beams circling, Medium 10 and Low 6, and a no
     assert.equal(e.voiceCount(), n, q);
   }
   const f = keyFreq(60), of = (q) => render(P(), 2, [[0, (e) => e.noteOn(60, 0.7)]], { quality: q })[0], hi = of('high');
-  for (const q of ['medium', 'low']) { const x = of(q); assert.ok(Math.abs(db(rms(x, 1.5, 1.9) / rms(hi, 1.5, 1.9))) < 1); near(bright(x, f, 1.7), bright(hi, f, 1.7), 0.2, `${q}: centroid`); }
+  for (const q of ['medium', 'low']) { const x = of(q); assert.ok(Math.abs(db(rms(x, 1.5, 1.9) / rms(hi, 1.5, 1.9))) < 1);
+    near(bright(x, f, 1.7), bright(hi, f, 1.7), 0.2, `${q}: centroid`); }
 });
 
 await test('every preset plays at every end of the keyboard, soft and hard, with no number lost', () => {

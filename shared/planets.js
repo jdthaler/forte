@@ -91,6 +91,8 @@ const EACH = {
   // devices: ice, and worlds their physics looks at
   cavity: { seed: 71 },
   ring: { seed: 72, lines: 16, craters: 0.9, size: 160, land: '#0c1826 #46708e #96c4dc #f4ffff' },
+  cyclotron: { seed: 80, kind: 'giant', bands: 150, wind: 58, curl: 44, grain: 0.2, storms: 9,
+    storm: 260, land: '#0e0822 #43307e #8a6cc8 #e0a878 #fff0e0', air: '#c9b0ff' }, // all whirlpools
   ionchain: { seed: 73, lines: 52, lean: 0.8, land: '#141226 #5c5890 #b0a8dc #fbf8ff', stain: '#4a2a66', air: '#cbb8ff' },
   nmr: { seed: 74, lines: 60, lean: 0.12, craters: 0.3, land: '#0a1a2a #3e7098 #8cc0e4 #f2fcff', stain: '#24506e' },
   showers: { seed: 75, kind: 'rock', size: 230, sea: 0.35, clouds: 0.55, ridges: 0.4, land: '#0a0d08 #3e4a2a #94845a #f4e8c8', water: '#020814 #08264a #14508a #7cc4f0', cloud: '#ffffff', air: '#8ec8ff' }, // an Earth: the colliders are on it somewhere
