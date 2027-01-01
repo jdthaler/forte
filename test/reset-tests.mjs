@@ -65,7 +65,7 @@ console.log('the files');
 test('without an offline copy, it fetches the site\'s files as the pages ask for them', () => {
   const sw = read('sw.js'), files = siteFiles(sw), listed = Object.keys(filesIn(sw));
   assert.equal(files.length, listed.length);
-  for (const f of ['', 'ribbon/', 'credits/', '404.html', 'shared/boot.js', 'landing.js']) assert.ok(files.includes(f), f || 'the front page');
+  for (const f of ['', 'gongs/', 'credits/', '404.html', 'shared/boot.js', 'landing.js']) assert.ok(files.includes(f), f || 'the front page');
 });
 
 // newest() on a site of three files, each answering with the status given it (404 when none is)
