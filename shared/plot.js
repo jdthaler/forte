@@ -1,6 +1,6 @@
 // plot.js — how much a view says. The reader chooses, with the switch in the views' bar
 // (shared/layout.js), for every instrument at once:
-//   minimal    the picture alone, and what can be dragged
+//   minimal    as a page opens: the picture alone, and what can be dragged
 //   basic      a few plain words: which way is higher, longer, louder; no symbols, units or numbers
 //   advanced   what a physicist needs to read it: every axis named, with its unit and numbers, a scale
 //              bar on a drawing, a key to a map's colours, the values at the pointer, and the view's
@@ -18,10 +18,10 @@
 // A view that draws only when something changes redraws when told by onViews(f).
 
 export const VIEW_LEVELS = ['minimal', 'basic', 'advanced'];
-const KEY = 'forte/view-level';
+const KEY = 'forte/view-level/v2';
 const page = typeof document === 'undefined' ? null : document.documentElement;
-let level = 'basic';
-try { const s = localStorage.getItem(KEY); if (VIEW_LEVELS.includes(s)) level = s; } catch { /* no storage: basic */ }
+let level = 'minimal';
+try { const s = localStorage.getItem(KEY); if (VIEW_LEVELS.includes(s)) level = s; } catch { /* no storage: minimal */ }
 if (page) page.dataset.views = level;
 const waiting = new Set();
 const redraw = () => { for (const f of waiting) f(); };

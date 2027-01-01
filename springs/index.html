@@ -56,6 +56,11 @@
 
     <section id="views">
       <div class="row">
+        <div class="card" data-perform data-view="The spring">
+          <div class="card-head"><h2>The spring, slowed down</h2><span class="plain-line">the twist running along the wire</span><span class="muted" id="spring-read"></span></div>
+          <canvas id="spring"></canvas>
+          <div class="caption">The struck spring from the side, its twist exaggerated and slowed so a round trip takes two seconds; colour: how fast the wire turns. Below: that twisting speed along the wire. The pulse leaves the struck bead (left) and spreads as it goes, its quick ripples trailing.</div>
+        </div>
         <div class="card" data-perform data-view="Echoes">
           <div class="card-head"><h2>Echoes of <b id="echo-key">the last strike</b></h2><span class="plain-line">one strike, back again and again: each echo a chirp</span><span class="muted" id="echo-read">strike a key</span></div>
           <canvas id="echo"></canvas>
@@ -68,17 +73,12 @@
         </div>
       </div>
       <div class="row">
-        <div class="card" data-view="The spring">
-          <div class="card-head"><h2>The spring, slowed down</h2><span class="plain-line">the twist running along the wire</span><span class="muted" id="spring-read"></span></div>
-          <canvas id="spring"></canvas>
-          <div class="caption">The struck spring from the side, its twist exaggerated and slowed so a round trip takes two seconds; colour: how fast the wire turns. Below: that twisting speed along the wire. The pulse leaves the struck bead (left) and spreads as it goes, its quick ripples trailing.</div>
-        </div>
         <div class="card" data-view="Spectrum">
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the note (gold) and F_C (blue)</span></div>
           <canvas id="spectrum"></canvas>
           <div class="caption">Low down the modes sit near the note’s harmonics, since the echoes come back about once a period; towards F_C the waves slow and the modes crowd together, and above it the sound changes character.</div>
         </div>
-        <div class="card" data-perform data-view="Spectrogram">
+        <div class="card" data-view="Spectrogram">
           <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the note (gold) and F_C (blue)</span></div>
           <canvas id="spectro"></canvas>
           <div class="caption">The modes pile up just below F_C (blue tick), where the waves crawl and the bead mounts hardly damp them: on the low keys that band rings longest.</div>

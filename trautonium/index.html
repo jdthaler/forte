@@ -65,7 +65,7 @@
             <dl id="info"></dl>
           </div>
         </div>
-        <div class="card" data-view="Circuits">
+        <div class="card" data-perform data-view="Circuits">
           <div class="card-head"><h2>Resonant circuits</h2><span class="plain-line">each ring picks a pitch to bring out</span><span class="muted">response · lines: the note’s harmonics and subharmonics</span></div>
           <canvas id="circuits"></canvas>
           <div class="legend"><span><i style="background:var(--text)"></i>the circuits’ response</span><span><i style="background:var(--accent)"></i>the note’s harmonics</span><span><i style="background:var(--accent-2)"></i>the dividers’ notes</span></div>
@@ -74,7 +74,7 @@
         </div>
       </div>
       <div class="row">
-        <div class="card" data-perform>
+        <div class="card">
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: the master’s harmonics, and the dividers’ notes</span></div>
           <canvas id="spectrum"></canvas>
           <div class="caption">The lamp’s sawtooth holds every harmonic, and the dividers add their own at a half, a third, a quarter of the note. The two resonant circuits raise those that fall in their bands, which stay put as the wire moves.</div>

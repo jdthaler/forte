@@ -80,7 +80,7 @@
         </div>
       </div>
       <div class="row">
-        <div class="card" data-perform>
+        <div class="card">
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · faint lines: harmonics n·f₁ · markers: the stretched partials</span></div>
           <canvas id="spectrum"></canvas>
           <div class="caption">The markers are the strings’ partials, stretched sharp of the harmonics (the faint lines) by the wire’s stiffness: more in the CP-70’s short, thick bass strings than in a concert grand’s. Partials with a node at the hammer are missing.</div>
@@ -90,7 +90,7 @@
           <canvas id="spectrogram"></canvas>
           <div class="caption">The upper partials fade first, so each note’s stack of lines thins from the top down. The ticks are the stretched partials, a little sharp of the harmonics.</div>
         </div>
-        <div class="card">
+        <div class="card" data-perform>
           <div class="card-head"><h2>What the piezo hears</h2><span class="plain-line">high tones push harder than they swing</span><span class="muted" id="weights-read"></span></div>
           <canvas id="weights"></canvas>
           <div class="legend"><span><i style="background: var(--string)"></i>string displacement</span><span><i style="background: var(--accent)"></i>bridge force (piezo)</span><span id="mic-legend"><i style="background: var(--accent-2)"></i>soundboard microphone</span></div>
