@@ -1,0 +1,9 @@
+/* The page's own palette and any layout beyond shared/instrument.css: the violet of a hydrogen
+   plasma and the copper of the magnet's coils. */
+:root {
+  --accent: #b79cff;
+  --accent-2: #f0a35e;
+  --accent-ink: #120a24;
+}
+#bunch, #machine { height: 320px; }
+#pulse { height: 240px; }

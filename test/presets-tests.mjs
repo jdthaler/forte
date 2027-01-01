@@ -120,7 +120,7 @@ await test('a file that is not presets, or is another instrument\'s, says so; a 
   const I = all.get('gongs');
   assert.throws(() => readPresetFile('nonsense', I, NAMES), /not a Forte preset file/);
   assert.throws(() => readPresetFile('{"a":1}', I, NAMES), /not a Forte preset file/);
-  assert.throws(() => readPresetFile(read('native/tests/presets/organ.json'), I, NAMES), /for the Tonewheel Organ|for the .*Organ/);
+  assert.throws(() => readPresetFile(read('native/tests/presets/tonewheel.json'), I, NAMES), /for the Tonewheel Organ|for the .*Organ/);
   assert.throws(() => readPresetFile('{"forte":"presets","format":1,"instrument":"gongs","presets":[]}', I, NAMES), /no presets/);
   const r = readPresetFile('{"forte":"presets","format":2,"instrument":"gongs","presets":[{"name":"x","values":{}}]}', I, NAMES);
   assert.match(r.warning, /newer Forte/);
@@ -140,7 +140,7 @@ await test('the files the plugins\' tests read (native/tests/presets/) are facto
 });
 
 await test('the organ\'s console goes into a preset as its parameters and comes back as the page keeps it', () => {
-  const I = all.get('organ'), C = I.console;
+  const I = all.get('tonewheel'), C = I.console;
   for (let k = 0; k < I.presets.length; k++) {
     const P = withPreset(I, k), v = factory(I, k);
     const back = C.put(v, P);

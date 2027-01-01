@@ -348,7 +348,7 @@ a fast, pedalled passage the quietest cavities fade sooner.
 
 **Sonification of accelerators**
 
-* The Storage Ring ([ring/README.md](../ring/README.md)) plays the same
+* The Storage Ring ([storagering/README.md](../storagering/README.md)) plays the same
   accelerators' beam rather than their cavities. No earlier instrument that
   plays an RF cavity's modes is known to us; see the particle-physics
   sonification in [docs/PRIOR_ART.md](../docs/PRIOR_ART.md#5-sonification-and-science-outreach-precedents).

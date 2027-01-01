@@ -54,8 +54,8 @@ await test('every instrument has the five switches; its plugin and its saved pre
 await test('a page shows the switches its instrument answers to', async () => {
   const shown = async (id) => { const I = await loadInstrument(id); return EXPRESSION_IDS.filter((s) => responds(I, s)); };
   assert.deepEqual(await shown('pipes'), ['strikeOn', 'glideOn', 'slideOn', 'pressOn', 'liftOn']); // its slide, a key held part way
-  assert.deepEqual(await shown('piano'), ['strikeOn', 'glideOn', 'slideOn', 'pressOn', 'liftOn']); // its bend, a finger on the strings behind the bridge
-  assert.deepEqual(await shown('clavier'), ['strikeOn', 'glideOn', 'slideOn', 'pressOn', 'liftOn']); // its bend presses the key, its slide lays its felt on
+  assert.deepEqual(await shown('ribbon'), ['strikeOn', 'glideOn', 'slideOn', 'pressOn', 'liftOn']); // its bend, a finger on the strings behind the bridge
+  assert.deepEqual(await shown('tangent'), ['strikeOn', 'glideOn', 'slideOn', 'pressOn', 'liftOn']); // its bend presses the key, its slide lays its felt on
   assert.deepEqual(await shown('arc'), ['strikeOn', 'glideOn', 'slideOn', 'pressOn', 'liftOn']); // its strike, how hard the key closes its contact
   assert.deepEqual(await shown('brass'), ['strikeOn', 'glideOn', 'slideOn', 'pressOn', 'liftOn']);
   for (const r of INSTRUMENTS) assert.ok((await shown(r.id)).includes('liftOn'), `${r.id}: Lift, at least`); // test/lift-tests.mjs
@@ -67,13 +67,13 @@ await test('a page shows the switches its instrument answers to', async () => {
 // plays the keys (the pianos, the harpsichord, the celesta), Press and Slide (Jesse, 2026-11-16).
 // Every other instrument has all on.
 const OFF_IN_PRESETS = {
-  piano: ['glide', 'slide', 'press'],
-  grand: ['glide', 'slide', 'press'],
+  ribbon: ['glide', 'slide', 'press'],
+  electricgrand: ['glide', 'slide', 'press'],
   fortepiano: ['glide', 'slide', 'press'],
   harpsichord: ['glide', 'slide', 'press'],
   tines: ['slide', 'press'],
   reeds: ['slide', 'press'],
-  pianet: ['slide', 'press'],
+  stickypad: ['slide', 'press'],
   cimbalom: ['glide'],
   hurdygurdy: ['lift'],
   vibraphone: ['glide', 'lift'],
@@ -88,7 +88,7 @@ const OFF_IN_PRESETS = {
   cristal: ['glide'],
   gongs: ['glide'],
   chladni: ['glide'],
-  organ: ['glide', 'press'],
+  tonewheel: ['glide', 'press'],
   telharmonium: ['glide'],
   cellulophone: ['glide'],
   clavecin: ['press'],

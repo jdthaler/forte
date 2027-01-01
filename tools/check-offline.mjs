@@ -264,7 +264,7 @@ await d.close();
 // moment ago, every setting gone, the player's own presets kept, and the other page's settings gone too.
 {
   const kept = (tab) => tab.evaluate(() => Object.keys(localStorage).filter((k) => k !== 'forte/offline' && !/\/unsure$/.test(k)).sort().join(' '));
-  const mine = 'forte/piano/presets/v1';
+  const mine = 'forte/ribbon/presets/v1';
   const set = (tab) => tab.evaluate((k) => {
     localStorage.setItem(k, JSON.stringify([{ name: 'Glassy', values: {} }]));
     localStorage.setItem('forte.quality', 'low'); localStorage.setItem('forte/controls/v2', 'advanced');
@@ -278,7 +278,7 @@ await d.close();
   };
   await c.goto(url, { waitUntil: 'load' });
   await set(c);
-  const e = await open('piano/', true);
+  const e = await open('ribbon/', true);
   await e.evaluate(() => { window.forteKept = true; });
   site.down = true; // no network: nothing changes
   await press(c, true);

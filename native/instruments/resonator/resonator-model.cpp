@@ -14,7 +14,7 @@ namespace forte::resonator {
 
 static double clamp(double x, double a, double b) { return x < a ? a : x > b ? b : x; }
 
-// ---- the scale: the Ribbon Piano's smoothed concert-grand layout (piano-model.cpp) -------------
+// ---- the scale: the Ribbon Piano's smoothed concert-grand layout (ribbon-model.cpp) -------------
 
 double scaleLength(double m) {
   const double Lf = 0.62 * std::pow(2.0, (-0.88 * (m - 60)) / 12); // ~ f^-0.88 in the treble

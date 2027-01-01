@@ -59,5 +59,5 @@ export async function newest() {
 }
 export function loadNewest() { if (window.forteRelease) window.forteRelease.load(); else location.reload(); }
 
-// The files sw.js lists, as the pages ask for them (piano/, not piano/index.html)
+// The files sw.js lists, as the pages ask for them (ribbon/, not ribbon/index.html)
 export const siteFiles = (sw) => [...sw.matchAll(/^ {2}("(?:[^"\\]|\\.)+"): '[0-9a-f]+',$/gm)].map((m) => JSON.parse(m[1]).replace(/(^|\/)index\.html$/, '$1'));

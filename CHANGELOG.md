@@ -16,6 +16,58 @@ Releases up to Forte 0.3.0 are tagged in git as `forte-vX.Y.Z` or
 `<instrument>-vX.Y.Z`, for example `piano-v0.1.0`. Later releases are not
 tagged; this changelog and the commit titles record them.
 
+## 2027-01-01 — nine instruments' addresses say their names; the Vortex Cyclotron, an instrument from Winklehner and IsoDAR's cyclotron
+
+### Forte 0.70.0
+- **Nine instruments have new addresses, so that each says which instrument it is:** the Viola
+  Organista is at `/organista/` (it was `/bowed/`), the Sticky-Pad Piano at `/stickypad/`
+  (`/pianet/`), the Free-Reed Organ at `/freereed/` (`/harmonium/`), the Tangent Clavier at
+  `/tangent/` (`/clavier/`), the Tonewheel Organ at `/tonewheel/` (`/organ/`), the Electric Grand at
+  `/electricgrand/` (`/grand/`), the Ribbon Piano at `/ribbon/` (`/piano/`), the Storage Ring at
+  `/storagering/` (`/ring/`), and Timpani and Tabla at `/timpani/` (`/drums/`).
+- The old addresses are gone, without redirects: bookmarks and shared links to them need the new ones.
+  The nine pages start from their default settings, and presets you saved on them, in the browser or as
+  files, are not carried over. They sound and play as before.
+- New on the front page: Vortex Cyclotron.
+
+### Storage Ring 0.9.1
+- Its address is `/storagering/` (it was `/ring/`).
+
+### Vortex Cyclotron 0.1.0
+- **A new instrument:** every key a cyclotron whose beam is so strong that each bunch curls up into a ball under its own
+  charge, as in the machine Daniel Winklehner and the IsoDAR collaboration are designing. The pitch holds while the orbit
+  grows, and the note opens up as the bunch winds itself up, sooner the harder you play. Held notes keep circling on the last orbit.
+- **The physics, live:** up to 2048 particles a note, each drifting in the field of them all. Long bunches wind into spirals, sharp-edged
+  ones keep turning and wobble, and long thin ones break into beads that merge. Checked against whole orbits with every particle
+  pushing every other.
+- **To play with:** the beam's current, its length, width, height and edge; the climb, the last orbit, the RF harmonic and phase, and the
+  collimators; and two cups on a probe, which the mod wheel moves out among the spiral arms. 22 presets, a tour, and pictures of the
+  bunch and the machine that you can drag.
+
+### Viola Organista 0.15.1
+- Its address is `/organista/` (it was `/bowed/`).
+
+### Tonewheel Organ 0.17.2
+- Its address is `/tonewheel/` (it was `/organ/`).
+
+### Tangent Clavier 0.13.1
+- Its address is `/tangent/` (it was `/clavier/`).
+
+### Electric Grand 0.17.2
+- Its address is `/electricgrand/` (it was `/grand/`).
+
+### Sticky-Pad Piano 0.16.1
+- Its address is `/stickypad/` (it was `/pianet/`).
+
+### Ribbon Piano 0.20.1
+- Its address is `/ribbon/` (it was `/piano/`).
+
+### Timpani and Tabla 0.5.1
+- Its address is `/timpani/` (it was `/drums/`).
+
+### Free-Reed Organ 0.13.1
+- Its address is `/freereed/` (it was `/harmonium/`).
+
 ## 2027-01-01 — a linter and an accessibility check; a page that doesn’t load whole says so; tidier code; the page check says why the keys didn't fold
 
 ### Forte 0.69.1

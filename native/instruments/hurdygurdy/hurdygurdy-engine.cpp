@@ -41,7 +41,7 @@ HurdyGurdyEngine::HurdyGurdyEngine(double fs) : Engine(fs), flyK(1 - fdlibm::exp
   const auto all = boardModes(F_BODY, 0);
   M = std::min((int)all.size(), MAX_MODES);
   for (int i = 0; i < M; i++) modes[i] = all[i];
-  bowed::setFilter(mass, 4000, fs); // the bridge's mass rolls off the top
+  organista::setFilter(mass, 4000, fs); // the bridge's mass rolls off the top
   voiced(CH1);                       // the voicing table, now rather than at the first note
 }
 
@@ -93,14 +93,14 @@ void HurdyGurdyEngine::buildBody(double eta) {
   for (int i = 0; i < M; i++) {
     Mode &m = modes[i];
     m.sigma = PI * m.f * eta;
-    const ModeCoeffs c = bowed::modeCoeffs(m.f, m.sigma, fs);
+    const ModeCoeffs c = organista::modeCoeffs(m.f, m.sigma, fs);
     const double om = TAU * m.f;
     a1[i] = c.a1; a2[i] = c.a2; b0[i] = c.b;
     // mic j hears Re[w_j V]: w_r·v − w_i·(ω q) for a mode ringing at ω, as the Viola Organista's
     cLr[i] = (m.w[0][0] * fs) / 2; cLi[i] = (m.w[0][1] * fs * fs) / om;
     cRr[i] = (m.w[1][0] * fs) / 2; cRi[i] = (m.w[1][1] * fs * fs) / om;
   }
-  bowed::setFilter(hp[0], Biquad::hp, F_BODY, 0.5412, fs); bowed::setFilter(hp[1], Biquad::hp, F_BODY, 1.3066, fs);
+  organista::setFilter(hp[0], Biquad::hp, F_BODY, 0.5412, fs); organista::setFilter(hp[1], Biquad::hp, F_BODY, 1.3066, fs);
 }
 
 // The chanterelles bear on the wheel as hard as the melody key's own slide says (a pressure, as

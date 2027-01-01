@@ -411,6 +411,6 @@ is all it trims.
   sound, and *Quantizer* (see [docs/PRIOR_ART.md](../docs/PRIOR_ART.md#5-sonification-and-science-outreach-precedents))
   turns live ATLAS collisions into music. Both map data to sound; here a
   shower makes its own, by heating the crystal it lands in. The Storage Ring
-  ([ring/README.md](../ring/README.md)) and RF Cavity Bells
+  ([storagering/README.md](../storagering/README.md)) and RF Cavity Bells
   ([cavity/README.md](../cavity/README.md)) play the accelerator that makes
   the collisions.

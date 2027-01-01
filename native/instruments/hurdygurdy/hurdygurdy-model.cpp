@@ -64,19 +64,19 @@ double stopLength(int key, const Params &P) {
 }
 
 // ---- the soundboard -----------------------------------------------------------------------------
-double plateYinf() { return bowed::plateYinf(BOARD); }
+double plateYinf() { return organista::plateYinf(BOARD); }
 
 std::vector<Mode> boardModes(double fMax, double eta) {
   static const double MICS[2][2] = {{0.7, PI * 0.92}, {0.7, PI * 0.08}}; // as the Viola Organista's
   std::vector<Mode> out;
   const double M = (BOARD.rhoH * BOARD.a * BOARD.b) / 4;
   for (int m = 1; m < 40; m++) for (int n = 1; n < 40; n++) {
-    const double f = bowed::plateFreq(m, n, BOARD);
+    const double f = organista::plateFreq(m, n, BOARD);
     if (f > fMax) { if (n == 1) m = 99; break; }
     Mode x{};
     x.m = m; x.n = n; x.f = f; x.M = M; x.sigma = PI * f * eta;
-    for (int j = 0; j < NDRIVE; j++) x.drive[j] = bowed::plateShape(m, n, DRIVE_XY[j][0] * BOARD.a, DRIVE_XY[j][1] * BOARD.b, BOARD) / M;
-    for (int j = 0; j < 2; j++) bowed::wallace(m, n, f, MICS[j][0], MICS[j][1], x.w[j], BOARD);
+    for (int j = 0; j < NDRIVE; j++) x.drive[j] = organista::plateShape(m, n, DRIVE_XY[j][0] * BOARD.a, DRIVE_XY[j][1] * BOARD.b, BOARD) / M;
+    for (int j = 0; j < 2; j++) organista::wallace(m, n, f, MICS[j][0], MICS[j][1], x.w[j], BOARD);
     out.push_back(x);
   }
   std::stable_sort(out.begin(), out.end(), [](const Mode &a, const Mode &b) { return a.f < b.f; });
@@ -84,7 +84,7 @@ std::vector<Mode> boardModes(double fMax, double eta) {
 }
 
 // ---- bowing -------------------------------------------------------------------------------------
-bowed::Friction friction(const Params &P) { return {P.mus, std::min(P.mud, P.mus - 0.02), P.v0, P.memory / 1000, P.grain}; }
+organista::Friction friction(const Params &P) { return {P.mus, std::min(P.mud, P.mus - 0.02), P.v0, P.memory / 1000, P.grain}; }
 
 // Σ Z₀ of the strings on string id's bridge: the chanterelles share the middle one, each drone has
 // its own at the side, and the trompette stands on the chien
@@ -99,7 +99,7 @@ Loop loopDesign(const StringDesign &s, double Ls, const Params &P, double fs) {
   const double beta = std::min(0.5, std::max(P.wheelPos / Ls, 2.6 / N0)); // (the bridge side needs ≥ 1.3 samples each way)
   const double fh = std::min(0.35 * fs, std::max(4000.0, 3 * f0));
   const double s0 = stringSigma(f0, P, s.wound), sh = stringSigma(fh, P, s.wound);
-  const bowed::LossFilter lb = bowed::lossFilter(f0, s0, fh, sh, fs, beta / f0), ln = bowed::lossFilter(f0, s0, fh, sh, fs, (1 - beta) / f0);
+  const organista::LossFilter lb = organista::lossFilter(f0, s0, fh, sh, fs, beta / f0), ln = organista::lossFilter(f0, s0, fh, sh, fs, (1 - beta) / f0);
   Loop L;
   L.f0 = f0; L.Ls = Ls; L.beta = beta; L.N0 = N0;
   L.Db = (beta * N0 - lb.tau) / 2; L.Dn = ((1 - beta) * N0 - ln.tau) / 2;
@@ -111,7 +111,7 @@ Loop loopDesign(const StringDesign &s, double Ls, const Params &P, double fs) {
 }
 
 Schelleng schelleng(const StringDesign &s, const Loop &L, const Params &P, double vB) {
-  const bowed::Friction F = friction(P);
+  const organista::Friction F = friction(P);
   const double dmu = F.mus - F.mud, R = (2 * s.Z0 * L.f0) / std::max(1e-6, L.sigma1), w = vB + L.beta * F.v0;
   return {(2 * s.Z0 * w) / (dmu * L.beta), (s.Z0 * s.Z0 * w) / (2 * R * dmu * L.beta * L.beta)};
 }
@@ -131,9 +131,9 @@ double voiced(int id) {
 }
 
 int oversample(int id, double fs) {
-  if (id <= CH2) return bowed::oversample(KEY_TOP, fs);
-  if (id == TROMP) return std::max(1, bowed::oversample(KEY_TOP, fs) / 2); // the chien's landings want fine steps
-  return bowed::oversample(SPEC[id].key + 7, fs);
+  if (id <= CH2) return organista::oversample(KEY_TOP, fs);
+  if (id == TROMP) return std::max(1, organista::oversample(KEY_TOP, fs) / 2); // the chien's landings want fine steps
+  return organista::oversample(SPEC[id].key + 7, fs);
 }
 
 // ---- the chien ----------------------------------------------------------------------------------
