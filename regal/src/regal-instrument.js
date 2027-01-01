@@ -12,6 +12,7 @@ export { RESONATORS } from './regal-params.js';
 export const KEY_LO = 36, KEY_HI = 84;    // C2–C6 (C–c³), 49 keys: a regal's compass
 export const KEY_MIN = 21, KEY_MAX = 108; // with the full range open
 
+/** @type {import('../../shared/types.js').Instrument} */
 export const INSTRUMENT = {
   id: 'regal',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)

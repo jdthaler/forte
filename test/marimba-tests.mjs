@@ -7,22 +7,17 @@
 // through marimba-wasm.js.
 
 import assert from 'node:assert/strict';
-import { INSTRUMENT, DEFAULTS, COMPASS, KEY_MIN, KEY_MAX } from '../marimba/src/marimba-instrument.js';
+import { INSTRUMENT, DEFAULTS, KEY_MIN, KEY_MAX } from '../marimba/src/marimba-instrument.js';
 import { wasmModel } from '../marimba/src/marimba-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq } from '../shared/dsp.js';
 import { push } from './tube-gap.mjs';
+import { test, done } from './suite.mjs';
 
 const MarimbaEngine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const cents = (a, b) => 1200 * Math.log2(a / b);
 const C_AIR = 343.2, RHO_AIR = 1.204;
@@ -30,7 +25,7 @@ const C_AIR = 343.2, RHO_AIR = 1.204;
 const between = (B, w, x) => { const n = B.xs.length - 1, u = Math.min(1, Math.max(0, x / B.geom.L)) * n, j = Math.min(n - 1, Math.floor(u)); return w[j] + (u - j) * (w[j + 1] - w[j]); };
 
 // Render through the engine, 128-sample blocks like the AudioWorklet. events: [t, fn(e)].
-function run(params, sec, events = [], quality, data) {
+function run(params, sec, events = [], quality) {
   const e = new MarimbaEngine(FS);
   if (quality) e.setQuality(quality);
   e.setParams(params);
@@ -370,5 +365,4 @@ test('CPU: 10 sounding bars at 48 kHz in well under 30 % of real time', () => {
   assert.ok(share < 0.3);
 });
 
-if (failures) { console.log(`\n${failures} FAILED`); process.exit(1); }
-console.log('\nall passed');
+await done();

@@ -16,18 +16,13 @@ import { loadEngine } from '../tools/engine.mjs';
 import { tunedFreq } from '../shared/tuning.js';
 import { score } from '../shared/tour.js';
 import { TOUR } from '../whistlers/src/whistlers-tour.js';
+import { test, done } from './suite.mjs';
 
 const Engine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
 const K = M.constants;
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} vs ${b} (± ${tol})`);
 const P = (o = {}) => ({ ...DEFAULTS, sferic: 0, echo: 0, ...o });
 const keyF = (k, p = P()) => tunedFreq(p, k);
@@ -385,5 +380,4 @@ test('CPU: ten strokes with five ducts and echoes render well faster than real t
   assert.ok(dt < 1.5, `${dt.toFixed(2)} s for 5 s of audio`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall ok');
-process.exit(failures ? 1 : 0);
+await done();

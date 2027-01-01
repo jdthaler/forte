@@ -4,6 +4,7 @@ import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { frame, say, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
+import { NOTE_NAMES } from '../../shared/dsp.js';
 import { INSTRUMENT } from './cellulophone-instrument.js';
 import { wasmModel } from './cellulophone-wasm.js';
 
@@ -189,8 +190,11 @@ animate(() => {
   ctx.clearRect(0, 0, w, h);
   const P = shell.P, c0 = c0Of(P), notes = Array.from({ length: 12 }, (_, pc) => model.keyNote(60 + pc, c0, P));
   const span = Math.max(5, ...notes.map((n) => Math.ceil(Math.abs(n.cents) / 5) * 5));
-  const names = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-  const F = frame(ctx, w, h, { lines: false, x: { lo: 0.5, hi: 12.5, name: 'note, and its slots', words: ['C', 'B'], ticks: names.map((_, i) => i + 1), format: (i) => names[i - 1] }, y: { lo: -span, hi: span, name: 'off the tuning', unit: '¢', words: ['flat', 'sharp'] } });
+  const F = frame(ctx, w, h, {
+    lines: false,
+    x: { lo: 0.5, hi: 12.5, name: 'note, and its slots', words: ['C', 'B'], ticks: NOTE_NAMES.map((_, i) => i + 1), format: (i) => NOTE_NAMES[i - 1] },
+    y: { lo: -span, hi: span, name: 'off the tuning', unit: '¢', words: ['flat', 'sharp'] },
+  });
   const { l: x0, r: x1, b: floor } = F.box, { Y } = F, bw = (x1 - x0) / 12;
   ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(x0, Y(0)); ctx.lineTo(x1, Y(0)); ctx.stroke();
   notes.forEach((n, pc) => {
@@ -200,7 +204,7 @@ animate(() => {
     ctx.fillRect(X - bw * 0.3, ya, bw * 0.6, Math.max(1, yb - ya));
     if (bw > 18) say(ctx, { advanced: String(n.slots) }, X, floor - 4, { align: 'center', color: css('--muted') });
   });
-  F.read(({ x }) => { const n = notes[Math.max(0, Math.min(11, Math.round(x) - 1))]; return `${names[notes.indexOf(n)]}: ${n.slots} slots, ${n.cents.toFixed(2)} ¢`; });
+  F.read(({ x }) => { const n = notes[Math.max(0, Math.min(11, Math.round(x) - 1))]; return `${NOTE_NAMES[notes.indexOf(n)]}: ${n.slots} slots, ${n.cents.toFixed(2)} ¢`; });
 }, $('#tuning'));
 
 update();

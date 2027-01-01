@@ -41,7 +41,7 @@ export const FONT = '10.5px "Forte Sans", system-ui, sans-serif', PLAIN = '12px 
 
 /** Numbers 1, 2 or 5 × 10ⁿ apart, about n of them, from lo to hi; .digits after the point tell them apart. */
 export function niceTicks(lo, hi, n = 5) {
-  const a = Math.min(lo, hi), b = Math.max(lo, hi), raw = (b - a) / n, out = [];
+  const a = Math.min(lo, hi), b = Math.max(lo, hi), raw = (b - a) / n, out = Object.assign([], { digits: 0 });
   if (!(raw > 0) || !Number.isFinite(raw)) return Object.assign([a], { digits: 0 });
   const p = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map((k) => k * p).find((s) => s >= raw * 0.999);
   for (let i = Math.ceil(a / step - 1e-9); i * step <= b + 1e-9 * step; i++) out.push(i * step);
@@ -85,6 +85,12 @@ const PADS = [{ x: 8, y: 8, far: 8, top: 8 }, { x: 24, y: 26, far: 10, top: 10 }
  * to turn it round. y2 is a second quantity, on the right. `lines: false` leaves the ticks outside a
  * picture that fills the box (a map); `fill` colours the box, behind the lines. Two plots on one canvas
  * have a frame each, w × h at (left, top).
+ * @typedef {{ lo: number, hi: number, scale?: string, name?: string, unit?: string, words?: string[], short?: string,
+ *   ticks?: number[], format?: (v: number) => string, digits?: number }} Axis
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {number} w
+ * @param {number} h
+ * @param {{ x?: Axis, y?: Axis, y2?: Axis, lines?: boolean, fill?: string | null, left?: number, top?: number, equal?: boolean }} axes
  */
 export function frame(ctx, w, h, { x, y, y2, lines = true, fill = null, left = 0, top = 0, equal = false }) {
   const lv = viewLevel(), p = PADS[lv];
@@ -134,7 +140,7 @@ export function frame(ctx, w, h, { x, y, y2, lines = true, fill = null, left = 0
       const name = fitting(x, w - 4), half = ctx.measureText(name).width / 2;
       flat(name, Math.max(half + 2, Math.min(w - half - 2, (box.l + box.r) / 2)), box.b + 28);
     }
-    for (const [a, at, side] of [[y, Y, -1], [y2, Y2, 1]]) {
+    for (const [a, at, side] of /** @type {[Axis, (v: number) => number, number][]} */ ([[y, Y, -1], [y2, Y2, 1]])) {
       if (!a) continue;
       const edge = side < 0 ? box.l : box.r, ticks = ticksOf(a, Math.max(2, Math.min(8, (box.b - box.t) / 34))), text = write(a, ticks);
       let clear = Infinity;
@@ -156,7 +162,7 @@ export function frame(ctx, w, h, { x, y, y2, lines = true, fill = null, left = 0
       if (lo && fits(x, box.r - box.l)) { ctx.textAlign = 'left'; flat(lo, box.l, h - 7); }
       if (hi) { ctx.textAlign = 'right'; flat(`${hi} →`, box.r, h - 7); }
     }
-    for (const [a, at] of [[y, 15], [y2, w - 8]]) {
+    for (const [a, at] of /** @type {[Axis, number][]} */ ([[y, 15], [y2, w - 8]])) {
       if (!a?.words) continue;
       const [lo, hi] = a.words;
       if (lo && fits(a, box.b - box.t)) upright(at, lo, 'left', box.b);
@@ -269,6 +275,10 @@ export function colourKey(ctx, x, y, { at, lo, hi, name, unit = '', words = null
  * options: { ms: 'ms', periods: 'Periods' } }, … }) returns the values chosen, live: { time: 'ms' }.
  * They change how it is drawn, never the sound. `hold` adds a button that stands a moving view still:
  * the view reads .held.
+ * @param {HTMLCanvasElement} canvas
+ * @param {Record<string, { label: string, options: Record<string, string>, value?: string, title?: string }>} [tools]
+ * @param {{ hold?: boolean, changed?: (id: string, value: any) => void }} [how]
+ * @returns {Record<string, any>}
  */
 export function viewTools(canvas, tools = {}, { hold = false, changed = () => {} } = {}) {
   const values = { held: false }, make = (tag, name, text) => { const e = document.createElement(tag); if (name) e.className = name; if (text) e.textContent = text; return e; };

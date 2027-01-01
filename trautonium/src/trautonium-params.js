@@ -1,7 +1,7 @@
 // trautonium-params.js — the knobs. Every parameter has a physical meaning and
 // a unit; the hint says what it does to the sound.
 
-import { VENUE } from '../../shared/chain.js';
+import { VENUE, roomParam, volumeParam } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
 import { under } from '../../shared/under.js';
 
@@ -27,6 +27,7 @@ const FORMANTS = FORMANT_DEF.map(([f, q, g], i) => [
   { id: `q${i + 1}`, label: `Circuit ${i + 1} ring (its Q)`, min: 1, max: 40, def: q, log: true, fmt: (v) => `Q ${v.toFixed(1)}`, showIf: (P) => P[`g${i + 1}`] > 0, hint: 'How long the circuit rings after each discharge: a long ring sounds shrill, a short one round. It is the quality factor, √(L/C)/R: a high one also picks out the harmonics near its tuning more sharply. Each discharge rings it equally hard, so a sharper circuit rings longer and louder. Low notes ring it once a period, so a high Q sounds as a pitched click under them.' },
 ]);
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Wire and pedal',
@@ -71,9 +72,9 @@ export const GROUPS = [
   {
     title: 'Output',
     params: [
-      { id: 'room', label: 'Room', min: 0, max: 1, def: 0.3, step: 0.01, fmt: pct },
+      roomParam(0.3),
       VENUE,
-      { id: 'volume', label: 'Volume', perform: true, min: 0, max: 2, def: 0.8, step: 0.01, fmt: (v) => `${(20 * Math.log10(Math.max(v, 1e-3))).toFixed(1)} dB` },
+      volumeParam(0.8),
     ],
   },
   TUNING_GROUP,
@@ -81,6 +82,7 @@ export const GROUPS = [
 
 export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((p) => [p.id, p.def]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Voices to play', [
     { name: 'Trautonium (Trautwein, 1930)', p: {} },

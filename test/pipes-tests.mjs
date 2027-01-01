@@ -20,6 +20,7 @@ import { TUNING } from '../pipes/src/tuning-table.js';
 import { TUNING_PARAMS, TUNING_KEEP } from '../shared/tuning.js';
 import { tuningHeader } from '../tools/pipes-tuning.mjs';
 import { keyFreq } from '../shared/dsp.js';
+import { test, done } from './suite.mjs';
 
 const PipeEngine = await loadEngine(INSTRUMENT);
 const { pipeModel, pipeFreq, tuning, modeFreq, chestPan, windSystem, linearRoot, loopGain, thetaAt, pressureAt, speakingWindow, keyModels } = await wasmModel();
@@ -32,12 +33,6 @@ const WIND = { Vc: 0.8, Mt: [5, 150] };
 const harm = (k, r) => pipeFreq(k, r) / keyFreq(k);
 
 const FS = 48000, TAU = 2 * Math.PI;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const ONLY = { principal: { principal: true }, octave: { principal: false, octave: true }, gedackt: { principal: false, gedackt: true }, mixture: { principal: false, mixture: true } };
 const RANK_STOP = [ONLY.principal, ONLY.octave, ONLY.gedackt, ONLY.mixture, ONLY.mixture, ONLY.mixture];
@@ -831,5 +826,4 @@ test('CPU: ten held keys of Principal 8′, Octave 4′ and Gedackt 8′ (30 pip
   console.log(`        (${(100 * three).toFixed(1)} % of real time for 30 pipes; ${(100 * all).toFixed(1)} % with the Mixture, 60 pipes)`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

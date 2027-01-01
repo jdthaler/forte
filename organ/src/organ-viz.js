@@ -69,7 +69,7 @@ export class GeneratorView {
         ctx.strokeRect(x, 4, slot, F.box.b - 4);
       }
     }
-    F.read(({ x, y }) => { const i = Math.max(1, Math.min(NUM_WHEELS, Math.round(x))); return `wheel ${i}, ${PC_NAMES[(i - 1) % 12]}${wheelSpec(i).octave}: ${this.cents[i].toFixed(2)} ¢`; });
+    F.read(({ x }) => { const i = Math.max(1, Math.min(NUM_WHEELS, Math.round(x))); return `wheel ${i}, ${PC_NAMES[(i - 1) % 12]}${wheelSpec(i).octave}: ${this.cents[i].toFixed(2)} ¢`; });
   }
 }
 

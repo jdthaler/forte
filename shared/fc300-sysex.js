@@ -27,7 +27,9 @@
 export const MODEL = [0x00, 0x00, 0x20];
 const RQ1 = 0x11, DT1 = 0x12;
 export const checksum = (bytes) => (128 - (bytes.reduce((s, b) => s + b, 0) % 128)) % 128;
+/** @type {(dev: number, address: number[], data: number[]) => number[]} */
 export const dt1 = (dev, [a, b], data) => [0xf0, 0x41, dev & 0x1f, ...MODEL, DT1, a, b, ...data, checksum([a, b, ...data]), 0xf7];
+/** @type {(dev: number, address: number[], size?: number) => number[]} */
 export const rq1 = (dev, [a, b], size = 1) => [0xf0, 0x41, dev & 0x1f, ...MODEL, RQ1, a, b, (size >> 7) & 0x7f, size & 0x7f, checksum([a, b, (size >> 7) & 0x7f, size & 0x7f]), 0xf7];
 
 export const ADDR = {

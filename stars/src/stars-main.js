@@ -9,7 +9,7 @@ import { wasmModel, starId, starNote } from './stars-wasm.js';
 
 const $ = (s) => document.querySelector(s);
 let focus = 60, amps = null, analyser = null, fbuf = null, selected = -1, shown = -1, shownAt = 0;
-let FX = null, hrDirty = true; // the focus key's star (below), declared before the views draw (they can, while the model loads)
+let FX = null; // the focus key's star (below), declared before the views draw (they can, while the model loads)
 const LCOL = () => [css('--l0'), css('--l1'), css('--l2'), css('--l3')];
 const TAU = 2 * Math.PI;
 // the spectrogram: linear in frequency across the focus star's band, labelled in the star's μHz
@@ -39,7 +39,7 @@ function prewarm() {
   clearTimeout(warmTimer);
   const keys = [];
   for (let d = 0; d <= KEY_HI - KEY_LO; d++) for (const k of [focus - d, focus + d]) if (k >= KEY_LO && k <= KEY_HI && !keys.includes(k)) keys.push(k);
-  const step = () => { const k = keys.shift(); if (k !== undefined) { starFor(k); hrDirty = true; warmTimer = setTimeout(step, 6); } };
+  const step = () => { const k = keys.shift(); if (k !== undefined) { starFor(k); warmTimer = setTimeout(step, 6); } };
   warmTimer = setTimeout(step, 250);
 }
 
@@ -54,7 +54,7 @@ const shell = createShell({
     prewarm();
   },
   onNoteOn: (key) => { focus = key; selected = -1; shell.keys.focus?.(key); update(); },
-  onParam: (id) => { update(); if (id === '*' || ['family', 'mass', 'speedup'].includes(id)) { prewarm(); hrDirty = true; } },
+  onParam: (id) => { update(); if (id === '*' || ['family', 'mass', 'speedup'].includes(id)) { prewarm(); } },
   onMessage: (m) => { if (m.type === 'amps') amps = m; },
 });
 
@@ -63,7 +63,7 @@ const fmtHz = (f) => (f >= 1000 ? `${(f / 1000).toFixed(2)} kHz` : `${f.toFixed(
 const fmtMu = (f) => `${f.toFixed(f < 100 ? 1 : 0)} μHz`;
 function update() {
   const P = shell.P, d = starFor(focus, P), st = d.star, sz = d.sz, K = d.K;
-  FX = d; hrDirty = true;
+  FX = d;
   { // the spectrogram's band and ticks: every mode, coloured by degree
     const md = d.modes, cols = LCOL(), ticks = [];
     let lo = Infinity, hi = -Infinity;

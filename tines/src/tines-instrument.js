@@ -12,6 +12,7 @@ export { GROUPS, DEFAULTS, PRESETS };
 // what makes little sense on it: off by default and in its presets (shared/expression.js)
 const OFF = ['slide', 'press'];
 
+/** @type {import('../../shared/types.js').Instrument} */
 export const INSTRUMENT = {
   id: 'tines',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)

@@ -21,10 +21,11 @@
 
 import { createMpe, MEMBER_BEND, slideFrom } from './mpe.js';
 import { FADERS, ccValue, mpeMode, signed } from './midi.js';
-import { IDENTIFY, parse, differences, forForte, faderLights, set as setting, PARAMS } from './rise-sysex.js';
+import { IDENTIFY, parse, differences, forForte, faderLights, set as setting } from './rise-sysex.js';
 import { SLOTS, movePicker, pageMoves, slotHint } from './moves.js'; // what each fader moves here, and the dropdowns that choose it
 import { panelInfo } from './midi-panel.js';
 import { oneValue } from './readout.js';
+import { noteName } from './dsp.js';
 
 export const KEYS = 25;                 // a RISE 25's keywave: two octaves, C to C
 const FLASH = 0.6; // s: Strike and Lift stay lit this long
@@ -138,7 +139,7 @@ export function risePanel() {
     const row = el('div', 'forte-rise-lrow'), value = el('span', 'forte-rise-lval'), slot = SLOTS.find((s) => s.cc === n).id;
     row.append(el('b', '', tag), moves ? movePicker(moves, slot) : el('span', 'forte-rise-llabel', 'each instrument’s own'), value);
     legend.append(row);
-    return { n, name, tag, slot, row, value };
+    return { n, name, tag, slot, row, value, f: null };
   });
   const faders = controls.slice(0, 3).map((c) => {
     const f = el('div', 'forte-rise-fader');
@@ -249,7 +250,7 @@ export function risePanel() {
       const lo = Math.min(...keysDown), hi = Math.max(...keysDown);
       if (lo < base || hi >= base + KEYS) base = 12 * Math.floor((lo - transpose) / 12) + transpose;
     }
-    range.textContent = `${name(base)}–${name(base + KEYS - 1)}`;
+    range.textContent = `${noteName(base)}–${noteName(base + KEYS - 1)}`;
     const m = model.master();
     const fingers = [...model.fingers.values()];
     while (dots.children.length < fingers.length) dots.append(el('i'));
@@ -268,8 +269,6 @@ export function risePanel() {
       : !on ? 'MPE is off, on every instrument: the RISE plays notes alone, as hard as each is struck. Switch MPE on beside the devices plugged in, and each finger bends, slides and presses its own note.' : '';
     note.hidden = !note.textContent;
   }
-  const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-  const name = (k) => `${NAMES[k % 12]}${Math.floor(k / 12) - 1}`;
   const request = () => { if (!raf) raf = requestAnimationFrame(draw); };
   const show = () => {
     const any = inputs.size > 0;
@@ -314,7 +313,7 @@ async function ports(name) {
 /** The RISE's settings (rise-sysex.js parse), or a rejection: 'denied', 'no port', 'no answer'. */
 async function identify(name) {
   let p;
-  try { p = await ports(name); } catch (e) { throw new Error(e?.name === 'SecurityError' || e?.name === 'NotAllowedError' ? 'denied' : e?.message || 'no port'); }
+  try { p = await ports(name); } catch (e) { throw new Error(e?.name === 'SecurityError' || e?.name === 'NotAllowedError' ? 'denied' : e?.message || 'no port', { cause: e }); }
   const { out, inp } = p;
   await inp.open?.();
   return new Promise((resolve, reject) => {
@@ -334,6 +333,7 @@ const granted = async () => {
 };
 
 const SENS = [['strike', 'Strike'], ['glide', 'Glide'], ['slide', 'Slide'], ['pressSens', 'Press', 'press'], ['lift', 'Lift']];
+/** @type {(nameOf: () => string, onSettings?: (settings: any) => void, onCyan?: () => void) => any} */
 function settingsSection(nameOf, onSettings = () => {}, onCyan = () => {}) {
   const box = el('details', 'forte-rise-own');
   const h = el('summary', '', 'The RISE’s own settings');

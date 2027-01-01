@@ -1,13 +1,14 @@
 // gongs-params.js — the knobs. Every parameter has a physical meaning and a
 // unit; the hint says what it does to the sound.
 
-import { VENUE } from '../../shared/chain.js';
+import { VENUE, roomParam, volumeParam } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
 import { under } from '../../shared/under.js';
 
 const sci = (v) => { const e = Math.floor(Math.log10(v)), m = v / 10 ** e; return `${m.toFixed(1)}×10${String(e).replace('-', '⁻').replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d])}`; };
 const mpa = (v) => (v < 1 ? `${(v * 1000).toFixed(0)} kPa` : v < 1000 ? `${v.toPrecision(2)} MPa` : `${(v / 1000).toFixed(1)} GPa`);
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Gong',
@@ -60,9 +61,9 @@ export const GROUPS = [
   {
     title: 'Output',
     params: [
-      { id: 'room', label: 'Room', min: 0, max: 1, def: 0.3, step: 0.01, fmt: (v) => `${(v * 100).toFixed(0)} %` },
+      roomParam(0.3),
       VENUE,
-      { id: 'volume', label: 'Volume', perform: true, min: 0, max: 2, def: 0.8, step: 0.01, fmt: (v) => `${(20 * Math.log10(Math.max(v, 1e-3))).toFixed(1)} dB` },
+      volumeParam(0.8),
     ],
   },
   TUNING_GROUP,
@@ -72,6 +73,7 @@ export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((
 
 // The keyboard's tam-tams are toys (20 cm across and 0.4 mm thick at C2), and metal so thin loses its
 // motion as heat, as 1/h²; Thermoelastic loss takes them to what a real one, about 1 mm thick, loses.
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Gongs and tam-tams', [
     { name: 'Bronze gong: bell when soft, crash when hard', p: {} },

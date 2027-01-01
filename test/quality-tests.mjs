@@ -9,11 +9,8 @@ import { QUALITY_LEVELS } from '../shared/wasm.js';
 import { QUALITIES } from '../shared/quality.js';
 import { loadInstrument, defaultsOf, Player } from '../tools/headless.mjs';
 import { loadEngine } from '../tools/engine.mjs';
+import { test, done } from './suite.mjs';
 
-let failures = 0;
-async function test(name, fn) {
-  try { await fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const only = process.argv.slice(2);
 const FS = 48000;
 
@@ -86,5 +83,4 @@ for (const slug of slugs) {
   });
 }
 
-console.log(failures ? `\n${failures} FAILED` : '\nall ok');
-process.exit(failures ? 1 : 0);
+await done();

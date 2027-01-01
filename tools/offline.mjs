@@ -21,7 +21,8 @@ const R = new URL('..', import.meta.url);
 
 // What the site serves that a page can load: the files git has or would add (not what it ignores).
 const KEEP = /\.(html|js|css|wasm|json|webmanifest|png|webp|woff2|svg|mid)$|(^|\/)README\.md$|^docs\/PRIOR_ART\.md$/;
-const SKIP = /^(native|test|tools|changes|docs\/template)\/|^\.|^(package\.json|sw\.js|shared\/plugins\.js)$|^README\.md$/; // (shared/plugins.js: no page loads it while the plugins are stashed)
+// (no page loads shared/plugins.js while the plugins are stashed, nor types.js ever)
+const SKIP = /^(native|test|tools|changes|docs\/template)\/|^\.|^(package\.json|sw\.js|shared\/(plugins|types)\.js)$|^README\.md$/;
 export const kept = (path) => KEEP.test(path) && !SKIP.test(path);
 
 // The first 12 hex digits of a SHA-256: the service worker checks each file it fetches against it.

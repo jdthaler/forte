@@ -44,6 +44,8 @@ import { midiLamp, midiState } from './midi.js';
 import { midiPanel, panelPrefs } from './midi-panel.js';
 import { latencyOf, LATE_MS } from './latency.js';
 import { raiseWorld } from './world.js';
+import { noteName } from './dsp.js';
+import { toast } from './toast.js';
 
 const body = document.body;
 installDropdowns(); // what a dropdown opens, as a panel (shared/dropdown.js)
@@ -59,7 +61,6 @@ if (!navigator.requestMIDIAccess) body.classList.add('no-midi'); // Safari, and 
 const prefs = (() => {
   let s = {};
   try { s = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch { /* corrupt */ }
-  const bool = (v, d) => (typeof v === 'boolean' ? v : d);
   const flags = (o) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([, v]) => typeof v === 'boolean'));
   return { // keep only well-formed stored values
     views: flags(s.views), // each view turned on or off; the rest are off (in a plugin's window, which has no planet, the main ones on)
@@ -87,8 +88,6 @@ function setLevel(to) {
 }
 const saveSplit = () => { try { localStorage.setItem(SPLIT, JSON.stringify(split)); } catch { /* storage unavailable */ } };
 
-const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-const noteName = (m) => NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 // (a button drawn with a symbol, ◀ ⌨ +, is named by its title: a screen reader can't say a glyph)
@@ -167,7 +166,7 @@ const viewKey = (c, i) => c.id || viewName(c, i).toLowerCase().replace(/[^a-z0-9
 let touring = null;
 const views = shown.map((card, i) => {
   const key = viewKey(card, i);
-  return { card, key, name: viewName(card, i), on: () => (touring ? touring.has(key) : prefs.views[key] ?? (inPlugin && main.includes(card))) };
+  return { card, key, toggle: null, name: viewName(card, i), on: () => (touring ? touring.has(key) : prefs.views[key] ?? (inPlugin && main.includes(card))) };
 });
 // A view's canvas is a picture to a screen reader: named by its view and described by its
 // caption (which waits behind the view's ⓘ).
@@ -1018,7 +1017,7 @@ export function attachKeyboard(kb) {
   });
   map.addEventListener('pointermove', (e) => { if (drag) show(drag.first + (e.clientX - drag.x) / drag.per); });
   for (const ev of ['pointerup', 'pointercancel']) map.addEventListener(ev, () => { drag = null; });
-  let down = new Set(), silent = () => false;
+  let down = new Set(), silent = /** @type {(m: number) => boolean} */ (() => false);
   kb.onKeys((keys, unheard) => { down = keys; silent = unheard; draw(); });
   function draw() {
     map.inert = !kbEl.clientWidth; // the keys away (folded, or MIDI in their place): a picture of what plays, with no window to move
@@ -1235,7 +1234,7 @@ const contexts = new Set();
 for (const name of ['AudioContext', 'webkitAudioContext']) {
   const Base = window[name];
   if (!Base) continue;
-  window[name] = class extends Base {
+  window[name] = class extends /** @type {typeof AudioContext} */ (Base) {
     constructor(...a) {
       super(...a);
       contexts.add(this);
@@ -1255,7 +1254,7 @@ function warnLatency(ctx) {
   const { ms } = latencyOf(ctx);
   if (ms < LATE_MS || ctx.state !== 'running') return;
   try { if (sessionStorage.getItem('forte/latency-warned')) return; sessionStorage.setItem('forte/latency-warned', '1'); } catch { /* storage unavailable */ }
-  import('./shell.js').then(({ toast }) => toast(`The sound reaches you about ${ms} ms after each key. Bluetooth headphones and speakers add most of that: wired ones play much sooner.`, null, 8000), () => {});
+  toast(`The sound reaches you about ${ms} ms after each key. Bluetooth headphones and speakers add most of that: wired ones play much sooner.`, null, 8000);
 }
 // The browser lets a page sound once something on it is clicked or a key pressed. A key on the page is
 // that click; a MIDI key isn't, so with a keyboard plugged in as the page opens, "Start audio" shows

@@ -9,11 +9,8 @@ import assert from 'node:assert/strict';
 import * as sx from '../shared/fc300-sysex.js';
 import { footModel, drive, face, PEDALS } from '../shared/fc300.js';
 import { createInput, volumePedal, pedalVolume, pedalGain, setLevel } from '../shared/midi.js';
+import { test, done } from './suite.mjs';
 
-let failures = 0;
-function test(name, fn) {
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const hex = (m) => m.map((b) => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
 const clock = () => { let t = 0; return { now: () => t, at: (s) => { t = s; } }; };
 
@@ -51,7 +48,7 @@ test('its reports: a pedal down and up, an expression pedal\'s position, its mod
 });
 
 test('its display: the manual\'s segments (d the top, c b the right, e f the left, g the bottom, a the middle), three digits right to left', () => {
-  const { DIGITS } = sx, A = 0x40, B = 0x20, C = 0x10, D = 0x08, E = 0x04, F = 0x02, G = 0x01;
+  const { DIGITS } = sx, A = 0x40, B = 0x20, C = 0x10, D = 0x08;
   assert.equal(DIGITS[8], 0x7f); assert.equal(DIGITS[1], B | C, 'a 1 is its right side');
   assert.equal(DIGITS[0], 0x7f & ~A, 'a 0 is all but the middle');
   assert.equal(DIGITS[7], D | C | B); assert.equal(DIGITS['-'], A);
@@ -158,5 +155,4 @@ test('a device\'s CC7 moves the Volume control where the page has one; a song\'s
   } finally { volumePedal(null); setLevel(7, 127); setLevel(11, 127); }
 });
 
-if (failures) { console.log(`\n${failures} failing`); process.exit(1); }
-console.log('\nall passed');
+await done();

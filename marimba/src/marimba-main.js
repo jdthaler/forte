@@ -1,7 +1,8 @@
 // marimba-main.js — the page: wires the shell to the engine and draws the views.
 
 import { createShell, noteName } from '../../shared/shell.js';
-import { tuningRatio, TUNING_KEEP } from '../../shared/tuning.js';
+import { buildAhead } from '../../shared/ahead.js';
+import { tuningRatio } from '../../shared/tuning.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { frame, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
@@ -21,40 +22,21 @@ let focus = 60, live = null, history = [], etPeak = 0;
 // The bars' modal data (a few ms each) is sent with each note, packed by the model, so the audio
 // thread never solves a bar. Built ahead, a key at a time, when the page is idle. A bar is cut for
 // the instrument, the undercut depth and the keyboard's tuning.
-const packed = new Map();
-const CUT = ['kind', 'depth', ...TUNING_KEEP];
-const cutOf = (P) => CUT.map((id) => P[id]).join('|');
-function dataFor(key, P) {
-  const id = `${key}|${cutOf(P)}`;
-  let d = packed.get(id);
-  if (!d) { d = model.voiceData(key, P); if (packed.size > 256) packed.clear(); packed.set(id, d); }
-  return d;
-}
-const noteData = (key, vel, P) => dataFor(key, P);
-let warm = null;
-function warmUp() {
-  clearTimeout(warm);
-  const P = { ...shell.P }, cut = cutOf(P), keys = [];
-  const [lo, hi] = INSTRUMENT.range;
-  for (let k = lo; k <= hi; k++) if (!packed.has(`${k}|${cut}`)) keys.push(k);
-  keys.sort((a, b) => Math.abs(a - focus) - Math.abs(b - focus));
-  const step = () => {
-    const k = keys.shift();
-    if (k === undefined || cut !== cutOf(shell.P)) return;
-    dataFor(k, P);
-    warm = setTimeout(step, 15);
-  };
-  warm = setTimeout(step, 200);
-}
+const ahead = buildAhead({
+  instrument: INSTRUMENT,
+  cut: ['kind', 'depth'],
+  build: (key, P) => model.voiceData(key, P),
+  now: () => ({ P: shell.P, key: focus }),
+});
 
 const shell = createShell({
   ...INSTRUMENT,
-  noteData,
+  noteData: ahead.noteData,
   base: 60,
   arrows: { param: 'velocity', step: 0.05 },
   onAudio: (a) => spectrum.setAnalyser(a.analyser),
   onNoteOn: (key) => { if (key !== focus) history = []; focus = key; shell.keys.focus(key); update(); },
-  onParam: (id) => { if (CUT.includes(id) || id === '*') warmUp(); update(); },
+  onParam: (id) => { ahead.changed(id); update(); },
   onMessage: (m) => {
     if (m.type !== 'bar') return;
     live = { ...m, amp: Float64Array.from(m.amp), t: performance.now() / 1000 };
@@ -202,4 +184,4 @@ animate(() => {
 }, tcv);
 
 update();
-warmUp();
+ahead.start();

@@ -179,7 +179,7 @@ animate(() => {
     say(ctx, { basic: 'play a note to see it move', advanced: 'Play a note to see the tangent pin its string' }, w / 2, h / 2, { align: 'center', color: muted });
     return;
   }
-  const { frames, S, P, nx, ny, N, Mm, sinT, cosT, X, muted: felt } = sim, last = frames[frames.length - 1].t;
+  const { frames, S, nx, ny, N, Mm, sinT, cosT, muted: felt } = sim, last = frames[frames.length - 1].t;
   const tw = ((performance.now() - simT0) / 1000) % (last / speed + 1.2), tS = Math.min(last, tw * speed);
   let fi = 0; while (fi < frames.length - 1 && frames[fi + 1].t <= tS) fi++;
   const F = frames[fi], Lt = S.L + S.Ln, g = S.gap;

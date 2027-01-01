@@ -7,6 +7,7 @@ import { wasmModel } from '../blackhole/src/blackhole-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { DEFAULTS, uFromSpin } from '../blackhole/src/ringdown-params.js';
 import { header as tableHeader, headerFile } from '../tools/blackhole-native-table.mjs';
+import { test, done } from './suite.mjs';
 
 const RingdownEngine = await loadEngine(INSTRUMENT);
 // the model the views call, in the same C++: the QNM bank (the table, interpolated), a key's voice
@@ -15,11 +16,6 @@ const { bank, swsh, spheroidal, strainCurve, keyVoice } = await wasmModel();
 const MSUN_S = 4.925490947e-6;                            // G M☉ / c³ in seconds
 const keyFreq = (m) => 440 * 2 ** ((m - 69) / 12);
 
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); } }
 const close = (z, re, im, tol) => Math.abs(z.re - re) < tol && Math.abs(z.im - im) < tol;
 const table = JSON.parse(readFileSync(new URL('../blackhole/data/qnm-table.json', import.meta.url)));
 
@@ -209,7 +205,7 @@ test('each key is tuned on its (2,2,0) mode; rendered pitch and decay match', ()
   assert.ok(Math.abs(m220.f / keyFreq(57) - 1) < 1e-9);
   v.modes = [m220];
   const e = new RingdownEngine(48000); e.noteOn(v.key, 1, v);
-  const n = 48000 * 0.3, L = new Float32Array(n), R = new Float32Array(n), bL = new Float32Array(128), bR = new Float32Array(128);
+  const n = 48000 * 0.3, L = new Float32Array(n), bL = new Float32Array(128), bR = new Float32Array(128);
   for (let s = 0; s < n; s += 128) { e.process(bL, bR, 128); L.set(bL.subarray(0, Math.min(128, n - s)), s); }
   const zc = []; for (let i = 1; i < n; i++) if (L[i - 1] < 0 && L[i] >= 0) zc.push(i - 1 + L[i - 1] / (L[i - 1] - L[i]));
   const f = (48000 * (zc.length - 1)) / (zc.at(-1) - zc[0]);
@@ -554,5 +550,4 @@ test('CPU: a strike with its own spin builds its black hole (the modes and their
   assert.ok(ms < 0.5, `${ms.toFixed(3)} ms (a block is 2.7 ms)`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

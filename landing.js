@@ -5,7 +5,7 @@
 
 import { INSTRUMENTS, SECTIONS, START, isNew, FORTE_VERSION } from './shared/registry.js';
 import { renderMarkdown } from './shared/markdown.js';
-import { FIELDS, words, hits, matches, correct } from './shared/search.js';
+import { words, hits, matches, correct } from './shared/search.js';
 import { savedPresets, clearSettings, resetOthers, newest, loadNewest } from './shared/reset.js';
 
 const $ = (s) => document.querySelector(s);

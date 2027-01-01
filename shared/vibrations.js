@@ -19,6 +19,7 @@ import { unfocus } from './focus.js';
 export const RATE = { min: 0.5, max: 4, def: 1.4 }; // cycles a second; ABRACADABRA's and CUORE's turn at 1.4
 // one cycle: [sound, when (of the cycle), how loud]. The valve opens to the compressor's high side at 0
 // and to its low side half way round.
+/** @type {[string, number, number][]} */
 export const COOLER = [['thunk', 0, 0.9], ['inhale', 0, 0.75], ['valve', 0.25, 0.45], ['exhale', 0.5, 0.75], ['valve', 0.75, 0.45]];
 // the hits of the cycle that starts at t (s), at a rate (Hz): [sound, time, how loud]
 export const coolerHits = (t, rate) => COOLER.map(([name, at, v]) => [name, t + at / rate, v]);
@@ -97,6 +98,7 @@ function voices(ctx, out) {
 // ---- the panel ------------------------------------------------------------------------------------
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 
+/** @type {(shell: any, how?: { id?: string, cooler?: string, sea?: string }) => any} */
 export function attachVibrations(shell, { id, cooler, sea } = {}) {
   const STORE = `forte/${id}/vibrations/v1`, DEF = { rate: RATE.def, sea: 'moderate', volume: 0.6 };
   let S = { ...DEF };
@@ -118,6 +120,10 @@ export function attachVibrations(shell, { id, cooler, sea } = {}) {
     input.addEventListener('change', () => { turn(name, input.checked); unfocus(input); });
     return input;
   };
+  /**
+   * @type {(name: string, label: string, how: { min: number, max: number, step: number, hint: string,
+   *   fmt: (v: number) => string, set?: () => void }) => void}
+   */
   const slider = (name, label, { min, max, step, hint, fmt, set }) => {
     const wrap = el('div', 'param'), row = el('div', 'row'), lab = el('label', '', label), val = el('span', 'val'), input = el('input');
     Object.assign(input, { type: 'range', id: `vib-${name}`, min, max, step });

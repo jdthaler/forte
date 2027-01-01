@@ -1,6 +1,6 @@
 // breitwigner-main.js — the page: wires the shell to the engine and draws the views.
 
-import { createShell, noteName, keyFreq } from '../../shared/shell.js';
+import { createShell, noteName } from '../../shared/shell.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { frame as axes, number, say, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';

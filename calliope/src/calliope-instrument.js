@@ -11,6 +11,7 @@ export { GROUPS, DEFAULTS, PRESETS };
 export const KEY_LO = 60, KEY_HI = 91;   // c¹–g³: 32 whistles, as the Delta Queen's
 export const KEY_MIN = 21, KEY_MAX = 108; // A0–C8, with the full range open
 
+/** @type {import('../../shared/types.js').Instrument} */
 export const INSTRUMENT = {
   id: 'calliope',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)

@@ -4,6 +4,9 @@
 
 export const TAU = 2 * Math.PI;
 export const keyFreq = (m) => 440 * 2 ** ((m - 69) / 12);
+export const NOTE_NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+/** A MIDI key's name: 60 is C4. */
+export const noteName = (m) => NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
 export const sigmaFromT60 = (t60) => Math.log(1000) / t60;
 
 // A damped mode  q'' + 2σ q' + ω² q = f(t), discretised impulse-invariantly:

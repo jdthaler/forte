@@ -15,16 +15,12 @@ import { INSTRUMENT, DEFAULTS, PRESETS } from '../universe/src/universe-instrume
 import { wasmModel } from '../universe/src/universe-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq } from '../shared/dsp.js';
+import { test, done } from './suite.mjs';
 
 const Engine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); } }
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 
 // Render through the engine in 128-sample blocks like the AudioWorklet; events [t, fn(engine)].
@@ -117,7 +113,7 @@ test('age and sound horizon: ∫ da/(aH) and ∫ c_s da/(a²H), integrated here,
   near(b.ageStar / 1000, 372, 10, 'age (thousand years)');
 });
 test('recombination: Saha\'s equation while it is slow (z = 1650–1800), then Peebles\'s bottleneck holds hydrogen ionised long after Saha would', () => {
-  const b = M.background(DEFAULTS), nH0 = ((1 - DEFAULTS.helium) * DEFAULTS.baryons * 1.87834e-26) / 1.6735575e-27;
+  const nH0 = ((1 - DEFAULTS.helium) * DEFAULTS.baryons * 1.87834e-26) / 1.6735575e-27;
   const saha = (z) => { // hydrogen alone: x²/(1 − x) = (2π m_e kT/h²)^(3/2) e^(−13.6 eV/kT) / n_H
     const T = 2.7255 * (1 + z), s = (2.414683e21 * T ** 1.5 * Math.exp(-13.605693 / (8.617333262e-5 * T))) / (nH0 * (1 + z) ** 3);
     return (-s + Math.sqrt(s * s + 4 * s)) / 2;
@@ -423,5 +419,4 @@ test('CPU: ten held voices render well faster than real time', () => {
   assert.ok(x > 8, `${x.toFixed(1)}× real time`);
 });
 
-if (failures) { console.log(`\n${failures} failed`); process.exit(1); }
-console.log('\nall passed');
+await done();

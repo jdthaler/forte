@@ -59,7 +59,7 @@ function stringView(x, e, slot, si, owner) {
   const arr = (which, n) => new Float64Array(x.memory.buffer, x.windharp_string_array(e, slot, si, which), n);
   const st = { N, J, a: arr(0, N), v: arr(1, N), w: arr(2, N), q: arr(3, J), qv: arr(4, J), e: arr(5, J) };
   Object.defineProperty(st, 'engine', { value: owner }); // kept alive while its views are (its memory is in place)
-  for (const [k, f] of Object.entries(STRING)) Object.defineProperty(st, k, { get: () => get(f), set: (val) => x.windharp_string_set(e, slot, si, f, val), enumerable: true });
+  for (const [k, f] of Object.entries(STRING)) Object.defineProperty(st, k, { get: () => get(f), set: (val) => { x.windharp_string_set(e, slot, si, f, val); }, enumerable: true });
   let S = null;
   Object.defineProperty(st, 'S', { get() { if (!S) { const s = scratch(x); x.windharp_string_design_of(e, slot, si, s.at); S = designOf(s.f64(DESIGN_SIZE)); } return S; }, enumerable: true });
   return st;
@@ -71,7 +71,7 @@ function voiceView(x, e, slot, owner) {
   Object.defineProperty(v, 'engine', { value: owner });
   for (const [k, f] of Object.entries(VOICE)) {
     const flag = FLAGS.includes(k);
-    Object.defineProperty(v, k, { get: () => (flag ? get(f) > 0 : get(f)), set: (val) => x.windharp_voice_set(e, slot, f, val), enumerable: true });
+    Object.defineProperty(v, k, { get: () => (flag ? get(f) > 0 : get(f)), set: (val) => { x.windharp_voice_set(e, slot, f, val); }, enumerable: true });
   }
   Object.defineProperty(v, 'S', { get: () => strings[0].S, enumerable: true });
   return v;

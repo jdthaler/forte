@@ -17,6 +17,7 @@ import { GROUPS } from '../project8/src/project8-params.js';
 import { wasmModel } from '../project8/src/project8-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { tunedFreq } from '../shared/tuning.js';
+import { test, done } from './suite.mjs';
 
 const Engine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
@@ -24,12 +25,6 @@ const K = M.constants;
 const PARAMS = GROUPS.flatMap((g) => g.params);
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} vs ${b} (± ${tol})`);
 const cents = (a, b) => 1200 * Math.log2(a / b);
 // a quiet trap: no gas, no noise, the antennas (no Doppler vibrato) and a shallow bottle
@@ -443,5 +438,4 @@ test('CPU: ten electrons with the antennas\' harmonics and the noise render well
   assert.ok(dt < 1, `${dt.toFixed(2)} s for 5 s of audio`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall ok');
-process.exit(failures ? 1 : 0);
+await done();

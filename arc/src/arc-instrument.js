@@ -14,6 +14,7 @@ export { GROUPS, DEFAULTS, PRESETS };
 // always cut for the arcs' circuit (bankParams).
 export const bankParams = (P) => (P.mode === 'talk' ? { ...P, mode: 'mono' } : P);
 
+/** @type {import('../../shared/types.js').Instrument} */
 export const INSTRUMENT = {
   id: 'arc',
   groups: [...GROUPS, EXPRESSION], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)

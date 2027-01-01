@@ -1,12 +1,15 @@
 {
   "name": "forte",
-  "version": "0.69.0",
+  "version": "0.69.1",
   "private": true,
   "description": "Keyboard instruments built from physics",
   "license": "MIT",
   "type": "module",
   "scripts": {
     "test": "node tools/test-all.mjs",
+    "setup": "npm --prefix tools ci",
+    "lint": "tools/node_modules/.bin/eslint -c tools/eslint.config.mjs . && node tools/long-lines.mjs && npm run --silent types",
+    "types": "tools/node_modules/.bin/tsc -p tools/tsconfig.json",
     "serve": "python3 -m http.server 8765"
   }
 }

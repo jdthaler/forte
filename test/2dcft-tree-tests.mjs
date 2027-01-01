@@ -12,10 +12,9 @@ import { INSTRUMENT, DEFAULTS } from '../2dcft/src/2dcft-instrument.js';
 import * as C from '../2dcft/src/2dcft-params.js';
 import { wasmModel, SECTORS } from '../2dcft/src/2dcft-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
+import { test, done } from './suite.mjs';
 
 const Engine = await loadEngine(INSTRUMENT), M = await wasmModel(), FS = 48000, BL = 128;
-let failures = 0;
-function test(name, fn) { const t0 = performance.now(); try { fn(); console.log('  ok  ', name, `(${((performance.now() - t0) / 1000).toFixed(1)} s)`); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); } }
 
 // each theory's primaries, as the page gives them to the controls (2dcft-main.js)
 const listed = new Map();
@@ -227,5 +226,4 @@ test('no slider makes the sound jump: in every kind of configuration, each slide
   assert.equal(jumps.length, 0, `${jumps.length} jumps\n          ${jumps.slice(0, 12).join('\n          ')}`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

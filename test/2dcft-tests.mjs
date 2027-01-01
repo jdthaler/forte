@@ -13,7 +13,7 @@
 import assert from 'node:assert/strict';
 import { INSTRUMENT, DEFAULTS, PRESETS } from '../2dcft/src/2dcft-instrument.js';
 import { wasmModel } from '../2dcft/src/2dcft-wasm.js';
-import { GROUPS, lockedRational, theoryId, controlsOf, member, radiusOf, SERIES, NAMED_THEORIES, namedOf, namedControls, ISOLATED, vertexField, primaryList, minimalFlow, seriesFlow, cOfCoset, slideTargets, slideTarget, primaryAt, familyHead, mOf, lOf, cardyOf, earLines, pickupsOf, boundaryStates, keptQuench, endName, stripEnds, keyName, strikeOf, warmth } from '../2dcft/src/2dcft-params.js';
+import { GROUPS, lockedRational, theoryId, controlsOf, member, radiusOf, SERIES, NAMED_THEORIES, namedOf, namedControls, ISOLATED, vertexField, primaryList, minimalFlow, seriesFlow, cOfCoset, slideTargets, primaryAt, familyHead, mOf, lOf, cardyOf, earLines, pickupsOf, boundaryStates, keptQuench, endName, stripEnds, keyName, strikeOf, warmth } from '../2dcft/src/2dcft-params.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { Player } from '../tools/headless.mjs';
 import { keyFreq } from '../shared/dsp.js';
@@ -21,6 +21,7 @@ import { tunedFreq } from '../shared/tuning.js';
 import { slideValue } from '../shared/midi.js';
 import { slideOf } from '../shared/expression.js';
 import { wardTable, familyDensity, probeDensity, outcomes, fieldState, fieldGrid, fieldEnergy, seed } from '../2dcft/src/2dcft-sheet.js';
+import { test, done } from './suite.mjs';
 
 const Engine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
@@ -28,11 +29,6 @@ const C1 = M.THEORIES.slice(0, 5); // the c = 1 catalog; the minimal models foll
 const MINIMAL_IDS = M.THEORIES.slice(5, 65), ISINGS = M.THEORIES.slice(65, 125), BEYOND = M.THEORIES.slice(125);
 
 const FS = 48000, TAU = 2 * Math.PI, OUT = 0.04, BL = 128, DEG = Math.PI / 180;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); } }
 const P = (o = {}) => ({ ...DEFAULTS, pickup: 0, ...o }); // (the pickups together at the strike, unless a test sets them apart)
 const near = (a, b, rel, what) => assert.ok(Math.abs(a - b) <= rel * Math.abs(b), `${what}: ${a} vs ${b} (± ${(100 * rel).toPrecision(2)} %)`);
 const cents = (a, b) => 1200 * Math.log2(a / b);
@@ -423,10 +419,9 @@ test('the RG flows Theory space draws: each lowers c (Zamolodchikov\'s c-theorem
   for (let l = 3; l <= 28; l++) {
     const f = seriesFlow('coset', { ck: 2, cl: l }), g = seriesFlow('superconformal', { m: l + 2 });
     const toM = f.controls.ck === 2 ? f.controls.cl + 2 : null;
-    if (toM) assert.equal(g.controls.m, toM, `N = 1 at m = ${l + 2}: the coset\'s flow and its own agree`);
+    if (toM) assert.equal(g.controls.m, toM, `N = 1 at m = ${l + 2}: the coset's flow and its own agree`);
   }
 });
-const gcdOf = (a, b) => (b ? gcdOf(b, a % b) : a);
 // a family's members' c in closed form, and their lightest Δ (a scalar's, h = h̄): the ℤ_k parafermions' spin field
 // (1, 1), (k − 1)/2k(k + 2); the N = 1 models' NS field (2, 2), 3/2m(m + 2); W₃(p, p + 1)'s (ω₁, ω₁), 4/3p(p + 1)
 const PAST = {
@@ -2101,8 +2096,6 @@ test('a Quench strikes T, O and I with heat (no boundary state of theirs is buil
 // round, a strip of width L at β̃ is the overlap of a's and b's boundary states across a cylinder: what a quench's lines
 // sum to when a = b. These check the strip against that overlap, worked out here from the bulk side: S and the
 // characters (Rocha-Caridi's, counted apart) on the minimal models, the momentum and winding sums on c = 1.
-const labelOf = (mm, r, s) => [...Array(mm.labels).keys()].find((i) => { const k = mm.kac(i); return (k.r === r && k.s === s) || (k.r === mm.m - r && k.s === mm.m + 1 - s); });
-const kacH = (m, r, s) => (((m + 1) * r - m * s) ** 2 - 1) / (4 * m * (m + 1));
 test('an open strip between ends a and b of a minimal model: n_ab^i from Verlinde\'s formula, Σ_j S_aj S_bj S_ij/S₀ⱼ, whole and never negative; its partition function Σ_i n_ab^i χ_i(q̃) is the overlap of the two boundary states, Σ_j S_aj S_bj/S₀ⱼ χ_j(q²) (Cardy, to 1e-10); on the D and E series a and b\'s own is the quench\'s, and every n whole', () => {
   for (const t of ['A3', 'A4', 'A5', 'A8', 'A12']) {
     const mm = M.minimal(t), m = mm.m, c = mm.c, v = mm.vacuum, n = mm.labels;
@@ -3411,7 +3404,7 @@ test('CPU: changing Pickups apart and Ring temperature under ten hot vertex oper
 });
 
 test('output level is sane (peak 0.02 – 1 at full velocity, every preset)', () => {
-  PRESETS.forEach((pr, i) => {
+  PRESETS.forEach((pr) => {
     let pk = 0;
     // (on the Primaries keyboard its first keys: the Ising model has three)
     for (const k of pr.p.mode ? [60, 61, 62] : [21, 45, 69, 96, 108]) for (const v of mono(P(pr.p), [[0, 'on', k, 1]], 0.3)) pk = Math.max(pk, Math.abs(v));
@@ -3815,5 +3808,4 @@ test('the two keyboards in the engine: the Potts model\'s eight keys and W₃\'s
   assert.ok(lineDb(y, 792, 0.05, 0.5) > -60 && lineDb(y, 792, 0.9, 1.4) < lineDb(y, 792, 0.05, 0.5) - 40, 'a key W₃ has not falls silent');
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

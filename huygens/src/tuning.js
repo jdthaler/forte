@@ -3,10 +3,7 @@
 // which the page calls through huygens-wasm.js.
 
 export const KEY_LO = 21, KEY_HI = 108; // A0–C8: every key of an 88-key keyboard
-export const keyFreq = (m) => 440 * 2 ** ((m - 69) / 12);
-const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-export const PC = NAMES;
-export const noteName = (m) => NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
+export { keyFreq, noteName, NOTE_NAMES as PC } from '../../shared/dsp.js';
 
 // Small-integer ratio nearest to r (both terms ≤ maxQ), for naming locks.
 export function nearestRatio(r, maxQ = 12) {

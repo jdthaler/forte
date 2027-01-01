@@ -9,17 +9,12 @@ import assert from 'node:assert/strict';
 import { INSTRUMENT, DEFAULTS } from '../cellulophone/src/cellulophone-instrument.js';
 import { wasmModel } from '../cellulophone/src/cellulophone-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
+import { test, done } from './suite.mjs';
 
 const CellulophoneEngine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 // a clean signal path for measuring: no slot errors, a steady motor, no loudspeaker, a linear amplifier
 const CLEAN = { wear: 0, hunt: 0, speaker: 'none', drive: 0 };
@@ -317,7 +312,7 @@ test('the keyboard\'s tuning: at A = 415 Hz every note moves by the pitch (the r
 });
 test('a screen for each octave: the discs carry violin, horn, voix humaine, oboe, clarinet, flute and sine from the bass up', () => {
   assert.deepEqual(Array.from({ length: 9 }, (_, o) => M.octaveScreen(o)), ['violin', 'violin', 'horn', 'voix', 'oboe', 'clarinet', 'flute', 'sine', 'sine']);
-  const key = 57, f = discFreq(key), same = render(P({ ...CLEAN, screen: 'octaves' }), hold([key]), 1).x, voix = render(P({ ...CLEAN, screen: 'voix' }), hold([key]), 1).x;
+  const key = 57, same = render(P({ ...CLEAN, screen: 'octaves' }), hold([key]), 1).x, voix = render(P({ ...CLEAN, screen: 'voix' }), hold([key]), 1).x;
   for (let i = 0; i < same.length; i++) if (same[i] !== voix[i]) throw new Error(`A3 (octave 3) does not play the voix humaine: sample ${i}`);
 });
 test('the valves: the second harmonic leads the third as in a triode (Western Electric\'s 300B: 37 or 38 dB under where the second is 26 under), and two notes\' sum and difference tones stand 6 dB over it', () => {
@@ -366,5 +361,4 @@ test('Quality: at Medium 24 keys sound at once and at Low 12 (High: all 88), the
   }
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { INSTRUMENTS } from '../shared/registry.js';
+import { test, done } from './suite.mjs';
 
 const element = (tag) => {
   const on = {}, classes = new Set(), e = {
@@ -26,10 +27,6 @@ const kept = {};
 globalThis.localStorage = { getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = String(v); } };
 const { VIEW_LEVELS, viewLevel, setViewLevel, onViews, niceTicks, logTicks, number, roundLength, frame, say, scaleBar, colourKey, textOnAdvanced, viewTools } = await import('../shared/plot.js');
 
-let failures = 0;
-function test(name, fn) {
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const near = (a, b, by, what) => assert.ok(Math.abs(a - b) <= by, `${what ?? ''} ${a} is not ${b}`);
 
 // a canvas that notes the words and the lines drawn on it, a letter 6 px wide; `turned` words stand on end
@@ -202,5 +199,4 @@ for (const i of INSTRUMENTS.filter((q) => q.ready)) test(`${i.name}: plain words
   for (const t of said) assert.ok(!SYMBOL.test(t), `“${t}”`);
 });
 
-if (failures) { console.log(`\n${failures} failed`); process.exit(1); }
-console.log('\nall plot tests passed');
+await done();

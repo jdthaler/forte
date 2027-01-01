@@ -7,11 +7,7 @@
 import assert from 'node:assert/strict';
 import { INSTRUMENTS } from '../shared/registry.js';
 import { player } from '../tools/headless.mjs';
-
-let failures = 0;
-async function test(name, fn) {
-  try { await fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
+import { test, done } from './suite.mjs';
 
 const fs = 24000;
 // How long the note is held: a second, but on the clavichord until it has died. While it sounds, its string
@@ -66,5 +62,4 @@ await test('every instrument: no release velocity plays as a middling one, sampl
   assert.deepEqual(wrong, []);
 });
 
-if (failures) { console.log(`\n${failures} failed`); process.exit(1); }
-console.log('\nall passed');
+await done();

@@ -12,16 +12,12 @@ import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq, keyPan } from '../shared/dsp.js';
 import { fft } from '../tools/audio-util.mjs';
 import { tunedFreq } from '../shared/tuning.js';
+import { test, done } from './suite.mjs';
 
 const TessEngine = await loadEngine(INSTRUMENT);
 const model = await wasmModel();
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); } }
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 
 // Render one note through the engine, 128-sample blocks like the AudioWorklet, at a Quality
@@ -222,7 +218,7 @@ test('a harder key is a brighter star: the dips grow as the velocity, the hiss o
   const sig = (v) => rms(render(57, quiet(), v, 1), 9600), hiss = (v) => rms(render(57, P({ impact: 1.1, tmag: 10 }), v, 1), 9600);
   assert.ok(Math.abs(sig(1) / sig(0.25) - 4) < 0.05, `signal ×${(sig(1) / sig(0.25)).toFixed(3)}`);
   const r = hiss(1) / hiss(0.25);
-  assert.ok(r > 1.6 && r < 2.1, `hiss ×${r.toFixed(3)} (√4 = 2, less where the sky\'s and the cameras\' noise count)`);
+  assert.ok(r > 1.6 && r < 2.1, `hiss ×${r.toFixed(3)} (√4 = 2, less where the sky's and the cameras' noise count)`);
 });
 test('a let-go planet finishes the dip it is in and stops while the light is steady: no click, silent after', () => {
   for (const k of [33, 57, 69]) {
@@ -330,5 +326,4 @@ test('Quality: past 24 planets at Medium and 12 at Low the oldest ends; harmonic
   }
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

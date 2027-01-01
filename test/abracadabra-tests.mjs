@@ -15,17 +15,12 @@ import { SEG, segment, curve, hum, sigmas } from '../abracadabra/src/abracadabra
 import { TOUR } from '../abracadabra/src/abracadabra-tour.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq, keyPan } from '../shared/dsp.js';
+import { test, done } from './suite.mjs';
 
 const Engine = await loadEngine(INSTRUMENT);
 const M = await wasmModel(), K = M.constants;
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} vs ${b} (± ${tol})`);
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const C = 299792.458; // km/s
@@ -284,7 +279,7 @@ test('a hotter halo is sharper, as its hint says: about a quarter tone at 2000 k
 test('level: the louder of the axion and the channel\'s noise plays at 0.1 rms at full charge; a note peaks under 0.5', () => {
   const key = 69, [gl, gr] = keyPan(key);
   // noise only (an axion too faint to hear): rms 0.1 in the channel
-  const [L, R] = note(key, P({ coupling: 1e-12 }), 3);
+  const [L] = note(key, P({ coupling: 1e-12 }), 3);
   near(rms(L, FS, 3 * FS) / gl, 0.1, 0.012, 'noise only');
   // the axion only: rms 0.1 × |a|, so a note's mean square is 0.01 × the field's, which wanders
   let peak = 0;
@@ -454,5 +449,4 @@ test('CPU: ten keys with a stream and the noise render well faster than real tim
   assert.ok(load < 0.15, `load ${(100 * load).toFixed(1)} %`);
 });
 
-if (failures) { console.log(`\n${failures} failed`); process.exit(1); }
-console.log('\nall passed');
+await done();

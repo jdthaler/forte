@@ -1,5 +1,5 @@
 // gongs-tour.js — the guided tour of the gong's physics (shared/tour.js)
-import { tour, note, run } from '../../shared/tour.js';
+import { tour, note } from '../../shared/tour.js';
 
 // a roll with a soft beater: strokes ever closer and harder, then dying away
 const roll = (k, at, n) => Array.from({ length: n }, (_, i) => note(k, { at: at + i * 0.13, dur: 0.12, vel: 0.15 + 0.75 * Math.sin(Math.PI * i / (n - 1)) ** 2 }));

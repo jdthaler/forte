@@ -1,0 +1,13 @@
+{
+  "name": "forte-checks",
+  "private": true,
+  "description": "What Forte's checks install from npm (npm run setup); the site itself needs nothing",
+  "type": "module",
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "axe-core": "4.14.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "typescript": "7.1.2"
+  }
+}

@@ -51,9 +51,7 @@ function bessel4(m, x) {
 export const besselJ = (m, x) => bessel4(m, x)[0];
 export const besselI = (m, x) => bessel4(m, x)[2];
 const J = (m, x) => bessel4(m, x)[0];
-const Jp = (m, x) => bessel4(m, x)[1];
 const I = (m, x) => bessel4(m, x)[2];
-const Ip = (m, x) => bessel4(m, x)[3];
 
 // Free edge, W = A J_m(λr) + B I_m(λr) (derivation in README):
 //   M_r ∝ W'' + ν(W' − m²W)         = 0

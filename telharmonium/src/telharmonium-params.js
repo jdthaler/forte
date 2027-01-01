@@ -1,15 +1,14 @@
 // telharmonium-params.js — the knobs. Every parameter has a physical meaning and
 // a unit; the hint says what it does to the sound.
 
-import { VENUE } from '../../shared/chain.js';
+import { VENUE, roomParam, volumeParam } from '../../shared/chain.js';
 import { TUNING_GROUP } from '../../shared/tuning.js';
+import { noteName } from '../../shared/dsp.js';
 import { under } from '../../shared/under.js';
 
 const pct = (v) => `${(v * 100).toFixed(0)} %`;
 const time = (v) => (v < 1 ? `${(v * 1000).toFixed(v < 0.01 ? 1 : 0)} ms` : `${v.toFixed(1)} s`);
 const hz = (v) => (v < 1000 ? `${v.toFixed(0)} Hz` : `${(v / 1000).toFixed(2)} kHz`);
-const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-const noteName = (m) => NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
 
 // The eight harmonic buses of a manual, each with its stop: an impedance rheostat of induction coils
 // that the player cuts in or out with knife switches (0: the bus open; 8: the full switch).
@@ -23,6 +22,7 @@ const stops = (prefix, defs, manual) => defs.map((def, i) => ({
     : `The stop on ${manual}’s bus of ${ORD[i]} harmonics: the alternators with ${i + 1} times the teeth of each key’s own (${i === 1 || i === 3 || i === 7 ? 'its octaves, from' : 'a just interval above it, on'} the same pitch-shaft), all through one coil. Each step is 3 dB; 0 opens the bus. The softer the stop, the more each note on the bus robs the others.`,
 }));
 
+/** @type {import('../../shared/types.js').Group[]} */
 export const GROUPS = [
   {
     title: 'Pitch-shafts',
@@ -96,9 +96,9 @@ export const GROUPS = [
   {
     title: 'Output',
     params: [
-      { id: 'room', label: 'Room', min: 0, max: 1, def: 0.3, step: 0.01, fmt: pct },
+      roomParam(0.3),
       VENUE,
-      { id: 'volume', label: 'Volume', perform: true, min: 0, max: 2, def: 0.8, step: 0.01, fmt: (v) => `${(20 * Math.log10(Math.max(v, 1e-3))).toFixed(1)} dB` },
+      volumeParam(0.8),
     ],
   },
   TUNING_GROUP,
@@ -108,6 +108,7 @@ export const DEFAULTS = Object.fromEntries(GROUPS.flatMap((g) => g.params).map((
 
 const both = (v) => Object.fromEntries(v.flatMap((x, i) => [[`a${i + 1}`, x], [`m${i + 1}`, x]]));
 
+/** @type {import('../../shared/types.js').Preset[]} */
 export const PRESETS = [
   ...under('Voices to play', [
     { name: 'Telharmonic Hall, 1906: flute and oboe', p: {} },

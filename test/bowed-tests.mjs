@@ -19,6 +19,7 @@ import { TUNE } from '../bowed/src/bowed-tuning.js';
 import { renderEngine } from '../tools/audio-util.mjs';
 import { keyFreq } from '../shared/dsp.js';
 import { bowedFreq, tuneHeader } from '../tools/bowed-tuning.mjs';
+import { test, done } from './suite.mjs';
 
 const OrganistaEngine = await loadEngine(INSTRUMENT);
 const {
@@ -28,14 +29,6 @@ const {
 const UTS = 2.4e9; // music wire's tensile strength (Pa)
 
 const FS = 48000;
-let failures = 0;
-const T0 = performance.now();
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  const t = performance.now();
-  try { fn(); console.log('  ok  ', name, `(${((performance.now() - t) / 1000).toFixed(1)} s)`); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const cents = (f, g) => 1200 * Math.log2(f / g);
 
@@ -587,5 +580,4 @@ test('CPU: 10 voices render in under 30 % of real time', () => {
   assert.ok(load < 0.3, `${(load * 100).toFixed(1)} %`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : `\nall passed (${((performance.now() - T0) / 1000).toFixed(1)} s)`);
-process.exit(failures ? 1 : 0);
+await done();

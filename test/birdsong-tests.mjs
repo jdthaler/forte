@@ -11,18 +11,13 @@ import { wasmModel } from '../birdsong/src/birdsong-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq } from '../shared/dsp.js';
 import { tunedFreq } from '../shared/tuning.js';
+import { test, done } from './suite.mjs';
 
 const BirdsongEngine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
 const { ALPHA_REST, C_AIR } = M;
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const preset = (name) => P(PRESETS.find((p) => p.name.startsWith(name)).p);
 const bl = 128, bL = new Float32Array(bl), bR = new Float32Array(bl);
@@ -427,5 +422,4 @@ test('CPU: ten birds, the high ones in several RK4 steps a sample, render well f
   assert.ok(dt < 0.6, `${(dt / 2 * 100).toFixed(1)} % of real time`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

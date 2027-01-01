@@ -12,7 +12,7 @@
 // (tuneUndercut in vibraphone/src/bar.js) finds a, the depth d and the length L.
 
 import { writeFileSync } from 'node:fs';
-import { tuneUndercut, bendingFreqs3, barBlank, KEY_LO, KEY_HI, KEY_MIN, KEY_MAX } from '../vibraphone/src/bar.js';
+import { tuneUndercut, bendingFreqs3, barBlank, KEY_LO, KEY_MIN, KEY_MAX } from '../vibraphone/src/bar.js';
 import { keyFreq } from '../shared/dsp.js';
 import { BAR_TABLE } from '../vibraphone/src/bar-table.js';
 

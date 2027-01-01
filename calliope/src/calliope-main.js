@@ -1,10 +1,11 @@
 // calliope-main.js — the page: wires the shell to the engine and draws the views.
 
 import { createShell, noteName } from '../../shared/shell.js';
+import { buildAhead } from '../../shared/ahead.js';
 import { SpectrumView, SpectrogramView, fit, css, animate } from '../../shared/views.js';
 import { frame, say, scaleBar, viewLevel, viewTools } from '../../shared/plot.js';
 import { handles } from '../../shared/handles.js';
-import { TUNING_KEEP, tuningCents, tuningRatio } from '../../shared/tuning.js';
+import { tuningRatio } from '../../shared/tuning.js';
 import { INSTRUMENT, KEY_LO, KEY_HI } from './calliope-instrument.js';
 import { wasmModel } from './calliope-wasm.js';
 
@@ -23,40 +24,22 @@ new SpectrogramView($('#spectrogram'), { spectrum }); // its analyser, range and
 // A key's whistle (voiced by a linear analysis, about a millisecond a key) goes with its note to the
 // engine, built by the page's WebAssembly model, so the audio thread never voices it. Built ahead, a
 // key at a time, when the page is idle.
-const packed = new Map();
-const voicing = (P) => `${P.cutup}|${P.gain}|${P.offset}|${tuningCents(P).join()}`; // (the bells are set for the keyboard's tuning too)
-function keyData(key, P) {
-  const id = `${key}|${voicing(P)}`;
-  let d = packed.get(id);
-  if (!d) { d = M.keyModels(key, P); if (packed.size > 256) packed.clear(); packed.set(id, d); }
-  return d;
-}
-const noteData = (key, vel, P) => keyData(key, P);
-let warm = null;
-function warmUp() {
-  clearTimeout(warm);
-  const v = voicing(shell.P), keys = [];
-  const [lo, hi] = shell.P.fullRange ? INSTRUMENT.range : INSTRUMENT.compass.keys; // the keys that play
-  for (let k = lo; k <= hi; k++) if (!packed.has(`${k}|${v}`)) keys.push(k);
-  keys.sort((a, b) => Math.abs(a - focus) - Math.abs(b - focus));
-  const step = () => {
-    const k = keys.shift();
-    if (k === undefined || v !== voicing(shell.P)) return;
-    keyData(k, shell.P);
-    warm = setTimeout(step, 15);
-  };
-  warm = setTimeout(step, 200);
-}
+const ahead = buildAhead({
+  instrument: INSTRUMENT,
+  cut: ['cutup', 'gain', 'offset'],
+  build: (key, P) => M.keyModels(key, P),
+  now: () => ({ P: shell.P, key: focus }),
+});
 
 const psi = (p) => (p - P_A) / PSI; // absolute Pa → psi on the gauge
 const shell = createShell({
   ...INSTRUMENT,
-  noteData,
+  noteData: ahead.noteData,
   base: 60,
   arrows: { param: 'velocity', step: 0.05 },
   onAudio: (a) => spectrum.setAnalyser(a.analyser),
   onNoteOn: (key) => { focus = key; shell.keys.focus?.(key); update(); },
-  onParam: (id) => { if (['cutup', 'gain', 'offset', 'fullRange', '*', ...TUNING_KEEP].includes(id)) warmUp(); update(); },
+  onParam: (id) => { ahead.changed(id); update(); },
   onMessage: (m) => {
     if (m.type !== 'steam') return;
     msg = m;
@@ -123,7 +106,7 @@ animate(() => {
   ctx.clearRect(0, 0, w, h);
   steamHands.begin(ctx);
   ctx.font = '10px "Forte Sans", system-ui, sans-serif';
-  const P = shell.P, m = msg, ink = css('--muted'), copper = '#b87333', iron = '#5e5a55';
+  const P = shell.P, m = msg, ink = css('--muted'), iron = '#5e5a55';
   const pb = m ? psi(m.pb) : P.boiler / PSI, pm = m ? psi(m.pm) : Math.min(P.pressure, P.boiler) / PSI;
   const R = rowGeom(w, h, P);
   for (let key = R.lo; key <= R.hi; key++) steamHands.note({ box: [R.x0 + (key - R.lo) * R.cw, 0, R.x0 + (key - R.lo + 1) * R.cw, R.base + 8], key });
@@ -254,4 +237,4 @@ animate(() => {
 }, bcv);
 
 update();
-warmUp();
+ahead.start();

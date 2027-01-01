@@ -14,16 +14,12 @@ import { keyFreq } from '../shared/dsp.js';
 import { tunedFreq } from '../shared/tuning.js';
 import * as table from '../tools/hydrogen-native-table.mjs';
 import { airToVacuum } from '../tools/hydrogen-gas-tables.mjs';
+import { test, done } from './suite.mjs';
 
 const HydrogenEngine = await loadEngine(INSTRUMENT);
 const model = await wasmModel();
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); } }
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 
 // Render one note through the engine, 128-sample blocks like the AudioWorklet, at a Quality
@@ -45,12 +41,6 @@ function tone(x, f, a, b) {
   const w = (2 * Math.PI * f) / FS; let re = 0, im = 0;
   for (let i = a; i < b; i++) { const h = 0.5 - 0.5 * Math.cos((2 * Math.PI * (i - a)) / (b - a)); re += h * x[i] * Math.cos(w * i); im += h * x[i] * Math.sin(w * i); }
   return Math.hypot(re, im);
-}
-// The strongest frequency within ±20 ¢ of f0 in x[a, b) (golden-section search on tone).
-function peak(x, f0, a, b) {
-  let lo = f0 * 2 ** (-20 / 1200), hi = f0 * 2 ** (20 / 1200);
-  for (let i = 0; i < 40; i++) { const m1 = hi - 0.618 * (hi - lo), m2 = lo + 0.618 * (hi - lo); if (tone(x, m1, a, b) > tone(x, m2, a, b)) hi = m2; else lo = m1; }
-  return (lo + hi) / 2;
 }
 // A line's centre: the power-weighted mean frequency within ±hw Hz of f0 in x[a, b), however
 // wide the line and however its strength wanders.
@@ -548,5 +538,4 @@ test('Quality: past 16 lamps at Medium and 8 at Low the oldest goes out (32 at H
   }
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

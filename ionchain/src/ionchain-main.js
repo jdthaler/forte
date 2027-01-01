@@ -122,7 +122,7 @@ function chainAt(c, z) {
   return c.x[lo] + (gap > 1e-9 ? ((c.x[hi] - c.x[lo]) * (z - c.z[lo])) / gap : 0);
 }
 const crystalHands = handles(shell, $('#crystal'));
-animate((t) => {
+animate(() => {
   const cv = $('#crystal');
   if (!visible(cv) || !crystal) return;
   const { ctx, w, h } = fit(cv);

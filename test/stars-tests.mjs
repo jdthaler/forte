@@ -15,6 +15,7 @@ import { wasmModel, starId, starNote } from '../stars/src/stars-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq } from '../shared/dsp.js';
 import { fft } from '../tools/audio-util.mjs';
+import { test, done } from './suite.mjs';
 
 const StarEngine = await loadEngine(INSTRUMENT);
 const { keyStar, zams, starAt, Elm } = await wasmModel();
@@ -30,12 +31,6 @@ const C2 = 36, C7 = 96;
 const panOf = (key) => { const a = ((0.6 * Math.max(-1, Math.min(1, (2 * (key - C2)) / (C7 - C2) - 1)) + 1) * Math.PI) / 4; return [Math.cos(a), Math.sin(a)]; };
 
 const FS = 48000;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU|real time|costlier/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const rel = (a, b) => Math.abs(a / b - 1);
 
@@ -628,5 +623,4 @@ test('CPU: 10 red giants (the bottom of the keyboard, the most modes), held and 
   assert.ok(load < 0.3, `${(100 * load).toFixed(1)} %`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

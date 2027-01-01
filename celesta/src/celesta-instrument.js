@@ -14,6 +14,7 @@ export const KEY_LO = 60, KEY_HI = 108, KEY_MIN = 21, KEY_MAX = 108;
 // what makes little sense on it: off by default and in its presets (shared/expression.js)
 const OFF = ['glide', 'slide', 'press'];
 
+/** @type {import('../../shared/types.js').Instrument} */
 export const INSTRUMENT = {
   id: 'celesta',
   groups: [...GROUPS, expression(OFF)], // then the Expression switches: Strike, Glide, Slide, Press, Lift (shared/expression.js)

@@ -13,17 +13,12 @@ import { wasmModel } from '../regal/src/regal-wasm.js';
 import { loadEngine } from '../tools/engine.mjs';
 import { keyFreq } from '../shared/dsp.js';
 import { tunedFreq } from '../shared/tuning.js';
+import { test, done } from './suite.mjs';
 
 const RegalEngine = await loadEngine(INSTRUMENT);
 const M = await wasmModel();
 
 const FS = 48000, C = 343, E = 100e9, RHO = 8500, TAU = 2 * Math.PI;
-let failures = 0;
-function test(name, fn) {
-  // CPU budgets are set on a desktop machine; shared CI runners are slower and noisy
-  if (process.env.CI && /^CPU/.test(name)) { console.log('  skip', name, '(timing; skipped on CI)'); return; }
-  try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
 const P = (o = {}) => ({ ...DEFAULTS, ...o });
 const cents = (a, b) => 1200 * Math.log2(a / b);
 const rankFreq = (key, rank) => keyFreq(key) * 2 ** (rank === 2 && key + 12 > 108 ? 0 : rank - 1);
@@ -404,5 +399,4 @@ test('CPU: ten held keys on the 8′ and 4′ (20 reeds) with the hand bellows a
   console.log(`        (${(100 * load).toFixed(1)} % of real time)`);
 });
 
-console.log(failures ? `\n${failures} FAILED` : '\nall passed');
-process.exit(failures ? 1 : 0);
+await done();

@@ -28,6 +28,9 @@ concurrency:
   group: native-${{ github.ref }}
   cancel-in-progress: true
 
+permissions: # (and every action named by its commit: test.yml says why)
+  contents: read
+
 env:
   CLAP_VALIDATOR: '0.4.1'
 
@@ -47,7 +50,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       # A pull request or a push whose sources (native/, package.json, this workflow) are those a
       # green run on it or on main already built and tested, version numbers aside, doesn't build
@@ -59,7 +62,7 @@ jobs:
       - name: Look for that run
         id: passed
         if: env.FULL != 'true'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: passed
           key: ${{ env.PASSED_KEY }}
@@ -76,7 +79,7 @@ jobs:
         run: echo "APT_ARCHIVES=$RUNNER_TEMP/apt" >> "$GITHUB_ENV"; echo "APT_KEY=apt-plugins-$ImageOS-$ImageVersion" >> "$GITHUB_ENV"
       - name: Cache the Linux packages
         if: env.SKIP != 'true' && runner.os == 'Linux'
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ${{ env.APT_ARCHIVES }}
           key: ${{ env.APT_KEY }}
@@ -102,7 +105,7 @@ jobs:
           { echo "CCACHE_DIR=$RUNNER_TEMP/ccache"; echo "CCACHE_BASEDIR=$GITHUB_WORKSPACE"; echo "CCACHE_MAXSIZE=500M"; } >> "$GITHUB_ENV"
       - name: Cache the compiler's output
         if: env.SKIP != 'true' && runner.os != 'Windows'
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ${{ runner.temp }}/ccache
           key: ccache-${{ matrix.preset }}-${{ github.sha }}
@@ -110,7 +113,7 @@ jobs:
 
       - name: Cache the fetched dependencies
         if: env.SKIP != 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: native/build/${{ matrix.preset }}/_deps/*-src
           key: deps-${{ matrix.preset }}-${{ hashFiles('native/cmake/dependencies.cmake', 'native/cmake/patches/*') }}
@@ -143,7 +146,7 @@ jobs:
 
       - name: Cache clap-validator
         if: env.FULL == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.cargo/bin/clap-validator*
           key: clap-validator-${{ runner.os }}-${{ env.CLAP_VALIDATOR }}
@@ -179,7 +182,7 @@ jobs:
 
       - name: Keep the plugins (to try in a DAW)
         if: env.FULL == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: plugins-${{ matrix.preset }}
           path: |
@@ -191,7 +194,7 @@ jobs:
       # plugins together and each one's alone, without the template's, with native/INSTALL.md,
       # in archives that keep the bundles' executable bits and the macOS signatures (the
       # artifact above loses both). On the full runs only.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         if: env.FULL == 'true'
         with:
           node-version: 22
@@ -322,7 +325,7 @@ jobs:
           Unsetup
           if (Installed) { throw "the uninstaller left $(Installed)" }
           Write-Host 'The installer installs, verifies and uninstalls.'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: env.FULL == 'true'
         with:
           name: release-${{ matrix.preset }}
@@ -336,7 +339,7 @@ jobs:
         run: mkdir -p passed && echo "${{ github.sha }}" > passed/sha.txt
       - name: Keep that
         if: env.PASSED_KEY != '' && env.SKIP != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: passed
           key: ${{ env.PASSED_KEY }}
@@ -344,7 +347,7 @@ jobs:
   wasm:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       # as the plugins' job does: sources a green run already built and checked (native/, the
       # committed WebAssembly, package.json, which makes the tests' .js modules, and this workflow),
       # version numbers aside, aren't built again
@@ -354,7 +357,7 @@ jobs:
       - name: Look for that run
         id: passed
         if: env.PASSED_KEY != ''
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: passed
           key: ${{ env.PASSED_KEY }}
@@ -364,7 +367,7 @@ jobs:
         run: |
           echo SKIP=true >> "$GITHUB_ENV"
           echo "::notice::A green run already built and checked these sources; not building them again."
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         if: env.SKIP != 'true'
         with:
           node-version: 22
@@ -400,7 +403,7 @@ jobs:
         run: mkdir -p passed && echo "${{ github.sha }}" > passed/sha.txt
       - name: Keep that
         if: env.PASSED_KEY != '' && env.SKIP != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: passed
           key: ${{ env.PASSED_KEY }}

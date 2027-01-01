@@ -7,11 +7,7 @@
 import assert from 'node:assert/strict';
 import { INSTRUMENTS } from '../shared/registry.js';
 import { player, loadInstrument } from '../tools/headless.mjs';
-
-let failures = 0;
-async function test(name, fn) {
-  try { await fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message); }
-}
+import { test, done } from './suite.mjs';
 
 const fs = 24000;
 const pedalled = [];
@@ -101,5 +97,4 @@ await test('the pianos: the further down the pedal, the more the other strings r
   }
 });
 
-if (failures) { console.log(`\n${failures} failed`); process.exit(1); }
-console.log('\nall passed');
+await done();
