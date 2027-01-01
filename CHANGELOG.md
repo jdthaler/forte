@@ -16,6 +16,101 @@ Releases up to Forte 0.3.0 are tagged in git as `forte-vX.Y.Z` or
 `<instrument>-vX.Y.Z`, for example `piano-v0.1.0`. Later releases are not
 tagged; this changelog and the commit titles record them.
 
+## 2027-01-01 — every instrument opens on two pictures of itself, without a word on them
+
+### Forte 0.71.0
+- **An instrument opens with its two most telling views on**, side by side (one above the other on a
+  phone): first the instrument itself, then what its physics does. It opened with none on, on its planet,
+  which is still there with every view turned off. The page remembers the views you turn on and off.
+- **The views open on Minimal**, the pictures alone, as the controls do. Basic and Advanced, at the
+  right of the views' bar, add words, or axes and numbers, and the browser remembers your choice.
+- Every page starts from this opening once: the views you had on, and how much they said, are forgotten.
+- The pictures that go with shared links show the same two views.
+
+### 2d CFTs 0.16.2
+- It opens on **Ring** and **Theory space** (*Lines* used to be among its first two).
+
+### Huygens Keyboard 0.15.1
+- **Where two oscillators lock** comes first among its views, then *Lamp firings*.
+
+### Chladni Plate 0.6.2
+- It opens on **Plate** and **Figures** (*Spectrum* used to be among its first two).
+
+### Star Keyboard 0.11.1
+- **The star** comes first among its views, then *Échelle diagram*.
+
+### Ringing Planets 0.6.2
+- It opens on **Planet** and **Inside** (*Spectrum* used to be among its first two).
+
+### Wind Harp 0.11.1
+- **Vortex street** comes first among its views, then *Lock-in map*.
+
+### Spring Keyboard 0.12.1
+- It opens on **The spring** and **Echoes** (*Spectrogram* used to be among its first two).
+
+### Storage Ring 0.9.2
+- It opens on **Bunch from the side** and **Phase space** (*Pickup, turn by turn* used to be among its first two).
+
+### Ion Chain 0.5.1
+- It opens on **Crystal** and **Modes** (*Spectrum* used to be among its first two).
+
+### Project 8 0.8.1
+- **The trap** comes first among its views, then *The receiver*.
+
+### CUORE 0.8.1
+- **The bolometer** comes first among its views, then *The pulses*.
+
+### Viola Organista 0.15.2
+- It opens on **String on the wheel** and **Schelleng diagram** (*Velocity of the string under the wheel* used to be among its first two).
+
+### Pyrophone 0.14.1
+- It opens on **Tube** and **Bifurcation diagram** (*Phase portrait of mode 1* used to be among its first two).
+
+### Singing Arc 0.12.1
+- **The arc** comes first among its views, then *V–I loop*.
+
+### Clavicylinder 0.8.2
+- It opens on **Bar** and **Under the cloth** (*Spectrum* used to be among its first two).
+
+### Tine Piano 0.18.2
+- It opens on **Slow motion: tine, tone bar, pickup** and **Pickup transfer** (*Spectrum* used to be among its first two).
+
+### Reed Piano 0.17.2
+- It opens on **Slow motion: reed, hammer and pickup slot** and **Pickup capacitance C(y)** (*Spectrum* used to be among its first two).
+
+### Tangent Clavier 0.13.2
+- It opens on **Slow motion** and **Pickup comb** (*Spectrum* used to be among its first two).
+
+### Ondes Martenot 0.5.2
+- It opens on **Beat** and **Diffuseurs** (*Spectrum* used to be among its first two).
+
+### Trautonium 0.8.2
+- It opens on **Lamps** and **Circuits** (*Spectrum* used to be among its first two).
+
+### Electric Grand 0.17.3
+- It opens on **Slow motion: hammer, string, bridge force** and **What the piezo hears** (*Spectrum* used to be among its first two).
+
+### Sticky-Pad Piano 0.16.2
+- It opens on **Pad and reed, slow motion** and **What the pickup hears** (*Spectrum* used to be among its first two).
+
+### Pipe Organ 0.13.2
+- It opens on **Jet in the mouth** and **Pressure and flow** (*Spectrum* used to be among its first two).
+
+### Fortepiano 0.3.1
+- It opens on **Slow motion: hammer, string, bridge force** and **Moderator** (*Spectrum* used to be among its first two).
+
+### Carillon 0.12.2
+- It opens on **Bell and mode** and **Strike note** (*Spectrum* used to be among its first two).
+
+### Steel Pan 0.10.1
+- It opens on **The pan** and **Note area** (*Energy flow* used to be among its first two).
+
+### Cimbalom 0.5.2
+- It opens on **From the player’s seat** and **Strings and hammer** (*Decay* used to be among its first two).
+
+### Musical Saw 0.5.2
+- It opens on **The saw** and **The trap** (*Spectrogram* used to be among its first two).
+
 ## 2027-01-01 — nine instruments' addresses say their names; the Vortex Cyclotron, an instrument from Winklehner and IsoDAR's cyclotron
 
 ### Forte 0.70.0

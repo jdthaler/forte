@@ -26,7 +26,7 @@
 // `plugin.ready` marks an instrument whose native port is built and released as plugins (it has
 // a native/instruments/<id>/ folder). The plugins are stashed (docs/ROADMAP.md): no page offers them.
 
-export const FORTE_VERSION = '0.70.0';
+export const FORTE_VERSION = '0.71.0';
 
 // Where each instrument's page keeps its settings in the browser.
 export const paramsStore = (id) => `forte/${id}/params/v1`;
@@ -81,7 +81,7 @@ export const INSTRUMENTS = [
     accent: '#b18cff',
   },
   {
-    id: '2dcft', name: '2d CFTs', section: 'phenomena', world: 'rings', ready: true, version: '0.16.1', added: '2026-12-12', trim: -2,
+    id: '2dcft', name: '2d CFTs', section: 'phenomena', world: 'rings', ready: true, version: '0.16.2', added: '2026-12-12', trim: -2,
     plugin: { code: 'Ckey', ready: true, ns: 'cft' },
     line: 'A conformal field theory on a ring, heated by each strike.',
     tagline: 'Every key a ring of a two-dimensional conformal field theory, from the Ising model through the whole catalog with central charge 1 to the known theories past it, sized so its lightest state is the note: a strike heats it, every state sounds at its energy as loud as the heat it holds, and the radius moves the lines from a harmonic series to a bell.',
@@ -105,7 +105,7 @@ export const INSTRUMENTS = [
     accent: '#e6c15a',
   },
   {
-    id: 'huygens', name: 'Huygens Keyboard', section: 'phenomena', world: 'molten', ready: true, version: '0.15.0', trim: 9.5,
+    id: 'huygens', name: 'Huygens Keyboard', section: 'phenomena', world: 'molten', ready: true, version: '0.15.1', trim: 9.5,
     plugin: { code: 'Huyg', ready: true },
     line: 'Neon lamps that pull each other into tune.',
     tagline: 'Relaxation oscillators that pull each other into just intonation — Arnold tongues you can play.',
@@ -137,7 +137,7 @@ export const INSTRUMENTS = [
     accent: '#e8a65c',
   },
   {
-    id: 'chladni', name: 'Chladni Plate', section: 'phenomena', world: 'dunes', ready: true, version: '0.6.1', trim: -3.5,
+    id: 'chladni', name: 'Chladni Plate', section: 'phenomena', world: 'dunes', ready: true, version: '0.6.2', trim: -3.5,
     plugin: { code: 'Chla', ready: true },
     line: 'Bowed brass plates, their still lines drawn in sand.',
     tagline: 'Every key a square brass plate clamped at its centre and bowed at its edge, as Chladni bowed his: a finger on a nodal line picks the figure, and sand on the plate runs to the lines that stay still.',
@@ -145,7 +145,7 @@ export const INSTRUMENTS = [
     accent: '#e0b65a',
   },
   {
-    id: 'stars', name: 'Star Keyboard', section: 'phenomena', world: 'rings', ready: true, version: '0.11.0', trim: 7,
+    id: 'stars', name: 'Star Keyboard', section: 'phenomena', world: 'rings', ready: true, version: '0.11.1', trim: 7,
     plugin: { code: 'Star', ready: true },
     line: 'Stars kept ringing by the churning gas inside them.',
     tagline: 'Every key a star whose oscillations are rung continuously by convection, from dwarfs like the Sun to red giants: combs of modes that breathe rather than strike.',
@@ -161,7 +161,7 @@ export const INSTRUMENTS = [
     accent: '#7fc7ff',
   },
   {
-    id: 'planets', name: 'Ringing Planets', section: 'phenomena', world: 'rings', ready: true, version: '0.6.1', trim: 12.5,
+    id: 'planets', name: 'Ringing Planets', section: 'phenomena', world: 'rings', ready: true, version: '0.6.2', trim: 12.5,
     plugin: { code: 'Plnt', ready: true },
     after: 'the free oscillations of the Earth',
     line: 'The Earth, Mars or Moon, ringing after a great quake.',
@@ -178,7 +178,7 @@ export const INSTRUMENTS = [
     accent: '#f4d438',
   },
   {
-    id: 'windharp', name: 'Wind Harp', section: 'phenomena', world: 'dunes', ready: true, version: '0.11.0', trim: -4,
+    id: 'windharp', name: 'Wind Harp', section: 'phenomena', world: 'dunes', ready: true, version: '0.11.1', trim: -4,
     plugin: { code: 'WHrp', ready: true },
     line: 'Strings sung by the wind, climbing their harmonics.',
     tagline: 'Strings sung by the wind: the vortices they shed lock onto one of their harmonics, and hop up the series as the wind rises.',
@@ -210,7 +210,7 @@ export const INSTRUMENTS = [
     accent: '#ff6ad5',
   },
   {
-    id: 'springs', name: 'Spring Keyboard', section: 'phenomena', world: 'dunes', ready: true, version: '0.12.0', trim: 11.5,
+    id: 'springs', name: 'Spring Keyboard', section: 'phenomena', world: 'dunes', ready: true, version: '0.12.1', trim: 11.5,
     plugin: { code: 'Sprg', ready: true },
     line: 'Struck steel coils whose every echo is a chirp.',
     tagline: 'Struck steel coils, each cut to sound its note; their waves travel at different speeds by pitch, so every echo arrives as a chirp.',
@@ -226,7 +226,7 @@ export const INSTRUMENTS = [
     accent: '#9fb4ff',
   },
   {
-    id: 'storagering', name: 'Storage Ring', section: 'devices', world: 'ice', ready: true, version: '0.9.1', trim: -0.5,
+    id: 'storagering', name: 'Storage Ring', section: 'devices', world: 'ice', ready: true, version: '0.9.2', trim: -0.5,
     plugin: { code: 'Stor', ready: true },
     line: 'An accelerator’s beam, kicked and heard as it goes round.',
     tagline: 'Every key a particle accelerator’s storage ring, heard through a beam pickup: kicked bunches whose oscillation fades and recoheres.',
@@ -242,7 +242,7 @@ export const INSTRUMENTS = [
     accent: '#b79cff',
   },
   {
-    id: 'ionchain', name: 'Ion Chain', section: 'devices', world: 'ice', ready: true, version: '0.5.0', trim: 1.5,
+    id: 'ionchain', name: 'Ion Chain', section: 'devices', world: 'ice', ready: true, version: '0.5.1', trim: 1.5,
     plugin: { code: 'Ionc', ready: true },
     line: 'A string of trapped ions, kicked by a laser pulse.',
     tagline: 'Every key a radio-frequency trap holding a string of ions, the crystal of a trapped-ion quantum computer: a laser pulse kicks them, they ring together in their normal modes (1, √3, √(29/5) … of the trap’s frequency, more with every ion), and the trap’s electrodes hear the current they drive.',
@@ -274,7 +274,7 @@ export const INSTRUMENTS = [
     accent: '#7fd8c4',
   },
   {
-    id: 'project8', name: 'Project 8', section: 'devices', world: 'ice', ready: true, version: '0.8.0', trim: -2,
+    id: 'project8', name: 'Project 8', section: 'devices', world: 'ice', ready: true, version: '0.8.1', trim: -2,
     plugin: { code: 'Proj', ready: true },
     line: 'A single trapped electron, heard by its radiation.',
     tagline: 'Every key a magnetic trap holding one electron, heard by its cyclotron radiation as the Project 8 neutrino-mass experiment hears it: a tone that chirps up as the electron cools, wavers as it bounces, and stops when it escapes.',
@@ -282,7 +282,7 @@ export const INSTRUMENTS = [
     accent: '#c99bff',
   },
   {
-    id: 'cuore', name: 'CUORE', section: 'devices', world: 'ice', ready: true, version: '0.8.0', trim: 15,
+    id: 'cuore', name: 'CUORE', section: 'devices', world: 'ice', ready: true, version: '0.8.1', trim: 15,
     plugin: { code: 'Cuor', ready: true },
     line: 'Crystals near absolute zero, and their pulses of heat.',
     tagline: 'Every key one of CUORE’s tellurium dioxide crystals, ten thousandths of a degree above absolute zero under the Gran Sasso: its heater fires pulses of heat at the note’s rate, sped up, and a germanium thermistor turns each into a voltage, rising as the electrons warm and fading as the crystal cools through its Teflon holders.',
@@ -298,7 +298,7 @@ export const INSTRUMENTS = [
     accent: '#ff7b6b',
   },
   {
-    id: 'organista', name: 'Viola Organista', section: 'experimental', world: 'giant', ready: true, version: '0.15.1', trim: 3,
+    id: 'organista', name: 'Viola Organista', section: 'experimental', world: 'giant', ready: true, version: '0.15.2', trim: 3,
     plugin: { code: 'Viol', ready: true },
     after: "Leonardo da Vinci’s design (1488)",
     line: 'Leonardo’s keyboard of strings bowed by rosined wheels.',
@@ -316,7 +316,7 @@ export const INSTRUMENTS = [
     accent: '#9fe7ff',
   },
   {
-    id: 'pyrophone', name: 'Pyrophone', section: 'experimental', world: 'copper', ready: true, version: '0.14.0', trim: -3.5,
+    id: 'pyrophone', name: 'Pyrophone', section: 'experimental', world: 'copper', ready: true, version: '0.14.1', trim: -3.5,
     plugin: { code: 'Pyro', ready: true },
     after: "Frédéric Kastner’s flame organ (1873)",
     line: 'Flames that sing in glass tubes, an organ of 1873.',
@@ -325,7 +325,7 @@ export const INSTRUMENTS = [
     accent: '#ff7a45',
   },
   {
-    id: 'arc', name: 'Singing Arc', section: 'experimental', world: 'molten', ready: true, version: '0.12.0', trim: 20.5,
+    id: 'arc', name: 'Singing Arc', section: 'experimental', world: 'molten', ready: true, version: '0.12.1', trim: 20.5,
     plugin: { code: 'SArc', ready: true },
     after: "William Duddell’s singing arc (1900)",
     line: 'An electric arc lamp that sings, its own loudspeaker.',
@@ -379,7 +379,7 @@ export const INSTRUMENTS = [
     accent: '#a8e6cf',
   },
   {
-    id: 'clavicylinder', name: 'Clavicylinder', section: 'experimental', world: 'giant', ready: true, version: '0.8.1', trim: 2,
+    id: 'clavicylinder', name: 'Clavicylinder', section: 'experimental', world: 'giant', ready: true, version: '0.8.2', trim: 2,
     plugin: { code: 'Clcy', ready: true },
     after: "Ernst Chladni’s clavicylinder (1800)",
     line: 'Iron bars stroked by a turning cylinder of wet glass.',
@@ -388,7 +388,7 @@ export const INSTRUMENTS = [
     accent: '#9fd8c4',
   },
   {
-    id: 'tines', name: 'Tine Piano', section: 'electric', world: 'molten', ready: true, version: '0.18.1', trim: -3,
+    id: 'tines', name: 'Tine Piano', section: 'electric', world: 'molten', ready: true, version: '0.18.2', trim: -3,
     plugin: { code: 'Tine', ready: true },
     after: 'the Fender Rhodes',
     line: 'Tuning forks of steel, heard through magnetic pickups.',
@@ -406,7 +406,7 @@ export const INSTRUMENTS = [
     accent: '#f0b35a',
   },
   {
-    id: 'reeds', name: 'Reed Piano', section: 'electric', world: 'molten', ready: true, version: '0.17.1', trim: 0,
+    id: 'reeds', name: 'Reed Piano', section: 'electric', world: 'molten', ready: true, version: '0.17.2', trim: 0,
     plugin: { code: 'Reed', ready: true },
     after: 'the Wurlitzer 200A',
     line: 'Struck steel reeds, heard as a changing capacitor.',
@@ -415,7 +415,7 @@ export const INSTRUMENTS = [
     accent: '#e8a0c8',
   },
   {
-    id: 'tangent', name: 'Tangent Clavier', section: 'electric', world: 'molten', ready: true, version: '0.13.1', trim: 4.5,
+    id: 'tangent', name: 'Tangent Clavier', section: 'electric', world: 'molten', ready: true, version: '0.13.2', trim: 4.5,
     plugin: { code: 'Clav', ready: true },
     after: 'the Hohner Clavinet',
     line: 'Strings pinned to an anvil by rubber tips, all twang.',
@@ -424,7 +424,7 @@ export const INSTRUMENTS = [
     accent: '#c6e36a',
   },
   {
-    id: 'ondes', name: 'Ondes Martenot', section: 'electric', world: 'molten', ready: true, version: '0.5.1', trim: -4.5,
+    id: 'ondes', name: 'Ondes Martenot', section: 'electric', world: 'molten', ready: true, version: '0.5.2', trim: -4.5,
     plugin: { code: 'Onde', ready: true },
     after: 'Maurice Martenot’s ondes musicales (1928), with its keyboard, ribbon and diffuseurs',
     line: 'Two radio oscillators beating, played by keys or a ribbon.',
@@ -442,7 +442,7 @@ export const INSTRUMENTS = [
     accent: '#e9b860',
   },
   {
-    id: 'trautonium', name: 'Trautonium', section: 'electric', world: 'molten', ready: true, version: '0.8.1', trim: -4,
+    id: 'trautonium', name: 'Trautonium', section: 'electric', world: 'molten', ready: true, version: '0.8.2', trim: -4,
     plugin: { code: 'Trau', ready: true },
     after: 'Friedrich Trautwein’s Trautonium (1930) and Oskar Sala’s Mixtur-Trautonium',
     line: 'A flashing neon lamp, its pitch slid along a wire.',
@@ -460,7 +460,7 @@ export const INSTRUMENTS = [
     accent: '#e8b25c',
   },
   {
-    id: 'electricgrand', name: 'Electric Grand', section: 'electric', world: 'molten', ready: true, version: '0.17.2', trim: 3.5,
+    id: 'electricgrand', name: 'Electric Grand', section: 'electric', world: 'molten', ready: true, version: '0.17.3', trim: 3.5,
     plugin: { code: 'EGrd', ready: true },
     after: 'the Yamaha CP-70',
     line: 'A stage grand: real strings, and pickups for a soundboard.',
@@ -469,7 +469,7 @@ export const INSTRUMENTS = [
     accent: '#7fb2ff',
   },
   {
-    id: 'stickypad', name: 'Sticky-Pad Piano', section: 'electric', world: 'molten', ready: true, version: '0.16.1', trim: -4.5,
+    id: 'stickypad', name: 'Sticky-Pad Piano', section: 'electric', world: 'molten', ready: true, version: '0.16.2', trim: -4.5,
     plugin: { code: 'Pnet', ready: true },
     after: 'the Hohner Pianet',
     line: 'Sticky pads that pluck steel reeds, with no hammers.',
@@ -505,7 +505,7 @@ export const INSTRUMENTS = [
     accent: '#f4d39b',
   },
   {
-    id: 'pipes', name: 'Pipe Organ', section: 'traditional', world: 'giant', ready: true, version: '0.13.1', trim: 2,
+    id: 'pipes', name: 'Pipe Organ', section: 'traditional', world: 'giant', ready: true, version: '0.13.2', trim: 2,
     plugin: { code: 'Pipe', ready: true },
     after: 'the Baroque pipe organ',
     line: 'Jets of air at the mouths of the pipes, on a shared wind.',
@@ -514,7 +514,7 @@ export const INSTRUMENTS = [
     accent: '#9fb4ff',
   },
   {
-    id: 'fortepiano', name: 'Fortepiano', section: 'traditional', world: 'giant', ready: true, version: '0.3.0', added: '2026-12-19', trim: -0.5,
+    id: 'fortepiano', name: 'Fortepiano', section: 'traditional', world: 'giant', ready: true, version: '0.3.1', added: '2026-12-19', trim: -0.5,
     plugin: { code: 'Fort', ready: true },
     after: 'the Viennese fortepiano of Anton Walter, Mozart’s piano (about 1790)',
     line: 'Mozart’s piano: leather hammers, thin strings, quick tone.',
@@ -532,7 +532,7 @@ export const INSTRUMENTS = [
     accent: '#d9b77e',
   },
   {
-    id: 'carillon', name: 'Carillon', section: 'traditional', world: 'copper', ready: true, version: '0.12.1', trim: 3.5,
+    id: 'carillon', name: 'Carillon', section: 'traditional', world: 'copper', ready: true, version: '0.12.2', trim: 3.5,
     plugin: { code: 'Carl', ready: true },
     after: 'the Flemish carillon (Hemony bells, 1650s)',
     line: 'Tower bells, heard at a pitch your ear makes up.',
@@ -550,7 +550,7 @@ export const INSTRUMENTS = [
     accent: '#e0a43c',
   },
   {
-    id: 'steelpan', name: 'Steel Pan', section: 'traditional', world: 'copper', ready: true, version: '0.10.0', trim: 2.5,
+    id: 'steelpan', name: 'Steel Pan', section: 'traditional', world: 'copper', ready: true, version: '0.10.1', trim: 2.5,
     plugin: { code: 'Stee', ready: true },
     after: 'the Trinidad steelpan (1940s)',
     line: 'An oil drum hammered into notes that bloom an octave up.',
@@ -612,7 +612,7 @@ export const INSTRUMENTS = [
     accent: '#e8cf7a',
   },
   {
-    id: 'cimbalom', name: 'Cimbalom', section: 'traditional', world: 'giant', ready: true, version: '0.5.1', trim: 7,
+    id: 'cimbalom', name: 'Cimbalom', section: 'traditional', world: 'giant', ready: true, version: '0.5.2', trim: 7,
     plugin: { code: 'Cimb', ready: true },
     after: 'Schunda’s concert cimbalom (Budapest, 1874) and the hammered dulcimer',
     line: 'Strings in fours, struck by hand-held hammers.',
@@ -648,7 +648,7 @@ export const INSTRUMENTS = [
     accent: '#d9a066',
   },
   {
-    id: 'saw', name: 'Musical Saw', section: 'traditional', world: 'copper', ready: true, version: '0.5.1', trim: 0,
+    id: 'saw', name: 'Musical Saw', section: 'traditional', world: 'copper', ready: true, version: '0.5.2', trim: 0,
     plugin: { code: 'Musi', ready: true },
     after: 'the singing saw of vaudeville and folk players',
     line: 'A bent, bowed blade, with the note caught in its curve.',

@@ -1,21 +1,21 @@
-forte fortepiano 0.3.0
+forte fortepiano 0.3.1
 hardness 0.20000000000000001
 hammerMass 4
 strike 0.5
-damper 2
-sympathy 0.29999999999999999
-fullRange 0
 moderator 0
 cloth 1
+fullRange 0
 wire 0
 stringing 2
 detune 1.5
-stiffness 0
 stretch 1
-loss 0.25
+stiffness 0
 kc 1
 longi 1
+loss 0.25
 boardH 8
+damper 2
+sympathy 0.29999999999999999
 room 0.17999999999999999
 venue 1
 volume 0.80000000000000004
