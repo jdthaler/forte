@@ -4,10 +4,9 @@
 //             works; audio, Enable MIDI (until MIDI is on: the MIDI panel is its
 //             status) and Panic;
 //   views     a bar, then the pictures only, the ones turned on sharing the space in rows.
-//             The bar has a toggle for each view, the main ones first (cards marked
-//             data-perform). A tap turns it on or off; a page opens with none on, on the
-//             planet under it (shared/world.js). Then how much the views say, and a button
-//             that folds them away;
+//             The bar has a toggle for each view, the main two first (cards marked
+//             data-perform): a page opens with those on, and a tap turns a view on or off.
+//             Then how much the views say, and a button that folds them away;
 //   controls  a bar, with the presets (and "Default settings", which stands in for the page's
 //             Reset button) at its left and at its right how many controls to show, Minimal | Basic |
 //             Advanced, and the button that hides them; then the Controls panel (#controls). Minimal,
@@ -63,7 +62,7 @@ const prefs = (() => {
   try { s = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch { /* corrupt */ }
   const flags = (o) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([, v]) => typeof v === 'boolean'));
   return { // keep only well-formed stored values
-    views: flags(s.views), // each view turned on or off; the rest are off (in a plugin's window, which has no planet, the main ones on)
+    shown: flags(s.shown), // each view turned on or off; of the rest, the main ones are on
     kb: SIZES.includes(s.kb) ? s.kb : touch ? 'l' : 'm',
     start: Number.isInteger(s.start) ? s.start : null, // the first key shown
   };
@@ -166,7 +165,7 @@ const viewKey = (c, i) => c.id || viewName(c, i).toLowerCase().replace(/[^a-z0-9
 let touring = null;
 const views = shown.map((card, i) => {
   const key = viewKey(card, i);
-  return { card, key, toggle: null, name: viewName(card, i), on: () => (touring ? touring.has(key) : prefs.views[key] ?? (inPlugin && main.includes(card))) };
+  return { card, key, toggle: null, name: viewName(card, i), on: () => (touring ? touring.has(key) : prefs.shown[key] ?? main.includes(card)) };
 });
 // A view's canvas is a picture to a screen reader: named by its view and described by its
 // caption (which waits behind the view's ⓘ).
@@ -187,7 +186,7 @@ if (viewsEl && shown.length && mainEl) {
     v.toggle = button(viewName(v.card, 0), 'Show or hide this view');
     v.toggle.addEventListener('click', () => {
       if (touring) { if (!touring.delete(v.key)) touring.add(v.key); } // for this step of the tour only
-      else { prefs.views[v.key] = !v.on(); save(); }
+      else { prefs.shown[v.key] = !v.on(); save(); }
       apply(); unfocus(v.toggle);
     });
     bars.views.row.appendChild(v.toggle);

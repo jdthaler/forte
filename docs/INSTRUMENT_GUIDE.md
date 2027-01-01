@@ -656,10 +656,10 @@ What to know before changing any of it:
 - **The views: pictures only.** The views that are
   on share their panel in rows, as many abreast (up to four) as gives
   each the most room, so a short panel puts them side by side and a tall
-  one stacks them; a short last row stretches across. A page opens with
-  none on, on its planet (Jesse, 2026-12-27), and remembers the ones turned on.
-  The toggles of the cards marked `data-perform` (one or two:
-  `test/site-tests.mjs` checks) come first. A card's `.caption` waits behind an ⓘ in
+  one stacks them; a short last row stretches across. A page opens with its
+  two most iconic ones on (Jesse, 2027-01-01), the cards marked `data-perform`
+  (two: `test/site-tests.mjs` checks), whose toggles come first, and remembers
+  which are turned on and off. A card's `.caption` waits behind an ⓘ in
   its title, and opens in a small window right by that ⓘ (`shared/info.js`),
   with the view's numbers under it: its `.details`, a mode table, a string's
   length and tension, whatever the picture is drawn from. They stay live
@@ -668,8 +668,8 @@ What to know before changing any of it:
   checks); a legend, and a readout of a few words in the title, may.
 - **How much a view says: Minimal | Basic | Advanced** (`shared/plot.js`; the switch, `.forte-view-levels`,
   is at the right of the views' bar, on a phone held upright under the views, whether or not a view is on (Jesse, 2026-12-27), and the browser remembers it
-  for every page in `forte/view-level`). *Minimal* is the picture, its title and what can be dragged.
-  *Basic*, as pages open, is for someone who has never read an axis: a few plain words, true ones, with no
+  for every page in `forte/view-level/v2`). *Minimal*, as pages open, is the picture, its title and what can be dragged.
+  *Basic* is for someone who has never read an axis: a few plain words, true ones, with no
   symbol, unit or number on an axis. *Advanced* must satisfy a physicist: every axis named, with its unit
   and numbers (say what a decibel is relative to, and what is drawn larger than it is), a scale bar on a
   drawing, a key to a map's colours, the values at the pointer, and tools. Write each view once:
@@ -736,8 +736,10 @@ To fit in:
   its card, under an `<h3>`: a `<table class="modes">`, a `<dl id="info">`,
   or a `<div class="facts">` of `<span>`s, one to a line. Keep the readout in
   the title (`.muted`) short enough for one line with two views abreast.
-- Mark the one or two views that best show the instrument playing with
-  `data-perform` on their `.card`: their toggles come first. Draw them to
+- Mark the two views that could only be this instrument's with `data-perform`
+  on their `.card`: the page opens with them on, in the order they have in the page, without a word
+  on them (Minimal). Put the instrument itself first (the gong, the pipe, the star), then what its
+  physics does; a plain spectrum is the last choice. Draw them to
   read as pictures, and let their canvases stretch: a link's preview
   (`tools/make-previews.mjs`) shows them with no text.
 - Keep sliders, menus and buttons out of the views. A custom control

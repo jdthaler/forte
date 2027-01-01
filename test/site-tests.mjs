@@ -651,10 +651,10 @@ test('every view is a picture: tables and lists of numbers wait behind its ⓘ (
   }
 });
 
-test('instrument pages mark the one or two views that come first (data-perform)', () => {
+test('instrument pages mark the two views they open with (data-perform)', () => {
   for (const i of [...ready, { id: 'docs/template' }]) {
     const n = (read(`${i.id}/index.html`).match(/<div class="card"[^>]* data-perform[\s>]/g) || []).length;
-    assert.ok(n >= 1 && n <= 2, `${i.id}: ${n} views marked data-perform`);
+    assert.equal(n, 2, `${i.id}: ${n} views marked data-perform`);
   }
 });
 test('a control surface (data-control) is a control, not a view: never marked data-perform', () => {
