@@ -177,7 +177,7 @@
    "title": "Inspiral merger ringdown chirps"
   }
  ],
- "bowed": [
+ "organista": [
   {
    "file": "01-chorale-in-g-the-treadle-swells-the-phrase.m4a",
    "title": "Chorale in g the treadle swells the phrase"
@@ -589,7 +589,7 @@
    "title": "Compass c2 to f6"
   }
  ],
- "clavier": [
+ "tangent": [
   {
    "file": "01-funky-riff-in-e-minor.m4a",
    "title": "Funky riff in e minor"
@@ -687,7 +687,7 @@
    "title": "The real heater clicks"
   }
  ],
- "drums": [
+ "timpani": [
   {
    "file": "01-timpani-with-a-roll-and-a-pedal-glide.m4a",
    "title": "Timpani with a roll and a pedal glide"
@@ -875,7 +875,7 @@
    "title": "Hanging then clamped"
   }
  ],
- "grand": [
+ "electricgrand": [
   {
    "file": "01-cp70-ballad.m4a",
    "title": "Cp70 ballad"
@@ -909,7 +909,7 @@
    "title": "Stereo tremolo slow then fast"
   }
  ],
- "harmonium": [
+ "freereed": [
   {
    "file": "01-old-hundredth-on-the-8-foot-and-voix-celeste.m4a",
    "title": "Old hundredth on the 8 foot and voix celeste"
@@ -1263,7 +1263,7 @@
    "title": "Souffle and gambe through the springs"
   }
  ],
- "organ": [
+ "tonewheel": [
   {
    "file": "01-jazz-comping-perc-3rd-leslie-slow.m4a",
    "title": "Jazz comping perc 3rd leslie slow"
@@ -1297,7 +1297,7 @@
    "title": "Mains 50Hz on a 60Hz organ"
   }
  ],
- "pianet": [
+ "stickypad": [
   {
    "file": "01-moody-minor-phrase.m4a",
    "title": "Moody minor phrase"
@@ -1331,7 +1331,7 @@
    "title": "Phrase through a valve combo"
   }
  ],
- "piano": [
+ "ribbon": [
   {
    "file": "00-concert-grand-steel-wire.m4a",
    "title": "Concert grand steel wire"
@@ -1659,7 +1659,7 @@
    "title": "Phase turned away"
   }
  ],
- "ring": [
+ "storagering": [
   {
    "file": "01-kicked-chords-recohering.m4a",
    "title": "Kicked chords recohering"

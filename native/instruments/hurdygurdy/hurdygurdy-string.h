@@ -1,4 +1,4 @@
-// hurdygurdy-string.h — one string on the wheel, as the Viola Organista's (bowed-string.h): a
+// hurdygurdy-string.h — one string on the wheel, as the Viola Organista's (organista-string.h): a
 // digital waveguide in velocity waves (McIntyre, Schumacher & Woodhouse 1983; Smith 1992).
 //
 //   bridge or chien ──(2·Db)── wheel ──(2·Dn)── nut or tangent        x = 0 at the bridge
@@ -7,7 +7,7 @@
 // string's own losses. The far end (the nut, or the tangent that stops it) reflects with −1, and
 // moves when a tangent lands: only the wheel's far side changes length. At the wheel the friction
 // force enters both ways with the admittance 1/(2Z₀) and is solved implicitly every step
-// (bowed::frictionForce). The bridge end either sits on the shared bridge, whose velocity the
+// (organista::frictionForce). The bridge end either sits on the shared bridge, whose velocity the
 // engine solves for every string at once, or (the trompette) on the chien. Each string runs at
 // fs·os, its forces low-passed and decimated. No torsional waves: the Viola Organista's steel
 // strings need them more than gut does.
@@ -36,7 +36,7 @@ class HurdyString {
 
   // One output sample on the shared bridge, the other strings' share of its velocity Vo held: the
   // force on the bridge.
-  double tick(double Vo, double kself, double vB, double FN, const bowed::Friction &Fr) {
+  double tick(double Vo, double kself, double vB, double FN, const organista::Friction &Fr) {
     double f = 0;
     for (int j = 0; j < os; j++) {
       f = run(bridge(Vo + kself * ob));
@@ -46,7 +46,7 @@ class HurdyString {
   }
   // One output sample on the chien (the trompette): its force on the board through the chien's
   // foot, low-passed and decimated as the bridge forces are.
-  double tickChien(Chien &c, double Ft, double m, double zeta, double vB, double FN, const bowed::Friction &Fr) {
+  double tickChien(Chien &c, double Ft, double m, double zeta, double vB, double FN, const organista::Friction &Fr) {
     double f = 0;
     const double dt = 1 / fs;
     for (int j = 0; j < os; j++) {
@@ -67,7 +67,7 @@ class HurdyString {
   const int mask;
   int w = 0, wn = 0;
   double ob = 0, lb = 0, ln = 0, v = 0, F = 0, Z = 0, ftau = 0, fa = 1, damp = 1, dampT = 1;
-  bowed::FrictionState st;
+  organista::FrictionState st;
   std::array<Biquad, 2> aa;
   std::vector<double> fb, nl; // bridge → wheel → bridge, wheel → nut → wheel
   int64_t nSlip = 0, t = 0, stuck = 0;
@@ -86,7 +86,7 @@ class HurdyString {
     fb[w] = V - a;
     return Z * (2 * a - V);
   }
-  void bow(double vB, double FN, const bowed::Friction &Fr);
+  void bow(double vB, double FN, const organista::Friction &Fr);
 };
 
 } // namespace forte::hurdygurdy

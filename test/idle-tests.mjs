@@ -17,7 +17,7 @@ const HIDING = {
   carillon: [{ asym: 0 }],
   gongs: [{ strike: 0 }],
   dunes: [{ theory: 'layer' }],
-  ring: [{ pickup: 'delta' }],
+  storagering: [{ pickup: 'delta' }],
   quantum: [{ potential: 'harmonic' }],
   birdsong: [{ syllable: 'trill' }, { syllable: 'warble' }],
 };

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="../shared/boot.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tonewheel Organ · Forte</title>
+  <meta name="description" content="91 spinning gear-driven wheels, bouncing key contacts, a scanner on an LC delay line and a rotating Doppler horn.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Forte">
+  <meta property="og:title" content="Tonewheel Organ · Forte">
+  <meta property="og:description" content="91 spinning gear-driven wheels, bouncing key contacts, a scanner on an LC delay line and a rotating Doppler horn.">
+  <meta property="og:url" content="https://forte.jthaler.net/tonewheel/">
+  <meta property="og:image" content="https://forte.jthaler.net/tonewheel/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Tonewheel Organ’s page in Forte, playing a chord">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../shared/forte.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="icon" href="../icons/favicon-32.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Forte">
+</head>
+<body data-instrument="tonewheel" data-world="molten" data-space="Leslie fast/slow" data-space-mode="tap">
+  <div class="forte-edge" aria-hidden="true"></div>
+  <header>
+    <div class="brand">
+      <nav data-forte-nav></nav>
+      <h1>Tonewheel Organ</h1>
+      <span class="sub">a physically modelled B-3 and Leslie</span>
+    </div>
+    <div class="status">
+      <button id="start" class="primary">Start audio</button>
+      <button id="midi-btn">Enable MIDI</button>
+      <span id="midi" class="pill">MIDI off</span>
+      <span id="cpu" class="pill">audio off</span>
+      <button id="panic" title="Silence everything">Panic</button>
+    </div>
+  </header>
+
+  <main>
+    <aside id="controls">
+      <div class="preset-row">
+        <select id="preset" aria-label="Preset"></select>
+        <button id="reset">Reset</button>
+      </div>
+      <div id="groups"></div>
+    </aside>
+
+    <section id="views">
+      <div class="card" data-control id="console" data-view="Drawbars">
+        <div class="drawbar-wrap">
+          <div id="drawbars" role="group" aria-label="Drawbars"></div>
+          <input id="registration" aria-label="Registration" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="swell-wrap">
+          <div class="ft">Swell</div>
+          <div id="swell" class="swell" tabindex="0" role="slider" aria-label="Expression pedal" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="1" title="Expression (swell) pedal: drag, scroll or ↑ ↓">
+            <div class="track"><div class="fill"></div><div class="shoe"></div></div>
+          </div>
+          <b id="swell-read" class="ft"></b>
+        </div>
+        <div class="switches">
+          <div class="sw-group" data-group="perc">
+            <div class="tilts" id="perc">
+              <div><span class="tilt-name">Percussion</span><button class="tilt" data-k="percOn" aria-label="Percussion on"><span>On</span><span>Off</span></button></div>
+              <div><span class="tilt-name">Loudness</span><button class="tilt" data-k="percSoft" aria-label="Percussion soft"><span>Soft</span><span>Normal</span></button></div>
+              <div><span class="tilt-name">Decay</span><button class="tilt" data-k="percFast" aria-label="Percussion fast decay"><span>Fast</span><span>Slow</span></button></div>
+              <div><span class="tilt-name">Harmonic</span><button class="tilt" data-k="percThird" aria-label="Percussion on the third harmonic"><span>Third</span><span>Second</span></button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="card" data-perform id="gen-card">
+          <div class="card-head"><h2>Tone generator — 91 wheels</h2><span class="plain-line">all keys share these wheels</span><span class="muted" id="gen-mode"></span></div>
+          <canvas id="generator"></canvas>
+          <div class="caption" id="gen-caption">Bars: each wheel’s tuning error vs equal temperament (gears are small-integer ratios). Glow: wheels the held keys are drawing on. Hover for details.</div>
+          <div class="details">
+            <h3>What <span id="focus-name2">C4</span> really plays</h3>
+            <table id="analysis"></table>
+          </div>
+        </div>
+        <div class="card" data-perform id="leslie-card">
+          <div class="card-head"><h2>Leslie, from above</h2><span class="plain-line">the sound sweeps past you as it turns</span><span class="muted" id="leslie-read"></span></div>
+          <canvas id="leslie-view"></canvas>
+          <div class="caption">The horn and the drum turning in their cabinet, and the two microphones, to scale. Drag the right one’s ring to move the pair nearer or farther off and wider or closer together; tap the cabinet to change its speed.</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="card" id="scan-card">
+          <div class="card-head"><h2>Vibrato scanner</h2><span class="plain-line">blue: the pitch falls, amber: it rises</span><span class="muted" id="scan-read"></span></div>
+          <canvas id="scanner"></canvas>
+          <div class="caption">The vibrato is a delay that swings. The organ’s signal comes in at the left and runs down a line of coils and capacitors, each section holding it back a little (Delay per LC section), and a scanner turned by the generator’s motor picks it up further and further along, then back. The numbers are the delay there. Below, where the scanner has been in the last half second: blue as it moves away, when every wave reaches it later than the one before and the pitch falls, and amber as it comes back, when the pitch rises by as much. V1, V2 and V3 sweep more and more of the line: tap one to choose it. The large dots are the nine taps it is wired to, as on a B-3: farther apart in the middle of V2 and V3, so the pitch swings furthest half way along. The C settings are the chorus: the same sweep, mixed with about three times as much of the signal as it came in.</div>
+        </div>
+        <div class="card" id="out-card">
+          <div class="card-head"><h2>Output</h2><span class="plain-line">the tones you hear, and their wave</span><span class="muted">live spectrum · markers: the nine tones of <b id="focus-name">C4</b></span></div>
+          <canvas id="output"></canvas>
+        </div>
+        <div class="card" data-view="Spectrogram">
+          <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the nine tones of the last key, in drawbar colours</span></div>
+          <canvas id="spectrogram"></canvas>
+          <div class="caption">Each drawbar is a steady line. Through the Leslie the lines wobble with the Doppler shift; switch from slow to fast and the treble (the horn, above 800 Hz) catches up in under a second while the bass (the drum) takes several.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="kb-help">
+      <span>Play with <kbd>Z</kbd>–<kbd>/</kbd> and <kbd>Q</kbd>–<kbd>]</kbd> rows</span>
+      <span>octave <kbd>←</kbd><kbd>→</kbd> <b id="oct"></b></span>
+      <span>expression <kbd>↑</kbd><kbd>↓</kbd> <b id="ctl-read"></b></span>
+      <span>Leslie slow/fast <kbd>Space</kbd> · motor <kbd>`</kbd></span>
+    </div>
+    <div id="keyboard"></div>
+  </footer>
+
+  <div id="toast" hidden></div>
+  <script type="module" src="../shared/nav.js"></script>
+  <script type="module" src="src/tonewheel-main.js"></script>
+  <script type="module" src="src/tonewheel-tour.js"></script>
+</body>
+</html>

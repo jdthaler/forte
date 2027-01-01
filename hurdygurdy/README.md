@@ -14,7 +14,7 @@ the buzz. Players make it rhythmic with the coup de poignet, a
 jerk of the wrist on the crank at chosen points of each turn.
 
 Here every string is a bowed waveguide string, the wheel's friction solved
-implicitly at its contact as for the [Viola Organista](../bowed/README.md),
+implicitly at its contact as for the [Viola Organista](../organista/README.md),
 and the chien is a mass on a stiff, one-sided contact with the board, pulled
 by the string over it. You can hear what a sample cannot give you: the buzz
 starting at the crank speed where the drag first beats the chien's hold, and
@@ -219,7 +219,7 @@ tools/render-hurdygurdy.mjs                     node tools/render-hurdygurdy.mjs
 ```
 
 The friction, the loss filters and the plate are the Viola Organista's
-(`native/instruments/bowed/bowed-model.h`).
+(`native/instruments/organista/organista-model.h`).
 
 ## Simplifications
 
@@ -308,5 +308,5 @@ third.
   Computing Conf.* (Hamburg).
   [doi:10.5281/zenodo.851323](https://doi.org/10.5281/zenodo.851323). An
   acoustic hurdy-gurdy fitted with sensors to drive electronic sound.
-* [Viola Organista](../bowed/README.md) (Forte): the same stick–slip
+* [Viola Organista](../organista/README.md) (Forte): the same stick–slip
   bowing, by a wheel, of strings a keyboard brings to it.
