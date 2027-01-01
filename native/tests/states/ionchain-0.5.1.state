@@ -1,18 +1,16 @@
-forte springs 0.12.0
-springs 2
-spread 5
-family 1
-coil 1
-wire 1
-helix 6
-drive 0
-endLoss 0.01
-eta 0.000010000000000000001
-hand 0
-damper 4
-mallet 0.80000000000000004
-bead 1
-room 0.14999999999999999
+forte ionchain 0.5.1
+ions 1
+aniso 1.008
+beam 1
+waist 0.25
+angle 45
+pulse 0.050000000000000003
+distance 2
+side 45
+resist 20
+cool 0.29999999999999999
+coolOn 0
+room 0.25
 venue 1
 volume 0.80000000000000004
 pitch 0
@@ -34,4 +32,4 @@ glideOn 1
 slideOn 1
 pressOn 1
 liftOn 1
-preset 39
+preset 41

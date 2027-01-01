@@ -1,16 +1,12 @@
-forte stars 0.11.0
-family 0
+forte windharp 0.11.1
+wind 4.7400000000000002
+gust 0
+gustTime 1.5
+tuning 0
+n0 6
+unison 55
+q 500
 mass 1
-speedup 1000000
-spin 0
-coreRatio 5
-incl 60
-driving 0
-damping 1
-letGo 0
-slope 1
-flare 2.5
-growth 0.25
 room 0.25
 venue 1
 volume 0.80000000000000004
@@ -33,4 +29,4 @@ glideOn 1
 slideOn 1
 pressOn 1
 liftOn 1
-preset 31
+preset 29
