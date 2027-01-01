@@ -46,7 +46,7 @@ export const SECTIONS = [
   { id: 'phenomena', title: 'Physical phenomena', short: 'Phenomena',
     blurb: 'Keyboards made of phenomena rather than mechanisms: synchronising oscillators, nonlinear plates, black holes, wavefunctions, bubbles, chirping springs, stars, strings sung by the wind, lightning’s whistlers, the early universe’s sound and the ringing of whole planets, each played from the keys. Several have been modelled or sonified before; see the prior art and credits.' },
   { id: 'devices', title: 'Devices built to study physics', short: 'Devices',
-    blurb: 'Keyboards made of the apparatus physicists build to study nature: an accelerator’s storage ring and its RF cavities, a collider’s calorimeter crystals, the trap that weighs the neutrino and the magnet that listens for dark matter, each heard through the pickups and antennas that read it out.' },
+    blurb: 'Keyboards made of the apparatus physicists build to study nature: an accelerator’s storage ring and its RF cavities, a cyclotron for a neutrino experiment, a collider’s calorimeter crystals, the trap that weighs the neutrino and the magnet that listens for dark matter, each heard through the pickups and antennas that read it out.' },
   { id: 'experimental', title: 'Experiments from history', short: 'Experimental',
     blurb: 'Inventions that came and went: strings bowed by wheels, singing glass, flames in tubes, an arc lamp that sings and a voice.' },
   { id: 'electric', title: 'Electric instruments', short: 'Electric',
@@ -232,6 +232,14 @@ export const INSTRUMENTS = [
     tagline: 'Every key a particle accelerator’s storage ring, heard through a beam pickup: kicked bunches whose oscillation fades and recoheres.',
     physics: 'Accelerator physics · betatron decoherence · synchrotron motion',
     accent: '#6ec6ff',
+  },
+  {
+    id: 'cyclotron', name: 'Vortex Cyclotron', section: 'devices', world: 'ice', ready: true, version: '0.1.0', trim: -1.5,
+    plugin: { code: 'Vort', ready: true },
+    line: 'A beam so strong that it curls up into a whirlpool.',
+    tagline: 'Every key a cyclotron, whose beam is so strong that each bunch curls up into a ball under its own charge: held notes open up as it winds, and the harder you play, the sooner.',
+    physics: 'Cyclotrons · space charge · vortex motion',
+    accent: '#b79cff',
   },
   {
     id: 'ionchain', name: 'Ion Chain', section: 'devices', world: 'ice', ready: true, version: '0.5.0', trim: 1.5,

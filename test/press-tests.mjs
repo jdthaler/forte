@@ -21,7 +21,7 @@ const HOW = {
   pump: ['quantum'],
 };
 // the instruments whose notes hold, whose own pressure sets the level (forte/press.h Held)
-const HELD = ['voice', 'brass', 'clavicylinder', 'chladni', 'cristal', 'saw', 'resonator', 'ondes', 'trautonium', 'cellulophone', 'telharmonium',
+const HELD = ['voice', 'cyclotron', 'brass', 'clavicylinder', 'chladni', 'cristal', 'saw', 'resonator', 'ondes', 'trautonium', 'cellulophone', 'telharmonium',
   'organista', 'pyrophone', 'dunes', 'abracadabra', 'pulsars', 'universe', 'hydrogen', 'stars', 'cuore'];
 const same = (a, b) => a[0].every((x, i) => Object.is(x, b[0][i])) && a[1].every((x, i) => Object.is(x, b[1][i]));
 // the held note's energy over its last second

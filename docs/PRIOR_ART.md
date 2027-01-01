@@ -1018,7 +1018,12 @@ data):
   Real-Time Particle Collision Data from the ATLAS Detector", NIME 2016,
   <https://nime.org/proc/cherston2016>. The Storage Ring plays the
   accelerator rather than the collisions: a kicked bunch heard through its
-  beam pickup. RF Cavity Bells plays the accelerator's cavities: the modes
+  beam pickup. The Vortex Cyclotron plays a cyclotron whose beam is strong enough
+  to curl up under its own charge, after the design of D. Winklehner et al.,
+  "Order-of-magnitude beam current improvement in compact cyclotrons",
+  *New J. Phys.* **24**, 023038 (2022),
+  [doi:10.1088/1367-2630/ac5001](https://doi.org/10.1088/1367-2630/ac5001).
+  RF Cavity Bells plays the accelerator's cavities: the modes
   a bunch leaves ringing in a superconducting TESLA cavity (B. Aune et al.,
   "Superconducting TESLA cavities", *Phys. Rev. ST Accel. Beams* **3**,
   092001 (2000),

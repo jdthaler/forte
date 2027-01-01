@@ -58,6 +58,7 @@ export const ALSO = {
   stars: 'astronomy, astrophysics, space',
   windharp: 'aeolian harp',
   storagering: 'synchrotron, particle accelerator, particles',
+  cyclotron: 'particle accelerator, neutrino, IsoDAR, MIT, whirlpool, particles',
   cavity: 'particle accelerator, collider, circuits',
   showers: 'LHC, particle physics, detector, particles',
   whistlers: 'lightning, magnetosphere, radio, space',
