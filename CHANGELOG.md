@@ -16,6 +16,31 @@ Releases up to Forte 0.3.0 are tagged in git as `forte-vX.Y.Z` or
 `<instrument>-vX.Y.Z`, for example `piano-v0.1.0`. Later releases are not
 tagged; this changelog and the commit titles record them.
 
+## 2027-01-01 — a linter and an accessibility check; a page that doesn’t load whole says so; tidier code; the page check says why the keys didn't fold
+
+### Forte 0.69.1
+- `npm run lint` runs ESLint over every script (`tools/eslint.config.mjs`), and the `tests` workflow runs it on
+  every pull request. The names it found that nothing used are gone from 32 instruments, the shared code, the
+  tests and the tools; nothing plays, looks or behaves differently.
+- `tools/check-pages.mjs` checks every page with axe-core against the accessibility standard (WCAG 2.1, levels A
+  and AA), on the desktop and the phone, as it opens and with every control and view on.
+- `npm run setup` installs both, from `tools/package-lock.json`. The site itself still depends on nothing.
+- **A page missing a file says so.** On a poor connection, before the offline copy is made, an instrument
+  whose script or WebAssembly didn’t arrive stayed an empty page with no keys and no explanation. It now
+  says that part of it didn’t load, with a Reload button that fetches its files afresh.
+- **A page opens whatever its stored settings hold.** Settings damaged into something that isn’t a list of
+  settings stopped an instrument’s page at every load; it now starts from the defaults.
+- Reload and reset stops, with nothing changed, when the server doesn’t give a file of the new release.
+- The counts on the front page’s tabs have more contrast.
+- The code is tidied, and nothing plays, looks or behaves differently. What six instruments repeated to work out
+  their notes ahead of the keys is shared (`shared/ahead.js`), as are the Room and Volume controls and the notes'
+  names, and the shell of every page is split into its parts (`shared/shell-*.js`).
+- `shared/types.js` says what an instrument, a parameter and an engine are, and `npm run types` (which
+  `npm run lint` ends with) holds the shared code and all 68 instruments' settings to it, on every pull request.
+- `npm run lint` keeps a new line of script under 160 characters, and the test suites share one `test()`
+  (`test/suite.mjs`), which fails a suite that stops before its end.
+- `tools/check-pages.mjs` says what kept its click from landing when the keys don't fold away.
+
 ## 2026-12-28 — more room for Advanced, a short line for each instrument, a Panic that silences everything; a site review: pages play sooner on a first visit, views that work alone, a Huygens release without its buzz
 
 ### Forte 0.69.0
