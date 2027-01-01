@@ -1,4 +1,4 @@
-forte ondes 0.5.1
+forte ondes 0.5.2
 mode 0
 glide 0.12
 vibrato 0
@@ -17,13 +17,13 @@ width 0.050000000000000003
 octave 0
 souffle 0
 dP 0.59999999999999998
-dR 0.40000000000000002
-dM 0
 dPalme 0
+palmeT60 3
+dR 0.40000000000000002
 springT60 2.5
+dM 0
 gongD 55
 gongT60 4
-palmeT60 3
 room 0.29999999999999999
 venue 1
 volume 0.80000000000000004

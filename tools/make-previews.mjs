@@ -140,8 +140,6 @@ async function pictures() {
       else {
         await tab.goto(url + `${i.id}/`, { waitUntil: 'load' });
         await tab.waitForTimeout(800);
-        // (a page opens with no view on: its main ones, whose toggles come first)
-        await tab.evaluate(() => [...document.querySelectorAll('.forte-view-toggles button')].slice(0, document.querySelectorAll('.forte-stage > .card[data-perform]').length).forEach((b) => b.click()));
         await tab.evaluate(() => document.querySelector('#start')?.click()); // (hidden: a key starts the audio too)
         await tab.waitForTimeout(1000);
         await tab.addStyleTag({ content: PICTURE_CSS });

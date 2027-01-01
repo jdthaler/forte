@@ -1,15 +1,16 @@
-forte pyrophone 0.14.0
-flame 1.1200000000000001
-xf 0.33333333333333331
-lag 0.25
-keyup 0.20000000000000001
-noise 0.10000000000000001
-bore 0.033333333333333333
-damp 1
-warm 1
-drift 8
-autotune 1
-listen 0.29999999999999999
+forte arc 0.12.1
+current 1.8
+gap 6
+tau 26
+restrike 1.25
+hiss 1
+dist 3
+mode 2
+arcs 4
+coil 20
+coilR 0.29999999999999999
+tune 0
+voice 3
 room 0.29999999999999999
 venue 1
 volume 0.80000000000000004
@@ -32,4 +33,4 @@ glideOn 1
 slideOn 1
 pressOn 1
 liftOn 1
-preset 32
+preset 31

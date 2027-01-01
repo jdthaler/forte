@@ -1,17 +1,16 @@
-forte carillon 0.12.1
-profile 0
-historic 0
-asym 1.2
-eta 0.0001
-fullRange 0
-hardness 200
-clapMass 6
-strikeHeight 0.115
-strikeAngle 22.5
-speedMax 1
-distance 30
-around 0
-room 0.14999999999999999
+forte cimbalom 0.5.2
+build 0
+detune 8
+bridge 0.40000000000000002
+loss 0.5
+head 0
+mass 12
+stick 800
+strike 0.29999999999999999
+roll 0
+dampers 0
+sympathy 0.5
+room 0.25
 venue 1
 volume 0.80000000000000004
 pitch 0
@@ -32,5 +31,5 @@ strikeOn 1
 glideOn 0
 slideOn 1
 pressOn 1
-liftOn 0
-preset 30
+liftOn 1
+preset 31

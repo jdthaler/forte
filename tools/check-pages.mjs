@@ -11,7 +11,7 @@
 // the rest that every instrument has alike (Acoustics, Keyboard, Tuning) the last, that no control's name takes two
 // lines at any level and that names, sliders, switches, buttons and menus side by side are level, that the MIDI panel is there only where the browser has Web MIDI, and MIDI | Keys out of sight until Enable MIDI; that MIDI then takes the keys' place with the
 // devices, the MPE switch, what each finger does and the MIDI settings in sight, that it folds away
-// and back and that Keys brings the keys back, that the views open on Basic, that Minimal leaves no word on them and
+// and back and that Keys brings the keys back, that a page opens with its two main views on, on Minimal, that Minimal leaves no word on them and
 // Advanced adds the numbers and tools, and that no picture is squeezed by them, and that the header has no MIDI status beside it, and
 // that the keys fold away and come back, at every size, the guided tour (Tour in the header, each step showing its views, and every control
 // as it was once it ends; on the desktop and the phone), the views that can be changed
@@ -123,6 +123,7 @@ const COUNT = () => {
     controlGroups: n('#controls [data-key]'),
     hands: [...document.querySelectorAll('canvas')].filter((c) => c.handles).length, // views that can be changed
     viewsOn: n('.forte-view-toggles button[aria-pressed="true"]'),
+    mainViewsOn: n('.forte-stage > .card[data-perform]:not([hidden])'),
     presetsMenu: [...document.querySelectorAll('.forte-controls-bar #preset')].filter((e) => e.checkVisibility()).length,
     presetKinds: document.querySelector('#preset-kind')?.checkVisibility() ? document.querySelector('#preset-kind').options.length : 0,
     sharedGroups: ((all) => ['Output', 'Acoustics', 'Keyboard', 'Tuning'].filter((t, i) => all.at(i && i - 4) === t))([...document.querySelectorAll('#groups > *')].map((e) => (e.querySelector('summary') ?? e).textContent.trim())).length,
@@ -184,8 +185,6 @@ const ROWS = [
 ];
 const TOGGLES = (sel) => [...document.querySelectorAll(sel)].map((b) => b.getAttribute('aria-pressed') === 'true');
 const SHOWN = (sel) => [...document.querySelectorAll(sel)].map((c) => c.offsetParent !== null);
-// A page opens with no view on: its main ones (data-perform), for the steps before every one is.
-const MAIN_VIEWS = () => [...document.querySelectorAll('.forte-view-toggles button')].slice(0, document.querySelectorAll('.forte-stage > .card[data-perform]').length).forEach((b) => b.click());
 async function toggles(tab, broken) {
   let n = 0;
   for (const [row, items, what] of ROWS) {
@@ -274,9 +273,9 @@ async function controlLevels(tab) {
   await show('Advanced');
   return out;
 }
-// The views' own Minimal | Basic | Advanced (shared/plot.js), with every view on: the page opens on Basic, its plain
-// lines in place of the numbers and tools; Minimal leaves the pictures and their titles, without a word; Advanced
-// has the numbers and the tools, and every picture keeps a size to be read at. Basic is on at the end.
+// The views' own Minimal | Basic | Advanced (shared/plot.js), with every view on: the page opens on Minimal,
+// the pictures and their titles, without a word; Basic has the plain lines in place of the numbers and tools, and Advanced
+// the numbers and the tools, and every picture keeps a size to be read at. Minimal is on at the end.
 const SAYS = () => {
   const seen = (sel) => [...document.querySelectorAll(sel)].filter((e) => e.offsetParent !== null && e.textContent.trim()).length;
   return {
@@ -287,14 +286,14 @@ const SAYS = () => {
 };
 async function viewLevels(tab) {
   const out = [], opens = await tab.evaluate(SAYS);
-  if (opens.on !== 'Basic') out.push(`the views open on ${opens.on || 'no level'}`);
+  if (opens.on !== 'Minimal') out.push(`the views open on ${opens.on || 'no level'}`);
   await tab.evaluate(() => { // the words drawn on the pictures from here on, and how many pictures were begun (views.js's fit)
     window.forteWords = []; window.fortePictures = 0;
     const write = CanvasRenderingContext2D.prototype.fillText, begin = CanvasRenderingContext2D.prototype.setTransform;
     CanvasRenderingContext2D.prototype.setTransform = function (...m) { if (this.canvas.offsetParent && this.canvas.closest('.forte-stage')) window.fortePictures++; return begin.apply(this, m); };
     CanvasRenderingContext2D.prototype.fillText = function (t, ...at) { if (this.canvas.offsetParent && this.canvas.closest('.forte-stage')) window.forteWords.push(`${this.canvas.id}: ${t}`); return write.call(this, t, ...at); };
   });
-  for (const level of ['Minimal', 'Advanced', 'Basic']) {
+  for (const level of ['Advanced', 'Basic', 'Minimal']) {
     await tab.locator('.forte-view-levels button', { hasText: level }).click(CLICK); await tab.waitForTimeout(100);
     await tab.evaluate(() => { window.forteWords.length = 0; window.fortePictures = 0; });
     // (a page with every view on can take over 250 ms a frame on a busy runner: wait for one, not for a time)
@@ -318,7 +317,7 @@ async function remembered(tab) {
   await opened(tab, tab.reload(QUIET));
   await tab.waitForTimeout(300);
   if ((await tab.evaluate(SAYS)).on !== 'Advanced') out.push('the views turned to Advanced are not on it after a reload');
-  await levels.filter({ hasText: 'Basic' }).click(CLICK); // (what most people see: the rest is checked on it)
+  await levels.filter({ hasText: 'Minimal' }).click(CLICK); // (what most people see: the rest is checked on it)
   for (const [row, items, what] of ROWS) {
     if (!(await tab.evaluate(TOGGLES, row)).every(Boolean) || !(await tab.evaluate(SHOWN, items)).every(Boolean)) out.push(`the ${what} turned on are not on after a reload`);
   }
@@ -829,8 +828,6 @@ async function viewPage(browser, url, page, size, at) {
     step('counting what the page shows');
     await sideways('loaded');
     const counts = await tab.evaluate(COUNT);
-    await tab.evaluate(MAIN_VIEWS);
-    await tab.waitForTimeout(150);
     step('reading the accessibility tree');
     if (name === 'desktop' || name === 'phone') broken.push(...await accessible(ctx, tab));
     step('checking the accessibility standard');
@@ -859,7 +856,7 @@ async function viewPage(browser, url, page, size, at) {
     step('checking the accessibility standard with everything on');
     if ((name === 'desktop' || name === 'phone') && counts.views) {
       const level = (at) => tab.locator('.forte-view-levels button', { hasText: at }).click(CLICK);
-      await level('Advanced'); broken.push(...await standard(tab, 'every control and view on')); await level('Basic');
+      await level('Advanced'); broken.push(...await standard(tab, 'every control and view on')); await level('Minimal');
     }
     step('reloading and folding');
     if (name === 'desktop' && counts.views) broken.push(...await remembered(tab));
@@ -922,7 +919,7 @@ function failures(r, instrument) {
   if (!c.defaultSettings) f.push('no "Default settings" among the presets');
   if (c.volume !== 1) f.push(`${c.volume} Volume controls in sight, not one`);
   if (!c.views) f.push('no toggles for the views');
-  if (c.viewsOn) f.push(`the page opens with ${c.viewsOn} views on, not on its planet`);
+  if (c.viewsOn !== 2 || c.mainViewsOn !== 2) f.push(`the page opens with ${c.viewsOn} views on, ${c.mainViewsOn} of them its main ones, not with its main two`);
   if (c.views && c.viewLevels !== 3) f.push(`the page opens with ${c.viewLevels} of the views' Minimal, Basic and Advanced`);
   if (!(c.mainControls > 1 && c.controlLevels === 3)) f.push(`the page opens on ${c.mainControls} controls (the volume and the descriptor's main), with ${c.controlLevels} of Minimal, Basic and Advanced`);
   if (!c.presetsMenu) f.push('no Presets menu on the controls\' bar');

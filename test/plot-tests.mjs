@@ -54,11 +54,12 @@ const PITCH = { lo: 20, hi: 20000, scale: 'log', name: 'frequency', unit: 'Hz', 
 const LEVEL = { lo: -60, hi: 0, name: 'level', unit: 'dB', words: ['quiet', 'loud'] };
 
 console.log('the level');
-test('a page opens on Basic, and the choice is kept for the next one', () => {
-  assert.equal(viewLevel(), 1); assert.equal(document.documentElement.dataset.views, 'basic');
+test('a page opens on Minimal, and the choice is kept for the next one', () => {
+  assert.equal(viewLevel(), 0); assert.equal(document.documentElement.dataset.views, 'minimal');
   let told = 0; onViews(() => told++);
   setViewLevel('advanced');
-  assert.equal(viewLevel(), 2); assert.equal(document.documentElement.dataset.views, 'advanced'); assert.equal(kept['forte/view-level'], 'advanced'); assert.equal(told, 1, 'the views are told');
+  assert.equal(viewLevel(), 2); assert.equal(document.documentElement.dataset.views, 'advanced');
+  assert.equal(kept['forte/view-level/v2'], 'advanced'); assert.equal(told, 1, 'the views are told');
   setViewLevel('basic');
   assert.deepEqual(VIEW_LEVELS, ['minimal', 'basic', 'advanced']);
 });

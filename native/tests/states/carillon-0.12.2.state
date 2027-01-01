@@ -1,19 +1,17 @@
-forte clavicylinder 0.8.1
-press 6
-speed 1.8
-flywheel 3.5
-treadle 0.5
-wet 0.25
-layers 4
-grip 1
-thick 2.2999999999999998
-t60 2.5
-cords 0
-contact 0
-build 0
-board 0.59999999999999998
+forte carillon 0.12.2
+profile 0
+historic 0
+asym 1.2
+eta 0.0001
 fullRange 0
-room 0.29999999999999999
+hardness 200
+clapMass 6
+strikeHeight 0.115
+strikeAngle 22.5
+speedMax 1
+distance 30
+around 0
+room 0.14999999999999999
 venue 1
 volume 0.80000000000000004
 pitch 0
@@ -34,5 +32,5 @@ strikeOn 1
 glideOn 0
 slideOn 1
 pressOn 1
-liftOn 1
-preset 32
+liftOn 0
+preset 30

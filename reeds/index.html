@@ -70,14 +70,14 @@
             <p class="muted">This key’s reed and its bending modes (FEM): ratio to f₁ beside a bare cantilever’s, ring time, and each mode’s level at the slot after the last strike.</p>
           </div>
         </div>
-        <div class="card">
+        <div class="card" data-perform>
           <div class="card-head"><h2>Pickup capacitance C(y)</h2><span class="plain-line">electric charge follows the reed</span><span class="muted" id="pickup-read"></span></div>
           <canvas id="pickup"></canvas>
           <div class="caption">Reed–comb capacitance vs the reed’s height above the comb’s mid-plane, from Laplace’s equation. Band: this strike’s swing; line: the rest height. Below: the comb voltage it produces, which mostly follows how fast C changes: large where the reed crosses the steep flanks. A swing that reaches over the top of the curve folds the waveform: the bark. Drag the ring to set where the reed rests.</div>
         </div>
       </div>
       <div class="row">
-        <div class="card" data-perform>
+        <div class="card">
           <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: bending modes of <b id="focus-name">C4</b></span></div>
           <canvas id="spectrum"></canvas>
           <div class="caption">Markers: the reed’s own bending modes, inharmonic (mode 2 at 6–11 × f₁) and faint after the felt. The harmonics on the faint grid come from the pickup’s C(y), not from the reed.</div>
