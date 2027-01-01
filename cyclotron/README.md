@@ -240,5 +240,5 @@ every bunch, so the finest filaments of a long thin one come out smoother. A not
 
 **Instruments and sonifications**
 
-* Forte's [Storage Ring](../ring/README.md) plays another circling bunch, whose charge acts on nothing: there the movement in the sound
+* Forte's [Storage Ring](../storagering/README.md) plays another circling bunch, whose charge acts on nothing: there the movement in the sound
   comes from a kick and from particles that fall out of step.

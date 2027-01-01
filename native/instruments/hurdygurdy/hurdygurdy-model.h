@@ -4,7 +4,7 @@
 // the bridge: two chanterelles in unison (G4), which the keys' tangents stop, and four drones,
 // switched on and off: the trompette (D4 or C4), the mouche (G3), the petit bourdon (C3) and the
 // gros bourdon (G2). Each string is a lossy waveguide of wave impedance Z₀ = μc, gripped by the
-// wheel through the Viola Organista's friction (bowed-model.h: the hyperbolic curve
+// wheel through the Viola Organista's friction (organista-model.h: the hyperbolic curve
 //   μ(Δv) = μd + (μs − μd) v₀ / (v₀ + |Δv|)
 // with rosin's short thermal lag), the force it takes set by the string's height over the wheel.
 // A tangent stops a chanterelle at L_k = L·f_open/f_k from the bridge, so the wheel, d_w from
@@ -35,13 +35,13 @@
 #include <numbers>
 #include <vector>
 
-#include "bowed-model.h" // the Viola Organista's friction, loss filters and plate (forte::bowed)
+#include "organista-model.h" // the Viola Organista's friction, loss filters and plate (forte::organista)
 #include "forte/fdlibm.h"
 #include "forte/tuning.h"
 
 namespace forte::hurdygurdy {
 
-using bowed::keyFreq; // V8's pow (fdlibm.h)
+using organista::keyFreq; // V8's pow (fdlibm.h)
 constexpr double PI = std::numbers::pi;
 
 constexpr int KEY_OPEN = 67, KEY_TOP = 91;  // G4, the open chanterelles; G6, the 24th tangent
@@ -109,7 +109,7 @@ extern double TANGENT_TUNE[KEY_TOP - KEY_OPEN + 1], DRONE_TUNE[5];
 // ---- the soundboard -----------------------------------------------------------------------------
 // 32 × 24 cm, 3 mm of spruce. Its stiffnesses are estimates, and set the mode the chanterelles
 // drive hardest, (2,1), between two notes (512 Hz: B4 is 494, C5 523) so that neither leaps out.
-constexpr bowed::Board BOARD = {0.32, 0.24, 420 * 0.003, 65, 8.7};
+constexpr organista::Board BOARD = {0.32, 0.24, 420 * 0.003, 65, 8.7};
 // Where the board is driven, as fractions of a and b: the chanterelles' bridge in the middle, the
 // chien's foot, and the drones' bridges out at the sides (the mouche and gros bourdon on the bass
 // side, the petit bourdon on the treble side), where the low modes move little.
@@ -127,12 +127,12 @@ struct Mode { int m, n; double f, M, sigma, drive[NDRIVE], w[2][2]; }; // drive 
 std::vector<Mode> boardModes(double fMax, double eta);
 
 // ---- bowing -------------------------------------------------------------------------------------
-bowed::Friction friction(const Params &P);
+organista::Friction friction(const Params &P);
 // The loop of one string at length Ls (stopped or open), its sample rate fs: the round trips on
-// either side of the wheel and their loss filters, as the Viola Organista's (bowed-model.h).
+// either side of the wheel and their loss filters, as the Viola Organista's (organista-model.h).
 struct Loop { double f0, Ls, beta, N0, Db, Dn, gb, pb, gn, pn, sigma1; };
 Loop loopDesign(const StringDesign &s, double Ls, const Params &P, double fs);
-// Schelleng (1973), as bowed::schelleng: the force between F_min and F_max bows Helmholtz motion.
+// Schelleng (1973), as organista::schelleng: the force between F_min and F_max bows Helmholtz motion.
 struct Schelleng { double Fmax, Fmin; };
 Schelleng schelleng(const StringDesign &s, const Loop &L, const Params &P, double vB);
 // The force each string bears on the wheel: × pressure, half of Schelleng's maximum at the
@@ -142,7 +142,7 @@ double voiced(int id);
 inline double wheelForce(int id, const Params &P) { return voiced(id) * P.pressure; }
 
 // Each string's waveguide runs at os × the output rate: enough steps to resolve a slip at its
-// highest note (bowed::oversample).
+// highest note (organista::oversample).
 int oversample(int id, double fs);
 
 // ---- the chien ----------------------------------------------------------------------------------

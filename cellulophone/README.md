@@ -302,5 +302,5 @@ slot true (no cutting error), which saves looking up each slot's error.
 We did not find a published model of the Cellulophone. Optical tone wheels
 went on in the Welte Lichttonorgel, the Photona and the Superpiano of the
 1930s (listed with it on *120 Years of Electronic Music*) and, much later,
-in Mattel's Optigan (1971); this site's [Tonewheel Organ](../organ/) and
+in Mattel's Optigan (1971); this site's [Tonewheel Organ](../tonewheel/) and
 [Telharmonium](../telharmonium/) turn wheels magnetically instead.

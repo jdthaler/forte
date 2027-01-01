@@ -333,5 +333,5 @@ oscillator on every winding.
 We did not find a published physical model of the Telharmonium. Its descendants
 are the tonewheel organs:
 [Hammond's](https://patents.google.com/patent/US1956350A/en) (Hammond, 1934)
-and this site's [Tonewheel Organ](../organ/), which build on the same idea of
+and this site's [Tonewheel Organ](../tonewheel/), which build on the same idea of
 geared wheels and harmonic drawbars.

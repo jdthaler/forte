@@ -347,6 +347,6 @@ keeps 24 and Low 12, and they stop a little sooner as they fade.
   found no earlier physical model of the clavicylinder.
 
 Forte's own [Glass Armonica](../glass/README.md) and
-[Viola Organista](../bowed/README.md) solve stick–slip friction the same way;
+[Viola Organista](../organista/README.md) solve stick–slip friction the same way;
 the clavicylinder joins them as the friction instrument where the glass turns
 and the bar sings.

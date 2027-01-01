@@ -31,7 +31,7 @@ constexpr double GAP_REF = 1.6e-3;  // m: the MRP's gap in the treble, 1/16 in (
 constexpr double F_REF = 0.05;      // N: one coil's pull on its strings at 1 A across GAP_REF
 constexpr double HAMMER_AT = 1.0 / 8; // the hammers strike an eighth of the way along
 
-// The scale, as the Ribbon Piano's (piano-model.cpp): speaking length, core diameter and the copper
+// The scale, as the Ribbon Piano's (ribbon-model.cpp): speaking length, core diameter and the copper
 // winding's mass per length of key m.
 double scaleLength(double m);
 double scaleDiameter(double m);

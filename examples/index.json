@@ -177,32 +177,6 @@
    "title": "Inspiral merger ringdown chirps"
   }
  ],
- "bowed": [
-  {
-   "file": "01-chorale-in-g-the-treadle-swells-the-phrase.m4a",
-   "title": "Chorale in g the treadle swells the phrase"
-  },
-  {
-   "file": "02-force-sweep-surface-sound-then-helmholtz-then-raucous.m4a",
-   "title": "Force sweep surface sound then helmholtz then raucous"
-  },
-  {
-   "file": "03-wheel-at-6-then-12-then-28-percent-sul-ponticello-to-sul-tasto.m4a",
-   "title": "Wheel at 6 then 12 then 28 percent sul ponticello to sul tasto"
-  },
-  {
-   "file": "04-wheel-speed-12-to-50-cm-per-s-then-an-uneven-treadle.m4a",
-   "title": "Wheel speed 12 to 50 cm per s then an uneven treadle"
-  },
-  {
-   "file": "05-attacks-quick-key-then-lazy-key-then-too-heavy.m4a",
-   "title": "Attacks quick key then lazy key then too heavy"
-  },
-  {
-   "file": "06-chord-released-with-dampers-then-dampers-lifted-sympathetic-ring.m4a",
-   "title": "Chord released with dampers then dampers lifted sympathetic ring"
-  }
- ],
  "brass": [
   {
    "file": "01-trombone-soft-and-loud.m4a",
@@ -589,40 +563,6 @@
    "title": "Compass c2 to f6"
   }
  ],
- "clavier": [
-  {
-   "file": "01-funky-riff-in-e-minor.m4a",
-   "title": "Funky riff in e minor"
-  },
-  {
-   "file": "02-pickups-lower-upper-in-phase-out-of-phase.m4a",
-   "title": "Pickups lower upper in phase out of phase"
-  },
-  {
-   "file": "03-tone-tabs-soft-medium-treble-brilliant.m4a",
-   "title": "Tone tabs soft medium treble brilliant"
-  },
-  {
-   "file": "04-aftertouch-vibrato-then-slow-press.m4a",
-   "title": "Aftertouch vibrato then slow press"
-  },
-  {
-   "file": "05-mute-bar-off-on-then-pedalled.m4a",
-   "title": "Mute bar off on then pedalled"
-  },
-  {
-   "file": "06-release-thunk-with-yarn-then-without.m4a",
-   "title": "Release thunk with yarn then without"
-  },
-  {
-   "file": "07-velocity-pp-to-ff-brightness.m4a",
-   "title": "Velocity pp to ff brightness"
-  },
-  {
-   "file": "08-bass-ff-tension-glide-then-none.m4a",
-   "title": "Bass ff tension glide then none"
-  }
- ],
  "cristal": [
   {
    "file": "01-slow-chords-and-a-melody.m4a",
@@ -717,36 +657,6 @@
    "title": "Leaning on a chord adds beam"
   }
  ],
- "drums": [
-  {
-   "file": "01-timpani-with-a-roll-and-a-pedal-glide.m4a",
-   "title": "Timpani with a roll and a pedal glide"
-  },
-  {
-   "file": "02-a-cycle-of-teentaal-on-dayan-and-bayan.m4a",
-   "title": "A cycle of teentaal on dayan and bayan"
-  },
-  {
-   "file": "03-timpani-in-air-then-in-a-vacuum.m4a",
-   "title": "Timpani in air then in a vacuum"
-  },
-  {
-   "file": "04-struck-near-the-rim-then-at-the-centre.m4a",
-   "title": "Struck near the rim then at the centre"
-  },
-  {
-   "file": "05-felt-mallets-then-wooden.m4a",
-   "title": "Felt mallets then wooden"
-  },
-  {
-   "file": "06-dayan-with-its-syahi-then-without.m4a",
-   "title": "Dayan with its syahi then without"
-  },
-  {
-   "file": "07-bayan-ge-pressed-for-the-swoop.m4a",
-   "title": "Bayan ge pressed for the swoop"
-  }
- ],
  "dunes": [
   {
    "file": "01-a-face-letting-go.m4a",
@@ -785,6 +695,40 @@
    "title": "Coming to rest"
   }
  ],
+ "electricgrand": [
+  {
+   "file": "01-cp70-ballad.m4a",
+   "title": "Cp70 ballad"
+  },
+  {
+   "file": "02-piezo-then-soundboard-piezo-then-microphone.m4a",
+   "title": "Piezo then soundboard piezo then microphone"
+  },
+  {
+   "file": "03-bass-short-cp70-strings-then-concert-grand-strings.m4a",
+   "title": "Bass short cp70 strings then concert grand strings"
+  },
+  {
+   "file": "04-weinreich-one-string-then-two-strings-on-a-soundboard.m4a",
+   "title": "Weinreich one string then two strings on a soundboard"
+  },
+  {
+   "file": "05-strike-at-one-eighth-then-middle-then-near-the-end.m4a",
+   "title": "Strike at one eighth then middle then near the end"
+  },
+  {
+   "file": "06-preamp-flat-then-stage-eq-then-low-impedance.m4a",
+   "title": "Preamp flat then stage eq then low impedance"
+  },
+  {
+   "file": "07-unisons-in-tune-then-honky-tonk.m4a",
+   "title": "Unisons in tune then honky tonk"
+  },
+  {
+   "file": "08-stereo-tremolo-slow-then-fast.m4a",
+   "title": "Stereo tremolo slow then fast"
+  }
+ ],
  "fortepiano": [
   {
    "file": "01-viennese-phrase.m4a",
@@ -809,6 +753,40 @@
   {
    "file": "06-dampers-down-then-knee-lever-up.m4a",
    "title": "Dampers down then knee lever up"
+  }
+ ],
+ "freereed": [
+  {
+   "file": "01-old-hundredth-on-the-8-foot-and-voix-celeste.m4a",
+   "title": "Old hundredth on the 8 foot and voix celeste"
+  },
+  {
+   "file": "02-one-reed-then-musette-of-two-then-three.m4a",
+   "title": "One reed then musette of two then three"
+  },
+  {
+   "file": "03-wind-rising-from-a-whisper-to-full.m4a",
+   "title": "Wind rising from a whisper to full"
+  },
+  {
+   "file": "04-slow-key-fast-key-then-percussion.m4a",
+   "title": "Slow key fast key then percussion"
+  },
+  {
+   "file": "05-pumped-through-the-reservoir-then-the-expression-stop.m4a",
+   "title": "Pumped through the reservoir then the expression stop"
+  },
+  {
+   "file": "06-accordion-musette-open-then-in-the-cassotto.m4a",
+   "title": "Accordion musette open then in the cassotto"
+  },
+  {
+   "file": "07-eight-foot-then-with-sixteen-then-full-organ.m4a",
+   "title": "Eight foot then with sixteen then full organ"
+  },
+  {
+   "file": "08-gentle-wind-near-threshold-then-normal.m4a",
+   "title": "Gentle wind near threshold then normal"
   }
  ],
  "gamelan": [
@@ -903,74 +881,6 @@
   {
    "file": "07-hanging-then-clamped.m4a",
    "title": "Hanging then clamped"
-  }
- ],
- "grand": [
-  {
-   "file": "01-cp70-ballad.m4a",
-   "title": "Cp70 ballad"
-  },
-  {
-   "file": "02-piezo-then-soundboard-piezo-then-microphone.m4a",
-   "title": "Piezo then soundboard piezo then microphone"
-  },
-  {
-   "file": "03-bass-short-cp70-strings-then-concert-grand-strings.m4a",
-   "title": "Bass short cp70 strings then concert grand strings"
-  },
-  {
-   "file": "04-weinreich-one-string-then-two-strings-on-a-soundboard.m4a",
-   "title": "Weinreich one string then two strings on a soundboard"
-  },
-  {
-   "file": "05-strike-at-one-eighth-then-middle-then-near-the-end.m4a",
-   "title": "Strike at one eighth then middle then near the end"
-  },
-  {
-   "file": "06-preamp-flat-then-stage-eq-then-low-impedance.m4a",
-   "title": "Preamp flat then stage eq then low impedance"
-  },
-  {
-   "file": "07-unisons-in-tune-then-honky-tonk.m4a",
-   "title": "Unisons in tune then honky tonk"
-  },
-  {
-   "file": "08-stereo-tremolo-slow-then-fast.m4a",
-   "title": "Stereo tremolo slow then fast"
-  }
- ],
- "harmonium": [
-  {
-   "file": "01-old-hundredth-on-the-8-foot-and-voix-celeste.m4a",
-   "title": "Old hundredth on the 8 foot and voix celeste"
-  },
-  {
-   "file": "02-one-reed-then-musette-of-two-then-three.m4a",
-   "title": "One reed then musette of two then three"
-  },
-  {
-   "file": "03-wind-rising-from-a-whisper-to-full.m4a",
-   "title": "Wind rising from a whisper to full"
-  },
-  {
-   "file": "04-slow-key-fast-key-then-percussion.m4a",
-   "title": "Slow key fast key then percussion"
-  },
-  {
-   "file": "05-pumped-through-the-reservoir-then-the-expression-stop.m4a",
-   "title": "Pumped through the reservoir then the expression stop"
-  },
-  {
-   "file": "06-accordion-musette-open-then-in-the-cassotto.m4a",
-   "title": "Accordion musette open then in the cassotto"
-  },
-  {
-   "file": "07-eight-foot-then-with-sixteen-then-full-organ.m4a",
-   "title": "Eight foot then with sixteen then full organ"
-  },
-  {
-   "file": "08-gentle-wind-near-threshold-then-normal.m4a",
-   "title": "Gentle wind near threshold then normal"
   }
  ],
  "harpsichord": [
@@ -1293,126 +1203,30 @@
    "title": "Souffle and gambe through the springs"
   }
  ],
- "organ": [
+ "organista": [
   {
-   "file": "01-jazz-comping-perc-3rd-leslie-slow.m4a",
-   "title": "Jazz comping perc 3rd leslie slow"
+   "file": "01-chorale-in-g-the-treadle-swells-the-phrase.m4a",
+   "title": "Chorale in g the treadle swells the phrase"
   },
   {
-   "file": "02-full-organ-leslie-slow-fast-slow.m4a",
-   "title": "Full organ leslie slow fast slow"
+   "file": "02-force-sweep-surface-sound-then-helmholtz-then-raucous.m4a",
+   "title": "Force sweep surface sound then helmholtz then raucous"
   },
   {
-   "file": "03-motor-switched-off-mid-chord.m4a",
-   "title": "Motor switched off mid chord"
+   "file": "03-wheel-at-6-then-12-then-28-percent-sul-ponticello-to-sul-tasto.m4a",
+   "title": "Wheel at 6 then 12 then 28 percent sul ponticello to sul tasto"
   },
   {
-   "file": "04-tuning-real-gears-then-ideal-harmonics.m4a",
-   "title": "Tuning real gears then ideal harmonics"
+   "file": "04-wheel-speed-12-to-50-cm-per-s-then-an-uneven-treadle.m4a",
+   "title": "Wheel speed 12 to 50 cm per s then an uneven treadle"
   },
   {
-   "file": "05-key-click-hard-contacts-then-click-filter.m4a",
-   "title": "Key click hard contacts then click filter"
+   "file": "05-attacks-quick-key-then-lazy-key-then-too-heavy.m4a",
+   "title": "Attacks quick key then lazy key then too heavy"
   },
   {
-   "file": "06-scanner-vibrato-V3-then-chorus-C3.m4a",
-   "title": "Scanner vibrato V3 then chorus C3"
-  },
-  {
-   "file": "07-rock-grind-overdrive.m4a",
-   "title": "Rock grind overdrive"
-  },
-  {
-   "file": "08-mains-50Hz-on-a-60Hz-organ.m4a",
-   "title": "Mains 50Hz on a 60Hz organ"
-  }
- ],
- "pianet": [
-  {
-   "file": "01-moody-minor-phrase.m4a",
-   "title": "Moody minor phrase"
-  },
-  {
-   "file": "02-key-speed-3-to-40-cm-per-s-rate-dependent-tack.m4a",
-   "title": "Key speed 3 to 40 cm per s rate dependent tack"
-  },
-  {
-   "file": "03-fresh-pads-then-aged-then-nearly-dead.m4a",
-   "title": "Fresh pads then aged then nearly dead"
-  },
-  {
-   "file": "04-magnetic-pickup-T-then-electrostatic-N.m4a",
-   "title": "Magnetic pickup T then electrostatic N"
-  },
-  {
-   "file": "05-staccato-chokes-then-the-same-with-sustain.m4a",
-   "title": "Staccato chokes then the same with sustain"
-  },
-  {
-   "file": "06-plate-edge-level-then-raised-odd-then-even-harmonics.m4a",
-   "title": "Plate edge level then raised odd then even harmonics"
-  },
-  {
-   "file": "07-light-then-heavy-solder-tips.m4a",
-   "title": "Light then heavy solder tips"
-  },
-  {
-   "file": "08-phrase-through-a-valve-combo.m4a",
-   "title": "Phrase through a valve combo"
-  }
- ],
- "piano": [
-  {
-   "file": "00-concert-grand-steel-wire.m4a",
-   "title": "Concert grand steel wire"
-  },
-  {
-   "file": "01-square-bar.m4a",
-   "title": "Square bar"
-  },
-  {
-   "file": "02-triangular-bar.m4a",
-   "title": "Triangular bar"
-  },
-  {
-   "file": "03-ribbon-face-on.m4a",
-   "title": "Ribbon face on"
-  },
-  {
-   "file": "04-ribbon-twisted-by-an-off-centre-strike.m4a",
-   "title": "Ribbon twisted by an off centre strike"
-  },
-  {
-   "file": "05-ribbon-rolled-30-both-bending-axes.m4a",
-   "title": "Ribbon rolled 30 both bending axes"
-  },
-  {
-   "file": "06-ribbon-edge-on-hard-axis.m4a",
-   "title": "Ribbon edge on hard axis"
-  },
-  {
-   "file": "07-thin-ribbon-40-1-torsion-transverse.m4a",
-   "title": "Thin ribbon 40 1 torsion transverse"
-  },
-  {
-   "file": "08-triangular-tapered-ribbon.m4a",
-   "title": "Triangular tapered ribbon"
-  },
-  {
-   "file": "09-carbon-fibre-ribbon-soft-in-shear.m4a",
-   "title": "Carbon fibre ribbon soft in shear"
-  },
-  {
-   "file": "10-nylon-strings.m4a",
-   "title": "Nylon strings"
-  },
-  {
-   "file": "11-hammer-at-the-middle-odd-partials-only.m4a",
-   "title": "Hammer at the middle odd partials only"
-  },
-  {
-   "file": "12-thick-stiff-wire-very-inharmonic.m4a",
-   "title": "Thick stiff wire very inharmonic"
+   "file": "06-chord-released-with-dampers-then-dampers-lifted-sympathetic-ring.m4a",
+   "title": "Chord released with dampers then dampers lifted sympathetic ring"
   }
  ],
  "pipes": [
@@ -1689,34 +1503,58 @@
    "title": "Phase turned away"
   }
  ],
- "ring": [
+ "ribbon": [
   {
-   "file": "01-kicked-chords-recohering.m4a",
-   "title": "Kicked chords recohering"
+   "file": "00-concert-grand-steel-wire.m4a",
+   "title": "Concert grand steel wire"
   },
   {
-   "file": "02-clean-then-kicked.m4a",
-   "title": "Clean then kicked"
+   "file": "01-square-bar.m4a",
+   "title": "Square bar"
   },
   {
-   "file": "03-difference-signal-recoherence.m4a",
-   "title": "Difference signal recoherence"
+   "file": "02-triangular-bar.m4a",
+   "title": "Triangular bar"
   },
   {
-   "file": "04-octupoles-filament-for-good.m4a",
-   "title": "Octupoles filament for good"
+   "file": "03-ribbon-face-on.m4a",
+   "title": "Ribbon face on"
   },
   {
-   "file": "05-pressure-raises-the-rf.m4a",
-   "title": "Pressure raises the rf"
+   "file": "04-ribbon-twisted-by-an-off-centre-strike.m4a",
+   "title": "Ribbon twisted by an off centre strike"
   },
   {
-   "file": "06-long-bunch-slow-rf.m4a",
-   "title": "Long bunch slow rf"
+   "file": "05-ribbon-rolled-30-both-bending-axes.m4a",
+   "title": "Ribbon rolled 30 both bending axes"
   },
   {
-   "file": "07-short-lifetime-plucked.m4a",
-   "title": "Short lifetime plucked"
+   "file": "06-ribbon-edge-on-hard-axis.m4a",
+   "title": "Ribbon edge on hard axis"
+  },
+  {
+   "file": "07-thin-ribbon-40-1-torsion-transverse.m4a",
+   "title": "Thin ribbon 40 1 torsion transverse"
+  },
+  {
+   "file": "08-triangular-tapered-ribbon.m4a",
+   "title": "Triangular tapered ribbon"
+  },
+  {
+   "file": "09-carbon-fibre-ribbon-soft-in-shear.m4a",
+   "title": "Carbon fibre ribbon soft in shear"
+  },
+  {
+   "file": "10-nylon-strings.m4a",
+   "title": "Nylon strings"
+  },
+  {
+   "file": "11-hammer-at-the-middle-odd-partials-only.m4a",
+   "title": "Hammer at the middle odd partials only"
+  },
+  {
+   "file": "12-thick-stiff-wire-very-inharmonic.m4a",
+   "title": "Thick stiff wire very inharmonic"
   }
  ],
  "saw": [
@@ -1881,6 +1719,104 @@
    "title": "The skirt takes a partial"
   }
  ],
+ "stickypad": [
+  {
+   "file": "01-moody-minor-phrase.m4a",
+   "title": "Moody minor phrase"
+  },
+  {
+   "file": "02-key-speed-3-to-40-cm-per-s-rate-dependent-tack.m4a",
+   "title": "Key speed 3 to 40 cm per s rate dependent tack"
+  },
+  {
+   "file": "03-fresh-pads-then-aged-then-nearly-dead.m4a",
+   "title": "Fresh pads then aged then nearly dead"
+  },
+  {
+   "file": "04-magnetic-pickup-T-then-electrostatic-N.m4a",
+   "title": "Magnetic pickup T then electrostatic N"
+  },
+  {
+   "file": "05-staccato-chokes-then-the-same-with-sustain.m4a",
+   "title": "Staccato chokes then the same with sustain"
+  },
+  {
+   "file": "06-plate-edge-level-then-raised-odd-then-even-harmonics.m4a",
+   "title": "Plate edge level then raised odd then even harmonics"
+  },
+  {
+   "file": "07-light-then-heavy-solder-tips.m4a",
+   "title": "Light then heavy solder tips"
+  },
+  {
+   "file": "08-phrase-through-a-valve-combo.m4a",
+   "title": "Phrase through a valve combo"
+  }
+ ],
+ "storagering": [
+  {
+   "file": "01-kicked-chords-recohering.m4a",
+   "title": "Kicked chords recohering"
+  },
+  {
+   "file": "02-clean-then-kicked.m4a",
+   "title": "Clean then kicked"
+  },
+  {
+   "file": "03-difference-signal-recoherence.m4a",
+   "title": "Difference signal recoherence"
+  },
+  {
+   "file": "04-octupoles-filament-for-good.m4a",
+   "title": "Octupoles filament for good"
+  },
+  {
+   "file": "05-pressure-raises-the-rf.m4a",
+   "title": "Pressure raises the rf"
+  },
+  {
+   "file": "06-long-bunch-slow-rf.m4a",
+   "title": "Long bunch slow rf"
+  },
+  {
+   "file": "07-short-lifetime-plucked.m4a",
+   "title": "Short lifetime plucked"
+  }
+ ],
+ "tangent": [
+  {
+   "file": "01-funky-riff-in-e-minor.m4a",
+   "title": "Funky riff in e minor"
+  },
+  {
+   "file": "02-pickups-lower-upper-in-phase-out-of-phase.m4a",
+   "title": "Pickups lower upper in phase out of phase"
+  },
+  {
+   "file": "03-tone-tabs-soft-medium-treble-brilliant.m4a",
+   "title": "Tone tabs soft medium treble brilliant"
+  },
+  {
+   "file": "04-aftertouch-vibrato-then-slow-press.m4a",
+   "title": "Aftertouch vibrato then slow press"
+  },
+  {
+   "file": "05-mute-bar-off-on-then-pedalled.m4a",
+   "title": "Mute bar off on then pedalled"
+  },
+  {
+   "file": "06-release-thunk-with-yarn-then-without.m4a",
+   "title": "Release thunk with yarn then without"
+  },
+  {
+   "file": "07-velocity-pp-to-ff-brightness.m4a",
+   "title": "Velocity pp to ff brightness"
+  },
+  {
+   "file": "08-bass-ff-tension-glide-then-none.m4a",
+   "title": "Bass ff tension glide then none"
+  }
+ ],
  "telharmonium": [
   {
    "file": "01-a-tune-in-telharmonic-hall.m4a",
@@ -1949,6 +1885,36 @@
    "title": "Resonant fifths"
   }
  ],
+ "timpani": [
+  {
+   "file": "01-timpani-with-a-roll-and-a-pedal-glide.m4a",
+   "title": "Timpani with a roll and a pedal glide"
+  },
+  {
+   "file": "02-a-cycle-of-teentaal-on-dayan-and-bayan.m4a",
+   "title": "A cycle of teentaal on dayan and bayan"
+  },
+  {
+   "file": "03-timpani-in-air-then-in-a-vacuum.m4a",
+   "title": "Timpani in air then in a vacuum"
+  },
+  {
+   "file": "04-struck-near-the-rim-then-at-the-centre.m4a",
+   "title": "Struck near the rim then at the centre"
+  },
+  {
+   "file": "05-felt-mallets-then-wooden.m4a",
+   "title": "Felt mallets then wooden"
+  },
+  {
+   "file": "06-dayan-with-its-syahi-then-without.m4a",
+   "title": "Dayan with its syahi then without"
+  },
+  {
+   "file": "07-bayan-ge-pressed-for-the-swoop.m4a",
+   "title": "Bayan ge pressed for the swoop"
+  }
+ ],
  "tines": [
   {
    "file": "01-stage-piano-phrase.m4a",
@@ -1977,6 +1943,40 @@
   {
    "file": "07-suitcase-stereo-vibrato.m4a",
    "title": "Suitcase stereo vibrato"
+  }
+ ],
+ "tonewheel": [
+  {
+   "file": "01-jazz-comping-perc-3rd-leslie-slow.m4a",
+   "title": "Jazz comping perc 3rd leslie slow"
+  },
+  {
+   "file": "02-full-organ-leslie-slow-fast-slow.m4a",
+   "title": "Full organ leslie slow fast slow"
+  },
+  {
+   "file": "03-motor-switched-off-mid-chord.m4a",
+   "title": "Motor switched off mid chord"
+  },
+  {
+   "file": "04-tuning-real-gears-then-ideal-harmonics.m4a",
+   "title": "Tuning real gears then ideal harmonics"
+  },
+  {
+   "file": "05-key-click-hard-contacts-then-click-filter.m4a",
+   "title": "Key click hard contacts then click filter"
+  },
+  {
+   "file": "06-scanner-vibrato-V3-then-chorus-C3.m4a",
+   "title": "Scanner vibrato V3 then chorus C3"
+  },
+  {
+   "file": "07-rock-grind-overdrive.m4a",
+   "title": "Rock grind overdrive"
+  },
+  {
+   "file": "08-mains-50Hz-on-a-60Hz-organ.m4a",
+   "title": "Mains 50Hz on a 60Hz organ"
   }
  ],
  "trautonium": [

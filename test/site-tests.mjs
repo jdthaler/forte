@@ -392,8 +392,9 @@ test('the front page\'s search finds words by their start, without case or accen
   assert.ok(find('theremin').includes('ondes') && find('church').includes('pipes') && find('dark matter').includes('abracadabra'), 'what is close to it, where it is heard, what it is for');
   for (const id of Object.keys(ALSO)) assert.ok(INSTRUMENTS.some((i) => i.id === id), `ALSO.${id} (shared/search.js) is no instrument`);
   // what sounds in an instrument finds it, though its card may not say
-  for (const [q, some, not] of [['strings', ['piano', 'clavier', 'windharp'], 'pipes'], ['air', ['pipes', 'voice', 'bubbles'], 'piano'], ['circuits', ['organ', 'arc'], 'piano'],
-    ['space', ['blackhole', 'stars', 'planets'], 'piano'], ['particles', ['quantum', 'cuore', 'breitwigner'], 'piano']]) {
+  for (const [q, some, not] of [['strings', ['ribbon', 'tangent', 'windharp'], 'pipes'], ['air', ['pipes', 'voice', 'bubbles'], 'ribbon'],
+    ['circuits', ['tonewheel', 'arc'], 'ribbon'],
+    ['space', ['blackhole', 'stars', 'planets'], 'ribbon'], ['particles', ['quantum', 'cuore', 'breitwigner'], 'ribbon']]) {
     const got = find(q);
     assert.ok(some.every((id) => got.includes(id)) && !got.includes(not), `${q}: ${got}`);
   }
@@ -682,10 +683,10 @@ test('Start here: six ready instruments from every section, each with a demo and
 test('New: an instrument for six weeks from its first release, whose day the release writes and the changelog agrees with', () => {
   const at = Date.parse('2026-12-25');
   assert.deepEqual(['2026-12-19', '2026-11-14', '2026-11-12', undefined].map((added) => isNew({ added }, at)), [true, true, false, false]);
-  const reg = read('shared/registry.js'), one = [{ id: 'piano', kind: 'new' }, { id: 'organ', kind: 'minor' }];
+  const reg = read('shared/registry.js'), one = [{ id: 'ribbon', kind: 'new' }, { id: 'tonewheel', kind: 'minor' }];
   const after = dated(reg, one, '2027-01-02').split('\n').filter((l, i) => l !== reg.split('\n')[i]);
   assert.equal(after.length, 1);
-  assert.match(after[0], /^    id: 'piano', .*version: '[^']*', added: '2027-01-02',/);
+  assert.match(after[0], /^    id: 'ribbon', .*version: '[^']*', added: '2027-01-02',/);
   assert.equal(dated(dated(reg, one, '2027-01-02'), one, '2027-02-02'), dated(reg, one, '2027-01-02'), 'the first release\'s day stays');
   // the releases that name what is new on the front page, from the first that wrote its day here on
   for (const m of read('CHANGELOG.md').matchAll(/^## (\S+) [^]*?(?=^## |$(?![^]))/gm)) {
@@ -738,7 +739,7 @@ const RANGE_LIMITS = {
   carillon: [41, 108], // C3's bell is as heavy as the largest carillon bourdon ever cast (19 t); F2's is three times that
   windharp: [21, 100], // above E7 no string sheds at its note in the reference wind (Re below 47)
   springs: [21, 96], // above C7 the spring's F_C is far above hearing: a few nearly harmonic modes, no chirp
-  bowed: [21, 98], // above D7 the string, at C6's stress, no longer settles into Helmholtz motion at the voiced touch
+  organista: [21, 98], // above D7 the string, at C6's stress, no longer settles into Helmholtz motion at the voiced touch
   hurdygurdy: [67, 91], // the tangents stop the open chanterelles (G4) and can only shorten them; above G6 they would reach the wheel
 };
 const described = [...ready.map((i) => ({ id: i.id, dir: i.id })), { id: 'template', dir: 'docs/template' }];

@@ -166,7 +166,7 @@ TEST("suite: one plugin, the Forte app, with every instrument but the template i
   }
   CHECK(names.size() >= 24);
   for (size_t i = 1; i < names.size(); i++) CHECK(names[i - 1] < names[i]);
-  CHECK(d.find("\"slug\": \"organ\"") != std::string::npos && d.find("\"slug\": \"glass\"") != std::string::npos);
+  CHECK(d.find("\"slug\": \"tonewheel\"") != std::string::npos && d.find("\"slug\": \"glass\"") != std::string::npos);
   CHECK(d.find("\"slug\": \"template\"") == std::string::npos);
   // it starts on the first, and plays it
   CHECK(d.find(std::string("\"name\": \"") + names[0] + "\"") < d.find("\"instruments\""));
@@ -176,17 +176,17 @@ TEST("suite: one plugin, the Forte app, with every instrument but the template i
 TEST("suite: switches instrument while the audio runs: its parameters, its keys, its sound") {
   App app;
   CHECK(app.index("16' drawbar") < 0);
-  CHECK(app.call("[\"choose\", \"organ\"]") == "true");
-  CHECK(app.slug() == "organ");
+  CHECK(app.call("[\"choose\", \"tonewheel\"]") == "true");
+  CHECK(app.slug() == "tonewheel");
   CHECK(app.index("16' drawbar") >= 0); // the host sees the organ's at once (by name: two instruments can have as many)
   CHECK(app.call("[\"choose\", \"glass\"]") == "true"); // before the audio has taken the organ: the glass replaces it
   CHECK(app.slug() == "glass");
-  CHECK(app.call("[\"choose\", \"organ\"]") == "true");
+  CHECK(app.call("[\"choose\", \"tonewheel\"]") == "true");
   app.run(512);
   app.call("[\"poll\"]"); // (the window's calls let the ones before go)
   const std::string d = app.call("[\"describe\"]");
   CHECK(d.find("\"name\": \"Tonewheel Organ\"") != std::string::npos && d.find("\"Drawbar") != std::string::npos);
-  CHECK(d.find("\"page\": \"organ/index.html\"") != std::string::npos); // the window's views show the organ's page
+  CHECK(d.find("\"page\": \"tonewheel/index.html\"") != std::string::npos); // the window's views show the organ's page
   const int lo = app.number(d, "keyLo"), hi = app.number(d, "keyHi");
   CHECK(app.run(24000, (lo + hi) / 2) > 0.001);
   // and on to another, which plays too
@@ -330,11 +330,11 @@ TEST("parts: another instrument plays every key with the first, up to four; the 
   const uint32_t count = app.params->count(app.p);
   CHECK(app.describe()["most"].get<int>() == 4);
   CHECK(app.call("[\"add\", \"nonsense\"]") == "false");
-  CHECK(app.call("[\"add\", \"organ\"]") == "true");
+  CHECK(app.call("[\"add\", \"tonewheel\"]") == "true");
   app.run(512);
   auto d = app.describe();
-  CHECK(d["parts"].size() == 2 && d["parts"][0]["slug"].getString() == "vibraphone" && d["parts"][1]["slug"].getString() == "organ");
-  CHECK(d["focus"].get<int>() == 1 && d["slug"].getString() == "organ");
+  CHECK(d["parts"].size() == 2 && d["parts"][0]["slug"].getString() == "vibraphone" && d["parts"][1]["slug"].getString() == "tonewheel");
+  CHECK(d["focus"].get<int>() == 1 && d["slug"].getString() == "tonewheel");
   for (int j = 0; j < 2; j++) {
     const auto p = d["parts"][(uint32_t)j];
     CHECK(p["lo"].get<int>() == 0 && p["hi"].get<int>() == 127 && p["oct"].get<int>() == 0 && p["level"].get<double>() == 0 && p["on"].getBool());
@@ -363,11 +363,11 @@ TEST("parts: another instrument plays every key with the first, up to four; the 
   CHECK(app.call("[\"focus\", 0]") == "true" && app.slug() == "vibraphone");
   CHECK(app.call("[\"focus\", 2]") == "false");
   // four at most
-  CHECK(app.call("[\"add\", \"tines\"]") == "true" && app.call("[\"add\", \"grand\"]") == "true");
-  CHECK(app.call("[\"add\", \"organ\"]") == "false");
+  CHECK(app.call("[\"add\", \"tines\"]") == "true" && app.call("[\"add\", \"electricgrand\"]") == "true");
+  CHECK(app.call("[\"add\", \"tonewheel\"]") == "false");
   app.run(512);
   d = app.describe();
-  CHECK(d["parts"].size() == 4 && d["focus"].get<int>() == 3 && app.slug() == "grand");
+  CHECK(d["parts"].size() == 4 && d["focus"].get<int>() == 3 && app.slug() == "electricgrand");
   CHECK(app.play({{67, true}}) >= 0);
   app.run(512);
   for (int j = 0; j < 4; j++) CHECK(holds(app.part(j), 67));
@@ -376,7 +376,7 @@ TEST("parts: another instrument plays every key with the first, up to four; the 
   CHECK(app.call("[\"drop\", 0]") == "true");
   app.run(512);
   d = app.describe();
-  CHECK(d["parts"].size() == 3 && d["parts"][0]["slug"].getString() == "celesta" && d["focus"].get<int>() == 2 && app.slug() == "grand");
+  CHECK(d["parts"].size() == 3 && d["parts"][0]["slug"].getString() == "celesta" && d["focus"].get<int>() == 2 && app.slug() == "electricgrand");
   CHECK(app.call("[\"drop\", 3]") == "false");
   CHECK(app.call("[\"drop\", 2]") == "true" && app.call("[\"drop\", 1]") == "true");
   app.run(512);
@@ -389,7 +389,7 @@ TEST("parts: another instrument plays every key with the first, up to four; the 
 
 TEST("parts: a split, each key to the part whose keys it is in; moving the keys while one is held, it ends where it began") {
   App app;
-  app.call("[\"choose\", \"grand\"]");
+  app.call("[\"choose\", \"electricgrand\"]");
   app.call("[\"add\", \"tines\"]");
   CHECK(app.call("[\"zone\", 1, 0, 65, 0, 0, true]") == "true");
   CHECK(app.call("[\"zone\", 0, 66, 127, 0, 0, true]") == "true");
@@ -428,7 +428,7 @@ TEST("parts: a split, each key to the part whose keys it is in; moving the keys 
 
 TEST("parts: an octave moves a part's keys by 12, MIDI's and the window's, and a held one ends where it began; a part off plays nothing") {
   App app;
-  app.call("[\"choose\", \"grand\"]");
+  app.call("[\"choose\", \"electricgrand\"]");
   app.call("[\"add\", \"tines\"]");
   CHECK(app.call("[\"zone\", 1, 0, 127, 1, 0, true]") == "true");
   app.run(512);
@@ -470,7 +470,7 @@ TEST("parts: an octave moves a part's keys by 12, MIDI's and the window's, and a
 
 TEST("parts: a key past a part's own keys (its octave can move it there) is counted for that part, for the window to say so") {
   App app;
-  app.call("[\"choose\", \"grand\"]");
+  app.call("[\"choose\", \"electricgrand\"]");
   app.call("[\"add\", \"tines\"]");
   app.call("[\"zone\", 1, 0, 127, 1, 0, true]");
   app.run(512);
@@ -485,7 +485,7 @@ TEST("parts: a key past a part's own keys (its octave can move it there) is coun
 TEST("parts: a key held that plays in no part is told to the window: past the keys of the one it strikes, or striking none") {
   using Keys = std::vector<int>;
   App app;
-  app.call("[\"choose\", \"grand\"]");
+  app.call("[\"choose\", \"electricgrand\"]");
   app.call("[\"add\", \"tines\"]");
   app.call("[\"zone\", 0, 0, 59, 0, 0, true]");
   app.call("[\"zone\", 1, 72, 127, 1, 0, true]");
@@ -543,7 +543,7 @@ TEST("parts: a part's level, in dB, is how loud it joins the rest") {
   // the same note, the Electric Grand at 0 dB and at −20 dB, with the tine piano off
   auto peak = [](double level) {
     App app;
-    app.call("[\"choose\", \"grand\"]");
+    app.call("[\"choose\", \"electricgrand\"]");
     app.call("[\"add\", \"tines\"]");
     app.call("[\"zone\", 1, 0, 127, 0, 0, false]");
     app.call("[\"zone\", 0, 0, 127, 0, " + std::to_string(level) + ", true]");
@@ -558,7 +558,7 @@ TEST("parts: a part's level, in dB, is how loud it joins the rest") {
 
 TEST("parts: lead puts one first, for the host; a note held through it ends; Panic, the pedal and Quality reach them all; a program change the part shown") {
   App app;
-  app.call("[\"choose\", \"grand\"]");
+  app.call("[\"choose\", \"electricgrand\"]");
   app.call("[\"add\", \"tines\"]");
   app.call("[\"add\", \"vibraphone\"]");
   app.call("[\"zone\", 0, 60, 127, 0, 0, true]");
@@ -570,7 +570,7 @@ TEST("parts: lead puts one first, for the host; a note held through it ends; Pan
   CHECK(app.call("[\"lead\", 1]") == "true");
   app.run(512);
   auto d = app.describe();
-  CHECK(d["parts"][0]["slug"].getString() == "tines" && d["parts"][1]["slug"].getString() == "grand" && d["parts"][2]["slug"].getString() == "vibraphone");
+  CHECK(d["parts"][0]["slug"].getString() == "tines" && d["parts"][1]["slug"].getString() == "electricgrand" && d["parts"][2]["slug"].getString() == "vibraphone");
   CHECK(d["parts"][0]["hi"].get<int>() == 59 && d["parts"][1]["lo"].get<int>() == 60 && d["parts"][2]["level"].get<double>() == -6);
   CHECK(d["focus"].get<int>() == 0 && app.slug() == "tines");
   double first = -1;
@@ -641,7 +641,7 @@ TEST("parts: the state keeps every instrument, its keys, octave, level and on/of
   CHECK(saved.find("\nforte-first 57 127 0 0 1 1\nforte-part glass 0 56 1 -6.5 1\nforte glass ") != std::string::npos);
   CHECK(saved.find("\nforte-part celesta 40 90 -2 3 0\nforte celesta ") != std::string::npos);
   App b;
-  b.call("[\"add\", \"organ\"]"); // what was there before goes
+  b.call("[\"add\", \"tonewheel\"]"); // what was there before goes
   CHECK(b.load(saved));
   b.run(512);
   auto d = b.describe();
@@ -857,7 +857,7 @@ TEST("your presets: the window saves the same file the site writes, lists it by 
 TEST("your presets: another instrument's file, a damaged one and a path out of the folder are not presets") {
   const auto home = presetsHome();
   std::filesystem::create_directories(home / "gongs");
-  std::filesystem::copy_file(std::filesystem::path(FORTE_PRESETS_TEST_DIR) / "organ.json", home / "gongs" / "organ.json");
+  std::filesystem::copy_file(std::filesystem::path(FORTE_PRESETS_TEST_DIR) / "tonewheel.json", home / "gongs" / "tonewheel.json");
   { std::ofstream(home / "gongs" / "broken.json") << "{\"forte\": \"presets\", \"pres"; }
   { std::ofstream(home / "gongs" / "notes.txt") << "not a preset"; }
   { std::ofstream(home / "secret.json") << readFile(std::filesystem::path(FORTE_PRESETS_TEST_DIR) / "gongs.json"); }
@@ -866,7 +866,7 @@ TEST("your presets: another instrument's file, a damaged one and a path out of t
   app.run(512);
   CHECK(listed(app).empty());
   CHECK(app.call("[\"presets\"]").find("forte-preset-tests") != std::string::npos);
-  CHECK(app.call("[\"loadPreset\", \"organ.json\", 0]").find("another instrument") != std::string::npos);
+  CHECK(app.call("[\"loadPreset\", \"tonewheel.json\", 0]").find("another instrument") != std::string::npos);
   CHECK(app.call("[\"loadPreset\", \"broken.json\", 0]").find("\"ok\": false") != std::string::npos);
   CHECK(app.call("[\"loadPreset\", \"../secret.json\", 0]").find("\"ok\": false") != std::string::npos);
   // a name a file system won't take still saves, under a name it will
@@ -894,7 +894,7 @@ std::vector<std::string> combinationsListed(App &app) {
 
 TEST("your combinations: the site's file plays in the window, each instrument on its keys with its settings, and the window saves the same file") {
   const auto home = presetsHome();
-  const auto golden = std::filesystem::path(FORTE_PRESETS_TEST_DIR) / "combinations" / "organ-and-grand.json";
+  const auto golden = std::filesystem::path(FORTE_PRESETS_TEST_DIR) / "combinations" / "tonewheel-and-electricgrand.json";
   const std::string site = readFile(golden), name = "Organ bass, electric grand above";
   std::filesystem::create_directories(home / "Combinations");
   std::filesystem::copy_file(golden, home / "Combinations" / "from the site.json");
@@ -902,7 +902,7 @@ TEST("your combinations: the site's file plays in the window, each instrument on
   std::vector<double> want;
   {
     App organ;
-    organ.call("[\"choose\", \"organ\"]");
+    organ.call("[\"choose\", \"tonewheel\"]");
     organ.run(512);
     double k = -1;
     CHECK(organ.params->text_to_value(organ.p, 0x7ffffffe, "Ballad: 80 8000 000, Leslie slow", &k) && k > 0);
@@ -920,7 +920,7 @@ TEST("your combinations: the site's file plays in the window, each instrument on
   const auto d = app.describe();
   CHECK(d["parts"].size() == 2 && d["combination"].getString() == name);
   if (d["parts"].size() == 2) {
-    CHECK(d["parts"][0]["slug"].getString() == "organ" && d["parts"][1]["slug"].getString() == "grand");
+    CHECK(d["parts"][0]["slug"].getString() == "tonewheel" && d["parts"][1]["slug"].getString() == "electricgrand");
     CHECK(d["parts"][0]["lo"].get<int>() == 0 && d["parts"][0]["hi"].get<int>() == 47); // A0: every key below
     CHECK(d["parts"][1]["lo"].get<int>() == 48 && d["parts"][1]["hi"].get<int>() == 127); // C8: every key above
     CHECK(d["parts"][1]["oct"].get<int>() == -1 && d["parts"][1]["level"].get<double>() == -4.5 && d["parts"][1]["on"].getBool());
@@ -951,18 +951,18 @@ TEST("your combinations: the site's file plays in the window, each instrument on
 TEST("your combinations: an instrument the app hasn't got is left out, and named; a damaged file, a preset file and a path out of the folder are not combinations") {
   const auto home = presetsHome();
   std::filesystem::create_directories(home / "Combinations");
-  std::string t = readFile(std::filesystem::path(FORTE_PRESETS_TEST_DIR) / "combinations" / "organ-and-grand.json");
-  t.replace(t.find("\"organ\""), 7, "\"theremin\"");
+  std::string t = readFile(std::filesystem::path(FORTE_PRESETS_TEST_DIR) / "combinations" / "tonewheel-and-electricgrand.json");
+  t.replace(t.find("\"tonewheel\""), 11, "\"theremin\"");
   { std::ofstream(home / "Combinations" / "theremin.json") << t; }
   { std::ofstream(home / "Combinations" / "broken.json") << "{\"forte\": \"combinations\", \"comb"; }
   std::filesystem::copy_file(std::filesystem::path(FORTE_PRESETS_TEST_DIR) / "gongs.json", home / "Combinations" / "gongs.json");
-  std::filesystem::copy_file(std::filesystem::path(FORTE_PRESETS_TEST_DIR) / "combinations" / "organ-and-grand.json", home / "outside.json");
+  std::filesystem::copy_file(std::filesystem::path(FORTE_PRESETS_TEST_DIR) / "combinations" / "tonewheel-and-electricgrand.json", home / "outside.json");
   App app;
   app.run(512);
   CHECK(combinationsListed(app).size() == 1);
   const auto r = choc::json::parse(app.call("[\"loadCombination\", \"theremin.json\", 0]"));
   CHECK(r["ok"].getBool() && r["skipped"].getString() == "theremin");
-  CHECK(app.describe()["parts"].size() == 1 && app.slug() == "grand");
+  CHECK(app.describe()["parts"].size() == 1 && app.slug() == "electricgrand");
   CHECK(app.call("[\"loadCombination\", \"broken.json\", 0]").find("\"ok\": false") != std::string::npos);
   CHECK(app.call("[\"loadCombination\", \"gongs.json\", 0]").find("not a Forte combinations file") != std::string::npos);
   CHECK(app.call("[\"loadCombination\", \"../outside.json\", 0]").find("\"ok\": false") != std::string::npos);

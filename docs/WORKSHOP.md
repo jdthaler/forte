@@ -67,9 +67,9 @@ Now an instrument: see [vibraphone/README.md](../vibraphone/README.md), whose
 
 ---
 
-## Free-Reed Organ (`harmonium`): built
+## Free-Reed Organ (`freereed`): built
 
-Now an instrument: see [harmonium/README.md](../harmonium/README.md), whose
+Now an instrument: see [freereed/README.md](../freereed/README.md), whose
 *Prior art and references* carry this brief's research.
 
 ---
@@ -109,9 +109,9 @@ Now an instrument: see [springs/README.md](../springs/README.md), whose
 
 ---
 
-## Storage Ring (`ring`): built
+## Storage Ring (`storagering`): built
 
-Now an instrument: see [ring/README.md](../ring/README.md), whose
+Now an instrument: see [storagering/README.md](../storagering/README.md), whose
 *Prior art and references* carry this brief's research.
 
 ---

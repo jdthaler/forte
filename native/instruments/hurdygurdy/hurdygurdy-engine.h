@@ -94,7 +94,7 @@ class HurdyGurdyEngine : public Engine {
   void report();
   int topKey() const;
 
-  bowed::Friction Fr{};
+  organista::Friction Fr{};
   std::bitset<128> held;
   int nHeld = 0;
   bool pedal = false;
