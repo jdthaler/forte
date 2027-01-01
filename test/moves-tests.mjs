@@ -18,7 +18,7 @@ const kept = new Map();
 globalThis.localStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, String(v)), removeItem: (k) => kept.delete(k) };
 const slugs = readdirSync(new URL('../', import.meta.url)).filter((d) => existsSync(new URL(`../${d}/src/${d}-instrument.js`, import.meta.url)));
 const instruments = await Promise.all(slugs.map(loadInstrument));
-const I2 = instruments.find((I) => I.id === '2dcft'), organ = instruments.find((I) => I.id === 'organ');
+const I2 = instruments.find((I) => I.id === '2dcft'), organ = instruments.find((I) => I.id === 'tonewheel');
 function page(I, values = {}, o = {}) {
   const P = { ...defaultsOf(I), ...values }, sent = [];
   const m = createMoves({ I, P: () => (I.console ? { ...P, ...I.console.get(P) } : P), set: (id, v) => { P[id] = v; }, changed: () => sent.push(m.apply(P)), ...o });

@@ -4,7 +4,7 @@
 // (notes.js), which shows the version.
 //
 // Usage on an instrument page:
-//   <body data-instrument="organ">
+//   <body data-instrument="tonewheel">
 //   <header> <div class="brand"> <nav data-forte-nav></nav> <h1>Name</h1> … </div> … </header>
 //   <script type="module" src="../shared/nav.js"></script>
 // The <h1> moves into the menu's button.

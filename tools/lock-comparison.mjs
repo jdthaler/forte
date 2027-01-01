@@ -5,7 +5,7 @@
 // Usage: node tools/lock-comparison.mjs        (takes ~1 minute)
 
 import { stringModel } from '../huygens/experiments/bowed-string.js';
-import { SyncEngine } from '../huygens/experiments/bowed-engine.js';
+import { SyncEngine } from '../huygens/experiments/organista-engine.js';
 import { PipeEngine } from '../huygens/experiments/reed-pipe-engine.js';
 import { INSTRUMENT } from '../huygens/src/huygens-instrument.js';
 import { keyFreq } from '../huygens/src/tuning.js';

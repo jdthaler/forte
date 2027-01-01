@@ -465,7 +465,7 @@ loudest. A note keeps its pitch and its level; it loses some brightness at Low.
   [doi:10.1162/01489260360613353](https://doi.org/10.1162/01489260360613353):
   waveguide strings excited by a recorded body response, with the key-up
   sound and pitch glides (modelled and sampled).
-* Forte's own [Clavier](../clavier/README.md), a tangent that clamps a
+* Forte's own [Clavier](../tangent/README.md), a tangent that clamps a
   string against an anvil, and [Harpsichord](../harpsichord/README.md),
   whose soundboard this one shares.
 

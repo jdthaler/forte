@@ -23,14 +23,14 @@ core/                               the engine contract (engine.h), parameters (
 plugin/                             the CLAP plugin every instrument shares
 web/engine-api.cpp                  the engine contract as C functions, for the WebAssembly
 instruments/<slug>/                 a ported instrument: engine, model, generated tables (the
-                                    template, bubbles, vibraphone, carillon, glass, gongs, piano,
-                                    harpsichord, grand, clavier, bowed, tines, reeds,
-                                    pianet, harmonium, pipes, huygens, arc, pyrophone,
-                                    windharp, blackhole, quantum, stars, springs, organ, ring, celesta, cavity, showers,
+                                    template, bubbles, vibraphone, carillon, glass, gongs, ribbon,
+                                    harpsichord, electricgrand, tangent, organista, tines, reeds,
+                                    stickypad, freereed, pipes, huygens, arc, pyrophone,
+                                    windharp, blackhole, quantum, stars, springs, tonewheel, storagering, celesta, cavity, showers,
                                     whistlers, universe, project8, abracadabra, tess, clavicylinder,
                                     hydrogen, trautonium, hydraulis, cuore, hurdygurdy, ionchain, telharmonium,
                                     resonator, regal, chladni, ondes, cellulophone, voice, birdsong,
-                                    clavichord, planets, pulsars, drums, dunes, brass, nmr, gamelan,
+                                    clavichord, planets, pulsars, timpani, dunes, brass, nmr, gamelan,
                                     marimba, cimbalom, saw, tubular, cristal, breitwigner, 2dcft,
                                     fortepiano, calliope and clavecin;
                                     docs/INSTRUMENT_GUIDE.md,

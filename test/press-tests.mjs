@@ -15,14 +15,14 @@ import { test, done } from './suite.mjs';
 
 const fs = 24000, AT = 0.3, END = 2.5;
 const HOW = {
-  sustainer: ['piano', 'grand', 'harpsichord', 'tines', 'reeds', 'pianet', 'celesta', 'kalimba', 'springs', 'steelpan'],
+  sustainer: ['ribbon', 'electricgrand', 'harpsichord', 'tines', 'reeds', 'stickypad', 'celesta', 'kalimba', 'springs', 'steelpan'],
   bow: ['vibraphone', 'marimba', 'gamelan', 'gongs', 'tubular', 'carillon'],
   production: ['breitwigner'],
   pump: ['quantum'],
 };
 // the instruments whose notes hold, whose own pressure sets the level (forte/press.h Held)
 const HELD = ['voice', 'brass', 'clavicylinder', 'chladni', 'cristal', 'saw', 'resonator', 'ondes', 'trautonium', 'cellulophone', 'telharmonium',
-  'bowed', 'pyrophone', 'dunes', 'abracadabra', 'pulsars', 'universe', 'hydrogen', 'stars', 'cuore'];
+  'organista', 'pyrophone', 'dunes', 'abracadabra', 'pulsars', 'universe', 'hydrogen', 'stars', 'cuore'];
 const same = (a, b) => a[0].every((x, i) => Object.is(x, b[0][i])) && a[1].every((x, i) => Object.is(x, b[1][i]));
 // the held note's energy over its last second
 const late = ([L, R], end = END) => { let s = 0; for (let i = Math.round((end - 1) * fs); i < end * fs; i++) s += L[i] * L[i] + R[i] * R[i]; return s; };
@@ -66,7 +66,7 @@ const keyOf = (I) => {
 // celesta's C4 rings 9 s, so it comes to its level at its own decay rate, 0.7 a second: it is heard
 // at 7 s, where what the strike left has died to 1%.)
 const SETTLE = { celesta: 7 };
-const SETTLED = ['piano', 'reeds', 'celesta', 'kalimba', 'springs', 'breitwigner', 'quantum', 'marimba', 'steelpan', 'gamelan'];
+const SETTLED = ['ribbon', 'reeds', 'celesta', 'kalimba', 'springs', 'breitwigner', 'quantum', 'marimba', 'steelpan', 'gamelan'];
 await test(`Strike sets the attack, Press the level: under a full press a soft strike (0.3) and a hard one (1) hold within 1 dB: ${SETTLED.join(', ')}`, async () => {
   const wrong = [];
   for (const id of SETTLED) {

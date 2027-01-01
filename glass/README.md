@@ -476,7 +476,7 @@ glasses have been synthesised by physical modelling before.
 
 The finger's stick–slip contact is solved the way bowed-string models solve
 the bow (McIntyre, Schumacher & Woodhouse 1983; Smith 1986; see the
-[viola organista](../bowed/README.md#prior-art-and-references)). Earlier
+[viola organista](../organista/README.md#prior-art-and-references)). Earlier
 physical models of rubbed and bowed glasses and bowls:
 
 * [STK `BandedWG`](https://ccrma.stanford.edu/software/stk/classstk_1_1BandedWG.html)

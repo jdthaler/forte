@@ -26,6 +26,10 @@ think about the web interface for now"). What that means:
   `shared/registry.js`), their icons and their saved states stay, new instruments get theirs, and
   `npm test` still checks what it can of them without a build. An instrument's port is what its page plays, so it carries on
   as before. The last release, `plugins-v0.63.0`, stays on GitHub with its downloads.
+- **Nine instruments have changed their slug since that release** (bowed is organista, pianet stickypad,
+  harmonium freereed, clavier tangent, organ tonewheel, grand electricgrand, piano ribbon, ring
+  storagering, drums timpani). Their AU codes and VST3 ids are as they were; their CLAP ids and bundle
+  ids, which are made from the slug, and the slug in a saved state are new.
 
 To bring them back:
 
@@ -139,8 +143,8 @@ so the factory presets are a Preset parameter in every format.
   Mulberry32 generator, which the C++ must reproduce exactly), `shared/guard.js`.
 - **Generated data:** some models load tables that `tools/` scripts generate
   (`gongs/data/gong-modes.js`, `blackhole/data/qnm-table.json`, and the tuning
-  and profile tables of the vibraphone, reeds, carillon, pipes, harmonium and
-  bowed). Convert them to C++ (generated headers) rather than re-deriving
+  and profile tables of the vibraphone, reeds, carillon, pipes, freereed and
+  organista). Convert them to C++ (generated headers) rather than re-deriving
   them.
 - **The audio chain** after the engine is Web Audio today
   (`shared/shell.js`). It has:
@@ -157,7 +161,7 @@ so the factory presets are a Preset parameter in every format.
   The plugins need it in C++, with levels matched by measurement
   (`tools/loudness.mjs`).
 - **Per-note precomputation on the page** (`noteData` in the shell config, or
-  the page's own code). Instruments that do it: piano, tines, reeds,
+  the page's own code). Instruments that do it: ribbon, tines, reeds,
   vibraphone, quantum, springs and stars. In a plugin it runs on a background
   thread.
 - **The tests.** 28 Node suites (`npm test`) check the models against
@@ -364,12 +368,12 @@ Separate sessions can work in parallel once step 3 is done.
      `ready(key)`), rather than for a number of samples: under load the worker lags the render.
    - A test hook can hand back `Float64Array` views into the engine's memory, so a test that
      writes the engine's state works unchanged.
-2. Strings: piano, grand, harpsichord, clavier, bowed. **Done** (Ribbon Piano 0.4.0, Harpsichord
+2. Strings: ribbon, electricgrand, harpsichord, tangent, organista. **Done** (Ribbon Piano 0.4.0, Harpsichord
    0.3.0, Electric Grand 0.4.0, Tangent Clavier 0.4.0, Viola Organista 0.4.0, Forte 0.16.0), again
    in one pull request with a commit per instrument. All five play what the JavaScript plays to
    float32 rounding or better; the viola organista's chaotic friction matches bit for bit. In C++,
-   ten voices take 4 % of a core (piano), 5 % (harpsichord, grand), 6 % (bowed; 18 % with the
-   dampers lifted) and 14 % (clavier). Learned on the way:
+   ten voices take 4 % of a core (ribbon), 5 % (harpsichord, electricgrand), 6 % (organista; 18 % with the
+   dampers lifted) and 14 % (tangent). Learned on the way:
    - The system's `sin`, `exp`, `pow`… differ from V8's in the last bit for a few percent of
      inputs, which a chaotic instrument amplifies. `forte/fdlibm.h` (in `native/core` since Forte
      0.19.0) is V8's own fdlibm; a port that must match the JavaScript exactly through chaos can
@@ -384,12 +388,12 @@ Separate sessions can work in parallel once step 3 is done.
    - Don't name an instrument's files after system headers (`string.h`): the folder is on the
      include path.
    - After a call that may grow the WebAssembly's memory, take `memory.buffer` again before writing.
-3. Reeds and pickups: tines, reeds, pianet, harmonium, pipes. **Done** (Tine Piano 0.4.0, Reed
+3. Reeds and pickups: tines, reeds, stickypad, freereed, pipes. **Done** (Tine Piano 0.4.0, Reed
    Piano 0.4.0, Sticky-Pad Piano 0.4.0, Free-Reed Organ 0.3.0, Pipe Organ 0.3.0, Forte 0.19.0), in
    one pull request with a commit per instrument. The sticky-pad piano, free-reed organ and pipe
    organ play what the JavaScript plays to float32 rounding or better (the pipes mostly bit for
    bit); the tine piano to 4 × 10⁻⁶ and the reed piano's own reeds to 5 × 10⁻⁶ (below). In C++,
-   ten voices take 1 % of a core (pianet), 5 % (reeds), 7 % (harmonium; 20 % with the musette),
+   ten voices take 1 % of a core (stickypad), 5 % (reeds), 7 % (freereed; 20 % with the musette),
    13 % (tines) and 15 % (pipes, three stops). Learned on the way:
    - A stiff finite-element eigenproblem (the tine, the reed) is badly conditioned: Eigen and
      `linalg.js` round it differently, so a port matches to 10⁻⁶ rather than float rounding. Its
@@ -524,7 +528,7 @@ sound when a change to it is meant. JavaScript that stays: page constants and la
 data and design tools that write C++ tables (the bells' FEM, the bars' and reeds' tables, the QNM
 solver, the tuning tables). Where a test needs more of the C++ than the engine plays (the bowed
 string alone, the bubbles' glide, a linear analysis, a board's modes), the instrument's
-`<slug>-web.cpp` exports it, and the tuning tools (bowed, harmonium, pipes) measure the build.
+`<slug>-web.cpp` exports it, and the tuning tools (organista, freereed, pipes) measure the build.
 
 ### Towards 1.0
 From 1.0 an instrument's major version changes only when songs saved with its plugins or its

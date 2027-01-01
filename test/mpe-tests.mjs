@@ -209,7 +209,7 @@ function shift(a, b, guess) {
 // its drive to another harmonic; a whistler sweeps too broad a band to find a shift in; a drum's
 // tension moves its note by the bend and its overtones a little more or less, by the air's share of
 // each): their own suites measure a note's bend
-const OWN = ['bubbles', 'quantum', 'blackhole', 'nmr', 'resonator', 'whistlers', 'ring', 'drums'];
+const OWN = ['bubbles', 'quantum', 'blackhole', 'nmr', 'resonator', 'whistlers', 'storagering', 'timpani'];
 // Instruments whose physics pulls a bent note off its ratio, as it pulls the wheel's (their own
 // suites check a note's bend against the wheel's): cents allowed
 const LOOSE = { windharp: 8, arc: 12, cellulophone: 10, telharmonium: 10 }; // the wake pulls a string toward its shedding; the arc's lag pulls its coil;
@@ -224,7 +224,7 @@ const BEND_WITH = { hurdygurdy: { trompette: false, mouche: false, gros: false }
 // Instruments whose note's bend is heard only past a certain reach (the resonator piano's: another harmonic)
 const BEND_FAR = { resonator: 4 };
 // Instruments whose one motor turns every note: it follows the newest held key's own bend
-const ONE_MOTOR = ['organ', 'telharmonium', 'cellulophone'];
+const ONE_MOTOR = ['tonewheel', 'telharmonium', 'cellulophone'];
 // Instruments whose slide is heard only with a control set (the birdsong's syllable rate: a whistle has none)
 const SLIDE_WITH = { birdsong: { syllable: 'trill' } };
 

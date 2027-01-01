@@ -334,7 +334,7 @@ requests.
   air of a whole room on graphics processors; Applied Acoustics Systems'
   Chromaphone plays modelled membranes. The Timpani and Tabla solves each
   key's loaded, air-loaded head as it is struck and plays its modes live;
-  its sources are in `drums/README.md`.
+  its sources are in `timpani/README.md`.
 * **The marimba and the xylophone.** F. Orduña-Bustamante (*J. Acoust.
   Soc. Am.* **90**, 2935–2941, 1991) and J. Petrolito and K. A. Legge
   (*J. Acoust. Soc. Am.* **102**, 2432–2437, 1997) shaped undercuts for
@@ -413,7 +413,7 @@ requests.
   accordion reed", *J. Acoust. Soc. Am.* **117**(4), 2279–2290 (2005),
   [doi:10.1121/1.1852546](https://doi.org/10.1121/1.1852546), measured it.
   The Free-Reed Organ's reeds choke the airflow that drives them; its
-  sources are in `harmonium/README.md`.
+  sources are in `freereed/README.md`.
 * **The vibraphone.** The undercut bar is F. Orduña-Bustamante,
   "Nonuniform beams with harmonically related overtones for use in
   percussion instruments", *J. Acoust. Soc. Am.* **90**(6), 2935–2941
@@ -471,7 +471,7 @@ requests.
   *J. Acoust. Soc. Am.* **117**, 2268–2278 (2005),
   [doi:10.1121/1.1868212](https://doi.org/10.1121/1.1868212), its phantom
   partials. Its strings and hammers follow the piano literature above;
-  its sources are in `grand/README.md`.
+  its sources are in `electricgrand/README.md`.
 * **The tine piano.** H. B. Rhodes's patents
   ([US 2,972,922](https://patents.google.com/patent/US2972922A/en), 1961,
   and with C. L. Fender
@@ -492,7 +492,7 @@ requests.
   V. Välimäki and S. Bilbao, "Real-time emulation of the Clavinet",
   *Proc. ICMC 2011*, 249–252, an earlier waveguide model. Its pickups
   follow Horton and Moore (under the tine piano, above); its sources are
-  in `clavier/README.md`.
+  in `tangent/README.md`.
 * **The sticky-pad piano.** R. Bierl and E. Zacharias,
   [US 3,423,514](https://patents.google.com/patent/US3423514A/en) (Hohner,
   1969), the adhesive pad that drags a reed until it lets go;
@@ -502,7 +502,7 @@ requests.
   and D. Maugis and M. Barquins, "Fracture mechanics and the adherence of
   viscoelastic bodies", *J. Phys. D* **11**(14), 1989–2023 (1978),
   [doi:10.1088/0022-3727/11/14/011](https://doi.org/10.1088/0022-3727/11/14/011),
-  how the pad lets go. Its sources are in `pianet/README.md`.
+  how the pad lets go. Its sources are in `stickypad/README.md`.
 * **The magnetic resonator piano.** A. McPherson, "The Magnetic Resonator
   Piano: electronic augmentation of an acoustic grand piano", *Journal of
   New Music Research* **39**(3), 189–202 (2010),
@@ -689,7 +689,7 @@ computes it), Emscripten's C library, and for the plugins CLAP, clap-wrapper, th
 Apple's AudioUnitSDK, RtAudio, RtMidi and CHOC. Their licences and notices are in
 [THIRD-PARTY-NOTICES.md](https://github.com/jdthaler/forte/blob/live/THIRD-PARTY-NOTICES.md).
 
-Other tools (`tools/gongs-modes.mjs`, `tools/bowed-tuning.mjs`,
+Other tools (`tools/gongs-modes.mjs`, `tools/organista-tuning.mjs`,
 `tools/lock-comparison.mjs`) compute tables from each instrument's own
 model; their physics and sources are in the instrument READMEs.
 
@@ -742,7 +742,7 @@ Wikipedia.
   as "SuperNATURAL Piano Modeling", "PureAcoustic Piano Modeling" and
   "Piano Reality Modeling".
   [V-Piano](https://www.roland.com/global/products/v-piano/) ·
-  [V-Piano Grand](https://www.roland.com/global/products/v-piano_grand/) ·
+  [V-Piano Grand](https://www.roland.com/global/products/v-ribbon_grand/) ·
   [HP704](https://www.roland.com/global/products/hp704/) ·
   [LX708](https://www.roland.com/global/products/lx708/) ·
   [GP-9](https://www.roland.com/global/products/gp-9/).
@@ -837,7 +837,7 @@ Wikipedia.
   **Clavinet V** and **B-3 V**. Circuit modelling: **VOX Continental V**
   (by 2014) and **Farfisa V** (2016). *Hybrid* (samples with circuit
   modelling): **CP-70 V**.
-  [Piano V](https://www.arturia.com/products/software-instruments/piano-v/overview) ·
+  [Piano V](https://www.arturia.com/products/software-instruments/ribbon-v/overview) ·
   [Stage-73 V](https://www.arturia.com/products/software-instruments/stage-73-v/overview) ·
   [Wurli V](https://www.arturia.com/products/software-instruments/wurli-v/overview) ·
   [Clavinet V](https://www.arturia.com/products/software-instruments/clavinet-v/overview) ·

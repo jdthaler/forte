@@ -48,7 +48,7 @@
 //                 engine that wants its own (MIDI and the on-screen keys)
 //   keyVelocity   the velocity the computer keys play when there is no `velocity` parameter (0.75)
 //   console       { groups, defaults, get(P), put(values, P) }: state the page keeps in P in its own
-//                 shape (the organ's drawbars and switches, organ-params.js), and as plugin parameters
+//                 shape (the organ's drawbars and switches, tonewheel-params.js), and as plugin parameters
 //                 (its groups) through get and put: saved, in presets and links, the plugin's window
 //                 and the faders. shell.set(changes) changes it, or several parameters at once
 //   noteData(key, vel, P, fs)  extra data attached to each noteOn message: what the page offers the

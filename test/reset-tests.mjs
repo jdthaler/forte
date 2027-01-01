@@ -21,7 +21,7 @@ class Store extends Map {
 }
 const mine = JSON.stringify([{ name: 'Glassy', values: {} }, { name: 'Dark hall', values: {} }]);
 const browser = () => new Store([
-  ['forte/piano/params/v1', '{}'], ['forte/piano/params/v1/unsure', '1'], ['forte/piano/presets/v1', mine], ['forte/organ/presets/v1', '[]'],
+  ['forte/ribbon/params/v1', '{}'], ['forte/ribbon/params/v1/unsure', '1'], ['forte/ribbon/presets/v1', mine], ['forte/tonewheel/presets/v1', '[]'],
   ['forte/gongs/presets/v1', 'not JSON'], ['forte/midi/v1', '1'], ['forte.quality', 'low'], ['forte.motion', 'off'], ['forte/offline', 'on'], ['somebody-else', 'theirs'],
 ]);
 
@@ -29,8 +29,8 @@ console.log('what is cleared');
 test('every setting goes but the player\'s own presets, the offline switch and what isn\'t Forte\'s', () => {
   const local = browser(), session = new Store([['forte/latency-warned', '1']]);
   clearSettings({ stores: [local, session] });
-  assert.deepEqual([...local.keys()], ['forte/piano/presets/v1', 'forte/organ/presets/v1', 'forte/gongs/presets/v1', 'forte/offline', 'somebody-else']);
-  assert.equal(local.getItem('forte/piano/presets/v1'), mine);
+  assert.deepEqual([...local.keys()], ['forte/ribbon/presets/v1', 'forte/tonewheel/presets/v1', 'forte/gongs/presets/v1', 'forte/offline', 'somebody-else']);
+  assert.equal(local.getItem('forte/ribbon/presets/v1'), mine);
   assert.equal(session.size, 0);
 });
 test('the player\'s own presets go too when they are asked to', () => {
@@ -39,7 +39,7 @@ test('the player\'s own presets go too when they are asked to', () => {
   assert.deepEqual([...local.keys()], ['forte/offline', 'somebody-else']);
 });
 test('the presets it names first are the player\'s own, by instrument', () => {
-  assert.deepEqual(savedPresets(browser()), [{ instrument: 'piano', names: ['Glassy', 'Dark hall'] }]);
+  assert.deepEqual(savedPresets(browser()), [{ instrument: 'ribbon', names: ['Glassy', 'Dark hall'] }]);
 });
 
 // Every key a page keeps something under, from the code: setItem's first argument, or what the name there stands for
@@ -65,7 +65,7 @@ console.log('the files');
 test('without an offline copy, it fetches the site\'s files as the pages ask for them', () => {
   const sw = read('sw.js'), files = siteFiles(sw), listed = Object.keys(filesIn(sw));
   assert.equal(files.length, listed.length);
-  for (const f of ['', 'piano/', 'credits/', '404.html', 'shared/boot.js', 'landing.js']) assert.ok(files.includes(f), f || 'the front page');
+  for (const f of ['', 'ribbon/', 'credits/', '404.html', 'shared/boot.js', 'landing.js']) assert.ok(files.includes(f), f || 'the front page');
 });
 
 // newest() on a site of three files, each answering with the status given it (404 when none is)

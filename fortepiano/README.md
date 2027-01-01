@@ -340,8 +340,8 @@ there is less of the halo of strings ringing along.
 ### The physics
 
 The string, hammer and coupled-string literature is listed under the
-[Ribbon Piano](../piano/README.md#prior-art-and-references) and the
-[Electric Grand](../grand/README.md#prior-art-and-references), whose engine
+[Ribbon Piano](../ribbon/README.md#prior-art-and-references) and the
+[Electric Grand](../electricgrand/README.md#prior-art-and-references), whose engine
 this one grew from. The papers this page draws on directly:
 
 * Fletcher, H. (1964). "Normal vibration frequencies of a stiff piano

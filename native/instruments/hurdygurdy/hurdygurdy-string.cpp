@@ -8,7 +8,7 @@
 namespace forte::hurdygurdy {
 
 namespace {
-// Catmull–Rom read of the value written d samples before index w (d ≥ 1), as bowed-string.cpp's
+// Catmull–Rom read of the value written d samples before index w (d ≥ 1), as organista-string.cpp's
 inline double tap(const double *buf, int m, int w, double d) {
   const int i = (int)d;
   const double f = d - i;
@@ -28,8 +28,8 @@ HurdyString::HurdyString(double fsBase, int os, double fLow)
 
 void HurdyString::setOversample(int n) {
   os = n; fs = fsBase * n;
-  bowed::setFilter(aa[0], Biquad::lp, 0.38 * fsBase, 0.5412, fs);
-  bowed::setFilter(aa[1], Biquad::lp, 0.38 * fsBase, 1.3066, fs);
+  organista::setFilter(aa[0], Biquad::lp, 0.38 * fsBase, 0.5412, fs);
+  organista::setFilter(aa[1], Biquad::lp, 0.38 * fsBase, 1.3066, fs);
   ga = 1 - fdlibm::exp((-2 * PI * 2000) / fs); gs = std::sqrt((3 * (2 - ga)) / ga); // unit-rms grain
   ftau = 0;
 }
@@ -52,7 +52,7 @@ void HurdyString::clear() {
 }
 
 // The wheel: incoming waves, friction, outgoing waves.
-void HurdyString::bow(double vB, double FN, const bowed::Friction &Fr) {
+void HurdyString::bow(double vB, double FN, const organista::Friction &Fr) {
   const int m = mask;
   lb = gb * tap(fb.data(), m, w, Dfb) + pb * lb;
   damp += 0.004 * (dampT - damp);
@@ -68,8 +68,8 @@ void HurdyString::bow(double vB, double FN, const bowed::Friction &Fr) {
     }
     if (Fr.tau > 0) {
       if (Fr.tau != ftau) { ftau = Fr.tau; fa = 1 - fdlibm::exp(-1 / (fs * Fr.tau)); }
-      f = bowed::frictionForceMem(vh, vB, FN, Y, Fr, st, fa);
-    } else f = bowed::frictionForce(vh, vB, FN, Y, Fr, st);
+      f = organista::frictionForceMem(vh, vB, FN, Y, Fr, st, fa);
+    } else f = organista::frictionForce(vh, vB, FN, Y, Fr, st);
     if (was != 0 && st.s == 0) stuck = t;
     else if (was == 0 && st.s != 0 && (double)(t - stuck) > 0.03 * T0) nSlip++; // (a stick of ≥ 3 % of a period)
   } else st.s = vh > vB ? 1 : -1;

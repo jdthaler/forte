@@ -28,7 +28,8 @@ const energy = ([L, R], a, b) => { let s = 0; for (let i = Math.round(a * fs); i
 console.log('pedal');
 
 await test('the ten instruments whose pedal lifts felts off what they damp take its position', () => {
-  assert.deepEqual(part.map((I) => I.id).sort(), ['celesta', 'cimbalom', 'fortepiano', 'grand', 'piano', 'reeds', 'resonator', 'tines', 'tubular', 'vibraphone']);
+  assert.deepEqual(part.map((I) => I.id).sort(), ['celesta', 'cimbalom', 'electricgrand', 'fortepiano', 'reeds', 'resonator',
+    'ribbon', 'tines', 'tubular', 'vibraphone']);
 });
 
 await test('every other: up just below half way (CC64 63) and down just above it (64), sample for sample', async () => {
@@ -72,7 +73,7 @@ await test('the ten: the felts come down on a note ringing under the pedal as th
 await test('a loud bass string under a pedal a little past where the felts touch: braked at first, then as free as with the pedal down; a soft one is not touched', async () => {
   // free from `past` s on: what still reaches the felt loses less and less to it, and the string's own
   // decay takes it clear, the grand's (T60 about a minute, on its frame) far later than the cimbalom's
-  for (const [id, key, at, past] of [['grand', 33, 0.76, 8], ['cimbalom', 40, 0.75, 2]]) { // (the cimbalom's bass swings less wide)
+  for (const [id, key, at, past] of [['electricgrand', 33, 0.76, 8], ['cimbalom', 40, 0.75, 2]]) { // (the cimbalom's bass swings less wide)
     const lost = async (vel) => { // dB below the pedal down, over 0.2 s from t
       const go = async (x) => (await player(id, fs)).render(past + 2.4, [[0, 'pedal', x], [0.01, 'on', key, vel], [0.3, 'off', key]]);
       const half = await go(at), free = await go(1);
@@ -86,7 +87,7 @@ await test('a loud bass string under a pedal a little past where the felts touch
 });
 
 await test('the pianos: the further down the pedal, the more the other strings ring along with a held note', async () => {
-  for (const id of ['piano', 'grand', 'fortepiano']) {
+  for (const id of ['ribbon', 'electricgrand', 'fortepiano']) {
     const go = async (at) => (await player(id, fs)).render(1.5, [[0, 'pedal', at], [0.05, 'on', 48, 0.8]]);
     const up = await go(0), along = [];
     for (const at of [0.45, 0.55, 0.65, 1]) {

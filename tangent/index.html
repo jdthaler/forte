@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="../shared/boot.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tangent Clavier · Forte</title>
+  <meta name="description" content="A rubber tangent pins the string to an anvil; two magnetic pickups comb-filter the twang.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Forte">
+  <meta property="og:title" content="Tangent Clavier · Forte">
+  <meta property="og:description" content="A rubber tangent pins the string to an anvil; two magnetic pickups comb-filter the twang.">
+  <meta property="og:url" content="https://forte.jthaler.net/tangent/">
+  <meta property="og:image" content="https://forte.jthaler.net/tangent/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Tangent Clavier’s page in Forte, playing a chord">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../shared/forte.css">
+  <link rel="stylesheet" href="../shared/instrument.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../shared/layout.css">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="icon" href="../icons/favicon-32.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Forte">
+</head>
+<body data-instrument="tangent" data-world="molten" data-space="Mute bar">
+  <div class="forte-edge" aria-hidden="true"></div>
+  <header>
+    <div class="brand">
+      <nav data-forte-nav></nav>
+      <h1>Tangent Clavier</h1>
+      <span class="sub">a rubber tangent pins each string to an anvil; two magnetic pickups hear the twang</span>
+    </div>
+    <div class="status">
+      <button id="start" class="primary">Start audio</button>
+      <button id="midi-btn">Enable MIDI</button>
+      <span id="midi" class="pill">MIDI off</span>
+      <span id="cpu" class="pill">audio off</span>
+      <button id="panic" title="Silence everything">Panic</button>
+    </div>
+  </header>
+
+  <main>
+    <aside id="controls">
+      <div class="preset-row">
+        <select id="preset" aria-label="Preset"></select>
+        <button id="reset">Reset</button>
+      </div>
+      <div id="groups"></div>
+    </aside>
+
+    <section id="views">
+      <div class="row">
+        <div class="card" data-perform data-view="Slow motion">
+          <div class="card-head">
+            <h2>Slow motion · <b id="sim-name">C4</b></h2>
+            <div class="tools">
+              <select id="speed" aria-label="Playback speed">
+                <option value="0.02">1/50</option>
+                <option value="0.005" selected>1/200</option>
+                <option value="0.001">1/1000</option>
+              </select>
+              <button id="replay">Replay</button>
+            </div>
+          </div>
+          <canvas id="string"></canvas>
+          <div class="caption">The key’s last strike, simulated: the tangent carries the string onto the anvil, the speaking length rings against it, and on release the whole string, yarn and all, swings free. Height exaggerated. Drag a pickup’s ring (A under the string, B over it), or the mute felt’s, along the string.</div>
+          <div class="details">
+            <h3>String of <b id="focus-name">C4</b> <span class="muted" id="focus-sub"></span></h3>
+            <dl id="info"></dl>
+            <table class="modes" id="modes"></table>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="card">
+          <div class="card-head"><h2>Pickup comb</h2><span class="plain-line">where a pickup sits makes its tone</span><span class="muted" id="comb-sub"></span></div>
+          <canvas id="comb"></canvas>
+          <div class="legend" id="comb-legend"></div>
+          <div class="legend plain"><span><i style="background:var(--accent)"></i>what you hear</span><span><i style="background:var(--accent-2)"></i>the lower pickup</span><span><i style="background:#7cb8ff"></i>the upper one</span><span><i style="background:var(--text)"></i>the tone switches</span></div>
+          <div class="caption">Each pickup hears partial n in proportion to sin(nπx/L): partials with a node over a pole vanish. The switches add the two pickups, or subtract them to cancel what they share. The dashed line is what the tone tabs then let through of each partial, under the most they pass: Soft falls away to the right, Brilliant climbs.</div>
+        </div>
+        <div class="card" data-perform>
+          <div class="card-head"><h2>Spectrum</h2><span class="muted">live output · markers: held partials, and (faint) the released string’s</span></div>
+          <canvas id="spectrum"></canvas>
+          <div class="caption">Partials run sharp of the faint harmonic grid in the bass (stiffness); press harder and they all shift up together.</div>
+        </div>
+        <div class="card" data-view="Spectrogram">
+          <div class="card-head"><h2>Spectrogram</h2><span class="muted">live output · ticks: the spectrum’s markers</span></div>
+          <canvas id="spectrogram"></canvas>
+          <div class="caption">A struck string is brightest at once and darkens as its upper partials die; let the key go and the yarn chokes every line together. Lean on a held key and they all bend up.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="kb-help">
+      <span>Play with <kbd>Z</kbd>–<kbd>/</kbd> and <kbd>Q</kbd>–<kbd>]</kbd> rows</span>
+      <span>octave <kbd>←</kbd><kbd>→</kbd> <b id="oct"></b></span>
+      <span>velocity <kbd>↑</kbd><kbd>↓</kbd> <b id="ctl-read"></b></span>
+      <span>mute bar: hold <kbd>Space</kbd> (or pedal) <b id="hold" class="off">off</b></span>
+      <span>key pressure: aftertouch or the pitch wheel <b id="press-read">+0 ¢</b></span>
+    </div>
+    <div id="keyboard"></div>
+  </footer>
+
+  <div id="toast" hidden></div>
+  <script type="module" src="../shared/nav.js"></script>
+  <script type="module" src="src/tangent-main.js"></script>
+  <script type="module" src="src/tangent-tour.js"></script>
+</body>
+</html>
