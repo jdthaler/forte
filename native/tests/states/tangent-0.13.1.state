@@ -1,11 +1,11 @@
-forte tangent 0.13.0
+forte tangent 0.13.1
 press 4
 gap 0.5
+keyMass 8
+knock 1
 tip 0.25
 wrap 3
 tipLoss 0.80000000000000004
-keyMass 8
-knock 1
 t60 40
 hf 0.20000000000000001
 stiff 1
